@@ -82,6 +82,21 @@ creusement, déterminisme (même graine, même partie), sauvegarde exacte, repri
 refus d'un fichier corrompu, écriture atomique, et budget de performance (500 personnages, 15 000 blocs).
 Ils tournent aussi automatiquement sur GitHub à chaque push.
 
+## Résultats sur le PC de référence (20/12/2026)
+
+HP EliteBook 850 G8 : i5-1145G7, Intel Iris Xe intégrée, 16 Go, Windows 11. Build release exportée,
+OpenGL Compatibility, fenêtre 1600 × 900, 500 personnages et 15 000 blocs, 40 s.
+
+| Plan | FPS moyen | FPS 1 % bas | Image max (ms) | Appels de dessin | Tick simu (ms) |
+| --- | --- | --- | --- | --- | --- |
+| Vue d'ensemble (zoom 0,15) | 247 | 176 | 7,4 | 131 | 0,14 |
+| Monument (zoom 0,5) | 354 | 270 | 5,4 | 40 | 0,12 |
+| Porteurs (zoom 2,0) | 480 | 330 | 5,0 | 8 | 0,13 |
+| Souterrain (zoom 0,8) | 428 | 330 | 4,5 | 4 | 0,15 |
+
+Sauvegarde : 37 ms pour 116 Ko. Chargement : 11 ms. **Objectif 60 FPS tenu sur tous les plans, avec environ 3 fois de marge au pire cas.**
+Un seul passage de mesure : les écarts de quelques dizaines de FPS d'un passage à l'autre sont du bruit.
+
 ## Premières mesures (machine de développement cloud, sans carte graphique)
 
 Ces chiffres valident la partie processeur ; les FPS doivent être mesurés sur ton PC.
