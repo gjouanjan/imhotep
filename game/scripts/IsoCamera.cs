@@ -1,0 +1,57 @@
+using Godot;
+
+namespace Imhotep.Game;
+
+/// <summary>
+/// Caméra : déplacement clavier (ZQSD / WASD / flèches) et clic milieu, zoom à la molette
+/// sur trois plages (vue d'ensemble, intermédiaire, rapprochée), avec lissage.
+/// </summary>
+public partial class IsoCamera : Camera2D
+{
+    public const float MinZoom = 0.12f;
+    public const float MaxZoom = 3f;
+    public float TargetZoom = 0.5f;
+    public bool UserControl = true;
+    private bool _dragging;
+
+    public override void _Ready()
+    {
+        Zoom = new Vector2(TargetZoom, TargetZoom);
+    }
+
+    public override void _Process(double delta)
+    {
+        float z = Mathf.Lerp(Zoom.X, TargetZoom, 1f - Mathf.Exp(-12f * (float)delta));
+        Zoom = new Vector2(z, z);
+        if (!UserControl) return;
+
+        var move = Vector2.Zero;
+        if (Input.IsKeyPressed(Key.W) || Input.IsKeyPressed(Key.Z) || Input.IsKeyPressed(Key.Up)) move.Y -= 1;
+        if (Input.IsKeyPressed(Key.S) || Input.IsKeyPressed(Key.Down)) move.Y += 1;
+        if (Input.IsKeyPressed(Key.A) || Input.IsKeyPressed(Key.Q) || Input.IsKeyPressed(Key.Left)) move.X -= 1;
+        if (Input.IsKeyPressed(Key.D) || Input.IsKeyPressed(Key.Right)) move.X += 1;
+        Position += move * 900f * (float)delta / z;
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (!UserControl) return;
+        if (@event is InputEventMouseButton mb)
+        {
+            if (mb.ButtonIndex == MouseButton.WheelUp && mb.Pressed) TargetZoom = Mathf.Clamp(TargetZoom * 1.15f, MinZoom, MaxZoom);
+            if (mb.ButtonIndex == MouseButton.WheelDown && mb.Pressed) TargetZoom = Mathf.Clamp(TargetZoom / 1.15f, MinZoom, MaxZoom);
+            if (mb.ButtonIndex == MouseButton.Middle) _dragging = mb.Pressed;
+        }
+        else if (@event is InputEventMouseMotion mm && _dragging)
+        {
+            Position -= mm.Relative / Zoom.X;
+        }
+    }
+
+    /// <summary>Rectangle du monde actuellement visible (pour le culling).</summary>
+    public Rect2 VisibleWorldRect()
+    {
+        var size = GetViewportRect().Size / Zoom;
+        return new Rect2(GetScreenCenterPosition() - size / 2f, size);
+    }
+}

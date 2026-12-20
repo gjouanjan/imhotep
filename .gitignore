@@ -1,0 +1,14 @@
+# Godot
+.godot/
+*.import
+export_credentials.cfg
+# .NET
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+.idea/
+# Builds
+build/
+*.tmp

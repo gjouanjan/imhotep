@@ -1,0 +1,28 @@
+; Fichier de configuration du projet Godot 4.7 (.NET).
+config_version=5
+
+[application]
+
+config/name="Imhotep - prototype technique"
+config/description="Micro-prototype : rendu isométrique, 500 personnages, 15 000 blocs, surface et souterrain."
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.7", "C#")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/aspect="expand"
+
+[dotnet]
+
+project/assembly_name="Imhotep"
+
+[rendering]
+
+; Pixel art : pas de lissage des textures.
+textures/canvas_textures/default_texture_filter=0
+; Rendu « Compatibility » (OpenGL 3.3) : le plus stable sur puces Intel intégrées (Iris Xe).
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+2d/snap/snap_2d_transforms_to_pixel=true
