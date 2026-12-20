@@ -65,12 +65,16 @@ public static class SaveSystem
 
     public static byte[] Serialize(Simulation sim)
     {
+        // L'état est d'abord écrit en mémoire, puis compressé d'un bloc : écrire champ par champ
+        // directement dans GZipStream multiplie les petits appels et s'est révélé lent en build exportée.
         byte[] payload;
-        using (var raw = new MemoryStream())
+        using (var state = new MemoryStream(256 * 1024))
         {
-            using (var gz = new GZipStream(raw, CompressionLevel.Fastest, leaveOpen: true))
-            using (var w = new BinaryWriter(gz))
+            using (var w = new BinaryWriter(state, System.Text.Encoding.UTF8, leaveOpen: true))
                 WriteState(sim, w);
+            using var raw = new MemoryStream();
+            using (var gz = new GZipStream(raw, CompressionLevel.Fastest, leaveOpen: true))
+                gz.Write(state.GetBuffer(), 0, (int)state.Length);
             payload = raw.ToArray();
         }
         byte[] hash = SHA256.HashData(payload);
@@ -98,8 +102,13 @@ public static class SaveSystem
         if (!SHA256.HashData(payload).AsSpan().SequenceEqual(bytes.AsSpan(12, 32)))
             throw new SaveCorruptedException("Somme de contrôle invalide : fichier corrompu.");
 
-        using var gz = new GZipStream(new MemoryStream(payload.ToArray()), CompressionMode.Decompress);
-        using var r = new BinaryReader(gz);
+        // Décompression d'un bloc en mémoire, puis lecture des champs depuis la mémoire
+        // (lire champ par champ dans GZipStream coûtait 3,6 s en build release contre 25 ms en debug).
+        var state = new MemoryStream(256 * 1024);
+        using (var gz = new GZipStream(new MemoryStream(payload.ToArray()), CompressionMode.Decompress))
+            gz.CopyTo(state);
+        state.Position = 0;
+        using var r = new BinaryReader(state);
         return ReadState(r, version);
     }
 
