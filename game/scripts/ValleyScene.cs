@@ -176,6 +176,9 @@ public partial class ValleyScene : Node2D
         return b;
     }
 
+    /// <summary>Plan le plus chargé, pour les mesures de fluidité.</summary>
+    internal void BenchOverview() { _plans.Visible = true; Overview(); }
+
     private void Overview()
     {
         _camera.TargetZoom = 0.3f;

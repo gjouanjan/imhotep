@@ -249,6 +249,7 @@ public partial class Main : Node2D, IMonumentScene
     }
 
     private WorkshopScreen? _workshop;
+    internal WorkshopScreen? Workshop => _workshop;
 
     /// <summary>Ouvre ou ferme l'atelier du tailleur. Le chantier est figé tant qu'il est ouvert (§11).</summary>
     public void ToggleWorkshop()

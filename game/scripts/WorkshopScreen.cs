@@ -299,6 +299,9 @@ public partial class WorkshopScreen : CanvasLayer
     /// <summary>Démonstration : les scores ne sont pas enregistrés.</summary>
     public bool Demo { get; set; }
 
+    /// <summary>Mesures : le polissoir parcourt la face sans arrêt, la pierre change à chaque image.</summary>
+    internal void BenchPolish(float t) => _game?.Polish(StoneDressing.Width * (0.5f + 0.4f * Mathf.Sin(t * 2)), StoneDressing.Height * (0.5f + 0.4f * Mathf.Cos(t * 3)), 0.016f);
+
     /// <summary>Captures : une partie avancée de « strikes » coups bien placés, polie si « polish ».</summary>
     public void Play(int level, int strikes, bool polish, bool check, bool finish)
     {

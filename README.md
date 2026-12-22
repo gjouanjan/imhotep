@@ -57,6 +57,36 @@ démontée puis rebâtie. Les étapes sont décrites par le bloc facultatif `pro
 
 ![La pyramide à six gradins enveloppe celle à quatre gradins](docs/captures/projets.png)
 
+## Trois vues et une pyramide qui s'ouvre
+
+- **Extérieur** : le chantier.
+- **Coupe** : le monument sur sa dalle de désert, ses appartements souterrains dessous, le chantier toujours en marche.
+- **Intérieur** : les salles à leur taille réelle, à la lueur des torches ; la souris porte une lampe. Un clic sur une salle ouvre sa fiche.
+
+`Tab` passe d'une vue à l'autre. `C` ouvre la pyramide en son milieu : le mastaba et les quatre gradins apparaissent, chacun
+dans sa teinte, à l'intérieur des six gradins. Les terrassiers creusent les salles, puis les parent (calcaire, faïence bleue,
+stèles, caveau de granit). Le plan est simplifié : quelques salles représentent les kilomètres de galeries. Il est décrit par le bloc facultatif `souterrain` de `djeser.json`.
+
+![Coupe du monument et de ses appartements](docs/captures/coupe.png)
+![Appartements souterrains](docs/captures/interieur.png)
+
+## Connaissances du chantier
+
+Huit savoir-faire en quatre familles (`game/data/connaissances.json`), touche `K`. Rien ne s'achète : le chantier apprend en
+travaillant, ou en menant un **essai** avec des ouvriers de la réserve, qui peut échouer et enseigne quand même une partie.
+Certaines phases exigent une connaissance (`exige` dans le JSON du monument) ; sans essai, les équipes tâtonnent et finissent toujours
+par trouver, le jeu ne se bloque donc jamais. Chaque fiche dit ce qui est attesté et ce qui est supposé.
+
+![Connaissances](docs/captures/connaissances.png)
+
+## Mini-jeu : l'atelier du tailleur
+
+Touche `T`, facultatif. Dresser une face de calcaire : pointerolle, ciseau plat, polissoir, règle enduite d'ocre rouge qui marque ce
+qui dépasse, arêtes qui sautent si l'on frappe trop fort. Trois niveaux, une note sur 100, trois étoiles. Le chantier est figé
+pendant la partie et reprend dans l'état exact où on l'a laissé.
+
+![Atelier du tailleur](docs/captures/atelier.png)
+
 ## Ajouter un monument
 
 Copier `game/data/monuments/djeser.json`, changer les valeurs (base, gradins, matériaux, rampe, phases) et lancer avec
@@ -121,7 +151,10 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | --- | --- |
 | Molette | Zoom |
 | ZQSD, WASD ou flèches, clic milieu | Déplacer la caméra |
-| Tab | Vue surface ou souterrain |
+| Tab | Vue extérieure, coupe, intérieur |
+| C | Ouvrir ou refermer la pyramide |
+| K | Connaissances du chantier |
+| T | Atelier du tailleur (mini-jeu) |
 | Espace, 1, 2, 3, 4 | Pause et vitesses ×1, ×2, ×3, ×5 |
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
@@ -214,6 +247,9 @@ Le benchmark enchaîne 4 plans de caméra (vue d'ensemble, monument, porteurs en
 désactive la synchro verticale pour mesurer la marge réelle, puis écrit un rapport Markdown dans :
 `%APPDATA%\Godot\app_userdata\Imhotep - prototype technique\bench\`.
 
+Les autres écrans (carte, Vallée des Rois, coupe, appartements, atelier) se mesurent avec
+`-- --mesures 5 --prebuilt 0.6 --advance 20 --dig 1 --learn` (5 secondes par écran).
+
 Options : `--monument djeser_benchmark --workers 500 --sledges 60 --prebuilt 0.8 --seed 1234`.
 
 **Important :** lancé depuis l'éditeur, le jeu tourne en build *debug*, plus lent. Pour la mesure de référence,
@@ -226,7 +262,7 @@ gratuits) et lancer `build/windows/Imhotep.exe -- --bench 40`.
 dotnet test tests/Imhotep.Simulation.Tests
 ```
 
-78 tests, dont : construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
+94 tests, dont : connaissances et essais, règles du mini-jeu, construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
 des fichiers JSON, déterminisme, sauvegarde exacte et reprise identique, refus d'un fichier corrompu, budget de performance.
 Ils tournent aussi automatiquement sur GitHub à chaque push.
 
