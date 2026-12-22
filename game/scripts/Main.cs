@@ -118,6 +118,7 @@ public partial class Main : Node2D, IMonumentScene
                 "galerie" => Iso.ToScreen(Sim.ShaftX + 6, Sim.ShaftY + 2),
                 "ensemble" => Iso.ToScreen(Sim.Config.MapWidth / 2f, Sim.Config.MapHeight / 2f),
                 "monument" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW / 2f, Sim.Plan.TileY0 + Sim.Plan.TileD / 2f),
+                "arete" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW - 1f, Sim.Plan.TileY0 + Sim.Plan.TileD - 1f),
                 "rampe" => Iso.ToScreen(Sim.Site.CorridorTiles.X0 + 2f, Sim.Site.BandCenterY),
                 "village" => Iso.ToScreen(Sim.Site.EntryX - 3f, Sim.Site.YardTiles.Y1 + 17f),
                 "entrepot" => Iso.ToScreen(Sim.Site.YardTiles.X1 - 3f, Sim.Site.YardTiles.Y0 + 3f),

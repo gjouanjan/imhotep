@@ -17,7 +17,7 @@ void vertex() {
 	local = UV * 64.0;
 	// y : 0 = plein soleil, 1 = dominé par le gradin voisin, 2 = tranche d'une coupe, éclairée de face.
 	dominated = step(0.5, INSTANCE_CUSTOM.y) * step(INSTANCE_CUSTOM.y, 1.5);
-	stone = step(INSTANCE_CUSTOM.x, 11.5) * step(INSTANCE_CUSTOM.y, 1.5);
+	stone = max(step(INSTANCE_CUSTOM.x, 11.5), step(191.5, INSTANCE_CUSTOM.x)) * step(INSTANCE_CUSTOM.y, 1.5);
 	UV = (cell * 66.0 + 1.0 + UV * 64.0) / atlas;
 }
 

@@ -8,8 +8,8 @@ public static class BlockArt
     public const int Selection = 44;
     private const int WedgeSteps = 3;
     // Cases propres à blocs_lisse.png (outils/sprites/pyramide_lisse.py).
-    private const int Bedrock = 48, Granite = 52, Slopes = 64, Wrap = 128, WrapFlat = 3;
-    public const int RowsPlain = 3, RowsSmooth = 12;
+    private const int Bedrock = 48, Granite = 52, Slopes = 64, Wrap = 128, WrapFlat = 3, Bonded = 192, BondedPerKind = 16;
+    public const int RowsPlain = 3, RowsSmooth = 15;
 
     public static int Rock(int bx, int by, int layer) => Bedrock + Variant(bx, by, layer);
     public static int GraniteBeam(int bx, int by, int layer) => Granite + Variant(bx, by, layer);
@@ -29,6 +29,24 @@ public static class BlockArt
 
     public static int Stone(int bx, int by, int layer, bool casing, bool finished) =>
         (!casing ? Core : finished ? FinishedCasing : RawCasing) + Variant(bx, by, layer);
+
+    /// <summary>
+    /// Bloc en vraies pierres (outils/sprites/appareil.py) : joints décalés d'un lit à l'autre. (dx, dy) : côtés libres du
+    /// bloc dans son assise ; un bloc qui a deux côtés libres forme une arête et reçoit de grandes pierres d'angle taillées.
+    /// </summary>
+    public static int BondedStone(int bx, int by, int layer, bool casing, bool finished, int dx, int dy)
+    {
+        uint pick = (uint)(bx * 73856093 ^ by * 19349663 ^ layer * 83492791) >> 5;
+        uint piece = (dx, dy) switch
+        {
+            (1, 1) => 8 + pick % 3,
+            (-1, 1) => 11 + pick % 2,
+            (1, -1) => 13 + pick % 2,
+            (-1, -1) => 15,
+            _ => pick % 8,
+        };
+        return Bonded + (!casing ? 0 : finished ? 2 : 1) * BondedPerKind + (int)piece;
+    }
 
     /// <summary>Tronçon de rampe ; « wedge » = position dans la pente, ou -1 pour un palier ou un tronçon enfoui.</summary>
     public static int RampPiece(int column, int row, int width, int wedge, int run)
