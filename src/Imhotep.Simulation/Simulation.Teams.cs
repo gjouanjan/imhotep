@@ -322,7 +322,20 @@ public sealed partial class Simulation
         float rope = RopeLength(s), ux = spot.Ux, uy = spot.Uy;
         float lanes = 2f * (spot.Column >= 0 ? Plan.Wrap!.LaneOffset : spot.Shared ? Site.LaneOffset : 0.3f);
         // Écart vers la voie descendante, à gauche quand on monte.
-        float side = Math.Clamp(lanes + spot.Local(sl.X[s], sl.Y[s]).right, -0.87f * rope, 0.87f * rope), back = MathF.Sqrt(rope * rope - side * side);
+        float side = Math.Clamp(lanes + spot.Local(sl.X[s], sl.Y[s]).right, -0.87f * rope, 0.87f * rope);
+        // Contre la butte de roche, on cherche de quel côté l'équipe tient, corde tendue.
+        if (!spot.Shared)
+        {
+            bool Clear(float to)
+            {
+                float along = MathF.Sqrt(rope * rope - to * to);
+                for (float t = 0.25f; t <= 1f; t += 0.25f)
+                    if (InOldCore(sl.X[s] + (uy * to - ux * along) * t, sl.Y[s] - (ux * to + uy * along) * t)) return false;
+                return true;
+            }
+            foreach (float to in new[] { side, 0f, -side, 0.87f * rope, -0.87f * rope, rope, -rope }) if (Clear(to)) { side = to; break; }
+        }
+        float back = MathF.Sqrt(rope * rope - side * side);
         sl.LeadX[s] = sl.X[s] - ux * back + uy * side;
         sl.LeadY[s] = sl.Y[s] - uy * back - ux * side;
         sl.HeadX[s] = -ux; sl.HeadY[s] = -uy;
@@ -342,7 +355,7 @@ public sealed partial class Simulation
         {
             int i = Sledges.CrewOf(s, k);
             if (i < 0 || Workers.State[i] != WorkerState.InTeam) continue;
-            var (fx, fy) = CrewSpot(s, k);
+            var (fx, fy) = OutOfCore(Sledges.X[s], Sledges.Y[s], CrewSpot(s, k)); // au bord de la roche, on se serre
             if (Distance(Workers.X[i], Workers.Y[i], fx, fy) > 0.7f * Body) return false;
         }
         return true;

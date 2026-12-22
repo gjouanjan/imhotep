@@ -383,4 +383,18 @@ public class SimulationTests
         for (int t = 0; t < 400; t++) { sim.Step(); copy.Step(); }
         Assert.Equal(SaveSystem.StateHash(sim), SaveSystem.StateHash(copy));
     }
+
+    /// <summary>À l'échelle réelle, ×1 est le temps réel : un marcheur fait 5 km/h.</summary>
+    [Fact]
+    public void A_l_echelle_reelle_la_vitesse_1_est_le_temps_reel()
+    {
+        var plan = TestData.Djeser;
+        plan.BlockMeters = 5.007f;
+        var sim = new Simulation(new SimConfig { Monument = plan, Seed = 7 });
+        for (int image = 0; image < 60 * 60; image++) sim.Advance(1 / 60.0);
+        Assert.InRange(sim.SiteSeconds, 58, 62);                                    // une minute devant l'écran, une minute de chantier
+        Assert.InRange(1.9 * 2 * 5.007 * sim.Pace, 1.3, 1.45);                      // mètres par seconde
+        Assert.Contains(14, sim.SpeedLevels);
+        Assert.Equal(1f, new Simulation(new SimConfig { Monument = TestData.Djeser, Seed = 7 }).Pace);
+    }
 }

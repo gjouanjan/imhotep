@@ -71,7 +71,7 @@ public partial class Scenery : Node
         Plants();
         Animals();
         People();
-        Refresh(0, new Rect2(), 1);
+        Refresh(0, new Rect2(), 1, 1f);
     }
 
     // ------------------------------------------------------------------ pose
@@ -385,7 +385,7 @@ public partial class Scenery : Node
 
     // ------------------------------------------------------------------ animation
 
-    public void Refresh(double delta, Rect2 view, int gameSpeed)
+    public void Refresh(double delta, Rect2 view, int gameSpeed, float pace)
     {
         float dt = (float)delta * Math.Min(gameSpeed, 3);
         _time += dt;
@@ -399,7 +399,8 @@ public partial class Scenery : Node
             l.Shown = f;
             SpriteBank.Show(l.Sprite, l.Frames[f], l.Flip);
         }
-        foreach (var w in _strollers) Stroll(w, dt);
+        float moved = (float)delta * Math.Min(pace, 3f);
+        foreach (var w in _strollers) Stroll(w, moved);
         foreach (var b in _birds)
         {
             b.At += b.Velocity * dt;
@@ -409,7 +410,7 @@ public partial class Scenery : Node
         }
         foreach (var b in _boats)
         {
-            b.Y = Mathf.PosMod(b.Y + b.Speed * dt + 8, _sim.Config.MapHeight + 16) - 8;
+            b.Y = Mathf.PosMod(b.Y + b.Speed * moved + 8, _sim.Config.MapHeight + 16) - 8;
             b.Sprite.Position = Iso.ToScreen(b.X, b.Y) + new Vector2(0, 2f * Mathf.Sin(_time * 1.4f + b.X));
             SpriteBank.Show(b.Sprite, SpriteBank.Get(b.Name), b.Flip);
         }
