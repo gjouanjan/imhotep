@@ -50,17 +50,14 @@ public sealed partial class Simulation
 
     /// <summary>
     /// Seuil de l'assise au bout du tronçon c : on quitte la rampe droit vers le cœur, jamais en biais par-dessus le vide.
-    /// Ceux qui entrent passent devant, ceux qui sortent un peu plus bas : ils ne se croisent pas nez à nez.
+    /// Ceux qui entrent passent devant, ceux qui sortent juste derrière : ils ne se croisent pas nez à nez.
     /// </summary>
     private (float x, float y) Doorstep(int c, int lane)
     {
         var col = Plan.Wrap!.Columns[c];
-        float t = IsCorner(c) ? 0f : lane == UpLane ? 0.3f : col.Top < WorkLayer ? 0f : -0.7f; // rampe en retard d'une assise : on sort par son extrémité
+        float t = IsCorner(c) ? 0f : lane == UpLane ? 0.35f : 0f;
         return (col.X + col.InX * 1.5f + Along[col.Face].x * t, col.Y + col.InY * 1.5f + Along[col.Face].y * t);
     }
-
-    /// <summary>Tronçon par lequel on rejoint la descente depuis le seuil.</summary>
-    private int ExitColumn(int c) => c >= 2 && Plan.Wrap!.Columns[c].Top >= WorkLayer && !IsCorner(c) && !IsCorner(c - 2) && Plan.Wrap!.Columns[c - 2].Face == Plan.Wrap.Columns[c].Face ? c - 2 : c;
 
     private bool OnWrap(float x, float y) => Plan.Wrap!.ColumnAt((int)MathF.Floor(x * 2f), (int)MathF.Floor(y * 2f)) is >= 0 and var c && Plan.Wrap.Columns[c].Reach <= WorkLayer + 1;
 
@@ -199,14 +196,11 @@ public sealed partial class Simulation
         int c = WrapIndex(x, y);
         if (c >= 0)
         {
-            if (!OnWrap(x, y))
-            {
-                WalkAround(legs, x, y, Doorstep(c, -UpLane).x, Doorstep(c, -UpLane).y);
-                c = ExitColumn(c);
-            }
+            // Les dernières pierres posées dépassent d'une assise : on ne rejoint la rampe que par son extrémité.
+            if (!OnWrap(x, y)) WalkAround(legs, x, y, Doorstep(c, -UpLane).x, Doorstep(c, -UpLane).y);
             FollowWrap(legs, c, -1);
         }
-        else if (x > edge || x > edge - 2f && MathF.Abs(Sledges.LeadY[s] - Site.BandCenterY + Site.LaneOffset) > 0.6f) // l'assise a pu changer entre-temps
+        else if (x > edge || x > edge - 2f && MathF.Abs(Sledges.LeadY[s] - Site.BandCenterY + Site.LaneOffset) > 0.35f) // l'assise a pu changer entre-temps
         {
 // On se présente droit devant la rampe, du côté de ceux qui descendent, sans couper la file qui monte.
             float down = Site.BandCenterY - Site.LaneOffset, lx = Sledges.LeadX[s], ly = Sledges.LeadY[s];
@@ -264,7 +258,15 @@ public sealed partial class Simulation
         int bx = (int)MathF.Floor(x * 2f), by = (int)MathF.Floor(y * 2f);
         var c = Plan.Courses[Math.Min(Site.CurrentCourse, Plan.Courses.Count) - 1];
         if (bx >= c.X0 && bx < c.X1 && by >= c.Y0 && by < c.Y1) return false;
-        return bx >= Plan.OriginBX && !OnWrapWay(x, y) && !(bx < c.X0 && by >= Site.BandY0 && by < Site.BandY0 + Site.BandWidth);
+        if (bx < Plan.OriginBX || OnWrapWay(x, y) || bx < c.X0 && by >= Site.BandY0 && by < Site.BandY0 + Site.BandWidth) return false;
+        // Dans les virages, la rampe affleure le gradin : on peut y poser le pied.
+        float h = Site.SurfaceHeight(x, y);
+        for (int k = 0; k < 9; k++)
+        {
+            float nx = x + (k % 3 - 1) * 0.5f, ny = y + (k / 3 - 1) * 0.5f;
+            if (OnWrapWay(nx, ny) && MathF.Abs(Site.SurfaceHeight(nx, ny) - h) < 0.6f) return false;
+        }
+        return true;
     }
 
     private bool OnWrapWay(float x, float y) =>
