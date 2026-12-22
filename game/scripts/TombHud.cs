@@ -10,11 +10,14 @@ public partial class TombHud : CanvasLayer
     public const int PanelWidth = 380;
 
     private TombScene _scene = null!;
-    private Label _phase = null!, _supplies = null!, _why = null!, _room = null!, _speed = null!, _message = null!;
+    private Label _phase = null!, _phaseDesc = null!, _bannerText = null!, _supplies = null!, _why = null!, _room = null!, _speed = null!, _message = null!;
     private ProgressBar _progress = null!;
     private readonly Dictionary<Role, (Label count, Label tasks)> _roles = new();
     private readonly List<Button> _rooms = new();
     private double _refresh;
+    private PanelContainer _banner = null!;
+    private float _doneAt = -1;
+    private bool _sawWork;
 
     private TombSimulation Sim => _scene.Sim;
 
@@ -33,12 +36,15 @@ public partial class TombHud : CanvasLayer
         panel.AddChild(box);
 
         TombUi.Label(box, 19, $"{def.Number}, {def.Name}", true);
-        TombUi.Label(box, 13, def.Period, true, TombUi.Soft);
+        TombUi.Label(box, 13, $"{def.Location} · {def.Period}", true, TombUi.Soft);
         _phase = TombUi.Label(box, 15);
+        _phaseDesc = TombUi.Label(box, 12, "", true);
         _progress = TombUi.Progress(box);
         _supplies = TombUi.Label(box, 13, "", true);
-        _why = TombUi.Label(box, 13, "", true, TombUi.Alert);
+        TombUi.Label(box, 13, "Pourquoi ça ralentit ?");
+        _why = TombUi.Label(box, 12, "", true, TombUi.Alert);
         box.AddChild(new HSeparator());
+        TombUi.Label(box, 14, "Organisation du chantier");
 
         var auto = new CheckBox { Text = "Le contremaître répartit les ouvriers", ButtonPressed = Sim.AutoAssign, FocusMode = Control.FocusModeEnum.None };
         foreach (var k in new[] { "font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color" }) auto.AddThemeColorOverride(k, TombUi.Ink);
@@ -84,12 +90,21 @@ public partial class TombHud : CanvasLayer
         TombUi.Button(row, "Tout voir (C)", () => _scene.FrameTomb(), 13);
         _message = TombUi.Label(box, 12, "", true, TombUi.Soft);
 
-        _speed = new Label { Position = new Vector2(12, 104) };
-        _speed.AddThemeFontSizeOverride("font_size", 16);
+        _speed = new Label { HorizontalAlignment = HorizontalAlignment.Center, AnchorLeft = 0.5f, AnchorRight = 0.5f, OffsetLeft = -160, OffsetRight = 160, OffsetTop = 8 };
+        _speed.AddThemeFontSizeOverride("font_size", 18);
         _speed.AddThemeColorOverride("font_color", new Color("fff3d6"));
         _speed.AddThemeColorOverride("font_outline_color", TombUi.Ink);
         _speed.AddThemeConstantOverride("outline_size", 6);
         AddChild(_speed);
+        _banner = TombUi.Panel();
+        _banner.AnchorLeft = _banner.AnchorRight = 0.5f;
+        _banner.OffsetTop = _banner.OffsetBottom = 48;
+        _banner.GrowHorizontal = Control.GrowDirection.Both;
+        _bannerText = TombUi.Label(_banner, 22);
+        _bannerText.HorizontalAlignment = HorizontalAlignment.Center;
+        _bannerText.CustomMinimumSize = new Vector2(460, 0);
+        _banner.Visible = false;
+        AddChild(_banner);
         Update();
     }
 
@@ -111,13 +126,21 @@ public partial class TombHud : CanvasLayer
     private void Update()
     {
         var def = Sim.Config.Tomb;
-        _phase.Text = Sim.PhaseLabel;
+        var phase = Sim.Phase;
+        _phase.Text = Sim.IsComplete ? phase.Name : $"Phase {phase.Number}/{TombSimulation.PhaseCount} : {phase.Name}";
+        _phaseDesc.Text = phase.Description;
         _progress.Value = Sim.Progress;
         _supplies.Text = $"Huile {Sim.Oil:F0}   Plâtre {Sim.Plaster:F0}   Pigments {Sim.Pigments:F0}   (livraison : {Math.Max(0, Sim.DeliveryTimer):F0} s)\n" +
                          $"Roche creusée : {Sim.DugCells} m² sur {Sim.Stage.Length}. Paniers sortis : {Sim.DumpedBaskets}.";
         var why = Sim.Blockers();
-        _why.Visible = why.Count > 0;
-        _why.Text = string.Join("\n", why.Take(3));
+        _why.Text = why.Count > 0 ? "• " + string.Join("\n• ", why.Take(3)) : Sim.IsComplete ? "Chantier terminé." : "Rien à signaler : le chantier tourne.";
+        _why.AddThemeColorOverride("font_color", why.Count > 0 ? TombUi.Alert : TombUi.Ink);
+        // La durée n'est connue que si l'on a vu le chantier s'achever, pas si l'on revisite une tombe finie.
+        if (!Sim.IsComplete) _sawWork = true;
+        else if (_doneAt < 0) _doneAt = Sim.GameSeconds;
+        _banner.Visible = Sim.IsComplete;
+        if (Sim.IsComplete)
+            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{Sim.Stage.Length} m² creusés en {(int)(_doneAt / 60)} min de jeu." : "");
         foreach (var (r, l) in _roles)
         {
             l.count.Text = Sim.CountRole(r).ToString();
@@ -138,6 +161,6 @@ public partial class TombHud : CanvasLayer
         }
         _message.Visible = _scene.Message.Length > 0;
         _message.Text = _scene.Message;
-        _speed.Text = Sim.Speed == 0 ? "Pause (Espace)" : $"Vitesse ×{Sim.Speed}   (Espace, 1 à 4)";
+        _speed.Text = Sim.Speed == 0 ? "⏸ Pause" : $"Vitesse ×{Sim.Speed}   ·   {(int)(Sim.GameSeconds / 60)} min {(int)Sim.GameSeconds % 60:00} s";
     }
 }

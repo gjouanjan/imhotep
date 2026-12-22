@@ -1,5 +1,6 @@
 using System.Globalization;
 using Godot;
+using Imhotep.Simulation.Campaign;
 using Imhotep.Simulation.Excavation;
 
 namespace Imhotep.Game;
@@ -21,9 +22,12 @@ public partial class ValleyScene : Node2D
     private readonly Dictionary<string, List<Vector2[]>> _outlines = new();
     private readonly Dictionary<string, TombDefinition> _defs = new();
     private int _selected = -1, _hover = -1;
-    private Label _title = null!, _sub = null!, _text = null!, _accuracy = null!, _count = null!;
-    private Button _build = null!, _restart = null!;
-    private Label _sheet = null!;
+    private PanelContainer _scroll = null!, _frame = null!;
+    private TextureRect _picture = null!;
+    private Label _title = null!, _sub = null!, _text = null!, _accuracy = null!, _status = null!;
+    private Button _build = null!, _restart = null!, _history = null!;
+    private readonly Dictionary<string, EraTile> _reigns = new();
+    private KnowledgeLayer _knowledge = null!;
 
     public override void _Ready()
     {
@@ -46,7 +50,7 @@ public partial class ValleyScene : Node2D
         _camera = new IsoCamera { Name = "Camera", TargetZoom = 1.25f };
         AddChild(_camera);
         var kings = _map.Tombs.First(t => t.Id == "kv10");
-        _camera.Position = EntrancePos(kings) + new Vector2(120, -20);
+        _camera.Position = EntrancePos(kings) + new Vector2(-60, 40);
         _camera.MakeCurrent();
 
         var layer = new CanvasLayer();
@@ -55,85 +59,170 @@ public partial class ValleyScene : Node2D
         _markers.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         layer.AddChild(_markers);
         BuildPanels(layer);
+        _knowledge = new KnowledgeLayer { Name = "Savoir" };
+        _knowledge.Init(new KnowledgeBrowser(on => { _camera.UserControl = on; SetProcessUnhandledInput(on); }), args);
+        AddChild(_knowledge);
+        _knowledge.HideHud(); // le menu a son propre bouton
 
         if (args.TryGetValue("select", out var id)) Select(_map.Tombs.FindIndex(t => t.Id == id), true);
         if (args.TryGetValue("zoom", out var z)) _camera.TargetZoom = float.Parse(z, CultureInfo.InvariantCulture);
-        if (args.ContainsKey("ensemble")) { _camera.Position = new Vector2(2210, 1330); _camera.TargetZoom = 0.34f; }
+        if (args.ContainsKey("ensemble")) Overview();
         _camera.Zoom = new Vector2(_camera.TargetZoom, _camera.TargetZoom);
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
     }
 
     private static Vector2 EntrancePos(ValleyMap.Entry t) => new Vector2(t.Screen[0], t.Screen[1]) * Pixel;
 
+    private const int ScrollWidth = 420, TextWidth = 340, PictureHeight = 132;
+
+    /// <summary>Même habillage que la carte d'Égypte : rouleau de papyrus à gauche, mosaïque à droite, frise du temps en bas.</summary>
     private void BuildPanels(CanvasLayer layer)
     {
-        var panel = TombUi.Panel();
-        panel.AnchorLeft = panel.AnchorRight = 1;
-        panel.OffsetLeft = -388; panel.OffsetRight = -8; panel.OffsetTop = 8;
-        layer.AddChild(panel);
+        _scroll = new PanelContainer { Theme = MapStyle.Theme, Position = new Vector2(10, 10), CustomMinimumSize = new Vector2(ScrollWidth, 0) };
+        _scroll.AddThemeStyleboxOverride("panel", MapStyle.Framed("rouleau", 40, 44, (ScrollWidth - TextWidth) / 2, 46, 44));
+        layer.AddChild(_scroll);
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 6);
-        panel.AddChild(box);
-        _title = TombUi.Label(box, 20, _map.Name, true);
-        _sub = TombUi.Label(box, 14, "", true, TombUi.Soft);
-        _text = TombUi.Label(box, 14, "", true);
-        _accuracy = TombUi.Label(box, 12, "", true, TombUi.Alert);
-        _build = TombUi.Button(box, "Ouvrir le chantier", () => Open(true), 17);
-        _restart = TombUi.Button(box, "Recommencer depuis le début", () => Open(false), 13);
-        box.AddChild(new HSeparator());
-        _count = TombUi.Label(box, 14, "", true);
-        var order = new[] { "kv20", "kv34", "kv35", "wv22", "kv62", "kv57", "kv17", "kv7", "kv11", "kv9" };
-        foreach (var id in order)
-        {
-            int i = _map.Tombs.FindIndex(t => t.Id == id);
-            var t = _map.Tombs[i];
-            string state = TombSession.IsCompleted(id) ? "  (achevée)" : CampaignSession.HasSavedSite(id) ? "  (en chantier)" : TombSession.Missing(id).Count > 0 ? "  (à venir)" : "";
-            var b = TombUi.Button(box, $"{t.Number}  {t.Occupant}{state}", () => Select(i, true), 13);
-            b.Alignment = HorizontalAlignment.Left;
-        }
-        box.AddChild(new HSeparator());
-        TombUi.Button(box, "Carte d'Égypte (M)", () => CampaignSession.ReturnToMap(GetTree()), 14);
-        TombUi.Button(box, "Voir les plans souterrains (T)", () => _plans.Visible = !_plans.Visible, 14);
+        _scroll.AddChild(box);
+        _title = Text(box, 28);
+        _title.AddThemeFontOverride("font", MapStyle.TitleFont);
+        _title.HorizontalAlignment = HorizontalAlignment.Center;
+        var frame = _frame = new PanelContainer();
+        frame.AddThemeStyleboxOverride("panel", MapStyle.Box(MapStyle.Gold, MapStyle.Ink, 2, 4));
+        box.AddChild(frame);
+        _picture = new TextureRect { StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, CustomMinimumSize = new Vector2(0, PictureHeight) };
+        frame.AddChild(_picture);
+        _sub = Text(box, 18, MapStyle.Faded);
+        _text = Text(box, 20);
+        _accuracy = Text(box, 17, MapStyle.Faded);
+        _status = Text(box, 18);
+        _build = Button(box, "Ouvrir le chantier", () => Open(true), gold: true);
+        _build.CustomMinimumSize = new Vector2(260, 44);
+        _build.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        _build.AddThemeFontSizeOverride("font_size", 23);
+        _restart = Button(box, "Recommencer depuis le début", () => Open(false));
+        _history = Button(box, "Lire son histoire", () => _knowledge.OpenPantheon(_map.Tombs[_selected].Id));
 
-        _sheet = new Label { Text = string.Join("\n", _map.Sources) + "\nStrates, ravines et sentiers dessinés pour le jeu.", AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        _sheet.AnchorTop = _sheet.AnchorBottom = 1;
-        _sheet.OffsetLeft = 12; _sheet.OffsetTop = -96; _sheet.OffsetRight = 760; _sheet.OffsetBottom = -6;
-        _sheet.GrowVertical = Control.GrowDirection.Begin;
-        _sheet.VerticalAlignment = VerticalAlignment.Bottom;
-        _sheet.AddThemeFontSizeOverride("font_size", 11);
-        _sheet.AddThemeColorOverride("font_color", new Color("f3e3c2"));
-        _sheet.AddThemeColorOverride("font_outline_color", TombUi.Ink);
-        _sheet.AddThemeConstantOverride("outline_size", 5);
-        layer.AddChild(_sheet);
+        var tools = new PanelContainer { Theme = MapStyle.Theme, AnchorLeft = 1, AnchorRight = 1, GrowHorizontal = Control.GrowDirection.Begin, OffsetRight = -12, OffsetTop = 12 };
+        tools.AddThemeStyleboxOverride("panel", MapStyle.Framed("mosaique", 24, 24, 28, 28, 28));
+        layer.AddChild(tools);
+        var menu = new VBoxContainer();
+        menu.AddThemeConstantOverride("separation", 4);
+        tools.AddChild(menu);
+        Button(menu, "Carte d'Égypte (M)", () => CampaignSession.ReturnToMap(GetTree()));
+        Button(menu, "Panthéon du savoir (P)", () => _knowledge.OpenPantheon());
+        Button(menu, "Toute la vallée", Overview);
+        Button(menu, "Plans souterrains (T)", () => _plans.Visible = !_plans.Visible);
+
+        BuildReigns(layer);
+
+        var credits = new Label { Text = string.Join("\n", _map.Sources) + "\nStrates, ravines et sentiers dessinés pour le jeu.", Theme = MapStyle.Theme, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = Control.MouseFilterEnum.Ignore };
+        credits.AnchorLeft = credits.AnchorRight = 1;
+        credits.OffsetLeft = -262; credits.OffsetRight = -14; credits.OffsetTop = 330;
+        credits.AddThemeFontSizeOverride("font_size", 14);
+        credits.AddThemeColorOverride("font_color", new Color("f3e3c2"));
+        credits.AddThemeColorOverride("font_outline_color", TombUi.Ink);
+        credits.AddThemeConstantOverride("outline_size", 5);
+        layer.AddChild(credits);
         Select(-1, false);
+    }
+
+    /// <summary>Les dix tombes sur la ligne du temps, dans l'ordre et aux dates de la campagne.</summary>
+    private void BuildReigns(CanvasLayer layer)
+    {
+        var stack = new VBoxContainer { Theme = MapStyle.Theme, MouseFilter = Control.MouseFilterEnum.Ignore, AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 1, AnchorBottom = 1, GrowHorizontal = Control.GrowDirection.Both, GrowVertical = Control.GrowDirection.Begin, OffsetBottom = -10 };
+        stack.AddThemeConstantOverride("separation", -8);
+        layer.AddChild(stack);
+        var tab = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        tab.AddThemeStyleboxOverride("panel", MapStyle.Framed("onglet", 22, 8, 36, 8, 4, tiled: false));
+        stack.AddChild(tab);
+        int done = _defs.Keys.Count(TombSession.IsCompleted);
+        var title = new Label { Text = $"Les tombes royales au fil des règnes   {done} achevée{(done > 1 ? "s" : "")} sur {_defs.Count}" };
+        title.AddThemeColorOverride("font_color", MapStyle.GoldLight);
+        tab.AddChild(title);
+        var bar = new PanelContainer { CustomMinimumSize = new Vector2(0, 104) };
+        bar.AddThemeStyleboxOverride("panel", MapStyle.Framed("frise", 28, 16, 30, 16, 14, tiled: false));
+        stack.AddChild(bar);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 0);
+        bar.AddChild(row);
+        foreach (var m in CampaignSession.Definition.Monuments.Where(m => _defs.ContainsKey(m.Id)).OrderBy(m => m.Year))
+        {
+            int i = _map.Tombs.FindIndex(t => t.Id == m.Id);
+            var tile = new EraTile(new CampaignDefinition.EraDef { Id = m.Id, Name = King(_map.Tombs[i]), Dates = $"{_map.Tombs[i].Number} · vers {-m.Year}" }) { ShowCount = false };
+            tile.Pressed += () => Select(i, true);
+            row.AddChild(tile);
+            _reigns[m.Id] = tile;
+        }
+    }
+
+    private static string King(ValleyMap.Entry t) => t.Occupant.Split(" et ")[^1];
+
+    private static Label Text(Node parent, int size, Color? color = null)
+    {
+        var l = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(TextWidth, 0) };
+        l.AddThemeFontSizeOverride("font_size", size);
+        if (color is { } c) l.AddThemeColorOverride("font_color", c);
+        parent.AddChild(l);
+        return l;
+    }
+
+    private static Button Button(Node parent, string text, Action pressed, bool gold = false)
+    {
+        var b = new Button { Text = text, FocusMode = Control.FocusModeEnum.None };
+        MapStyle.Carve(b, gold);
+        b.Pressed += pressed;
+        parent.AddChild(b);
+        return b;
+    }
+
+    private void Overview()
+    {
+        _camera.TargetZoom = 0.3f;
+        _camera.Position = new Vector2(2210 - 40 / _camera.TargetZoom, 1330 + 40 / _camera.TargetZoom);
     }
 
     private void Select(int i, bool center)
     {
         _selected = i;
-        int done = _map.Tombs.Count(t => t.Buildable && TombSession.IsCompleted(t.Id));
-        _count.Text = $"Tombes à construire, par ordre de règne : {done} achevée{(done > 1 ? "s" : "")} sur {_defs.Count}";
         bool any = i >= 0;
         var e = any ? _map.Tombs[i] : null;
-        _title.Text = any ? $"{e!.Number}, {e.Occupant}" : _map.Name;
-        _sub.Text = any ? $"{(e!.Dynasty == "Inconnue" ? "Époque inconnue" : e.Dynasty + " dynastie")}, entrée vers {e.Altitude:F0} m d'altitude" : "Rive ouest de Thèbes, au pied de la Cime";
-        _text.Text = !any ? "Du XVIe au XIe siècle avant notre ère, les rois du Nouvel Empire y font creuser leurs tombes. Cliquez sur une entrée pour voir sa fiche."
-            : e!.Buildable ? _defs[e.Id].Context : e.Note;
+        bool royal = any && e!.Buildable;
+        var monument = royal ? CampaignSession.Definition.Monument(e!.Id) : null;
+        var missing = royal ? TombSession.Missing(e!.Id) : Array.Empty<string>();
+        bool done = royal && TombSession.IsCompleted(e!.Id), saved = royal && CampaignSession.HasSavedSite(e!.Id);
+
+        _title.Text = monument?.Name ?? (any ? $"{e!.Number}, {e.Occupant}" : _map.Name);
+        _picture.Texture = royal ? MapStyle.MonumentPicture(e!.Id) : null;
+        _frame.Visible = _picture.Texture != null;
+        _sub.Text = monument != null ? $"{monument.DateText} · {monument.Pharaoh}\n{e!.Dynasty} dynastie, entrée vers {e.Altitude:F0} m d'altitude"
+            : any ? $"{(e!.Dynasty == "Inconnue" ? "Époque inconnue" : e.Dynasty + " dynastie")}, entrée vers {e.Altitude:F0} m d'altitude" : "Rive ouest de Thèbes, au pied de la Cime";
+        _text.Text = monument?.Context ?? (any ? e!.Note : "Du XVIe au XIe siècle avant notre ère, les rois du Nouvel Empire y font creuser leurs tombes. Clique sur une entrée, ou sur un règne de la frise.");
         _text.Visible = _text.Text.Length > 0;
         _accuracy.Text = any ? e!.AccuracyLabel : "";
         _accuracy.Visible = _accuracy.Text.Length > 0;
-        var missing = any && e!.Buildable ? TombSession.Missing(e.Id) : Array.Empty<string>();
-        if (missing.Count > 0)
+        (_status.Text, var color) = !royal ? ("", MapStyle.Faded)
+            : done ? ("Monument achevé.", MapStyle.Green)
+            : missing.Count > 0 ? ("À achever avant : " + string.Join(", ", missing.Select(m => CampaignSession.Definition.Monument(m).Name)) + ".", MapStyle.Red)
+            : ("Chantier ouvert.", MapStyle.Green);
+        _status.AddThemeColorOverride("font_color", color);
+        _status.Visible = royal;
+        _build.Visible = royal && missing.Count == 0;
+        _build.Text = done ? "Revoir le chantier" : saved ? "Reprendre le chantier" : "Ouvrir le chantier";
+        _restart.Visible = _build.Visible && saved;
+        _history.Visible = royal;
+        foreach (var (id, tile) in _reigns)
         {
-            _accuracy.Text = "À achever d'abord : " + string.Join(", ", missing.Select(m => CampaignSession.Definition.Monument(m).Name)) + ".";
-            _accuracy.Visible = true;
+            bool built = TombSession.IsCompleted(id);
+            tile.Show(built ? 1 : 0, 1, built || TombSession.Missing(id).Count == 0, any && id == e!.Id);
         }
-        _build.Visible = any && e!.Buildable;
-        _build.Disabled = missing.Count > 0;
-        bool save = any && CampaignSession.HasSavedSite(e!.Id);
-        _build.Text = save ? "Reprendre le chantier" : "Ouvrir le chantier";
-        _restart.Visible = _build.Visible && save;
-        if (any && center) _camera.Position = EntrancePos(e!) + new Vector2(190 / _camera.TargetZoom, 0);
+        // Le rouleau et la frise prennent la gauche et le bas : la tombe vient au centre de l'espace libre.
+        if (any && center)
+        {
+            _camera.TargetZoom = Math.Max(_camera.TargetZoom, 1.1f); // depuis la vue d'ensemble, on s'approche
+            _camera.Position = EntrancePos(e!) + new Vector2(-90, 60) / _camera.TargetZoom;
+        }
+        _scroll.ResetSize();
         _plans.QueueRedraw();
     }
 
@@ -220,18 +309,19 @@ public partial class ValleyScene : Node2D
             var v = Valley;
             var xf = GetViewport().GetCanvasTransform();
             float zoom = v._camera.Zoom.X;
-            var font = ThemeDB.FallbackFont;
+            var font = MapStyle.Theme.DefaultFont;
             var taken = new List<Rect2>();
             // Flèche du nord : la vue est tournée, le nord n'est pas en haut.
             var (nx, ny) = v._map.Project(1, 0, 0);
             var north = new Vector2(nx, ny).Normalized();
-            var foot = new Vector2(50, 60);
+            var foot = new Vector2(Size.X - 110, 280);
             var tip = foot + north * 26;
             var side0 = north.Orthogonal() * 8;
             DrawCircle(foot, 34, new Color(TombUi.Ink, 0.75f));
             DrawLine(foot - north * 22, tip, new Color("f3e3c2"), 3);
             DrawColoredPolygon(new[] { tip, tip - north * 14 + side0, tip - north * 14 - side0 }, new Color("f2c230"));
-            DrawString(font, foot + new Vector2(38, 5), "Nord", HorizontalAlignment.Left, -1, 14, new Color("f3e3c2"));
+            DrawStringOutline(font, foot + new Vector2(38, 5), "Nord", HorizontalAlignment.Left, -1, 18, 6, TombUi.Ink);
+            DrawString(font, foot + new Vector2(38, 5), "Nord", HorizontalAlignment.Left, -1, 18, new Color("f3e3c2"));
             // Une étiquette ne recouvre jamais une porte.
             foreach (var t in v._map.Tombs)
             {
@@ -253,8 +343,8 @@ public partial class ValleyScene : Node2D
                 if (zoom < 0.8f) { DrawCircle(p, r + 2, TombUi.Ink); DrawCircle(p, r, color); }
                 if (rank == 0) DrawArc(p, 13, 0, Mathf.Tau, 24, new Color("fff3d6"), 3);
                 if (rank == 3 && zoom < 1.6f) continue;
-                string text = rank < 2 ? $"{t.Number}  {t.Occupant}" : t.Buildable && zoom >= 0.9f ? $"{t.Number} {t.Occupant.Split(" et ")[^1]}" : t.Number;
-                int size = rank < 3 ? 15 : 12;
+                string text = rank < 2 ? $"{t.Number}  {t.Occupant}" : t.Buildable && zoom >= 0.9f ? $"{t.Number} {King(t)}" : t.Number;
+                int size = rank < 3 ? 19 : 16;
                 var ext = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
                 float side = zoom < 0.8f ? 12 : (t.Buildable ? 14 : 10) * zoom + 4;
                 var spots = new[] { new Vector2(side, 3), new Vector2(-side - ext.X, 3), new Vector2(-ext.X / 2, 24), new Vector2(-ext.X / 2, -side - 8), new Vector2(side, 20), new Vector2(-side - ext.X, 20), new Vector2(side, -14), new Vector2(-side - ext.X, -14) };

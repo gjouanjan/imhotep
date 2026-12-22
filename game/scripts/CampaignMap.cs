@@ -62,6 +62,9 @@ public partial class CampaignMap : Node2D
     private float _boatAt, _boatTarget, _boatSpeed;
     private double _time;
     private CampaignMapHud _hud = null!;
+    private KnowledgeLayer _knowledge = null!;
+
+    public void OpenPantheon(string monument = "") => _knowledge.OpenPantheon(monument);
 
     public override void _Ready()
     {
@@ -83,6 +86,11 @@ public partial class CampaignMap : Node2D
         _hud = new CampaignMapHud { Name = "Hud" };
         _hud.Init(this);
         AddChild(_hud);
+
+        _knowledge = new KnowledgeLayer { Name = "Savoir" };
+        _knowledge.Init(new KnowledgeBrowser(on => { Camera.ProcessMode = on ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled; SetProcessUnhandledInput(on); }), args);
+        AddChild(_knowledge);
+        _knowledge.HideHud(); // la carte a son propre bouton
 
         string? justCompleted = CampaignSession.JustCompleted;
         CampaignSession.JustCompleted = null;

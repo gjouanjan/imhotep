@@ -149,6 +149,10 @@ le silex ralentit la taille, et le panneau explique ce qui bloque.
 ![Chantier de KV34](docs/captures/tombe_chantier.png)
 ![Chambre funéraire de Toutânkhamon achevée](docs/captures/tombe_achevee.png)
 
+Les tombes suivent les mêmes règles que les autres monuments : place sur la frise du panthéon et dans l'ordre de campagne, fiche, contexte avant chantier,
+phases du chantier, illustration (`game/assets/carte/monuments/`, produites par `tools/vallee/illustrations.sh`). Tout monument achevé dans la campagne est débloqué
+au panthéon, consultable depuis la carte et la vallée (P). La vallée a sa propre frise des dix règnes.
+
 Dans la campagne, l'ordre historique s'applique. Pour tout essayer sans attendre, depuis la racine du dépôt :
 
 ```

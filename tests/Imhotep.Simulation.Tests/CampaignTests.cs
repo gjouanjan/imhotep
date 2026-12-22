@@ -27,6 +27,27 @@ public class CampaignTests
     }
 
     [Fact]
+    public void Les_dix_tombes_royales_suivent_l_ordre_des_regnes_comme_les_autres_monuments()
+    {
+        string[] reigns = { "kv20", "kv34", "kv35", "wv22", "kv62", "kv57", "kv17", "kv7", "kv11", "kv9" };
+        var def = Egypt;
+        var kb = Knowledge.KnowledgeBase.Load(f => File.ReadAllText(Path.Combine(TestData.RepoRoot, "game", "data", "savoir", f)));
+        var progress = new CampaignProgress(def, id => reigns.Contains(id));
+        for (int i = 0; i < reigns.Length; i++)
+        {
+            string id = reigns[i];
+            if (i > 0) Assert.True(def.Monument(reigns[i - 1]).Year < def.Monument(id).Year);
+            Assert.Equal(MonumentState.Available, progress.StateOf(id));
+            Assert.All(reigns.Skip(i + 1), later => Assert.Equal(MonumentState.Locked, progress.StateOf(later)));
+            progress.Complete(id);
+            // Même traitement que les autres : place sur la frise, fiche complète, image d'archives, illustration.
+            Assert.True(kb.Entry(id)!.HasSheet);
+            Assert.NotEmpty(kb.Sheet(id)!.Images);
+            Assert.True(File.Exists(Path.Combine(TestData.RepoRoot, "game", "assets", "carte", "monuments", id + ".png")), id);
+        }
+    }
+
+    [Fact]
     public void La_carte_generee_place_tous_les_sites_dans_le_cadre()
     {
         var def = Egypt;

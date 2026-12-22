@@ -166,7 +166,7 @@
     { "id": "tombe_royale_amarna", "nom": "Tombe royale d'Akhetaton", "site": "akhetaton", "ere": "amarna", "annee": -1340, "pharaon": "Akhenaton", "apres": ["grand_temple_aton"],
       "contexte": "À l'est, là où le soleil se lève, une tombe familiale où l'on voit le couple royal pleurer une de ses filles." },
 
-    { "id": "kv62", "nom": "Tombe de Toutânkhamon (KV62)", "site": "vallee_des_rois", "ere": "nouvel_empire", "annee": -1323, "pharaon": "Toutânkhamon", "apres": ["kv34", "tombe_royale_amarna"],
+    { "id": "kv62", "nom": "Tombe de Toutânkhamon (KV62)", "site": "vallee_des_rois", "ere": "nouvel_empire", "annee": -1323, "pharaon": "Toutânkhamon", "apres": ["wv22", "tombe_royale_amarna"],
       "contexte": "Une petite tombe, aménagée à la hâte pour un roi mort jeune. Howard Carter la découvre en 1922, presque intacte." },
     { "id": "kv57", "nom": "Tombe d'Horemheb (KV57)", "site": "vallee_des_rois", "ere": "nouvel_empire", "annee": -1292, "pharaon": "Horemheb", "apres": ["kv62"],
       "contexte": "Un axe presque droit remplace le plan coudé. Ses décors inachevés montrent chaque étape du travail des artistes." },

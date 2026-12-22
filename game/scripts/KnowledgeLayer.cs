@@ -15,6 +15,18 @@ public interface IMonumentScene
     bool CameraControl { set; }
 }
 
+/// <summary>Écran sans chantier (carte, vallée) : le panthéon s'y consulte, rien ne s'y achève.</summary>
+public sealed class KnowledgeBrowser : IMonumentScene
+{
+    private readonly Action<bool> _control;
+    /// <param name="control">Reçoit faux quand le panthéon couvre l'écran, vrai quand il se ferme.</param>
+    public KnowledgeBrowser(Action<bool> control) => _control = control;
+    public string MonumentId => "";
+    public bool MonumentComplete => false;
+    public int GameSpeed { get; set; }
+    public bool CameraControl { set => _control(value); }
+}
+
 /// <summary>
 /// Relie le savoir au jeu : contexte présenté avant de poser la première pierre, déblocage quand le
 /// monument est achevé, et panthéon consultable à tout moment (touche P), partie en cours ou en pause (§27.3).
@@ -47,6 +59,14 @@ public partial class KnowledgeLayer : CanvasLayer
         _progress = _demo ? new PantheonProgress() : PantheonProgress.LoadFromFile(ProgressPath);
         if (_demo)
             foreach (var id in _args["unlock"] == "all" ? _kb.Catalogue.Select(m => m.Id) : _args["unlock"].Split(',')) _progress.Complete(_kb, id);
+
+        else
+        {
+            // La campagne fait foi : ce qui y est achevé est débloqué ici, même achevé avant l'arrivée du panthéon.
+            int before = _progress.Completed.Count;
+            foreach (var id in CampaignSession.Progress.Completed) _progress.Complete(_kb, id);
+            if (_progress.Completed.Count > before) _progress.SaveToFile(ProgressPath);
+        }
 
         _open = KnowledgeTheme.Button("Panthéon du savoir (P)", size: 16);
         _open.Position = new Vector2(8, 8);
@@ -89,7 +109,7 @@ public partial class KnowledgeLayer : CanvasLayer
         AddChild(_briefing);
     }
 
-    private void OpenPantheon(string monumentId = "")
+    public void OpenPantheon(string monumentId = "")
     {
         _toast?.QueueFree();
         _toast = null;

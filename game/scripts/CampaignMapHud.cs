@@ -19,6 +19,7 @@ public partial class CampaignMapHud : CanvasLayer
     private VBoxContainer _list = null!;
     private ScrollContainer _scroll = null!;
     private AtlasTexture _picture = null!;
+    private TextureRect _image = null!;
     private Label _region = null!;
     private Button _action = null!, _enter = null!, _colorButton = null!;
     private readonly Dictionary<string, EraTile> _eras = new();
@@ -115,7 +116,7 @@ public partial class CampaignMapHud : CanvasLayer
         frame.AddThemeStyleboxOverride("panel", MapStyle.Box(MapStyle.Gold, MapStyle.Ink, 2, 4));
         parent.AddChild(frame);
         _picture = new AtlasTexture { Atlas = MapStyle.Art("illustrations") };
-        var image = new TextureRect { Texture = _picture, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, ClipContents = true, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, CustomMinimumSize = new Vector2(0, PictureHeight) };
+        var image = _image = new TextureRect { Texture = _picture, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, ClipContents = true, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, CustomMinimumSize = new Vector2(0, PictureHeight) };
         frame.AddChild(image);
         var tag = new PanelContainer();
         tag.AddThemeStyleboxOverride("panel", MapStyle.Box(new Color(MapStyle.PapyrusLight, 0.92f), MapStyle.Ink, 1, 4));
@@ -141,6 +142,7 @@ public partial class CampaignMapHud : CanvasLayer
             MapStyle.Carve(AddButton(box, r.Name, () => _map.FrameSites(p => sites.Contains(p.Id))));
         }
         box.AddChild(new HSeparator());
+        MapStyle.Carve(AddButton(box, "Panthéon du savoir (P)", () => _map.OpenPantheon()));
         _colorButton = AddButton(box, "", _map.ToggleColor);
         MapStyle.Carve(_colorButton);
         RefreshColorButton();
@@ -265,6 +267,7 @@ public partial class CampaignMapHud : CanvasLayer
         _monument.Text = m.Name;
         _facts.Text = $"{m.DateText} · {m.Pharaoh}";
         _context.Text = m.Context;
+        _image.Texture = MapStyle.MonumentPicture(m.Id) ?? _picture;   // à défaut, l'illustration du site
         var state = _map.Progress.StateOf(m.Id);
         bool playable = CampaignSession.IsPlayable(m.Id);
         (_status.Text, var color) = state switch
