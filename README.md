@@ -185,7 +185,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | C | Ouvrir ou refermer la pyramide |
 | K | Connaissances du chantier |
 | T | Atelier du tailleur (mini-jeu) |
-| Espace, 1, 2, 3, 4 | Pause et vitesses ×1, ×2, ×3, ×5 |
+| Espace, 1 à 6 | Pause et vitesses ×1, ×2, ×3, ×5, ×10, ×20 |
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |

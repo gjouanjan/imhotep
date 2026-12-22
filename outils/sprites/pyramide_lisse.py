@@ -10,14 +10,18 @@ L'échelle est celle d'un ouvrier de 1,70 m : un bloc du jeu mesure 5 m, soit qu
 de haut. L'image est donc dessinée quatre fois plus fine (K), pour rester nette quand on s'approche.
 
 Cases (16 par ligne, 66 px de pas, un pixel de marge, le tout × K) :
-  0-44    mêmes cases que blocs.png, ramenées à 25 px
+  12-44   rampe droite et contour de sélection de blocs.png, ramenés à 25 px
   48-51   rocher naturel          52-55  granit d'Assouan
   64-127  parement en biais : (position × 2 + demi-gradin) × 4 variantes
   128-191 rampe enroulée : (face × 4 + place dans la pente, 3 = palier) × 4 (bord extérieur × 2 + parité)
+  192-239 pierres appareillées (voir appareil.py) : 16 cases pour le cœur, le parement brut, le parement dressé ;
+          0-7 en plein mur, 8-10 angle sud-est, 11-12 sud-ouest, 13-14 nord-est, 15 nord-ouest
 """
 from pathlib import Path
 import numpy as np
 from PIL import Image
+
+from appareil import BEDS, LONG, SHORT, check, layout, stones
 
 DIR = Path(__file__).resolve().parents[2] / "game/assets/sprites"
 OLD, H, K = 28, 25, 4
@@ -86,23 +90,99 @@ def rgba(rgb, seen, spread=False):
 CUBE = [(0, 0, 1, 1), (0, 1, 0, 1), (1, 0, 0, 1), (0, 0, -1, 0), (-1, 0, 0, 0), (0, -1, 0, 0)]
 
 
-def shift_cube(c):
-    """Bloc plein : le dessus ne change pas, les faces passent de 28 à 25 px."""
-    hit, x, y, z = cast(CUBE)
-    edge = np.where(xx <= 32, 16 + xx / 2, 16 + (64 - xx) / 2)
-    rows = np.where(hit == 0, yy, edge + (yy - edge) * OLD / H)
-    return rgba(c[np.clip(rows.astype(int), 0, 63), np.arange(64)[None, :]][..., :3], hit >= 0)
-
-
-def lot(stones, k):
-    """Un bloc du jeu, fait de K × K × K vraies pierres tirées parmi « stones »."""
+def lot(pieces, k):
+    """Un bloc du jeu, fait de K × K × K vraies pierres tirées parmi « pieces » (rocher, granit)."""
     pick = np.random.default_rng(300 + k)
     out = Image.new("RGBA", (64 * K, 64 * K))
     for z in range(K):
         for y in range(K):
             for x in range(K):
-                out.alpha_composite(Image.fromarray(stones[pick.integers(len(stones))], "RGBA"), ((x - y) * 32 + 32 * K - 32, (x + y) * 16 + (K - 1 - z) * H))
+                out.alpha_composite(Image.fromarray(pieces[pick.integers(len(pieces))], "RGBA"), ((x - y) * 32 + 32 * K - 32, (x + y) * 16 + (K - 1 - z) * H))
     return np.asarray(out)
+
+
+# ---------------------------------------------------------------- pierres appareillées
+def stretched(tex, w, h, m=3):
+    """Agrandit une pierre peinte sans élargir son contour : les m pixels du bord gardent leur taille."""
+    def axis(n, size):
+        inner = m + (np.arange(n) - m + .5) * (size - 2 * m) / max(1, n - 2 * m)
+        i = np.where(np.arange(n) < m, np.arange(n), np.where(np.arange(n) >= n - m, size - n + np.arange(n), inner))
+        return np.clip(i.astype(int), 0, size - 1)
+    return tex[axis(h, tex.shape[0])[:, None], axis(w, tex.shape[1])[None, :]].astype(float)
+
+
+JOINT = np.array([104, 78, 48.])
+
+
+def masonry(size, rows, pieces, seed, depth, dressed):
+    """Mur ou dallage à plat. rows : (haut, bas, joints, angles), en fractions ; angles : bords (gauche, droite) taillés."""
+    w, h = size
+    img = np.zeros((h, w, 3))
+    rng = np.random.default_rng(seed)
+    for n, (top, bottom, cuts, corner) in enumerate(rows):
+        y0, y1 = round(top * h), round(bottom * h)
+        for u0, u1, shared in stones(cuts):
+            x0, x1 = round(u0 * w), round(u1 * w)
+            pick = np.random.default_rng(900 + n) if shared else rng     # à cheval sur deux blocs : la même pierre des deux côtés
+            angle = corner[0] and u0 == 0 or corner[1] and u1 == 1
+            tex = (dressed if angle else pieces)[pick.integers(4)]
+            stone = stretched(tex, x1 - x0, y1 - y0)
+            stone *= 1.1 if angle else 1 + pick.normal(0, .035)
+            if angle:                                                     # ciselure : une bande lisse borde la pierre taillée
+                rim = np.ones(stone.shape[:2], bool); rim[4:-5, 4:-5] = False
+                stone[rim] = stone[rim] * .72 + np.array([255, 238, 200]) * .28
+            # Joint sombre en bas et à droite, bord éclairé en haut : chaque pierre se détache de ses voisines.
+            stone[-2:] = stone[-2:] * (1 - depth) + JOINT * depth
+            stone[:, -2:] = stone[:, -2:] * (1 - depth) + JOINT * depth
+            stone[:1] = stone[:1] * .7 + 255 * .3 * .95
+            if not angle and x1 - x0 > 8:                                 # coins émoussés, pas ceux des pierres taillées
+                for cy, cx in ((-3, -3), (-3, 0), (0, -3)):
+                    stone[cy, cx] = stone[cy, cx] * .5 + JOINT * .5
+            a, b = max(0, x0), min(w, x1)
+            img[y0:y1, a:b] = stone[:, a - x0:b - x0]
+    return img
+
+
+KINDS = [(0, .62), (4, .62), (8, .4)]     # première case de blocs.png, force des joints : cœur, brut, dressé
+CORNERS = [None] * 8 + [(1, 1)] * 3 + [(-1, 1)] * 2 + [(1, -1)] * 2 + [(-1, -1)]
+walls = [], []                            # faces en plein mur, sud et est : elles se superposent dans n'importe quel ordre
+FLOOR = [0, SHORT, .5, 1 - SHORT, 1]      # rangs du dessus : les joints du lit du haut, à l'est
+
+
+def bonded(kind, n):
+    """Bloc du jeu en vraies pierres : joints décalés, et chaînage d'angle s'il forme une arête (n : voir CORNERS)."""
+    base, depth = KINDS[kind]
+    corner, seed = CORNERS[n] or (0, 0), kind * 40 + n
+    sides, tops = [unwrap_side(base + v) for v in range(4)], [unwrap_top(base + v)[3:-3, 3:-3] for v in range(4)]  # sans le contour en escalier
+    cut_sides, cut_tops = [unwrap_side(8 + v) for v in range(4)], [unwrap_top(8 + v)[3:-3, 3:-3] for v in range(4)]
+    if kind < 2:                          # taillées dans la même pierre que le mur, à peine plus claires
+        cut_sides, cut_tops = [(a * .5 + b * .5) for a, b in zip(cut_sides, sides)], [(a * .5 + b * .5) for a, b in zip(cut_tops, tops)]
+    south_ends, east_ends = (corner == (-1, 1), corner == (1, 1)), (corner == (1, -1), corner == (1, 1))
+    south = layout(seed, 0, *south_ends)
+    east = layout(seed + 7, 1, *east_ends)
+    east[3] = FLOOR
+    if not any(south_ends): walls[0].append(south)
+    if not any(east_ends): walls[1].append(east)
+    check([south]), check([east])
+    face = lambda beds, ends, s: masonry((32 * K, H * K), [(1 - BEDS[r + 1], 1 - BEDS[r], beds[r], ends) for r in range(4)], sides, s, depth, cut_sides)
+    # Dessus : le rang du sud prolonge le dernier lit de la face sud, puis les rangs alternent.
+    ranks = []
+    for r in range(4):
+        ends = (corner[0] < 0 and (r == 0 and corner[1] < 0 or r == 3 and corner[1] > 0), corner[0] > 0 and (r == 0 and corner[1] < 0 or r == 3 and corner[1] > 0))
+        cuts = south[3] if r == 3 else layout(seed + 20 + r, r % 2 - 1, *ends)[1 if r % 2 else 0] if not any(ends) else layout(seed + 20 + r, 0, *ends)[3]
+        ranks.append((FLOOR[r], FLOOR[r + 1], cuts, ends))
+    floor = masonry((32 * K, 32 * K), ranks, tops, seed + 3, depth * .6, cut_tops)
+    hit, x, y, z = cast(CUBE)
+    rgb = np.where((hit == 0)[..., None], wrapped(floor, x, y), 0)
+    rgb = np.where((hit == 1)[..., None], wrapped(face(south, south_ends, seed + 1), x, 1 - z), rgb)
+    rgb = np.where((hit == 2)[..., None], wrapped(face(east, east_ends, seed + 2), y, 1 - z), rgb)
+    if corner == (1, 1):                  # l'arête, abattue au ciseau, accroche la lumière
+        rgb = np.where(((hit == 1) & (x > .975) | (hit == 2) & (y > .98))[..., None], rgb * .55 + np.array([255, 240, 205]) * .45, rgb)
+    if corner[1] > 0:
+        rgb = np.where(((hit == 0) & (y > .975))[..., None], rgb * .6 + np.array([255, 240, 205]) * .4, rgb)
+    if corner[0] > 0:
+        rgb = np.where(((hit == 0) & (x > .975))[..., None], rgb * .6 + np.array([255, 240, 205]) * .4, rgb)
+    return rgba(rgb, hit >= 0, True)
 
 
 def noise(size, seed, step):
@@ -126,19 +206,28 @@ def rough(k, base, speck, contrast):
 POSITIONS = [(0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1)]  # même ordre dans BlockArt.Slope
 
 
-def ashlar(u, v, seed):
-    """Quatre lits de fin calcaire par assise ; joints à peine visibles, comme ceux que Petrie a mesurés."""
-    r = np.clip((v * 4).astype(int), 0, 3)
-    widths = np.random.default_rng(seed).uniform(-.05, .05, (4, 5))
-    tone = np.random.default_rng(seed + 50).normal(0, .016, (4, 6))
-    offset = np.array([0, .13, .06, .17])[r]
-    s = (u + offset) * 4
-    n = s.astype(int) % 6
-    lum = 1 + tone[r, n]
-    fv = v * 4 - r
-    lum = np.where(fv < .07, lum - .06, lum)
-    fu = s - s.astype(int) + widths[r, n % 5]
-    return np.where((fu >= 0) & (fu < .05), lum - .045, lum)
+def ashlar(u, v, seed, first, start, end):
+    """Fin calcaire de Tourah : même appareil, joints à peine visibles, comme ceux que Petrie a mesurés.
+    start, end : fonctions donnant le bord de la face à une hauteur (arête inclinée), ou None en plein mur."""
+    lum = np.ones(u.shape)
+    beds = layout(seed, first)
+    for r in range(4):
+        low, high, odd = BEDS[r], BEDS[r + 1], (r + first) % 2
+        cuts, quoin = beds[r], LONG if odd else SHORT
+        # Pierre d'angle : son joint suit l'arête à distance constante.
+        a = start((low + high) / 2) + quoin if start else -1
+        b = end((low + high) / 2) - quoin if end else 2
+        cuts = [c for c in cuts if a + .1 < c < b - .1 and abs(c - b + (LONG - SHORT) * (1 if not odd else 0)) > .06] + [c for c in (a, b) if -1 < c < 2]
+        here = (v >= low) & (v < high)
+        edges = [-1, *sorted(cuts), 2]
+        for n, (u0, u1) in enumerate(zip(edges[:-1], edges[1:])):
+            shared = u0 < 0 or u1 > 1
+            tone = 0 if shared else np.random.default_rng(seed * 31 + r * 7 + n).normal(0, .013)
+            stone = here & (u >= u0) & (u < u1)
+            lum = np.where(stone, 1 + tone, lum)
+            lum = np.where(stone & (u < u0 + .012), lum - .055, lum)
+        lum = np.where(here & (v < low + .017), lum - .065, lum)
+    return lum
 
 
 def slope(dx, dy, half, variant):
@@ -147,7 +236,9 @@ def slope(dx, dy, half, variant):
               (0, 0, -1, 0), (-1, 0, .5, -half / 2) if dx < 0 else (-1, 0, 0, 0), (0, -1, .5, -half / 2) if dy < 0 else (0, -1, 0, 0)]
     hit, x, y, z = cast(planes)
     sun, stone = np.array([253, 246, 228.]), np.array([240, 226, 198.])
-    lum = np.where(hit == 1, ashlar(x, z, variant * 7 + half), np.where(hit == 2, ashlar(1 - y, z, variant * 7 + half + 3), 1))
+    back = lambda m: (m + half) / 2       # recul de l'arête à la hauteur m
+    lum = np.where(hit == 1, ashlar(x, z, variant * 7 + half, 0, back if dx < 0 else None, (lambda m: 1 - back(m)) if dx > 0 else None),
+                   np.where(hit == 2, ashlar(y, z, variant * 7 + half + 3, 1, back if dy < 0 else None, (lambda m: 1 - back(m)) if dy > 0 else None), 1))
     rgb = np.where((hit == 0)[..., None], stone, sun) * lum[..., None]
     rgb[hit == 2] *= SHADE * 1.04
     if dx > 0 and dy > 0:  # l'arête accroche la lumière
@@ -190,12 +281,17 @@ def ramp(face, step, outer, parity):
 
 
 def main():
-    stones = {n: shift_cube(cell(n)) for n in range(12)}
+    pieces = {}
     for k in range(4):
-        stones[48 + k] = rough(k, (192, 160, 116), .08, .26)
-        stones[52 + k] = rough(20 + k, (200, 146, 128), .22, .14)
-    cells = {n: lot([stones[n // 4 * 4 + v] for v in range(4)], n) for n in stones}
+        pieces[48 + k] = rough(k, (192, 160, 116), .08, .26)
+        pieces[52 + k] = rough(20 + k, (200, 146, 128), .22, .14)
+    cells = {n: lot([pieces[n // 4 * 4 + v] for v in range(4)], n) for n in pieces}
     pixels(K)
+    for kind in range(3):
+        for n in range(16):
+            cells[192 + kind * 16 + n] = bonded(kind, n)
+    for faces in walls:
+        check(faces)
     for n in range(12, 44):
         piece = n - 12
         cells[n] = frontal(piece // 8, piece % 8)
@@ -214,7 +310,7 @@ def main():
             for outer in (0, 1):
                 for parity in (0, 1):
                     cells[128 + (face * 4 + step) * 4 + outer * 2 + parity] = ramp(face, step, outer, parity)
-    atlas = Image.new("RGBA", (16 * 66 * K, 12 * 66 * K))
+    atlas = Image.new("RGBA", (16 * 66 * K, 15 * 66 * K))
     for n, c in cells.items():
         atlas.paste(Image.fromarray(c, "RGBA"), (n % 16 * 66 * K + K, n // 16 * 66 * K + K))
     atlas.save(DIR / "blocs_lisse.png")
@@ -236,12 +332,13 @@ def queens(cells):
                 for bx in range(s, q - s):
                     dx, dy = (bx == q - 1 - s) - (bx == s), (by == q - 1 - s) - (by == s)
                     v = (bx * 7 + by * 13 + l * 5) % 4
+                    angle = {(1, 1): 8, (-1, 1): 11, (1, -1): 13, (-1, -1): 15}.get((dx, dy), v)
                     if (dx, dy) == (0, 0):
-                        c = small[v].copy()
+                        c = small[192 + v].copy()
                     elif l >= done:
                         c = small[64 + (POSITIONS.index((dx, dy)) * 2 + l % 2) * 4 + v]
                     else:
-                        c = small[4 + v].copy()
+                        c = small[208 + angle].copy()
                     if l < done or (dx, dy) == (0, 0):  # même ombre que dans blocs.gdshader
                         c[right, :3] = (c[right, :3] * SHADE).astype("uint8")
                     sheet.alpha_composite(Image.fromarray(c, "RGBA"), (stage * w + ((bx - by) * 32 - 32) * f + w // 2, ((bx + by) * 16 + (q - 1 - l) * H) * f))

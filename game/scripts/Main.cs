@@ -73,7 +73,7 @@ public partial class Main : Node2D, IMonumentScene
         {
             Monument = LoadMonument(monumentId),
             Workers = bench ? 500 : 220,
-            Sledges = bench ? 60 : 44,
+            Sledges = bench ? 60  : Simulation.Simulation.MaxTeams,
             PrebuiltFraction = GetFloat(args, "prebuilt", Forced?.Prebuilt ?? (bench ? 0.8f : 0f)),
             Seed = (uint)GetInt(args, "seed", 1234),
             Skills = bench ? null : LoadSkills(monumentId),
@@ -118,6 +118,7 @@ public partial class Main : Node2D, IMonumentScene
                 "galerie" => Iso.ToScreen(Sim.ShaftX + 6, Sim.ShaftY + 2),
                 "ensemble" => Iso.ToScreen(Sim.Config.MapWidth / 2f, Sim.Config.MapHeight / 2f),
                 "monument" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW / 2f, Sim.Plan.TileY0 + Sim.Plan.TileD / 2f),
+                "arete" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW - 1f, Sim.Plan.TileY0 + Sim.Plan.TileD - 1f),
                 "rampe" => Iso.ToScreen(Sim.Site.CorridorTiles.X0 + 2f, Sim.Site.BandCenterY),
                 "village" => Iso.ToScreen(Sim.Site.EntryX - 3f, Sim.Site.YardTiles.Y1 + 17f),
                 "entrepot" => Iso.ToScreen(Sim.Site.YardTiles.X1 - 3f, Sim.Site.YardTiles.Y0 + 3f),
@@ -136,6 +137,13 @@ public partial class Main : Node2D, IMonumentScene
             Blocks.Refresh();
         }
 
+        if (focus == "halage") // le traîneau chargé le plus haut
+        {
+            var sl = Sim.Sledges;
+            int top = -1;
+            for (int s = 0; s < sl.Count; s++) if (sl.Block[s] >= 0 && sl.HasRoute(s) && Sim.Blocks.State[sl.Block[s]] == BlockState.Hauling && (top < 0 || sl.Z[s] > sl.Z[top])) top = s;
+            if (top >= 0) Camera.Position = Iso.ToScreen(sl.X[top], sl.Y[top]) - new Vector2(0, sl.Z[top] * Workers.LayerPx);
+        }
         if (args.ContainsKey("select")) Logistics.SelectedBlock = GetInt(args, "select", -1);
         if (args.ContainsKey("reload")) { QuickSave(); QuickLoad(); GD.Print(_lastSaveInfo); }
 
@@ -331,10 +339,10 @@ public partial class Main : Node2D, IMonumentScene
         float zoom = Camera.Zoom.X;
         _entities.TextureFilter = SpriteBank.FilterFor(zoom * Iso.Figure);
         Workers.Celebrate = Sim.IsComplete;
-        Workers.UpdateSprites(_alpha, delta, view, zoom, Sim.Speed);
+        Workers.UpdateSprites(_alpha, delta, view, zoom, Sim.Speed, Sim.Pace);
         Logistics.UpdateSprites(_alpha, view, zoom);
-        _water.UpdateSprites(_alpha, delta, view, !_underground, Sim.Speed);
-        Scenery.Refresh(delta, view, Sim.Speed);
+        _water.UpdateSprites(_alpha, delta, view, !_underground, Sim.Pace);
+        Scenery.Refresh(delta, view, Sim.Speed, Sim.Pace);
         _ground.Refresh(delta, view, zoom, Sim.Speed);
         Cutaway?.Refresh(delta, _alpha, Sim.Speed);
         LogicMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -376,10 +384,7 @@ public partial class Main : Node2D, IMonumentScene
             case Key.Tab: Show(Cutaway == null ? _underground ? SiteView.Outside : SiteView.Inside : (SiteView)(((int)Cutaway.View + 1) % 3)); break;
             case Key.C: ToggleOpened(); break;
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
-            case Key.Key1: Sim.Speed = 1; break;
-            case Key.Key2: Sim.Speed = 2; break;
-            case Key.Key3: Sim.Speed = 3; break;
-            case Key.Key4: Sim.Speed = 5; break;
+            case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < Sim.SpeedLevels.Length: Sim.Speed = Sim.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
             case Key.Escape: Logistics.SelectedBlock = -1; if (Cutaway != null) Cutaway.SelectedRoom = -1; break;
             case Key.T: ToggleWorkshop(); break;
             case Key.K: _tools.ToggleSkills(); break;
