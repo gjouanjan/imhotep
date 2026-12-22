@@ -30,7 +30,7 @@ public sealed class SaveCorruptedException : Exception
 /// </summary>
 public static class SaveSystem
 {
-    public const int CurrentVersion = 5;
+    public const int CurrentVersion = 7;
     private static readonly byte[] Magic = "IMHT"u8.ToArray();
 
     // ------------------------------------------------------------------ API fichier
@@ -213,6 +213,7 @@ public static class SaveSystem
             w.Write(s.Size[i]); // version 5 : effectif selon le poids
         }
 
+        sim.WriteDecisions(w); // version 7 (la 6 est celle du ravitaillement)
         // Version 3 : connaissances et parures du souterrain.
         w.Write(sim.FinishNext);
         sim.WritePaths(w);
@@ -326,6 +327,7 @@ public static class SaveSystem
             if (version >= 5) s.Size[i] = Math.Clamp(r.ReadInt32(), 1, s.CrewSize);
         }
 
+        if (version >= 7) sim.ReadDecisions(r);
         if (version >= 3)
         {
             sim.FinishNext = r.ReadInt32();

@@ -65,7 +65,11 @@
   "pierres": { "coeur": "calcaire_local", "parement": "calcaire_tourah" },
 
   // Rampe frontale côté ouest (face à la carrière), élevée assise par assise puis démontée à la fin.
-  "rampe": { "cote": "ouest", "largeur": 4, "pente": 3, "paniers_par_assise": 1 },
+  "rampe": {
+    "cote": "ouest", "largeur": 4, "pente": 3, "paniers_par_assise": 24, "gravats_par_bloc": 6,
+    // Projets offerts au joueur : blocs parcourus par assise (32, 21 et 16 %) et largeurs, 10 ou 20 m.
+    "choix": { "pentes": [2, 3, 4], "largeurs": [2, 4] }
+  },
 
   "techniques": {
     // Une équipe se compte d'après le poids de la pierre, la pente et le sol ; 26 haleurs au plus par traîneau.

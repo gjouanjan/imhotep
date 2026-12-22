@@ -143,7 +143,7 @@ public partial class BlockRenderer : Node
                     if (!_ramp.TryGetValue(key, out var list)) _ramp[key] = list = new();
                     if (IsBuried(bx, by, layer)) continue;
                     int wedge = layer == _site.RampTop[c] - 1 && _site.RampWedge(bx, out int w) ? w : -1;
-                    int piece = BlockArt.RampPiece(c, by - _site.BandY0, _site.BandWidth, wedge, _plan.Definition.Ramp.Run);
+                    int piece = BlockArt.RampPiece(c, by - _site.BandY0, _site.BandWidth, wedge, _site.RampRun);
                     list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, piece, 0));
                 }
         }

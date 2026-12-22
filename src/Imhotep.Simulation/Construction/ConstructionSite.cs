@@ -13,7 +13,7 @@ public enum BoatState : byte { Away = 0, Arriving = 1, Docked = 2, Leaving = 3 }
 /// état de la rampe, hauteur du monument case par case, avancement par assise et stocks.
 /// Ne contient que des données et des règles géométriques ; la logique des ouvriers est dans <see cref="Simulation"/>.
 /// </summary>
-public sealed class ConstructionSite
+public sealed partial class ConstructionSite
 {
     public MonumentPlan Plan { get; }
 
@@ -21,12 +21,14 @@ public sealed class ConstructionSite
     public int EntryX { get; }
     public int EntryY { get; }
     /// <summary>Axe de la rampe (y en tuiles, flottant).</summary>
-    public float BandCenterY { get; }
+    public float BandCenterY => Plan.OriginBY / 2f + Plan.Definition.Base.Depth / 2 / 2f;
     /// <summary>Première ligne de blocs de la bande de rampe, et largeur en blocs.</summary>
-    public int BandY0 { get; }
-    public int BandWidth { get; }
+    public int BandY0 => Plan.OriginBY + Plan.Definition.Base.Depth / 2 - BandWidth / 2;
+    public int BandWidth => Design.Width;
+    /// <summary>Blocs parcourus pour monter d'une assise.</summary>
+    public int RampRun => Design.Run;
     /// <summary>Écart de chaque voie (montante, descendante) à l'axe de la rampe, en tuiles.</summary>
-    public float LaneOffset => BandWidth >= 4 ? BandWidth / 8f : 0f;
+    public float LaneOffset => BandWidth >= 4 || Plan.Definition.BlockMeters.HasValue ? BandWidth / 8f : 0f;
     /// <summary>Colonnes de rampe (x en blocs) : [RampMinX, RampMaxX]. Vide s'il n'y a qu'une assise.</summary>
     public int RampMinX { get; }
     public int RampMaxX { get; }
@@ -82,9 +84,8 @@ public sealed class ConstructionSite
     {
         Plan = plan;
         var def = plan.Definition;
-        BandWidth = def.Ramp.Width;
-        BandY0 = plan.OriginBY + def.Base.Depth / 2 - BandWidth / 2;
-        BandCenterY = (BandY0 + BandWidth / 2f) / 2f;
+        _designs = new RampChoice[plan.Stages.Count];
+        Array.Fill(_designs, new RampChoice(def.Ramp.Run, def.Ramp.Width, false, true));
 
         RampMinX = plan.OriginBX;
         RampMaxX = plan.OriginBX - 1;
@@ -93,7 +94,7 @@ public sealed class ConstructionSite
             {
                 int top = stage[h - 1].X0 - 1;
                 RampMaxX = Math.Max(RampMaxX, top);
-                RampMinX = Math.Min(RampMinX, top - def.Ramp.Run * h + 1);
+                RampMinX = Math.Min(RampMinX, top - def.Ramp.LongestRun * h + 1);
             }
         RampTop = new short[RampColumns];
         RampProgress = new byte[RampColumns];
@@ -102,10 +103,11 @@ public sealed class ConstructionSite
         WrapLoad = new short[plan.Wrap?.Columns.Count ?? 0];
         SetRampStage(0);
 
+        int widest = def.Ramp.WidestWidth, axis = plan.OriginBY + def.Base.Depth / 2;
         int footTileX = Math.Min(RampMinX, plan.OriginBX) / 2;
         EntryX = footTileX - 1;
         EntryY = (int)MathF.Floor(BandCenterY);
-        CorridorTiles = (footTileX, BandY0 / 2, plan.TileX0 - 1, (BandY0 + BandWidth - 1) / 2);
+        CorridorTiles = (footTileX, (axis - widest / 2) / 2, plan.TileX0 - 1, (axis + widest / 2 - 1) / 2);
         HeapTiles = (EntryX - 7, EntryY - 9, EntryX - 3, EntryY - 5);
         YardTiles = (EntryX - 12, EntryY + 3, EntryX - 3, EntryY + 8);
         NileX0 = nileX0;
@@ -157,7 +159,9 @@ public sealed class ConstructionSite
     public void SetRampStage(int stage)
     {
         RampStage = stage;
-        for (int c = 0; c < RampColumns; c++) RampTop[c] = RampBase[c] = (short)Plan.FinishedHeightAt(RampMinX + c, BandY0, stage);
+        SlumpChecked = 0;
+        SlumpPending = false;
+        LayRampBase();
         Array.Clear(RampProgress);
         RampVersion++;
     }
@@ -221,14 +225,14 @@ public sealed class ConstructionSite
         if (h <= 0) return b;
         int xt = TopColumnFor(h);
         if (bx > xt) return b;
-        return Math.Max(b, h - (xt - bx) / Plan.Definition.Ramp.Run);
+        return Math.Max(b, h - (xt - bx) / RampRun);
     }
 
     /// <summary>La rampe permet-elle d'amener des blocs à l'assise h ?</summary>
     public bool RampReaches(int h)
     {
         if (h <= 0) return true;
-        if (h > RampCourses.Count - 1) return false;
+        if (h > RampCourses.Count - 1 || SlumpPending && h >= SlumpChecked) return false;
         if (Plan.Wrap is { } wrap && h > Plan.FrontalTop(RampStage))
         {
             for (int c = wrap.LastFor(h); c >= 0; c--) if (!WrapDone(c)) return false;
@@ -244,7 +248,7 @@ public sealed class ConstructionSite
     /// Hauteur que les remblayeurs doivent atteindre : celle de l'assise en cours, pour que les traîneaux arrivent de
     /// plain-pied. La rampe ne monte pour l'assise suivante qu'une fois tous les blocs de celle-ci livrés.
     /// </summary>
-    public int RampTarget => RampRemoval ? 0 : Math.Min(Plan.Courses[CurrentCourse].Layer + (CourseDelivered ? 1 : 0), Plan.FrontalTop(RampStage));
+    public int RampTarget => RampRemoval || !Design.Decided ? 0 : Math.Min(Plan.Courses[CurrentCourse].Layer + (CourseDelivered ? 1 : 0), Plan.FrontalTop(RampStage));
 
     /// <summary>Tous les blocs de l'assise en cours sont à leur place ou aux mains des maçons (recalculé à chaque tick).</summary>
     public bool CourseDelivered { get; internal set; }
@@ -334,7 +338,7 @@ public sealed class ConstructionSite
     /// </summary>
     public bool RampWedge(int bx, out int i)
     {
-        int c = bx - RampMinX, run = Plan.Definition.Ramp.Run;
+        int c = bx - RampMinX, run = RampRun;
         i = 0;
         if (c < 0 || c >= RampColumns || RampTop[c] <= RampBase[c]) return false;
         while (c - i - 1 >= 0 && RampTop[c - i - 1] == RampTop[c] && i < run) i++;
@@ -347,7 +351,7 @@ public sealed class ConstructionSite
         int bx = (int)MathF.Floor(x * 2f), by = (int)MathF.Floor(y * 2f), c = bx - RampMinX;
         if (by < BandY0 || by >= BandY0 + BandWidth || c < 0 || c >= RampColumns || RampTop[c] <= RampBase[c]) return WrapSlope(x, y) is { } w && w >= HeightAt(bx, by) ? w : null;
         if (!RampWedge(bx, out int i)) return RampTop[c];
-        return RampTop[c] - 1 + (i + x * 2f - bx) / Plan.Definition.Ramp.Run;
+        return RampTop[c] - 1 + (i + x * 2f - bx) / RampRun;
     }
 
     private float RampTopOrGround(int bx, int by)

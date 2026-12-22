@@ -16,7 +16,7 @@ public sealed partial class Simulation
     /// <summary>Sable mouillé devant les traîneaux.</summary>
     public bool WetTrack => Skills?.Has("sable_mouille") ?? true;
     /// <summary>Pente de la rampe : mètres montés par mètre parcouru.</summary>
-    public float RampSlope => CourseRatio / Config.Monument.Ramp.Run;
+    public float RampSlope => CourseRatio / Site.RampRun;
 
     /// <summary>Attelage de rampe ; les autres roulent à plat, vers l'entrepôt.</summary>
     private static bool ClimbsRamp(int s) => s % 2 == 0;
