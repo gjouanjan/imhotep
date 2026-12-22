@@ -9,10 +9,10 @@ namespace Imhotep.Game;
 /// </summary>
 public static class EntityAtlas
 {
-    private const int RoleCount = 6;
-    private const int WorkerH = ArtFactory.WorkerFrameH * ArtFactory.WorkerRows * RoleCount;
+    private static readonly int RoleCount = Enum.GetValues<Role>().Length;
+    private static readonly int WorkerH = ArtFactory.WorkerFrameH * ArtFactory.WorkerRows * RoleCount;
     /// <summary>Lignes de 48 px : celles des ouvriers, plus deux pour les objets.</summary>
-    public const int Rows = ArtFactory.WorkerRows * RoleCount + 2;
+    public static readonly int Rows = ArtFactory.WorkerRows * RoleCount + 2;
 
     public static readonly Rect2 SledgeRegion = new(0, WorkerH, 64, 40);
     public static readonly Rect2 BlockRegion = new(64, WorkerH, Iso.BlockW, Iso.BlockSpriteH);
