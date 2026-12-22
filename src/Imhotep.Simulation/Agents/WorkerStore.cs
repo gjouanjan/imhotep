@@ -9,6 +9,11 @@ public enum Role : byte
     Mason = 3,       // maçons : positionnement, ajustement, pose, finition
     RampBuilder = 4, // remblayeurs : élèvent puis démontent la rampe
     Digger = 5,      // terrassiers : creusent les galeries souterraines
+    // Équipe de la Tombe (monuments de genre « excavation »)
+    RubblePorter = 6, // porteurs de déblais : sortent la roche abattue
+    WallDresser = 7,  // tailleurs : dressent parois, plafonds et piliers
+    Plasterer = 8,    // plâtriers : posent l'enduit
+    Painter = 9,      // dessinateurs et peintres
 }
 
 public enum WorkerState : byte
@@ -26,6 +31,10 @@ public enum WorkerState : byte
     ToHeap = 13, Filling = 14, ToRampColumn = 15, Tipping = 16, ToRampDig = 17, Excavating = 18, ToHeapReturn = 19, Unloading = 20,
     // Tous
     Walking = 21,
+    // Tombes : porteurs de déblais
+    ToRubble = 22, LoadingRubble = 23,
+    // Tombes : tailleurs, plâtriers, peintres
+    ToStore = 24, TakingSupplies = 25, ToWall = 26, WallWork = 27,
 }
 
 /// <summary>Personnages en structure de tableaux (voir <see cref="Movers"/>).</summary>
@@ -68,11 +77,13 @@ public sealed class WorkerStore : Movers
 
     public bool IsMoving(int i) => State[i] is WorkerState.ToFace or WorkerState.ToDump or WorkerState.ToQuarryFace
         or WorkerState.ToSledge or WorkerState.ToBlock or WorkerState.ToHeap or WorkerState.ToRampColumn
-        or WorkerState.ToRampDig or WorkerState.ToHeapReturn or WorkerState.Walking;
+        or WorkerState.ToRampDig or WorkerState.ToHeapReturn or WorkerState.Walking
+        or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall;
 
     public bool IsWorking(int i) => State[i] is WorkerState.Digging or WorkerState.Dumping or WorkerState.Extracting
         or WorkerState.Dressing or WorkerState.Adjusting or WorkerState.Finishing or WorkerState.Filling
-        or WorkerState.Tipping or WorkerState.Excavating or WorkerState.Unloading;
+        or WorkerState.Tipping or WorkerState.Excavating or WorkerState.Unloading
+        or WorkerState.LoadingRubble or WorkerState.TakingSupplies or WorkerState.WallWork;
 
     public static string RoleLabel(Role r) => r switch
     {
@@ -82,6 +93,10 @@ public sealed class WorkerStore : Movers
         Agents.Role.Mason => "Maçons",
         Agents.Role.RampBuilder => "Remblayeurs",
         Agents.Role.Digger => "Terrassiers",
+        Agents.Role.RubblePorter => "Porteurs de déblais",
+        Agents.Role.WallDresser => "Tailleurs de parois",
+        Agents.Role.Plasterer => "Plâtriers",
+        Agents.Role.Painter => "Dessinateurs et peintres",
         _ => r.ToString(),
     };
 
@@ -109,6 +124,12 @@ public sealed class WorkerStore : Movers
         WorkerState.ToHeapReturn => "redescend les gravats",
         WorkerState.Unloading => "vide son panier",
         WorkerState.Walking => "se déplace",
+        WorkerState.ToRubble => "va chercher des déblais",
+        WorkerState.LoadingRubble => "remplit son panier",
+        WorkerState.ToStore => "va au dépôt",
+        WorkerState.TakingSupplies => "prend ses fournitures",
+        WorkerState.ToWall => "rejoint sa paroi",
+        WorkerState.WallWork => "travaille la paroi",
         _ => s.ToString(),
     };
 }

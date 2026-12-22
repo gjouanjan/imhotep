@@ -52,6 +52,15 @@ public partial class Main : Node2D, IMonumentScene
         bool bench = args.ContainsKey("bench");
         string? campaignId = CampaignSession.CurrentMonument;
         string monumentId = campaignId ?? (args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser");
+        if (TombScene.IsTomb(monumentId))
+        {
+            // Une tombe se creuse : elle a sa propre scène.
+            TombSession.Fresh = true;
+            Callable.From(() => CampaignSession.OpenSite(GetTree(), monumentId)).CallDeferred();
+            SetProcess(false);
+            SetProcessUnhandledInput(false);
+            return;
+        }
         var config = new SimConfig
         {
             Monument = LoadMonument(monumentId),
@@ -299,7 +308,7 @@ public partial class Main : Node2D, IMonumentScene
 
     // ------------------------------------------------------------------ arguments
 
-    private static Dictionary<string, string> ParseArgs(string[] args)
+    internal static Dictionary<string, string> ParseArgs(string[] args)
     {
         var d = new Dictionary<string, string>();
         for (int i = 0; i < args.Length; i++)

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "genre": "excavation",
+  "id": "kv35",
+  "numero": "KV35",
+  "nom": "Tombe d'Amenhotep II",
+  "occupant": "Amenhotep II",
+  "periode": "XVIIIe dynastie, vers 1400 av. J.-C.",
+  "lieu": "Vallée des Rois",
+  "contexte": "Fils de Thoutmosis III, Amenhotep II reprend le plan coudé de son père en le régularisant. Ses annexes serviront plus tard de cachette à des momies royales.",
+  "precision": "Largeurs, longueurs, hauteurs et angles : relevés du Theban Mapping Project. Descentes, position des portes latérales et piliers : estimés d'après les descriptions publiées. Angles ramenés à l'angle droit sur la grille de jeu. La chambre ouverte au fond du puits (Ea) n'est pas modélisée.",
+  "sources": [
+    "Theban Mapping Project (thebanmappingproject.com, cairo.arce.org) : dimensions salle par salle"
+  ],
+  "cap_depart": 90,
+  "angles_reels": false,
+  "aire_reelle_m2": null,
+  "palette": {
+    "fond": "#e8d7a8",
+    "style": "papyrus"
+  },
+  "salles": [
+    {"id": "A", "nom": "Entrée", "type": "entree", "depuis": "", "cote": "avant", "largeur": 3.35, "longueur": 5.49, "hauteur": 3, "descente": 3},
+    {"id": "B", "nom": "Premier couloir", "type": "couloir", "depuis": "A", "cote": "avant", "largeur": 1.7, "longueur": 9.83, "hauteur": 2.44, "descente": 4},
+    {"id": "C", "nom": "Escalier", "type": "escalier", "depuis": "B", "cote": "avant", "largeur": 1.5, "longueur": 4.05, "hauteur": 3.44, "descente": 2.5},
+    {"id": "D", "nom": "Deuxième couloir", "type": "couloir", "depuis": "C", "cote": "avant", "largeur": 1.67, "longueur": 5.17, "hauteur": 2.03, "descente": 2},
+    {"id": "E", "nom": "Chambre du puits", "type": "puits", "depuis": "D", "cote": "avant", "largeur": 4.96, "longueur": 4.12, "hauteur": 2.25, "descente": 0},
+    {"id": "F", "nom": "Salle à piliers", "type": "salle", "depuis": "E", "cote": "avant", "largeur": 10.16, "longueur": 6.39, "hauteur": 2.19, "descente": 0, "decalage": -1, "piliers": [2, 1]},
+    {"id": "G", "nom": "Couloir", "type": "couloir", "depuis": "F", "cote": "gauche", "largeur": 1.58, "longueur": 4.94, "hauteur": 2.45, "descente": 3.5, "position": 4},
+    {"id": "J", "nom": "Chambre funéraire", "type": "chambre_funeraire", "depuis": "G", "cote": "avant", "largeur": 8.69, "longueur": 14.93, "hauteur": 3.16, "descente": 0, "piliers": [2, 3], "decor": "Amdouat complet, roi devant Osiris, Anubis et Hathor, plafond étoilé"},
+    {"id": "Ja", "nom": "Annexe Ja", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 3.15, "longueur": 4.26, "hauteur": 1.93, "descente": 0, "position": 3.5},
+    {"id": "Jb", "nom": "Annexe Jb", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 3.26, "longueur": 5.3, "hauteur": 1.97, "descente": 0, "position": 11},
+    {"id": "Jc", "nom": "Annexe Jc", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 3.12, "longueur": 4.17, "hauteur": 1.89, "descente": 0, "position": 4.5},
+    {"id": "Jd", "nom": "Annexe Jd", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 3.12, "longueur": 4.11, "hauteur": 1.77, "descente": 0, "position": 11}
+  ]
+}

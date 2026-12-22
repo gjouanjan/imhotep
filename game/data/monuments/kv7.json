@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "genre": "excavation",
+  "id": "kv7",
+  "numero": "KV7",
+  "nom": "Tombe de Ramsès II",
+  "occupant": "Ramsès II",
+  "periode": "XIXe dynastie, vers 1213 av. J.-C.",
+  "lieu": "Vallée des Rois",
+  "contexte": "Après soixante-six ans de règne, Ramsès II repose dans l'une des plus vastes tombes royales. Elle revient à un plan coudé. Les crues soudaines l'ont gravement endommagée.",
+  "precision": "Largeurs, longueurs, hauteurs et angles : relevés du Theban Mapping Project. Descentes, position des portes latérales et piliers : estimés d'après les descriptions publiées. Angles ramenés à l'angle droit sur la grille de jeu.",
+  "sources": [
+    "Theban Mapping Project (thebanmappingproject.com, cairo.arce.org) : dimensions salle par salle"
+  ],
+  "cap_depart": 0,
+  "angles_reels": false,
+  "aire_reelle_m2": 868.4,
+  "palette": {
+    "fond": "#efe6cf",
+    "style": "ramesside"
+  },
+  "salles": [
+    {"id": "A", "nom": "Entrée", "type": "entree", "depuis": "", "cote": "avant", "largeur": 2.6, "longueur": 13.91, "hauteur": 3, "descente": 5},
+    {"id": "B", "nom": "Premier couloir", "type": "couloir", "depuis": "A", "cote": "avant", "largeur": 2.61, "longueur": 12.33, "hauteur": 2.82, "descente": 2.5, "decor": "Litanie de Rê"},
+    {"id": "C", "nom": "Escalier", "type": "escalier", "depuis": "B", "cote": "avant", "largeur": 2.62, "longueur": 7.37, "hauteur": 3.86, "descente": 4, "decor": "Litanie de Rê"},
+    {"id": "D", "nom": "Deuxième couloir", "type": "couloir", "depuis": "C", "cote": "avant", "largeur": 2.6, "longueur": 8.54, "hauteur": 2.54, "descente": 2.5, "decor": "Livre de l'Amdouat"},
+    {"id": "E", "nom": "Chambre du puits", "type": "puits", "depuis": "D", "cote": "avant", "largeur": 4.15, "longueur": 3.65, "hauteur": 2.62, "descente": 0, "decor": "Ramsès II face aux divinités"},
+    {"id": "F", "nom": "Salle à piliers", "type": "salle", "depuis": "E", "cote": "avant", "largeur": 8.4, "longueur": 8.4, "hauteur": 3.23, "descente": 0, "piliers": [2, 2], "decor": "Livre des Portes"},
+    {"id": "Fa", "nom": "Salle annexe", "type": "annexe", "depuis": "F", "cote": "droite", "largeur": 7.78, "longueur": 8.51, "hauteur": 3, "descente": 0, "position": 4, "piliers": [2, 2], "decor": "Chapitres du Livre des Morts"},
+    {"id": "Faa", "nom": "Annexe Faa", "type": "annexe", "depuis": "Fa", "cote": "avant", "largeur": 5.35, "longueur": 3.33, "hauteur": 2.5, "descente": 0},
+    {"id": "G", "nom": "Couloir", "type": "couloir", "depuis": "F", "cote": "avant", "largeur": 2.58, "longueur": 8.54, "hauteur": 2.52, "descente": 3.5, "decor": "Ouverture de la bouche"},
+    {"id": "H", "nom": "Couloir", "type": "couloir", "depuis": "G", "cote": "avant", "largeur": 2.6, "longueur": 6.38, "hauteur": 2.38, "descente": 1.5, "decor": "Ouverture de la bouche"},
+    {"id": "I", "nom": "Antichambre", "type": "salle", "depuis": "H", "cote": "avant", "largeur": 7.28, "longueur": 5.74, "hauteur": 2.05, "descente": 0, "decor": "Livre des Morts"},
+    {"id": "J", "nom": "Chambre funéraire", "type": "chambre_funeraire", "depuis": "I", "cote": "avant", "largeur": 13.07, "longueur": 13.81, "hauteur": 5.83, "descente": 1, "entre_par": "flanc", "tourne": "droite", "entree_a": 2, "piliers": [2, 4], "decor": "Livre des Portes, Amdouat et Vache du Ciel, plafond voûté"},
+    {"id": "Ja", "nom": "Annexe Ja", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 3.15, "longueur": 2.64, "hauteur": 2.78, "descente": 0, "position": 3},
+    {"id": "Jb", "nom": "Annexe Jb", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 3.09, "longueur": 2.63, "hauteur": 2.78, "descente": 0, "position": 11},
+    {"id": "Jc", "nom": "Salle Jc", "type": "annexe", "depuis": "J", "cote": "avant", "largeur": 9.4, "longueur": 7.32, "hauteur": 2.5, "descente": 0, "porte_a": -4, "decalage": -2, "piliers": [2, 1]},
+    {"id": "Jd", "nom": "Salle Jd", "type": "annexe", "depuis": "J", "cote": "avant", "largeur": 9.4, "longueur": 7.3, "hauteur": 2.5, "descente": 0, "porte_a": 4, "decalage": 2, "piliers": [2, 1]},
+    {"id": "Jdd", "nom": "Salle Jdd", "type": "annexe", "depuis": "Jd", "cote": "droite", "largeur": 5.23, "longueur": 7.46, "hauteur": 2.32, "descente": 0, "position": 4},
+    {"id": "Jddd", "nom": "Salle Jddd", "type": "annexe", "depuis": "Jdd", "cote": "gauche", "largeur": 8.43, "longueur": 7.41, "hauteur": 2.48, "descente": 0, "position": 4, "piliers": [2, 1]},
+    {"id": "Je", "nom": "Annexe Je", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 3.1, "longueur": 2.66, "hauteur": 2.15, "descente": 0, "position": 8.4},
+    {"id": "Jf", "nom": "Annexe Jf", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 3.15, "longueur": 2.63, "hauteur": 2.1, "descente": 0, "position": 12.6}
+  ]
+}

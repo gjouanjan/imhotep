@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "genre": "excavation",
+  "id": "wv22",
+  "numero": "WV22",
+  "nom": "Tombe d'Amenhotep III",
+  "occupant": "Amenhotep III",
+  "periode": "XVIIIe dynastie, vers 1350 av. J.-C.",
+  "lieu": "Vallée des Rois (vallée de l'Ouest)",
+  "contexte": "Au sommet de la prospérité égyptienne, Amenhotep III choisit la vallée de l'Ouest, restée déserte. Sa tombe prévoit des appartements pour ses reines.",
+  "precision": "Largeurs, longueurs, hauteurs et angles : relevés du Theban Mapping Project. Descentes, position des portes latérales et piliers : estimés d'après les descriptions publiées. Angles ramenés à l'angle droit sur la grille de jeu. La chambre ouverte au fond du puits (Ea) n'est pas modélisée.",
+  "sources": [
+    "Theban Mapping Project (thebanmappingproject.com, cairo.arce.org) : dimensions salle par salle"
+  ],
+  "cap_depart": 90,
+  "angles_reels": false,
+  "aire_reelle_m2": null,
+  "palette": {
+    "fond": "#dcb24a",
+    "style": "ocre"
+  },
+  "salles": [
+    {"id": "A", "nom": "Entrée", "type": "entree", "depuis": "", "cote": "avant", "largeur": 2.3, "longueur": 5.43, "hauteur": 3, "descente": 3},
+    {"id": "B", "nom": "Premier couloir", "type": "couloir", "depuis": "A", "cote": "avant", "largeur": 2.45, "longueur": 11.2, "hauteur": 2.76, "descente": 4},
+    {"id": "C", "nom": "Escalier", "type": "escalier", "depuis": "B", "cote": "avant", "largeur": 3.36, "longueur": 4.7, "hauteur": 4.85, "descente": 2.5},
+    {"id": "D", "nom": "Deuxième couloir", "type": "couloir", "depuis": "C", "cote": "avant", "largeur": 2.64, "longueur": 8.42, "hauteur": 2.74, "descente": 3},
+    {"id": "E", "nom": "Chambre du puits", "type": "puits", "depuis": "D", "cote": "avant", "largeur": 4.38, "longueur": 3.64, "hauteur": 2.5, "descente": 0, "decor": "Le roi accueilli par les divinités, plafond étoilé"},
+    {"id": "F", "nom": "Salle à piliers", "type": "salle", "depuis": "E", "cote": "avant", "largeur": 6.21, "longueur": 10.26, "hauteur": 2.46, "descente": 0, "entre_par": "flanc", "tourne": "gauche", "entree_a": 2.5, "piliers": [1, 2]},
+    {"id": "G", "nom": "Couloir", "type": "couloir", "depuis": "F", "cote": "avant", "largeur": 2.46, "longueur": 5.47, "hauteur": 2.57, "descente": 3},
+    {"id": "H", "nom": "Escalier", "type": "escalier", "depuis": "G", "cote": "avant", "largeur": 2.5, "longueur": 3.88, "hauteur": 4.98, "descente": 2.5},
+    {"id": "I", "nom": "Antichambre", "type": "salle", "depuis": "H", "cote": "avant", "largeur": 3.83, "longueur": 5.14, "hauteur": 2.64, "descente": 0, "decor": "Le roi face à Hathor, Nout, Anubis et Osiris"},
+    {"id": "J", "nom": "Chambre funéraire", "type": "chambre_funeraire", "depuis": "I", "cote": "avant", "largeur": 8.14, "longueur": 15.4, "hauteur": 3.12, "descente": 0, "entre_par": "flanc", "tourne": "droite", "entree_a": 2.5, "piliers": [2, 3], "decor": "Livre de l'Amdouat, piliers au roi et aux divinités"},
+    {"id": "Ja", "nom": "Annexe Ja", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 3.69, "longueur": 2.56, "hauteur": 1.73, "descente": 0, "position": 2.5},
+    {"id": "Jb", "nom": "Suite de la reine", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 8.42, "longueur": 7.51, "hauteur": 2.96, "descente": 0, "position": 10, "piliers": [1, 1]},
+    {"id": "Jbb", "nom": "Annexe Jbb", "type": "annexe", "depuis": "Jb", "cote": "droite", "largeur": 4.15, "longueur": 2.73, "hauteur": 1.87, "descente": 0, "position": 4},
+    {"id": "Jc", "nom": "Deuxième suite", "type": "annexe", "depuis": "J", "cote": "avant", "largeur": 6.26, "longueur": 7.77, "hauteur": 2.9, "descente": 0, "decalage": -1.5, "piliers": [1, 1]},
+    {"id": "Jcc", "nom": "Annexe Jcc", "type": "annexe", "depuis": "Jc", "cote": "avant", "largeur": 3.85, "longueur": 3.06, "hauteur": 2.01, "descente": 0},
+    {"id": "Jd", "nom": "Annexe Jd", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 4.52, "longueur": 2.62, "hauteur": 1.68, "descente": 0, "position": 8},
+    {"id": "Je", "nom": "Annexe Je", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 2.6, "longueur": 3.59, "hauteur": 1.69, "descente": 0, "position": 13.5}
+  ]
+}

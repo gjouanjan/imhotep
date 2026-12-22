@@ -1,0 +1,67 @@
+id;numero;occupant;dynastie;lat;lon;position;azimut;note
+kv1;KV1;Ramsès VII;XXe;25 44 32.4;32 36 06.7;releve;;Petite tombe à axe droit, ouverte depuis l'Antiquité.
+kv2;KV2;Ramsès IV;XXe;25 44 29.2;32 36 07.7;releve;;Un plan antique de cette tombe est conservé sur un papyrus de Turin.
+kv3;KV3;Un fils de Ramsès III;XXe;25 44 27.5;32 36 09.5;releve;;Salle à quatre piliers et deux pièces voûtées.
+kv4;KV4;Ramsès XI;XXe;25 44 26.5;32 36 10.3;releve;;Dernière tombe royale de la vallée, restée inachevée.
+kv5;KV5;Fils de Ramsès II;XIXe;25 44 26.2;32 36 07.1;releve;;Plus de cent vingt salles connues : la plus vaste de la vallée.
+kv6;KV6;Ramsès IX;XXe;25 44 25.6;32 36 06.7;releve;;Environ 105 m de long dans la colline.
+kv7;KV7;Ramsès II;XIXe;25 44 26.3;32 36 05.61;releve;324.76;
+kv8;KV8;Mérenptah;XIXe;25 44 26.0;32 36 03.0;releve;;Environ 160 m de couloirs jusqu'à la chambre funéraire.
+kv9;KV9;Ramsès V et Ramsès VI;XXe;25 44 24.6;32 36 04.7;releve;290.33;
+kv10;KV10;Amenmès;XIXe;25 44 23.7;32 36 04.7;releve;;Heurtée par les ouvriers de Ramsès III lors du creusement de KV11.
+kv11;KV11;Ramsès III;XXe;25 44 23.6;32 36 03.9;releve;178.72;
+kv12;KV12;Inconnu;XVIIIe;25 44 24.0;32 36 01.5;releve;;Peut-être une tombe familiale.
+kv13;KV13;Le chancelier Bay;XIXe;25 44 21.2;32 35 58.4;releve;;Réemployée ensuite pour deux princes.
+kv14;KV14;Taousert puis Sethnakht;XIXe et XXe;25 44 19.9;32 35 59.1;releve;;Deux chambres funéraires successives, plus de 112 m.
+kv15;KV15;Séthi II;XIXe;25 44 19.3;32 35 59.6;releve;;Un couloir transformé en chambre funéraire.
+kv16;KV16;Ramsès Ier;XIXe;25 44 23.5;32 36 06.3;releve;;Environ 29 m : un règne très court.
+kv17;KV17;Séthi Ier;XIXe;25 44 23.3;32 36 06.8;releve;218.68;
+kv18;KV18;Ramsès X;XXe;25 44 23.1;32 36 07.9;releve;;Abandonnée inachevée.
+kv19;KV19;Montouherkhépeshef;XXe;25 44 20.2;32 36 11.7;releve;;Prévue sans doute pour Ramsès VIII.
+kv20;KV20;Thoutmosis Ier et Hatchepsout;XVIIIe;25 44 20.7;32 36 12.4;releve;94.04;
+kv21;KV21;Deux reines inconnues;XVIIIe;25 44 22.5;32 36 10.8;releve;;Deux momies de femmes y furent retrouvées.
+wv22;WV22;Amenhotep III;XVIIIe;25 44 36.0;32 35 50.0;releve;95.85;
+wv23;WV23;Aÿ;XVIIIe;25 44 29.0;32 35 31.0;releve;;Au fond de la vallée de l'Ouest.
+wv24;WV24;Inconnu;XVIIIe;25 44 28.2;32 35 33.2;releve;;Un puits et une chambre, inachevés.
+wv25;WV25;Inconnu;XVIIIe;25 44 28.3;32 35 33.6;releve;;Peut-être commencée pour Akhenaton.
+kv26;KV26;Inconnu;XVIIIe;25 44 19.9;32 36 02.5;releve;;Un puits de 6 m et une petite pièce.
+kv27;KV27;Inconnu;XVIIIe;25 44 23.1;32 36 11.2;releve;;Un puits et quatre pièces.
+kv28;KV28;Inconnu;XVIIIe;25 44 23.3;32 36 11.3;releve;;Un puits et une chambre.
+kv29;KV29;Inconnu;Inconnue;25 44 21.5;32 36 02.2;releve;;Un puits d'environ 9 m.
+kv30;KV30;Inconnu;XVIIIe;25 44 19.6;32 36 01.0;releve;;Dite tombe de lord Belmore.
+kv31;KV31;Inconnu;XVIIIe;25 44 18.8;32 36 02.0;releve;;Cinq momies de l'élite y ont été retrouvées.
+kv32;KV32;Tiâa;XVIIIe;25 44 18.1;32 36 01.8;releve;;Épouse d'Amenhotep II, mère de Thoutmosis IV.
+kv33;KV33;Inconnu;XVIIIe;25 44 17.1;32 36 02.7;corrige;;Tout près de la tombe de Thoutmosis III.
+kv34;KV34;Thoutmosis III;XVIIIe;25 44 17.5;32 36 02.3;releve;161.5;
+kv35;KV35;Amenhotep II;XVIIIe;25 44 23.6;32 36 00.5;releve;289.09;
+kv36;KV36;Maiherpri;XVIIIe;25 44 22.4;32 35 59.4;approchee;;Un noble enterré parmi les rois.
+kv37;KV37;Inconnu;XVIIIe;25 44 18.6;32 36 02.5;releve;;
+kv38;KV38;Thoutmosis Ier (réinhumation);XVIIIe;25 44 17.8;32 35 58.8;approchee;;Le roi y fut transféré depuis KV20.
+kv39;KV39;Peut-être Amenhotep Ier;XVIIIe;25 44 11.0;32 36 02.0;releve;;Isolée, au pied de la Cime thébaine.
+kv40;KV40;Membres de la famille royale;XVIIIe;25 44 20.1;32 36 01.9;releve;;Réemployée à la XXIIe dynastie.
+kv41;KV41;Inconnu;XVIIIe;25 44 26.0;32 36 23.0;douteuse;;Un simple puits, sans doute jamais utilisé.
+kv42;KV42;Mérytrê-Hatchepsout (prévue);XVIIIe;25 44 17.1;32 36 02.6;releve;;Réemployée par Sennéfer, maire de Thèbes.
+kv43;KV43;Thoutmosis IV;XVIIIe;25 44 19.2;32 36 11.1;releve;;Plan coudé à deux reprises, haut dans la falaise.
+kv44;KV44;Inconnu;XVIIIe;25 44 24.5;32 36 10.8;releve;;Un puits de 5,5 m et une chambre.
+kv45;KV45;Ouserhat;XVIIIe;25 44 24.2;32 36 11.2;releve;;Un noble, dans un puits de 3 m.
+kv46;KV46;Youya et Touya;XVIIIe;25 44 27.2;32 36 10.7;approchee;;Parents de la reine Tiyi : la mieux conservée avant Toutânkhamon.
+kv47;KV47;Siptah;XIXe;25 44 20.6;32 35 59.9;releve;;Longue tombe à axe droit.
+kv48;KV48;Le vizir Amenemopé;XVIIIe;25 44 23.2;32 36 01.3;releve;;Un puits de 6 m et une chambre.
+kv49;KV49;Réserve;XVIIIe;25 44 23.4;32 36 02.3;releve;;Tombe à couloir inachevée.
+kv50;KV50;Animaux;XVIIIe;25 44 23.0;32 36 01.5;approchee;;Un chien et un singe momifiés, peut-être ceux d'Amenhotep II.
+kv51;KV51;Animaux;XVIIIe;25 44 22.8;32 36 01.2;approchee;;Singes, ibis et canards momifiés.
+kv52;KV52;Animaux;XVIIIe;25 44 22.8;32 36 01.7;approchee;;Un singe momifié.
+kv53;KV53;Inconnu;XVIIIe;25 44 23.1;32 36 02.4;releve;;Un puits et une seule chambre.
+kv54;KV54;Cachette d'embaumement;XVIIIe;25 44 22.5;32 36 08.2;releve;;Restes des funérailles de Toutânkhamon.
+kv55;KV55;Akhenaton ou Smenkhkarê;XVIIIe;25 44 25.3;32 36 06.0;releve;;Cachette royale venue d'Amarna, identité discutée.
+kv56;KV56;Inconnu (tombe de l'or);XIXe;25 44 24.2;32 36 03.9;releve;;Bijoux aux noms de Séthi II et Taousert.
+kv57;KV57;Horemheb;XVIIIe;25 44 23.6;32 36 02.6;releve;357.72;
+kv58;KV58;Inconnu (tombe du char);XVIIIe;25 44 23.8;32 36 03.6;releve;;Feuilles d'or aux noms de Toutânkhamon et d'Aÿ.
+kv59;KV59;Inutilisée;Inconnue;25 44 18.9;32 36 02.3;releve;;Un puits et une chambre.
+kv60;KV60;Sitrê-In;XVIIIe;25 44 20.6;32 36 11.3;releve;;Nourrice d'Hatchepsout. Une seconde momie est parfois identifiée à la reine.
+kv61;KV61;Inutilisée;Inconnue;25 44 22.2;32 36 02.8;releve;;Une pièce irrégulière au fond d'un puits.
+kv62;KV62;Toutânkhamon;XVIIIe;25 44 25.4;32 36 05.1;releve;271.68;
+kv63;KV63;Réserve d'embaumement;XVIIIe;25 44 24.0;32 36 05.0;releve;;Découverte en 2005 : sept cercueils, aucune momie.
+kv64;KV64;Nehmès-Bastet;XVIIIe et XXIIe;25 44 20.5;32 36 01.5;approchee;;Découverte en 2011 : une chanteuse d'Amon.
+kv65;KV65;Inconnu;XVIIIe;25 44 27.0;32 36 08.0;releve;;Entrée de tombe inachevée.
+wva;WV A;Réserve d'Amenhotep III;XVIIIe;25 44 36.0;32 35 51.0;releve;;Une pièce de stockage près de WV22.

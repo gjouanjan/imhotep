@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "genre": "excavation",
+  "id": "kv9",
+  "numero": "KV9",
+  "nom": "Tombe de Ramsès V et Ramsès VI",
+  "occupant": "Ramsès V et Ramsès VI",
+  "periode": "XXe dynastie, vers 1137 av. J.-C.",
+  "lieu": "Vallée des Rois",
+  "contexte": "Commencée pour Ramsès V, agrandie par Ramsès VI. Les déblais du chantier recouvrent l'entrée oubliée de Toutânkhamon, juste en contrebas, et la protègent pendant trois mille ans.",
+  "precision": "Largeurs, longueurs, hauteurs et angles : relevés du Theban Mapping Project. Descentes, position des portes latérales et piliers : estimés d'après les descriptions publiées. Angles ramenés à l'angle droit sur la grille de jeu.",
+  "sources": [
+    "Theban Mapping Project (thebanmappingproject.com, cairo.arce.org) : dimensions salle par salle"
+  ],
+  "cap_depart": 0,
+  "angles_reels": false,
+  "aire_reelle_m2": null,
+  "palette": {
+    "fond": "#f2ead6",
+    "style": "ramesside"
+  },
+  "salles": [
+    {"id": "A", "nom": "Entrée", "type": "entree", "depuis": "", "cote": "avant", "largeur": 3.65, "longueur": 15.8, "hauteur": 3, "descente": 2},
+    {"id": "B", "nom": "Premier couloir", "type": "couloir", "depuis": "A", "cote": "avant", "largeur": 3.17, "longueur": 14.94, "hauteur": 3.84, "descente": 1, "decor": "Livre des Portes et Livre des Cavernes"},
+    {"id": "C", "nom": "Deuxième couloir", "type": "couloir", "depuis": "B", "cote": "avant", "largeur": 3.18, "longueur": 12.37, "hauteur": 3.65, "descente": 1, "decor": "Livre des Portes et Livre des Cavernes"},
+    {"id": "D", "nom": "Troisième couloir", "type": "couloir", "depuis": "C", "cote": "avant", "largeur": 3.18, "longueur": 10.37, "hauteur": 3.65, "descente": 1, "decor": "Livre des Portes et Livre des Cavernes"},
+    {"id": "E", "nom": "Salle du puits", "type": "puits", "depuis": "D", "cote": "avant", "largeur": 4.15, "longueur": 4.51, "hauteur": 3.63, "descente": 0, "decor": "Livre des Portes et Livre des Cavernes"},
+    {"id": "F", "nom": "Salle à piliers", "type": "salle", "depuis": "E", "cote": "avant", "largeur": 8.44, "longueur": 7.22, "hauteur": 3.69, "descente": 0, "piliers": [2, 2], "decor": "Livre des Cavernes, plafond au Livre du Jour et de la Nuit"},
+    {"id": "G", "nom": "Couloir", "type": "couloir", "depuis": "F", "cote": "avant", "largeur": 3.17, "longueur": 7.31, "hauteur": 3.7, "descente": 4, "decor": "Livre de l'Amdouat"},
+    {"id": "H", "nom": "Couloir", "type": "couloir", "depuis": "G", "cote": "avant", "largeur": 3.16, "longueur": 9.73, "hauteur": 5.04, "descente": 2.5, "decor": "Livre de l'Amdouat"},
+    {"id": "I", "nom": "Vestibule", "type": "salle", "depuis": "H", "cote": "avant", "largeur": 4.16, "longueur": 4.53, "hauteur": 3.75, "descente": 0, "decor": "Livre des Morts"},
+    {"id": "J", "nom": "Chambre funéraire", "type": "chambre_funeraire", "depuis": "I", "cote": "avant", "largeur": 13.04, "longueur": 8.9, "hauteur": 6.93, "descente": 1, "piliers": [4, 1], "decor": "Livre de la Terre, plafond astronomique à la double Nout"},
+    {"id": "K", "nom": "Salle arrière", "type": "annexe", "depuis": "J", "cote": "avant", "largeur": 2.48, "longueur": 4.06, "hauteur": 4.28, "descente": 0, "decor": "Barque solaire"}
+  ]
+}
