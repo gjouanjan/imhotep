@@ -65,7 +65,12 @@ public static class SaveSystem
 
     // ------------------------------------------------------------------ sérialisation
 
-    public static byte[] Serialize(Simulation sim)
+    public static byte[] Serialize(Simulation sim) => Pack(Magic, CurrentVersion, w => WriteState(sim, w));
+
+    public static Simulation Deserialize(byte[] bytes) => Unpack(Magic, CurrentVersion, bytes, ReadState);
+
+    /// <summary>Enveloppe commune à toutes les sauvegardes : signature, version, longueur, SHA-256, charge utile compressée.</summary>
+    internal static byte[] Pack(byte[] magic, int version, Action<BinaryWriter> write)
     {
         // L'état est d'abord écrit en mémoire, puis compressé d'un bloc : écrire champ par champ
         // directement dans GZipStream multiplie les petits appels et s'est révélé lent en build exportée.
@@ -73,7 +78,7 @@ public static class SaveSystem
         using (var state = new MemoryStream(256 * 1024))
         {
             using (var w = new BinaryWriter(state, System.Text.Encoding.UTF8, leaveOpen: true))
-                WriteState(sim, w);
+                write(w);
             using var raw = new MemoryStream();
             using (var gz = new GZipStream(raw, CompressionLevel.Fastest, leaveOpen: true))
                 gz.Write(state.GetBuffer(), 0, (int)state.Length);
@@ -83,8 +88,8 @@ public static class SaveSystem
         using var file = new MemoryStream(payload.Length + 44);
         using (var w = new BinaryWriter(file))
         {
-            w.Write(Magic);
-            w.Write(CurrentVersion);
+            w.Write(magic);
+            w.Write(version);
             w.Write(payload.Length);
             w.Write(hash);
             w.Write(payload);
@@ -92,13 +97,13 @@ public static class SaveSystem
         return file.ToArray();
     }
 
-    public static Simulation Deserialize(byte[] bytes)
+    internal static T Unpack<T>(byte[] magic, int currentVersion, byte[] bytes, Func<BinaryReader, int, T> read)
     {
         if (bytes.Length < 44) throw new SaveCorruptedException("Fichier trop court.");
-        if (!bytes.AsSpan(0, 4).SequenceEqual(Magic)) throw new SaveCorruptedException("Ce n'est pas une sauvegarde Imhotep.");
+        if (!bytes.AsSpan(0, 4).SequenceEqual(magic)) throw new SaveCorruptedException("Ce n'est pas une sauvegarde Imhotep de ce type de chantier.");
         int version = BitConverter.ToInt32(bytes, 4);
         int length = BitConverter.ToInt32(bytes, 8);
-        if (version > CurrentVersion) throw new SaveCorruptedException($"Sauvegarde d'une version plus récente du jeu ({version}).");
+        if (version > currentVersion) throw new SaveCorruptedException($"Sauvegarde d'une version plus récente du jeu ({version}).");
         if (length != bytes.Length - 44) throw new SaveCorruptedException("Longueur incohérente : fichier tronqué.");
         var payload = bytes.AsSpan(44, length);
         if (!SHA256.HashData(payload).AsSpan().SequenceEqual(bytes.AsSpan(12, 32)))
@@ -111,7 +116,7 @@ public static class SaveSystem
             gz.CopyTo(state);
         state.Position = 0;
         using var r = new BinaryReader(state);
-        return ReadState(r, version);
+        return read(r, version);
     }
 
     /// <summary>Empreinte de l'état complet : sert aux tests de déterminisme.</summary>

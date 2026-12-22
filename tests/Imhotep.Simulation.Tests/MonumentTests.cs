@@ -14,7 +14,9 @@ public class MonumentTests
         Assert.NotEmpty(files);
         foreach (var f in files)
         {
-            var def = MonumentDefinition.FromJson(File.ReadAllText(f)); // lève une exception si invalide
+            string json = File.ReadAllText(f);
+            if (MonumentGenre.Of(json) == MonumentGenre.Excavation) continue; // tombes : voir TombPlanTests
+            var def = MonumentDefinition.FromJson(json); // lève une exception si invalide
             Assert.Empty(def.Validate());
         }
     }

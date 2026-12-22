@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "genre": "excavation",
+  "id": "kv34",
+  "numero": "KV34",
+  "nom": "Tombe de Thoutmosis III",
+  "occupant": "Thoutmosis III",
+  "periode": "XVIIIe dynastie, vers 1425 av. J.-C.",
+  "lieu": "Vallée des Rois",
+  "contexte": "Le roi conquérant fait creuser sa tombe haut dans une faille de la falaise, à l'extrémité sud de la vallée, pour la soustraire aux pillards.",
+  "precision": "Largeurs, longueurs, hauteurs et angles : relevés du Theban Mapping Project. Descentes, position des portes latérales et piliers : estimés d'après les descriptions publiées. Angles ramenés à l'angle droit sur la grille de jeu.",
+  "sources": [
+    "Theban Mapping Project (thebanmappingproject.com, cairo.arce.org) : dimensions salle par salle"
+  ],
+  "cap_depart": 90,
+  "angles_reels": false,
+  "aire_reelle_m2": 310.92,
+  "palette": {
+    "fond": "#e6d3a3",
+    "style": "papyrus"
+  },
+  "salles": [
+    {"id": "A", "nom": "Entrée", "type": "entree", "depuis": "", "cote": "avant", "largeur": 2.12, "longueur": 3.03, "hauteur": 3, "descente": 2},
+    {"id": "B", "nom": "Premier couloir", "type": "couloir", "depuis": "A", "cote": "avant", "largeur": 2.16, "longueur": 8.35, "hauteur": 1.91, "descente": 4},
+    {"id": "C", "nom": "Escalier", "type": "escalier", "depuis": "B", "cote": "avant", "largeur": 1.62, "longueur": 3.61, "hauteur": 3.77, "descente": 2.5},
+    {"id": "D", "nom": "Deuxième couloir", "type": "couloir", "depuis": "C", "cote": "avant", "largeur": 2.04, "longueur": 4.38, "hauteur": 1.99, "descente": 2},
+    {"id": "E", "nom": "Chambre du puits", "type": "puits", "depuis": "D", "cote": "avant", "largeur": 5.06, "longueur": 4.16, "hauteur": 1.7, "descente": 0, "decor": "Frise de khékérou et plafond étoilé"},
+    {"id": "F", "nom": "Salle à piliers", "type": "salle", "depuis": "E", "cote": "avant", "largeur": 6.69, "longueur": 11.35, "hauteur": 2.72, "descente": 0, "entre_par": "flanc", "tourne": "gauche", "entree_a": 2.5, "piliers": [1, 2], "decor": "Catalogue des 741 divinités de l'Amdouat"},
+    {"id": "J", "nom": "Chambre funéraire", "type": "chambre_funeraire", "depuis": "F", "cote": "avant", "largeur": 8.53, "longueur": 14.64, "hauteur": 3.31, "descente": 3.5, "piliers": [1, 2], "forme": "cartouche", "decor": "Amdouat en figures cursives sur fond papyrus, litanie de Rê"},
+    {"id": "Ja", "nom": "Annexe Ja", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 2.96, "longueur": 3.37, "hauteur": 1.8, "descente": 0, "position": 3.5},
+    {"id": "Jb", "nom": "Annexe Jb", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 3.08, "longueur": 3.58, "hauteur": 1.75, "descente": 0, "position": 11},
+    {"id": "Jc", "nom": "Annexe Jc", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 3.4, "longueur": 2.56, "hauteur": 1.92, "descente": 0, "position": 3.5},
+    {"id": "Jd", "nom": "Annexe Jd", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 2.86, "longueur": 3.67, "hauteur": 1.86, "descente": 0, "position": 11}
+  ]
+}

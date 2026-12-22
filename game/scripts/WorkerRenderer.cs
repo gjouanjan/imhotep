@@ -37,6 +37,10 @@ public partial class WorkerRenderer : Node
         Role.Hauler => ArtFactory.WorkerSheet(new Color("f4efe2"), new Color("2f5f9e"), new Color("6b6b6b")),
         Role.Mason => ArtFactory.WorkerSheet(new Color("fbf6ea"), new Color("e7c64a"), new Color("8b5e34")),
         Role.RampBuilder => ArtFactory.WorkerSheet(new Color("d8c39a"), new Color("4f7d3a"), new Color("6b6b6b")),
+        Role.RubblePorter => ArtFactory.WorkerSheet(new Color("e2cfa4"), new Color("b5533a"), new Color("8a6a3a")),
+        Role.WallDresser => ArtFactory.WorkerSheet(new Color("f1e8d2"), new Color("7a7f86"), new Color("c07a3a")),
+        Role.Plasterer => ArtFactory.WorkerSheet(new Color("ffffff"), new Color("e9e2d0"), new Color("f4efe2")),
+        Role.Painter => ArtFactory.WorkerSheet(new Color("fbf6ea"), new Color("2f8a86"), new Color("a83a22")),
         Role.Digger => ArtFactory.WorkerSheet(new Color("bfae8a"), new Color("5a4632"), new Color("6b6b6b")),
         _ => ArtFactory.WorkerSheet(new Color("e9dfc7"), new Color("1d1410"), new Color("6b6b6b")),
     };

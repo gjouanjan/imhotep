@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "genre": "excavation",
+  "id": "kv17",
+  "numero": "KV17",
+  "nom": "Tombe de Séthi Ier",
+  "occupant": "Séthi Ier",
+  "periode": "XIXe dynastie, vers 1279 av. J.-C.",
+  "lieu": "Vallée des Rois",
+  "contexte": "Séthi Ier restaure la puissance de l'Égypte et fait creuser l'une des tombes les plus longues de la vallée, la première entièrement décorée, de l'entrée à la chambre funéraire.",
+  "precision": "Longueur (137,19 m), aire (649 m²), hauteur et largeur maximales : Theban Mapping Project. Ordre des salles, piliers et décors : descriptions du même projet. Dimensions salle par salle : ESTIMÉES pour respecter ces totaux, à remplacer dès que le relevé détaillé est consulté. Le long tunnel K sous la chambre funéraire n'est pas modélisé.",
+  "sources": [
+    "Theban Mapping Project (thebanmappingproject.com, cairo.arce.org) : dimensions salle par salle"
+  ],
+  "cap_depart": 0,
+  "angles_reels": false,
+  "aire_reelle_m2": 649.04,
+  "palette": {
+    "fond": "#efe6cf",
+    "style": "ramesside"
+  },
+  "longueur_reelle_m": 137.19,
+  "salles": [
+    {"id": "A", "nom": "Entrée", "type": "entree", "depuis": "", "cote": "avant", "largeur": 3, "longueur": 9, "hauteur": 3, "descente": 5, "cotes": "estime"},
+    {"id": "B", "nom": "Premier couloir", "type": "couloir", "depuis": "A", "cote": "avant", "largeur": 2.6, "longueur": 11, "hauteur": 2.6, "descente": 2.5, "decor": "Litanie de Rê", "cotes": "estime"},
+    {"id": "C", "nom": "Escalier", "type": "escalier", "depuis": "B", "cote": "avant", "largeur": 2.6, "longueur": 8, "hauteur": 4.5, "descente": 4.5, "decor": "Litanie de Rê", "cotes": "estime"},
+    {"id": "D", "nom": "Deuxième couloir", "type": "couloir", "depuis": "C", "cote": "avant", "largeur": 2.6, "longueur": 9, "hauteur": 2.6, "descente": 2.5, "decor": "Livre de l'Amdouat", "cotes": "estime"},
+    {"id": "E", "nom": "Chambre du puits", "type": "puits", "depuis": "D", "cote": "avant", "largeur": 4.1, "longueur": 3.7, "hauteur": 3.2, "descente": 0, "decor": "Séthi Ier face aux divinités", "cotes": "estime"},
+    {"id": "F", "nom": "Salle à piliers", "type": "salle", "depuis": "E", "cote": "avant", "largeur": 9, "longueur": 8.2, "hauteur": 3.2, "descente": 0, "piliers": [2, 2], "decor": "Livre des Portes : les quatre peuples du monde", "cotes": "estime"},
+    {"id": "Fa", "nom": "Salle des dessins", "type": "annexe", "depuis": "F", "cote": "avant", "largeur": 8, "longueur": 7.5, "hauteur": 3, "descente": 1, "porte_a": 1, "decalage": 2.5, "piliers": [1, 2], "decor": "Amdouat laissé à l'état de dessin préparatoire", "esquisse": true, "cotes": "estime"},
+    {"id": "G", "nom": "Couloir", "type": "couloir", "depuis": "F", "cote": "avant", "largeur": 2.6, "longueur": 9, "hauteur": 2.6, "descente": 5, "porte_a": -3, "decor": "Rituel de l'ouverture de la bouche", "cotes": "estime"},
+    {"id": "H", "nom": "Couloir", "type": "couloir", "depuis": "G", "cote": "avant", "largeur": 2.6, "longueur": 7.5, "hauteur": 2.6, "descente": 2.5, "decor": "Rituel de l'ouverture de la bouche", "cotes": "estime"},
+    {"id": "I", "nom": "Antichambre", "type": "salle", "depuis": "H", "cote": "avant", "largeur": 5.2, "longueur": 3.9, "hauteur": 3, "descente": 0, "decor": "Séthi Ier face aux divinités", "cotes": "estime"},
+    {"id": "J", "nom": "Chambre funéraire", "type": "chambre_funeraire", "depuis": "I", "cote": "avant", "largeur": 13.19, "longueur": 13.5, "hauteur": 6.05, "descente": 1, "piliers": [2, 3], "decor": "Plafond astronomique voûté, Livre des Portes et Amdouat", "cotes": "estime"},
+    {"id": "Ja", "nom": "Annexe Ja", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 3, "longueur": 3, "hauteur": 2.6, "descente": 0, "position": 2.5, "decor": "Livre des Portes", "cotes": "estime"},
+    {"id": "Jb", "nom": "Salle aux banquettes", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 5.5, "longueur": 8, "hauteur": 2.8, "descente": 0, "position": 10.5, "piliers": [1, 2], "decor": "Livre de l'Amdouat", "cotes": "estime"},
+    {"id": "Jc", "nom": "Salle arrière", "type": "annexe", "depuis": "J", "cote": "avant", "largeur": 12.5, "longueur": 5, "hauteur": 2.8, "descente": 0, "porte_a": -3, "decalage": 3, "piliers": [4, 1], "cotes": "estime"},
+    {"id": "Jd", "nom": "Annexe Jd", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 4, "longueur": 5, "hauteur": 2.4, "descente": 0, "position": 11, "cotes": "estime"},
+    {"id": "Je", "nom": "Chambre de la Vache céleste", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 4, "longueur": 3.2, "hauteur": 2.6, "descente": 0, "position": 2.5, "decor": "Livre de la Vache du Ciel", "cotes": "estime"}
+  ]
+}
