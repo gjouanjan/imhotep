@@ -14,8 +14,6 @@ public partial class TombRenderer : Node2D
     /// regarde le sol sous 30° : 128 / √2 × cos 30° = 78,4 px.
     /// </summary>
     public const float DepthPx = 78.4f;
-    /// <summary>Taille d'un sprite dans une tombe : l'ouvrier est dessiné sur 62 px et mesure 1,70 m.</summary>
-    public const float SpriteScale = 1.7f * DepthPx / 62f;
     /// <summary>Hauteur d'accrochage des torches, en mètres.</summary>
     private const float TorchHeight = 1.35f;
     /// <summary>Bas d'une paroi qui reste plein quand le haut devient transparent pour laisser voir la salle de derrière.</summary>

@@ -61,7 +61,7 @@ public partial class WaterBearers : Node
             _wet[k].Visible = surface && _wetAge[k] > 0f;
             // L'eau s'étale vite puis le sable sèche lentement.
             float age = DryTime - _wetAge[k];
-            _wet[k].Scale = Vector2.One * Mathf.Min(1f, 0.45f + age * 0.8f);
+            _wet[k].Scale = Vector2.One * Iso.Figure * Mathf.Min(1f, 0.45f + age * 0.8f);
             _wet[k].Modulate = new Color(1, 1, 1, Mathf.Clamp(_wetAge[k] / (DryTime * 0.6f), 0f, 1f));
         }
         var cull = visibleWorldRect.Grow(96);
@@ -76,11 +76,11 @@ public partial class WaterBearers : Node
         // Toujours du côté éloigné du spectateur, pour ne cacher ni la pierre ni les cordes.
         var side = new Vector2(-ahead.Y, ahead.X);
         if (side.X + side.Y > 0) side = -side;
-        var target = sledge + ahead * Ahead + side * Side;
+        var target = sledge + (ahead * Ahead + side * Side) * Iso.Figure;
 
         int block = sl.Block[s];
         bool wanted = block >= 0 && _sim.Blocks.State[block] == BlockState.Hauling && ahead != Vector2.Zero && sl.Z[s] < 0.02f
-            && OnSand(target) && OnSand(target - side * Side);
+            && OnSand(target) && OnSand(target - side * Side * Iso.Figure);
         if (wanted && (!b.Placed || b.Alpha <= 0f || b.At.DistanceTo(target) > 5f))
         {
             b.At = target;
@@ -100,7 +100,7 @@ public partial class WaterBearers : Node
             if (frame >= 1 && !b.Wetted)
             {
                 b.Wetted = true;
-                Wet(b.At + PourDirection(b.Dir) * 0.55f);
+                Wet(b.At + PourDirection(b.Dir) * 0.55f * Iso.Figure);
             }
             cell = _pour.Frame(b.Dir, frame);
             if (b.Pour >= PourTime) b.Pour = -1f;
@@ -109,7 +109,7 @@ public partial class WaterBearers : Node
         {
             var to = target - b.At;
             float gap = to.Length();
-            if (wanted && gap > 0.12f)
+            if (wanted && gap > 0.12f * Iso.Figure)
             {
                 b.At += to / gap * Mathf.Min(gap, WalkSpeed * dt);
                 if (Clip.ShouldTurn(b.Dir, to.X, to.Y)) b.Dir = Clip.Direction(to.X, to.Y);

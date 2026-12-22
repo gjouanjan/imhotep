@@ -40,6 +40,7 @@ public partial class TombScene : Node2D, IMonumentScene
 
     public override void _Ready()
     {
+        Iso.UseScale(TombRenderer.DepthPx); // une case vaut 1 m
         var args = Main.ParseArgs(OS.GetCmdlineUserArgs());
         string id = CampaignSession.CurrentMonument ?? args.GetValueOrDefault("monument", "kv62");
         Camera = new IsoCamera { Name = "Camera", Closest = 2f };
@@ -76,14 +77,10 @@ public partial class TombScene : Node2D, IMonumentScene
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
     }
 
-    /// <summary>L'agrandissement des sprites ne vaut que dans la tombe.</summary>
-    public override void _ExitTree() => SpriteBank.Scale = 1f;
-
     private void Build(TombSimulation sim)
     {
         View?.QueueFree(); _entities?.QueueFree(); _workers?.QueueFree(); _hud?.QueueFree();
         Sim = sim;
-        SpriteBank.Scale = TombRenderer.SpriteScale;
         _entities = new Node2D { Name = "Entites", YSortEnabled = true };
         View = new TombRenderer { Name = "Coupe" };
         AddChild(View);
@@ -122,7 +119,7 @@ public partial class TombScene : Node2D, IMonumentScene
         View.Refresh(delta, alpha);
         _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X, Sim.Speed);
         _workers.Celebrate = Sim.IsComplete;
-        View.TextureFilter = _entities.TextureFilter = SpriteBank.FilterFor(Camera.Zoom.X);
+        View.TextureFilter = _entities.TextureFilter = SpriteBank.FilterFor(Camera.Zoom.X * Iso.Figure);
     }
 
     public override void _UnhandledInput(InputEvent e)

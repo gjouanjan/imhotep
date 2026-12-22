@@ -56,6 +56,7 @@ public partial class GroundRenderer : Node2D
         _shadow = ImageTexture.CreateFromImage(_shadowImage);
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sol.gdshader") };
         _material.SetShaderParameter("sols", _tiles ??= LoadTiles());
+        _material.SetShaderParameter("finesse", Iso.Figure < 1f ? 4f : 1f);
         _material.SetShaderParameter("pistes", SpriteBank.Mipmapped("pistes"));
         _material.SetShaderParameter("bruit", _noise ??= MakeNoise());
         _material.SetShaderParameter("carte", _surface);

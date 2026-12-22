@@ -25,6 +25,7 @@ public sealed class TombDecor
         _entities = entities;
         Apron();
         _coffin = SpriteBank.NewSprite();
+        _coffin.Scale *= Size("tresor_sarcophage");
         _coffin.Visible = false;
         entities.AddChild(_coffin);
     }
@@ -34,13 +35,15 @@ public sealed class TombDecor
     /// <summary>Correction de taille des objets dessinés trop grands à côté d'un homme de 1,70 m (cotes du mobilier de KV62).</summary>
     private static float Size(string name) => name switch
     {
-        "tresor_anubis" => 0.55f, // coffre au chacal : 1,18 m
-        "tresor_vase" => 0.55f,   // vase d'albâtre : environ 0,65 m
-        "tresor_coffres" or "tresor_coffrets" => 0.68f,
-        "tresor_malle" => 0.75f,
-        "tresor_jarre" => 0.8f,
-        "tresor_lit" => 0.72f,    // lit : environ 1,80 m de long
+        "tresor_naos" => 1.1f,    // chapelle canope : environ 2 m
+        "tresor_anubis" => 0.62f, // coffre au chacal : 1,18 m
+        "tresor_vase" => 0.62f,   // vase d'albâtre : environ 0,65 m
+        "tresor_coffres" or "tresor_coffrets" => 0.78f,
+        "tresor_malle" => 0.85f,
+        "tresor_jarre" => 0.9f,
+        "tresor_lit" => 0.82f,    // lit : environ 1,80 m de long
         "rock_large" => 0.6f, "rock_medium" => 0.5f, "rock_small" => 0.4f,
+        "tresor_sarcophage" => 1.1f,
         _ => name.StartsWith("scrub") ? 0.55f : name.StartsWith("stock_beer") || name.StartsWith("stock_grain") || name.StartsWith("stock_rope") ? 0.75f : 1f,
     };
 

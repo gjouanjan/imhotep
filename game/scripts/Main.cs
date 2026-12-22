@@ -190,7 +190,7 @@ public partial class Main : Node2D, IMonumentScene
         Cutaway = null;
 
         Sim = sim;
-        Iso.UseMonument(sim.Plan.Definition.Smooth);
+        Iso.UseMonument(sim.Plan.Definition.Smooth, sim.Plan.Definition.BlockMeters);
         _ground = new GroundRenderer { Name = "Sol", ZIndex = -10 };
         AddChild(_ground);
         _ground.Init(sim);
@@ -329,7 +329,7 @@ public partial class Main : Node2D, IMonumentScene
         Blocks.Refresh();
         var view = Camera.VisibleWorldRect();
         float zoom = Camera.Zoom.X;
-        _entities.TextureFilter = SpriteBank.FilterFor(zoom);
+        _entities.TextureFilter = SpriteBank.FilterFor(zoom * Iso.Figure);
         Workers.Celebrate = Sim.IsComplete;
         Workers.UpdateSprites(_alpha, delta, view, zoom, Sim.Speed);
         Logistics.UpdateSprites(_alpha, view, zoom);

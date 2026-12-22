@@ -90,9 +90,8 @@ public static class SpriteBank
 
     public static Clip Clip(string name) => Clips.TryGetValue(name, out var c) ? c : Clips[name] = new Clip(name);
 
-    /// <summary>Agrandissement des sprites, propre à chaque scène : dans une tombe, un homme de 1,70 m occupe 133 px.</summary>
-    public static float Scale { get; set; } = 1f;
-    public static Sprite2D NewSprite() => new() { Scale = Vector2.One * Scale, Texture = Atlas, RegionEnabled = true, Centered = false, UseParentMaterial = true };
+    /// <summary>Sprite à l'échelle des personnages (voir <see cref="Iso.Figure"/>).</summary>
+    public static Sprite2D NewSprite() => new() { Scale = Vector2.One * Iso.Figure, Texture = Atlas, RegionEnabled = true, Centered = false, UseParentMaterial = true };
 
     public static Sprite2D NewSprite(string name, Vector2 position, bool flip = false)
     {
@@ -102,7 +101,7 @@ public static class SpriteBank
         return s;
     }
 
-    /// <summary>Affiche une image, son point d'appui posé sur la position du nœud, « lift » pixels plus haut.</summary>
+    /// <summary>Affiche une image, son point d'appui posé sur la position du nœud, « lift » pixels de l'écran plus haut.</summary>
     public static void Show(Sprite2D s, in SpriteCell c, bool flip = false, float lift = 0)
     {
         s.RegionRect = c.Region;
