@@ -90,6 +90,12 @@ public sealed class MonumentDefinition
     {
         [JsonPropertyName("ouvriers")] public int Workers { get; set; } = 220;
         [JsonPropertyName("traineaux")] public int Sledges { get; set; } = 44;
+        // Répartition de départ ; le reste attend en réserve.
+        [JsonPropertyName("terrassiers")] public int Diggers { get; set; } = 13;
+        [JsonPropertyName("carriers")] public int Quarrymen { get; set; } = 26;
+        [JsonPropertyName("haleurs")] public int Haulers { get; set; } = 88;
+        [JsonPropertyName("macons")] public int Masons { get; set; } = 26;
+        [JsonPropertyName("remblayeurs")] public int RampBuilders { get; set; } = 33;
     }
 
     public sealed class AnnexDef

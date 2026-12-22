@@ -50,8 +50,8 @@ public class SimulationTests
             if (t % 20 == 0)
                 foreach (int bl in sim.LooseBlocks) seen.Add(sim.Blocks.State[bl]);
             maxRamp = Math.Max(maxRamp, sim.Site.RampFillUnits());
-            // Quatrième assise du deuxième projet.
-            if (sim.Site.CurrentCourse == 5 && servedWhenCourse3 < 0) servedWhenCourse3 = sim.Site.RampServedCourse();
+            // Quatrième assise du deuxième projet, à son premier bloc livré.
+            if (sim.Site.CurrentCourse == 5 && servedWhenCourse3 < 0 && sim.LooseBlocks.Any(bl => sim.Blocks.State[bl] == BlockState.Positioning)) servedWhenCourse3 = sim.Site.RampServedCourse();
             if (sim.Site.RampStage != rampStage)
             {
                 // La rampe suivante ne commence qu'une fois la précédente entièrement démontée.
@@ -90,10 +90,11 @@ public class SimulationTests
     {
         var sim = new Simulation(Small);
         var states = new HashSet<WorkerState>();
-        for (int t = 0; t < 20 * 180; t++)
+        bool climbed = false;
+        for (int t = 0; t < 20 * 420; t++) // la rampe ne commence qu'après la première assise
         {
             sim.Step();
-            for (int i = 0; i < sim.Workers.Count; i++) states.Add(sim.Workers.State[i]);
+            for (int i = 0; i < sim.Workers.Count; i++) { states.Add(sim.Workers.State[i]); climbed |= sim.Workers.Z[i] > 0.9f; }
         }
         foreach (var s in new[] { WorkerState.Extracting, WorkerState.Dressing, WorkerState.InTeam, WorkerState.Adjusting,
                      WorkerState.Finishing, WorkerState.Filling, WorkerState.Tipping, WorkerState.Digging })
@@ -101,7 +102,7 @@ public class SimulationTests
         Assert.True(sim.DugCells >= 3, "les terrassiers doivent avancer la galerie");
         Assert.True(sim.Blocks.PlacedCount > 30, "des blocs doivent être posés");
         // Des personnages sont montés sur la rampe ou le monument.
-        Assert.Contains(Enumerable.Range(0, sim.Workers.Count), i => sim.Workers.Z[i] > 0.9f);
+        Assert.True(climbed);
     }
 
     [Fact]
@@ -216,6 +217,25 @@ public class SimulationTests
         }
         Assert.True(seen > 1000);
         Assert.InRange(climbing, 0, seen / 50);
+    }
+
+    [Fact]
+    public void La_rampe_reste_a_hauteur_du_travail_tant_que_l_assise_n_est_pas_livree()
+    {
+        var sim = new Simulation(new SimConfig { Monument = TestData.Djeser });
+        int raised = 0;
+        for (int t = 0; t < 20 * 1200; t++)
+        {
+            sim.Step();
+            var site = sim.Site;
+            if (site.AllPlaced || site.RampRemoval) continue;
+            int layer = sim.Plan.Courses[site.CurrentCourse].Layer;
+            if (!site.CourseDelivered)
+                for (int c = 0; c < site.RampColumns; c++)
+                    Assert.True(site.RampTop[c] <= Math.Max(site.RampBase[c], layer), $"rampe trop haute à l'assise {layer + 1}");
+            if (site.RampHasFill()) raised++;
+        }
+        Assert.True(raised > 0);
     }
 
     [Fact]

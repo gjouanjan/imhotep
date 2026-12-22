@@ -87,6 +87,19 @@ public partial class WorkerRenderer : Node
         return (Iso.ToScreen(x + o.X, y + o.Y), z);
     }
 
+    // Point de l'épaule où la corde quitte le haleur, en pixels depuis ses pieds, pour s, se, e, ne, n (en marche puis à l'arrêt).
+    private static readonly Vector2[] PullShoulder = { new(-8, -53), new(-12, -53), new(1, -52), new(4, -51), new(8, -52) };
+    private static readonly Vector2[] StandShoulder = { new(-10, -51), new(-5, -53), new(-6, -52), new(3, -53), new(9, -52) };
+
+    /// <summary>Épaule d'un haleur à l'écran : c'est là que sa corde est tenue.</summary>
+    public Vector2 RopeShoulder(int i, float alpha)
+    {
+        var (ground, z) = Interpolated(i, alpha);
+        int dir = _dir[i];
+        var p = (_image[i].clip == _pull ? PullShoulder : StandShoulder)[dir > 4 ? 8 - dir : dir];
+        return ground + new Vector2(Clip.Mirrored(dir) ? -p.X : p.X, p.Y - z * LayerPx);
+    }
+
     /// <summary>Animation, cadence (images par seconde) et direction imposée (-1 = garder celle de la marche).</summary>
     private (Clip clip, float fps, int dir) Choose(int i)
     {

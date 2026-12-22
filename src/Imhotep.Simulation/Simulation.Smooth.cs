@@ -86,12 +86,12 @@ public sealed partial class Simulation
         return c == 0 ? (wrap.LandingX, wrap.LandingY) : (wrap.Columns[c - 1].X, wrap.Columns[c - 1].Y);
     }
 
-    /// <summary>Prochain tronçon à élever, une assise en avance ; -1 si la rampe est à hauteur.</summary>
+    /// <summary>Prochain tronçon à élever ; la rampe ne dépasse l'assise en cours qu'une fois celle-ci livrée. -1 si elle est à hauteur.</summary>
     private int ChooseWrapColumn(int course)
     {
         if (Plan.Wrap is not { } wrap || course >= Plan.Courses.Count) return -1;
-        int layer = Plan.Courses[course].Layer;
-        for (int c = 0; c < wrap.Columns.Count && wrap.Columns[c].Reach <= layer + 1; c++)
+        int layer = Plan.Courses[course].Layer, reach = layer + (Site.CourseDelivered ? 1 : 0);
+        for (int c = 0; c < wrap.Columns.Count && wrap.Columns[c].Reach <= reach; c++)
         {
             if (course + 1 < Plan.Courses.Count && wrap.Columns[c].Reach > layer && MissingSkillFor(course + 1) >= 0) return -1;
             int deficit = wrap.Columns[c].Need - Site.WrapLoad[c];

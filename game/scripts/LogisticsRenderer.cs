@@ -22,6 +22,7 @@ public partial class LogisticsRenderer : Node
     private Sprite2D[][] _ropes = Array.Empty<Sprite2D[]>();
     private Sprite2D _boat = null!;
     private SpriteCell _sledgeEmpty, _sledgeLoaded;
+    private Rect2 _rope;
     private SpriteCell[] _rough = Array.Empty<SpriteCell>(), _dressed = Array.Empty<SpriteCell>();
     private Sprite2D[] _pits = Array.Empty<Sprite2D>();
     private Sprite2D _selection = null!;
@@ -39,6 +40,7 @@ public partial class LogisticsRenderer : Node
         _materialTint = sim.Plan.MaterialKeys.Select(k => sim.Plan.Definition.Materials[k].Origin == "bateau" ? new Color(1.07f, 1.07f, 1.06f) : new Color(0.97f, 0.91f, 0.82f)).ToArray();
         _sledgeEmpty = SpriteBank.Get("sledge_empty");
         _sledgeLoaded = SpriteBank.Get("sledge_block");
+        _rope = SpriteBank.Get("corde").Region;
         _rough = SpriteBank.Frames("block_rough");
         _dressed = SpriteBank.Frames("block_dressed");
 
@@ -52,8 +54,7 @@ public partial class LogisticsRenderer : Node
             for (int k = 0; k < sl.CrewSize; k++)
             {
                 var rope = SpriteBank.NewSprite();
-                rope.RegionRect = new Rect2(SpriteBank.Get("pixel").Region.Position + new Vector2(3, 3), Vector2.One);
-                rope.SelfModulate = new Color("8a6236");
+                rope.Offset = new Vector2(0, -_rope.Size.Y / 2f);
                 rope.Visible = false;
                 sp.AddChild(rope);
                 _ropes[s][k] = rope;
@@ -117,21 +118,7 @@ public partial class LogisticsRenderer : Node
             bool loaded = b >= 0 && _sim.Blocks.State[b] == BlockState.Hauling;
             SpriteBank.Show(sp, loaded ? _sledgeLoaded : _sledgeEmpty, flip, z * (Iso.BlockLayerH + WorkerRenderer.SortPerLayer));
             sp.SelfModulate = loaded ? _materialTint[_sim.Blocks.Material[b]] : Colors.White;
-            var front = ground + Iso.ToScreen(sl.DirX[s], sl.DirY[s]) * 0.5f - new Vector2(0, z * Iso.BlockLayerH + 10) - sp.Position;
-            for (int k = 0; k < sl.CrewSize; k++)
-            {
-                int i = sl.CrewOf(s, k);
-                var rope = _ropes[s][k];
-                bool show = showRopes && i >= 0 && _sim.Workers.State[i] == WorkerState.InTeam;
-                rope.Visible = show;
-                if (!show) continue;
-                var (cg, cz) = _workers.Interpolated(i, alpha);
-                var hands = cg - new Vector2(0, cz * Iso.BlockLayerH + 36) - sp.Position;
-                var d = hands - front;
-                rope.Position = front;
-                rope.Rotation = d.Angle();
-                rope.Scale = new Vector2(d.Length(), 2f);
-            }
+            DrawRopes(s, alpha, ground - new Vector2(0, z * Iso.BlockLayerH), flip, loaded, showRopes);
         }
 
         // Blocs en circulation.
@@ -192,6 +179,43 @@ public partial class LogisticsRenderer : Node
         {
             var (ground, z, onSledge) = BlockScreen(SelectedBlock, alpha);
             _selection.Position = ground + BlockOffset - new Vector2(0, z * Iso.BlockLayerH + (onSledge ? 9f : 0f));
+        }
+    }
+
+    /// <summary>
+    /// Deux cordes par attelage, une de chaque côté. Chacune part de la traverse du traîneau, au pied de la pierre,
+    /// passe sur l'épaule du premier haleur puis rejoint celle du suivant.
+    /// </summary>
+    private void DrawRopes(int s, float alpha, Vector2 sledge, bool flip, bool loaded, bool show)
+    {
+        var sl = _sim.Sledges;
+        // Vers le haut de l'écran, l'attelage s'éloigne : la corde part de la traverse arrière du dessin, cachée par la pierre.
+        bool away = sl.DirX[s] + sl.DirY[s] < 0;
+        var bar = (away, loaded) switch
+        {
+            (false, false) => new Vector2(20, 8), (false, true) => new Vector2(22, 7),
+            (true, false) => new Vector2(-24, -12), _ => new Vector2(-25, -14),
+        };
+        if (flip) bar.X = -bar.X;
+        var across = Iso.ToScreen(-sl.DirY[s], sl.DirX[s]) * (sl.CrewSize == 1 ? 0f : 0.13f);
+        for (int k = 0; k < sl.CrewSize; k++)
+        {
+            int i = sl.CrewOf(s, k);
+            var rope = _ropes[s][k];
+            rope.Visible = show && i >= 0 && _sim.Workers.State[i] == WorkerState.InTeam;
+            if (!rope.Visible) continue;
+            int ahead = k >= 2 ? sl.CrewOf(s, k - 2) : -1;
+            bool chained = ahead >= 0 && _sim.Workers.State[ahead] == WorkerState.InTeam;
+            var from = chained ? _workers.RopeShoulder(ahead, alpha) : sledge + bar + (k % 2 == 0 ? across : -across);
+            var d = _workers.RopeShoulder(i, alpha) - from;
+            float length = d.Length();
+            rope.Position = from - _sledges[s].Position;
+            rope.Rotation = d.Angle();
+            // La torsade garde sa taille : on découpe la longueur voulue, on n'étire qu'au-delà de l'image.
+            float cut = Mathf.Min(length, _rope.Size.X);
+            rope.RegionRect = new Rect2(_rope.Position, cut, _rope.Size.Y);
+            rope.Scale = new Vector2(cut > 0 ? length / cut : 1f, 1f);
+            rope.ShowBehindParent = away;
         }
     }
 

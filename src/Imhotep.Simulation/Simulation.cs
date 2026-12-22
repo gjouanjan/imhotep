@@ -377,6 +377,7 @@ public sealed partial class Simulation
         for (int s = 0; s < Sledges.Count; s++) Sledges.SavePrev(s);
         Site.PrevBoatX = Site.BoatX; Site.PrevBoatY = Site.BoatY;
 
+        Site.CourseDelivered = CourseDelivered();
         Dispatch();
         UpdateSledges(dt);
         for (int i = 0; i < w.Count; i++)

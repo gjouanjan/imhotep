@@ -110,11 +110,26 @@ def bottom(ims):
     return max(i.getchannel("A").getbbox()[3] for i in ims)
 
 
+def without_rope(im, ax, ay, right, low):
+    """Efface le bout de corde dessiné dans le vide derrière un haleur : le jeu trace la corde entière, de l'épaule au traîneau."""
+    a = np.asarray(im).copy()
+    top = a[: ay - 20, :, 3] > 60
+    for x in range(ax):
+        rows = np.nonzero(top[:, x])[0]
+        if len(rows) and np.ptp(rows) > 7:
+            break
+        a[: ay - 20, x, 3] = 0
+    a[: ay + low, : ax + right, 3] = 0
+    return Image.fromarray(a)
+
+
 def character(key, anim, dirs, n, shadow=(34, 13)):
     for d in dirs:
         ims = [find("chr", f"chr_{key}_{anim}_{d}_f{k:02d}") for k in range(1, n + 1)]
         base = bottom(ims)
         for k, im in enumerate(ims):
+            if (key, anim) == ("tireur", "pull") and d in ("e", "ne"):
+                im = without_rope(im, im.width // 2, base - 5, *((0, -49) if d == "e" else (2, -47)))
             add(f"{key}_{anim}_{d}_{k}", im, im.width // 2, base - 5, shadow)
 
 
@@ -178,7 +193,19 @@ def entities():
         for kind in ("rough", "dressed"):
             im = shrink(load(f"hd/obj/obj_block_limestone_1x1_{kind}_v0{k + 1}.png"), (62, 60), 32)
             add(f"block_{kind}_{k}", im, 31, 44, (66, 32))
+    add("corde", rope(128), 0, 2)
     add("pixel", Image.new("RGBA", (8, 8), (255, 255, 255, 255)), 4, 4)
+
+
+def rope(length):
+    """Corde torsadée horizontale, aux teintes de celle que portent les haleurs."""
+    im = Image.new("RGBA", (length, 4))
+    dark, brown, light = (92, 54, 38, 255), (150, 104, 72, 255), (203, 160, 112, 255)
+    for x in range(length):
+        t = x % 4
+        for y, c in enumerate((dark if t == 3 else brown, light if t < 2 else brown, brown if t != 1 else light, dark)):
+            im.putpixel((x, y), c)
+    return im
 
 
 def cutout(im, outline, exact):

@@ -17,7 +17,7 @@
   // Son étendue exacte est inconnue, celle-ci est supposée.
   "rocher": [ { "largeur": 20, "profondeur": 20 } ],
 
-  "effectifs": { "ouvriers": 480, "traineaux": 64 },
+  "effectifs": { "ouvriers": 500, "traineaux": 68, "haleurs": 272, "carriers": 40, "macons": 60, "remblayeurs": 40, "terrassiers": 10 },
   "distance_nil": 19,
 
   "materiaux": {
@@ -32,7 +32,7 @@
     // Une poutre de granit rassemble bien plus de bras qu'un bloc ordinaire.
     "granit_assouan": {
       "nom": "Granit d'Assouan", "origine": "bateau", "dimensions": "poutres de 5 à 8 m",
-      "poids_min": 25, "poids_max": 60, "finition": false, "renfort": 7, "couleur": "#c98a78"
+      "poids_min": 25, "poids_max": 60, "finition": false, "renfort": 6, "couleur": "#c98a78"
     }
   },
   "pierres": {
@@ -48,7 +48,7 @@
     "enveloppante": { "depart_assise": 9, "jusqu_a_assise": 26, "largeur": 3, "pente": 3 }
   },
 
-  "techniques": { "equipage_traineau": 4, "tonnes_par_haleur": 0.9, "vitesse_en_montee": 0.6, "bateau_periode_s": 3, "bateau_capacite": 30 },
+  "techniques": { "equipage_traineau": 4, "tonnes_par_haleur": 1.2, "vitesse_en_montee": 0.6, "bateau_periode_s": 3, "bateau_capacite": 30 },
 
   // Coupe nord-sud, en mètres : y vers le sud depuis le centre, z vers le haut depuis la base.
   // Cotes d'après Petrie et les relevés modernes, arrondies. Les vrais couloirs passent 7 à 8 m à l'est du centre.
