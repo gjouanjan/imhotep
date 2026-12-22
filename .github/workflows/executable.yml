@@ -1,0 +1,111 @@
+# Fabrique l'exécutable Windows à chaque fusion dans main et le publie à une adresse fixe :
+# https://github.com/gjouanjan/imhotep/releases/download/derniere-version/Imhotep.exe
+# Sur une pull request, il est fabriqué et essayé, mais pas publié (gratuit : dépôt public).
+name: Exécutable Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: executable-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  GODOT: 4.7.2-stable
+  GODOT_TEMPLATES: 4.7.2.stable.mono
+jobs:
+  fabriquer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Godot en cache
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT }}-windows-x86_64
+      - name: Télécharger Godot et le modèle d'export Windows
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tel" ~/godot ~/.local/share/godot/export_templates/$GODOT_TEMPLATES
+          cd "$RUNNER_TEMP/tel"
+          base=https://github.com/godotengine/godot-builds/releases/download/$GODOT
+          editeur=Godot_v${GODOT}_mono_linux_x86_64.zip
+          modeles=Godot_v${GODOT}_mono_export_templates.tpz
+          curl -sSfLO "$base/$editeur"; curl -sSfLO "$base/$modeles"; curl -sSfLO "$base/SHA512-SUMS.txt"
+          grep -E " ($editeur|$modeles)$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$editeur" && mv Godot_v${GODOT}_mono_linux_x86_64/* ~/godot/ && mv ~/godot/Godot_v* ~/godot/godot
+          unzip -qj "$modeles" templates/version.txt "templates/windows_release_x86_64*" -d ~/.local/share/godot/export_templates/$GODOT_TEMPLATES
+          rm -rf "$RUNNER_TEMP/tel"
+      - name: Fabriquer Imhotep.exe
+        run: |
+          set -euo pipefail
+          mkdir -p build/windows
+          dotnet build game/Imhotep.csproj
+          ~/godot/godot --headless --path game --import
+          ~/godot/godot --headless --path game --export-release "Windows Desktop" ../build/windows/Imhotep.exe 2>&1 | tee export.log
+          ! grep -E "^(SCRIPT )?ERROR" export.log
+          test "$(stat -c %s build/windows/Imhotep.exe)" -gt 100000000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Imhotep-Windows
+          path: build/windows/Imhotep.exe
+          retention-days: 7
+
+  # Le jeu doit démarrer sous un vrai Windows avant d'être publié.
+  essayer:
+    needs: fabriquer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Imhotep-Windows
+      - name: Lancer un chantier de pierre, une tombe et la carte
+        shell: bash
+        run: |
+          essai() {
+            nom=$1; shift
+            timeout 180 ./Imhotep.exe --headless --quit-after 300 --log-file "$PWD/$nom.log" "$@" || { cat "$nom.log"; exit 1; }
+            cat "$nom.log"
+            ! grep -qE "ERROR|Exception" "$nom.log" || exit 1
+          }
+          essai pierre -- --monument djeser
+          grep -q "personnages" pierre.log   # le code C# a bien construit le chantier
+          essai tombe -- --monument kv62
+          essai carte
+
+  publier:
+    needs: essayer
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Imhotep-Windows
+      - name: Remplacer la dernière version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=derniere-version
+          printf '%s\n\n%s\n' \
+            "Télécharge **Imhotep.exe** ci-dessous et double-clique : rien à installer. Windows peut afficher un avertissement, car le fichier n'est pas signé." \
+            "Version du $(TZ=Europe/Paris date '+%d/%m/%Y à %H:%M'), commit ${GITHUB_SHA::7} : $(git log -1 --format=%b | head -1)" > notes.md
+          if gh release view $tag > /dev/null 2>&1; then
+            git tag -f $tag && git push -f origin $tag
+            gh release edit $tag --notes-file notes.md
+          else
+            gh release create $tag --prerelease --target "$GITHUB_SHA" --title "Imhotep, dernière version de test" --notes-file notes.md
+          fi
+          gh release upload $tag Imhotep.exe --clobber

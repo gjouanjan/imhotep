@@ -81,6 +81,12 @@ game/                          Projet Godot 4.7 (.NET) : rendu, caméra, HUD, be
 docs/captures/                 Captures du prototype
 ```
 
+## Tester sans rien installer
+
+Télécharger [Imhotep.exe](https://github.com/gjouanjan/imhotep/releases/download/derniere-version/Imhotep.exe) et double-cliquer.
+Le fichier est refabriqué après chaque fusion dans `main` (`.github/workflows/executable.yml`), à la même adresse, une fois essayé sous Windows.
+Il n'est pas signé : si Windows affiche un avertissement, choisir « Informations complémentaires », puis « Exécuter quand même ».
+
 ## Installer et lancer (Windows, tout est gratuit)
 
 1. **Installer le SDK .NET 8** : https://dotnet.microsoft.com/download/dotnet/8.0 (« SDK x64 »).
