@@ -36,7 +36,7 @@ public sealed class TombSimulation
 {
     public const int ProcessionCrew = 8;
     /// <summary>Marche d'un ouvrier, en mètres (donc en cases) par seconde : 5 km/h en moyenne, chacun à son pas.</summary>
-    internal const float WalkMin = 1.25f, WalkSpread = 0.28f;
+    internal const float WalkSpread = 0.28f, WalkMin = GamePace.WalkMetersPerSecond - WalkSpread / 2f;
     /// <summary>Le sarcophage avance au pas lent des haleurs, en mètres par seconde.</summary>
     private const float HaulSpeed = 0.7f;
     private const int SuppliesPerTrip = 5;
@@ -54,6 +54,8 @@ public sealed class TombSimulation
     public Rng Rng { get; }
     public long Tick { get; internal set; }
     public int Speed { get; set; } = 1;
+    /// <summary>Paliers communs à tous les chantiers ; ×1 est le temps réel, et ×30 suffit à une tombe (environ deux minutes pour la plus longue).</summary>
+    public static readonly int[] SpeedLevels = GamePace.RealTimeLevels[..4];
     /// <summary>Le contremaître réaffecte les ouvriers sans tâche. Désactivé, le joueur décide seul.</summary>
     public bool AutoAssign { get; set; } = true;
     public float TickSeconds => 1f / Config.TickRate;
@@ -289,7 +291,7 @@ public sealed class TombSimulation
     {
         if (Speed <= 0) return 1f;
         _accumulator += realDelta * Speed;
-        int steps = 0, maxSteps = Math.Max(12, 4 * Speed);
+        int steps = 0, maxSteps = GamePace.MaxSteps(Speed);
         while (_accumulator >= TickSeconds && steps < maxSteps) { Step(); _accumulator -= TickSeconds; steps++; }
         if (_accumulator > TickSeconds * 4) _accumulator = 0;
         return (float)(_accumulator / TickSeconds);

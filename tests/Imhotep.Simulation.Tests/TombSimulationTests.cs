@@ -90,6 +90,7 @@ public class TombSimulationTests
     {
         var sim = Start("kv62");
         Assert.InRange(sim.Workers.Speed.Average() * 3.6f, 4.8f, 5.2f);
+        Assert.Equal(1, TombSimulation.SpeedLevels[0]);
         for (int i = 0; i < sim.Workers.Count; i++) sim.Workers.Speed[i] = 2f + i % 7 * 0.1f; // pas des premières versions
         var loaded = TombSave.Deserialize(TombSave.Serialize(sim));
         Assert.All(loaded.Workers.Speed, v => Assert.InRange(v, 1.24f, 1.54f));

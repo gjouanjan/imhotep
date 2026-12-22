@@ -130,10 +130,7 @@ public partial class TombScene : Node2D, IMonumentScene
         switch (key.Keycode)
         {
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
-            case Key.Key1: Sim.Speed = 1; break;
-            case Key.Key2: Sim.Speed = 2; break;
-            case Key.Key3: Sim.Speed = 5; break;
-            case Key.Key4: Sim.Speed = 10; break;
+            case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < TombSimulation.SpeedLevels.Length: Sim.Speed = TombSimulation.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
             case Key.C: FrameTomb(); break;
             case Key.F5: Save(); break;
             case Key.F9: if (TryLoad(MonumentId) is { } s) Build(s); break;

@@ -255,7 +255,7 @@ godot --path game res://scenes/Tombe.tscn -- --monument kv62
 | --- | --- |
 | T | Vallée : plans souterrains |
 | Clic | Fiche d'une tombe ou d'une salle |
-| Espace, 1 à 4 | Tombe : pause et vitesses ×1, ×2, ×5, ×10 |
+| Espace, 1 à 4 | Tombe : pause et vitesses ×1 (temps réel), ×5, ×14, ×30 |
 | C, V, M | Tombe : tout voir, retour à la vallée, carte d'Égypte |
 | F5, F9 | Tombe : sauvegarder, recharger |
 

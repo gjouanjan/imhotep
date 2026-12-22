@@ -166,6 +166,6 @@ public partial class TombHud : CanvasLayer
         }
         _message.Visible = _scene.Message.Length > 0;
         _message.Text = _scene.Message;
-        _speed.Text = Sim.Speed == 0 ? "⏸ Pause" : $"Vitesse ×{Sim.Speed}   ·   {(int)(Sim.GameSeconds / 60)} min {(int)Sim.GameSeconds % 60:00} s";
+        _speed.Text = Sim.Speed == 0 ? "⏸ Pause" : $"Vitesse ×{Sim.Speed} (touches 1 à {TombSimulation.SpeedLevels.Length})   ·   {(int)(Sim.GameSeconds / 60)} min {(int)Sim.GameSeconds % 60:00} s";
     }
 }
