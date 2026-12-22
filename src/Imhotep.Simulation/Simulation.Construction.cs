@@ -301,7 +301,7 @@ public sealed partial class Simulation
     private Station StationNear(float x, float y)
     {
         var yd = Site.YardTiles;
-        if (x >= yd.X0 - 2 && x <= yd.X1 + 3 && y >= yd.Y0 - 2 && y <= yd.Y1 + 4) return Station.Yard;
+        if (x >= yd.X0 - 2 && x <= yd.X1 + 3 && y >= yd.Y0 - 2 && y <= yd.Y1 + 1.5f + ParkRows) return Station.Yard;
         if (x < 21) return Station.Quarry;
         var q = Site.QuayTiles;
         if (x >= q.X0 - 1 && y >= q.Y0 - 1 && y <= q.Y1 + 1) return Station.Quay;
@@ -334,9 +334,34 @@ public sealed partial class Simulation
     {
         var sl = Sledges;
         float dx = sl.DirX[s], dy = sl.DirY[s];
-        float along = 0.6f + 0.3f * (k / 2);
-        float side = (k % 2 == 0 ? 0.14f : -0.14f) * (sl.CrewSize == 1 ? 0 : 1);
+        float along = 0.95f + 0.45f * (k / 2);
+        float side = (k % 2 == 0 ? 0.21f : -0.21f) * (sl.CrewSize == 1 ? 0 : 1);
         return (sl.X[s] + dx * along - dy * side, sl.Y[s] + dy * along + dx * side);
+    }
+
+    private const float SledgeGap = 1.75f;
+
+    /// <summary>
+    /// File indienne : un traîneau attend si un autre, en route dans le même sens, est juste devant lui.
+    /// Dans un carrefour encombré, chacun force le passage à son tour (2 s toutes les 6 s) : la file ne se bloque jamais.
+    /// </summary>
+    private bool Queued(int s)
+    {
+        var sl = Sledges;
+        if ((Tick / Config.TickRate + s * 7) % 6 >= 4) return false;
+        for (int o = 0; o < sl.Count; o++)
+        {
+            if (o == s || sl.State[o] is not (SledgeState.ToPickup or SledgeState.ToDrop)) continue;
+            float dx = sl.X[o] - sl.X[s], dy = sl.Y[o] - sl.Y[s];
+            if (dx * dx + dy * dy > SledgeGap * SledgeGap) continue;
+            if (sl.DirX[s] * sl.DirX[o] + sl.DirY[s] * sl.DirY[o] < 0.8f) continue;
+            float ahead = dx * sl.DirX[s] + dy * sl.DirY[s], side = MathF.Abs(dx * sl.DirY[s] - dy * sl.DirX[s]);
+            if (side > 0.45f || ahead < -0.01f) continue;
+            // L'autre doit nous voir derrière lui : sinon (directions un peu différentes, ex æquo) le plus petit numéro passe.
+            float behind = dx * sl.DirX[o] + dy * sl.DirY[o];
+            if (ahead > 0.01f && behind > 0.01f || o < s) return true;
+        }
+        return false;
     }
 
     private void UpdateSledges(float dt)
@@ -348,6 +373,7 @@ public sealed partial class Simulation
             switch (sl.State[s])
             {
                 case SledgeState.ToPickup:
+                    if (Queued(s)) break;
                     if (Move(sl, s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Loading; sl.Timer[s] = LoadTime; }
                     break;
                 case SledgeState.Loading:
@@ -356,6 +382,7 @@ public sealed partial class Simulation
                 case SledgeState.ToDrop:
                 {
                     int b = sl.Block[s];
+                    if (Queued(s)) break;
                     if (b < 0) // retour à vide
                     {
                         if (Move(sl, s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Idle; sl.Job[s] = SledgeJob.None; }
@@ -644,6 +671,13 @@ public sealed partial class Simulation
 
     private (float x, float y) ColumnSpot(int c) => ((Site.RampMinX + c + 0.5f) / 2f, Site.BandCenterY);
 
+    /// <summary>Place d'un remblayeur au pied du tas de gravats : en arc, chacun la sienne.</summary>
+    private (float x, float y) HeapSpot(int i)
+    {
+        var hp = Site.HeapTiles;
+        return (hp.X1 + 1.3f - i % 3 * 0.65f, hp.Y0 + 0.2f + i % 8 * 0.62f + i % 3 * 0.2f);
+    }
+
     private int ChooseRampColumn(bool dismantle)
     {
         int loads = Config.Monument.Ramp.LoadsPerCourse;
@@ -690,7 +724,14 @@ public sealed partial class Simulation
                     Array.Clear(Site.RampProgress);
                 }
                 int col = ChooseRampColumn(dismantle);
-                if (col < 0) break;
+                if (col < 0)
+                {
+                    // Rampe à hauteur : on dégage le passage des traîneaux et on attend près du tas de gravats.
+                    if (!IsWorkerOnMonument(i)) break;
+                    w.State[i] = WorkerState.Walking;
+                    GoTo(w, i, HeapSpot(i).x, HeapSpot(i).y, Station.Heap);
+                    break;
+                }
                 w.Task[i] = col;
                 Site.RampAssigned[col]++;
                 var (cx, cy) = ColumnSpot(col);
@@ -707,11 +748,13 @@ public sealed partial class Simulation
                 else
                 {
                     w.State[i] = WorkerState.ToHeap;
-                    var hp = Site.HeapTiles;
-                    GoTo(w, i, hp.X1 + 0.3f - (i % 3) * 0.6f, (hp.Y0 + hp.Y1) / 2f + 0.5f + (i % 5) * 0.4f - 0.8f, Station.Heap);
+                    GoTo(w, i, HeapSpot(i).x, HeapSpot(i).y, Station.Heap);
                 }
                 break;
             }
+            case WorkerState.Walking:
+                if (Move(w, i, speed, dt)) w.State[i] = WorkerState.Idle;
+                break;
             case WorkerState.ToHeap:
                 if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Filling; w.Timer[i] = FillTime; }
                 break;
@@ -764,8 +807,7 @@ public sealed partial class Simulation
                     }
                     w.Carry[i] = -2;
                     w.State[i] = WorkerState.ToHeapReturn;
-                    var hp = Site.HeapTiles;
-                    GoTo(w, i, hp.X1 + 0.3f - (i % 3) * 0.6f, (hp.Y0 + hp.Y1) / 2f + 0.5f, Station.Heap);
+                    GoTo(w, i, HeapSpot(i).x, HeapSpot(i).y, Station.Heap);
                 }
                 break;
             case WorkerState.ToHeapReturn:

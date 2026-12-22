@@ -74,4 +74,35 @@ public class MonumentTests
         Assert.True(site.RampReaches(2));
         Assert.False(site.RampReaches(3));
     }
+
+    [Fact]
+    public void La_pente_dessinee_monte_sans_marche_jusqu_au_sommet()
+    {
+        var site = new Simulation(TestData.Small).Site;
+        for (int x = site.RampMinX; x <= site.RampMaxX; x++) site.RampTop[x - site.RampMinX] = (short)site.RampProfile(2, x);
+        float y = site.BandCenterY, last = 0;
+        for (float x = site.RampMinX / 2f; x < (site.TopColumnFor(2) + 1) / 2f; x += 0.05f)
+        {
+            float h = site.RampSlope(x, y) ?? 0;
+            Assert.InRange(h - last, -0.001f, 0.1f);
+            last = h;
+        }
+        Assert.Equal(2, last, 0.05f);
+        Assert.Null(site.RampSlope(site.RampMinX / 2f - 1, y));
+    }
+
+    [Fact]
+    public void Le_camp_ne_recouvre_ni_la_piste_ni_les_ouvrages()
+    {
+        var sim = new Simulation(TestData.Small);
+        Assert.True(sim.Camp.Count > 10);
+        var used = new HashSet<(int, int)>();
+        foreach (var b in sim.Camp)
+            for (int j = 0; j < b.Depth; j++)
+                for (int i = 0; i < b.Width; i++)
+                {
+                    Assert.True(used.Add((b.X + i, b.Y + j)), $"{b.Kind} recouvre un autre bâtiment");
+                    Assert.Equal(World.Terrain.Building, sim.Grid.Get(b.X + i, b.Y + j, World.Grid.Surface));
+                }
+    }
 }

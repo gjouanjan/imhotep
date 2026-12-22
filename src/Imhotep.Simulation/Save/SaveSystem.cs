@@ -235,7 +235,13 @@ public static class SaveSystem
         var grid = sim.Grid;
         int cells = r.ReadInt32();
         if (cells != grid.Cells.Length) throw new SaveCorruptedException("Taille de carte incohérente.");
-        for (int i = 0; i < cells; i++) grid.Cells[i] = (Terrain)r.ReadByte();
+        for (int i = 0; i < cells; i++)
+        {
+            // La surface se déduit entièrement du plan du chantier (une ancienne partie profite ainsi de la piste) ;
+            // seul le souterrain change en cours de jeu.
+            var t = (Terrain)r.ReadByte();
+            if (i >= grid.CellsPerLevel) grid.Cells[i] = t;
+        }
 
         var b = sim.Blocks;
         if (r.ReadInt32() != b.Count) throw new SaveCorruptedException("Nombre de blocs incohérent avec le plan du monument.");

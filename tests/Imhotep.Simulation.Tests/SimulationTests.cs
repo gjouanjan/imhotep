@@ -213,4 +213,19 @@ public class SimulationTests
         _out.WriteLine($"Tick moyen : {avg:F3} ms, max : {sim.Stats.MaxTickMs:F2} ms, blocs en circulation : {sim.LooseBlocks.Count}, sauvegarde : {bytes.Length / 1024} Ko, chargement : {loadMs:F1} ms");
         Assert.True(avg < 5.0, $"tick moyen trop lent : {avg:F2} ms");
     }
+
+    /// <summary>Les traîneaux se suivent en file sur la piste : aucun tirage ne doit finir en embouteillage définitif.</summary>
+    [Theory]
+    [InlineData(1u)]
+    [InlineData(7u)]
+    [InlineData(1234u)]
+    [InlineData(2026u)]
+    public void Les_files_de_traineaux_ne_se_bloquent_jamais(uint seed)
+    {
+        var sim = new Simulation(new SimConfig { Monument = TestData.Djeser, Seed = seed });
+        int limit = 2400 * sim.Config.TickRate; // 40 min de jeu, pour un chantier de 23 min
+        for (int t = 0; t < limit && !sim.IsComplete; t++) sim.Step();
+        _out.WriteLine($"graine {seed} : achevé en {sim.GameSeconds:F0} s");
+        Assert.True(sim.IsComplete, $"{sim.Blocks.PlacedCount}/{sim.Blocks.Count} blocs posés");
+    }
 }

@@ -20,20 +20,22 @@ public sealed partial class Simulation
         bool fromHigh = m.Level[i] == Grid.Surface && Site.InElevatedZone(m.X[i], m.Y[i]);
         bool toHigh = Site.InElevatedZone(tx, ty);
         float edge = Site.PlatformEdgeX();
-        float band = Site.BandCenterY;
+        // Deux voies sur la rampe : on monte d'un côté, on redescend de l'autre.
+        float up = Site.BandCenterY - Site.LaneOffset, down = Site.BandCenterY + Site.LaneOffset;
 
         if (fromHigh)
         {
             if (toHigh) { legs.Add(Leg.To(tx, ty)); return; }
             // Redescendre : rejoindre l'axe de la rampe puis son pied.
-            legs.Add(Leg.To(MathF.Min(m.X[i], edge), band));
+            legs.Add(Leg.To(MathF.Min(m.X[i], edge), down));
+            legs.Add(Leg.To(Site.EntryCenterX + 0.8f, down));
             legs.Add(Leg.To(Site.EntryCenterX, Site.EntryCenterY));
         }
         if (toHigh)
         {
             if (!fromHigh) legs.Add(Leg.Via(Station.RampFoot));
-            legs.Add(Leg.To(Site.EntryCenterX + 0.8f, band));
-            legs.Add(Leg.To(MathF.Min(tx, edge), band));
+            legs.Add(Leg.To(Site.EntryCenterX + 0.8f, up));
+            legs.Add(Leg.To(MathF.Min(tx, edge), up));
             legs.Add(Leg.To(tx, ty));
             return;
         }

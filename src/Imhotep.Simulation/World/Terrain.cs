@@ -14,10 +14,15 @@ public enum Terrain : byte
     Yard = 8,        // entrepôt de blocs à ciel ouvert : praticable
     Quay = 9,        // quai de débarquement sur le Nil : praticable
     RampZone = 10,   // couloir réservé à la rampe : on n'y entre que par son pied
+    Road = 11,       // piste de traverses : praticable, préférée au sable
+    Building = 12,   // atelier, maison ou annexe : bloquant
 }
 
 public static class TerrainExt
 {
     public static bool IsWalkable(this Terrain t) =>
-        t is Terrain.Sand or Terrain.Quarry or Terrain.Gallery or Terrain.Dump or Terrain.Shaft or Terrain.Yard or Terrain.Quay;
+        t is Terrain.Sand or Terrain.Quarry or Terrain.Gallery or Terrain.Dump or Terrain.Shaft or Terrain.Yard or Terrain.Quay or Terrain.Road;
+
+    /// <summary>Peine à traverser la case, en pourcentage du sable : les itinéraires suivent la piste quand elle ne rallonge pas trop.</summary>
+    public static int Effort(this Terrain t) => t == Terrain.Road ? 60 : 100;
 }

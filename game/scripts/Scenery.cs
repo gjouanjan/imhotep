@@ -1,0 +1,381 @@
+using Godot;
+using Imhotep.Simulation.Construction;
+using Imhotep.Simulation.World;
+
+namespace Imhotep.Game;
+
+/// <summary>
+/// Décor vivant du chantier : camp et annexes, gradins de la carrière, palmeraies, champs, accessoires, animaux,
+/// oiseaux, barques et figurants (contremaître, scribe, architecte, porteurs d'eau). Rien ici n'agit sur la simulation.
+/// </summary>
+public partial class Scenery : Node
+{
+    private Simulation.Simulation _sim = null!;
+    private Node2D _entities = null!, _sky = null!, _deep = null!;
+    private readonly List<Sprite2D> _all = new();
+    private readonly List<Loop> _loops = new();
+    private readonly List<Stroller> _strollers = new();
+    private readonly List<Bird> _birds = new();
+    private readonly List<Drifter> _boats = new();
+    private readonly List<(Sprite2D sprite, string name)> _annexes = new();
+    private readonly List<Sprite2D> _heap = new();
+    private readonly HashSet<(int, int)> _taken = new();
+    private int _heapLevel = -1, _annexStage = -1, _lit = -1;
+    private float _time;
+    private bool _underground;
+
+    /// <summary>Animation sur place.</summary>
+    private sealed record Loop(Sprite2D Sprite, SpriteCell[] Frames, float Fps, float Phase, bool Flip) { public int Shown = -1; }
+
+    /// <summary>Figurant qui parcourt une boucle de points, avec une pause animée à chaque étape.</summary>
+    private sealed class Stroller
+    {
+        public Sprite2D Sprite = null!;
+        public Clip Walk = null!, Rest = null!;
+        public Vector2[] Path = Array.Empty<Vector2>();
+        public Vector2 At;
+        public int Next, Dir, RestDir = -1;
+        public float Speed = 1.2f, Pause, PauseTime = 3f, Phase;
+        public (Clip? clip, int dir, int frame) Shown;
+    }
+
+    private sealed class Bird { public Sprite2D Sprite = null!; public SpriteCell[] Frames = Array.Empty<SpriteCell>(); public Vector2 At, Velocity; public float Phase; }
+    private sealed class Drifter { public Sprite2D Sprite = null!; public float X, Y, Speed; public string Name = ""; public bool Flip; }
+
+    public bool Underground
+    {
+        set
+        {
+            _underground = value;
+            foreach (var s in _all) s.Visible = !value;
+            _sky.Visible = !value;
+            _deep.Visible = value;
+        }
+    }
+
+    public void Init(Simulation.Simulation sim, Node2D entities)
+    {
+        _sim = sim;
+        _entities = entities;
+        _sky = new Node2D { Name = "Ciel", ZIndex = 50, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps };
+        AddChild(_sky);
+        _deep = new Node2D { Name = "Torches", ZIndex = 1, Visible = false };
+        AddChild(_deep);
+        Camp();
+        Quarry();
+        Props();
+        Plants();
+        Animals();
+        People();
+        Refresh(0, new Rect2(), 1);
+    }
+
+    // ------------------------------------------------------------------ pose
+
+    private static uint Hash(int x, int y) => (uint)(x * 668265263 + y * 374761393) * 2246822519u >> 7;
+
+    private Sprite2D Place(string name, float x, float y, bool flip = false)
+    {
+        var s = SpriteBank.NewSprite(name, Iso.ToScreen(x, y), flip);
+        _entities.AddChild(s);
+        _all.Add(s);
+        _taken.Add((Mathf.FloorToInt(x), Mathf.FloorToInt(y)));
+        return s;
+    }
+
+    private void Animate(string name, float x, float y, float fps, bool flip = false, float lift = 0)
+    {
+        var frames = SpriteBank.Frames(name);
+        var s = Place(name + "_0", x, y, flip);
+        if (lift != 0) { s.Position += new Vector2(0, 1); s.Offset -= new Vector2(0, lift); return; }
+        _loops.Add(new Loop(s, frames, fps, Hash((int)(x * 10), (int)(y * 10)) % 97 / 10f, flip));
+    }
+
+    private Terrain At(int x, int y) => _sim.Grid.InBounds(x, y) ? _sim.Grid.Get(x, y, Grid.Surface) : Terrain.Sand;
+
+    private void Camp()
+    {
+        foreach (var b in _sim.Camp)
+        {
+            float cx = b.X + b.Width / 2f, cy = b.Y + b.Depth / 2f;
+            if (b.Kind is "temple_north" or "serdab" or "south_tomb" or "hebsed_chapels")
+            {
+                var s = Place($"djoser_{b.Kind}_build02", cx, cy);
+                _annexes.Add((s, b.Kind));
+                continue;
+            }
+            string name = b.Kind switch
+            {
+                "carpentry" => "carpentry_2x2_active", "ropewalk" => "ropewalk_3x1_active", "stone_workshop" => "stone_workshop_2x2_active",
+                "scribes_office" => "scribes_office_2x2_idle", "rest_shelter" => "rest_shelter_2x2_idle", "physician_tent" => "physician_tent_2x2_idle",
+                "bakery" => "bakery_2x2_active", "granary" => "granary_2x2_idle", "brewery" => "brewery_2x2_active", "kitchen" => "kitchen_2x2_active",
+                "house3" => "house_lvl3_2x2_idle1",
+                _ => $"house_lvl{b.Kind[5]}_{(b.Kind[5] == '1' ? "1x1" : "2x2")}_idle{b.Kind[^1]}",
+            };
+            Place(name, cx, cy);
+            for (int j = 0; j < b.Depth; j++) for (int i = 0; i < b.Width; i++) _taken.Add((b.X + i, b.Y + j));
+        }
+    }
+
+    private void Quarry()
+    {
+        int h = _sim.Config.MapHeight, y0 = h / 2 - 24, y1 = h / 2 + 24;
+        // Gradins taillés sur les deux bords du fond, éboulis à leur pied.
+        for (int y = y0 + 1; y <= y1; y++) Place("quarry_1x1_wall_straight", 6.5f, y + 0.5f, flip: true);
+        for (int x = 7; x <= 18; x++) Place("quarry_1x1_wall_straight", x + 0.5f, y0 + 0.5f);
+        Place("quarry_1x1_wall_corner", 6.5f, y0 + 0.5f);
+        for (int y = y0 + 3; y < y1; y += 4)
+        {
+            uint n = Hash(3, y);
+            float x = 8.5f + n % 5;
+            if (n % 3 == 0) Place("quarry_1x1_rubble", x, y + 0.5f);
+            else if (n % 3 == 1) Place($"stock_limestone_1x1_lvl{1 + n % 4}", x, y + 0.5f);
+            else Place(n % 2 == 0 ? "rock_large" : "rock_medium", x, y + 0.5f);
+        }
+    }
+
+    private void Props()
+    {
+        var site = _sim.Site;
+        var yd = site.YardTiles; var q = site.QuayTiles; var hp = site.HeapTiles;
+        // Autour de l'entrepôt : bois, cordages, outils.
+        Place("stock_cedar_1x1_lvl4", yd.X0 - 1.6f, yd.Y0 - 0.6f); Place("stock_rope_1x1_lvl3", yd.X0 + 0.4f, yd.Y0 - 1.4f);
+        Place("beams_lashed", yd.X0 + 2.6f, yd.Y0 - 1.6f); Place("wedges", yd.X0 + 5f, yd.Y0 - 1.3f);
+        Place("packing_stones", yd.X0 - 2.4f, yd.Y0 + 1.2f); Place("rope_coils", yd.X1 + 3f, yd.Y1 + 2.4f);
+        // Quai : marchandises du Nil, palan et appontement.
+        Place("balance_idle", q.X1 - 0.6f, q.Y0 + 0.4f);
+        Place("stock_grain_1x1_lvl3", q.X0 + 0.7f, q.Y0 + 0.5f); Place("stock_beer_1x1_lvl3", q.X0 + 1.9f, q.Y0 + 0.4f);
+        Place("stock_cedar_1x1_lvl3", q.X0 + 0.7f, q.Y1 + 0.5f); Place("stock_rope_1x1_lvl2", q.X0 + 2.1f, q.Y1 + 0.6f);
+        // Tas de gravats : il grandit et diminue avec le stock.
+        float hx = (hp.X0 + hp.X1 + 1) / 2f, hy = (hp.Y0 + hp.Y1 + 1) / 2f;
+        foreach (var (dx, dy) in new[] { (0f, 0f), (-1.1f, 0.5f), (0.6f, -1.1f), (-0.5f, -1f), (0.4f, 1.1f), (-1.4f, -0.8f), (1.3f, -0.2f) }) _heap.Add(Place("stock_rubble_1x1_lvl1", hx + dx - 0.6f, hy + dy));
+        // Puits de la galerie : chevalement au-dessus du trou.
+        Place("scaffold_1x1_ladder_full", _sim.ShaftX + 0.5f, _sim.ShaftY + 0.5f);
+        Place("stock_sand_1x1_lvl3", _sim.ShaftX - 1f, _sim.ShaftY + 0.2f);
+        // Foyers du village et du camp.
+        foreach (var b in _sim.Camp)
+        {
+            if (b.Kind == "house2_1") { Animate("fx_campfire", b.X + 3.4f, b.Y + 3.4f, 8f); Animate("ouvrier_eat_se", b.X + 2.7f, b.Y + 3.4f, 4f); Animate("ouvrier_eat_s", b.X + 3.2f, b.Y + 2.75f, 4f); }
+            if (b.Kind == "bakery") { Animate("boulanger_knead_se", b.X - 0.5f, b.Y + 1.4f, 5f); Place("stock_grain_1x1_lvl2", b.X - 0.4f, b.Y + 2.2f); }
+            if (b.Kind == "rest_shelter") Animate("duo_chat_se", b.X + 0.6f, b.Y + 2.5f, 3f);
+            if (b.Kind == "carpentry") { Animate("charpentier_saw_se", b.X + 1f, b.Y + 2.5f, 7f); Place("stock_cedar_1x1_lvl2", b.X + 2.6f, b.Y + 1.4f); }
+            if (b.Kind == "ropewalk") Animate("charpentier_lash_se", b.X + 1.4f, b.Y + 1.6f, 5f);
+            if (b.Kind == "stone_workshop") { Animate("tailleur_chisel_se", b.X + 0.8f, b.Y + 2.5f, 8f); Animate("tailleur_chisel_s", b.X + 2.6f, b.Y + 1f, 8f); }
+        }
+    }
+
+    /// <summary>Case libre pour une plante : ni piste, ni ouvrage, ni couloir de circulation du chantier.</summary>
+    private bool Free(int x, int y)
+    {
+        if (!_sim.Grid.InBounds(x, y) || At(x, y) != Terrain.Sand || _taken.Contains((x, y))) return false;
+        var s = _sim.Site;
+        return !(x > 18 && x < s.NileX0 - 1 && y > s.EntryY - 11 && y < s.YardTiles.Y1 + 11);
+    }
+
+    private void Plants()
+    {
+        var g = _sim.Grid;
+        int n0 = _sim.Site.NileX0, n1 = n0 + 9;
+        var centers = _sim.Camp.Select(b => (b.X, b.Y)).ToArray();
+        for (int y = 0; y < g.Height; y++)
+            for (int x = 0; x < g.Width; x++)
+            {
+                uint h = Hash(x, y);
+                float ox = 0.25f + h % 50 / 100f, oy = 0.25f + h / 64 % 50 / 100f;
+                int v = 1 + (int)(h / 4096 % 3);
+                bool flip = (h & 1) == 0;
+                if (At(x, y) == Terrain.Water)
+                {
+                    // Papyrus et roseaux les pieds dans l'eau, sauf devant le quai.
+                    bool bank = x == n0 || x == n1;
+                    if (bank && !(x == n0 && Math.Abs(y - _sim.Site.EntryY) < 8) && h % 100 < 46)
+                        Place(h % 3 == 0 ? $"reeds_f0{v}" : $"papyrus_f0{v}", x + (x == n0 ? 0.35f : 0.65f), y + oy, flip);
+                    continue;
+                }
+                if (!Free(x, y)) continue;
+                int nile = x < n0 ? n0 - 1 - x : x - n1 - 1;
+                uint roll = h / 7 % 1000;
+                if (nile == 0) { if (roll < 220) Place($"palm_{(v == 1 ? "small" : "large")}_f0{v}", x + ox, y + oy, flip); else if (roll < 420) Place($"reeds_f0{v}", x + ox, y + oy, flip); }
+                else if (nile is 5 or 6) { if (roll < 210) Place(v == 2 ? $"doum_f0{v}" : $"palm_{(v == 1 ? "medium" : "large")}_f0{v}", x + ox, y + oy, flip); }
+                else if (nile < 5) { if (Mathf.PosMod(y, 7) == 3 && roll < 130) Place($"palm_medium_f0{v}", x + ox, y + oy, flip); }
+                else
+                {
+                    int village = centers.Min(c => Math.Max(Math.Abs(c.X - x), Math.Abs(c.Y - y)));
+                    if (village is >= 2 and <= 4 && roll < 75) Place($"palm_{(v == 1 ? "small" : v == 2 ? "medium" : "large")}_f0{v}", x + ox, y + oy, flip);
+                    else if (roll < 5) Place($"acacia_f0{v}", x + ox, y + oy, flip);
+                    else if (roll < 14) Place($"tamarisk_f0{v}", x + ox, y + oy, flip);
+                    else if (roll < 30) Place($"scrub_f0{v}", x + ox, y + oy, flip);
+                    else if (roll < 38) Place(v == 1 ? "rock_large" : v == 2 ? "rock_medium" : "rock_small", x + ox, y + oy, flip);
+                }
+            }
+    }
+
+    private void Animals()
+    {
+        var site = _sim.Site;
+        int vy = site.YardTiles.Y1 + 13, ex = site.EntryX;
+        for (int k = 0; k < 4; k++) Animate(k % 2 == 0 ? "chevre_graze_se" : "mouton_graze_se", ex - 14.5f - k % 2 * 1.4f, vy + 2 + k * 1.3f, 4f, k % 3 == 0);
+        Animate("chat_sleep_se", ex - 7.4f, vy + 2.6f, 1f);
+        for (int k = 0; k < 3; k++) Animate("oie_walk_se", site.NileX0 - 1.6f - k * 0.5f, site.EntryY + 12.5f + k * 0.6f, 4f);
+        for (int k = 0; k < 4; k++) Animate(k % 2 == 0 ? "ibis_wade_se" : "canard_swim_se", site.NileX0 + 0.9f + k % 2 * 0.6f, site.EntryY - 10 - k * 4, 3f, k > 1);
+        string[] kinds = { "ibis", "heron", "kite", "ibis", "ibis" };
+        for (int k = 0; k < kinds.Length; k++)
+        {
+            var s = SpriteBank.NewSprite();
+            _sky.AddChild(s);
+            var origin = Iso.ToScreen(_sim.Config.MapWidth / 2f, _sim.Config.MapHeight / 2f);
+            _birds.Add(new Bird { Sprite = s, Frames = SpriteBank.Frames("fx_bird_" + kinds[k]), Phase = k * 1.7f, At = origin + new Vector2(-3000 + k * 1300, -1100 + k * 470), Velocity = new Vector2(120 + k * 9, 14 - k * 9) });
+        }
+        // Barques de pêche et voiliers, au large de la voie du bateau de Tourah.
+        foreach (var (name, x, y, v) in new[] { ("skiff", 7.9f, 20f, -0.5f), ("cargo_sail", 8.2f, 80f, -0.9f), ("skiff", 2.8f, 104f, 0.45f), ("cargo_sail", 3f, 8f, 0.7f) })
+        {
+            var s = Place($"boat_{name}_se", site.NileX0 + x, y, true);
+            _boats.Add(new Drifter { Sprite = s, X = site.NileX0 + x, Y = y, Speed = v, Name = v > 0 ? $"boat_{name}_se" : $"boat_{name}_ne", Flip = v > 0 });
+        }
+    }
+
+    private void People()
+    {
+        var site = _sim.Site;
+        int ex = site.EntryX, ey = site.EntryY;
+        var yd = site.YardTiles; var q = site.QuayTiles;
+        int quayY = Math.Max(ey + 6, _sim.Plan.TileY0 + _sim.Plan.TileD + 2);
+        Walker("contremaitre_stand", "contremaitre_order", 0f, 0f, 1, (ex - 0.8f, ey + 1.9f));
+        Walker("contremaitre_stand", "contremaitre_order", 0f, 0f, 7, (17.2f, _sim.Config.MapHeight / 2f - 5));
+        Walker("scribe_stand", "scribe_count", 0f, 0f, 1, (yd.X1 + 1.2f, yd.Y0 - 1.3f));
+        Walker("scribe_stand", "scribe_write", 0f, 0f, 7, (q.X0 + 1.4f, q.Y0 + 1.6f));
+        Walker("architecte_walk", "architecte_plan", 1.0f, 9f, 1, (_sim.Plan.TileX0 - 0.5f, quayY - 0.9f), (_sim.Plan.TileX0 + 5.5f, quayY - 0.9f), (_sim.Plan.TileX0 + 2.5f, quayY - 0.8f));
+        Walker("pretre_stand", "pretre_stand", 0f, 0f, 0, (_sim.Plan.TileX0 + _sim.Plan.TileW / 2f + 1.6f, _sim.Plan.TileY0 + _sim.Plan.TileD + 5.7f));
+        // Porteurs d'eau : ils mouillent la piste devant les traîneaux.
+        Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (22f, ey + 7.6f), (26f, ey + 7.6f), (ex - 13.5f, ey + 7.6f));
+        Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (ex + 1.3f, ey + 6.6f), (ex + 1.3f, ey + 2.6f));
+        Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (q.X0 - 3f, quayY + 1.4f), (ex + 9f, quayY + 1.4f), (ex + 4f, quayY + 1.4f));
+        // Ânes de bât entre le quai et le village, et le chien du camp.
+        int vy = yd.Y1 + 11;
+        Walker("ane_pack_walk", "ane_pack_walk", 1.3f, 0f, -1, (q.X0 - 1f, quayY + 2.4f), (ex + 8f, vy + 1f), (ex - 10f, vy + 1f), (ex + 8f, vy + 1.6f));
+        Walker("ane_pack_walk", "ane_pack_walk", 1.3f, 0f, -1, (ex + 6f, vy + 1.2f), (ex - 10f, vy + 1f), (ex + 8f, vy + 1.6f), (q.X0 - 1f, quayY + 2.4f));
+        Walker("chien_trot", "chien_sit", 2.4f, 4f, 1, (ex - 9f, vy + 0.6f), (ex + 2f, vy + 0.4f), (ex - 3f, ey + 10.6f + 7));
+    }
+
+    private void Walker(string walk, string rest, float speed, float pause, int restDir, params (float x, float y)[] path)
+    {
+        var s = SpriteBank.NewSprite();
+        _entities.AddChild(s);
+        _all.Add(s);
+        _strollers.Add(new Stroller
+        {
+            Sprite = s, Walk = SpriteBank.Clip(walk), Rest = SpriteBank.Clip(rest), Path = path.Select(p => new Vector2(p.x, p.y)).ToArray(),
+            At = new Vector2(path[0].x, path[0].y), Speed = speed, PauseTime = pause, RestDir = restDir, Phase = _strollers.Count * 0.7f, Pause = speed == 0 ? float.PositiveInfinity : 0,
+        });
+    }
+
+    // ------------------------------------------------------------------ animation
+
+    public void Refresh(double delta, Rect2 view, int gameSpeed)
+    {
+        float dt = (float)delta * Math.Min(gameSpeed, 3);
+        _time += dt;
+        if (_underground) { Torches(); return; }
+        var near = view.Grow(260);
+
+        foreach (var l in _loops)
+        {
+            int f = (int)((_time + l.Phase) * l.Fps) % l.Frames.Length;
+            if (f == l.Shown || (l.Shown >= 0 && !near.HasPoint(l.Sprite.Position))) continue;
+            l.Shown = f;
+            SpriteBank.Show(l.Sprite, l.Frames[f], l.Flip);
+        }
+        foreach (var w in _strollers) Stroll(w, dt);
+        foreach (var b in _birds)
+        {
+            b.At += b.Velocity * dt;
+            if (b.At.X > Iso.ToScreen(_sim.Config.MapWidth, 0).X) b.At.X -= Iso.ToScreen(_sim.Config.MapWidth * 2, 0).X;
+            b.Sprite.Position = b.At + new Vector2(0, Mathf.Sin(_time * 0.8f + b.Phase) * 14f);
+            SpriteBank.Show(b.Sprite, b.Frames[(int)((_time + b.Phase) * 7f) % b.Frames.Length]);
+        }
+        foreach (var b in _boats)
+        {
+            b.Y = Mathf.PosMod(b.Y + b.Speed * dt + 8, _sim.Config.MapHeight + 16) - 8;
+            b.Sprite.Position = Iso.ToScreen(b.X, b.Y) + new Vector2(0, 2f * Mathf.Sin(_time * 1.4f + b.X));
+            SpriteBank.Show(b.Sprite, SpriteBank.Get(b.Name), b.Flip);
+        }
+        Heap();
+        Annexes();
+    }
+
+    private void Stroll(Stroller w, float dt)
+    {
+        bool resting = w.Pause > 0;
+        if (resting) { w.Pause -= dt; }
+        else
+        {
+            var d = w.Path[w.Next] - w.At;
+            float step = w.Speed * dt;
+            if (d.Length() <= step) { w.At = w.Path[w.Next]; w.Next = (w.Next + 1) % w.Path.Length; w.Pause = w.PauseTime; }
+            else
+            {
+                w.At += d.Normalized() * step;
+                if (Clip.ShouldTurn(w.Dir, d.X, d.Y)) w.Dir = Clip.Direction(d.X, d.Y);
+            }
+        }
+        var clip = resting ? w.Rest : w.Walk;
+        int dir = resting && w.RestDir >= 0 ? w.RestDir : w.Dir;
+        int frame = (int)((_time + w.Phase) * (resting ? 3.5f : 9f)) % clip.Length;
+        w.Sprite.Position = Iso.ToScreen(w.At.X, w.At.Y);
+        if (w.Shown == (clip, dir, frame)) return;
+        w.Shown = (clip, dir, frame);
+        SpriteBank.Show(w.Sprite, clip.Frame(dir, frame), Clip.Mirrored(dir));
+    }
+
+    private void Heap()
+    {
+        int level = Math.Min(_heap.Count * 4, (_sim.Site.Rubble + 2) / 3);
+        if (level == _heapLevel) return;
+        _heapLevel = level;
+        for (int k = 0; k < _heap.Count; k++)
+        {
+            int l = Math.Clamp(level - k * 4, 0, 4);
+            _heap[k].SelfModulate = l == 0 ? Colors.Transparent : Colors.White;
+            if (l > 0) SpriteBank.Show(_heap[k], SpriteBank.Get($"stock_rubble_1x1_lvl{l}"));
+        }
+    }
+
+    /// <summary>Le complexe funéraire suit le monument : sable nu, chantier à partir du troisième gradin, puis achevé.</summary>
+    private void Annexes()
+    {
+        int stage = _sim.IsComplete ? 2 : _sim.Site.AllPlaced || _sim.Site.CurrentCourse >= 2 ? 1 : 0;
+        if (stage == _annexStage) return;
+        _annexStage = stage;
+        foreach (var (s, name) in _annexes)
+        {
+            s.SelfModulate = stage == 0 ? Colors.Transparent : Colors.White;
+            SpriteBank.Show(s, SpriteBank.Get($"djoser_{name}_{(stage == 2 ? "idle" : "build02")}"));
+        }
+    }
+
+    /// <summary>Une torche toutes les quatre cases de galerie creusée, avec sa lueur.</summary>
+    private void Torches()
+    {
+        if (_sim.DigPlanNext != _lit)
+        {
+            _lit = _sim.DigPlanNext;
+            foreach (var c in _deep.GetChildren()) c.QueueFree();
+            _flames.Clear();
+            var add = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
+            foreach (int cell in _sim.DigPlan)
+            {
+                var (x, y, _) = _sim.Grid.Coords(cell);
+                if (_sim.Grid.Cells[cell] != Terrain.Gallery || x % 4 != 0 || _sim.Grid.Get(x, y - 1, Grid.Underground) != Terrain.Rock) continue;
+                var at = Iso.ToScreen(x + 0.5f, y + 0.12f);
+                _deep.AddChild(new Sprite2D { Texture = TombArt.Glow(), Material = add, Position = at + new Vector2(0, 6), Scale = new Vector2(4.2f, 3f), Modulate = new Color(1, 1, 1, 0.75f) });
+                var flame = SpriteBank.NewSprite("fx_torch_stand_0", at);
+                _deep.AddChild(flame);
+                _flames.Add(flame);
+            }
+        }
+        var frames = SpriteBank.Frames("fx_torch_stand");
+        for (int k = 0; k < _flames.Count; k++) SpriteBank.Show(_flames[k], frames[(int)(_time * 8f + k * 2) % frames.Length], false, 14);
+    }
+
+    private readonly List<Sprite2D> _flames = new();
+}

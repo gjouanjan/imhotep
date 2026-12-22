@@ -161,6 +161,9 @@ public sealed partial class Simulation
                 DigPlan.Add(Grid.Index(x, ShaftY + RowY(row), Grid.Underground));
             }
 
+        LayRoads();
+        PlaceCamp();
+
         // Champs de flux partagés par tous les ouvriers de surface.
         var quarry = new List<int>();
         var yard = new List<int>();
@@ -181,6 +184,74 @@ public sealed partial class Simulation
         _flows[Station.Heap] = new FlowField(Grid, Grid.Surface, heap, "gravats");
         _flows[Station.Quay] = new FlowField(Grid, Grid.Surface, quay, "quai");
         _flows[Station.RampFoot] = new FlowField(Grid, Grid.Surface, new[] { Site.EntryY * w + Site.EntryX }, "pied de rampe");
+    }
+
+    /// <summary>Piste de traverses : front de carrière → entrepôt → pied de rampe, gravats et quai.</summary>
+    private void LayRoads()
+    {
+        int h = Config.MapHeight, ex = Site.EntryX, ey = Site.EntryY;
+        var yd = Site.YardTiles; var hp = Site.HeapTiles; var q = Site.QuayTiles;
+        void Lay(int x0, int y0, int x1, int y1)
+        {
+            for (int y = Math.Min(y0, y1); y <= Math.Max(y0, y1); y++)
+                for (int x = Math.Min(x0, x1); x <= Math.Max(x0, x1); x++)
+                    if (Grid.InBounds(x, y) && Grid.Get(x, y, Grid.Surface) == Terrain.Sand) Grid.Set(x, y, Grid.Surface, Terrain.Road);
+        }
+        int yardY = ey + 6;
+        Lay(20, h / 2 - 18, 20, h / 2 + 18);          // le long du front de carrière
+        Lay(20, yardY, yd.X0 - 1, yardY);             // vers l'entrepôt
+        Lay(yd.X1 + 1, yardY, ex, yardY);             // de l'entrepôt au pied de rampe
+        Lay(ex, yardY, ex, ey - 7);
+        Lay(hp.X1 + 1, ey - 7, ex, ey - 7);           // tas de gravats
+        int quayY = Math.Max(yardY, Plan.TileY0 + Plan.TileD + 2);
+        Lay(ex, yardY, ex, quayY);                    // quai, en contournant le monument par le sud
+        Lay(ex, quayY, q.X0 - 2, quayY);
+        Lay(q.X0 - 2, quayY, q.X0 - 2, ey);
+        Lay(q.X0 - 2, ey, q.X0 - 1, ey);
+    }
+
+    /// <summary>Bâtiments du camp et annexes du monument : emprise au sol en tuiles (coin nord), image choisie par le rendu.</summary>
+    public readonly record struct CampBuilding(string Kind, int X, int Y, int Width, int Depth);
+    public readonly List<CampBuilding> Camp = new();
+
+    /// <summary>
+    /// Ateliers au nord de l'entrepôt, village des ouvriers au sud, annexes funéraires autour du monument.
+    /// Un bâtiment ne se pose que sur du sable libre : une carte plus petite en a simplement moins.
+    /// </summary>
+    private void PlaceCamp()
+    {
+        Camp.Clear();
+        int ex = Site.EntryX, ey = Site.EntryY;
+        void Put(string kind, int x, int y, int w, int d)
+        {
+            for (int j = y; j < y + d; j++)
+                for (int i = x; i < x + w; i++)
+                    if (!Grid.InBounds(i, j) || Grid.Get(i, j, Grid.Surface) != Terrain.Sand) return;
+            Grid.Fill(x, y, x + w - 1, y + d - 1, Grid.Surface, Terrain.Building);
+            Camp.Add(new CampBuilding(kind, x, y, w, d));
+        }
+        // Ateliers.
+        Put("carpentry", ex - 12, ey - 15, 2, 2);
+        Put("ropewalk", ex - 8, ey - 14, 3, 1);
+        Put("stone_workshop", ex - 15, ey - 5, 2, 2);
+        Put("scribes_office", ex + 3, ey - 9, 2, 2);
+        Put("rest_shelter", ex - 1, ey - 13, 2, 2);
+        Put("physician_tent", ex + 3, ey - 14, 2, 2);
+        // Village des ouvriers.
+        int vx = ex - 11, vy = Site.YardTiles.Y1 + 13;
+        Put("house2_1", vx, vy, 2, 2); Put("house1_1", vx + 3, vy, 1, 1); Put("house1_2", vx + 5, vy, 1, 1);
+        Put("house2_2", vx + 7, vy, 2, 2); Put("bakery", vx + 11, vy, 2, 2); Put("granary", vx + 15, vy + 1, 1, 1);
+        Put("house1_3", vx + 3, vy + 2, 1, 1); Put("house1_4", vx + 5, vy + 2, 1, 1);
+        Put("house1_2", vx, vy + 4, 1, 1); Put("house1_4", vx + 2, vy + 5, 1, 1); Put("house2_3", vx + 4, vy + 5, 2, 2);
+        Put("brewery", vx + 8, vy + 5, 1, 1); Put("kitchen", vx + 11, vy + 4, 1, 1); Put("house1_1", vx + 14, vy + 4, 1, 1);
+        Put("house3", vx + 17, vy + 4, 2, 2); Put("house1_3", vx + 1, vy + 8, 1, 1); Put("house1_1", vx + 7, vy + 8, 1, 1);
+        // Annexes funéraires, sur les bords du monument.
+        int mx = Plan.TileX0, my = Plan.TileY0, mw = Plan.TileW, md = Plan.TileD;
+        Put("temple_north", mx + mw / 2 - 1, my - 3, 2, 2);
+        Put("serdab", mx + mw / 2 + 2, my - 2, 1, 1);
+        Put("south_tomb", mx + mw / 2 - 1, my + md + 4, 2, 1);
+        Put("hebsed_chapels", mx + mw + 2, my + 1, 1, 1);
+        Put("hebsed_chapels", mx + mw + 2, my + 3, 1, 1);
     }
 
     /// <summary>Lignes de la chambre : 0, +1, -1, +2, -2, +3, -3 autour de l'axe du couloir.</summary>
@@ -232,8 +303,11 @@ public sealed partial class Simulation
         }
     }
 
-    /// <summary>Place de stationnement d'un traîneau : en rangs au sud de l'entrepôt.</summary>
-    private (float x, float y) ParkSpot(int k) => (Site.YardTiles.X0 + 0.5f + k % 10, Site.YardTiles.Y1 + 1.6f + k / 10 * 0.9f);
+    private const int ParkPerRow = 6;
+    private int ParkRows => (Sledges.Count + ParkPerRow - 1) / ParkPerRow;
+
+    /// <summary>Place de stationnement d'un traîneau et de son équipe : en rangs au sud de l'entrepôt.</summary>
+    private (float x, float y) ParkSpot(int k) => (Site.YardTiles.X0 - 1f + k % ParkPerRow * 2.1f, Site.YardTiles.Y1 + 1.8f + k / ParkPerRow);
 
     private void SpawnSledges()
     {

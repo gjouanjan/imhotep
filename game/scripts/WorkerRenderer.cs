@@ -5,7 +5,8 @@ using Imhotep.Simulation.World;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Personnages : un Sprite2D par ouvrier ; un atlas unique, un bloc de lignes par métier.
+/// Personnages : un Sprite2D par ouvrier, tous dans l'atlas commun (<see cref="SpriteBank"/>).
+/// Le métier et la tâche choisissent l'animation, le déplacement choisit une des huit directions.
 /// Position interpolée entre deux ticks de simulation, hauteur (rampe, assises) comprise.
 ///
 /// Tri en profondeur : la clé de tri (position Y du nœud) d'un personnage perché à la hauteur z est
@@ -22,41 +23,52 @@ public partial class WorkerRenderer : Node
     public const float SortPerLayer = Iso.BlockTopH / 2f;
 
     private WorkerStore _workers = null!;
+    private SledgeStore? _sledges;
     private Sprite2D[] _sprites = Array.Empty<Sprite2D>();
     // Derniers états envoyés au moteur : un appel C# vers Godot n'est fait que si la valeur change.
     private bool[] _shown = Array.Empty<bool>();
-    private bool[] _flipped = Array.Empty<bool>();
     private float[] _lift = Array.Empty<float>();
-    private int[] _frame = Array.Empty<int>();
+    private int[] _dir = Array.Empty<int>();
+    private (Clip? clip, int dir, int frame)[] _image = Array.Empty<(Clip?, int, int)>();
     private float _time;
     private long _frameIndex;
-    private static readonly Vector2 BaseOffset = new(-ArtFactory.WorkerFrameW / 2f, -ArtFactory.WorkerFrameH + 4);
+
+    private static Clip C(string name) => SpriteBank.Clip(name);
+    private readonly Clip _walk = C("ouvrier_walk"), _carry = C("porteur_carry"), _pull = C("tireur_pull"), _pullStand = C("tireur_stand"),
+        _idle = C("ouvrier_idle"), _eat = C("ouvrier_eat"), _sleep = C("ouvrier_sleep"), _pound = C("tailleur_pound"), _chisel = C("tailleur_chisel"),
+        _lever = C("ouvrier_lever"), _mortar = C("ouvrier_mortar"), _trowel = C("ouvrier_trowel"), _load = C("porteur_load"), _unload = C("porteur_unload"),
+        _dig = C("excavateur_dig"), _scoop = C("excavateur_scoop"), _paint = C("peintre_paint"), _celebrate = C("ouvrier_celebrate"),
+        _tailorStand = C("tailleur_stand"), _porterStand = C("porteur_stand"), _diggerStand = C("excavateur_stand"), _painterStand = C("peintre_stand");
 
     public int VisibleCount { get; private set; }
     public int AnimatedCount { get; private set; }
     public bool Underground { get; set; }
+    /// <summary>Pixels par unité de hauteur : une assise de pierre, ou un mètre dans une tombe.</summary>
+    public float LayerPx { get; set; } = Iso.BlockLayerH;
+    /// <summary>Hauteur dessinée du sol à un endroit donné, si elle diffère de celle de la simulation (pente de la rampe).</summary>
+    public Func<float, float, float?>? Slope { get; set; }
+    /// <summary>Écarte les personnages qui se superposent.</summary>
+    public Crowd Crowd { get; private set; } = null!;
+    /// <summary>Chantier achevé : les ouvriers libres font la fête.</summary>
+    public bool Celebrate { get; set; }
 
-    public void Init(WorkerStore workers, Texture2D atlas, Node2D ySortParent)
+    public void Init(WorkerStore workers, Node2D ySortParent, SledgeStore? sledges = null, float spread = 0.6f, Func<int, bool>? elevated = null)
     {
         _workers = workers;
-        _sprites = new Sprite2D[workers.Count];
-        _shown = new bool[workers.Count];
-        _flipped = new bool[workers.Count];
-        _lift = new float[workers.Count];
-        _frame = new int[workers.Count];
-        for (int i = 0; i < workers.Count; i++)
+        _sledges = sledges;
+        Crowd = new Crowd(workers, sledges, spread, elevated);
+        int n = workers.Count;
+        _sprites = new Sprite2D[n];
+        _shown = new bool[n];
+        _lift = new float[n];
+        _dir = new int[n];
+        _image = new (Clip?, int, int)[n];
+        for (int i = 0; i < n; i++)
         {
-            var s = new Sprite2D
-            {
-                Texture = atlas,
-                Hframes = ArtFactory.WorkerFrames,
-                Vframes = EntityAtlas.Rows,
-                Centered = false,
-                Offset = BaseOffset,
-                Visible = false,
-            };
-            _sprites[i] = s;
-            ySortParent.AddChild(s);
+            _dir[i] = (i * 5 + 1) % 3 is var d && d == 2 ? 7 : d; // au repos, on fait face au spectateur
+            _sprites[i] = SpriteBank.NewSprite();
+            _sprites[i].Visible = false;
+            ySortParent.AddChild(_sprites[i]);
         }
     }
 
@@ -68,18 +80,57 @@ public partial class WorkerRenderer : Node
         float x = same ? Mathf.Lerp(w.PrevX[i], w.X[i], alpha) : w.X[i];
         float y = same ? Mathf.Lerp(w.PrevY[i], w.Y[i], alpha) : w.Y[i];
         float z = same ? Mathf.Lerp(w.PrevZ[i], w.Z[i], alpha) : w.Z[i];
-        return (Iso.ToScreen(x, y), z);
+        var o = Crowd.WorkerOffset(i);
+        if (Slope != null && w.Level[i] == Grid.Surface) z = Slope(x + o.X, y) ?? z;
+        return (Iso.ToScreen(x + o.X, y + o.Y), z);
     }
 
-    public void UpdateSprites(float alpha, double delta, Rect2 visibleWorldRect, float zoom)
+    /// <summary>Animation, cadence (images par seconde) et direction imposée (-1 = garder celle de la marche).</summary>
+    private (Clip clip, float fps, int dir) Choose(int i)
     {
-        _time += (float)delta;
+        var w = _workers;
+        var role = w.Role[i];
+        bool loaded = w.Carry[i] == -2;
+        if (w.State[i] == WorkerState.InTeam)
+            return w.X[i] != w.PrevX[i] || w.Y[i] != w.PrevY[i] ? (_pull, 10f, -1) : (_pullStand, 1f, -1);
+        if (w.IsMoving(i)) return loaded ? (_carry, 10f, -1) : (_walk, 10f, -1);
+        switch (w.State[i])
+        {
+            case WorkerState.Extracting: return (i % 2 == 0 ? _pound : _lever, 7f, 1);
+            case WorkerState.Dressing: return (_chisel, 8f, 1);
+            case WorkerState.Adjusting: return (_mortar, 6f, 1);
+            case WorkerState.Finishing: return (_trowel, 6f, 1);
+            case WorkerState.Digging: case WorkerState.Excavating: return (_dig, 7f, -1);
+            case WorkerState.Filling: case WorkerState.LoadingRubble: return (role == Role.Digger ? _scoop : _load, 4f, -1);
+            case WorkerState.TakingSupplies: return (_load, 4f, -1);
+            case WorkerState.Tipping: case WorkerState.Unloading: case WorkerState.Dumping: return (_unload, 5f, -1);
+            case WorkerState.WallWork:
+                return role switch { Role.Painter => (_paint, 5f, WallSide(i)), Role.Plasterer => (_mortar, 6f, WallSide(i)), _ => (_dig, 7f, WallSide(i)) };
+        }
+        if (Celebrate && i % 3 != 0) return (_celebrate, 6f, -1);
+        if (role == Role.Reserve && i % 5 == 0) return (_eat, 4f, i % 2);
+        if (role == Role.Reserve && i % 11 == 0) return (_sleep, 2f, i % 2);
+        return (role switch
+        {
+            Role.Hauler => _pullStand, Role.Quarryman or Role.WallDresser => _tailorStand, Role.RampBuilder or Role.RubblePorter => _porterStand,
+            Role.Digger => _diggerStand, Role.Painter => _painterStand, _ => _idle,
+        }, 4f, -1);
+    }
+
+    /// <summary>Dans une tombe, on travaille la paroi du fond : à gauche ou à droite, vu de trois quarts dos.</summary>
+    private static int WallSide(int i) => i % 2 == 0 ? 3 : 5;
+
+    /// <summary>« gameSpeed » règle la cadence : les gestes s'arrêtent quand le jeu est en pause.</summary>
+    public void UpdateSprites(float alpha, double delta, Rect2 visibleWorldRect, float zoom, int gameSpeed = 1)
+    {
+        _time += (float)delta * Math.Min(gameSpeed, 3);
         _frameIndex++;
         bool farView = zoom < 0.35f;
         int visible = 0, animated = 0;
         var w = _workers;
-        var cull = visibleWorldRect.Grow(64);
+        var cull = visibleWorldRect.Grow(96);
         int level = Underground ? Grid.Underground : Grid.Surface;
+        if (gameSpeed > 0) Crowd.Update((float)delta * gameSpeed, level);
 
         for (int i = 0; i < w.Count; i++)
         {
@@ -90,51 +141,49 @@ public partial class WorkerRenderer : Node
                 continue;
             }
             var (ground, z) = Interpolated(i, alpha);
-            var feet = ground - new Vector2(0, z * Iso.BlockLayerH);
-            if (!cull.HasPoint(feet))
+            if (!cull.HasPoint(ground - new Vector2(0, z * LayerPx)))
             {
                 if (_shown[i]) { _shown[i] = false; s.Visible = false; }
                 continue;
             }
             if (!_shown[i]) { _shown[i] = true; s.Visible = true; }
-            float lift = z * (Iso.BlockLayerH + SortPerLayer);
+            float lift = z * (LayerPx + SortPerLayer);
             s.Position = ground + new Vector2(0, z * SortPerLayer);
-            if (lift != _lift[i]) { _lift[i] = lift; s.Offset = BaseOffset - new Vector2(0, lift); }
             visible++;
 
-            if (farView && (_frameIndex + i) % 3 != 0) continue;
-            animated++;
-
-            ArtFactory.WorkerRow row;
-            int frame;
-            bool pulling = w.State[i] == WorkerState.InTeam;
-            bool moving = w.IsMoving(i) || (pulling && (w.X[i] != w.PrevX[i] || w.Y[i] != w.PrevY[i]));
-            if (pulling)
+            if (!farView || (_frameIndex + i) % 3 == 0)
             {
-                row = moving ? ArtFactory.WorkerRow.Pull : ArtFactory.WorkerRow.Idle;
-                frame = (int)((_time * (moving ? 9f : 3f) + i * 0.37f) % ArtFactory.WorkerFrames);
+                animated++;
+                TurnToward(i);
+                var (clip, fps, forced) = Choose(i);
+                int dir = forced >= 0 ? forced : _dir[i];
+                int frame = (int)(_time * fps + i * 0.61f * clip.Length) % clip.Length;
+                if (_image[i] != (clip, dir, frame) || lift != _lift[i])
+                {
+                    _image[i] = (clip, dir, frame);
+                    _lift[i] = lift;
+                    SpriteBank.Show(s, clip.Frame(dir, frame), Clip.Mirrored(dir), lift);
+                }
             }
-            else if (moving)
+            else if (lift != _lift[i] && _image[i].clip is { } shown)
             {
-                row = w.Carry[i] == -2 ? ArtFactory.WorkerRow.Carry : ArtFactory.WorkerRow.Walk;
-                frame = (int)((_time * 12f + i * 0.37f) % ArtFactory.WorkerFrames);
+                _lift[i] = lift;
+                SpriteBank.Show(s, shown.Frame(_image[i].dir, _image[i].frame), Clip.Mirrored(_image[i].dir), lift);
             }
-            else if (w.IsWorking(i))
-            {
-                row = ArtFactory.WorkerRow.Work;
-                frame = (int)((_time * 10f + i * 0.53f) % ArtFactory.WorkerFrames);
-            }
-            else
-            {
-                row = ArtFactory.WorkerRow.Idle;
-                frame = (int)((_time * 3f + i * 0.21f) % ArtFactory.WorkerFrames);
-            }
-            int cell = ((int)w.Role[i] * ArtFactory.WorkerRows + (int)row) * ArtFactory.WorkerFrames + frame;
-            if (cell != _frame[i]) { _frame[i] = cell; s.Frame = cell; }
-            bool flip = w.Facing[i] < 0;
-            if (flip != _flipped[i]) { _flipped[i] = flip; s.FlipH = flip; }
         }
         VisibleCount = visible;
         AnimatedCount = animated;
+    }
+
+    private void TurnToward(int i)
+    {
+        var w = _workers;
+        float dx = w.X[i] - w.PrevX[i], dy = w.Y[i] - w.PrevY[i];
+        if (_sledges != null && w.State[i] == WorkerState.InTeam && w.Task[i] >= 0)
+        {
+            dx = _sledges.DirX[w.Task[i]]; dy = _sledges.DirY[w.Task[i]];
+        }
+        if (Mathf.Abs(dx) + Mathf.Abs(dy) < 0.004f) return;
+        if (Clip.ShouldTurn(_dir[i], dx, dy)) _dir[i] = Clip.Direction(dx, dy);
     }
 }

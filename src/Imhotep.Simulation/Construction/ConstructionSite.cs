@@ -25,6 +25,8 @@ public sealed class ConstructionSite
     /// <summary>Première ligne de blocs de la bande de rampe, et largeur en blocs.</summary>
     public int BandY0 { get; }
     public int BandWidth { get; }
+    /// <summary>Écart de chaque voie (montante, descendante) à l'axe de la rampe, en tuiles.</summary>
+    public float LaneOffset => BandWidth >= 4 ? BandWidth / 8f : 0f;
     /// <summary>Colonnes de rampe (x en blocs) : [RampMinX, RampMaxX]. Vide s'il n'y a qu'une assise.</summary>
     public int RampMinX { get; }
     public int RampMaxX { get; }
@@ -252,6 +254,28 @@ public sealed class ConstructionSite
             h = MathF.Max(h, r);
         }
         return h;
+    }
+
+    /// <summary>
+    /// Position d'une colonne dans la pente : sa hauteur monte de (i / run) à ((i + 1) / run) d'assise sous son sommet.
+    /// Retourne false pour un palier. Sert au dessin en pente douce ; la simulation, elle, compte en assises.
+    /// </summary>
+    public bool RampWedge(int bx, out int i)
+    {
+        int c = bx - RampMinX, run = Plan.Definition.Ramp.Run;
+        i = 0;
+        if (c < 0 || c >= RampColumns || RampTop[c] <= RampBase[c]) return false;
+        while (c - i - 1 >= 0 && RampTop[c - i - 1] == RampTop[c] && i < run) i++;
+        return i < run;
+    }
+
+    /// <summary>Hauteur dessinée du sol de la rampe au point (x, y), ou null hors de la rampe.</summary>
+    public float? RampSlope(float x, float y)
+    {
+        int bx = (int)MathF.Floor(x * 2f), by = (int)MathF.Floor(y * 2f), c = bx - RampMinX;
+        if (by < BandY0 || by >= BandY0 + BandWidth || c < 0 || c >= RampColumns || RampTop[c] <= RampBase[c]) return null;
+        if (!RampWedge(bx, out int i)) return RampTop[c];
+        return RampTop[c] - 1 + (i + x * 2f - bx) / Plan.Definition.Ramp.Run;
     }
 
     private float RampTopOrGround(int bx, int by)

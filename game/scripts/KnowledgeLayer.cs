@@ -89,7 +89,9 @@ public partial class KnowledgeLayer : CanvasLayer
         else if (!automated) ShowBriefing(monument);
     }
 
-    public void HideHud() => _open.Visible = false;
+    /// <summary>Captures sans interface : ni bouton, ni annonce.</summary>
+    public void HideHud() { _open.Visible = false; _quiet = true; }
+    private bool _quiet;
 
     private void ShowBriefing(string monumentId)
     {
@@ -139,6 +141,7 @@ public partial class KnowledgeLayer : CanvasLayer
 
     private void ShowToast(CatalogueEntry m, IReadOnlyList<Person> fresh)
     {
+        if (_quiet) return;
         _toast = KnowledgeTheme.Panel(KnowledgeTheme.PapyrusLight, 16);
         _toast.AnchorLeft = _toast.AnchorRight = 0.5f;
         _toast.AnchorTop = _toast.AnchorBottom = 1;

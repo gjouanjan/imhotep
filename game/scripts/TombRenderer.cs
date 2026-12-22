@@ -5,26 +5,23 @@ namespace Imhotep.Game;
 
 /// <summary>
 /// Vue en coupe d'une tombe : la roche est ouverte, on voit sols et parois du fond de chaque salle à sa vraie
-/// profondeur (24 px par mètre, comme une assise). Un nœud par salle, redessiné seulement quand elle change.
+/// profondeur (24 px par mètre). Un nœud par salle, redessiné seulement quand elle change.
 /// </summary>
 public partial class TombRenderer : Node2D
 {
-    private const float DepthPx = Iso.BlockLayerH;
+    public const float DepthPx = 24f;
     private const float WallPx = 28f;
     private const float WallMax = 128f;
 
     private TombSimulation _sim = null!;
-    private Texture2D _floor = null!;
-    private static readonly Vector2[] FloorUv = { new(0.5f, 0), new(1, 0.5f), new(0.5f, 1), new(0, 0.5f) };
+    private Texture2D _rock = null!, _floor = null!, _sand = null!, _gravel = null!, _earth = null!;
     private float[] _corner = Array.Empty<float>(); // profondeur de chaque coin de case
     private Room[] _rooms = Array.Empty<Room>();
     private readonly List<int> _dirty = new();
     private readonly Dictionary<(CellStage, int), Texture2D> _walls = new();
-    private readonly List<Sprite2D> _glows = new();
-    private readonly List<(Sprite2D sprite, int cell)> _lamps = new();
+    private readonly List<(Sprite2D glow, Sprite2D flame, SpriteCell[] frames, float lift, bool flip, int cell)> _lamps = new();
     private Surface _surface = null!;
-    private int _shownDump = -1;
-    private Sarcophagus _coffin = null!;
+    private TombDecor _decor = null!;
     private double _redraw;
     private float _time;
 
@@ -33,9 +30,9 @@ public partial class TombRenderer : Node2D
     public void Init(TombSimulation sim, Node2D entities)
     {
         _sim = sim;
-        TextureFilter = TextureFilterEnum.NearestWithMipmaps;
+        TextureRepeat = TextureRepeatEnum.Enabled;
         var plan = sim.Plan;
-        _floor = TombArt.Floor();
+        _rock = TombArt.Ground(3); _floor = TombArt.Ground(3, 0.42f); _sand = TombArt.Ground(0); _gravel = TombArt.Ground(4); _earth = TombArt.Ground(2);
         ComputeCorners();
         var palette = sim.Config.Tomb.Palette;
         var bg = new Color(palette.Background);
@@ -43,11 +40,9 @@ public partial class TombRenderer : Node2D
             for (int v = 0; v < TombArt.Variants; v++) _walls[(s, v)] = TombArt.Wall(s, v, palette.Style, bg);
 
         var bounds = WorldBounds().Grow(3000);
-        AddChild(new Polygon2D
-        {
-            Texture = TombArt.RockMass(), TextureRepeat = TextureRepeatEnum.Enabled, ZIndex = -30, TextureScale = new Vector2(0.5f, 0.5f),
-            Polygon = new[] { bounds.Position, new Vector2(bounds.End.X, bounds.Position.Y), bounds.End, new Vector2(bounds.Position.X, bounds.End.Y) },
-        });
+        var frame = new[] { bounds.Position, new Vector2(bounds.End.X, bounds.Position.Y), bounds.End, new Vector2(bounds.Position.X, bounds.End.Y) };
+        AddChild(new Polygon2D { Texture = _rock, ZIndex = -30, Color = new Color(0.36f, 0.28f, 0.24f), Polygon = frame });
+        AddChild(new Polygon2D { Texture = TombArt.Clouds(), ZIndex = -29, TextureScale = new Vector2(0.08f, 0.14f), Polygon = frame, TextureFilter = TextureFilterEnum.Linear });
         _surface = new Surface { Owner2 = this, ZIndex = -20 };
         AddChild(_surface);
 
@@ -60,16 +55,15 @@ public partial class TombRenderer : Node2D
         }
         foreach (var (cell, room) in plan.Pillars)
         {
-            var p = new Pillar { Owner2 = this, RoomIndex = room, Cell = cell, TextureFilter = TextureFilterEnum.NearestWithMipmaps };
+            var p = new Pillar { Owner2 = this, RoomIndex = room, Cell = cell };
             float d = PillarDepth(cell, room);
             p.Position = Iso.ToScreen(cell % plan.Width + 0.5f, cell / plan.Width + 0.5f) - new Vector2(0, d * WorkerRenderer.SortPerLayer);
             p.DrawLift = d * (DepthPx + WorkerRenderer.SortPerLayer);
             entities.AddChild(p);
             _rooms[room].Pillars.Add(p);
         }
-        PlaceLamps();
-        _coffin = new Sarcophagus();
-        entities.AddChild(_coffin);
+        PlaceLamps(entities);
+        _decor = new TombDecor(sim, entities);
     }
 
     private float PillarDepth(int cell, int room)
@@ -147,7 +141,7 @@ public partial class TombRenderer : Node2D
         if (room >= 0) _rooms[room].QueueRedraw();
     }
 
-    private void PlaceLamps()
+    private void PlaceLamps(Node2D entities)
     {
         var glow = TombArt.Glow();
         var add = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
@@ -160,9 +154,17 @@ public partial class TombRenderer : Node2D
                 if (!c.Edge || c.Gate || _sim.Config.Tomb.Rooms[c.Room].OpenAir) continue;
                 if (placed.Any(p => Math.Abs(p.X - c.X) + Math.Abs(p.Y - c.Y) < 6)) continue;
                 placed.Add(c);
+                // Torche fichée dans la paroi du fond ; du côté ouvert de la coupe, un brasero posé au sol.
+                bool right = Outside(c, 0, -1), left = Outside(c, -1, 0), onWall = right || left;
+                var flame = SpriteBank.NewSprite();
+                var at = onWall ? right ? new Vector2(c.X + 0.5f, c.Y + 0.1f) : new Vector2(c.X + 0.1f, c.Y + 0.5f) : new Vector2(c.X + 0.5f, c.Y + 0.5f);
+                flame.Position = Iso.ToScreen(at.X, at.Y) - new Vector2(0, c.Depth * WorkerRenderer.SortPerLayer);
+                flame.Visible = false;
+                entities.AddChild(flame);
+                float lift = (onWall ? Math.Min(WallMax, c.Height * WallPx) * 0.34f : 0) - c.Depth * (DepthPx + WorkerRenderer.SortPerLayer);
                 var s = new Sprite2D { Texture = glow, Material = add, Position = CellCenter(c.Cell) - new Vector2(0, 14), Scale = new Vector2(3.4f, 3.4f), ZIndex = 5, Visible = false };
                 AddChild(s);
-                _lamps.Add((s, k));
+                _lamps.Add((s, flame, SpriteBank.Frames(onWall ? "fx_torch_stand" : "fx_brazier"), lift, onWall && !right, k));
             }
         }
     }
@@ -176,28 +178,17 @@ public partial class TombRenderer : Node2D
             _redraw = 0.12; // plusieurs cases changent par seconde : on regroupe
             if (_sim.TakeDirtyRooms(_dirty))
                 foreach (int r in _dirty) { _rooms[r].QueueRedraw(); foreach (var p in _rooms[r].Pillars) p.QueueRedraw(); }
-            if (_shownDump != _sim.DumpedBaskets / 4) { _shownDump = _sim.DumpedBaskets / 4; _surface.QueueRedraw(); }
         }
         float strength = _sim.Oil > 0 ? 1f : 0.25f;
         for (int i = 0; i < _lamps.Count; i++)
         {
-            var (s, k) = _lamps[i];
-            s.Visible = _sim.Stage[k] != CellStage.Rock;
-            if (s.Visible) s.Modulate = new Color(1, 1, 1, strength * (0.86f + 0.14f * Mathf.Sin(_time * 7f + i * 2.1f) * Mathf.Sin(_time * 3.1f + i)));
+            var (s, flame, frames, lift, flip, k) = _lamps[i];
+            s.Visible = flame.Visible = _sim.Stage[k] != CellStage.Rock;
+            if (!s.Visible) continue;
+            SpriteBank.Show(flame, frames[(int)(_time * 8f + i * 2) % frames.Length], flip, lift);
+            s.Modulate = new Color(1, 1, 1, strength * (0.86f + 0.14f * Mathf.Sin(_time * 7f + i * 2.1f) * Mathf.Sin(_time * 3.1f + i)));
         }
-        UpdateCoffin(alpha);
-    }
-
-    private void UpdateCoffin(float alpha)
-    {
-        _coffin.Visible = _sim.ProcessionActive || _sim.IsComplete;
-        if (!_coffin.Visible) return;
-        float pos = Mathf.Lerp(_sim.PrevProcessionPos, _sim.ProcessionPos, alpha);
-        var (x, y) = _sim.ProcessionPoint(pos);
-        float d = _sim.DepthAt(x, y);
-        _coffin.Position = Iso.ToScreen(x, y) - new Vector2(0, d * WorkerRenderer.SortPerLayer);
-        _coffin.DrawLift = d * (DepthPx + WorkerRenderer.SortPerLayer);
-        _coffin.QueueRedraw();
+        _decor.Refresh(delta, alpha);
     }
 
     // ------------------------------------------------------------------ dessin d'une salle
@@ -212,7 +203,7 @@ public partial class TombRenderer : Node2D
 
     private static Color FloorColor(CellStage s, int seed)
     {
-        var c = s switch { CellStage.Cut => new Color("8d6d4b"), CellStage.Dressed => new Color("b39670"), _ => new Color("c2a67e") };
+        var c = s switch { CellStage.Cut => new Color("b08a63"), CellStage.Dressed => new Color("d2b48c"), _ => new Color("ddc19a") };
         float n = (((uint)seed * 2654435761u) >> 24) / 255f * 0.05f - 0.025f;
         return new Color(c.R + n, c.G + n, c.B + n);
     }
@@ -242,17 +233,28 @@ public partial class TombRenderer : Node2D
 
             var floor = FloorColor(_sim.Stage[k], k);
             if (selected) floor = floor.Lerp(new Color("ffd84a"), 0.22f);
-            Tile(node, a, b, d, e, floor);
+            // L'ombre s'amasse au pied des parois du fond.
+            bool wl = !Open(c.X - 1, c.Y), wr = !Open(c.X, c.Y - 1);
+            var dim = new Color(0.66f, 0.6f, 0.6f);
+            Tile(node, _sim.Stage[k] == CellStage.Cut ? _rock : _floor, c.X, c.Y, a, b, d, e, wl || wr ? floor * dim : floor, wr ? floor * dim : floor, floor, wl ? floor * dim : floor);
             if (c.Stepped) Steps(node, a, b, d, e, floor);
             // Bord de la coupe, côté spectateur.
             if (!Open(c.X + 1, c.Y)) Lip(node, b, d);
             if (!Open(c.X, c.Y + 1)) Lip(node, e, d);
-            for (int n = 0; n < _sim.Rubble[k]; n++) Pile(node, (a + d) / 2 + new Vector2((n % 3 - 1) * 24, (n / 3) * 10 - 4), k * 5 + n);
+            if (_sim.Rubble[k] > 0)
+            {
+                var pile = SpriteBank.Get($"stock_rubble_1x1_lvl{Math.Min(4, (int)_sim.Rubble[k])}");
+                node.DrawTextureRectRegion(SpriteBank.Atlas, new Rect2(((a + d) / 2 - pile.Anchor).Round(), pile.Region.Size), pile.Region);
+            }
         }
     }
 
-    private void Tile(Node2D node, Vector2 a, Vector2 b, Vector2 d, Vector2 e, Color c) =>
-        node.DrawPolygon(new[] { a, b, d, e }, new[] { c, c, c, c }, FloorUv, _floor);
+    /// <summary>Case de sol : la texture suit le plan horizontal, elle continue donc d'une case à l'autre même en pente.</summary>
+    private static void Tile(Node2D node, Texture2D ground, int x, int y, Vector2 a, Vector2 b, Vector2 d, Vector2 e, Color ca, Color cb, Color cd, Color ce)
+    {
+        static Vector2 Uv(int x, int y) => Iso.ToScreen(x, y) / new Vector2(512, 256);
+        node.DrawPolygon(new[] { a, b, d, e }, new[] { ca, cb, cd, ce }, new[] { Uv(x, y), Uv(x + 1, y), Uv(x + 1, y + 1), Uv(x, y + 1) }, ground);
+    }
 
     private bool Outside(RockCell c, int dx, int dy) => _sim.Plan.CellAt[(c.Y + dy) * _sim.Plan.Width + c.X + dx] < 0;
 
@@ -280,8 +282,8 @@ public partial class TombRenderer : Node2D
         {
             float t = s / 4f;
             var (p, q) = alongX ? (a.Lerp(b, t), e.Lerp(d, t)) : (a.Lerp(e, t), b.Lerp(d, t));
-            node.DrawLine(p, q, floor.Darkened(0.35f), 2);
-            node.DrawLine(p + new Vector2(0, 2), q + new Vector2(0, 2), floor.Lightened(0.15f), 1);
+            node.DrawLine(p, q, new Color(0.4f, 0.27f, 0.17f), 3);
+            node.DrawLine(p + new Vector2(0, 3), q + new Vector2(0, 3), new Color(0.84f, 0.67f, 0.46f), 3);
         }
     }
 
@@ -290,19 +292,6 @@ public partial class TombRenderer : Node2D
         var down = new Vector2(0, 12);
         node.DrawColoredPolygon(new[] { p, q, q + down, p + down }, RockLip);
         node.DrawLine(p, q, RockEdge, 2);
-    }
-
-    private static void Pile(Node2D node, Vector2 at, int seed)
-    {
-        for (int i = 0; i < 7; i++)
-        {
-            uint h = (uint)(seed * 31 + i) * 2654435761u;
-            float x = (h >> 8 & 31) - 15.5f, y = (h >> 16 & 7) - Math.Max(0, 9 - Math.Abs(x)) * 0.6f;
-            var o = at + new Vector2(x, y);
-            var col = (h >> 24 & 3) switch { 0 => new Color("cdb68e"), 1 => new Color("b79c72"), 2 => new Color("dcc8a2"), _ => new Color("a08660") };
-            node.DrawRect(new Rect2(o, new Vector2(6, 4)), col);
-            node.DrawRect(new Rect2(o + new Vector2(0, 4), new Vector2(6, 2)), new Color("6b523a"));
-        }
     }
 
     private partial class Room : Node2D
@@ -344,29 +333,6 @@ public partial class TombRenderer : Node2D
         }
     }
 
-    private partial class Sarcophagus : Node2D
-    {
-        public float DrawLift;
-
-        public override void _Draw()
-        {
-            var o = new Vector2(0, DrawLift);
-            Box(o, 58, 26, 22, new Color("c98a5a"), new Color("a8683f"), new Color("8a5232"));               // cuve de quartzite
-            Box(o - new Vector2(0, 22), 50, 22, 7, new Color("f0c44c"), new Color("d49a2c"), new Color("a87420")); // cercueil doré
-            for (int i = -2; i <= 2; i++) DrawLine(o + new Vector2(i * 9 - 5, -30 + i * 4), o + new Vector2(i * 9 + 5, -34 + i * 4), new Color("2f6b8f"), 3);
-        }
-
-        private void Box(Vector2 o, float w, float d, float h, Color top, Color left, Color right)
-        {
-            // Plus long que large : on étire l'axe gauche-droite descendant.
-            Vector2 a = o + new Vector2(-w * 0.35f, -d * 0.75f), b = o + new Vector2(w * 0.75f, d * 0.35f), c = o + new Vector2(w * 0.35f, d * 0.75f), e = o + new Vector2(-w * 0.75f, -d * 0.35f), u = new(0, -h);
-            DrawColoredPolygon(new[] { e + u, c + u, c, e }, left);
-            DrawColoredPolygon(new[] { c + u, b + u, b, c }, right);
-            DrawColoredPolygon(new[] { a + u, b + u, c + u, e + u }, top);
-            DrawPolyline(new[] { e + u, c + u, b + u }, new Color("4a3728"), 2);
-        }
-    }
-
     private partial class Surface : Node2D
     {
         public TombRenderer Owner2 = null!;
@@ -375,54 +341,34 @@ public partial class TombRenderer : Node2D
         {
             var plan = Owner2._sim.Plan;
             var apron = new HashSet<int>(plan.Apron);
+            // Le sable cède peu à peu la place au gravier des déblais et à la terre battue du dépôt.
+            Color Near(int cell, int x, int y, float radius) => new(1, 1, 1, Mathf.Clamp(1.35f - new Vector2(cell % plan.Width + 0.5f - x, cell / plan.Width + 0.5f - y).Length() / radius, 0, 1));
             foreach (int c in plan.Apron.OrderBy(c => c % plan.Width + c / plan.Width))
             {
                 int x = c % plan.Width, y = c / plan.Width;
                 Vector2 a = Owner2.Corner(x, y), b = Owner2.Corner(x + 1, y), d = Owner2.Corner(x + 1, y + 1), e = Owner2.Corner(x, y + 1);
-                // Mêmes teintes que les chantiers de pierre : sable, aire de déblais, dépôt en terre battue.
-                int Far(int cell) => Math.Max(Math.Abs(cell % plan.Width - x), Math.Abs(cell / plan.Width - y));
-                Owner2.Tile(this, a, b, d, e, Far(plan.DumpCell) <= 2 ? new Color("c3ac83") : Far(plan.StoreCell) <= 1 ? new Color("d0b685") : new Color("e6cd95"));
+                Tile(this, Owner2._sand, x, y, a, b, d, e, Colors.White, Colors.White, Colors.White, Colors.White);
+                foreach (var (ground, cell, radius) in new[] { (Owner2._earth, plan.StoreCell, 3f), (Owner2._gravel, plan.DumpCell, 3.4f) })
+                {
+                    Color ca = Near(cell, x, y, radius), cb = Near(cell, x + 1, y, radius), cd = Near(cell, x + 1, y + 1, radius), ce = Near(cell, x, y + 1, radius);
+                    if (ca.A + cb.A + cd.A + ce.A > 0) Tile(this, ground, x, y, a, b, d, e, ca, cb, cd, ce);
+                }
                 // Tranche du terrain, côté spectateur : sable puis bancs de calcaire.
                 if (!apron.Contains(c + 1) && plan.CellAt[c + 1] < 0) Cliff(b, d, 0.62f);
                 if (!apron.Contains(c + plan.Width) && plan.CellAt[c + plan.Width] < 0) Cliff(e, d, 0.8f);
             }
-            var dump = Owner2.CellCenter(plan.DumpCell);
-            int baskets = Owner2._sim.DumpedBaskets;
-            for (int i = 0; i < Math.Min(110, baskets / 4); i++)
-            {
-                uint h = (uint)(i + 1) * 2654435761u;
-                float ang = (h >> 8 & 255) / 255f * Mathf.Tau, rad = Mathf.Sqrt(i) * 11f;
-                Pile(this, dump + new Vector2(Mathf.Cos(ang) * rad, Mathf.Sin(ang) * rad * 0.42f - 70f / (1 + rad / 30f) * Math.Min(1, i / 40f)), i * 7);
-            }
-            Depot(Owner2.CellCenter(plan.StoreCell));
         }
 
         private void Cliff(Vector2 p, Vector2 q, float light)
         {
-            var bands = new[] { new Color("d9bd86"), new Color("c4a06c"), new Color("a98357"), new Color("c09a68"), new Color("8f6c49") };
-            for (int i = 0; i < bands.Length; i++)
-            {
-                var u = new Vector2(0, i * 13); var v = new Vector2(0, (i + 1) * 13);
-                DrawColoredPolygon(new[] { p + u, q + u, q + v, p + v }, bands[i].Darkened(1 - light));
-            }
-        }
-
-        /// <summary>Abri de toile, jarres d'huile, couffins de plâtre et pots de pigments.</summary>
-        private void Depot(Vector2 o)
-        {
-            Color pole = new("6f4c27"), cloth = new("efe2c2"), stripe = new("b5533a");
-            var t = o + new Vector2(0, -20);
-            foreach (var p in new[] { new Vector2(-70, 0), new Vector2(0, 35), new Vector2(70, 0), new Vector2(0, -35) }) DrawLine(t + p, t + p + new Vector2(0, -70), pole, 4);
-            for (int i = 0; i < 6; i++)
-            {
-                DrawRect(new Rect2(o + new Vector2(-46 + i * 15, -14 + Math.Abs(i - 2.5f) * -4), new Vector2(10, 16)), new Color("a5653c"));
-                DrawRect(new Rect2(o + new Vector2(-44 + i * 15, -18 + Math.Abs(i - 2.5f) * -4), new Vector2(6, 4)), new Color("7d4527"));
-            }
-            var pots = new[] { "2f6b8f", "a83a22", "e0ab3a", "4c8a5b" };
-            for (int i = 0; i < 4; i++) { DrawRect(new Rect2(o + new Vector2(-24 + i * 13, 6), new Vector2(9, 7)), new Color("8b5e34")); DrawRect(new Rect2(o + new Vector2(-23 + i * 13, 4), new Vector2(7, 3)), new Color(pots[i])); }
-            var roof = new[] { t + new Vector2(-76, -70), t + new Vector2(0, -108), t + new Vector2(76, -70), t + new Vector2(0, -32) };
-            DrawColoredPolygon(roof, cloth);
-            for (int i = 1; i < 6; i += 2) { float a = i / 6f, b = (i + 1) / 6f; DrawColoredPolygon(new[] { roof[0].Lerp(roof[1], a), roof[0].Lerp(roof[1], b), roof[3].Lerp(roof[2], b), roof[3].Lerp(roof[2], a) }, stripe); }
+            const float h = 84;
+            var u = new Vector2(0, h);
+            Color top = new(light, light * 0.95f, light * 0.88f), low = new(light * 0.4f, light * 0.32f, light * 0.28f);
+            Vector2 Uv(Vector2 v) => v / new Vector2(512, 256);
+            DrawPolygon(new[] { p, q, q + u, p + u }, new[] { top, top, low, low }, new[] { Uv(p), Uv(q), Uv(q + u), Uv(p + u) }, Owner2._rock);
+            var lip = new Vector2(0, 7);
+            DrawColoredPolygon(new[] { p, q, q + lip, p + lip }, new Color("dcb878").Darkened(1 - light));
+            DrawLine(p + lip, q + lip, new Color("6b4a30"), 2);
         }
     }
 }

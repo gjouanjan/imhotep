@@ -4,7 +4,7 @@ namespace Imhotep.Game;
 
 /// <summary>
 /// Projection isométrique 2:1 de la fiche de calibration : tuile 128 × 64 px,
-/// 48 px par niveau d'élévation (donc 24 px par assise de bloc, un bloc = ½ tuile).
+/// un bloc = ½ tuile et 32 px par assise : c'est le cube des blocs dessinés dans la bible graphique.
 /// La simulation travaille en coordonnées cartésiennes de tuiles ; seule cette classe projette.
 /// </summary>
 public static class Iso
@@ -13,8 +13,8 @@ public static class Iso
     public const int TileH = 64;
     public const int BlockW = 64;
     public const int BlockTopH = 32;
-    public const int BlockLayerH = 24;
-    public const int BlockSpriteH = BlockTopH + BlockLayerH; // 56
+    public const int BlockLayerH = 32;
+    public const int BlockSpriteH = BlockTopH + BlockLayerH; // 64
 
     /// <summary>Point continu de la grille (en tuiles) → pixels écran. Le centre de la case (x, y) est (x + 0,5 ; y + 0,5).</summary>
     public static Vector2 ToScreen(float tx, float ty) => new((tx - ty) * (TileW / 2f), (tx + ty) * (TileH / 2f));

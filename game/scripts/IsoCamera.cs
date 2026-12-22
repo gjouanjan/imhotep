@@ -10,6 +10,8 @@ public partial class IsoCamera : Camera2D
 {
     public const float MinZoom = 0.12f;
     public const float MaxZoom = 3f;
+    /// <summary>Crans de la molette : ×1, ×2 et ×3 affichent les sprites au pixel près.</summary>
+    private static readonly float[] Steps = { 0.12f, 0.16f, 0.2f, 0.25f, 0.3f, 0.36f, 0.43f, 0.5f, 0.6f, 0.75f, 0.87f, 1f, 1.25f, 1.5f, 2f, 2.5f, 3f };
     public float TargetZoom = 0.5f;
     public bool UserControl = true;
     private bool _dragging;
@@ -22,6 +24,7 @@ public partial class IsoCamera : Camera2D
     public override void _Process(double delta)
     {
         float z = Mathf.Lerp(Zoom.X, TargetZoom, 1f - Mathf.Exp(-12f * (float)delta));
+        if (Mathf.Abs(z - TargetZoom) < TargetZoom * 0.002f) z = TargetZoom;
         Zoom = new Vector2(z, z);
         if (!UserControl) return;
 
@@ -38,8 +41,8 @@ public partial class IsoCamera : Camera2D
         if (!UserControl) return;
         if (@event is InputEventMouseButton mb)
         {
-            if (mb.ButtonIndex == MouseButton.WheelUp && mb.Pressed) TargetZoom = Mathf.Clamp(TargetZoom * 1.15f, MinZoom, MaxZoom);
-            if (mb.ButtonIndex == MouseButton.WheelDown && mb.Pressed) TargetZoom = Mathf.Clamp(TargetZoom / 1.15f, MinZoom, MaxZoom);
+            if (mb.ButtonIndex == MouseButton.WheelUp && mb.Pressed) TargetZoom = Steps.FirstOrDefault(s => s > TargetZoom + 0.001f, MaxZoom);
+            if (mb.ButtonIndex == MouseButton.WheelDown && mb.Pressed) TargetZoom = Steps.LastOrDefault(s => s < TargetZoom - 0.001f, MinZoom);
             if (mb.ButtonIndex == MouseButton.Middle) _dragging = mb.Pressed;
         }
         else if (@event is InputEventMouseMotion mm && _dragging)

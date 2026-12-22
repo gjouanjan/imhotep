@@ -225,38 +225,36 @@ public static class TombArt
         return Mipmapped(img);
     }
 
-    /// <summary>Case de sol 128 × 64 au même grain et au même liseré que le sol des autres chantiers ; la couleur est donnée au dessin.</summary>
-    public static ImageTexture Floor()
+    /// <summary>
+    /// Sol de la bible graphique (rang de sols.png), en nappe de 512 × 256 pixels répétable : les quatre variantes y
+    /// alternent par losange. « Contraste » adoucit le grain d'une pierre dressée.
+    /// </summary>
+    public static ImageTexture Ground(int row, float contrast = 1f)
     {
-        var img = Image.CreateEmpty(Iso.TileW, Iso.TileH, false, Image.Format.Rgba8);
-        var rng = Rng(7);
-        for (int y = 0; y < Iso.TileH; y++)
-            for (int x = 0; x < Iso.TileW; x++)
+        var sheet = GD.Load<Texture2D>("res://assets/sprites/sols.png").GetImage();
+        const int w = 512, h = 256;
+        var img = Image.CreateEmpty(w, h, false, Image.Format.Rgba8);
+        var mean = new Color(0, 0, 0);
+        for (int y = 0; y < Iso.TileH; y += 4) for (int x = 0; x < Iso.TileW; x += 4) mean += sheet.GetPixel(x, row * Iso.TileH + y) / 512f;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
             {
-                float d = Mathf.Abs(x - 63.5f) / 64f + Mathf.Abs(y - 31.5f) / 32f;
-                float v = rng.RandfRange(0.92f, 1f);
-                if (d > 0.965f) v *= 0.86f;
-                img.SetPixel(x, y, new Color(v, v, v));
+                int gx = Mathf.FloorToInt((y + 0.5f) / Iso.TileH + (x + 0.5f) / Iso.TileW), gy = Mathf.FloorToInt((y + 0.5f) / Iso.TileH - (x + 0.5f) / Iso.TileW);
+                int variant = (Mathf.PosMod(gx, 4) * 3 + Mathf.PosMod(gy, 4) * 7 + Mathf.PosMod(gx, 4) * Mathf.PosMod(gy, 4)) % 4;
+                int tx = Mathf.PosMod(x - (gx - gy) * Iso.TileW / 2 + Iso.TileW / 2, Iso.TileW), ty = Mathf.PosMod(y - (gx + gy) * Iso.TileH / 2, Iso.TileH);
+                var c = mean.Lerp(sheet.GetPixel(variant * Iso.TileW + tx, row * Iso.TileH + ty), contrast);
+                img.SetPixel(x, y, new Color(c.R, c.G, c.B));
             }
         return Mipmapped(img);
     }
 
-    /// <summary>Masse de roche autour de la coupe, texture répétable 256 × 256.</summary>
-    public static ImageTexture RockMass()
+    /// <summary>Nappes d'ombre très larges, à poser sur la roche pour qu'elle ne ressemble pas à un papier peint.</summary>
+    public static NoiseTexture2D Clouds() => new()
     {
-        const int s = 256;
-        var img = Image.CreateEmpty(s, s, false, Image.Format.Rgba8);
-        var rng = Rng(5);
-        var bands = new[] { new Color("3b2c25"), new Color("35271f"), new Color("403028"), new Color("382a22") };
-        for (int y = 0; y < s; y++)
-            for (int x = 0; x < s; x++)
-            {
-                int w = (int)(Mathf.Sin(x * Mathf.Tau / s) * 6 + Mathf.Sin(x * Mathf.Tau * 3 / s) * 2);
-                img.SetPixel(x, y, Shade(bands[((y + w + s) % s) / 32 % 4], rng.RandfRange(-0.008f, 0.008f)));
-            }
-        for (int i = 0; i < 60; i++) Rect(img, rng.RandiRange(0, 250), rng.RandiRange(0, 250), rng.RandiRange(2, 6), 2, new Color("2b1f1a"));
-        return Mipmapped(img);
-    }
+        Width = 256, Height = 256, Seamless = true,
+        Noise = new FastNoiseLite { Seed = 11, Frequency = 0.014f, FractalOctaves = 3 },
+        ColorRamp = new Gradient { Offsets = new[] { 0.2f, 0.85f }, Colors = new[] { new Color("120b0a", 0.42f), new Color("120b0a", 0f) } },
+    };
 
     private static void Px(Image img, int x, int y, Color c) { if (x >= 0 && y >= 0 && x < img.GetWidth() && y < img.GetHeight()) img.SetPixel(x, y, c); }
     private static void Rect(Image img, int x, int y, int w, int h, Color c) { for (int j = y; j < y + h; j++) for (int i = x; i < x + w; i++) Px(img, i, j, c); }
