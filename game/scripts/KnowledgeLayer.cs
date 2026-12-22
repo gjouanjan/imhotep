@@ -71,7 +71,7 @@ public partial class KnowledgeLayer : CanvasLayer
         }
 
         // La carte, la vallée et l'accueil ont leur propre bouton.
-        if (_main is not KnowledgeBrowser) SideTabs.Of(GetParent()).Add(30, "djoser_temple_north_idle", "Panthéon", "Panthéon du savoir (P)", () => OpenPantheon());
+        if (_main is not KnowledgeBrowser) SideTabs.Of(GetParent()).Add(30, "savoir", "Savoir\nhistorique", "Panthéon du savoir (P)", () => OpenPantheon());
 
         _pantheon = new PantheonScreen { Visible = false };
         _pantheon.Init(_kb, _progress);
@@ -121,6 +121,13 @@ public partial class KnowledgeLayer : CanvasLayer
         if (monumentId.Length > 0) _pantheon.Go("monuments", monumentId);
     }
 
+    /// <summary>Ouvre le panthéon sur la frise du temps.</summary>
+    public void OpenTimeline()
+    {
+        OpenPantheon();
+        _pantheon.Go("frise", "");
+    }
+
     private void ClosePantheon()
     {
         _pantheon.Visible = false;
@@ -147,7 +154,7 @@ public partial class KnowledgeLayer : CanvasLayer
         _toast.AnchorTop = _toast.AnchorBottom = 1;
         _toast.GrowHorizontal = Control.GrowDirection.Both;
         _toast.GrowVertical = Control.GrowDirection.Begin;
-        _toast.OffsetTop = _toast.OffsetBottom = -250;
+        _toast.OffsetTop = _toast.OffsetBottom = -(SiteDock.Tall + 20) * HudFrame.Factor(GetViewport().GetVisibleRect().Size);
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 8);
         box.AddChild(KnowledgeTheme.Label("Le panthéon du savoir s'enrichit", 24, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));

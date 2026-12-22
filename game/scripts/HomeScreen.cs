@@ -202,39 +202,7 @@ public partial class HomeScreen : Control
     private void ShowSettings()
     {
         var box = OpenPanel("Réglages", 620);
-        var full = new CheckBox { Text = "Plein écran", ButtonPressed = GameSettings.Fullscreen };
-        full.AddThemeFontSizeOverride("font_size", 21);
-        full.Toggled += on => GameSettings.SetFullscreen(on);
-        box.AddChild(full);
-        full.GrabFocus();
-        var line = Row(box);
-        line.AddChild(new Label { Text = "Vitesse de la caméra", SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        var group = new ButtonGroup();
-        for (int k = 0; k < GameSettings.CameraSpeeds.Length; k++)
-        {
-            int speed = k;
-            var b = Action(line, GameSettings.CameraSpeeds[k].Name, () => GameSettings.SetCameraSpeed(speed));
-            b.ToggleMode = true;
-            b.ButtonGroup = group;
-            b.SetPressedNoSignal(k == GameSettings.CameraSpeed);
-        }
-        box.AddChild(new HSeparator());
-        WoodStyle.Caption(box, "Commandes");
-        var keys = new GridContainer { Columns = 2 };
-        keys.AddThemeConstantOverride("h_separation", 26);
-        keys.AddThemeConstantOverride("v_separation", 3);
-        box.AddChild(keys);
-        foreach (var (key, what) in new[]
-        {
-            ("ZQSD ou flèches", "Déplacer la vue"), ("Molette", "Zoomer"), ("Clic milieu", "Faire glisser la vue du chantier"), ("Espace, 1, 2, 3…", "Pause et vitesses"),
-            ("Tab et C", "Changer de vue, ouvrir la pyramide"), ("K, T, P", "Savoir-faire, atelier, panthéon"), ("M", "Carte d'Égypte"), ("F5 et F9", "Sauvegarde rapide, chargement"),
-        })
-        {
-            var l = new Label { Text = key };
-            l.AddThemeColorOverride("font_color", WoodStyle.Title);
-            keys.AddChild(l);
-            keys.AddChild(new Label { Text = what });
-        }
+        GameSettings.Fill(box).GrabFocus();
         Action(Row(box), "Retour", ClosePanel);
     }
 

@@ -37,4 +37,47 @@ public static class GameSettings
         f.SetValue("camera", "vitesse", CameraSpeed);
         f.Save(FilePath);
     }
+
+    /// <summary>Remplit un panneau de réglages (accueil et menu d'un chantier) ; renvoie le premier contrôle.</summary>
+    public static Control Fill(VBoxContainer box)
+    {
+        var full = new CheckBox { Text = "Plein écran", ButtonPressed = Fullscreen };
+        full.AddThemeFontSizeOverride("font_size", 21);
+        full.Toggled += on => SetFullscreen(on);
+        box.AddChild(full);
+        var line = new HBoxContainer();
+        line.AddThemeConstantOverride("separation", 10);
+        box.AddChild(line);
+        line.AddChild(new Label { Text = "Vitesse de la caméra", SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
+        var group = new ButtonGroup();
+        for (int k = 0; k < CameraSpeeds.Length; k++)
+        {
+            int speed = k;
+            var b = WoodStyle.Carve(new Button { Text = CameraSpeeds[k].Name }, false, 18, 8);
+            b.AddThemeFontSizeOverride("font_size", 20);
+            b.Pressed += () => SetCameraSpeed(speed);
+            line.AddChild(b);
+            b.ToggleMode = true;
+            b.ButtonGroup = group;
+            b.SetPressedNoSignal(k == CameraSpeed);
+        }
+        box.AddChild(new HSeparator());
+        WoodStyle.Caption(box, "Commandes");
+        var keys = new GridContainer { Columns = 2 };
+        keys.AddThemeConstantOverride("h_separation", 26);
+        keys.AddThemeConstantOverride("v_separation", 3);
+        box.AddChild(keys);
+        foreach (var (key, what) in new[]
+        {
+            ("ZQSD ou flèches", "Déplacer la vue"), ("Molette", "Zoomer"), ("Clic milieu", "Faire glisser la vue du chantier"), ("Espace, 1, 2, 3…", "Pause et vitesses"),
+            ("Tab et C", "Changer de vue, ouvrir la pyramide"), ("K, T, P", "Savoir-faire, atelier, panthéon"), ("M", "Carte d'Égypte"), ("F5 et F9", "Sauvegarde rapide, chargement"), ("Échap", "Menu du chantier"),
+        })
+        {
+            var l = new Label { Text = key };
+            l.AddThemeColorOverride("font_color", WoodStyle.Title);
+            keys.AddChild(l);
+            keys.AddChild(new Label { Text = what });
+        }
+        return full;
+    }
 }

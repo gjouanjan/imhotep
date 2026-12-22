@@ -40,13 +40,17 @@ public partial class IsoCamera : Camera2D
         Position += move * 900f * GameSettings.CameraFactor * (float)delta / z;
     }
 
+    /// <summary>Un cran de zoom : 1 pour approcher, -1 pour reculer.</summary>
+    public void Step(int way) => TargetZoom = way > 0
+        ? Math.Min(Closest, Steps.FirstOrDefault(s => s > TargetZoom + 0.001f, Closest)) : Steps.LastOrDefault(s => s < TargetZoom - 0.001f, MinZoom);
+
     public override void _UnhandledInput(InputEvent @event)
     {
         if (!UserControl) return;
         if (@event is InputEventMouseButton mb)
         {
-            if (mb.ButtonIndex == MouseButton.WheelUp && mb.Pressed) TargetZoom = Math.Min(Closest, Steps.FirstOrDefault(s => s > TargetZoom + 0.001f, Closest));
-            if (mb.ButtonIndex == MouseButton.WheelDown && mb.Pressed) TargetZoom = Steps.LastOrDefault(s => s < TargetZoom - 0.001f, MinZoom);
+            if (mb.ButtonIndex == MouseButton.WheelUp && mb.Pressed) Step(1);
+            if (mb.ButtonIndex == MouseButton.WheelDown && mb.Pressed) Step(-1);
             if (mb.ButtonIndex == MouseButton.Middle) _dragging = mb.Pressed;
         }
         else if (@event is InputEventMouseMotion mm && _dragging)

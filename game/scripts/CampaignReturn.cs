@@ -3,7 +3,7 @@ using Godot;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Lien entre un chantier ouvert depuis la carte et la campagne : onglets « Carte » (touche M) et « Menu »,
+/// Lien entre un chantier ouvert depuis la carte et la campagne : carte (touche M) et menu principal,
 /// et enregistrement du monument dès qu'il est achevé. Utilisable par toute scène de chantier.
 /// </summary>
 public partial class CampaignReturn : CanvasLayer
@@ -20,9 +20,10 @@ public partial class CampaignReturn : CanvasLayer
 
     public override void _Ready()
     {
-        var tabs = SideTabs.Of(GetParent());
-        _button = tabs.Add(40, "boat_cargo_sail_e", "Carte", "Carte d'Égypte (M). Le chantier est enregistré.", Leave);
-        tabs.Add(50, "tresor_malle", "Menu", "Menu principal. Le chantier est enregistré.", () => { _save(); CampaignSession.ReturnHome(GetTree()); });
+        _button = MiniMap.Of(GetParent()).AddTool("carte", "Carte d'Égypte (M). Le chantier est enregistré.", Leave);
+        var menu = SiteMenu.Of(GetParent());
+        menu.Add(10, "Carte d'Égypte", Leave);
+        menu.Add(50, "Menu principal", () => { _save(); CampaignSession.ReturnHome(GetTree()); });
         _done = CampaignSession.Progress.IsCompleted(_monument);
     }
 

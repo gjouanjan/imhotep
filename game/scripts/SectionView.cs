@@ -55,6 +55,9 @@ public abstract partial class SectionView : Node2D
         if (instant) { _mix = (int)view; cam.Position = _camTo; cam.Zoom = new Vector2(_zoomTo, _zoomTo); cam.TargetZoom = _zoomTo; Apply(); }
     }
 
+    /// <summary>Change le point que la caméra retrouvera en sortant de la coupe.</summary>
+    public void ReturnTo(Vector2 position) => (_camTo, _outsidePos) = (position, position);
+
     /// <summary>Zoom et centre qui font tenir un rectangle du monde dans la partie libre de l'écran.</summary>
     protected (Vector2 pos, float zoom) Fit(Rect2 r, float min, float max)
     {

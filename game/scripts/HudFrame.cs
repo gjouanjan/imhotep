@@ -19,11 +19,11 @@ public partial class HudFrame : Control
 
     public static float Factor(Vector2 window) => Mathf.Clamp(Math.Min(window.X / 1600f, window.Y / 900f), 0.75f, 2f);
 
-    /// <summary>Partie de l'écran que la barre du haut, les onglets et le panneau du bas laissent libre.</summary>
+    /// <summary>Partie de l'écran que la barre du haut, les onglets, la mini-carte et le panneau du bas laissent libre.</summary>
     public static Rect2 Free(Vector2 window)
     {
-        float k = Factor(window), left = 130 * k, top = (TopBar.Height + 34) * k, bottom = 240 * k;
-        return new Rect2(left, top, window.X - left - 20, window.Y - top - bottom);
+        float k = Factor(window), left = 122 * k, top = (TopBar.Height + 24) * k, bottom = (SiteDock.Tall + 8) * k;
+        return new Rect2(left, top, window.X - left - (MiniMap.Wide + 6) * k, window.Y - top - bottom);
     }
 
     public override void _EnterTree()

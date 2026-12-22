@@ -10,11 +10,16 @@ de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, en
 ![Écran d'accueil](docs/captures/accueil.png)
 
 - **Continuer** reprend le dernier chantier, **Nouvelle partie** range la partie en cours sans rien effacer, **Charger une partie** la ressort.
-- Sur un chantier : barre du haut (stocks, temps, vitesses), onglets à gauche, panneau du bas (phase, équipes, logistique, ce qui ralentit).
+- Sur un chantier, l'écran suit le rendu de référence `outils/habillage/rendu_chantier.jpeg` : stocks, plaque du règne, vitesses et frise du temps
+  en haut ; onglets à gauche ; mini-carte en haut à droite, avec les vues et les outils ; en bas, un panneau à trois pages
+  (progrès, équipes et blocs ; logistique ; ouvriers) et le défi du moment. La roue dentée ou Échap ouvre le menu et met le chantier en pause.
+- La nourriture (grain, pain, bière) et le calendrier par années de règne du rendu n'existent pas encore dans la simulation : l'écran montre les vraies valeurs du chantier.
   L'interface suit la taille de la fenêtre (`HudFrame.cs`) ; le chantier garde la sienne.
 - Logo, panneaux de bois, boutons et icône sont fabriqués par `python3 outils/habillage/generer.py` à partir de
   `outils/habillage/rendu_menu_principal.jpeg`. Les styles sont dans `WoodStyle.cs`.
-- Un onglet de plus : `SideTabs.Of(scene).Add(ordre, sprite, texte, aide, action)`. Les vitesses d'un chantier : `Main.Speeds`.
+  Les icônes et les vignettes viennent de `python3 outils/habillage/icones.py`, à lancer ensuite. La plaque « Imhotep » est en Marcellus (licence OFL).
+- Un onglet de plus : `SideTabs.Of(scene).Add(ordre, icône, texte, aide, action)`. Un bouton près de la mini-carte : `MiniMap.Of(scene).AddTool(...)` ou `AddView(...)`.
+  Une entrée du menu : `SiteMenu.Of(scene).Add(ordre, texte, action)`. Les vitesses d'un chantier : `Main.Speeds`.
 - Les sauvegardes restent dans le dossier du premier prototype (`custom_user_dir_name` de `project.godot`) : le changer les ferait disparaître du jeu.
 - Police : Roboto Condensed, licence SIL OFL (`game/fonts`).
 
@@ -208,7 +213,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 
 ## Le panthéon du savoir
 
-Touche **P**, ou l'onglet « Panthéon ». Trois vues : la frise du temps, les familles et les fiches des monuments.
+Touche **P**, ou l'onglet « Savoir historique ». Trois vues : la frise du temps, les familles et les fiches des monuments.
 
 ![Frise du temps](docs/captures/pantheon_frise.png)
 

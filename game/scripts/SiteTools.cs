@@ -4,7 +4,7 @@ using Imhotep.Simulation.Skills;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Onglets du savoir-faire et de l'atelier ; en haut à droite, les trois vues et la pyramide ouverte ; légende des projets,
+/// Onglets des connaissances et des mini-jeux ; vues et outils autour de la mini-carte ; légende des projets,
 /// fiche de la salle choisie dans les appartements et annonces des découvertes.
 /// </summary>
 public partial class SiteTools : CanvasLayer
@@ -12,7 +12,7 @@ public partial class SiteTools : CanvasLayer
     private Main _main = null!;
     private bool _quiet;
     private VBoxContainer _column = null!;
-    private readonly Button[] _views = new Button[3];
+    private readonly Button?[] _views = new Button?[3];
     private Button? _open, _skills;
     private PanelContainer _legend = null!, _room = null!;
     private Label _roomTitle = null!, _roomText = null!, _roomState = null!;
@@ -26,34 +26,33 @@ public partial class SiteTools : CanvasLayer
     public override void _Ready()
     {
         Layer = 10;
-        _column = new VBoxContainer { AnchorLeft = 1, AnchorRight = 1, GrowHorizontal = Control.GrowDirection.Begin, OffsetLeft = -TombUi.Edge, OffsetRight = -TombUi.Edge, OffsetTop = TopBar.Height + 10, Theme = WoodStyle.Theme };
+        _column = new VBoxContainer { AnchorLeft = 1, AnchorRight = 1, GrowHorizontal = Control.GrowDirection.Begin, OffsetLeft = -TombUi.Edge, OffsetRight = -TombUi.Edge, OffsetTop = MiniMap.Bottom + 10, Theme = WoodStyle.Theme };
         _column.AddThemeConstantOverride("separation", 6);
         var frame = HudFrame.On(this);
         frame.AddChild(_column);
 
-        if (_main.Cutaway != null)
+        var map = MiniMap.Of(_main);
+        string[] icons = { "oeil", "coupe", "salles" }, names = { "Extérieur", "Coupe", "Intérieur" };
+        var cut = _main.Cutaway;
+        string[] tips = { "le chantier vu du dehors", cut?.Tips.cutaway ?? "", cut?.Tips.inside ?? "la galerie d'essai" };
+        for (int k = 0; k < 3; k++)
         {
-            var row = new HBoxContainer();
-            row.AddThemeConstantOverride("separation", 2);
-            row.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
-            _column.AddChild(row);
-            string[] names = { "Extérieur", "Coupe", "Intérieur" };
-            string[] tips = { "Le chantier vu du dehors", _main.Cutaway.Tips.cutaway, _main.Cutaway.Tips.inside };
-            var group = new ButtonGroup();
-            for (int k = 0; k < 3; k++)
-            {
-                var view = (SiteView)k;
-                _views[k] = TombUi.Button(row, names[k], () => _main.Show(view), 17);
-                _views[k].ToggleMode = true;
-                _views[k].ButtonGroup = group;
-                _views[k].TooltipText = tips[k] + " (Tab)";
-            }
-            _open = Add("Ouvrir la pyramide (C)", _main.Cutaway.Tips.open, _main.ToggleOpened);
+            if (cut == null && k == 1) continue;
+            var view = (SiteView)k;
+            _views[k] = map.AddView(icons[k], $"{names[k]} : {char.ToLower(tips[k][0])}{tips[k][1..]} (Tab)", () => _main.Show(view));
+            _views[k]!.ToggleMode = true;
         }
+        if (cut != null) { _open = map.AddView("ouvrir", "", _main.ToggleOpened); _open.ToggleMode = true; }
+        map.AddView("pyramide", "Centrer sur le monument", () => _main.Look(MainPlace.Monument));
+        map.AddView("bateau", "Centrer sur le quai du Nil", () => _main.Look(MainPlace.Quay));
+        map.AddTool("plus", "Approcher (molette)", () => _main.Camera.Step(1));
+        map.AddTool("moins", "Reculer (molette)", () => _main.Camera.Step(-1));
+        map.AddTool("sauver", "Sauvegarde rapide (F5)", _main.QuickSave);
+        map.AddTool("liste", "Montrer ou cacher le panneau du bas", _main.ToggleDock);
+
         var tabs = SideTabs.Of(_main);
-        tabs.Add(0, "block_dressed_0", "Chantier", "Montrer ou cacher le panneau du chantier", _main.ToggleDock);
-        if (_main.Sim.Skills != null) _skills = tabs.Add(10, "tool_aframe_level", "Savoir-faire", "", ToggleSkills);
-        tabs.Add(20, "tailleur_chisel_e_0", "Atelier", "Mini-jeu : dresser une face de calcaire (T). Le chantier s'arrête et reprend au même instant.", _main.ToggleWorkshop);
+        if (_main.Sim.Skills != null) _skills = tabs.Add(10, "connaissances", "Connaissances", "", ToggleSkills);
+        tabs.Add(40, "jeux", "Mini-jeux", "Atelier du tailleur : dresser une face de calcaire (T). Le chantier s'arrête et reprend au même instant.", _main.ToggleWorkshop);
 
         _legend = TombUi.Panel();
         var lines = new VBoxContainer();
@@ -91,14 +90,6 @@ public partial class SiteTools : CanvasLayer
 
         _toasts = new VBoxContainer { AnchorLeft = 0.5f, AnchorRight = 0.5f, OffsetTop = 100, GrowHorizontal = Control.GrowDirection.Both, MouseFilter = Control.MouseFilterEnum.Ignore };
         frame.AddChild(_toasts);
-    }
-
-    private Button Add(string text, string tip, Action pressed)
-    {
-        var b = TombUi.Button(_column, text, pressed, 17);
-        b.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
-        b.TooltipText = tip;
-        return b;
     }
 
     /// <summary>Captures sans interface.</summary>
@@ -141,11 +132,13 @@ public partial class SiteTools : CanvasLayer
         _refresh = 0.15;
 
         var view = _main.Cutaway?.View ?? SiteView.Outside;
-        if (_main.Cutaway != null) _views[(int)view].SetPressedNoSignal(true);
+        for (int k = 0; k < 3; k++) _views[k]?.SetPressedNoSignal(_main.Cutaway == null ? _main.Underground == (k == 2) : k == (int)view);
         if (_open != null)
         {
-            _open.Visible = view == SiteView.Outside || _main.Cutaway is CutawayView { View: SiteView.Cutaway };
-            _open.Text = _main.Opened ? "Refermer la pyramide (C)" : "Ouvrir la pyramide (C)";
+            _open.Disabled = !(view == SiteView.Outside || _main.Cutaway is CutawayView { View: SiteView.Cutaway });
+            _open.Modulate = new Color(1, 1, 1, _open.Disabled ? 0.5f : 1);
+            _open.SetPressedNoSignal(_main.Opened);
+            _open.TooltipText = $"{(_main.Opened ? "Refermer" : "Ouvrir")} la pyramide (C). {_main.Cutaway!.Tips.open}";
         }
         _legend.Visible = _main.Opened && view != SiteView.Inside && _main.Sim.Plan.Stages.Count > 1;
         if (_skills != null && sim.Skills != null)

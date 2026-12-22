@@ -17,29 +17,6 @@ internal static class TombUi
         return p;
     }
 
-    /// <summary>Grand panneau du bas, à frise turquoise ; ses colonnes sont séparées par un filet.</summary>
-    public static PanelContainer Dock(Control layer, out HBoxContainer columns)
-    {
-        var p = new PanelContainer { Theme = WoodStyle.Theme, AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 1, AnchorBottom = 1, GrowHorizontal = Control.GrowDirection.Both, GrowVertical = Control.GrowDirection.Begin };
-        p.OffsetBottom = 9; // le bord bas sort de l'écran
-        p.AddThemeStyleboxOverride("panel", WoodStyle.Panel(true, 20));
-        layer.AddChild(p);
-        columns = new HBoxContainer();
-        columns.AddThemeConstantOverride("separation", 18);
-        p.AddChild(columns);
-        return p;
-    }
-
-    public static VBoxContainer Column(HBoxContainer columns, string title, int width)
-    {
-        if (columns.GetChildCount() > 0) columns.AddChild(new VSeparator());
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(width, 0) };
-        box.AddThemeConstantOverride("separation", 5);
-        columns.AddChild(box);
-        WoodStyle.Caption(box, title);
-        return box;
-    }
-
     public static PanelContainer Banner(Control layer, out Label text)
     {
         var p = new PanelContainer { Theme = WoodStyle.Theme, AnchorLeft = 0.5f, AnchorRight = 0.5f, OffsetTop = 100, OffsetBottom = 100, GrowHorizontal = Control.GrowDirection.Both, Visible = false };
@@ -64,7 +41,7 @@ internal static class TombUi
     }
 
     /// <summary>Visage du métier, repris de la planche des personnages.</summary>
-    public static TextureRect Face(Control parent, Role role)
+    public static TextureRect Face(Control parent, Role role, int wide = 40, int high = 32)
     {
         var c = SpriteBank.Get("buste_" + role switch
         {
@@ -74,12 +51,12 @@ internal static class TombUi
         const int w = 40, h = 32;
         float scale = role == Role.Plasterer ? 2 : 1; // buste dessiné deux fois plus grand
         var region = new Rect2(c.Region.Position + new Vector2(Mathf.Floor(c.Region.Size.X / 2 - w * scale / 2), 0), new Vector2(w, h) * scale).Intersection(c.Region);
-        var frame = new PanelContainer { CustomMinimumSize = new Vector2(w + 4, h + 4) };
+        var frame = new PanelContainer { CustomMinimumSize = new Vector2(wide + 4, high + 4), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         frame.AddThemeStyleboxOverride("panel", MapStyle.Box(new Color("d2b98c"), WoodStyle.Border, 2, 2));
         parent.AddChild(frame);
         var face = new TextureRect
         {
-            Texture = new AtlasTexture { Atlas = SpriteBank.Atlas, Region = region }, CustomMinimumSize = new Vector2(w, h), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            Texture = new AtlasTexture { Atlas = SpriteBank.Atlas, Region = region }, CustomMinimumSize = new Vector2(wide, high), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps, MouseFilter = Control.MouseFilterEnum.Ignore,
         };
         frame.AddChild(face);
@@ -128,7 +105,7 @@ internal static class TombUi
     {
         var b = Button(parent, sign, pressed, 17);
         foreach (var s in new[] { "normal", "hover", "pressed" }) b.AddThemeStyleboxOverride(s, WoodStyle.Plate(s switch { "normal" => "bouton", "hover" => "bouton_survol", _ => "bouton_appuye" }, 0, 0));
-        b.CustomMinimumSize = new Vector2(28, 28);
+        b.CustomMinimumSize = new Vector2(25, 25);
         b.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         b.TooltipText = tip;
         return b;

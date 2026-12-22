@@ -2,19 +2,27 @@ using Godot;
 
 namespace Imhotep.Game;
 
-/// <summary>Bandeau du haut d'un chantier : stocks à gauche, nom du monument au centre, temps et vitesses à droite.</summary>
+/// <summary>
+/// Bandeau du haut d'un chantier, d'après le rendu de référence : stocks en pastilles à gauche, plaque « IMHOTEP » au centre,
+/// boutons de temps, durée, frise du temps et menu à droite.
+/// </summary>
 public partial class TopBar : CanvasLayer
 {
-    public const int Height = 52;
+    public const int Height = 46;
 
     private readonly List<(Label Label, Func<string> Value)> _stocks = new();
-    private readonly List<(Button Button, int Speed)> _speeds = new();
-    private HBoxContainer _left = null!, _right = null!;
-    private Label _title = null!, _place = null!, _time = null!;
+    private readonly HBoxContainer _left, _right;
+    private readonly Label _reign, _time;
+    private readonly Button _slower, _play, _faster, _fastest;
+    private int[] _speeds = { 1 };
     private Func<string> _clock = () => "";
     private Func<int> _speed = () => 1;
     private Action<int> _setSpeed = _ => { };
+    private int _resume = 1;
     private double _refresh;
+
+    /// <summary>Boutons « frise du temps » et « menu », branchés par la scène.</summary>
+    public Action? Timeline, Menu;
 
     public TopBar()
     {
@@ -26,67 +34,117 @@ public partial class TopBar : CanvasLayer
         var row = new HBoxContainer();
         bar.AddChild(row);
         _left = new HBoxContainer();
-        _left.AddThemeConstantOverride("separation", 22);
+        _left.AddThemeConstantOverride("separation", 6);
         row.AddChild(_left);
         row.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
         _right = new HBoxContainer();
-        _right.AddThemeConstantOverride("separation", 4);
+        _right.AddThemeConstantOverride("separation", 5);
         row.AddChild(_right);
-        _time = new Label { VerticalAlignment = VerticalAlignment.Center };
-        _time.AddThemeFontOverride("font", WoodStyle.Heading);
-        _time.AddThemeFontSizeOverride("font_size", 20);
-        _right.AddChild(_time);
-        _right.AddChild(new Control { CustomMinimumSize = new Vector2(10, 0) });
 
-        var plaque = new PanelContainer { Theme = WoodStyle.Theme, AnchorLeft = 0.5f, AnchorRight = 0.5f, GrowHorizontal = Control.GrowDirection.Both };
-        plaque.AddThemeStyleboxOverride("panel", WoodStyle.Plaque());
+        _slower = WoodStyle.Sign("lent", "Ralentir", () => Step(-1), 32, "");
+        _play = WoodStyle.Sign("pause", "", () => Set(_speed() == 0 ? _resume : 0), 34);
+        _faster = WoodStyle.Sign("vite", "Accélérer", () => Step(1), 32, "");
+        _fastest = WoodStyle.Sign("tres_vite", "", () => Set(_speeds[^1]), 34, "");
+        foreach (var b in new[] { _slower, _play, _faster, _fastest }) _right.AddChild(b);
+        _time = Value(_right, "", 150);
+        _time.TooltipText = "Vitesse et durée du chantier";
+        _right.AddChild(new VSeparator { CustomMinimumSize = new Vector2(12, 0) });
+        _right.AddChild(WoodStyle.Sign("calendrier", "Frise du temps", () => Timeline?.Invoke(), 36, "turquoise"));
+        _right.AddChild(WoodStyle.Sign("rouage", "Menu", () => Menu?.Invoke(), 36));
+
+        var plaque = new TextureRect
+        {
+            Theme = WoodStyle.Theme, Texture = WoodStyle.Art("plaque"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, AnchorLeft = 0.5f, AnchorRight = 0.5f,
+            OffsetLeft = -176, OffsetRight = 176, OffsetBottom = 64, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps, MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
         frame.AddChild(plaque);
-        var names = new VBoxContainer();
-        names.AddThemeConstantOverride("separation", 0);
-        plaque.AddChild(names);
-        _title = WoodStyle.Caption(names, "", 25);
-        _title.HorizontalAlignment = HorizontalAlignment.Center;
-        _place = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-        _place.AddThemeColorOverride("font_color", WoodStyle.Soft);
-        _place.AddThemeFontSizeOverride("font_size", 16);
-        names.AddChild(_place);
+        var name = Centered(plaque, "IMHOTEP", 2, 34, 29, new Color("f3dba6"));
+        name.AddThemeFontOverride("font", new FontVariation { BaseFont = WoodStyle.Serif, VariationEmbolden = 0.9f });
+        _reign = Centered(plaque, "", 34, 24, 17, WoodStyle.Text);
     }
 
-    public void SetTitle(string name, string place) => (_title.Text, _place.Text) = (WoodStyle.Caps(name), place);
-
-    public void AddStock(string sprite, string tip, Func<string> value)
+    private static Label Centered(Control parent, string text, float y, float h, int size, Color color)
     {
-        var box = new HBoxContainer { TooltipText = tip, MouseFilter = Control.MouseFilterEnum.Stop };
-        box.AddThemeConstantOverride("separation", 7);
-        box.AddChild(WoodStyle.Icon(sprite, new Vector2(38, 34)));
-        var l = new Label { VerticalAlignment = VerticalAlignment.Center };
+        var l = new Label { Text = text, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, AnchorRight = 1, OffsetTop = y, OffsetBottom = y + h };
         l.AddThemeFontOverride("font", WoodStyle.Heading);
-        l.AddThemeFontSizeOverride("font_size", 20);
+        l.AddThemeFontSizeOverride("font_size", size);
+        l.AddThemeColorOverride("font_color", color);
+        l.AddThemeColorOverride("font_shadow_color", WoodStyle.Dark);
+        l.AddThemeConstantOverride("shadow_offset_x", 0);
+        l.AddThemeConstantOverride("shadow_offset_y", 2);
+        parent.AddChild(l);
+        return l;
+    }
+
+    /// <summary>Valeur dans un creux sombre.</summary>
+    public static Label Value(Control parent, string icon, int width = 0, int size = 18)
+    {
+        var pill = new PanelContainer { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(width, 0) };
+        pill.AddThemeStyleboxOverride("panel", WoodStyle.Pill());
+        parent.AddChild(pill);
+        var box = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        box.AddThemeConstantOverride("separation", 7);
+        pill.AddChild(box);
+        if (icon.Length > 0) box.AddChild(WoodStyle.Picture(icon, new Vector2(26, 25)));
+        var l = new Label { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Stop };
+        l.AddThemeFontOverride("font", WoodStyle.Heading);
+        l.AddThemeFontSizeOverride("font_size", size);
         box.AddChild(l);
-        _left.AddChild(box);
+        return l;
+    }
+
+    /// <summary>« Vers 2560 av. J.-C. - Règne de Khéops ».</summary>
+    public void SetReign(string text)
+    {
+        _reign.Text = WoodStyle.Caps(text);
+        // La plaque se resserre vers le bas : un long nom de règne s'écrit plus petit.
+        int size = 17;
+        while (size > 12 && WoodStyle.Heading.GetStringSize(_reign.Text, HorizontalAlignment.Left, -1, size).X > 272) size--;
+        _reign.AddThemeFontSizeOverride("font_size", size);
+    }
+
+    /// <summary>Date et pharaon d'un monument, d'après la campagne.</summary>
+    public static string Reign(string monumentId)
+    {
+        if (!CampaignSession.Definition.Has(monumentId)) return "";
+        var m = CampaignSession.Definition.Monument(monumentId);
+        return m.Pharaoh.Length == 0 ? m.DateText : $"{m.DateText} - Règne {(m.Pharaoh[0] is 'A' or 'E' or 'I' or 'O' or 'U' or 'H' or 'Â' ? "d'" : "de ")}{m.Pharaoh}";
+    }
+
+    public void AddStock(string icon, string tip, Func<string> value)
+    {
+        var l = Value(_left, icon);
+        l.TooltipText = tip;
+        l.GetParent().GetParent<Control>().TooltipText = tip;
         _stocks.Add((l, value));
     }
 
-    /// <param name="speeds">Vitesses proposées, dans l'ordre des touches 1, 2, 3... La pause est ajoutée d'office.</param>
+    /// <param name="speeds">Vitesses proposées, dans l'ordre des touches 1, 2, 3...</param>
     public void SetClock(Func<string> clock, int[] speeds, Func<int> get, Action<int> set)
     {
-        (_clock, _speed, _setSpeed) = (clock, get, set);
-        foreach (int s in speeds.Prepend(0))
-        {
-            int speed = s;
-            var b = new Button { Text = s == 0 ? "II" : $"×{s}", FocusMode = Control.FocusModeEnum.None, ToggleMode = true, CustomMinimumSize = new Vector2(44, 34), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-            b.AddThemeFontSizeOverride("font_size", 18);
-            b.TooltipText = s == 0 ? "Pause (Espace)" : $"Vitesse ×{s} (touche {Array.IndexOf(speeds, s) + 1})";
-            b.Pressed += () => { _setSpeed(speed); Mark(); };
-            _right.AddChild(b);
-            _speeds.Add((b, s));
-        }
+        (_clock, _speeds, _speed, _setSpeed) = (clock, speeds, get, set);
+        _fastest.TooltipText = $"Vitesse la plus rapide (×{speeds[^1]})";
+    }
+
+    private void Set(int speed) { _setSpeed(speed); Mark(); }
+
+    private void Step(int way)
+    {
+        int now = _speed() == 0 ? _resume : _speed(), k = Array.FindLastIndex(_speeds, s => s <= now);
+        Set(_speeds[Math.Clamp(k + way, 0, _speeds.Length - 1)]);
     }
 
     private void Mark()
     {
         int now = _speed();
-        foreach (var (b, s) in _speeds) b.SetPressedNoSignal(s == now);
+        if (now > 0) _resume = now;
+        WoodStyle.SetSign(_play, now == 0 ? "lecture" : "pause");
+        _play.TooltipText = now == 0 ? "Reprendre (Espace)" : "Pause (Espace)";
+        static void Dim(Button b, bool dim) { b.Disabled = dim; b.Modulate = new Color(1, 1, 1, dim ? 0.4f : 1); }
+        Dim(_slower, now <= _speeds[0]);
+        Dim(_faster, now >= _speeds[^1]);
+        Dim(_fastest, now >= _speeds[^1]);
+        _time.Text = $"{(now == 0 ? "Pause" : $"×{now}")}  /  {_clock()}";
     }
 
     public override void _Process(double delta)
@@ -94,7 +152,6 @@ public partial class TopBar : CanvasLayer
         if ((_refresh -= delta) > 0) return;
         _refresh = 0.2;
         Mark();
-        _time.Text = _clock();
         foreach (var (l, v) in _stocks) l.Text = v();
     }
 

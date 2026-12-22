@@ -23,14 +23,23 @@ public static class WoodStyle
     public static Font Body => Sharp("Texte");
     public static Font Heading => Sharp("Titre");
 
+    /// <summary>Capitales gravées du titre « IMHOTEP » de la barre du haut.</summary>
+    public static Font Serif => _serif ??= SharpFile(GD.Load<FontFile>("res://fonts/Marcellus-Regular.ttf"));
+    private static FontFile? _serif;
+
+    private static FontFile SharpFile(FontFile source)
+    {
+        var file = (FontFile)source.Duplicate();
+        file.Oversampling = _sharpness;
+        Files.Add(file);
+        return file;
+    }
+
     private static Font Sharp(string name)
     {
         if (Fonts.TryGetValue(name, out var known)) return known;
         var font = (FontVariation)GD.Load<FontVariation>($"res://fonts/{name}.tres").Duplicate();
-        var file = (FontFile)font.BaseFont.Duplicate();
-        file.Oversampling = _sharpness;
-        font.BaseFont = file;
-        Files.Add(file);
+        font.BaseFont = SharpFile((FontFile)font.BaseFont);
         return Fonts[name] = font;
     }
 
@@ -62,9 +71,47 @@ public static class WoodStyle
 
     /// <summary>Bois à coins cloutés ; avec la frise en haut pour les grands panneaux.</summary>
     public static StyleBox Panel(bool frieze = false, int margin = 18) =>
-        Nine(frieze ? "bois_frise" : "bois", 16, frieze ? 28 : 16, 16, true, new Vector4(margin, frieze ? margin + 10 : margin, margin, margin));
-    public static StyleBox Plaque() => Nine("plaque", 16, 16, 25, true, new Vector4(30, 11, 30, 20));
-    public static StyleBox Bar() => Nine("barre", 0, 0, 8, true, new Vector4(16, 0, 16, 6));
+        Nine(frieze ? "bois_frise" : "bois", 16, frieze ? 26 : 16, 16, true, new Vector4(margin, frieze ? margin + 10 : margin, margin, margin));
+    public static StyleBox Bar() => Nine("barre", 0, 0, 6, true, new Vector4(14, 0, 14, 4));
+    /// <summary>Pièce de bois à filets : côtés de 7, haut et bas de 5 au besoin.</summary>
+    public static StyleBox Piece(string name, int side, int cap, Vector4 margins) => Nine(name, side, cap, cap, true, margins);
+    /// <summary>Creux sombre où se lit une valeur.</summary>
+    public static StyleBoxFlat Pill(int mx = 8, int my = 1)
+    {
+        var s = new StyleBoxFlat { BgColor = new Color("452919"), BorderColor = new Color("3a2012") };
+        s.SetBorderWidthAll(1); s.SetCornerRadiusAll(4);
+        (s.ContentMarginLeft, s.ContentMarginRight, s.ContentMarginTop, s.ContentMarginBottom) = (mx, mx, my, my);
+        return s;
+    }
+
+    /// <summary>Icône de assets/habillage/icones, ou à défaut sprite du jeu.</summary>
+    public static TextureRect Picture(string name, Vector2 size)
+    {
+        string path = $"res://assets/habillage/icones/{name}.png";
+        if (!ResourceLoader.Exists(path)) return Icon(name, size);
+        return new TextureRect
+        {
+            Texture = GD.Load<Texture2D>(path), CustomMinimumSize = size, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps, MouseFilter = Control.MouseFilterEnum.Ignore,
+        };
+    }
+
+    /// <summary>Bouton carré portant un signe crème.</summary>
+    public static Button Sign(string icon, string tip, Action pressed, int size = 34, string plate = "bouton")
+    {
+        var b = new Button { CustomMinimumSize = new Vector2(size, size), FocusMode = Control.FocusModeEnum.None, TooltipText = tip, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        if (plate.Length == 0) foreach (var s in new[] { "normal", "hover", "pressed", "disabled" }) b.AddThemeStyleboxOverride(s, new StyleBoxEmpty());
+        else { b.AddThemeStyleboxOverride("normal", Plate(plate)); b.AddThemeStyleboxOverride("hover", Plate(plate + "_survol")); }
+        var icone = Picture(icon, Vector2.Zero);
+        icone.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect, margin: size / 5);
+        b.AddChild(icone);
+        b.Pressed += pressed;
+        return b;
+    }
+
+    /// <summary>Change le signe d'un bouton fait par <see cref="Sign"/>.</summary>
+    public static void SetSign(Button b, string icon) => b.GetChild<TextureRect>(0).Texture = GD.Load<Texture2D>($"res://assets/habillage/icones/{icon}.png");
+
     public static StyleBox Plate(string name, int mx = 12, int my = 5) => Nine(name, 8, 8, 8, false, new Vector4(mx, my, mx, my));
 
     private static Theme? _theme;
@@ -83,6 +130,11 @@ public static class WoodStyle
         foreach (var c in new[] { "font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color" }) t.SetColor(c, "CheckBox", Text);
         foreach (var s in new[] { "normal", "hover", "pressed", "hover_pressed", "focus" }) t.SetStylebox(s, "CheckBox", new StyleBoxEmpty());
         t.SetFont("font", "CheckBox", Body);
+        var groove = new StyleBoxFlat { BgColor = new Color("38200f"), BorderColor = Border, ContentMarginTop = 5, ContentMarginBottom = 5 };
+        groove.SetBorderWidthAll(2); groove.SetCornerRadiusAll(5);
+        t.SetStylebox("slider", "HSlider", groove);
+        foreach (var s in new[] { "grabber_area", "grabber_area_highlight" }) t.SetStylebox(s, "HSlider", new StyleBoxEmpty());
+        foreach (var s in new[] { "grabber", "grabber_highlight", "grabber_disabled" }) t.SetIcon(s, "HSlider", Art("curseur"));
         foreach (var s in new[] { "checked", "unchecked" }) t.SetIcon(s, "CheckBox", Art(s == "checked" ? "case_cochee" : "case"));
         return t;
     }

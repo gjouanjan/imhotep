@@ -34,51 +34,132 @@ def bruit(h, l, maille, sx=1.0, sy=1.0, octaves=4):
 def bois(l, h, teinte):
     """Veines horizontales ; la moitié est renvoyée en miroir pour que le motif se répète sans couture."""
     g = bruit(h // 2, l // 2, 60, 9, .18, 5); f = bruit(h // 2, l // 2, 8, 4, .5, 2)
-    t = rvb(teinte) * (.74 + .5 * g + .08 * (f - .5))[..., None]
+    t = rvb(teinte) * (.88 + .24 * g + .05 * (f - .5))[..., None]
     t = np.concatenate([t, t[:, ::-1]], 1); t = np.concatenate([t, t[::-1]], 0)
     return Image.fromarray(np.clip(t, 0, 255).astype(np.uint8))
 
 
+BOIS, CREUX, FILET, FILET_CLAIR, TRAIT = "#644129", "#482b1b", "#b58557", "#d3a878", "#3d2010"
+
+
 def frise(l, h):
-    """Mosaïque turquoise, ocre et or, au pas de 64 pixels."""
-    im = Image.new("RGB", (64, h), NOIR); d = ImageDraw.Draw(im)
-    for x0, x1, c in ((2, 33, TURQUOISE), (37, 45, OCRE), (49, 60, OR)):
-        d.rectangle((x0, 1, x1, h - 2), fill=c)
-        d.line((x0, 1, x1, 1), fill=tuple(int(v) for v in np.clip(rvb(c) * 1.3, 0, 255)))
-        d.line((x0, h - 2, x1, h - 2), fill=tuple(int(v) for v in rvb(c) * .7))
-    s = Image.new("RGB", (l, h))
-    for x in range(0, l, 64): s.paste(im, (x, 0))
+    """Bande turquoise à signes sombres, coupée de barrettes crème, au pas de 32 pixels."""
+    e = 4; im = Image.new("RGB", (32 * e, h * e), "#8a6a40"); d = ImageDraw.Draw(im)
+    d.rectangle((3 * e, e, 26 * e, (h - 1) * e - 1), fill="#2b8a86"); d.rectangle((3 * e, e, 26 * e, 2 * e), fill="#58b7ae"); d.rectangle((3 * e, (h - 2) * e, 26 * e, (h - 1) * e - 1), fill="#1c5f60")
+    for x0, y0, x1, y1 in ((6, .3, 7.4, .72), (6, .3, 12, .42), (10.6, .3, 12, .72), (15, .28, 16.4, .74), (15, .6, 22, .74), (19, .28, 23, .42)):
+        d.rectangle((x0 * e, y0 * h * e, x1 * e, y1 * h * e), fill="#165254")
+    d.rectangle((28 * e, e, 31 * e, (h - 1) * e - 1), fill="#e3c68c")
+    im = im.resize((32, h), Image.LANCZOS); s = Image.new("RGB", (l, h))
+    for x in range(0, l, 32): s.paste(im, (x, 0))
     return s
 
 
-def panneau(nom, haut=0, bas=0, clous=True):
+def filets(d, l, h, couleurs, cotes="gdhb"):
+    """Filets d'encadrement, du bord vers l'intérieur."""
+    for i, c in enumerate(couleurs):
+        if "h" in cotes: d.line((0, i, l, i), fill=c)
+        if "b" in cotes: d.line((0, h - 1 - i, l, h - 1 - i), fill=c)
+    for i, c in enumerate(couleurs):
+        if "g" in cotes: d.line((i, i if "h" in cotes else 0, i, h - 1 - i if "b" in cotes else h), fill=c)
+        if "d" in cotes: d.line((l - 1 - i, i if "h" in cotes else 0, l - 1 - i, h - 1 - i if "b" in cotes else h), fill=c)
+
+
+CADRE_DOUBLE = (TRAIT, FILET_CLAIR, FILET, FILET, TRAIT, "#7a4f30", TRAIT)
+
+
+def coin(t):
+    """Carré d'angle, gravé d'une croix de roseaux."""
+    e = 4; n = t * e; im = Image.new("RGB", (n, n), TRAIT); d = ImageDraw.Draw(im)
+    d.rectangle((e, e, n - 1 - e, n - 1 - e), fill="#cf9d66"); d.rectangle((e, e, n - 1 - e, 2 * e), fill="#edc692")
+    d.rectangle((4 * e, 4 * e, n - 1 - 4 * e, n - 1 - 4 * e), fill="#8d5c33"); d.rectangle((5 * e, 5 * e, n - 1 - 5 * e, n - 1 - 5 * e), fill="#c08c57")
+    a, b = 7 * e, n - 7 * e
+    for p in (((a, a), (b, b)), ((a, b), (b, a))): d.line(p, fill="#7a4a28", width=2 * e)
+    c = n // 2; d.ellipse((c - 2 * e, c - 2 * e, c + 2 * e, c + 2 * e), fill="#e2b57f", outline="#7a4a28", width=e)
+    return im.resize((t, t), Image.LANCZOS)
+
+
+def panneau(nom, haut=0, clous=True):
     """Bois encadré : intérieur 256 x 128, marges de 16 sur les côtés, 16 (+ frise) en haut et en bas."""
-    m = 16; l, h = 256 + 2 * m, 128 + 2 * m + haut + bas
-    im = Image.new("RGB", (l, h), NOIR)
-    fond = bois(256, 128, "#5b3a24")
+    m = 16; l, h = 256 + 2 * m, 128 + 2 * m + haut
+    im = Image.new("RGB", (l, h)); fond = bois(256, 128, BOIS)
     for x in range(-240, l, 256):
         for y in range(m + haut - 128, h, 128): im.paste(fond, (x, y))
-    d = ImageDraw.Draw(im)
-    for i, c in enumerate((NOIR, NOIR, CADRE_CLAIR, CADRE, CADRE, NOIR, NOIR)): d.rectangle((i, i, l - 1 - i, h - 1 - i), outline=c)
+    d = ImageDraw.Draw(im); filets(d, l, h, CADRE_DOUBLE)
     if haut:
-        im.paste(frise(256, haut), (m, 7)); im.paste(frise(64, haut).crop((55, 0, 64, haut)), (7, 7)); im.paste(frise(64, haut).crop((0, 0, 9, haut)), (l - m, 7))
-        d.line((7, 7 + haut, l - 8, 7 + haut), fill=CADRE); d.line((7, 8 + haut, l - 8, 8 + haut), fill=NOIR)
-    if bas:
-        y = h - 7 - bas; im.paste(frise(256, bas), (m, y)); im.paste(frise(64, bas).crop((55, 0, 64, bas)), (7, y)); im.paste(frise(64, bas).crop((0, 0, 9, bas)), (l - m, y))
-        d.line((7, y - 1, l - 8, y - 1), fill=CADRE)
+        im.paste(frise(l, haut).crop((0, 0, l - 10, haut)), (5, 4))
+        d.line((4, 4 + haut, l - 5, 4 + haut), fill=TRAIT); d.line((4, 5 + haut, l - 5, 5 + haut), fill=FILET); d.line((4, 6 + haut, l - 5, 6 + haut), fill=TRAIT)
     if clous:
-        for x in (0, l - 14):
-            for y in (0, h - 14):
-                d.rectangle((x, y, x + 13, y + 13), fill=CADRE, outline=NOIR); d.line((x + 1, y + 1, x + 12, y + 1), fill=CADRE_CLAIR); d.line((x + 1, y + 1, x + 1, y + 12), fill=CADRE_CLAIR)
-                d.rectangle((x + 4, y + 4, x + 9, y + 9), fill=OR, outline=NOIR)
+        for x in (0, l - 15):
+            for y in (0, h - 15): im.paste(coin(15), (x, y))
     im.save(SORTIE / f"{nom}.png")
 
 
+def panneau_bas():
+    """Pièces du panneau du bas et de la colonne d'onglets : corps, bande de frise, angle, titre et ses embouts."""
+    im = bois(256, 128, BOIS).resize((256, 128)); d = ImageDraw.Draw(im); filets(d, 256, 128, CADRE_DOUBLE, "gd"); im.save(SORTIE / "corps.png")
+    im = bois(256, 128, BOIS); d = ImageDraw.Draw(im); filets(d, 256, 128, CADRE_DOUBLE, "d"); im.save(SORTIE / "corps_gauche.png")
+    im = bois(256, 128, BOIS); d = ImageDraw.Draw(im); filets(d, 256, 128, CADRE_DOUBLE, "gb"); im.save(SORTIE / "corps_droit.png")
+    h = 25; im = Image.new("RGB", (32, h), FILET); d = ImageDraw.Draw(im); im.paste(frise(32, 15), (0, 5))
+    for y, c in ((0, TRAIT), (1, FILET_CLAIR), (4, TRAIT), (20, TRAIT), (21, FILET_CLAIR), (h - 1, TRAIT)): d.line((0, y, 32, y), fill=c)
+    im.save(SORTIE / "bande.png"); coin(29).save(SORTIE / "coin.png")
+    im = bois(256, 128, "#5c3a24").crop((0, 0, 256, 39)); d = ImageDraw.Draw(im); filets(d, 256, 39, (TRAIT, FILET_CLAIR, FILET, FILET, TRAIT), "hb"); im.save(SORTIE / "titre.png")
+    e = 4; l, h = 24, 39; im = Image.new("RGBA", (l * e, h * e)); d = ImageDraw.Draw(im)
+    p = lambda k: [(k * e, h * e - k * e), (9 * e + k * e * .7, k * e), (l * e, k * e), (l * e, h * e - k * e)]
+    d.polygon(p(0), fill=TRAIT); d.polygon(p(1.2), fill="#c4935e")
+    for k in range(5): d.line(((4 + k * 0) * e, (31 - 6 * k) * e, l * e, (31 - 6 * k) * e), fill="#8d5c33", width=e)
+    for k in range(5): x = (15 if k % 2 else 19) * e; d.line((x, (31 - 6 * k) * e, x, (31 - 6 * k + 6) * e), fill="#8d5c33", width=e)
+    masque = Image.new("L", im.size); ImageDraw.Draw(masque).polygon(p(0), fill=255); im.putalpha(masque)
+    d.line(p(0)[:2], fill=TRAIT, width=2 * e); d.rectangle(((l - 1.5) * e, 0, l * e, h * e), fill=TRAIT)
+    im.resize((l, h), Image.LANCZOS).save(SORTIE / "embout.png")
+
+
+def plaque():
+    """Plaque du titre, en trapèze sous la barre du haut : 352 x 64, dessinée deux fois plus grande."""
+    e = 4; l, h = 352, 64; im = Image.new("RGBA", (l * e, h * e)); fond = bois(l * 2, h * 2, "#5c3822").resize((l * e, h * e)).convert("RGBA")
+    def trapeze(k): return [(k * 1.15 * e, -4), ((34 + k * .75) * e, (h - 1 - k) * e), ((l - 34 - k * .75) * e, (h - 1 - k) * e), ((l - k * 1.15) * e, -4)]
+    d = ImageDraw.Draw(im)
+    d.polygon(trapeze(0), fill=TRAIT); d.polygon(trapeze(1), fill=FILET_CLAIR); d.polygon(trapeze(2), fill=FILET); d.polygon(trapeze(4), fill=TRAIT)
+    m = Image.new("L", im.size); ImageDraw.Draw(m).polygon(trapeze(5), fill=255); im.paste(fond, (0, 0), m)
+    # Mosaïque turquoise le long des deux côtés inclinés.
+    for cote in (0, 1):
+        n = 15
+        for i in range(n):
+            q = []
+            for t, k in ((i / n, 5.5), (i / n, 10), ((i + .78) / n, 10), ((i + .78) / n, 5.5)):
+                x = k * 1.15 + t * 34; y = t * (h - 5); q.append(((l - x if cote else x) * e, y * e))
+            d.polygon(q, fill="#2b8a86" if i % 3 else "#e3c68c")
+        x = 11 * 1.15; q = [(x * e, -4), ((x + 32) * e, (h - 6) * e)]; d.line([(l * e - a, b) if cote else (a, b) for a, b in q], fill=TRAIT, width=e)
+        for k in range(3):
+            x0, x1, y = 52 + 7 * k, 106 - 2 * k, 17 + 6 * k; d.line([((l - v if cote else v) * e, y * e) for v in (x0, x1)], fill="#d9b277", width=int(1.6 * e))
+    im.resize((l * 2, h * 2), Image.LANCZOS).save(SORTIE / "plaque.png")
+
+
 def barre():
-    """Bandeau du haut : 256 x 52, bord doré en bas seulement."""
-    im = bois(256, 64, "#5b3a24").crop((0, 6, 256, 58)); d = ImageDraw.Draw(im)
-    for i, c in enumerate((NOIR, NOIR, CADRE, CADRE, CADRE_CLAIR, NOIR)): d.line((0, 51 - i, 256, 51 - i), fill=c)
+    """Bandeau du haut : 256 x 46, double filet en bas."""
+    im = bois(256, 64, BOIS).crop((0, 6, 256, 52)); d = ImageDraw.Draw(im); filets(d, 256, 46, (TRAIT, FILET, FILET_CLAIR, TRAIT), "b")
     im.save(SORTIE / "barre.png")
+
+
+def onglet_actif():
+    """Lueur d'or de l'onglet choisi."""
+    y, x = np.mgrid[0:80, 0:100] / np.array([79, 99])[:, None, None]
+    bord = np.minimum(np.minimum(x, 1 - x) * 1.25, np.minimum(y, 1 - y)); t = np.clip(1 - bord / .26, 0, 1)[..., None] ** 1.6
+    im = Image.fromarray((rvb("#7d5230") * (1 - t) + rvb("#d59a45") * t).astype(np.uint8)); d = ImageDraw.Draw(im); d.rectangle((0, 0, 99, 79), outline="#e6b35c"); im.save(SORTIE / "onglet_actif.png")
+
+
+def jauges():
+    for nom, clair, fonce in (("or", "#ffc24a", "#d9861f"), ("verte", "#69bf52", "#3a8a35"), ("bleue", "#59aee6", "#2c70b4")):
+        t = np.linspace(0, 1, 16)[:, None, None]; a = np.repeat(rvb(clair) * (1 - t) + rvb(fonce) * t, 8, 1); a[:3] = a[:3] * .6 + 255 * .4; Image.fromarray(a.astype(np.uint8)).save(SORTIE / f"jauge_{nom}.png")
+    e = 4; im = Image.new("RGBA", (14 * e, 24 * e)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, 14 * e - 1, 24 * e - 1), 3 * e, fill=TRAIT); d.rounded_rectangle((e, e, 13 * e - 1, 23 * e - 1), 2 * e, fill="#e2b87a")
+    for x in (4, 7, 10): d.line((x * e, 4 * e, x * e, 20 * e), fill="#9c6b3a", width=e)
+    im.resize((14, 24), Image.LANCZOS).save(SORTIE / "curseur.png")
+
+
+def papyrus():
+    im = Image.fromarray(np.clip(rvb("#e6cfa0") * (.84 + .3 * bruit(200, 224, 40, 1, 1, 5))[..., None], 0, 255).astype(np.uint8)); a = np.asarray(im).astype(np.float32)
+    y, x = np.mgrid[0:200, 0:224]; b = np.minimum(np.minimum(x, 223 - x), np.minimum(y, 199 - y)); a *= 1 - (1 - np.clip(b / 26, 0, 1))[..., None] * np.array([.2, .32, .46])
+    Image.fromarray(a.astype(np.uint8)).save(SORTIE / "papyrus.png")
 
 
 def bouton(nom, haut, bas, bord, lustre=.18, enfonce=False):
@@ -155,7 +236,7 @@ def logo(im):
 
 if __name__ == "__main__":
     SORTIE.mkdir(parents=True, exist_ok=True)
-    panneau("bois"); panneau("bois_frise", haut=12); panneau("plaque", bas=9, clous=False); barre()
+    panneau("bois"); panneau("bois_frise", haut=12); panneau_bas(); plaque(); barre(); onglet_actif(); jauges(); papyrus()
     case("case", False); case("case_cochee", True)
     bouton("bouton", "#80522f", "#5f3b20", CADRE); bouton("bouton_survol", "#96643c", "#74492a", OR); bouton("bouton_appuye", "#4c2e19", "#5f3b20", CADRE, enfonce=True); bouton("bouton_inactif", "#4d3422", "#42301f", "#6e5232", 0)
     bouton("turquoise", "#2f8f90", "#1d6468", "#d9a550"); bouton("turquoise_survol", "#3caaa9", "#25797c", "#f4cd74"); bouton("turquoise_appuye", "#1d6468", "#277f81", "#d9a550", enfonce=True)
