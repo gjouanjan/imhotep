@@ -97,6 +97,7 @@ public class KheopsTests
         Assert.True(sim.IsComplete, $"inachevé : {sim.Blocks.PlacedCount}/{sim.Blocks.Count}, assise {sim.Site.CurrentCourse}, ravalement {sim.PolishLayer}, rampe {sim.Site.RampFillUnits()}");
         Assert.True(saved);
         for (int i = 0; i < sim.Blocks.Count; i++) Assert.Equal(sim.Blocks.Casing[i] ? BlockState.Finished : BlockState.Placed, sim.Blocks.State[i]);
+        for (int k = 0; k < 20 * 90; k++) sim.Step(); // les derniers redescendent
         Assert.DoesNotContain(Enumerable.Range(0, sim.Workers.Count), i => sim.Workers.Role[i] != Role.RampBuilder && sim.IsWorkerOnMonument(i));
         Assert.Equal("acheve", sim.CurrentPhase().phase.Id);
         Assert.True(sim.DigPlan.All(c => sim.Grid.Cells[c] == Terrain.Gallery), "la chambre souterraine doit être creusée");
