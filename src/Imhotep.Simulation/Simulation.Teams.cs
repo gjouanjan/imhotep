@@ -32,7 +32,7 @@ public sealed partial class Simulation
     /// <summary>Corde du plus grand attelage : c'est elle qui fixe la place à prévoir.</summary>
     private float LongestRope => ShortRope + RowGap * ((Sledges.CrewSize + 1) / 2 - 1);
     private const float TurnRate = 5f;           // radians par seconde
-    private const float Patience = 2.5f, LastResort = 9f, ForcedTime = 2.5f; // secondes d'attente avant de contourner, puis de forcer
+    private const float Patience = 2.5f, LastResort = 9f, ForcedTime = 2.5f, ReplanEvery = 20f, DitherLimit = 3f; // secondes d'attente avant de contourner, puis de forcer
     private static readonly float[] Detours = { 0f, 0.45f, -0.45f, 0.9f, -0.9f, 1.4f, -1.4f, 2f, -2f };
 
     /// <summary>Fait avancer un attelage sur son itinéraire ; true quand il est arrivé.</summary>
@@ -101,10 +101,20 @@ public sealed partial class Simulation
         step = MathF.Min(step, dist);
 
         if (sl.Forcing[s] > 0f) sl.Forcing[s] -= dt;
+        if (sl.Replan[s] > 0f) sl.Replan[s] -= dt;
         bool forced = sl.Forcing[s] > 0f;
         int ahead = -1;
         foreach (float angle in Detours)
         {
+            // Au bord du vide, inutile de chercher à tâtons : on reprend son chemin depuis l'endroit où l'on est.
+            if (angle != 0f && ahead < 0 && high && Plan.Wrap != null && sl.Waited[s] > Patience && sl.Replan[s] <= 0f && !pullIn && !Site.InElevatedZone(sl.Legs[s][^1].X, sl.Legs[s][^1].Y))
+            {
+                // Pas plus d'une fois de temps en temps : sinon la patience retombe sans cesse et l'interblocage n'est jamais reconnu.
+                sl.Replan[s] = ReplanEvery;
+                var goal = sl.Legs[s][^1];
+                Drive(s, goal.X, goal.Y);
+                return false;
+            }
             // On ne contourne un attelage qu'après avoir laissé le temps à la file d'avancer ; l'obstacle fixe, lui, n'attend pas.
             float ca = MathF.Cos(angle), sa = MathF.Sin(angle);
             float vx = dx * ca - dy * sa, vy = dx * sa + dy * ca;
@@ -115,6 +125,9 @@ public sealed partial class Simulation
                 Advance(s, vx, vy, step, dt);
                 // La voie est libre : la patience revient. Pendant un contournement, elle continue de s'user, moins vite.
                 sl.Waited[s] = angle == 0f ? MathF.Max(0f, sl.Waited[s] - dt * 2f) : sl.Waited[s] + dt * 0.5f;
+                // Deux attelages face à face peuvent avancer et reculer d'un cheveu sans fin : bouger sans progresser use une autre patience.
+                if (Distance(sl.LeadX[s], sl.LeadY[s], sl.MarkX[s], sl.MarkY[s]) > 0.3f) { sl.MarkX[s] = sl.LeadX[s]; sl.MarkY[s] = sl.LeadY[s]; sl.Dither[s] = 0f; }
+                else if ((sl.Dither[s] += dt) > DitherLimit) { sl.Dither[s] = 0f; sl.Waited[s] = 0f; sl.Forcing[s] = ForcedTime; }
                 if (pullIn && angle != 0f && sl.Waited[s] > 4f) { sl.LegPos[s]++; sl.Waited[s] = 0f; return true; } // tout près : inutile de tourner autour du but
                 if (angle != 0f && sl.Waited[s] > LastResort) { sl.Waited[s] = 0f; sl.Forcing[s] = ForcedTime; }
                 return false;
@@ -128,7 +141,7 @@ public sealed partial class Simulation
         if (pullIn && (sl.Waited[s] > 1f && Hurdle(s, dx, dy, step, true, out _) == Obstacle.Ground || sl.Waited[s] > 4f)) { sl.LegPos[s]++; sl.Waited[s] = 0f; return true; }
         // On attend son tour aussi longtemps qu'il faut ; seuls des attelages qui s'attendent en rond finissent par se frôler.
         // Dans la file du poste de déchargement, on ne force jamais : c'est à celui qui repart de se dégager.
-        if (ahead >= 0 && high && sl.State[s] == SledgeState.ToDrop && sl.Job[s] == SledgeJob.ToSite && Berth(s).Shared) return false;
+        if (Plan.Wrap != null && ahead >= 0 && high && sl.State[s] == SledgeState.ToDrop && sl.Job[s] == SledgeJob.ToSite && Berth(s).Shared) return false;
         if (sl.Waited[s] > Patience && (Interlocked(s) || sl.Waited[s] > LastResort && (ahead < 0 || sl.State[ahead] == SledgeState.Idle))) { sl.Waited[s] = 0f; sl.Forcing[s] = ForcedTime; }
         return false;
     }

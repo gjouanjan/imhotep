@@ -75,13 +75,14 @@ public class SkillTests
     [Fact]
     public void Une_innovation_accelere_vraiment_le_travail()
     {
-        int Placed(string? id)
+        // Trois chantiers différents : sur un seul, le hasard des files d'attente pèse autant que le gain.
+        int Placed(string? id) => new uint[] { 42, 1, 2 }.AsParallel().Sum(seed =>
         {
-            var sim = Fresh();
+            var sim = new Simulation(new SimConfig { Monument = TestData.Model, Skills = TestData.Skills, Workers = 120, Seed = seed });
             if (id != null) sim.Skills!.Learn(K(sim, id), 1f, "");
-            Run(sim, 360);
+            Run(sim, 720);
             return sim.Blocks.PlacedCount;
-        }
+        });
         int without = Placed(null), with = Placed("sable_mouille");
         _out.WriteLine($"{without} blocs sans, {with} avec le sable mouillé");
         Assert.True(with > without * 1.05);

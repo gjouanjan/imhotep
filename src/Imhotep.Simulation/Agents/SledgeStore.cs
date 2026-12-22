@@ -33,6 +33,10 @@ public sealed class SledgeStore : Movers
     public readonly float[] LeadX, LeadY, HeadX, HeadY;
     /// <summary>Secondes passées à attendre derrière un obstacle, et temps restant pour forcer un carrefour bloqué.</summary>
     public readonly float[] Waited, Forcing;
+    /// <summary>Secondes avant de pouvoir recalculer à nouveau son chemin au bord du vide. Non sauvegardé.</summary>
+    public readonly float[] Replan;
+    /// <summary>Dernier point où l'attelage a vraiment progressé, et secondes passées à bouger sans s'en éloigner. Non sauvegardé.</summary>
+    public readonly float[] MarkX, MarkY, Dither;
     /// <summary>Attelage derrière lequel celui-ci attend, -1 sinon.</summary>
     public readonly int[] Blocker;
     /// <summary>Équipage : CrewSize places par traîneau, -1 = place libre.</summary>
@@ -52,7 +56,8 @@ public sealed class SledgeStore : Movers
         DirY = new float[count];
         LeadX = new float[count]; LeadY = new float[count];
         HeadX = new float[count]; HeadY = new float[count];
-        Waited = new float[count]; Forcing = new float[count];
+        Waited = new float[count]; Forcing = new float[count]; Replan = new float[count];
+        MarkX = new float[count]; MarkY = new float[count]; Dither = new float[count];
         Crew = new int[count * crewSize];
         Blocker = new int[count];
         Array.Fill(Blocker, -1);
