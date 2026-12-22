@@ -18,6 +18,9 @@ public sealed partial class Simulation
     // Durées (secondes de jeu).
     private const float LoadTime = 1.5f;
     private const float UnloadTime = 1.5f;
+    private const float HandTime = 0.2f;     // passer la main aux maçons
+    private const float PushSpeed = 1.1f;    // bloc poussé au levier, tuiles par seconde
+    private const float PushGap = 0.5f;      // du milieu du bloc à celui qui le pousse
     private const float DressTime = 2.0f;
     private const float FinishTime = 2.5f;
     private const float FillTime = 1.2f;
@@ -26,6 +29,7 @@ public sealed partial class Simulation
     private const float BoatSpeed = 4f;
     private const float BoatUnloadTime = 1.0f;
     private const float SledgeBaseSpeed = 1.8f;
+    private const float HaulerPace = 2.4f;
 
     /// <summary>Blocs hors du monument (en taille, en attente, en transport, en pose), triés par ordre de pose.</summary>
     public readonly SortedSet<int> LooseBlocks = new();
@@ -146,7 +150,16 @@ public sealed partial class Simulation
     {
         var pool = _idle[(int)Role.Hauler];
         var sl = Sledges;
-        for (int s = 0; s < sl.Count && pool.Count > 0; s++)
+        // Partie commencée avec plus d'attelages : les équipes en trop se dispersent une fois libres.
+        for (int s = MaxTeams; s < sl.Count; s++)
+            for (int k = 0; k < sl.CrewSize && sl.State[s] == SledgeState.Idle; k++)
+            {
+                int i = sl.CrewOf(s, k);
+                if (i < 0 || Workers.State[i] != WorkerState.InTeam) continue;
+                sl.SetCrew(s, k, -1);
+                BecomeIdle(i);
+            }
+        for (int s = 0; s < sl.Count && s < MaxTeams && pool.Count > 0; s++)
         {
             if (sl.State[s] != SledgeState.Idle) continue;
             if (Site.AllPlaced && !Site.InElevatedZone(sl.X[s], sl.Y[s])) continue; // plus de transport à prévoir
@@ -162,6 +175,9 @@ public sealed partial class Simulation
             }
         }
     }
+
+    /// <summary>Attelages en service : au-delà, les pistes seraient encombrées. Les haleurs en trop se reposent et prennent la relève.</summary>
+    public const int MaxTeams = 24;
 
     private bool TeamReady(int s)
     {
@@ -192,7 +208,7 @@ public sealed partial class Simulation
         sl.Job[s] = SledgeJob.Return;
         sl.State[s] = SledgeState.ToDrop;
         var (x, y) = ParkSpot(s);
-        GoTo(sl, s, x, y, Station.Yard);
+        Drive(s, x, y);
     }
 
     /// <summary>
@@ -243,23 +259,29 @@ public sealed partial class Simulation
             if (Blocks.State[b] == BlockState.Stored && rampOk && Blocks.Course[b] == course) _readyForSite.Add(b);
             else if (Blocks.State[b] == BlockState.Cut) _waitingCut.Add(b);
         }
-        int toSite = 0, toYard = 0;
+        int toSite = 0, toYard = 0, toQuay = 0;
         for (int s = 0; s < sl.Count; s++)
         {
             if (sl.Job[s] == SledgeJob.ToSite) toSite++;
-            else if (sl.Job[s] == SledgeJob.ToYard) toYard++;
+            else if (sl.Job[s] == SledgeJob.ToYard)
+            {
+                toYard++;
+                if (IsBoatMaterial(sl.Block[s])) toQuay++;
+            }
         }
 
         int siteK = 0, cutK = 0;
         for (int s = 0; s < sl.Count; s++)
         {
             if (sl.State[s] != SledgeState.Idle || sl.Job[s] != SledgeJob.None || !TeamReady(s)) continue;
-            bool canSite = siteK < _readyForSite.Count;
+            bool canSite = siteK < _readyForSite.Count && toSite < MaxToSite;
             int freeSlot = FreeYardSlot();
+            // Trop d'attelages au même endroit se gêneraient : on passe au bloc suivant de l'autre provenance.
+            while (cutK < _waitingCut.Count && (IsBoatMaterial(_waitingCut[cutK]) ? toQuay >= MaxToQuay : toYard - toQuay >= MaxToQuarry)) cutK++;
             bool canYard = cutK < _waitingCut.Count && freeSlot >= 0;
             if (!canSite && !canYard)
             {
-                SendDown(s);
+                Park(s);
                 continue;
             }
             // Priorité d'approvisionnement : on équilibre l'acheminement vers l'assise et le déblaiement des fronts.
@@ -278,12 +300,13 @@ public sealed partial class Simulation
                 sl.DropSlot[s] = freeSlot;
                 Site.YardSlotBlock[freeSlot] = b;
                 toYard++;
+                if (IsBoatMaterial(b)) toQuay++;
             }
             sl.Block[s] = b;
             Blocks.Holder[b] = s;
             sl.State[s] = SledgeState.ToPickup;
-            var (px, py, st) = PickupPoint(b);
-            GoTo(sl, s, px, py, st);
+            var (px, py) = PickupPoint(b);
+            Drive(s, px, py);
         }
     }
 
@@ -293,22 +316,22 @@ public sealed partial class Simulation
         return -1;
     }
 
-    private (float x, float y, Station st) PickupPoint(int b)
+    /// <summary>Où le traîneau s'arrête, dans l'allée, à côté du bloc à charger ou de la place à garnir.</summary>
+    private (float x, float y) PickupPoint(int b)
     {
         int slot = Blocks.Slot[b];
         return Blocks.Where[b] switch
         {
-            BlockSite.Quarry => (Site.QuarrySlots[slot].X + 0.55f, Site.QuarrySlots[slot].Y, Station.Quarry),
-            BlockSite.Quay => (Site.QuaySlots[slot].X - 0.4f, Site.QuaySlots[slot].Y, Station.Quay),
-            BlockSite.Yard => (Site.YardSlots[slot].X, Site.YardSlots[slot].Y, Station.Yard),
-            _ => (Workers.X[0], Workers.Y[0], Station.None),
+            BlockSite.Quarry => (LoadingLane, Site.QuarrySlots[slot].Y),
+            BlockSite.Quay => (QuayLane, Site.QuaySlots[slot].Y),
+            _ => (Site.YardSlots[slot].X, YardLane(Site.YardSlots[slot].Y)),
         };
     }
 
     private Station StationNear(float x, float y)
     {
         var yd = Site.YardTiles;
-        if (x >= yd.X0 - 2 && x <= yd.X1 + 3 && y >= yd.Y0 - 2 && y <= yd.Y1 + 1.5f + ParkRows) return Station.Yard;
+        if (x >= yd.X0 - 2 && x <= yd.X1 + 3 && y >= yd.Y0 - 2 && y <= yd.Y1 + 2f + ParkPitch * 3) return Station.Yard;
         if (x < 21) return Station.Quarry;
         var q = Site.QuayTiles;
         if (x >= q.X0 - 1 && y >= q.Y0 - 1 && y <= q.Y1 + 1) return Station.Quay;
@@ -322,6 +345,7 @@ public sealed partial class Simulation
         var pool = _idle[(int)Role.Mason];
         if (pool.Count == 0) return;
         if (Polishing) { DispatchPolishers(pool); return; }
+        DispatchReceivers(pool);
         foreach (int b in LooseBlocks)
         {
             if (pool.Count == 0) return;
@@ -339,18 +363,6 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ traîneaux
 
-    /// <summary>Place de l'haleur k devant le traîneau, au bout de la corde.</summary>
-    private (float x, float y) CrewSpot(int s, int k)
-    {
-        var sl = Sledges;
-        float dx = sl.DirX[s], dy = sl.DirY[s];
-        float along = 1.15f + 0.45f * (k / 2);
-        float side = (k % 2 == 0 ? 0.21f : -0.21f) * (sl.CrewSize == 1 ? 0 : 1);
-        return (sl.X[s] + dx * along - dy * side, sl.Y[s] + dy * along + dx * side);
-    }
-
-    private const float SledgeGap = 1.85f;
-
     /// <summary>L'équipe longe la paroi du projet existant au lieu d'y grimper quand la bande libre est étroite.</summary>
     private (float x, float y) OutOfCore(float sx, float sy, (float x, float y) p)
     {
@@ -365,29 +377,6 @@ public sealed partial class Simulation
         return p;
     }
 
-    /// <summary>
-    /// File indienne : un traîneau attend si un autre, en route dans le même sens, est juste devant lui.
-    /// Dans un carrefour encombré, chacun force le passage à son tour (2 s toutes les 6 s) : la file ne se bloque jamais.
-    /// </summary>
-    private bool Queued(int s)
-    {
-        var sl = Sledges;
-        if ((Tick / Config.TickRate + s * 7) % 6 >= 4) return false;
-        for (int o = 0; o < sl.Count; o++)
-        {
-            if (o == s || sl.State[o] is not (SledgeState.ToPickup or SledgeState.ToDrop)) continue;
-            float dx = sl.X[o] - sl.X[s], dy = sl.Y[o] - sl.Y[s];
-            if (dx * dx + dy * dy > SledgeGap * SledgeGap) continue;
-            if (sl.DirX[s] * sl.DirX[o] + sl.DirY[s] * sl.DirY[o] < 0.8f) continue;
-            float ahead = dx * sl.DirX[s] + dy * sl.DirY[s], side = MathF.Abs(dx * sl.DirY[s] - dy * sl.DirX[s]);
-            if (side > 0.45f || ahead < -0.01f) continue;
-            // L'autre doit nous voir derrière lui : sinon (directions un peu différentes, ex æquo) le plus petit numéro passe.
-            float behind = dx * sl.DirX[o] + dy * sl.DirY[o];
-            if (ahead > 0.01f && behind > 0.01f || o < s) return true;
-        }
-        return false;
-    }
-
     private void UpdateSledges(float dt)
     {
         var sl = Sledges;
@@ -397,8 +386,7 @@ public sealed partial class Simulation
             switch (sl.State[s])
             {
                 case SledgeState.ToPickup:
-                    if (Queued(s)) break;
-                    if (Move(sl, s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Loading; sl.Timer[s] = LoadTime; }
+                    if (MoveTeam(s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Loading; sl.Timer[s] = LoadTime; }
                     break;
                 case SledgeState.Loading:
                     if ((sl.Timer[s] -= dt) <= 0) StartDelivery(s);
@@ -406,20 +394,25 @@ public sealed partial class Simulation
                 case SledgeState.ToDrop:
                 {
                     int b = sl.Block[s];
-                    if (Queued(s)) break;
                     if (b < 0) // retour à vide
                     {
-                        if (Move(sl, s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Idle; sl.Job[s] = SledgeJob.None; }
+                        if (MoveTeam(s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Idle; sl.Job[s] = SledgeJob.None; }
                         break;
                     }
                     float load = MathF.Min(1f, sl.CrewSize * tech.TonsPerHauler * Plan.Material(Blocks.Material[b]).Helpers / MathF.Max(0.1f, Blocks.WeightTons[b]));
                     float ahead = Site.SurfaceHeight(sl.X[s] + sl.DirX[s] * 0.5f, sl.Y[s] + sl.DirY[s] * 0.5f);
                     float slope = ahead > sl.Z[s] + 0.05f ? tech.UphillFactor : 1f;
-                    if (Move(sl, s, SledgeBaseSpeed * load * slope * Boost("traineau") * (slope < 1f ? Boost("montee") : 1f), dt)) { sl.State[s] = SledgeState.Unloading; sl.Timer[s] = UnloadTime; }
+                    if (MoveTeam(s, SledgeBaseSpeed * load * slope * Boost("traineau") * (slope < 1f ? Boost("montee") : 1f), dt)) 
+                    {
+                        sl.State[s] = SledgeState.Unloading;
+                        sl.Timer[s] = UnloadTime;
+                        if (sl.Job[s] == SledgeJob.ToSite) { sl.Timer[s] = HandTime; SwapEnds(s); }
+                    }
                     break;
                 }
                 case SledgeState.Unloading:
-                    if ((sl.Timer[s] -= dt) <= 0) FinishDelivery(s);
+                    if (sl.Job[s] != SledgeJob.ToYard) UnloadOnSite(s, dt);
+                    else if ((sl.Timer[s] -= dt) <= 0) FinishDelivery(s);
                     break;
                 default:
                     UpdateHeight(sl, s, dt);
@@ -431,7 +424,11 @@ public sealed partial class Simulation
                 int i = sl.CrewOf(s, k);
                 if (i < 0 || Workers.State[i] != WorkerState.InTeam) continue;
                 var (fx, fy) = OutOfCore(sl.X[s], sl.Y[s], CrewSpot(s, k));
-                Workers.X[i] = fx; Workers.Y[i] = fy;
+                // Chacun rejoint sa place en marchant, sans jamais y être transporté, et sans enjamber le traîneau.
+                (fx, fy) = AroundSledge(s, Workers.X[i], Workers.Y[i], fx, fy);
+                float hx = fx - Workers.X[i], hy = fy - Workers.Y[i], gap = MathF.Sqrt(hx * hx + hy * hy), pace = HaulerPace * dt;
+                Workers.X[i] = gap <= pace ? fx : Workers.X[i] + hx / gap * pace;
+                Workers.Y[i] = gap <= pace ? fy : Workers.Y[i] + hy / gap * pace;
                 Workers.Facing[i] = sl.Facing[s];
                 UpdateHeight(Workers, i, dt);
             }
@@ -456,13 +453,97 @@ public sealed partial class Simulation
         if (sl.Job[s] == SledgeJob.ToYard)
         {
             var y = Site.YardSlots[sl.DropSlot[s]];
-            GoTo(sl, s, y.X, y.Y, Station.Yard);
+            Drive(s, y.X, YardLane(y.Y));
         }
         else
         {
-            var (tx, ty) = BlockTarget(Blocks, b);
-            GoTo(sl, s, tx, ty, Station.None);
+            var spot = Berth(s);
+            Drive(s, spot.X, spot.Y);
         }
+    }
+
+    /// <summary>En haut de la rampe : l'équipe change de bout pendant que le maçon se place derrière le bloc, puis il le pousse.</summary>
+    private void UnloadOnSite(int s, float dt)
+    {
+        var sl = Sledges;
+        int b = sl.Block[s], mason = sl.DropSlot[s];
+        UpdateHeight(sl, s, dt);
+        if (b >= 0)
+        {
+            if (mason < 0 || !Assembled(s) || !AtHandle(mason, s) || (sl.Timer[s] -= dt) > 0) return;
+            FinishDelivery(s);
+            sl.State[s] = SledgeState.Unloading; // le temps que le bloc quitte le traîneau
+            sl.Job[s] = SledgeJob.Return;
+            sl.Timer[s] = 0.7f / PushSpeed;
+            return;
+        }
+        if ((sl.Timer[s] -= dt) > 0) return;
+        sl.State[s] = SledgeState.Idle;
+        sl.Job[s] = SledgeJob.None;
+    }
+
+    // L'attelage a déjà changé de bout : l'arrière du bloc est du côté des haleurs.
+    private (float x, float y) Handle(int s)
+    {
+        var spot = Berth(s);
+        return (Sledges.X[s] - spot.Ux * PushGap, Sledges.Y[s] - spot.Uy * PushGap);
+    }
+
+    private bool AtHandle(int i, int s)
+    {
+        var (x, y) = Handle(s);
+        return Workers.State[i] == WorkerState.Receiving && !Workers.HasRoute(i) && Distance(Workers.X[i], Workers.Y[i], x, y) < 0.1f;
+    }
+
+    /// <summary>Un maçon attend chaque bloc qui arrive en haut de la rampe, au bord de la voie montante.</summary>
+    private void DispatchReceivers(List<int> pool)
+    {
+        var sl = Sledges;
+        for (int s = 0; s < sl.Count && pool.Count > 0; s++)
+        {
+            int b = sl.Block[s];
+            if (b < 0 || sl.Job[s] != SledgeJob.ToSite || sl.DropSlot[s] >= 0 || sl.State[s] is not (SledgeState.ToDrop or SledgeState.Unloading)) continue;
+            if (Plan.Wrap != null && !Site.InElevatedZone(sl.X[s], sl.Y[s])) continue;
+            var spot = Berth(s);
+            var (along, right) = spot.Local(sl.X[s], sl.Y[s]);
+            if (along < -4.5f || MathF.Abs(right) > (spot.Shared ? 1f : 3f) || spot.Column >= 0 && MathF.Abs(sl.Z[s] - Plan.Wrap!.Columns[spot.Column].Top) > 2.5f) continue;
+            int i = TakeNearest(pool, spot.X, spot.Y);
+            sl.DropSlot[s] = i;
+            Workers.Task[i] = b;
+            Workers.State[i] = WorkerState.Receiving;
+            var (wx, wy) = spot.At(1.45f + b % 2 * 0.4f, spot.Column >= 0 ? 0.3f : 0.42f);
+            GoTo(Workers, i, wx, wy, Station.None);
+        }
+    }
+
+    /// <summary>Le maçon pousse le bloc devant lui, au levier, le long de la bande libre de l'assise.</summary>
+    private void Push(int i, int b, float dt)
+    {
+        var w = Workers;
+        Blocks.PrevMX[b] = Blocks.MX[b]; Blocks.PrevMY[b] = Blocks.MY[b];
+        float left = PushSpeed * dt;
+        while (left > 0f && w.HasRoute(i))
+        {
+            var leg = w.Legs[i][w.LegPos[i]];
+            float dx = leg.X - Blocks.MX[b], dy = leg.Y - Blocks.MY[b], d = MathF.Sqrt(dx * dx + dy * dy), step = MathF.Min(left, d);
+            if (d > 1e-4f) { Blocks.MX[b] += dx / d * step; Blocks.MY[b] += dy / d * step; }
+            left -= step;
+            if (d - step > 1e-3f) break;
+            w.LegPos[i]++;
+        }
+        float ax = Blocks.MX[b] - w.X[i], ay = Blocks.MY[b] - w.Y[i], a = MathF.Sqrt(ax * ax + ay * ay);
+        if (a > PushGap) (w.X[i], w.Y[i]) = OutOfCore(Blocks.MX[b], Blocks.MY[b], (Blocks.MX[b] - ax / a * PushGap, Blocks.MY[b] - ay / a * PushGap));
+        if (MathF.Abs(ax - ay) > 0.01f) w.Facing[i] = (sbyte)(ax - ay > 0 ? 1 : -1);
+        UpdateHeight(w, i, dt);
+        if (w.HasRoute(i)) return;
+        (Blocks.PrevMX[b], Blocks.PrevMY[b]) = (Blocks.MX[b], Blocks.MY[b]);
+        StartAdjusting(i, b);
+    }
+
+    private void StartAdjusting(int i, int b)
+    {
+        Workers.State[i] = WorkerState.Adjusting;
+        Workers.Timer[i] = (2f + Blocks.WeightTons[b] * 0.6f) / Boost("pose");
     }
 
     private void FinishDelivery(int s)
@@ -481,8 +562,15 @@ public sealed partial class Simulation
             Blocks.State[b] = BlockState.Positioning;
             Blocks.Where[b] = BlockSite.Site;
             Blocks.Progress[b] = 0;
+            Blocks.MX[b] = Blocks.PrevMX[b] = sl.X[s];
+            Blocks.MY[b] = Blocks.PrevMY[b] = sl.Y[s];
+            int mason = sl.DropSlot[s];
+            Workers.State[mason] = WorkerState.Pushing;
+            Workers.ClearRoute(mason);
+            var legs = Workers.Legs[mason];
+            PushPath(legs, Berth(s), b, sl.X[s], sl.Y[s]);
         }
-        Blocks.Holder[b] = -1;
+        Blocks.Holder[b] = sl.Job[s] == SledgeJob.ToYard ? -1 : sl.DropSlot[s];
         sl.Block[s] = -1;
         sl.DropSlot[s] = -1;
         sl.Job[s] = SledgeJob.None;
@@ -581,10 +669,27 @@ public sealed partial class Simulation
                 if (Move(w, i, w.Speed[i], dt))
                 {
                     if (Blocks.IsInMonument(b)) { w.State[i] = WorkerState.Finishing; w.Timer[i] = PolishTime / Boost("dressage"); break; }
-                    w.State[i] = WorkerState.Adjusting;
-                    w.Timer[i] = (2f + Blocks.WeightTons[b] * 0.6f) / Boost("pose");
+                    StartAdjusting(i, b);
                     w.Facing[i] = (sbyte)(w.X[i] < BlockTarget(Blocks, b).x ? 1 : -1);
                 }
+                break;
+            case WorkerState.Receiving:
+            {
+                if (w.HasRoute(i)) { Move(w, i, w.Speed[i], dt); break; }
+                UpdateHeight(w, i, dt);
+                int s = Blocks.Holder[b];
+                if (Sledges.State[s] != SledgeState.Unloading || AtHandle(i, s)) break;
+                // Le traîneau est là : on le longe pour passer derrière le bloc.
+                var (hx, hy) = Handle(s);
+                w.ClearRoute(i);
+                var spot = Berth(s) with { X = hx, Y = hy };
+                w.Legs[i].Add(Leg.To(spot.At(PushGap + 0.6f, 0.5f).x, spot.At(PushGap + 0.6f, 0.5f).y));
+                w.Legs[i].Add(Leg.To(spot.At(0f, 0.5f).x, spot.At(0f, 0.5f).y));
+                w.Legs[i].Add(Leg.To(hx, hy));
+                break;
+            }
+            case WorkerState.Pushing:
+                Push(i, b, dt);
                 break;
             case WorkerState.Adjusting:
                 Blocks.Progress[b] = MathF.Min(1f, Blocks.Progress[b] + dt / 3f);
@@ -1059,16 +1164,34 @@ public sealed partial class Simulation
         {
             case BlockState.Hauling:
                 int s = Blocks.Holder[b];
+                if (!OnSledge(b)) return Slid(s, Site.YardSlots[Sledges.DropSlot[s]], Sledges.Timer[s] / UnloadTime);
                 return (Sledges.X[s], Sledges.Y[s], Sledges.Z[s]);
             case BlockState.Quarrying:
             case BlockState.Cut:
             case BlockState.Stored:
                 var list = Blocks.Where[b] switch { BlockSite.Quarry => Site.QuarrySlots, BlockSite.Quay => Site.QuaySlots, _ => Site.YardSlots };
+                if (Blocks.Holder[b] is >= 0 and var h && Blocks.State[b] != BlockState.Quarrying && Sledges.State[h] == SledgeState.Loading) return Slid(h, list[slot], 1f - Sledges.Timer[h] / LoadTime);
                 return (list[slot].X, list[slot].Y, 0);
             default:
+                if (IsPushed(b))
+                    return (Blocks.MX[b], Blocks.MY[b], Site.SurfaceHeight(Blocks.MX[b], Blocks.MY[b]));
                 var (tx, ty) = BlockTarget(Blocks, b);
                 return (tx, ty, Blocks.Layer[b]);
         }
+    }
+
+    /// <summary>Le bloc fait-il corps avec son traîneau ? Pendant le déchargement à l'entrepôt, il glisse déjà vers sa place.</summary>
+    public bool OnSledge(int b) => Blocks.State[b] == BlockState.Hauling
+        && !(Sledges.State[Blocks.Holder[b]] == SledgeState.Unloading && Sledges.Job[Blocks.Holder[b]] == SledgeJob.ToYard);
+
+    /// <summary>Un maçon est-il en train de pousser ce bloc sur l'assise ?</summary>
+    public bool IsPushed(int b) => Blocks.State[b] == BlockState.Positioning && Blocks.Holder[b] is >= 0 and var m && Workers.State[m] == WorkerState.Pushing;
+
+    /// <summary>Bloc que l'on fait passer d'un emplacement au traîneau, ou l'inverse (t = 1 : sur le traîneau).</summary>
+    private (float x, float y, float z) Slid(int s, BlockSlot slot, float t)
+    {
+        t = Math.Clamp(t, 0f, 1f);
+        return (slot.X + (Sledges.X[s] - slot.X) * t, slot.Y + (Sledges.Y[s] - slot.Y) * t, 0.2f * MathF.Sin(t * MathF.PI / 2f));
     }
 
     /// <summary>Fiche lisible d'un bloc (§5 : caractéristiques individuelles).</summary>

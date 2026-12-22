@@ -73,7 +73,7 @@ public partial class Main : Node2D, IMonumentScene
         {
             Monument = LoadMonument(monumentId),
             Workers = bench ? 500 : 220,
-            Sledges = bench ? 60 : 44,
+            Sledges = bench ? 60  : Simulation.Simulation.MaxTeams,
             PrebuiltFraction = GetFloat(args, "prebuilt", Forced?.Prebuilt ?? (bench ? 0.8f : 0f)),
             Seed = (uint)GetInt(args, "seed", 1234),
             Skills = bench ? null : LoadSkills(monumentId),
@@ -380,6 +380,8 @@ public partial class Main : Node2D, IMonumentScene
             case Key.Key2: Sim.Speed = 2; break;
             case Key.Key3: Sim.Speed = 3; break;
             case Key.Key4: Sim.Speed = 5; break;
+            case Key.Key5: Sim.Speed = 10; break;
+            case Key.Key6: Sim.Speed = 20; break;
             case Key.Escape: Logistics.SelectedBlock = -1; if (Cutaway != null) Cutaway.SelectedRoom = -1; break;
             case Key.T: ToggleWorkshop(); break;
             case Key.K: _tools.ToggleSkills(); break;

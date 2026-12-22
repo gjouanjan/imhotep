@@ -36,7 +36,17 @@ public sealed partial class Simulation
         return (col.X + col.InX * wrap.LaneOffset * lane, col.Y + col.InY * wrap.LaneOffset * lane);
     }
 
-    /// <summary>Suit la rampe du tronçon p au tronçon q (-1 = palier de départ). On monte côté pyramide, on descend côté vide.</summary>
+    /// <summary>Seuil de l'assise au bout du tronçon c : on quitte la rampe droit devant le cœur, jamais en biais par-dessus le vide.</summary>
+    private (float x, float y) Doorstep(int c, int lane)
+    {
+        var (x, y) = WrapPoint(c, lane);
+        var col = Plan.Wrap!.Columns[c];
+        return (x + col.InX * 1.3f, y + col.InY * 1.3f);
+    }
+
+    private bool OnWrap(float x, float y) => Plan.Wrap!.ColumnAt((int)MathF.Floor(x * 2f), (int)MathF.Floor(y * 2f)) is >= 0 and var c && Plan.Wrap.Columns[c].Reach <= WorkLayer + 1;
+
+    /// <summary>Suit la rampe du tronçon p au tronçon q (-1 = palier de départ). On monte côté vide, on descend côté pyramide : les deux files ne se coupent pas en haut de la rampe frontale.</summary>
     private void FollowWrap(List<Leg> legs, int p, int q)
     {
         var wrap = Plan.Wrap!;
@@ -44,13 +54,13 @@ public sealed partial class Simulation
         void Point(int c, int lane) { var (x, y) = WrapPoint(c, lane); legs.Add(Leg.To(x, y)); }
         if (q > p)
         {
-            if (p < 0) Landing(1);
-            for (int c = p + 1; c <= q; c++) if (wrap.Columns[c].Waypoint || c == q) Point(c, 1);
+            if (p < 0) Landing(UpLane);
+            for (int c = p + 1; c <= q; c++) if (wrap.Columns[c].Waypoint || c == q) Point(c, UpLane);
         }
         else
         {
-            for (int c = p; c > q; c--) if (wrap.Columns[c].Waypoint || c == p) Point(c, -1);
-            if (q < 0) Landing(-1);
+            for (int c = p; c > q; c--) if (wrap.Columns[c].Waypoint || c == p) Point(c, -UpLane);
+            if (q < 0) Landing(-UpLane);
         }
     }
 
@@ -60,13 +70,15 @@ public sealed partial class Simulation
         int p = fromHigh ? WrapIndex(m.X[i], m.Y[i]) : -1, q = toHigh ? WrapIndex(tx, ty) : -1;
         if (p < 0 && q < 0) return false;
         var legs = m.Legs[i];
-        float up = Site.BandCenterY - Site.LaneOffset, down = Site.BandCenterY + Site.LaneOffset;
+        float up = Site.BandCenterY + Site.LaneOffset, down = Site.BandCenterY - Site.LaneOffset;
         if (!fromHigh)
         {
             legs.Add(Leg.Via(Station.RampFoot));
             legs.Add(Leg.To(Site.EntryCenterX + 0.8f, up));
         }
+        if (p >= 0 && p != q && !OnWrap(m.X[i], m.Y[i])) legs.Add(Leg.To(Doorstep(p, -UpLane).x, Doorstep(p, -UpLane).y));
         if (p != q) FollowWrap(legs, p, q);
+        if (q >= 0 && p != q && !OnWrap(tx, ty)) legs.Add(Leg.To(Doorstep(q, UpLane).x, Doorstep(q, UpLane).y));
         if (!toHigh)
         {
             legs.Add(Leg.To(Site.EntryCenterX + 0.8f, down));
@@ -76,6 +88,118 @@ public sealed partial class Simulation
         legs.Add(Leg.To(tx, ty));
         return true;
     }
+
+    private const int UpLane = -1;
+
+    // ------------------------------------------------------------------ poste de déchargement
+
+    /// <summary>
+    /// Où un traîneau livre son bloc, et dans quel sens il y arrive. « Shared » : un seul poste, en haut d'une rampe, où l'on
+    /// passe chacun son tour ; sinon l'assise est assez vaste pour que l'attelage aille jusqu'au bloc. « Column » : tronçon
+    /// de la rampe enveloppante où il s'arrête, -1 ailleurs.
+    /// </summary>
+    private readonly record struct BerthSpot(float X, float Y, float Ux, float Uy, bool Shared, int Column)
+    {
+        /// <summary>Position d'un point par rapport au poste : le long de l'arrivée, puis vers la droite.</summary>
+        public (float along, float right) Local(float x, float y) => ((x - X) * Ux + (y - Y) * Uy, (y - Y) * Ux - (x - X) * Uy);
+        public (float x, float y) At(float along, float right) => (X + Ux * along - Uy * right, Y + Uy * along + Ux * right);
+    }
+
+    /// <summary>Largeur d'assise, en blocs, à partir de laquelle les attelages y circulent.</summary>
+    private const int WideCourse = 16;
+
+    private readonly List<Leg> _detour = new();
+
+    private BerthSpot SpotFor(int b)
+    {
+        var front = new BerthSpot(Site.PlatformEdgeX() - 1.3f, Site.BandCenterY + Site.LaneOffset, 1f, 0f, true, -1);
+        if (Plan.Wrap is not { } wrap || b < 0) return front;
+        var course = Plan.Courses[Blocks.Course[b]];
+        int last = wrap.LastFor(course.Layer);
+        if (course.X1 - course.X0 >= WideCourse)
+        {
+            var (ex, ey) = last < 0 ? (Site.PlatformEdgeX(), front.Y) : Doorstep(last, UpLane);
+            var (tx, ty) = BlockTarget(Blocks, b);
+            // La butte de roche des premières assises se contourne : le poste est sur la dernière ligne droite.
+            _detour.Clear();
+            WalkAround(_detour, ex, ey, tx, ty);
+            if (_detour.Count > 1) (ex, ey) = (_detour[^2].X, _detour[^2].Y);
+            float dx = tx - ex, dy = ty - ey, d = MathF.Max(0.01f, MathF.Sqrt(dx * dx + dy * dy)), stop = MathF.Max(0.6f, d - RopeLength - 1f);
+            return new BerthSpot(ex + dx / d * stop, ey + dy / d * stop, dx / d, dy / d, false, -1);
+        }
+        // Il faut une ligne droite devant le traîneau, pour ses haleurs ; à défaut, on décharge en haut de la rampe frontale.
+        int room = (int)MathF.Ceiling((RopeLength + 0.3f) * 2f);
+        for (int c = last - room; c >= 0; c--)
+        {
+            bool straight = true;
+            for (int k = c; k <= c + room && straight; k++) straight = wrap.Columns[k].Face == wrap.Columns[c].Face && !IsCorner(k);
+            if (!straight) continue;
+            var (x, y) = WrapPoint(c, UpLane);
+            var (ux, uy) = wrap.Columns[c].Face switch { 0 => (0f, 1f), 1 => (1f, 0f), 2 => (0f, -1f), _ => (-1f, 0f) };
+            return new BerthSpot(x, y, ux, uy, true, c);
+        }
+        return front;
+    }
+
+    private bool IsCorner(int c) => Plan.Wrap!.Columns[c] is { InX: not 0, InY: not 0 };
+
+    /// <summary>De la rampe frontale au poste où l'attelage livre son bloc.</summary>
+    private void ClimbWrap(int s, List<Leg> legs)
+    {
+        if (Plan.Wrap is not { } wrap || Sledges.Block[s] is not (>= 0 and var b)) return;
+        var spot = SpotFor(b);
+        int last = wrap.LastFor(Plan.Courses[Blocks.Course[b]].Layer);
+        if (spot.Shared) last = spot.Column;
+        if (last >= 0)
+        {
+            FollowWrap(legs, -1, last);
+            if (!spot.Shared) legs.Add(Leg.To(Doorstep(last, UpLane).x, Doorstep(last, UpLane).y));
+        }
+        else if (!spot.Shared) legs.Add(Leg.To(Site.PlatformEdgeX(), Site.BandCenterY + Site.LaneOffset));
+        if (!spot.Shared) for (int k = 0; k + 1 < _detour.Count; k++) legs.Add(_detour[k]);
+    }
+
+    /// <summary>De l'endroit où se trouve l'attelage jusqu'en haut de la rampe frontale, par la voie descendante.</summary>
+    private void DescendWrap(int s, List<Leg> legs)
+    {
+        if (Plan.Wrap == null) return;
+        float x = Sledges.X[s], y = Sledges.Y[s], edge = Site.PlatformEdgeX();
+        int c = WrapIndex(x, y);
+        if (c >= 0)
+        {
+            if (!OnWrap(x, y)) legs.Add(Leg.To(Doorstep(c, -UpLane).x, Doorstep(c, -UpLane).y));
+            FollowWrap(legs, c, -1);
+        }
+        else if (x > edge)
+        {
+            WalkAround(legs, x, y, edge + 2.5f, Site.BandCenterY - Site.LaneOffset - 1f); // on se présente du bon côté, sans couper la file qui monte
+            legs.Add(Leg.To(edge, Site.BandCenterY - Site.LaneOffset));
+        }
+    }
+
+    /// <summary>Chemin du bloc poussé par le maçon, du poste jusqu'à sa place.</summary>
+    private void PushPath(List<Leg> legs, in BerthSpot spot, int b, float x, float y)
+    {
+        var (tx, ty) = BlockTarget(Blocks, b);
+        if (spot.Column >= 0)
+        {
+            int last = Plan.Wrap!.LastFor(Plan.Courses[Blocks.Course[b]].Layer);
+            FollowWrap(legs, spot.Column, last);
+            (x, y) = Doorstep(last, UpLane);
+            legs.Add(Leg.To(x, y));
+        }
+        else if (spot.Shared)
+        {
+            float edge = Site.PlatformEdgeX();
+            legs.Add(Leg.To(edge, y));
+            WalkAround(legs, edge, y, tx, ty);
+            return;
+        }
+        WalkAround(legs, x, y, tx, ty);
+    }
+
+    private bool OnWrapWay(float x, float y) =>
+        Plan.Wrap is { } wrap && wrap.ColumnAt((int)MathF.Floor(x * 2f), (int)MathF.Floor(y * 2f)) is >= 0 and var c && Site.WrapLoad[c] > 0 && wrap.Columns[c].Reach <= WorkLayer + 1;
 
     // ------------------------------------------------------------------ remblai
 

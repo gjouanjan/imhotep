@@ -117,7 +117,7 @@ public partial class LogisticsRenderer : Node
             // Le traîneau n'est dessiné que dans l'axe x de la grille : l'axe y est son miroir.
             bool flip = Mathf.Abs(sl.DirY[s]) > Mathf.Abs(sl.DirX[s]);
             int b = sl.Block[s];
-            bool loaded = b >= 0 && _sim.Blocks.State[b] == BlockState.Hauling;
+            bool loaded = b >= 0 && _sim.OnSledge(b);
             SpriteBank.Show(sp, loaded ? _sledgeLoaded : _sledgeEmpty, flip, z * (Iso.BlockLayerH + WorkerRenderer.SortPerLayer));
             sp.SelfModulate = loaded ? _materialTint[_sim.Blocks.Material[b]] : Colors.White;
             DrawRopes(s, alpha, ground - new Vector2(0, z * Iso.BlockLayerH), flip, loaded, showRopes);
@@ -129,7 +129,7 @@ public partial class LogisticsRenderer : Node
             foreach (int b in _sim.LooseBlocks)
             {
                 // Sur un traîneau ou sous le ciseau du carrier, le bloc fait partie de l'image du traîneau ou de l'ouvrier.
-                if (_sim.Blocks.State[b] is BlockState.Hauling or BlockState.Quarrying) continue;
+                if (_sim.OnSledge(b) || _sim.Blocks.State[b] == BlockState.Quarrying) continue;
                 var (ground, z, _) = BlockScreen(b, alpha);
                 if (!cull.HasPoint(ground) || Hidden != null && Iso.ToGrid(ground) is var at && Hidden(at.X, at.Y, z)) continue;
                 if (n == _blockPool.Count)
@@ -204,11 +204,12 @@ public partial class LogisticsRenderer : Node
         if (flip) bar.X = -bar.X;
         bar *= Iso.Figure;
         var across = Iso.ToScreen(-sl.DirY[s], sl.DirX[s]) * (sl.CrewSize == 1 ? 0f : 0.13f * Iso.Figure);
+        bool taut = _sim.Assembled(s); // la corde est posée tant que l'équipe n'a pas repris sa place
         for (int k = 0; k < sl.CrewSize; k++)
         {
             int i = sl.CrewOf(s, k);
             var rope = _ropes[s][k];
-            rope.Visible = show && i >= 0 && _sim.Workers.State[i] == WorkerState.InTeam;
+            rope.Visible = show && taut && i >= 0 && _sim.Workers.State[i] == WorkerState.InTeam;
             if (!rope.Visible) continue;
             int ahead = k >= 2 ? sl.CrewOf(s, k - 2) : -1;
             bool chained = ahead >= 0 && _sim.Workers.State[ahead] == WorkerState.InTeam;
@@ -225,12 +226,11 @@ public partial class LogisticsRenderer : Node
         }
     }
 
-    /// <summary>Traîneau à l'écran : écarté de ses voisins, et posé sur la pente de la rampe.</summary>
+    /// <summary>Traîneau à l'écran : posé sur la pente de la rampe.</summary>
     private (Vector2 ground, float z) SledgeAt(int s, float alpha)
     {
         var sl = _sim.Sledges;
-        var o = _workers.Crowd.SledgeOffset(s);
-        float x = Mathf.Lerp(sl.PrevX[s], sl.X[s], alpha) + o.X, y = Mathf.Lerp(sl.PrevY[s], sl.Y[s], alpha) + o.Y;
+        float x = Mathf.Lerp(sl.PrevX[s], sl.X[s], alpha), y = Mathf.Lerp(sl.PrevY[s], sl.Y[s], alpha);
         return (Iso.ToScreen(x, y), _sim.Site.RampSlope(x, y) ?? Mathf.Lerp(sl.PrevZ[s], sl.Z[s], alpha));
     }
 
@@ -238,12 +238,17 @@ public partial class LogisticsRenderer : Node
     public (Vector2 ground, float z, bool onSledge) BlockScreen(int b, float alpha)
     {
         var blocks = _sim.Blocks;
-        if (blocks.State[b] == BlockState.Hauling)
+        if (_sim.OnSledge(b))
         {
             int s = blocks.Holder[b];
             return (SledgeAt(s, alpha).ground, SledgeAt(s, alpha).z, true);
         }
         var (x, y, z) = _sim.BlockPosition(b);
+        if (_sim.IsPushed(b))
+        {
+            x = Mathf.Lerp(blocks.PrevMX[b], x, alpha); y = Mathf.Lerp(blocks.PrevMY[b], y, alpha);
+            z = _sim.Site.RampSlope(x, y) ?? z;
+        }
         return (Iso.ToScreen(x, y), z, false);
     }
 

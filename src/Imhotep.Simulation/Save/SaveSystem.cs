@@ -30,7 +30,7 @@ public sealed class SaveCorruptedException : Exception
 /// </summary>
 public static class SaveSystem
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
     private static readonly byte[] Magic = "IMHT"u8.ToArray();
 
     // ------------------------------------------------------------------ API fichier
@@ -171,6 +171,7 @@ public static class SaveSystem
         {
             w.Write((byte)b.State[i]); w.Write((byte)b.Where[i]); w.Write(b.Slot[i]); w.Write(b.Holder[i]);
             w.Write(b.Progress[i]); w.Write(b.Quality[i]); w.Write(b.WeightTons[i]);
+            if (b.State[i] == BlockState.Positioning) { w.Write(b.MX[i]); w.Write(b.MY[i]); } // version 4 : bloc poussé sur l'assise
         }
 
         var site = sim.Site;
@@ -207,6 +208,8 @@ public static class SaveSystem
             w.Write((byte)s.State[i]); w.Write((byte)s.Job[i]); w.Write(s.Block[i]); w.Write(s.DropSlot[i]); w.Write(s.Timer[i]);
             for (int k = 0; k < s.CrewSize; k++) w.Write(s.CrewOf(i, k));
             WriteLegs(w, s, i);
+            // Version 4 : les haleurs mènent, le traîneau suit.
+            w.Write(s.LeadX[i]); w.Write(s.LeadY[i]); w.Write(s.HeadX[i]); w.Write(s.HeadY[i]); w.Write(s.Waited[i]); w.Write(s.Forcing[i]); w.Write(s.Blocker[i]);
         }
 
         // Version 3 : connaissances et parures du souterrain.
@@ -261,6 +264,8 @@ public static class SaveSystem
         {
             b.State[i] = (BlockState)r.ReadByte(); b.Where[i] = (BlockSite)r.ReadByte(); b.Slot[i] = r.ReadInt16(); b.Holder[i] = r.ReadInt32();
             b.Progress[i] = r.ReadSingle(); b.Quality[i] = r.ReadByte(); b.WeightTons[i] = r.ReadSingle();
+            if (version < 4 || b.State[i] != BlockState.Positioning) continue;
+            b.MX[i] = b.PrevMX[i] = r.ReadSingle(); b.MY[i] = b.PrevMY[i] = r.ReadSingle();
         }
 
         var site = sim.Site;
@@ -313,6 +318,10 @@ public static class SaveSystem
             for (int k = 0; k < s.CrewSize; k++) s.SetCrew(i, k, r.ReadInt32());
             ReadLegs(r, s, i);
             s.Speed[i] = 1.5f;
+            s.Straighten(i, sim.RopeLength);
+            if (version < 4) continue;
+            s.LeadX[i] = r.ReadSingle(); s.LeadY[i] = r.ReadSingle(); s.HeadX[i] = r.ReadSingle(); s.HeadY[i] = r.ReadSingle();
+            s.Waited[i] = r.ReadSingle(); s.Forcing[i] = r.ReadSingle(); s.Blocker[i] = r.ReadInt32();
         }
 
         if (version >= 3)
@@ -329,7 +338,7 @@ public static class SaveSystem
             }
         }
 
-        sim.AfterLoad(pathsRestored: version >= 3);
+        sim.AfterLoad(pathsRestored: version >= 3, reroute: version < 4);
         return sim;
     }
 }

@@ -118,7 +118,12 @@ public sealed class ConstructionSite
         for (int y = YardTiles.Y0; y <= YardTiles.Y1; y++)
             for (int x = YardTiles.X0; x <= YardTiles.X1; x++) yard.Add((x, y));
         yard.Sort((a, b) => (Math.Abs(a.x - EntryX) + Math.Abs(a.y - EntryY)).CompareTo(Math.Abs(b.x - EntryX) + Math.Abs(b.y - EntryY)));
-        foreach (var (x, y) in yard) YardSlots.Add(new BlockSlot(x + 0.5f, y + 0.5f, x + 0.5f, y + 0.15f));
+        foreach (var (x, y) in yard)
+        {
+            // Les rangs vont par deux, écartés pour laisser passer un attelage entre eux.
+            float row = y + ((y - YardTiles.Y0) % 2 == 0 ? 0.28f : 0.72f);
+            YardSlots.Add(new BlockSlot(x + 0.5f, row, x + 0.5f, row));
+        }
 
         // Front de carrière : un emplacement toutes les 3 tuiles le long de la colonne x = 18.
         for (int k = 0; k < 13; k++)

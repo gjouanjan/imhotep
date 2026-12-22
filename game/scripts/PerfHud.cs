@@ -35,7 +35,7 @@ public partial class PerfHud : CanvasLayer
         sb.AppendLine($"Mémoire vidéo : {Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576:F0} Mo   mémoire : {Performance.GetMonitor(Performance.Monitor.MemoryStatic) / 1048576:F0} Mo");
         sb.Append(ExtraLines());
         sb.AppendLine();
-        sb.Append("Molette : zoom · ZQSD/flèches : caméra · Tab : souterrain · Espace : pause · 1/2/3/4 : vitesse ×1/×2/×3/×5 · F5/F9 : sauver/charger · F3 : mesures");
+        sb.Append("Molette : zoom · ZQSD/flèches : caméra · Tab : souterrain · Espace : pause · 1 à 6 : vitesse ×1, ×2, ×3, ×5, ×10, ×20 · F5/F9 : sauver/charger · F3 : mesures");
         _label.Text = sb.ToString();
     }
 }
