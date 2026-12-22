@@ -701,6 +701,15 @@ public sealed partial class Simulation
         return (hp.X1 + 1.3f - i % 3 * 0.65f, hp.Y0 + 0.2f + i % 8 * 0.62f + i % 3 * 0.2f);
     }
 
+    private bool CourseDelivered()
+    {
+        if (Site.AllPlaced) return true;
+        int c = Site.CurrentCourse;
+        for (int b = Plan.CourseStart[c + 1] - 1; b >= Plan.CourseStart[c]; b--) // les derniers livrés sont à la fin
+            if (Blocks.State[b] < BlockState.Positioning) return false;
+        return true;
+    }
+
     private int ChooseRampColumn(bool dismantle)
     {
         int loads = Config.Monument.Ramp.LoadsPerCourse;

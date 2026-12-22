@@ -220,8 +220,14 @@ public sealed class ConstructionSite
         return true;
     }
 
-    /// <summary>Hauteur que les remblayeurs doivent atteindre : l'assise en cours, plus une d'avance.</summary>
-    public int RampTarget => RampRemoval ? 0 : Math.Min(Plan.Courses[CurrentCourse].Layer + 1, RampCourses.Count - 1);
+    /// <summary>
+    /// Hauteur que les remblayeurs doivent atteindre : celle de l'assise en cours, pour que les traîneaux arrivent de
+    /// plain-pied. La rampe ne monte pour l'assise suivante qu'une fois tous les blocs de celle-ci livrés.
+    /// </summary>
+    public int RampTarget => RampRemoval ? 0 : Math.Min(Plan.Courses[CurrentCourse].Layer + (CourseDelivered ? 1 : 0), RampCourses.Count - 1);
+
+    /// <summary>Tous les blocs de l'assise en cours sont à leur place ou aux mains des maçons (recalculé à chaque tick).</summary>
+    public bool CourseDelivered { get; internal set; }
 
     /// <summary>Hauteur desservie actuellement (plus grande assise atteinte).</summary>
     public int RampServedCourse()
