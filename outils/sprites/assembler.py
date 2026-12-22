@@ -193,8 +193,21 @@ def entities():
         for kind in ("rough", "dressed"):
             im = shrink(load(f"hd/obj/obj_block_limestone_1x1_{kind}_v0{k + 1}.png"), (62, 60), 32)
             add(f"block_{kind}_{k}", im, 31, 44, (66, 32))
+    add("sable_mouille", wet_sand(), 46, 23)
     add("corde", rope(128), 0, 2)
     add("pixel", Image.new("RGBA", (8, 8), (255, 255, 255, 255)), 4, 4)
+
+
+def wet_sand(w=92, h=46):
+    """Tache de sable mouillé, au bord irrégulier et plus sombre au centre."""
+    yy, xx = np.mgrid[0:h, 0:w]
+    u, v = (xx - w / 2 + .5) / (w / 2), (yy - h / 2 + .5) / (h / 2)
+    t = np.arctan2(v, u)
+    r = np.hypot(u, v) / (.84 + .07 * np.sin(3 * t + 1) + .05 * np.sin(7 * t) + .03 * np.sin(13 * t + 2))
+    a = np.zeros((h, w, 4), np.uint8)
+    a[..., :3] = (96, 58, 34)
+    a[..., 3] = np.select([r < .62, r < .84, r < 1], [118, 88, 48], 0)
+    return Image.fromarray(a)
 
 
 def rope(length):
