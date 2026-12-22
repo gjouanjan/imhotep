@@ -343,12 +343,12 @@ public sealed partial class Simulation
     {
         var sl = Sledges;
         float dx = sl.DirX[s], dy = sl.DirY[s];
-        float along = 0.95f + 0.45f * (k / 2);
+        float along = 1.15f + 0.45f * (k / 2);
         float side = (k % 2 == 0 ? 0.21f : -0.21f) * (sl.CrewSize == 1 ? 0 : 1);
         return (sl.X[s] + dx * along - dy * side, sl.Y[s] + dy * along + dx * side);
     }
 
-    private const float SledgeGap = 1.75f;
+    private const float SledgeGap = 1.85f;
 
     /// <summary>L'équipe longe la paroi du projet existant au lieu d'y grimper quand la bande libre est étroite.</summary>
     private (float x, float y) OutOfCore(float sx, float sy, (float x, float y) p)
