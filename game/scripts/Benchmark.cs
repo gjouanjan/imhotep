@@ -15,12 +15,13 @@ public partial class Benchmark : Node
     private record Phase(string Name, Vector2 Position, float Zoom, bool Underground);
 
     private readonly List<Phase> _phases = new();
-    private readonly List<(string phase, List<double> frames, List<double> draws, List<double> tick, int visible)> _results = new();
+    private readonly List<(string phase, List<double> frames, List<double> draws, List<double> tick, List<double> script, List<double> cpu, List<double> gpu, int visible)> _results = new();
     private Main _main = null!;
     private float _phaseDuration;
     private int _phaseIndex = -1;
     private double _phaseTime;
-    private List<double> _frames = new(), _draws = new(), _ticks = new();
+    private List<double> _frames = new(), _draws = new(), _ticks = new(), _script = new(), _cpu = new(), _gpu = new();
+    private Rid _viewport;
     private int _visibleMax;
 
     public void Init(Main main, float totalSeconds)
@@ -39,13 +40,15 @@ public partial class Benchmark : Node
         _phases.Add(new Phase("Souterrain (0,8)", gallery, 0.8f, true));
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         Engine.MaxFps = 0;
+        _viewport = GetViewport().GetViewportRid();
+        RenderingServer.ViewportSetMeasureRenderTime(_viewport, true);
         main.Camera.UserControl = false;
         NextPhase();
     }
 
     private void NextPhase()
     {
-        if (_phaseIndex >= 0) _results.Add((_phases[_phaseIndex].Name, _frames, _draws, _ticks, _visibleMax));
+        if (_phaseIndex >= 0) _results.Add((_phases[_phaseIndex].Name, _frames, _draws, _ticks, _script, _cpu, _gpu, _visibleMax));
         _phaseIndex++;
         if (_phaseIndex >= _phases.Count) { Finish(); return; }
         var p = _phases[_phaseIndex];
@@ -53,7 +56,7 @@ public partial class Benchmark : Node
         _main.Camera.TargetZoom = p.Zoom;
         _main.Camera.Zoom = new Vector2(p.Zoom, p.Zoom);
         _main.SetUnderground(p.Underground);
-        _frames = new(); _draws = new(); _ticks = new(); _visibleMax = 0;
+        _frames = new(); _draws = new(); _ticks = new(); _script = new(); _cpu = new(); _gpu = new(); _visibleMax = 0;
         _phaseTime = 0;
     }
 
@@ -66,6 +69,9 @@ public partial class Benchmark : Node
             _frames.Add(delta * 1000.0);
             _draws.Add(Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame));
             _ticks.Add(_main.Sim.Stats.LastTickMs);
+            _script.Add(_main.LogicMs);
+            _cpu.Add(RenderingServer.ViewportGetMeasuredRenderTimeCpu(_viewport) + RenderingServer.GetFrameSetupTimeCpu());
+            _gpu.Add(RenderingServer.ViewportGetMeasuredRenderTimeGpu(_viewport));
             _visibleMax = Math.Max(_visibleMax, _main.Workers.VisibleCount);
         }
         if (_phaseTime >= _phaseDuration) NextPhase();
@@ -85,13 +91,13 @@ public partial class Benchmark : Node
         sb.AppendLine($"- Build : {(OS.IsDebugBuild() ? "debug (éditeur)" : "release (exporté)")}, Godot {Engine.GetVersionInfo()["string"]}");
         if (DisplayServer.GetName() == "headless")
             sb.AppendLine("- **Attention : exécution sans écran (headless), les FPS ne sont pas significatifs.**");
-        sb.AppendLine($"- Scène : {sim.Workers.Count} personnages, {sim.Sledges.Count} traîneaux, {sim.Blocks.Count} blocs dont {sim.Blocks.PlacedCount} posés, {_main.Blocks.SliceCount} tranches, {sim.LooseBlocks.Count} blocs en circulation");
+        sb.AppendLine($"- Scène : {sim.Workers.Count} personnages, {sim.Sledges.Count} traîneaux, {sim.Blocks.Count} blocs dont {sim.Blocks.PlacedCount} posés, {_main.Blocks.DrawnVoxels} dessinés en {_main.Blocks.SliceCount} tranches, {sim.LooseBlocks.Count} blocs en circulation");
         sb.AppendLine();
         sb.AppendLine();
-        sb.AppendLine("| Plan | FPS moyen | FPS 1 % bas | Image moy. (ms) | Image max (ms) | Appels de dessin | Tick simu moy. (ms) | Persos visibles |");
-        sb.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- |");
+        sb.AppendLine("| Plan | FPS moyen | FPS 1 % bas | Image moy. (ms) | Image max (ms) | Appels de dessin | Tick simu moy. (ms) | Logique C# (ms) | Rendu CPU (ms) | Rendu GPU (ms) | Persos visibles |");
+        sb.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
         bool ok = true;
-        foreach (var (phase, frames, draws, ticks, visible) in _results)
+        foreach (var (phase, frames, draws, ticks, script, cpu, gpu, visible) in _results)
         {
             if (frames.Count == 0) continue;
             var sorted = frames.OrderBy(f => f).ToList();
@@ -99,8 +105,8 @@ public partial class Benchmark : Node
             double p99 = sorted[(int)(sorted.Count * 0.99) - (sorted.Count >= 100 ? 1 : 0)];
             double fpsAvg = 1000.0 / avg, fpsLow = 1000.0 / p99;
             if (fpsLow < 60) ok = false;
-            sb.AppendLine(string.Format(inv, "| {0} | {1:F0} | {2:F0} | {3:F2} | {4:F2} | {5:F0} | {6:F3} | {7} |",
-                phase, fpsAvg, fpsLow, avg, sorted[^1], draws.Average(), ticks.Average(), visible));
+            sb.AppendLine(string.Format(inv, "| {0} | {1:F0} | {2:F0} | {3:F2} | {4:F2} | {5:F0} | {6:F3} | {7:F2} | {8:F2} | {9:F2} | {10} |",
+                phase, fpsAvg, fpsLow, avg, sorted[^1], draws.Average(), ticks.Average(), script.Average(), cpu.Average(), gpu.Average(), visible));
         }
 
         // Sauvegarde et chargement chronométrés sur l'état courant.

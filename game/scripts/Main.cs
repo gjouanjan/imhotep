@@ -23,6 +23,9 @@ public partial class Main : Node2D
     public WorkerRenderer Workers { get; private set; } = null!;
     public LogisticsRenderer Logistics { get; private set; } = null!;
 
+    /// <summary>Durée de la dernière image côté C# : simulation et mise à jour des sprites, hors rendu du moteur.</summary>
+    public double LogicMs { get; private set; }
+
     private GroundRenderer _ground = null!;
     private Node2D _entities = null!;
     private PerfHud _hud = null!;
@@ -131,10 +134,11 @@ public partial class Main : Node2D
         Blocks.Init(sim.Blocks, sim.Site, sim.Plan, _entities);
         Workers = new WorkerRenderer { Name = "Personnages" };
         AddChild(Workers);
-        Workers.Init(sim.Workers, _entities);
+        var atlas = EntityAtlas.Build();
+        Workers.Init(sim.Workers, atlas, _entities);
         Logistics = new LogisticsRenderer { Name = "Logistique" };
         AddChild(Logistics);
-        Logistics.Init(sim, Workers, _entities);
+        Logistics.Init(sim, Workers, atlas, _entities);
         SetUnderground(_underground);
     }
 
@@ -150,10 +154,12 @@ public partial class Main : Node2D
 
     public override void _Process(double delta)
     {
+        long start = Stopwatch.GetTimestamp();
         _alpha = Sim.Advance(delta);
         Blocks.Refresh();
         Workers.UpdateSprites(_alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X);
-        Logistics.UpdateSprites(_alpha, Camera.VisibleWorldRect());
+        Logistics.UpdateSprites(_alpha, Camera.VisibleWorldRect(), Camera.Zoom.X);
+        LogicMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
         _autosaveTimer -= delta;
         if (_autosaveTimer <= 0 && (_autosaveTask == null || _autosaveTask.IsCompleted))

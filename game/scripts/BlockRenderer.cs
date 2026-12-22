@@ -10,15 +10,18 @@ namespace Imhotep.Game;
 /// (même x + y + assise). Le tri est exact : la rampe s'appuie sur les gradins et les personnages
 /// s'intercalent entre les tranches, devant ou derrière chaque bloc.
 /// Une tranche n'est reconstruite que lorsqu'un de ses blocs change d'état ou que la rampe bouge.
+/// Un bloc dont les trois faces visibles sont couvertes par ses voisins n'est pas dessiné.
 /// </summary>
 public partial class BlockRenderer : Node
 {
     private BlockStore _blocks = null!;
     private ConstructionSite _site = null!;
+    private MonumentPlan _plan = null!;
     private Node2D _ySortParent = null!;
     private readonly Dictionary<int, MultiMeshInstance2D> _slices = new();
     private readonly Dictionary<int, List<(Vector2 pos, Color color)>> _ramp = new();
     private readonly List<int> _dirty = new();
+    private readonly HashSet<int> _toRebuild = new();
     private readonly List<(Vector2 pos, Color color)> _voxels = new();
     private int _rampVersion = -1;
     private ArrayMesh _quad = null!;
@@ -28,11 +31,14 @@ public partial class BlockRenderer : Node
 
     public int SliceCount => _slices.Count;
     public int LastRebuiltSlices { get; private set; }
+    /// <summary>Blocs et tronçons de rampe réellement dessinés (les blocs enfouis sont exclus).</summary>
+    public int DrawnVoxels => _slices.Values.Sum(s => s.Multimesh.VisibleInstanceCount);
 
     public void Init(BlockStore blocks, ConstructionSite site, MonumentPlan plan, Node2D ySortParent)
     {
         _blocks = blocks;
         _site = site;
+        _plan = plan;
         _ySortParent = ySortParent;
         _texture = ArtFactory.Block();
         _quad = MakeQuad(Iso.BlockW, Iso.BlockSpriteH);
@@ -50,10 +56,28 @@ public partial class BlockRenderer : Node
         {
             _rampVersion = _site.RampVersion;
             RebuildRamp();
-            foreach (int k in _ramp.Keys) if (!_dirty.Contains(k)) _dirty.Add(k);
+            _dirty.AddRange(_ramp.Keys);
         }
-        foreach (int key in _dirty) Rebuild(key);
+        if (_dirty.Count == 0) return;
+        // Un bloc posé peut en enfouir d'autres, toujours dans la tranche juste derrière la sienne.
+        _toRebuild.Clear();
+        foreach (int key in _dirty) { _toRebuild.Add(key); _toRebuild.Add(key - 1); }
+        foreach (int key in _toRebuild) Rebuild(key);
     }
+
+    private bool IsSolid(int bx, int by, int layer)
+    {
+        int c = bx - _site.RampMinX;
+        if (c >= 0 && c < _site.RampColumns && by >= _site.BandY0 && by < _site.BandY0 + _site.BandWidth
+            && layer >= _site.RampBase[c] && layer < _site.RampTop[c]) return true;
+        if (layer >= _plan.Courses.Count) return false;
+        int id = _plan.BlockIdAt(bx, by, layer);
+        return id >= 0 && _blocks.IsInMonument(id);
+    }
+
+    /// <summary>Vrai si le dessus et les deux faces tournées vers la caméra sont couverts.</summary>
+    private bool IsBuried(int bx, int by, int layer) =>
+        IsSolid(bx + 1, by, layer) && IsSolid(bx, by + 1, layer) && IsSolid(bx, by, layer + 1);
 
     private void RebuildRamp()
     {
@@ -66,6 +90,7 @@ public partial class BlockRenderer : Node
                 {
                     int key = BlockStore.SliceKey(bx, by, layer);
                     if (!_ramp.TryGetValue(key, out var list)) _ramp[key] = list = new();
+                    if (IsBuried(bx, by, layer)) continue;
                     float n = ((bx * 73 + by * 151 + layer * 31) % 17) / 17f;
                     list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), RampColor.Darkened(n * 0.12f)));
                 }
@@ -94,7 +119,7 @@ public partial class BlockRenderer : Node
         _voxels.Clear();
         foreach (int id in _blocks.BlocksInSlice(key))
         {
-            if (!_blocks.IsInMonument(id)) continue;
+            if (!_blocks.IsInMonument(id) || IsBuried(_blocks.BX[id], _blocks.BY[id], _blocks.Layer[id])) continue;
             float q = _blocks.Quality[id] / 255f;
             var tint = _materialTint[_blocks.Material[id]].Darkened((1f - q) * 0.25f);
             // Parement encore brut : légèrement plus sombre tant qu'il n'est pas dressé.
@@ -113,6 +138,7 @@ public partial class BlockRenderer : Node
             mm.SetInstanceColor(n, _voxels[n].color);
         }
         mm.VisibleInstanceCount = _voxels.Count;
+        node.Visible = _visible && _voxels.Count > 0;
         LastRebuiltSlices++;
     }
 
@@ -121,7 +147,7 @@ public partial class BlockRenderer : Node
     public void SetVisible(bool visible)
     {
         _visible = visible;
-        foreach (var node in _slices.Values) node.Visible = visible;
+        foreach (var node in _slices.Values) node.Visible = visible && node.Multimesh.VisibleInstanceCount > 0;
     }
 
     private static ArrayMesh MakeQuad(float w, float h)
