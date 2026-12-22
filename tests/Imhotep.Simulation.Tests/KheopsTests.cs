@@ -62,13 +62,35 @@ public class KheopsTests
         Assert.InRange(top, 38, 43);
     }
 
+    /// <summary>Le chantier entier, en tronçons qui se suivent et avancent en parallèle : aucun ne doit rester coincé, quelle que soit l'assise.</summary>
     [Fact]
-    public void Kheops_est_bati_puis_lisse_du_sommet_vers_la_base()
+    public void Le_chantier_de_Kheops_avance_a_toutes_les_assises()
     {
-        var sim = new Simulation(TestData.KheopsSite);
+        float[] cuts = { 0f, 0.08f, 0.2f, 0.32f, 0.44f, 0.56f, 0.68f, 0.78f, 0.88f, 0.96f, 1f };
+        var report = new string[cuts.Length - 1];
+        Parallel.For(0, cuts.Length - 1, k =>
+        {
+            var sim = new Simulation(TestData.KheopsSite with { PrebuiltFraction = cuts[k] });
+            int goal = (int)(cuts[k + 1] * sim.Blocks.Count), last = -1, idle = 0, minutes = 0;
+            for (; sim.Blocks.PlacedCount < goal && idle < 15; minutes++)
+            {
+                last = sim.Blocks.PlacedCount;
+                for (int t = 0; t < 1200; t++) sim.Step();
+                idle = sim.Blocks.PlacedCount == last ? idle + 1 : 0;
+            }
+            report[k] = $"{cuts[k]:P0} à {cuts[k + 1]:P0} : {minutes} min, {sim.Blocks.PlacedCount}/{goal}{(idle > 0 ? ", COINCÉ à l'assise " + (sim.Site.CurrentCourse + 1) : "")}";
+        });
+        foreach (var line in report) _out.WriteLine(line);
+        Assert.DoesNotContain(report, l => l.Contains("COINCÉ"));
+    }
+
+    [Fact]
+    public void Kheops_finit_en_pointe_puis_est_lisse_du_sommet_vers_la_base()
+    {
+        var sim = new Simulation(TestData.KheopsSite with { PrebuiltFraction = 0.97f });
         long t = 0, placed = 0;
         bool saved = false;
-        const long limit = 20L * 60 * 3000;
+        const long limit = 20L * 60 * 1200;
         while (!sim.IsComplete && t < limit)
         {
             sim.Step();
