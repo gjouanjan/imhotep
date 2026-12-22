@@ -21,7 +21,7 @@ public partial class CampaignMapHud : CanvasLayer
     private AtlasTexture _picture = null!;
     private TextureRect _image = null!;
     private Label _region = null!;
-    private Button _action = null!, _enter = null!, _colorButton = null!;
+    private Button _action = null!, _restart = null!, _enter = null!, _colorButton = null!;
     private readonly Dictionary<string, EraTile> _eras = new();
     private readonly List<Control> _panels = new();
     private string? _chosen;
@@ -105,6 +105,10 @@ public partial class CampaignMapHud : CanvasLayer
         _action.AddThemeFontSizeOverride("font_size", 23);
         _action.Pressed += () => { if (_chosen != null) _map.Launch(_chosen); };
         site.AddChild(_action);
+        _restart = AddButton(site, "Recommencer depuis le début", () => { if (_chosen != null) _map.Launch(_chosen, restart: true); });
+        _restart.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        _restart.TooltipText = "Ouvre un chantier neuf. L'ancien est mis de côté dans le dossier des sauvegardes.";
+        MapStyle.Carve(_restart);
         _enter = AddButton(site, "Entrer sur le site", () => { if (_scene.Length > 0) GetTree().ChangeSceneToFile(_scene); });
         MapStyle.Carve(_enter);
     }
@@ -280,6 +284,7 @@ public partial class CampaignMapHud : CanvasLayer
         _status.AddThemeColorOverride("font_color", color);
         _action.Visible = playable && state != MonumentState.Locked;
         _action.Text = state == MonumentState.Completed ? "Revoir le chantier" : CampaignSession.HasSavedSite(m.Id) ? "Reprendre le chantier" : "Ouvrir le chantier";
+        _restart.Visible = _action.Visible && CampaignSession.CanRestart(m.Id);
         // Le conteneur ne rétrécit pas seul quand le nouveau texte est plus court.
         _sitePanel.ResetSize();
     }

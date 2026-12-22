@@ -54,6 +54,9 @@ public sealed class BlockStore
     /// <summary>Avancement du travail en cours (taille, ajustement, finition), 0–1.</summary>
     public readonly float[] Progress;
 
+    /// <summary>Position du bloc que les maçons poussent sur l'assise, en tuiles, et position au tick précédent.</summary>
+    public readonly float[] MX, MY, PrevMX, PrevMY;
+
     public int PlacedCount { get; private set; }
     public int FinishedCount { get; private set; }
 
@@ -67,6 +70,7 @@ public sealed class BlockStore
         Material = new byte[count]; Casing = new bool[count]; Quality = new byte[count]; WeightTons = new float[count];
         State = new BlockState[count]; Where = new BlockSite[count]; Slot = new short[count];
         Holder = new int[count]; Progress = new float[count];
+        MX = new float[count]; MY = new float[count]; PrevMX = new float[count]; PrevMY = new float[count];
         Array.Fill(Slot, (short)-1);
         Array.Fill(Holder, -1);
     }

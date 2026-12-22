@@ -53,7 +53,7 @@ par métier. Un clic gauche sur un bloc ouvre sa fiche (pierre, poids, destinati
 
 Comme sur le vrai chantier (étapes M1, P1 et P2 de J.-Ph. Lauer), Imhotep change d'avis en cours de route : un mastaba,
 puis une pyramide à quatre gradins qui l'enveloppe, puis la pyramide à six gradins. À chaque changement, la rampe est
-démontée puis rebâtie. Les étapes sont décrites par le bloc facultatif `projets` de `djeser.json`.
+démontée puis rebâtie. Elle reste à hauteur du travail : on ne la monte que lorsque l'assise en cours est entièrement livrée. Les étapes sont décrites par le bloc facultatif `projets` de `djeser.json`.
 
 ![La pyramide à six gradins enveloppe celle à quatre gradins](docs/captures/projets.png)
 
@@ -155,7 +155,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | C | Ouvrir ou refermer la pyramide |
 | K | Connaissances du chantier |
 | T | Atelier du tailleur (mini-jeu) |
-| Espace, 1, 2, 3, 4 | Pause et vitesses ×1, ×2, ×3, ×5 |
+| Espace, 1 à 6 | Pause et vitesses ×1, ×2, ×3, ×5, ×10, ×20 |
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |

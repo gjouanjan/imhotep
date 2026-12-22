@@ -325,10 +325,11 @@ public partial class CampaignMap : Node2D
         _hud.RefreshColorButton();
     }
 
-    public void Launch(string monument)
+    public void Launch(string monument, bool restart = false)
     {
-        if (CampaignSession.IsPlayable(monument) && Progress.StateOf(monument) != MonumentState.Locked)
-            CampaignSession.OpenSite(GetTree(), monument);
+        if (!CampaignSession.IsPlayable(monument) || Progress.StateOf(monument) == MonumentState.Locked) return;
+        if (restart) CampaignSession.ShelveSite(monument);
+        CampaignSession.OpenSite(GetTree(), monument);
     }
 
     public override void _UnhandledInput(InputEvent @event)

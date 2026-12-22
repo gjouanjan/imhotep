@@ -66,6 +66,15 @@ public static class CampaignSession
 
     public static bool HasSavedSite(string id) => File.Exists(SitePath(id));
 
+    /// <summary>Le chantier de ce monument peut-il être recommencé depuis la carte ? (les tombes ont leur bouton dans la vallée)</summary>
+    public static bool CanRestart(string id) => HasSavedSite(id) && SceneOf(id) == SiteScene;
+
+    /// <summary>Met de côté le chantier interrompu, sans l'effacer : chantier_&lt;id&gt;.precedent.imhsave.</summary>
+    public static void ShelveSite(string id)
+    {
+        if (HasSavedSite(id)) File.Move(SitePath(id), Path.Combine(SaveDir, $"chantier_{id}.precedent.imhsave"), overwrite: true);
+    }
+
     public static void OpenSite(SceneTree tree, string monumentId)
     {
         CurrentMonument = monumentId;

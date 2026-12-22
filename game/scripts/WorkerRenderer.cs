@@ -87,12 +87,29 @@ public partial class WorkerRenderer : Node
         return (Iso.ToScreen(x + o.X, y + o.Y), z);
     }
 
+    // Point de l'épaule où la corde quitte le haleur, en pixels depuis ses pieds, pour s, se, e, ne, n (en marche puis à l'arrêt).
+    private static readonly Vector2[] PullShoulder = { new(-8, -53), new(-12, -53), new(1, -52), new(4, -51), new(8, -52) };
+    private static readonly Vector2[] StandShoulder = { new(-10, -51), new(-5, -53), new(-6, -52), new(3, -53), new(9, -52) };
+
+    /// <summary>Épaule d'un haleur à l'écran : c'est là que sa corde est tenue.</summary>
+    public Vector2 RopeShoulder(int i, float alpha)
+    {
+        var (ground, z) = Interpolated(i, alpha);
+        int dir = _dir[i];
+        var p = (_image[i].clip == _pull ? PullShoulder : StandShoulder)[dir > 4 ? 8 - dir : dir];
+        return ground + new Vector2(Clip.Mirrored(dir) ? -p.X : p.X, p.Y - z * LayerPx);
+    }
+
     /// <summary>Animation, cadence (images par seconde) et direction imposée (-1 = garder celle de la marche).</summary>
     private (Clip clip, float fps, int dir) Choose(int i)
     {
         var w = _workers;
         var role = w.Role[i];
         bool loaded = w.Carry[i] == -2;
+        if (w.State[i] == WorkerState.Pushing) return (_pull, 8f, -1); // penché en avant, il pousse
+        if (w.State[i] == WorkerState.InTeam && _sledges != null && w.Task[i] >= 0 && _sledges.State[w.Task[i]] == SledgeState.Unloading && (w.X[i] != w.PrevX[i] || w.Y[i] != w.PrevY[i]))
+            return (_walk, 10f, -1); // il fait le tour du traîneau, corde lâchée
+        if (Crowd.SteppingAside(i) != Vector2.Zero) return (_walk, 8f, -1);
         if (w.State[i] == WorkerState.InTeam)
             return w.X[i] != w.PrevX[i] || w.Y[i] != w.PrevY[i] ? (_pull, 10f, -1) : (_pullStand, 1f, -1);
         if (w.IsMoving(i)) return loaded ? (_carry, 10f, -1) : (_walk, 10f, -1);
@@ -124,8 +141,8 @@ public partial class WorkerRenderer : Node
     /// <summary>Dans une tombe, on travaille la paroi du fond : à gauche ou à droite, vu de trois quarts dos.</summary>
     private static int WallSide(int i) => i % 2 == 0 ? 3 : 5;
 
-    /// <summary>« gameSpeed » règle la cadence : les gestes s'arrêtent quand le jeu est en pause.</summary>
-    public void UpdateSprites(float alpha, double delta, Rect2 visibleWorldRect, float zoom, int gameSpeed = 1)
+    /// <summary>« gameSpeed » règle la cadence des gestes, qui s'arrêtent en pause ; « pace », la vitesse des déplacements.</summary>
+    public void UpdateSprites(float alpha, double delta, Rect2 visibleWorldRect, float zoom, int gameSpeed = 1, float? pace = null)
     {
         _time += (float)delta * Math.Min(gameSpeed, 3);
         _frameIndex++;
@@ -134,7 +151,7 @@ public partial class WorkerRenderer : Node
         var w = _workers;
         var cull = visibleWorldRect.Grow(96);
         int level = Underground ? Grid.Underground : Grid.Surface;
-        if (gameSpeed > 0) Crowd.Update((float)delta * gameSpeed, level);
+        if (gameSpeed > 0) Crowd.Update((float)delta * (pace ?? gameSpeed), level);
 
         for (int i = 0; i < w.Count; i++)
         {
@@ -183,10 +200,11 @@ public partial class WorkerRenderer : Node
     {
         var w = _workers;
         float dx = w.X[i] - w.PrevX[i], dy = w.Y[i] - w.PrevY[i];
-        if (_sledges != null && w.State[i] == WorkerState.InTeam && w.Task[i] >= 0)
+        if (_sledges != null && w.State[i] == WorkerState.InTeam && w.Task[i] >= 0 && Mathf.Abs(dx) + Mathf.Abs(dy) < 0.02f)
         {
-            dx = _sledges.DirX[w.Task[i]]; dy = _sledges.DirY[w.Task[i]];
+            dx = _sledges.HeadX[w.Task[i]]; dy = _sledges.HeadY[w.Task[i]];
         }
+        if (Crowd.SteppingAside(i) is var aside && aside != Vector2.Zero) { dx = aside.X; dy = aside.Y; }
         if (Mathf.Abs(dx) + Mathf.Abs(dy) < 0.004f) return;
         if (Clip.ShouldTurn(_dir[i], dx, dy)) _dir[i] = Clip.Direction(dx, dy);
     }

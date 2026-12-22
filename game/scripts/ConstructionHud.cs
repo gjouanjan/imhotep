@@ -117,10 +117,17 @@ public partial class ConstructionHud : CanvasLayer
         TombUi.Button(grid, " + ", () => { _main.Sim.RequestRoleChange(Role.Reserve, role); _refresh = 0; }).TooltipText = "Affecter un ouvrier de la réserve";
     }
 
+    /// <summary>Durée du chantier, comptée telle quelle : « 2 h 05 min », ou « 4 min 12 s » la première heure.</summary>
+    public static string Duration(double seconds)
+    {
+        int t = (int)seconds;
+        return t >= 3600 ? $"{t / 3600} h {t / 60 % 60:00} min" : $"{t / 60} min {t % 60:00} s";
+    }
+
     public override void _Process(double delta)
     {
         var sim = _main.Sim;
-        _speed.Text = sim.Speed == 0 ? "⏸ Pause" : $"Vitesse ×{sim.Speed}   ·   {(int)(sim.GameSeconds / 60)} min {(int)sim.GameSeconds % 60:00} s";
+        _speed.Text = sim.Speed == 0 ? "⏸ Pause" : $"Vitesse ×{sim.Speed} (touches 1 à {sim.SpeedLevels.Length})   ·   {Duration(sim.SiteSeconds)}";
         _refresh -= delta;
         if (_refresh > 0) return;
         _refresh = 0.25;
@@ -143,7 +150,7 @@ public partial class ConstructionHud : CanvasLayer
         for (int s = 0; s < sim.Sledges.Count; s++)
         {
             if (sim.Sledges.Job[s] != SledgeJob.None) busySledges++;
-            if (sim.Sledges.CrewCount(s) == sim.Sledges.CrewSize) crewed++;
+            if (sim.Sledges.CrewCount(s) == sim.Sledges.Size[s]) crewed++;
         }
         int Used(int[] a) => a.Count(v => v >= 0);
         string boat = site.Boat switch
@@ -194,8 +201,8 @@ public partial class ConstructionHud : CanvasLayer
         }
         _announce -= 0.25;
         _banner.Visible = (complete || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
-        if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = sim.GameSeconds; } // le chronomètre s'arrête à l'achèvement
+        if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = (float)sim.SiteSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
-            _banner.GetNode<Label>("Texte").Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {(int)(_doneAt / 60)} min de jeu.";
+            _banner.GetNode<Label>("Texte").Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {Duration(_doneAt)} de chantier.";
     }
 }

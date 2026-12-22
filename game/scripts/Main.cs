@@ -22,6 +22,7 @@ public partial class Main : Node2D, IMonumentScene
     public BlockRenderer Blocks { get; private set; } = null!;
     public WorkerRenderer Workers { get; private set; } = null!;
     public LogisticsRenderer Logistics { get; private set; } = null!;
+    private WaterBearers _water = null!;
     public Scenery Scenery { get; private set; } = null!;
 
     /// <summary>Durée de la dernière image côté C# : simulation et mise à jour des sprites, hors rendu du moteur.</summary>
@@ -69,7 +70,7 @@ public partial class Main : Node2D, IMonumentScene
         {
             Monument = LoadMonument(monumentId),
             Workers = GetInt(args, "workers", bench ? 500 : 220),
-            Sledges = GetInt(args, "sledges", bench ? 60 : 44),
+            Sledges = GetInt(args, "sledges", bench ? 60 : Simulation.Simulation.MaxTeams),
             PrebuiltFraction = GetFloat(args, "prebuilt", bench ? 0.8f : 0f),
             Seed = (uint)GetInt(args, "seed", 1234),
             Skills = bench ? null : LoadSkills(),
@@ -175,6 +176,7 @@ public partial class Main : Node2D, IMonumentScene
         Blocks?.QueueFree();
         Workers?.QueueFree();
         Logistics?.QueueFree();
+        _water?.QueueFree();
         Scenery?.QueueFree();
         Cutaway?.QueueFree();
         Cutaway = null;
@@ -196,6 +198,9 @@ public partial class Main : Node2D, IMonumentScene
         Logistics = new LogisticsRenderer { Name = "Logistique" };
         AddChild(Logistics);
         Logistics.Init(sim, Workers, _entities);
+        _water = new WaterBearers { Name = "Verseurs" };
+        AddChild(_water);
+        _water.Init(sim, Workers, _entities);
         Scenery = new Scenery { Name = "Decor" };
         AddChild(Scenery);
         Scenery.Init(sim, _entities);
@@ -297,9 +302,10 @@ public partial class Main : Node2D, IMonumentScene
         float zoom = Camera.Zoom.X;
         _entities.TextureFilter = SpriteBank.FilterFor(zoom);
         Workers.Celebrate = Sim.IsComplete;
-        Workers.UpdateSprites(_alpha, delta, view, zoom, Sim.Speed);
+        Workers.UpdateSprites(_alpha, delta, view, zoom, Sim.Speed, Sim.Pace);
         Logistics.UpdateSprites(_alpha, view, zoom);
-        Scenery.Refresh(delta, view, Sim.Speed);
+        _water.UpdateSprites(_alpha, delta, view, !_underground, Sim.Pace);
+        Scenery.Refresh(delta, view, Sim.Speed, Sim.Pace);
         _ground.Refresh(delta, view, zoom, Sim.Speed);
         Cutaway?.Refresh(delta, _alpha, Sim.Speed);
         LogicMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -341,10 +347,7 @@ public partial class Main : Node2D, IMonumentScene
             case Key.Tab: Show(Cutaway == null ? _underground ? SiteView.Outside : SiteView.Inside : (SiteView)(((int)Cutaway.View + 1) % 3)); break;
             case Key.C: if (Cutaway?.View != SiteView.Inside) Opened = !Opened; break;
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
-            case Key.Key1: Sim.Speed = 1; break;
-            case Key.Key2: Sim.Speed = 2; break;
-            case Key.Key3: Sim.Speed = 3; break;
-            case Key.Key4: Sim.Speed = 5; break;
+            case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < Sim.SpeedLevels.Length: Sim.Speed = Sim.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
             case Key.Escape: Logistics.SelectedBlock = -1; if (Cutaway != null) Cutaway.Interior.SelectedRoom = -1; break;
             case Key.T: ToggleWorkshop(); break;
             case Key.K: _tools.ToggleSkills(); break;
