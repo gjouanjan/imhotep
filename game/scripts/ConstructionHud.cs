@@ -193,7 +193,7 @@ public partial class ConstructionHud : CanvasLayer
             _banner.GetNode<Label>("Texte").Text = $"Nouveau projet : {plan.StageName(_stage)}\n{plan.StageAnnouncement(_stage)}";
         }
         _announce -= 0.25;
-        _banner.Visible = complete || _announce > 0;
+        _banner.Visible = (complete || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
         if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = sim.GameSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
             _banner.GetNode<Label>("Texte").Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {(int)(_doneAt / 60)} min de jeu.";

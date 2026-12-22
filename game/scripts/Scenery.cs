@@ -20,6 +20,7 @@ public partial class Scenery : Node
     private readonly List<(Sprite2D sprite, string name)> _annexes = new();
     private readonly List<Sprite2D> _heap = new();
     private readonly HashSet<(int, int)> _taken = new();
+    private readonly List<Sprite2D> _water = new();
     private int _heapLevel = -1, _annexStage = -1, _lit = -1;
     private float _time;
     private bool _underground;
@@ -52,6 +53,9 @@ public partial class Scenery : Node
             _deep.Visible = value;
         }
     }
+
+    /// <summary>Opacité des oiseaux, qui passent au-dessus de tout.</summary>
+    public float Sky { set => _sky.Modulate = new Color(1, 1, 1, value); }
 
     public void Init(Simulation.Simulation sim, Node2D entities)
     {
@@ -246,10 +250,11 @@ public partial class Scenery : Node
         Walker("scribe_stand", "scribe_write", 0f, 0f, 7, (q.X0 + 1.4f, q.Y0 + 1.6f));
         Walker("architecte_walk", "architecte_plan", 1.0f, 9f, 1, (_sim.Plan.TileX0 - 0.5f, quayY - 0.9f), (_sim.Plan.TileX0 + 5.5f, quayY - 0.9f), (_sim.Plan.TileX0 + 2.5f, quayY - 0.8f));
         Walker("pretre_stand", "pretre_stand", 0f, 0f, 0, (_sim.Plan.TileX0 + _sim.Plan.TileW / 2f + 1.6f, _sim.Plan.TileY0 + _sim.Plan.TileD + 5.7f));
-        // Porteurs d'eau : ils mouillent la piste devant les traîneaux.
+        // Porteurs d'eau : ils mouillent la piste devant les traîneaux, une fois la technique comprise.
         Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (22f, ey + 7.6f), (26f, ey + 7.6f), (ex - 13.5f, ey + 7.6f));
         Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (ex + 1.3f, ey + 6.6f), (ex + 1.3f, ey + 2.6f));
         Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (q.X0 - 3f, quayY + 1.4f), (ex + 9f, quayY + 1.4f), (ex + 4f, quayY + 1.4f));
+        _water.AddRange(_strollers.TakeLast(3).Select(w => w.Sprite));
         // Ânes de bât entre le quai et le village, et le chien du camp.
         int vy = yd.Y1 + 11;
         Walker("ane_pack_walk", "ane_pack_walk", 1.3f, 0f, -1, (q.X0 - 1f, quayY + 2.4f), (ex + 8f, vy + 1f), (ex - 10f, vy + 1f), (ex + 8f, vy + 1.6f));
@@ -299,6 +304,8 @@ public partial class Scenery : Node
             b.Sprite.Position = Iso.ToScreen(b.X, b.Y) + new Vector2(0, 2f * Mathf.Sin(_time * 1.4f + b.X));
             SpriteBank.Show(b.Sprite, SpriteBank.Get(b.Name), b.Flip);
         }
+        bool wet = _sim.Skills?.Has("sable_mouille") ?? true;
+        foreach (var s in _water) s.SelfModulate = wet ? Colors.White : Colors.Transparent;
         Heap();
         Annexes();
     }

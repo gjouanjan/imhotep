@@ -250,7 +250,7 @@ public partial class TombRenderer : Node2D
     }
 
     /// <summary>Case de sol : la texture suit le plan horizontal, elle continue donc d'une case à l'autre même en pente.</summary>
-    private static void Tile(Node2D node, Texture2D ground, int x, int y, Vector2 a, Vector2 b, Vector2 d, Vector2 e, Color ca, Color cb, Color cd, Color ce)
+    internal static void Tile(Node2D node, Texture2D ground, int x, int y, Vector2 a, Vector2 b, Vector2 d, Vector2 e, Color ca, Color cb, Color cd, Color ce)
     {
         static Vector2 Uv(int x, int y) => Iso.ToScreen(x, y) / new Vector2(512, 256);
         node.DrawPolygon(new[] { a, b, d, e }, new[] { ca, cb, cd, ce }, new[] { Uv(x, y), Uv(x + 1, y), Uv(x + 1, y + 1), Uv(x, y + 1) }, ground);
@@ -287,7 +287,7 @@ public partial class TombRenderer : Node2D
         }
     }
 
-    private static void Lip(Node2D node, Vector2 p, Vector2 q)
+    internal static void Lip(Node2D node, Vector2 p, Vector2 q)
     {
         var down = new Vector2(0, 12);
         node.DrawColoredPolygon(new[] { p, q, q + down, p + down }, RockLip);

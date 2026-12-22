@@ -33,7 +33,10 @@ public partial class Main : Node2D, IMonumentScene
     private PerfHud _hud = null!;
     private ConstructionHud _construction = null!;
     private KnowledgeLayer _knowledge = null!;
+    private SiteTools _tools = null!;
     private bool _underground;
+    /// <summary>Coupe et vues intérieures ; null si le monument n'a pas d'appartements décrits.</summary>
+    public CutawayView? Cutaway { get; private set; }
 
     string IMonumentScene.MonumentId => Sim.Plan.Definition.Id;
     bool IMonumentScene.MonumentComplete => Sim.IsComplete;
@@ -70,11 +73,14 @@ public partial class Main : Node2D, IMonumentScene
             Sledges = GetInt(args, "sledges", bench ? 60 : 44),
             PrebuiltFraction = GetFloat(args, "prebuilt", bench ? 0.8f : 0f),
             Seed = (uint)GetInt(args, "seed", 1234),
+            Skills = bench ? null : LoadSkills(),
         };
         GD.Print($"Imhotep : {config.Monument.Name}, {config.Workers} personnages, {config.Sledges} traîneaux, graine {config.Seed}");
         var sw = Stopwatch.StartNew();
         // Ouvert depuis la carte : le chantier interrompu reprend là où il en était.
-        Build((campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null) ?? new Simulation.Simulation(config));
+        var saved = campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null;
+        saved?.AttachSkills(LoadSkills()); // chantier commencé avant l'arrivée des connaissances
+        Build(saved ?? new Simulation.Simulation(config));
         GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
 
         Camera = new IsoCamera { Name = "Camera" };
@@ -88,6 +94,9 @@ public partial class Main : Node2D, IMonumentScene
         _construction = new ConstructionHud { Name = "Chantier" };
         _construction.Init(this);
         AddChild(_construction);
+        _tools = new SiteTools { Name = "Outils" };
+        _tools.Init(this, campaignId != null);
+        AddChild(_tools);
         if (campaignId != null)
         {
             var back = new CampaignReturn { Name = "RetourCarte" };
@@ -112,7 +121,7 @@ public partial class Main : Node2D, IMonumentScene
                 _ => Camera.Position,
             };
 
-        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; _knowledge.HideHud(); }
+        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; _tools.HideHud(); _knowledge.HideHud(); }
         if (args.ContainsKey("perf")) _hud.Visible = true;
         if (args.TryGetValue("speed", out var speedArg)) Sim.Speed = int.Parse(speedArg, CultureInfo.InvariantCulture);
         if (args.TryGetValue("advance", out var adv))
@@ -126,6 +135,18 @@ public partial class Main : Node2D, IMonumentScene
         if (args.ContainsKey("select")) Logistics.SelectedBlock = GetInt(args, "select", -1);
         if (args.ContainsKey("reload")) { QuickSave(); QuickLoad(); GD.Print(_lastSaveInfo); }
 
+        if (args.ContainsKey("open")) Opened = true;
+        if (args.ContainsKey("learn")) for (int k = 0; k < Sim.Skills?.Progress.Length; k++) Sim.Skills.Learn(k, 1f, "");
+        if (args.TryGetValue("dig", out var dig))
+        {
+            // Captures : appartements creusés et parés sans attendre.
+            foreach (int c in Sim.DigPlan.Take((int)(Sim.DigPlan.Count * float.Parse(dig, CultureInfo.InvariantCulture)))) Sim.Grid.Cells[c] = Terrain.Gallery;
+            if (dig == "1") foreach (int c in Sim.FinishPlan) Sim.Grid.Cells[c] = Terrain.Adorned;
+            Sim.Grid.LevelVersion[Grid.Underground]++;
+        }
+        if (args.TryGetValue("essai", out var trial)) { Sim.StartTrial(Sim.Skills!.Catalogue.IndexOf(trial)); for (int t = 0; t < 25 * Sim.Config.TickRate; t++) Sim.Step(); Camera.Position = Iso.ToScreen(Sim.TrialGround.X, Sim.TrialGround.Y); }
+        if (args.TryGetValue("atelier", out var stone)) DemoWorkshop(stone);
+        if (args.ContainsKey("connaissances")) _tools.ToggleSkills();
         if (args.TryGetValue("screenshot", out var shotPath)) CaptureLater(shotPath, GetFloat(args, "shot-delay", 3f), GetFloat(args, "zoom", 0.5f), args.ContainsKey("underground"));
 
         if (args.TryGetValue("bench", out var benchSeconds))
@@ -135,6 +156,9 @@ public partial class Main : Node2D, IMonumentScene
             benchmark.Init(this, float.Parse(benchSeconds, CultureInfo.InvariantCulture));
         }
     }
+
+    private static Simulation.Skills.SkillCatalogue LoadSkills() =>
+        Simulation.Skills.SkillCatalogue.FromJson(Godot.FileAccess.GetFileAsString("res://data/connaissances.json"));
 
     /// <summary>Lit une définition de monument fournie avec le jeu (res://data/monuments/&lt;id&gt;.json).</summary>
     private static MonumentDefinition LoadMonument(string id)
@@ -154,6 +178,8 @@ public partial class Main : Node2D, IMonumentScene
         Logistics?.QueueFree();
         _water?.QueueFree();
         Scenery?.QueueFree();
+        Cutaway?.QueueFree();
+        Cutaway = null;
 
         Sim = sim;
         _ground = new GroundRenderer { Name = "Sol", ZIndex = -10 };
@@ -178,7 +204,81 @@ public partial class Main : Node2D, IMonumentScene
         Scenery = new Scenery { Name = "Decor" };
         AddChild(Scenery);
         Scenery.Init(sim, _entities);
+        if (sim.Config.Monument.Substructure != null)
+        {
+            _underground = false;
+            Cutaway = new CutawayView { Name = "Coupe" };
+            AddChild(Cutaway);
+            Cutaway.Init(this);
+        }
         SetUnderground(_underground);
+    }
+
+    /// <summary>Pyramide ouverte en son milieu, pour voir les projets emboîtés.</summary>
+    public bool Opened { get; set; }
+    private float _opening;
+
+    /// <summary>Les rangées de devant s'effacent une à une, puis reviennent.</summary>
+    private void UpdateOpening(float delta)
+    {
+        float goal = Opened ? 1 : 0;
+        if (_opening == goal && (goal > 0) == (Blocks.CutRow != int.MaxValue)) return;
+        _opening = Mathf.MoveToward(_opening, goal, delta / 0.9f);
+        int depth = Sim.Plan.Definition.Base.Depth, front = Sim.Plan.OriginBY + depth;
+        int row = _opening <= 0 ? int.MaxValue : front - Mathf.RoundToInt(_opening * (depth / 2));
+        Blocks.CutRow = _ground.CutRow = row;
+        Func<float, float, float, bool>? hidden = null;
+        if (row < front)
+        {
+            float x0 = Sim.Plan.TileX0, x1 = x0 + Sim.Plan.TileW, y0 = row / 2f, y1 = front / 2f;
+            hidden = (x, y, z) => z > 0.2f && x >= x0 && x < x1 && y >= y0 && y < y1;
+        }
+        Workers.Hidden = Logistics.Hidden = hidden;
+    }
+
+    /// <summary>Extérieur, coupe ou intérieur. Sans appartements, la coupe et l'intérieur montrent la galerie d'essai.</summary>
+    public void Show(SiteView view)
+    {
+        if (Cutaway == null) SetUnderground(view != SiteView.Outside);
+        else { Logistics.SelectedBlock = -1; Opened = view == SiteView.Cutaway || view == SiteView.Inside && Opened; Cutaway.Go(view); }
+    }
+
+    /// <summary>Réglages de la vue en coupe sur tout ce qui est en surface.</summary>
+    internal void Cut(Material? material, Vector4 slab, float cut, float opacity, bool hidden)
+    {
+        _entities.Material = Logistics.GroundMaterial = material;
+        _ground.Cut(slab, cut, opacity);
+        _ground.Visible = _entities.Visible = !hidden;
+        Blocks.Opacity = opacity;
+        Scenery.Sky = 1 - cut;
+    }
+
+    private WorkshopScreen? _workshop;
+    private bool _hudShown = true;
+    internal WorkshopScreen? Workshop => _workshop;
+
+    /// <summary>Ouvre ou ferme l'atelier du tailleur. Le chantier est figé tant qu'il est ouvert (§11).</summary>
+    public void ToggleWorkshop()
+    {
+        bool leaving = _workshop != null;
+        Camera.UserControl = leaving;
+        Visible = leaving; // l'atelier couvre tout l'écran : inutile de dessiner le chantier derrière
+        if (leaving) _construction.Visible = _hudShown; else (_hudShown, _construction.Visible) = (_construction.Visible, false);
+        if (_workshop != null) { _workshop.QueueFree(); _workshop = null; return; }
+        _workshop = new WorkshopScreen { Name = "Atelier" };
+        _workshop.Init(ToggleWorkshop);
+        AddChild(_workshop);
+    }
+
+    /// <summary>Vérification : le chantier est identique, octet pour octet, avant et après une partie.</summary>
+    private async void DemoWorkshop(string what)
+    {
+        byte[] before = SaveSystem.Serialize(Sim);
+        ToggleWorkshop();
+        var p = what.Split(':');
+        if (p.Length > 1) _workshop!.Play(int.Parse(p[0]), int.Parse(p[1]), p.Contains("poli"), p.Contains("regle"), p.Contains("fini"));
+        await ToSignal(GetTree().CreateTimer(2), SceneTreeTimer.SignalName.Timeout);
+        GD.Print($"Chantier pendant le mini-jeu : {(before.AsSpan().SequenceEqual(SaveSystem.Serialize(Sim)) ? "inchangé" : "MODIFIÉ")}");
     }
 
     public void SetUnderground(bool on)
@@ -193,8 +293,10 @@ public partial class Main : Node2D, IMonumentScene
 
     public override void _Process(double delta)
     {
+        if (_workshop != null) return; // mini-jeu ouvert : rien ne bouge sur le chantier
         long start = Stopwatch.GetTimestamp();
         _alpha = Sim.Advance(delta);
+        UpdateOpening((float)delta);
         Blocks.Refresh();
         var view = Camera.VisibleWorldRect();
         float zoom = Camera.Zoom.X;
@@ -205,6 +307,7 @@ public partial class Main : Node2D, IMonumentScene
         _water.UpdateSprites(_alpha, delta, view, !_underground, Sim.Speed);
         Scenery.Refresh(delta, view, Sim.Speed);
         _ground.Refresh(delta, view, zoom, Sim.Speed);
+        Cutaway?.Refresh(delta, _alpha, Sim.Speed);
         LogicMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
         _autosaveTimer -= delta;
@@ -224,24 +327,33 @@ public partial class Main : Node2D, IMonumentScene
     {
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click)
         {
+            if (Cutaway is { Mix: > 0.5f } cut)
+            {
+                cut.Interior.SelectedRoom = cut.Interior.RoomAt(cut.Interior.Transform.AffineInverse() * GetGlobalMousePosition());
+                return;
+            }
             Logistics.SelectedBlock = _underground ? -1 : PickBlock(GetGlobalMousePosition());
             return;
         }
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
         {
             Logistics.SelectedBlock = -1;
+            if (Cutaway != null) Cutaway.Interior.SelectedRoom = -1;
             return;
         }
         if (@event is not InputEventKey { Pressed: true, Echo: false } key) return;
         switch (key.Keycode)
         {
-            case Key.Tab: SetUnderground(!_underground); break;
+            case Key.Tab: Show(Cutaway == null ? _underground ? SiteView.Outside : SiteView.Inside : (SiteView)(((int)Cutaway.View + 1) % 3)); break;
+            case Key.C: if (Cutaway?.View != SiteView.Inside) Opened = !Opened; break;
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
             case Key.Key1: Sim.Speed = 1; break;
             case Key.Key2: Sim.Speed = 2; break;
             case Key.Key3: Sim.Speed = 3; break;
             case Key.Key4: Sim.Speed = 5; break;
-            case Key.Escape: Logistics.SelectedBlock = -1; break;
+            case Key.Escape: Logistics.SelectedBlock = -1; if (Cutaway != null) Cutaway.Interior.SelectedRoom = -1; break;
+            case Key.T: ToggleWorkshop(); break;
+            case Key.K: _tools.ToggleSkills(); break;
             case Key.F3: _hud.Visible = !_hud.Visible; break;
             case Key.F5: QuickSave(); break;
             case Key.F9: QuickLoad(); break;
@@ -264,6 +376,7 @@ public partial class Main : Node2D, IMonumentScene
         try
         {
             var loaded = SaveSystem.LoadFromFile(path);
+            loaded.AttachSkills(LoadSkills());
             double loadMs = sw.Elapsed.TotalMilliseconds;
             Build(loaded);
             _lastSaveInfo = $"Chargé en {loadMs:F1} ms (+ {sw.Elapsed.TotalMilliseconds - loadMs:F0} ms de reconstruction de la scène)";
@@ -292,7 +405,7 @@ public partial class Main : Node2D, IMonumentScene
             // Le dessus d'un bloc de l'assise « layer » est décalé de (layer + 1) × 24 px vers le haut.
             var g = Iso.ToGrid(world + new Vector2(0, (layer + 1) * Iso.BlockLayerH));
             int bx = (int)Mathf.Floor(g.X * 2f), by = (int)Mathf.Floor(g.Y * 2f);
-            if (Sim.Site.HeightAt(bx, by) != layer + 1) continue;
+            if (by >= Blocks.CutRow || Sim.Site.HeightAt(bx, by) != layer + 1) continue;
             int id = Sim.Plan.BlockIdAt(bx, by, layer);
             if (id >= 0 && Sim.Blocks.IsInMonument(id)) return id;
         }
@@ -318,6 +431,19 @@ public partial class Main : Node2D, IMonumentScene
         Camera.TargetZoom = zoom;
         Camera.Zoom = new Vector2(zoom, zoom);
         if (underground) SetUnderground(true);
+        if (Main.ParseArgs(OS.GetCmdlineUserArgs()).TryGetValue("view", out var view))
+        {
+            var parts = view.Split(':');
+            Opened = parts[0] == "coupe";
+            Cutaway?.Go(parts[0] == "coupe" ? SiteView.Cutaway : SiteView.Inside, true);
+            if (Cutaway != null && parts.Length > 1 && Sim.Config.Monument.Substructure!.Rooms.FindIndex(r => r.Id == parts[1]) is var room and >= 0)
+            {
+                Cutaway.Interior.SelectedRoom = parts.Length > 2 ? room : -1;
+                Camera.Position = Cutaway.Interior.RoomCenter(room) + new Vector2(180 / zoom, -30);
+                Camera.TargetZoom = zoom;
+                Camera.Zoom = new Vector2(zoom, zoom);
+            }
+        }
         await ToSignal(GetTree().CreateTimer(delay), SceneTreeTimer.SignalName.Timeout);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(path);

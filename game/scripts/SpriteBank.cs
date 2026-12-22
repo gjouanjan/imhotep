@@ -90,7 +90,7 @@ public static class SpriteBank
 
     public static Clip Clip(string name) => Clips.TryGetValue(name, out var c) ? c : Clips[name] = new Clip(name);
 
-    public static Sprite2D NewSprite() => new() { Texture = Atlas, RegionEnabled = true, Centered = false };
+    public static Sprite2D NewSprite() => new() { Texture = Atlas, RegionEnabled = true, Centered = false, UseParentMaterial = true };
 
     public static Sprite2D NewSprite(string name, Vector2 position, bool flip = false)
     {

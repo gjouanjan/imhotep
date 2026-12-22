@@ -6,6 +6,8 @@ render_mode unshaded;
 const vec2 ATLAS = vec2(1056.0, 198.0);
 const vec3 SHADE = vec3(0.74, 0.68, 0.70);
 
+uniform float opacite = 1.0;
+
 varying vec2 local;
 varying flat float dominated;
 varying flat float stone;
@@ -21,4 +23,5 @@ void vertex() {
 void fragment() {
 	float right_face = stone * step(32.0, local.x) * step(48.0 - local.x * 0.5, local.y);
 	COLOR.rgb *= mix(vec3(1.0), SHADE, max(dominated, right_face));
+	COLOR.a *= opacite;
 }

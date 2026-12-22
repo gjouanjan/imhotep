@@ -10,8 +10,15 @@ public sealed partial class Simulation
     private void StartDigTask(int i)
     {
         var w = Workers;
-        if (DigPlanNext >= DigPlan.Count) { w.State[i] = WorkerState.Idle; w.Task[i] = -1; return; }
-        w.Task[i] = DigPlanNext++;
+        if (NextUndergroundTask() is var k && k < 0)
+        {
+            w.Task[i] = -1;
+            // Plus rien à faire en bas pour l'instant : on remonte attendre près du tas de gravats.
+            if (w.Level[i] == Grid.Underground) { w.State[i] = WorkerState.ToDump; RequestPath(i); }
+            else { w.State[i] = WorkerState.Idle; w.Timer[i] = 2f; }
+            return;
+        }
+        w.Task[i] = k;
         w.State[i] = WorkerState.ToFace;
         RequestPath(i);
     }
@@ -19,6 +26,7 @@ public sealed partial class Simulation
     /// <summary>Case praticable voisine de la case à creuser ; -1 si aucune (il faut attendre).</summary>
     private int StandCellFor(int k)
     {
+        if (k >= DigPlan.Count) return FinishPlan[k - DigPlan.Count];
         var (x, y, l) = Grid.Coords(DigPlan[k]);
         for (int dy = -1; dy <= 1; dy++)
             for (int dx = -1; dx <= 1; dx++)
@@ -43,7 +51,8 @@ public sealed partial class Simulation
                 if (FollowPath(i, dt))
                 {
                     if (w.State[i] == WorkerState.ToDump) { w.State[i] = WorkerState.Dumping; w.Timer[i] = 0.8f; }
-                    else if (IsNextTo(i, DigPlan[w.Task[i]])) { w.State[i] = WorkerState.Digging; w.Timer[i] = 2.5f; }
+                    else if (w.Task[i] >= DigPlan.Count && IsNextTo(i, FinishPlan[w.Task[i] - DigPlan.Count])) { w.State[i] = WorkerState.WallWork; w.Timer[i] = AdornTime; }
+                    else if (w.Task[i] < DigPlan.Count && IsNextTo(i, DigPlan[w.Task[i]])) { w.State[i] = WorkerState.Digging; w.Timer[i] = 2.5f / Boost("creusement"); }
                     else { w.State[i] = WorkerState.Idle; w.Timer[i] = 1f; } // front pas encore accessible : attente au puits
                 }
                 break;
@@ -52,16 +61,26 @@ public sealed partial class Simulation
                 {
                     var (x, y, l) = Grid.Coords(DigPlan[w.Task[i]]);
                     if (Grid.Get(x, y, l) == Terrain.Rock) Grid.Set(x, y, l, Terrain.Gallery);
+                    Skills?.Observe("case_creusee");
                     w.Carry[i] = -2;
                     w.State[i] = WorkerState.ToDump;
                     RequestPath(i);
                 }
                 break;
+            case WorkerState.WallWork:
+                if ((w.Timer[i] -= dt) <= 0)
+                {
+                    var (x, y, l) = Grid.Coords(FinishPlan[w.Task[i] - DigPlan.Count]);
+                    Grid.Set(x, y, l, Terrain.Adorned);
+                    if (w.PendingRole[i] != NoPendingRole) { w.Task[i] = -1; w.State[i] = WorkerState.ToDump; RequestPath(i); }
+                    else StartDigTask(i);
+                }
+                break;
             case WorkerState.Dumping:
                 if ((w.Timer[i] -= dt) <= 0)
                 {
-                    w.Carry[i] = -1;
-                    Site.Rubble++; // les déblais des galeries servent aussi à remblayer la rampe
+                    if (w.Carry[i] == -2) Site.Rubble++;
+                    w.Carry[i] = -1; // les déblais des galeries servent aussi à remblayer la rampe
                     if (w.PendingRole[i] != NoPendingRole) { w.Task[i] = -1; ApplyRole(i, (Role)w.PendingRole[i]); }
                     else StartDigTask(i);
                 }
@@ -69,6 +88,7 @@ public sealed partial class Simulation
             case WorkerState.Idle:
                 if (w.Level[i] == Grid.Surface && w.PendingRole[i] != NoPendingRole) { ApplyRole(i, (Role)w.PendingRole[i]); break; }
                 if (w.Task[i] >= 0 && (w.Timer[i] -= dt) <= 0) { w.State[i] = WorkerState.ToFace; RequestPath(i); }
+                else if (w.Task[i] < 0 && w.Level[i] == Grid.Surface && (w.Timer[i] -= dt) <= 0) StartDigTask(i); // du travail est peut-être apparu
                 break;
         }
         if (w.Level[i] == Grid.Surface && w.State[i] != WorkerState.Walking) UpdateHeight(w, i, dt);
@@ -167,5 +187,36 @@ public sealed partial class Simulation
     {
         foreach (int i in _retry) RequestPath(i);
         _retry.Clear();
+    }
+
+    // ------------------------------------------------------------------ sauvegarde des chemins
+
+    internal void WritePaths(BinaryWriter w)
+    {
+        for (int i = 0; i < Workers.Count; i++)
+        {
+            if (Workers.Role[i] != Role.Digger) continue;
+            w.Write(Workers.NeedsPath[i]); w.Write(Workers.PathPos[i]); w.Write(Workers.Path[i].Count);
+            foreach (int c in Workers.Path[i]) w.Write(c);
+        }
+        foreach (var list in new[] { _pathRequests.ToArray(), _retry.ToArray() })
+        {
+            w.Write(list.Length);
+            foreach (int i in list) w.Write(i);
+        }
+    }
+
+    internal void ReadPaths(BinaryReader r)
+    {
+        for (int i = 0; i < Workers.Count; i++)
+        {
+            if (Workers.Role[i] != Role.Digger) continue;
+            Workers.NeedsPath[i] = r.ReadBoolean(); Workers.PathPos[i] = r.ReadInt32();
+            int n = r.ReadInt32();
+            Workers.Path[i].Clear();
+            for (int k = 0; k < n; k++) Workers.Path[i].Add(r.ReadInt32());
+        }
+        for (int n = r.ReadInt32(); n > 0; n--) { int i = r.ReadInt32(); _pathRequests.Enqueue(i); _pathQueued[i] = true; }
+        for (int n = r.ReadInt32(); n > 0; n--) _retry.Add(r.ReadInt32());
     }
 }
