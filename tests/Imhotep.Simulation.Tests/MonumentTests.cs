@@ -22,24 +22,50 @@ public class MonumentTests
     }
 
     [Fact]
-    public void Djeser_a_six_gradins_de_deux_assises_et_1328_blocs_ranges_par_assise()
+    public void Djeser_grandit_en_trois_projets_jusqu_a_six_gradins_et_1328_blocs()
     {
         var plan = new MonumentPlan(TestData.Djeser, 100, 80);
-        Assert.Equal(12, plan.Courses.Count);
+        Assert.Equal(new[] { 2, 8, 12 }, plan.Stages.Select(s => s.Count));
+        Assert.Equal(22, plan.Courses.Count);
         Assert.Equal(1328, plan.TotalBlocks);
+        // Forme finale : chaque gradin de deux assises recule d'un bloc de chaque côté.
+        var final = plan.Stages[2];
+        for (int k = 1; k < 12; k++) Assert.Equal(final[k - 1].X0 + (k % 2 == 0 ? 1 : 0), final[k].X0);
+
         var blocks = plan.CreateBlocks(new Rng(1));
-        for (int i = 1; i < blocks.Count; i++) Assert.True(blocks.Layer[i] >= blocks.Layer[i - 1]);
-        // Chaque gradin recule d'un bloc de chaque côté.
-        for (int k = 1; k < 12; k++) Assert.Equal(plan.Courses[k - 1].X0 + (k % 2 == 0 ? 1 : 0), plan.Courses[k].X0);
-        // Parement en calcaire de Tourah sur l'anneau extérieur, cœur en calcaire local.
         int casing = plan.IndexOfMaterial("calcaire_tourah");
+        var height = new Dictionary<(int, int), int>();
         for (int i = 0; i < blocks.Count; i++)
         {
-            var c = plan.Courses[blocks.Layer[i]];
+            var c = plan.Courses[blocks.Course[i]];
+            Assert.True(i == 0 || blocks.Course[i] >= blocks.Course[i - 1]);
+            Assert.Equal(c.Layer, blocks.Layer[i]);
+            // Parement en calcaire de Tourah sur le contour de chaque projet, cœur en calcaire local.
             Assert.Equal(c.IsRing(blocks.BX[i], blocks.BY[i]), blocks.Casing[i]);
             Assert.Equal(blocks.Casing[i], blocks.Material[i] == casing);
             Assert.Equal(i, plan.BlockIdAt(blocks.BX[i], blocks.BY[i], blocks.Layer[i]));
+            // Dans l'ordre de pose, aucun bloc n'est jamais en l'air.
+            var cell = (blocks.BX[i], blocks.BY[i]);
+            Assert.Equal(blocks.Layer[i], height.GetValueOrDefault(cell));
+            height[cell] = blocks.Layer[i] + 1;
         }
+    }
+
+    [Fact]
+    public void Un_projet_qui_deborde_du_suivant_est_refuse()
+    {
+        var json = TestData.MonumentJson("djeser").Replace("\"decalage_x\": 6", "\"decalage_x\": 4");
+        var e = Assert.Throws<MonumentDefinitionException>(() => MonumentDefinition.FromJson(json));
+        Assert.Contains(e.Errors, m => m.Contains("déborde du projet suivant"));
+    }
+
+    [Fact]
+    public void Une_definition_sans_projets_reste_batie_d_un_seul_jet()
+    {
+        var plan = new MonumentPlan(TestData.Benchmark, 100, 80);
+        Assert.Single(plan.Stages);
+        Assert.DoesNotContain("projets", TestData.Benchmark.ToJson());
+        Assert.All(plan.Courses, c => Assert.Equal(c.Index, c.Layer));
     }
 
     [Fact]
@@ -59,6 +85,7 @@ public class MonumentTests
     {
         var sim = new Simulation(TestData.Small);
         var site = sim.Site;
+        site.SetRampStage(2); // la rampe de la forme finale, la plus longue
         Assert.True(site.RampReaches(0));
         Assert.False(site.RampReaches(1)); // pas de rampe au départ
         // Profil : la colonne du sommet est à la hauteur visée, puis on descend d'une assise tous les « pente » blocs.
@@ -79,6 +106,7 @@ public class MonumentTests
     public void La_pente_dessinee_monte_sans_marche_jusqu_au_sommet()
     {
         var site = new Simulation(TestData.Small).Site;
+        site.SetRampStage(2);
         for (int x = site.RampMinX; x <= site.RampMaxX; x++) site.RampTop[x - site.RampMinX] = (short)site.RampProfile(2, x);
         float y = site.BandCenterY, last = 0;
         for (float x = site.RampMinX / 2f; x < (site.TopColumnFor(2) + 1) / 2f; x += 0.05f)

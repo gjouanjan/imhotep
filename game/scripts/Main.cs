@@ -281,7 +281,7 @@ public partial class Main : Node2D, IMonumentScene
             if (d < bestD) { bestD = d; best = b; }
         }
         if (best >= 0) return best;
-        for (int layer = Sim.Plan.Courses.Count - 1; layer >= 0; layer--)
+        for (int layer = Sim.Plan.Layers - 1; layer >= 0; layer--)
         {
             // Le dessus d'un bloc de l'assise « layer » est décalé de (layer + 1) × 24 px vers le haut.
             var g = Iso.ToGrid(world + new Vector2(0, (layer + 1) * Iso.BlockLayerH));

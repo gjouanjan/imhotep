@@ -37,6 +37,8 @@ public sealed class BlockStore
     public readonly short[] BX;
     public readonly short[] BY;
     public readonly short[] Layer;
+    /// <summary>Rang de l'assise dans l'ordre de pose (différent de Layer quand le monument est bâti en plusieurs projets).</summary>
+    public readonly short[] Course;
     // Caractéristiques individuelles.
     public readonly byte[] Material;   // index dans le catalogue du monument
     public readonly bool[] Casing;     // bloc de parement (anneau extérieur de l'assise)
@@ -61,7 +63,7 @@ public sealed class BlockStore
     public BlockStore(int count)
     {
         Count = count;
-        BX = new short[count]; BY = new short[count]; Layer = new short[count];
+        BX = new short[count]; BY = new short[count]; Layer = new short[count]; Course = new short[count];
         Material = new byte[count]; Casing = new bool[count]; Quality = new byte[count]; WeightTons = new float[count];
         State = new BlockState[count]; Where = new BlockSite[count]; Slot = new short[count];
         Holder = new int[count]; Progress = new float[count];

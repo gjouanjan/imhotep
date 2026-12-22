@@ -1,7 +1,7 @@
 # IMHOTEP : prototype Djéser
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
-de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, environ 55 min de jeu à vitesse ×1). Moteur : **Godot 4.7 + C#**.
+de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, environ 60 min de jeu à vitesse ×1). Moteur : **Godot 4.7 + C#**.
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
@@ -48,6 +48,14 @@ Le panneau de droite montre la phase, les stocks et **pourquoi ça ralentit**, e
 par métier. Un clic gauche sur un bloc ouvre sa fiche (pierre, poids, destination, état, qualité).
 
 ![Rampe et fiche d'un bloc](docs/captures/rampe.png)
+
+## Trois projets successifs
+
+Comme sur le vrai chantier (étapes M1, P1 et P2 de J.-Ph. Lauer), Imhotep change d'avis en cours de route : un mastaba,
+puis une pyramide à quatre gradins qui l'enveloppe, puis la pyramide à six gradins. À chaque changement, la rampe est
+démontée puis rebâtie. Les étapes sont décrites par le bloc facultatif `projets` de `djeser.json`.
+
+![La pyramide à six gradins enveloppe celle à quatre gradins](docs/captures/projets.png)
 
 ## Ajouter un monument
 

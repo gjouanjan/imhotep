@@ -65,6 +65,8 @@ public class SkillTests
         Run(sim, 100);
         Assert.Equal(0, sim.Site.PlacedPerCourse[course]);
         Run(sim, 60);
+        Assert.Equal(K(sim, "lits_inclines"), sim.BlockingSkill); // la phase en exige deux
+        Run(sim, 150);
         Assert.Equal(-1, sim.BlockingSkill);
         Run(sim, 240);
         Assert.True(sim.Site.PlacedPerCourse[course] > 0);
@@ -77,7 +79,7 @@ public class SkillTests
         {
             var sim = Fresh();
             if (id != null) sim.Skills!.Learn(K(sim, id), 1f, "");
-            Run(sim, 500);
+            Run(sim, 360);
             return sim.Blocks.PlacedCount;
         }
         int without = Placed(null), with = Placed("sable_mouille");

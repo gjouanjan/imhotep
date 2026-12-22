@@ -70,7 +70,6 @@ public partial class BlockRenderer : Node
         int c = bx - _site.RampMinX;
         if (c >= 0 && c < _site.RampColumns && by >= _site.BandY0 && by < _site.BandY0 + _site.BandWidth
             && layer >= _site.RampBase[c] && layer < _site.RampTop[c]) return true;
-        if (layer >= _plan.Courses.Count) return false;
         int id = _plan.BlockIdAt(bx, by, layer);
         return id >= 0 && _blocks.IsInMonument(id);
     }

@@ -25,9 +25,9 @@ public sealed partial class Simulation
 
         if (fromHigh)
         {
-            if (toHigh) { legs.Add(Leg.To(tx, ty)); return; }
+            if (toHigh) { WalkAround(legs, m.X[i], m.Y[i], tx, ty); return; }
             // Redescendre : rejoindre l'axe de la rampe puis son pied.
-            legs.Add(Leg.To(MathF.Min(m.X[i], edge), down));
+            WalkAround(legs, m.X[i], m.Y[i], MathF.Min(m.X[i], edge), down);
             legs.Add(Leg.To(Site.EntryCenterX + 0.8f, down));
             legs.Add(Leg.To(Site.EntryCenterX, Site.EntryCenterY));
         }
@@ -36,12 +36,61 @@ public sealed partial class Simulation
             if (!fromHigh) legs.Add(Leg.Via(Station.RampFoot));
             legs.Add(Leg.To(Site.EntryCenterX + 0.8f, up));
             legs.Add(Leg.To(MathF.Min(tx, edge), up));
-            legs.Add(Leg.To(tx, ty));
+            WalkAround(legs, MathF.Min(tx, edge), up, tx, ty);
             return;
         }
         if (station != Station.None) legs.Add(Leg.Via(station));
         legs.Add(Leg.To(tx, ty));
     }
+
+    /// <summary>
+    /// Va de (ax, ay) à (bx, by) sur l'assise en cours. Quand elle enveloppe un projet plus ancien, on le contourne
+    /// par les coins de la bande libre au lieu de l'escalader.
+    /// </summary>
+    private void WalkAround(List<Leg> legs, float ax, float ay, float bx, float by)
+    {
+        var c = Plan.Courses[Math.Min(Site.CurrentCourse, Plan.Courses.Count - 1)];
+        // Noyau existant, en tuiles, un peu réduit : longer sa paroi est permis.
+        const float eps = 0.02f;
+        float hx0 = c.HX0 / 2f + eps, hy0 = c.HY0 / 2f + eps, hx1 = c.HX1 / 2f - eps, hy1 = c.HY1 / 2f - eps;
+        bool Blocked(float x0, float y0, float x1, float y1)
+        {
+            float t0 = 0, t1 = 1;
+            bool Clip(float p, float q) // Liang-Barsky
+            {
+                if (p == 0) return q > 0;
+                float t = q / p;
+                if (p < 0) t0 = MathF.Max(t0, t); else t1 = MathF.Min(t1, t);
+                return t0 < t1;
+            }
+            float dx = x1 - x0, dy = y1 - y0;
+            return Clip(-dx, x0 - hx0) && Clip(dx, hx1 - x0) && Clip(-dy, y0 - hy0) && Clip(dy, hy1 - y0);
+        }
+        if (c.HasHole && Blocked(ax, ay, bx, by))
+        {
+            float west = (c.X0 + c.HX0) / 4f, north = (c.Y0 + c.HY0) / 4f, south = (c.Y1 + c.HY1) / 4f;
+            float east = c.X1 > c.HX1 ? (c.X1 + c.HX1) / 4f : c.X1 / 2f - 0.25f;
+            Span<(float x, float y)> corners = stackalloc[] { (west, north), (west, south), (east, north), (east, south) };
+            float best = float.MaxValue;
+            int first = -1, second = -1;
+            for (int i = 0; i < 4; i++)
+                for (int j = 0; j < 4; j++) // j == i : un seul coin suffit
+                {
+                    var (p, q) = (corners[i], corners[j]);
+                    if (Blocked(ax, ay, p.x, p.y) || Blocked(p.x, p.y, q.x, q.y) || Blocked(q.x, q.y, bx, by)) continue;
+                    float length = Distance(ax, ay, p.x, p.y) + Distance(p.x, p.y, q.x, q.y) + Distance(q.x, q.y, bx, by);
+                    if (length < best) { best = length; first = i; second = j; }
+                }
+            if (first >= 0)
+            {
+                legs.Add(Leg.To(corners[first].x, corners[first].y));
+                if (second != first) legs.Add(Leg.To(corners[second].x, corners[second].y));
+            }
+        }
+        legs.Add(Leg.To(bx, by));
+    }
+
+    private static float Distance(float x0, float y0, float x1, float y1) => MathF.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
 
     /// <summary>Avance d'un tick sur l'itinéraire. Retourne true quand il est terminé.</summary>
     internal bool Move(Movers m, int i, float speed, float dt)
