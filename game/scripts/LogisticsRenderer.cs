@@ -54,6 +54,7 @@ public partial class LogisticsRenderer : Node
             for (int k = 0; k < sl.CrewSize; k++)
             {
                 var rope = SpriteBank.NewSprite();
+                rope.Scale = Vector2.One;
                 rope.Offset = new Vector2(0, -_rope.Size.Y / 2f);
                 rope.Visible = false;
                 sp.AddChild(rope);
@@ -65,6 +66,7 @@ public partial class LogisticsRenderer : Node
 
         _boat = SpriteBank.NewSprite();
         _boat.Visible = false;
+        _boat.Scale = Vector2.One * Scenery.SizeOf("boat_barge_stone_se");
         _ySort.AddChild(_boat);
 
         // Fronts de carrière : le tracé, les tranchées, les coins de bois puis le trou laissé par le bloc.
@@ -101,7 +103,7 @@ public partial class LogisticsRenderer : Node
         var cull = visibleWorldRect.Grow(96);
         var sl = _sim.Sledges;
         bool surface = !Underground;
-        bool showRopes = zoom >= 0.35f; // en vue éloignée, une corde fait moins d'un pixel
+        bool showRopes = zoom * Iso.Figure >= (Iso.Figure < 1f ? 0.18f : 0.35f); // en vue éloignée, une corde fait moins d'un pixel
 
         // Traîneaux et cordes.
         for (int s = 0; s < sl.Count; s++)
@@ -178,7 +180,10 @@ public partial class LogisticsRenderer : Node
         if (_selection.Visible)
         {
             var (ground, z, onSledge) = BlockScreen(SelectedBlock, alpha);
-            _selection.Position = ground + BlockOffset - new Vector2(0, z * Iso.BlockLayerH + (onSledge ? 9f : 0f));
+            // Une pierre en chemin est à la taille des hommes ; posée, elle fait partie du bloc entier.
+            float size = _sim.Blocks.State[SelectedBlock] is BlockState.Placed or BlockState.Finished ? 1f : Iso.Figure;
+            _selection.Scale = Vector2.One * size;
+            _selection.Position = ground + (BlockOffset - new Vector2(0, onSledge ? 9f : 0f)) * size - new Vector2(0, z * Iso.BlockLayerH);
         }
     }
 
@@ -197,7 +202,8 @@ public partial class LogisticsRenderer : Node
             (true, false) => new Vector2(-24, -12), _ => new Vector2(-25, -14),
         };
         if (flip) bar.X = -bar.X;
-        var across = Iso.ToScreen(-sl.DirY[s], sl.DirX[s]) * (sl.CrewSize == 1 ? 0f : 0.13f);
+        bar *= Iso.Figure;
+        var across = Iso.ToScreen(-sl.DirY[s], sl.DirX[s]) * (sl.CrewSize == 1 ? 0f : 0.13f * Iso.Figure);
         for (int k = 0; k < sl.CrewSize; k++)
         {
             int i = sl.CrewOf(s, k);
@@ -208,8 +214,8 @@ public partial class LogisticsRenderer : Node
             bool chained = ahead >= 0 && _sim.Workers.State[ahead] == WorkerState.InTeam;
             var from = chained ? _workers.RopeShoulder(ahead, alpha) : sledge + bar + (k % 2 == 0 ? across : -across);
             var d = _workers.RopeShoulder(i, alpha) - from;
-            float length = d.Length();
-            rope.Position = from - _sledges[s].Position;
+            float length = d.Length() / Iso.Figure; // la corde hérite de la taille du traîneau
+            rope.Position = (from - _sledges[s].Position) / Iso.Figure;
             rope.Rotation = d.Angle();
             // La torsade garde sa taille : on découpe la longueur voulue, on n'étire qu'au-delà de l'image.
             float cut = Mathf.Min(length, _rope.Size.X);

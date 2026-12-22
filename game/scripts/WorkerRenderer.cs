@@ -83,6 +83,13 @@ public partial class WorkerRenderer : Node
         float y = same ? Mathf.Lerp(w.PrevY[i], w.Y[i], alpha) : w.Y[i];
         float z = same ? Mathf.Lerp(w.PrevZ[i], w.Z[i], alpha) : w.Z[i];
         var o = Crowd.WorkerOffset(i);
+        if (Iso.Figure < 1f && _sledges != null && w.State[i] == WorkerState.InTeam && w.Task[i] >= 0)
+        {
+            // À l'échelle réelle, l'attelage se resserre autour de son traîneau.
+            int s = w.Task[i];
+            float sx = Mathf.Lerp(_sledges.PrevX[s], _sledges.X[s], alpha), sy = Mathf.Lerp(_sledges.PrevY[s], _sledges.Y[s], alpha);
+            (x, y) = (sx + (x - sx) * Iso.Figure, sy + (y - sy) * Iso.Figure);
+        }
         if (Slope != null && w.Level[i] == (Underground ? Grid.Underground : Grid.Surface)) z = Slope(x + o.X, y) ?? z;
         return (Iso.ToScreen(x + o.X, y + o.Y), z);
     }
@@ -97,7 +104,7 @@ public partial class WorkerRenderer : Node
         var (ground, z) = Interpolated(i, alpha);
         int dir = _dir[i];
         var p = (_image[i].clip == _pull ? PullShoulder : StandShoulder)[dir > 4 ? 8 - dir : dir];
-        return ground + new Vector2(Clip.Mirrored(dir) ? -p.X : p.X, p.Y - z * LayerPx);
+        return ground + new Vector2(Clip.Mirrored(dir) ? -p.X : p.X, p.Y) * Iso.Figure - new Vector2(0, z * LayerPx);
     }
 
     /// <summary>Animation, cadence (images par seconde) et direction imposée (-1 = garder celle de la marche).</summary>
@@ -142,10 +149,10 @@ public partial class WorkerRenderer : Node
     {
         _time += (float)delta * Math.Min(gameSpeed, 3);
         _frameIndex++;
-        bool farView = zoom < 0.35f;
+        bool farView = zoom * Iso.Figure < (Iso.Figure < 1f ? 0.12f : 0.35f);
         int visible = 0, animated = 0;
         var w = _workers;
-        var cull = visibleWorldRect.Grow(96);
+        var cull = visibleWorldRect.Grow(96 * Math.Max(1f, Iso.Figure));
         int level = Underground ? Grid.Underground : Grid.Surface;
         if (gameSpeed > 0) Crowd.Update((float)delta * gameSpeed, level);
 

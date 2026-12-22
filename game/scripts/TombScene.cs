@@ -41,6 +41,7 @@ public partial class TombScene : Node2D, IMonumentScene
 
     public override void _Ready()
     {
+        Iso.UseMonument(false); // une tombe a sa propre échelle
         var args = Main.ParseArgs(OS.GetCmdlineUserArgs());
         string id = CampaignSession.CurrentMonument ?? args.GetValueOrDefault("monument", "kv62");
         Camera = new IsoCamera { Name = "Camera" };
