@@ -41,6 +41,15 @@ public partial class Main : Node2D
         var args = ParseArgs(OS.GetCmdlineUserArgs());
         bool bench = args.ContainsKey("bench");
         string monumentId = args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser";
+        if (TombScene.IsTomb(monumentId))
+        {
+            // Une tombe se creuse : elle a sa propre scène.
+            TombSession.Current = monumentId;
+            GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, TombScene.ScenePath);
+            SetProcess(false);
+            SetProcessUnhandledInput(false);
+            return;
+        }
         var config = new SimConfig
         {
             Monument = LoadMonument(monumentId),
@@ -190,6 +199,7 @@ public partial class Main : Node2D
             case Key.Key3: Sim.Speed = 3; break;
             case Key.Key4: Sim.Speed = 5; break;
             case Key.Escape: Logistics.SelectedBlock = -1; break;
+            case Key.V: GetTree().ChangeSceneToFile(ValleyScene.ScenePath); break;
             case Key.F3: _hud.Visible = !_hud.Visible; break;
             case Key.F5: QuickSave(); break;
             case Key.F9: QuickLoad(); break;
@@ -275,7 +285,7 @@ public partial class Main : Node2D
 
     // ------------------------------------------------------------------ arguments
 
-    private static Dictionary<string, string> ParseArgs(string[] args)
+    internal static Dictionary<string, string> ParseArgs(string[] args)
     {
         var d = new Dictionary<string, string>();
         for (int i = 0; i < args.Length; i++)

@@ -429,8 +429,11 @@ public sealed class TombSimulation
                 if (Workers.PendingRole[i] != 255 ? Workers.PendingRole[i] == (byte)r : Workers.Role[i] == r) total++;
                 if (Workers.Role[i] == r && Workers.PendingRole[i] == 255 && Workers.State[i] is WorkerState.Idle or WorkerState.Walking) idle++;
             }
-            if (_open[(int)r] == 0 && idle > mostIdle) { mostIdle = idle; from = r; }
-            float n = _open[(int)r] / (float)Math.Max(1, total);
+            // Sans fournitures, plâtriers et peintres n'ont rien à faire : ils prêtent main-forte ailleurs.
+            bool starved = r == Role.Plasterer && Plaster < 1 || r == Role.Painter && Pigments < 1;
+            int open = starved ? 0 : _open[(int)r];
+            if (open == 0 && idle > mostIdle) { mostIdle = idle; from = r; }
+            float n = open / (float)Math.Max(1, total);
             if (n > need) { need = n; to = r; }
         }
         if (from != Role.Reserve && to != Role.Reserve)
