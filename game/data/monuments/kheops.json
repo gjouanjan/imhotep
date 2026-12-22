@@ -8,17 +8,17 @@
   "lieu": "Gizeh",
   "architecte": "Hémiounou (très probable)",
   "contexte": "Environ 2,3 millions de blocs, 146,6 m de haut, quatre faces lisses en calcaire de Tourah. Au cœur, une chambre de granit apporté d'Assouan sur près de 900 km.",
-  "echelle": "Même échelle que Djéser : un bloc du jeu en représente environ 250 vrais. Base de 30 blocs pour 230,3 m, 30 assises pour 146,6 m, pente réelle de 51,8°.",
+  "echelle": "Un bloc du jeu en représente environ 70 vrais. Base de 46 blocs pour 230,3 m, 46 assises pour 146,6 m, pente réelle de 51,8°.",
 
   "forme": "lisse",
-  "base": { "largeur": 30, "profondeur": 30 },
+  "base": { "largeur": 46, "profondeur": 46 },
 
   // Une butte de roche a été gardée au centre : près de 6 m de haut là où on la voit, dans la « grotte » du puits.
   // Son étendue exacte est inconnue, celle-ci est supposée.
-  "rocher": [ { "largeur": 20, "profondeur": 20 } ],
+  "rocher": [ { "largeur": 30, "profondeur": 30 }, { "largeur": 28, "profondeur": 28 } ],
 
   "effectifs": { "ouvriers": 500, "traineaux": 68, "haleurs": 272, "carriers": 40, "macons": 60, "remblayeurs": 40, "terrassiers": 10 },
-  "distance_nil": 19,
+  "distance_nil": 21,
 
   "materiaux": {
     "calcaire_local": {
@@ -38,14 +38,14 @@
   "pierres": {
     "coeur": "calcaire_local", "parement": "calcaire_tourah",
     // Chambre du roi et chambres de décharge, à leur vraie place : un peu au sud du centre, de 43 à 64 m de haut.
-    "particulieres": [ { "materiau": "granit_assouan", "x": -1, "y": 1, "largeur": 2, "profondeur": 1, "de_assise": 8, "a_assise": 13 } ]
+    "particulieres": [ { "materiau": "granit_assouan", "x": -1, "y": 2, "largeur": 2, "profondeur": 1, "de_assise": 13, "a_assise": 20 } ]
   },
 
   // La forme des rampes de Khéops est discutée. Choix du jeu : une rampe droite jusqu'au niveau de la chambre du roi (44 m),
   // puis une rampe qui s'enroule sur les gradins. Les dernières assises montent au levier.
   "rampe": {
     "cote": "ouest", "largeur": 4, "pente": 3, "paniers_par_assise": 1,
-    "enveloppante": { "depart_assise": 9, "jusqu_a_assise": 26, "largeur": 3, "pente": 3 }
+    "enveloppante": { "depart_assise": 14, "jusqu_a_assise": 42, "largeur": 3, "pente": 3 }
   },
 
   "techniques": { "equipage_traineau": 4, "tonnes_par_haleur": 1.2, "vitesse_en_montee": 0.6, "bateau_periode_s": 3, "bateau_capacite": 30 },
@@ -53,7 +53,7 @@
   // Coupe nord-sud, en mètres : y vers le sud depuis le centre, z vers le haut depuis la base.
   // Cotes d'après Petrie et les relevés modernes, arrondies. Les vrais couloirs passent 7 à 8 m à l'est du centre.
   "profil": {
-    "bloc_m": 7.677, "assise_m": 4.887, "sous_sol_m": 38,
+    "bloc_m": 5.007, "assise_m": 3.187, "sous_sol_m": 38,
     "creusement": { "x": 0, "distance_nord": 2, "longueur": 9, "chambre_largeur": 4, "chambre_profondeur": 3, "secondes_par_case": 20 },
     "salles": [
       { "id": "descenderie", "nom": "Descenderie", "genre": "couloir", "y0": -101.8, "z0": 17, "y1": -7.8, "z1": -29.9, "hauteur": 1.2,
@@ -91,24 +91,24 @@
 
   // À l'est : les trois pyramides des reines (environ 47 m de côté) et le temple funéraire.
   "annexes": [
-    { "genre": "temple_north", "x": 16, "y": 2, "largeur": 2, "profondeur": 2 },
-    { "genre": "pyramide", "x": 17, "y": 5, "largeur": 3, "profondeur": 3 },
-    { "genre": "pyramide", "x": 17, "y": 9, "largeur": 3, "profondeur": 3 },
-    { "genre": "pyramide", "x": 17, "y": 13, "largeur": 3, "profondeur": 3 }
+    { "genre": "temple_north", "x": 24, "y": 2, "largeur": 2, "profondeur": 2 },
+    { "genre": "pyramide", "x": 25, "y": 5, "largeur": 5, "profondeur": 5 },
+    { "genre": "pyramide", "x": 25, "y": 11, "largeur": 5, "profondeur": 5 },
+    { "genre": "pyramide", "x": 25, "y": 17, "largeur": 5, "profondeur": 5 }
   ],
 
   "phases": [
-    { "id": "socle", "nom": "Le socle, autour du rocher", "type": "assises", "jusqu_a_assise": 1,
+    { "id": "socle", "nom": "Le socle, autour du rocher", "type": "assises", "jusqu_a_assise": 2,
       "description": "Les premières assises enferment une butte de roche laissée au centre : autant de pierre à ne pas transporter." },
-    { "id": "reine", "nom": "Chambre dite de la Reine", "type": "assises", "jusqu_a_assise": 5,
+    { "id": "reine", "nom": "Chambre dite de la Reine", "type": "assises", "jusqu_a_assise": 8,
       "description": "Les couloirs se bâtissent en même temps que les assises, à ciel ouvert. Ouvrez la pyramide (C) pour les voir." },
-    { "id": "galerie", "nom": "La Grande Galerie", "type": "assises", "jusqu_a_assise": 8, "exige": ["encorbellement"],
+    { "id": "galerie", "nom": "La Grande Galerie", "type": "assises", "jusqu_a_assise": 13, "exige": ["encorbellement"],
       "description": "Sept rangs de pierre en surplomb. La rampe droite atteint sa plus grande hauteur, et le premier granit arrive d'Assouan." },
-    { "id": "roi", "nom": "Chambre du Roi", "type": "assises", "jusqu_a_assise": 13, "exige": ["rampe_enveloppante", "chambres_decharge"],
+    { "id": "roi", "nom": "Chambre du Roi", "type": "assises", "jusqu_a_assise": 20, "exige": ["rampe_enveloppante", "chambres_decharge"],
       "description": "Une chambre de granit et cinq chambres de décharge. La rampe commence à s'enrouler autour de la pyramide." },
-    { "id": "ciel", "nom": "Vers le ciel", "type": "assises", "jusqu_a_assise": 26,
+    { "id": "ciel", "nom": "Vers le ciel", "type": "assises", "jusqu_a_assise": 42,
       "description": "Les assises rétrécissent, mais chaque pierre fait presque le tour du monument avant d'arriver." },
-    { "id": "pointe", "nom": "Les dernières pierres", "type": "assises", "jusqu_a_assise": 29, "exige": ["leviers", "face_en_biais"],
+    { "id": "pointe", "nom": "Les dernières pierres", "type": "assises", "jusqu_a_assise": 45, "exige": ["leviers", "face_en_biais"],
       "description": "Plus de place pour une rampe : les derniers blocs montent au levier, d'un gradin à l'autre, jusqu'au pyramidion." },
     { "id": "ravalement", "nom": "Le ravalement, du sommet vers la base", "type": "demontage_rampe",
       "description": "Les maçons taillent le parement en biais en descendant. La rampe disparaît sous eux, et les faces lisses apparaissent." },

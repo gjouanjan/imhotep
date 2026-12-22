@@ -17,8 +17,8 @@ public class KheopsTests
     public void Kheops_enferme_un_rocher_et_finit_en_pointe()
     {
         var plan = new MonumentPlan(TestData.Kheops, 100, 80);
-        Assert.Equal(30, plan.Layers);
-        Assert.Equal(8 * 1240 - 400, plan.TotalBlocks); // 8 × (1² + 2² + … + 15²), moins le rocher
+        Assert.Equal(46, plan.Layers);
+        Assert.Equal(8 * 4324 - 900 - 784, plan.TotalBlocks); // 8 × (1² + 2² + … + 23²), moins le rocher
         var blocks = plan.CreateBlocks(new Rng(1));
         var height = new Dictionary<(int, int), int>();
         for (int i = 0; i < blocks.Count; i++)
@@ -28,10 +28,10 @@ public class KheopsTests
             height[cell] = blocks.Layer[i] + 1;
         }
         int granite = plan.IndexOfMaterial("granit_assouan");
-        Assert.Equal(12, blocks.Material.Count(m => m == granite));
+        Assert.Equal(16, blocks.Material.Count(m => m == granite));
         // Même pente que la vraie : 146,6 m pour une demi-base de 115,15 m.
         var p = TestData.Kheops.Profile!;
-        Assert.Equal(1.273, plan.Layers * p.CourseMeters / (15 * p.BlockMeters), 0.002);
+        Assert.Equal(1.273, plan.Layers * p.CourseMeters / (23 * p.BlockMeters), 0.002);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public class KheopsTests
         var wrap = plan.Wrap!;
         var seen = new HashSet<(int, int)>();
         var (x, y) = (wrap.LandingX, wrap.LandingY);
-        int top = 9;
+        int top = 14;
         for (int c = 0; c < wrap.Columns.Count; c++)
         {
             var col = wrap.Columns[c];
@@ -59,7 +59,7 @@ public class KheopsTests
             }
         }
         _out.WriteLine($"{wrap.Columns.Count} tronçons, {wrap.Columns.Sum(c => c.Need)} paniers, {wrap.Columns.Sum(c => c.Volume)} blocs, sommet à {top}, faces {string.Join("", wrap.Columns.Select(c => c.Face).Distinct())}");
-        Assert.InRange(top, 24, 27);
+        Assert.InRange(top, 38, 43);
     }
 
     [Fact]
@@ -68,19 +68,19 @@ public class KheopsTests
         var sim = new Simulation(TestData.KheopsSite);
         long t = 0, placed = 0;
         bool saved = false;
-        const long limit = 20L * 60 * 400;
+        const long limit = 20L * 60 * 3000;
         while (!sim.IsComplete && t < limit)
         {
             sim.Step();
             t++;
             if (placed == 0 && sim.Site.AllPlaced) placed = t;
             if (t % (20 * 60) != 0) continue;
-            if (t % (20 * 600) == 0 || sim.Site.AllPlaced)
+            if (t % (20 * 3600) == 0 || sim.Site.AllPlaced)
             {
                 _out.WriteLine($"{t / 1200} min : {sim.Blocks.PlacedCount}/{sim.Blocks.Count}, assise {sim.Site.CurrentCourse + 1}, « {sim.CurrentPhase().phase.Name} », {sim.PlacementsLastMinute}/min, rampe {sim.Site.RampFillUnits()}, ravalement {sim.PolishLayer}");
                 foreach (var d in sim.Diagnostics) _out.WriteLine("   · " + d);
             }
-            if (!saved && sim.Site.AllPlaced && sim.PolishLayer < 20)
+            if (!saved && sim.Site.AllPlaced && sim.PolishLayer < 30)
             {
                 // Une sauvegarde en plein ravalement reprend à l'identique.
                 saved = true;
@@ -106,7 +106,7 @@ public class KheopsTests
     [Fact]
     public void Une_rampe_enroulee_trop_basse_est_refusee()
     {
-        var json = TestData.MonumentJson("kheops").Replace("\"depart_assise\": 9", "\"depart_assise\": 4");
+        var json = TestData.MonumentJson("kheops").Replace("\"depart_assise\": 14", "\"depart_assise\": 4");
         var e = Assert.Throws<MonumentDefinitionException>(() => MonumentDefinition.FromJson(json));
         Assert.Contains(e.Errors, m => m.Contains("enveloppante"));
     }
