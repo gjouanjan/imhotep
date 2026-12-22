@@ -24,6 +24,9 @@ Un prérequis sans chantier jouable ne bloque pas : la campagne remonte à ses p
 À relancer après avoir ajouté ou déplacé un site. C'est une carte illustrée : les régions de Memphis et de Thèbes sont agrandies,
 et les vignettes voisines écartées, avec un trait vers l'emplacement réel.
 
+Les vignettes, le bateau et les décors sont découpés dans les planches de `outils/carte/planches/` (générées avec Gemini, sur fond magenta).
+Pour changer un dessin, remplacer sa planche et relancer le script.
+
 **Sources, gratuites** : relief [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM, GMTED2010, ETOPO1), côtes et fleuves
 [Natural Earth](https://www.naturalearthdata.com/) (domaine public), polices Pixelify Sans et Jersey 15 (licence OFL).
 

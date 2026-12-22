@@ -31,6 +31,9 @@ public partial class CampaignMap : Node2D
         public int Column;
     }
 
+    /// <summary>Animal, navire ou boussole : encre et couleur superposées, la couleur apparaît avec l'éveil de la région.</summary>
+    private sealed record Decor(string Id, Vector2 Position, Sprite2D Ink, Sprite2D Color);
+
     public CampaignDefinition Definition { get; private set; } = null!;
     public CampaignProgress Progress { get; private set; } = null!;
     public List<Place> Places { get; } = new();
@@ -50,7 +53,10 @@ public partial class CampaignMap : Node2D
     private bool _revealDirty = true;
     private Vector2 _size;
     private Color _clearColor;
-    private int _cell, _landmarkRow;
+    private int _cell;
+    private float _pixel;                        // taille d'un pixel de vignette sur la carte
+    private Rect2 _boatRegion;
+    private readonly List<Decor> _decors = new();
     private Node2D _marks = null!;
     private Sprite2D _boat = null!;
     private float _boatAt, _boatTarget, _boatSpeed;
@@ -126,7 +132,9 @@ public partial class CampaignMap : Node2D
         var root = doc.RootElement;
         _size = new Vector2(root.GetProperty("largeur").GetInt32(), root.GetProperty("hauteur").GetInt32());
         _cell = root.GetProperty("case").GetInt32();
-        _landmarkRow = _cell * 2;
+        _pixel = 1f / root.GetProperty("densite").GetInt32();
+        _boatRegion = Region(root.GetProperty("bateau"));
+        var landmark = Region(root.GetProperty("repere"));
         var anchor = new Vector2(root.GetProperty("ancre")[0].GetInt32(), root.GetProperty("ancre")[1].GetInt32());
         foreach (var p in root.GetProperty("nil").EnumerateArray()) _nile.Add(new Vector2(p[0].GetSingle(), p[1].GetSingle()));
 
@@ -146,6 +154,21 @@ public partial class CampaignMap : Node2D
         var atlas = LoadWithMipmaps("vignettes.png");
         var crisp = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/pixel_net.gdshader") };
         crisp.SetShaderParameter("atlas", atlas);
+        var decors = new Node2D { Name = "Decors" };
+        AddChild(decors);
+        foreach (var d in root.GetProperty("decors").EnumerateArray())
+        {
+            var decor = new Decor(d.GetProperty("id").GetString()!, new Vector2(d.GetProperty("x").GetInt32(), d.GetProperty("y").GetInt32()), Part("encre"), Part("couleur"));
+            decors.AddChild(decor.Ink);
+            decors.AddChild(decor.Color);
+            _decors.Add(decor);
+
+            Sprite2D Part(string key) => new()
+            {
+                Texture = atlas, Material = crisp, Scale = new Vector2(_pixel, _pixel), RegionEnabled = true, RegionRect = Region(d.GetProperty(key)),
+            };
+        }
+
         var sprites = new Node2D { Name = "Lieux", YSortEnabled = true };
         AddChild(sprites);
 
@@ -153,19 +176,22 @@ public partial class CampaignMap : Node2D
         foreach (var s in Definition.Sites)
         {
             var at = root.GetProperty("sites").GetProperty(s.Id);
-            AddPlace(new Place { Id = s.Id, Name = s.Name, IsSite = true, Column = columns.IndexOf(s.Vignette) }, at, new Vector2(_cell, _cell), anchor, new Rect2(-26, -34, 52, 44));
+            AddPlace(new Place { Id = s.Id, Name = s.Name, IsSite = true, Column = columns.IndexOf(s.Vignette) }, at, new Rect2(columns.IndexOf(s.Vignette) * _cell, 0, _cell, _cell), anchor, new Rect2(-26, -34, 52, 44));
         }
         var kinds = root.GetProperty("genres_reperes").EnumerateArray().Select(v => v.GetString()!).ToList();
         foreach (var l in Definition.Landmarks)
         {
             var at = root.GetProperty("reperes").GetProperty(l.Id);
-            AddPlace(new Place { Id = l.Id, Name = l.Name, Text = l.Text, Column = kinds.IndexOf(l.Kind) + 1 }, at, new Vector2(32, 32), new Vector2(16, 17), new Rect2(-11, -13, 22, 20));
+            var region = new Rect2(landmark.Position + new Vector2(kinds.IndexOf(l.Kind) * landmark.Size.X, 0), landmark.Size);
+            AddPlace(new Place { Id = l.Id, Name = l.Name, Text = l.Text }, at, region, new Vector2(landmark.Size.X / 2, landmark.Size.Y - 16), new Rect2(-12, -18, 24, 25));
         }
 
-        _boat = new Sprite2D { Name = "Bateau", Texture = atlas, Material = crisp, RegionEnabled = true, RegionRect = new Rect2(0, _landmarkRow, 32, 32), ZIndex = 1 };
+        _boat = new Sprite2D { Name = "Bateau", Texture = atlas, Material = crisp, Scale = new Vector2(_pixel, _pixel), RegionEnabled = true, RegionRect = _boatRegion, ZIndex = 1 };
         AddChild(_boat);
 
-        void AddPlace(Place p, JsonElement at, Vector2 size, Vector2 pivot, Rect2 bounds)
+        static Rect2 Region(JsonElement r) => new(r[0].GetInt32(), r[1].GetInt32(), r[2].GetInt32(), r[3].GetInt32());
+
+        void AddPlace(Place p, JsonElement at, Rect2 region, Vector2 pivot, Rect2 bounds)
         {
             var ground = at.GetProperty("sol");
             p.Position = new Vector2(at.GetProperty("x").GetInt32(), at.GetProperty("y").GetInt32());
@@ -173,8 +199,8 @@ public partial class CampaignMap : Node2D
             p.Bounds = new Rect2(p.Position + bounds.Position, bounds.Size);
             p.Sprite = new Sprite2D
             {
-                Texture = atlas, Material = crisp, Centered = false, Offset = -pivot, Position = p.Position, RegionEnabled = true,
-                RegionRect = new Rect2(p.Column * size.X, p.IsSite ? 0 : _landmarkRow, size),
+                Texture = atlas, Material = crisp, Centered = false, Offset = -pivot, Position = p.Position,
+                Scale = new Vector2(_pixel, _pixel), RegionEnabled = true, RegionRect = region,
             };
             sprites.AddChild(p.Sprite);
             Places.Add(p);
@@ -344,13 +370,35 @@ public partial class CampaignMap : Node2D
             bool lift = p == Hovered || p == Selected;
             p.Sprite.Position = p.Position - new Vector2(0, lift ? 2 : 0);
         }
+        AnimateDecors();
         _marks.QueueRedraw();
+    }
+
+    private void AnimateDecors()
+    {
+        float t = (float)_time, dim = EraFilter != null ? 0.3f : 1f;
+        foreach (var d in _decors)
+        {
+            var sway = d.Id switch
+            {
+                "navire" => new Vector2(0, Mathf.Sin(t * 1.4f)),
+                "faucon" => new Vector2(Mathf.Sin(t * 0.35f) * 14, Mathf.Sin(t * 0.7f) * 5),
+                _ => Vector2.Zero,
+            };
+            d.Ink.Position = d.Color.Position = ((d.Position + sway) / _pixel).Round() * _pixel;
+            float cell = _size.X / RevealSize;
+            float awake = _reveal[(int)(d.Position.Y / cell) * RevealSize + (int)(d.Position.X / cell)] / 255f;
+            d.Color.Modulate = new Color(1, 1, 1, awake * dim);
+            d.Ink.Modulate = new Color(1, 1, 1, (1 - awake) * dim * 0.8f);
+        }
     }
 
     private void PlaceBoat(bool sailing)
     {
         var (pos, dir) = NileAt(_boatAt);
         if (sailing) _boat.FlipH = dir.X * Mathf.Sign(_boatTarget - _boatAt) < 0;
+        int frame = sailing ? 1 + (int)(_time * 5) % 4 : 0;      // voile ferlée à quai, quatre images en navigation
+        _boat.RegionRect = new Rect2(_boatRegion.Position + new Vector2(frame * _boatRegion.Size.X, 0), _boatRegion.Size);
         _boat.Position = (pos + new Vector2(0, -8 + (sailing ? Mathf.Round(Mathf.Sin((float)_time * 7)) : Mathf.Round(Mathf.Sin((float)_time * 2) * 0.6f)))).Round();
     }
 

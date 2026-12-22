@@ -1,9 +1,20 @@
 {
   "note": "Fichier généré par outils/carte/generer_carte.py : ne pas modifier à la main.",
   "largeur": 1800, "hauteur": 1800, "marge": 60,
-  "case": 64, "ancre": [32, 46],
-  "vignettes": ["degres", "gizeh", "rhomboidale", "meidoum", "pyramide_brique", "pyramide_ruine", "temple_solaire", "tombe_rupestre", "vallee_rois", "deir_el_bahari", "ville", "enceinte", "temple", "louxor", "karnak", "temple_colonnes", "temple_hathor", "colosses", "abou_simbel", "philae", "village", "oasis"],
+  "densite": 2, "case": 128, "ancre": [64, 92],
+  "bateau": [0, 256, 88, 72], "repere": [440, 256, 56, 56],
+  "vignettes": ["degres", "gizeh", "rhomboidale", "meidoum", "pyramide_brique", "pyramide_ruine", "temple", "louxor", "karnak", "temple_colonnes", "temple_hathor", "philae", "vallee_rois", "deir_el_bahari", "tombe_rupestre", "abou_simbel", "colosses", "temple_solaire", "ville", "enceinte", "village", "oasis"],
   "genres_reperes": ["calcaire", "port", "cuivre", "albatre", "pierre_noire", "gres", "granite"],
+  "decors": [
+    {"id": "boussole", "x": 285, "y": 985, "couleur": [0, 328, 302, 305], "encre": [0, 633, 302, 305]},
+    {"id": "hippopotame", "x": 1262, "y": 1500, "couleur": [302, 328, 90, 58], "encre": [302, 633, 90, 58]},
+    {"id": "crocodile", "x": 1150, "y": 1545, "couleur": [392, 328, 102, 45], "encre": [392, 633, 102, 45]},
+    {"id": "caravane", "x": 640, "y": 1085, "couleur": [494, 328, 146, 100], "encre": [494, 633, 146, 100]},
+    {"id": "navire", "x": 720, "y": 130, "couleur": [640, 328, 150, 146], "encre": [640, 633, 150, 146]},
+    {"id": "dauphin", "x": 1590, "y": 850, "couleur": [790, 328, 114, 120], "encre": [790, 633, 114, 120]},
+    {"id": "oryx", "x": 380, "y": 640, "couleur": [904, 328, 94, 122], "encre": [904, 633, 94, 122]},
+    {"id": "faucon", "x": 1395, "y": 330, "couleur": [998, 328, 130, 98], "encre": [998, 633, 130, 98]}
+  ],
   "sites": {
     "abou_rawash": {"x": 898, "y": 280, "sol": [978, 328]},
     "gizeh": {"x": 956, "y": 317, "sol": [992, 341]},
