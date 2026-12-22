@@ -17,6 +17,13 @@ public static class MapStyle
     /// <summary>Image d'habillage dessinée par outils/carte/cadres.py.</summary>
     public static Texture2D Art(string name) => GD.Load<Texture2D>(Frames + name + ".png");
 
+    /// <summary>Illustration propre à un monument (340 × 132), ou null s'il n'en a pas.</summary>
+    public static Texture2D? MonumentPicture(string id)
+    {
+        string path = $"res://assets/carte/monuments/{id}.png";
+        return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+    }
+
     /// <summary>Cadre découpé en neuf zones : coins fixes, bords et fond répétés (motifs) ou étirés (aplats).</summary>
     public static StyleBoxTexture Framed(string name, int side, int cap, int marginX, int marginTop, int marginBottom, bool tiled = true)
     {

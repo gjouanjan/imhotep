@@ -209,6 +209,16 @@ public sealed class TombSimulation
 
     public int DugCells => Stage.Count(s => s != CellStage.Rock);
 
+    public float GameSeconds => Tick * TickSeconds;
+
+    /// <summary>Phase en cours, comme sur les chantiers de pierre : numéro (à partir de 1), nom et explication.</summary>
+    public (int Number, string Name, string Description) Phase =>
+        IsComplete ? (PhaseCount, "Tombe achevée", "Le roi repose dans sa chambre funéraire.") :
+        ProcessionActive ? (3, "Cortège funéraire", "Le sarcophage descend vers la chambre funéraire.") :
+        DugCells < Stage.Length ? (1, "Creusement de la roche", "Les terrassiers avancent salle après salle ; les porteurs sortent les déblais au panier.") :
+        (2, "Finitions et décor", "Les parois sont dressées, enduites, dessinées en rouge puis peintes.");
+    public const int PhaseCount = 3;
+
     public string PhaseLabel =>
         IsComplete ? "Tombe achevée" :
         ProcessionActive ? "Le sarcophage descend vers la chambre funéraire" :

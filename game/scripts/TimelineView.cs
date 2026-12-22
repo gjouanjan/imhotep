@@ -9,7 +9,8 @@ namespace Imhotep.Game;
 /// </summary>
 public partial class TimelineView : Control
 {
-    private const float BandH = 46, AxisY = 74, TagW = 252, TagH = 46, LaneGap = 8, PersonH = 22;
+    private const float BandH = 46, AxisY = 74, TagW = 252, TagH = 42, LaneGap = 5, PersonH = 22;
+    private const float IconW = 42, MinNamed = 104, TagGap = 4;
     private const float MinYear = -3200, MaxYear = 450;
 
     public Action<string>? MonumentPicked;
@@ -145,10 +146,10 @@ public partial class TimelineView : Control
 
     private void DrawMonuments(float bottom)
     {
-        var lanes = new List<float>();
-        var tags = new List<(CatalogueEntry M, float X, int Lane)>();
+        // Chaque monument achevé garde au moins son icône à sa date ; son nom s'affiche dans la place libre à droite.
+        var lanes = new List<List<(CatalogueEntry M, float X)>>();
         int maxLanes = Math.Max(1, (int)((bottom - AxisY - 30) / (TagH + LaneGap)));
-        foreach (var m in _kb.Catalogue)
+        foreach (var m in _kb.Catalogue.OrderBy(m => m.Start))
         {
             float x = X(m.Start);
             if (!_unlocked(m.Id))
@@ -158,28 +159,47 @@ public partial class TimelineView : Control
                 _hits.Add((new Rect2(x - 8, AxisY - 8, 16, 16), m.Id, false));
                 continue;
             }
-            int lane = lanes.FindIndex(end => end < x);
-            if (lane < 0 && lanes.Count < maxLanes) { lane = lanes.Count; lanes.Add(0); }
-            // Plus de place à ce niveau de zoom : le point doré reste cliquable, un zoom fait apparaître l'étiquette.
-            if (lane >= 0) { lanes[lane] = x + TagW + 6; tags.Add((m, x, lane)); }
+            // D'abord un rang où tout le monde garde son nom, puis un nouveau rang, enfin celui qui a le plus de place.
+            var lane = lanes.Find(l => l[^1].X + TagW + TagGap <= x);
+            if (lane == null && lanes.Count < maxLanes) lanes.Add(lane = new());
+            if (lane == null && lanes.MinBy(l => l[^1].X) is { } widest && widest[^1].X + IconW + TagGap <= x) lane = widest;
+            // Vraiment plus de place : le point doré reste cliquable, un zoom fait apparaître l'icône.
+            lane?.Add((m, x));
             DrawCircle(new Vector2(x, AxisY), 7, KnowledgeTheme.Border);
             DrawCircle(new Vector2(x, AxisY), 5, KnowledgeTheme.Gold);
             _hits.Add((new Rect2(x - 8, AxisY - 8, 16, 16), m.Id, false));
         }
-        foreach (var t in tags) DrawLine(new Vector2(t.X, AxisY + 7), new Vector2(t.X, LaneY(t.Lane) + TagH), new Color(KnowledgeTheme.GoldDark, 0.7f), 1.5f);
-        foreach (var (m, x, lane) in tags)
-        {
-            var box = new Rect2(x, LaneY(lane), TagW, TagH);
-            if (box.End.X < 0 || x > Size.X) continue;
-            DrawStyleBox(KnowledgeTheme.Box(Selected == "m:" + m.Id ? KnowledgeTheme.Gold.Lightened(0.3f) : KnowledgeTheme.Papyrus, KnowledgeTheme.Border, Selected == "m:" + m.Id ? 2 : 1), box);
-            MonumentIcon.Draw(this, m.Silhouette, box.Position + new Vector2(4, 3), 40, new Color("c99a55"), new Color("8a6236"));
-            Text(KnowledgeTheme.BoldFont, box.Position + new Vector2(50, 19), m.Name, 15, KnowledgeTheme.Ink, TagW - 56);
-            Text(KnowledgeTheme.BodyFont, box.Position + new Vector2(50, 37), $"{m.Place} · {(m.Start < 0 ? $"−{-m.Start}" : m.Start)}", 14, KnowledgeTheme.InkSoft, TagW - 56);
-            _hits.Add((box, m.Id, false));
-        }
+        for (int n = 0; n < lanes.Count; n++)
+            foreach (var t in lanes[n]) DrawLine(new Vector2(t.X, AxisY + 7), new Vector2(t.X, LaneY(n) + TagH), new Color(KnowledgeTheme.GoldDark, 0.7f), 1.5f);
+        for (int n = 0; n < lanes.Count; n++)
+            for (int i = 0; i < lanes[n].Count; i++)
+            {
+                var (m, x) = lanes[n][i];
+                float room = i + 1 < lanes[n].Count ? lanes[n][i + 1].X - x - TagGap : TagW;
+                float width = room < MinNamed ? IconW : Math.Min(TagW, room);
+                var box = new Rect2(x, LaneY(n), width, TagH);
+                if (box.End.X < 0 || x > Size.X) continue;
+                bool chosen = Selected == "m:" + m.Id;
+                DrawStyleBox(KnowledgeTheme.Box(chosen ? KnowledgeTheme.Gold.Lightened(0.3f) : KnowledgeTheme.Papyrus, KnowledgeTheme.Border, chosen ? 2 : 1), box);
+                MonumentIcon.Draw(this, m.Silhouette, box.Position + new Vector2(3, 3), 36, new Color("c99a55"), new Color("8a6236"));
+                if (width > IconW)
+                {
+                    // Dans une étiquette étroite, le roi compte plus que « Tombe de… » ou « Pyramide de… ».
+                    Text(KnowledgeTheme.BoldFont, box.Position + new Vector2(45, 18), width < 180 ? ShortName(m.Name) : m.Name, 15, KnowledgeTheme.Ink, width - 50);
+                    Text(KnowledgeTheme.BodyFont, box.Position + new Vector2(45, 35), $"{m.Place} · {(m.Start < 0 ? $"−{-m.Start}" : m.Start)}", 14, KnowledgeTheme.InkSoft, width - 50);
+                }
+                _hits.Add((box, m.Id, false));
+            }
     }
 
-    private static float LaneY(int lane) => AxisY + 24 + lane * (TagH + LaneGap);
+    private static string ShortName(string name)
+    {
+        foreach (var start in new[] { "Tombe de ", "Tombe d'", "Pyramide de ", "Pyramide d'", "Temple de ", "Temple d'" })
+            if (name.StartsWith(start)) return char.ToUpper(name[start.Length]) + name[(start.Length + 1)..];
+        return name;
+    }
+
+    private static float LaneY(int lane) => AxisY + 18 + lane * (TagH + LaneGap);
 
     private void DrawPeople(out float top)
     {
@@ -203,6 +223,7 @@ public partial class TimelineView : Control
         Text(KnowledgeTheme.TitleFont, new Vector2(10, top - 6), bars.Count > 0 ? "Règnes et personnages" : "Les personnages apparaîtront ici, à chaque monument achevé.", 16, KnowledgeTheme.InkSoft, Size.X - 20);
         foreach (var (p, x, w, lane) in bars)
         {
+            if (x + w < 0 || x > Size.X) continue;
             var bar = new Rect2(x, top + 4 + lane * PersonH, w, PersonH - 5);
             float label = KnowledgeTheme.BodyFont.GetStringSize(p.Name, fontSize: 15).X + 14;
             bool inside = label <= w;

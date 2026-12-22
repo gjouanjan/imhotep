@@ -225,6 +225,22 @@ public static class TombArt
         return Mipmapped(img);
     }
 
+    /// <summary>Case de sol 128 × 64 au même grain et au même liseré que le sol des autres chantiers ; la couleur est donnée au dessin.</summary>
+    public static ImageTexture Floor()
+    {
+        var img = Image.CreateEmpty(Iso.TileW, Iso.TileH, false, Image.Format.Rgba8);
+        var rng = Rng(7);
+        for (int y = 0; y < Iso.TileH; y++)
+            for (int x = 0; x < Iso.TileW; x++)
+            {
+                float d = Mathf.Abs(x - 63.5f) / 64f + Mathf.Abs(y - 31.5f) / 32f;
+                float v = rng.RandfRange(0.92f, 1f);
+                if (d > 0.965f) v *= 0.86f;
+                img.SetPixel(x, y, new Color(v, v, v));
+            }
+        return Mipmapped(img);
+    }
+
     /// <summary>Masse de roche autour de la coupe, texture répétable 256 × 256.</summary>
     public static ImageTexture RockMass()
     {

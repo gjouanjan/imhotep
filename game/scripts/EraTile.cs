@@ -26,6 +26,9 @@ public partial class EraTile : Button
         CustomMinimumSize = new Vector2(Mathf.Ceil(text) + 18, 74);
     }
 
+    /// <summary>Faux pour une case qui ne représente qu'un monument : le compte n'a pas de sens.</summary>
+    public bool ShowCount = true;
+
     public void Show(int done, int total, bool open, bool chosen)
     {
         (_done, _total, _open, _chosen) = (done, total, open, chosen);
@@ -52,7 +55,7 @@ public partial class EraTile : Button
         var at = new Vector2(Mathf.Round((Size.X - IconWidth) / 2), LineY - IconHeight / 2 + 2);
         DrawTextureRectRegion(MapStyle.Art("icones"), new Rect2(at, IconWidth, IconHeight), new Rect2(icon * IconWidth, 0, IconWidth, IconHeight));
         var font = GetThemeDefaultFont();
-        DrawString(font, new Vector2(at.X + IconWidth + 4, LineY - 5), $"{_done} / {_total}", HorizontalAlignment.Left, -1, 16, _open || lit ? MapStyle.PapyrusLight : MapStyle.Dim);
+        if (ShowCount) DrawString(font, new Vector2(at.X + IconWidth + 4, LineY - 5), $"{_done} / {_total}", HorizontalAlignment.Left, -1, 16, _open || lit ? MapStyle.PapyrusLight : MapStyle.Dim);
 
         void Line(string text, float baseline, int size, Color color) =>
             DrawString(GetThemeDefaultFont(), new Vector2(0, baseline), text, HorizontalAlignment.Center, Size.X, size, color);

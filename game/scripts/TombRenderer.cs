@@ -14,6 +14,8 @@ public partial class TombRenderer : Node2D
     private const float WallMax = 128f;
 
     private TombSimulation _sim = null!;
+    private Texture2D _floor = null!;
+    private static readonly Vector2[] FloorUv = { new(0.5f, 0), new(1, 0.5f), new(0.5f, 1), new(0, 0.5f) };
     private float[] _corner = Array.Empty<float>(); // profondeur de chaque coin de case
     private Room[] _rooms = Array.Empty<Room>();
     private readonly List<int> _dirty = new();
@@ -33,6 +35,7 @@ public partial class TombRenderer : Node2D
         _sim = sim;
         TextureFilter = TextureFilterEnum.NearestWithMipmaps;
         var plan = sim.Plan;
+        _floor = TombArt.Floor();
         ComputeCorners();
         var palette = sim.Config.Tomb.Palette;
         var bg = new Color(palette.Background);
@@ -239,7 +242,7 @@ public partial class TombRenderer : Node2D
 
             var floor = FloorColor(_sim.Stage[k], k);
             if (selected) floor = floor.Lerp(new Color("ffd84a"), 0.22f);
-            node.DrawColoredPolygon(new[] { a, b, d, e }, floor);
+            Tile(node, a, b, d, e, floor);
             if (c.Stepped) Steps(node, a, b, d, e, floor);
             // Bord de la coupe, côté spectateur.
             if (!Open(c.X + 1, c.Y)) Lip(node, b, d);
@@ -247,6 +250,9 @@ public partial class TombRenderer : Node2D
             for (int n = 0; n < _sim.Rubble[k]; n++) Pile(node, (a + d) / 2 + new Vector2((n % 3 - 1) * 24, (n / 3) * 10 - 4), k * 5 + n);
         }
     }
+
+    private void Tile(Node2D node, Vector2 a, Vector2 b, Vector2 d, Vector2 e, Color c) =>
+        node.DrawPolygon(new[] { a, b, d, e }, new[] { c, c, c, c }, FloorUv, _floor);
 
     private bool Outside(RockCell c, int dx, int dy) => _sim.Plan.CellAt[(c.Y + dy) * _sim.Plan.Width + c.X + dx] < 0;
 
@@ -373,10 +379,9 @@ public partial class TombRenderer : Node2D
             {
                 int x = c % plan.Width, y = c / plan.Width;
                 Vector2 a = Owner2.Corner(x, y), b = Owner2.Corner(x + 1, y), d = Owner2.Corner(x + 1, y + 1), e = Owner2.Corner(x, y + 1);
-                uint h = (uint)c * 2654435761u;
-                float n = (h >> 24) / 255f * 0.05f - 0.025f;
-                DrawColoredPolygon(new[] { a, b, d, e }, new Color(0.89f + n, 0.77f + n, 0.55f + n));
-                for (int i = 0; i < 3; i++) { uint q = h * (uint)(i * 2 + 3); DrawRect(new Rect2((a + d) / 2 + new Vector2((q >> 10 & 63) - 32, (q >> 20 & 15) - 8), new Vector2(4, 2)), new Color("c9ac77")); }
+                // Mêmes teintes que les chantiers de pierre : sable, aire de déblais, dépôt en terre battue.
+                int Far(int cell) => Math.Max(Math.Abs(cell % plan.Width - x), Math.Abs(cell / plan.Width - y));
+                Owner2.Tile(this, a, b, d, e, Far(plan.DumpCell) <= 2 ? new Color("c3ac83") : Far(plan.StoreCell) <= 1 ? new Color("d0b685") : new Color("e6cd95"));
                 // Tranche du terrain, côté spectateur : sable puis bancs de calcaire.
                 if (!apron.Contains(c + 1) && plan.CellAt[c + 1] < 0) Cliff(b, d, 0.62f);
                 if (!apron.Contains(c + plan.Width) && plan.CellAt[c + plan.Width] < 0) Cliff(e, d, 0.8f);
