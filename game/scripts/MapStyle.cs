@@ -11,6 +11,36 @@ public static class MapStyle
     /// <summary>Police des titres ; ses chiffres se lisent mal, le reste de l'interface utilise Jersey 15.</summary>
     public static Font TitleFont => GD.Load<Font>("res://assets/polices/PixelifySans.ttf");
 
+    public static readonly Color GoldLight = new("f7d88a"), Sand = new("d9c08d"), Dim = new("a89780");
+    private const string Frames = "res://assets/carte/habillage/";
+
+    /// <summary>Image d'habillage dessinée par outils/carte/cadres.py.</summary>
+    public static Texture2D Art(string name) => GD.Load<Texture2D>(Frames + name + ".png");
+
+    /// <summary>Cadre découpé en neuf zones : coins fixes, bords et fond répétés (motifs) ou étirés (aplats).</summary>
+    public static StyleBoxTexture Framed(string name, int side, int cap, int marginX, int marginTop, int marginBottom, bool tiled = true)
+    {
+        var mode = tiled ? StyleBoxTexture.AxisStretchMode.Tile : StyleBoxTexture.AxisStretchMode.Stretch;
+        return new StyleBoxTexture
+        {
+            Texture = Art(name), AxisStretchHorizontal = mode, AxisStretchVertical = mode,
+            TextureMarginLeft = side, TextureMarginRight = side, TextureMarginTop = cap, TextureMarginBottom = cap,
+            ContentMarginLeft = marginX, ContentMarginRight = marginX, ContentMarginTop = marginTop, ContentMarginBottom = marginBottom,
+        };
+    }
+
+    /// <summary>Bouton de bois cerclé d'or, ou bouton doré pour l'action principale.</summary>
+    public static void Carve(Button b, bool gold = false)
+    {
+        StyleBoxTexture Look(string name) => Framed(name, 10, 10, 14, 7, 7, tiled: false);
+        b.AddThemeStyleboxOverride("normal", Look(gold ? "bouton_or" : "bouton"));
+        b.AddThemeStyleboxOverride("hover", Look(gold ? "bouton_or_survol" : "bouton_survol"));
+        b.AddThemeStyleboxOverride("pressed", Look(gold ? "bouton_or" : "bouton_appuye"));
+        if (gold) return;
+        foreach (var state in new[] { "font_color", "font_focus_color" }) b.AddThemeColorOverride(state, PapyrusLight);
+        foreach (var state in new[] { "font_hover_color", "font_pressed_color", "font_hover_pressed_color" }) b.AddThemeColorOverride(state, GoldLight);
+    }
+
     private static Theme? _theme;
     public static Theme Theme => _theme ??= Create();
 

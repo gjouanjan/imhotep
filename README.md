@@ -14,7 +14,7 @@ Le jeu s'ouvre sur la carte d'Égypte : 30 sites, 65 monuments, 7 repères (carr
 - L'Égypte est une esquisse à l'encre. **Chaque monument achevé rend ses couleurs à sa région.** Touche `C` : tout voir en couleur.
 - Cliquer sur un site ouvre sa fiche : le contexte de chaque monument, puis « Ouvrir le chantier ». Le bateau rejoint le site par le Nil.
 - La touche `M` ramène du chantier à la carte. Le chantier est enregistré et reprend où il en était.
-- La frise du bas montre l'avancement par époque ; cliquer sur une époque met ses sites en valeur.
+- La frise du bas montre l'avancement par époque (ankh : un chantier est ouvert, cadenas : pas encore) ; cliquer sur une époque met ses sites en valeur.
 - Molette : zoom. Glisser, ZQSD ou flèches : déplacer. Page suivante ou précédente : site suivant. Début : toute l'Égypte. Échap : fermer la fiche.
 
 **Contenu** : `game/data/campagne/egypte.json` (sites, dates, prérequis, textes). Un monument devient jouable dès que `game/data/monuments/<id>.json` existe.
@@ -25,7 +25,8 @@ Un prérequis sans chantier jouable ne bloque pas : la campagne remonte à ses p
 et les vignettes voisines écartées, avec un trait vers l'emplacement réel.
 
 Les vignettes, le bateau et les décors sont découpés dans les planches de `outils/carte/planches/` (générées avec Gemini, sur fond magenta).
-Pour changer un dessin, remplacer sa planche et relancer le script.
+Pour changer un dessin, remplacer sa planche et relancer le script, puis `python3 outils/carte/cadres.py`,
+qui dessine l'habillage des panneaux (rouleau, frise, boutons) et les illustrations des fiches.
 
 **Sources, gratuites** : relief [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM, GMTED2010, ETOPO1), côtes et fleuves
 [Natural Earth](https://www.naturalearthdata.com/) (domaine public), polices Pixelify Sans et Jersey 15 (licence OFL).
