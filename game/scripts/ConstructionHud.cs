@@ -151,7 +151,7 @@ public partial class ConstructionHud : CanvasLayer
         for (int s = 0; s < sim.Sledges.Count; s++)
         {
             if (sim.Sledges.Job[s] != SledgeJob.None) busySledges++;
-            if (sim.Sledges.CrewCount(s) == sim.Sledges.CrewSize) crewed++;
+            if (sim.Sledges.CrewCount(s) == sim.Sledges.Size[s]) crewed++;
         }
         int Used(int[] a) => a.Count(v => v >= 0);
         string boat = site.Boat switch

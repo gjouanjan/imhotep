@@ -19,6 +19,8 @@ public enum SledgeJob : byte { None = 0, ToYard = 1, ToSite = 2, Return = 3 }
 public sealed class SledgeStore : Movers
 {
     public readonly int CrewSize;
+    /// <summary>Haleurs voulus pour cet attelage, au plus CrewSize.</summary>
+    public readonly int[] Size;
     public readonly SledgeState[] State;
     public readonly SledgeJob[] Job;
     public readonly int[] Block;
@@ -33,12 +35,14 @@ public sealed class SledgeStore : Movers
     public readonly float[] Waited, Forcing;
     /// <summary>Attelage derrière lequel celui-ci attend, -1 sinon.</summary>
     public readonly int[] Blocker;
-    /// <summary>Équipage : CrewSize ouvriers par traîneau, -1 = place libre.</summary>
+    /// <summary>Équipage : CrewSize places par traîneau, -1 = place libre.</summary>
     public readonly int[] Crew;
 
     public SledgeStore(int count, int crewSize) : base(count)
     {
         CrewSize = crewSize;
+        Size = new int[count];
+        Array.Fill(Size, crewSize);
         State = new SledgeState[count];
         Job = new SledgeJob[count];
         Block = new int[count];

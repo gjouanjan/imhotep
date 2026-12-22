@@ -30,7 +30,7 @@ public sealed class SaveCorruptedException : Exception
 /// </summary>
 public static class SaveSystem
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
     private static readonly byte[] Magic = "IMHT"u8.ToArray();
 
     // ------------------------------------------------------------------ API fichier
@@ -210,6 +210,7 @@ public static class SaveSystem
             WriteLegs(w, s, i);
             // Version 4 : les haleurs mènent, le traîneau suit.
             w.Write(s.LeadX[i]); w.Write(s.LeadY[i]); w.Write(s.HeadX[i]); w.Write(s.HeadY[i]); w.Write(s.Waited[i]); w.Write(s.Forcing[i]); w.Write(s.Blocker[i]);
+            w.Write(s.Size[i]); // version 5 : effectif selon le poids
         }
 
         // Version 3 : connaissances et parures du souterrain.
@@ -318,10 +319,11 @@ public static class SaveSystem
             for (int k = 0; k < s.CrewSize; k++) s.SetCrew(i, k, r.ReadInt32());
             ReadLegs(r, s, i);
             s.Speed[i] = 1.5f;
-            s.Straighten(i, sim.RopeLength);
+            s.Straighten(i, sim.RopeLength(i));
             if (version < 4) continue;
             s.LeadX[i] = r.ReadSingle(); s.LeadY[i] = r.ReadSingle(); s.HeadX[i] = r.ReadSingle(); s.HeadY[i] = r.ReadSingle();
             s.Waited[i] = r.ReadSingle(); s.Forcing[i] = r.ReadSingle(); s.Blocker[i] = r.ReadInt32();
+            if (version >= 5) s.Size[i] = Math.Clamp(r.ReadInt32(), 1, s.CrewSize);
         }
 
         if (version >= 3)

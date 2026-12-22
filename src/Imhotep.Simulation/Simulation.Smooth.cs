@@ -124,11 +124,11 @@ public sealed partial class Simulation
             _detour.Clear();
             WalkAround(_detour, ex, ey, tx, ty);
             if (_detour.Count > 1) (ex, ey) = (_detour[^2].X, _detour[^2].Y);
-            float dx = tx - ex, dy = ty - ey, d = MathF.Max(0.01f, MathF.Sqrt(dx * dx + dy * dy)), stop = MathF.Max(0.6f, d - RopeLength - 1f);
+            float dx = tx - ex, dy = ty - ey, d = MathF.Max(0.01f, MathF.Sqrt(dx * dx + dy * dy)), stop = MathF.Max(0.6f, d - LongestRope - 1f);
             return new BerthSpot(ex + dx / d * stop, ey + dy / d * stop, dx / d, dy / d, false, -1);
         }
         // Il faut une ligne droite devant le traîneau, pour ses haleurs ; à défaut, on décharge en haut de la rampe frontale.
-        int room = (int)MathF.Ceiling((RopeLength + 0.3f) * 2f);
+        int room = (int)MathF.Ceiling((LongestRope + 0.3f) * 2f);
         for (int c = last - room; c >= 0; c--)
         {
             bool straight = true;

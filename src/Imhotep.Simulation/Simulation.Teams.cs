@@ -1,4 +1,6 @@
 using Imhotep.Simulation.Agents;
+using Imhotep.Simulation.Construction;
+using Imhotep.Simulation.Monuments;
 using Imhotep.Simulation.World;
 
 namespace Imhotep.Simulation;
@@ -12,21 +14,23 @@ namespace Imhotep.Simulation;
 /// </summary>
 public sealed partial class Simulation
 {
-    /// <summary>Taille des corps et des traîneaux par rapport à une tuile : 1 sans « bloc_m », sinon à l'échelle réelle.</summary>
-    public float Body => _body ??= Environment.GetEnvironmentVariable("BODY") is { } e ? float.Parse(e, System.Globalization.CultureInfo.InvariantCulture) : Config.Monument.BlockMeters is { } m ? 1.7f * (64f * 0.7071f * 0.866f / m) / 71f : 1f;
-    private float? _body;
-    private float ShortRope => 1.15f * Body;       // du milieu du traîneau aux haleurs les plus proches, en tuiles
-    private float RowGap => 0.45f * Body;          // d'un rang de haleurs au suivant
-    private int CrewRows => (Sledges.CrewSize + 1) / 2;
-    /// <summary>Longueur de la corde tendue, du milieu du traîneau aux haleurs de tête, en tuiles.</summary>
-    public float RopeLength => ShortRope + RowGap * (CrewRows - 1);
-    private const float LaneShift = 0.5f;        // chaque sens roule de son côté de la piste
-    private float CrewSide => 0.19f * Body;        // écart des haleurs à l'axe de la corde
-    // Distances minimales.
-    private float LeadLead => 0.74f * Body;
+    /// <summary>Taille d'un corps par rapport aux grands personnages de départ : 0,1874 à l'échelle réelle (1,70 m, bloc de 5,007 m).</summary>
+    public float Body { get; private set; } = 1f;
+    private static float BodyFor(MonumentDefinition m) => m.BlockMeters is { } side ? 0.9384f / side : 1f;
+
+    private float ShortRope => 1.15f * Body;     // du milieu du traîneau aux haleurs les plus proches, en tuiles
+    private float RowGap => 0.45f * Body;        // d'un rang de haleurs au suivant
+    private float CrewSide => 0.19f * Body;      // écart des haleurs à l'axe de la corde
+    private float LeadLead => 0.74f * Body;      // distances minimales entre deux attelages
     private float LeadSledge => 0.78f * Body;
     private float SledgeSledge => 0.9f * Body;
     private float OwnSledge => 0.55f * Body;
+    private int CrewRows(int s) => (Sledges.Size[s] + 1) / 2;
+    /// <summary>Longueur de la corde tendue de l'attelage s, du milieu du traîneau aux haleurs de tête, en tuiles.</summary>
+    public float RopeLength(int s) => ShortRope + RowGap * (CrewRows(s) - 1);
+    private const float LaneShift = 0.5f;        // chaque sens roule de son côté de la piste
+    /// <summary>Corde du plus grand attelage : c'est elle qui fixe la place à prévoir.</summary>
+    private float LongestRope => ShortRope + RowGap * ((Sledges.CrewSize + 1) / 2 - 1);
     private const float TurnRate = 5f;           // radians par seconde
     private const float Patience = 2.5f, LastResort = 9f, ForcedTime = 2.5f; // secondes d'attente avant de contourner, puis de forcer
     private static readonly float[] Detours = { 0f, 0.45f, -0.45f, 0.9f, -0.9f, 1.4f, -1.4f, 2f, -2f };
@@ -72,7 +76,7 @@ public sealed partial class Simulation
             {
                 float ux = leg.X - sl.X[s], uy = leg.Y - sl.Y[s], left = MathF.Sqrt(ux * ux + uy * uy);
                 if (left < 0.12f) { sl.LegPos[s]++; return true; }
-                gx = leg.X + ux / left * RopeLength; gy = leg.Y + uy / left * RopeLength;
+                gx = leg.X + ux / left * RopeLength(s); gy = leg.Y + uy / left * RopeLength(s);
                 break;
             }
             bool last = sl.LegPos[s] == sl.Legs[s].Count - 2;
@@ -170,13 +174,18 @@ public sealed partial class Simulation
         var spot = Berth(s);
         if (!spot.Shared) return false;
         var (along, right) = spot.Local(sl.LeadX[s], sl.LeadY[s]);
-        if (along < -1.75f * Body - 0.1f || along > -1.2f * Body || MathF.Abs(right) > 0.4f) return false;
+        float hold = RopeLength(s) - 2.9f; // corde courte, grands personnages : 1,75 tuile avant le poste
+        // Sur la rampe enveloppante, l'approche peut commencer après un virage : on s'y arrête où l'on est.
+        float until = spot.Column < 0 ? hold + 0.55f : -1.2f * Body;
+        if (along < hold || along > until || MathF.Abs(right) > 0.4f) return false;
         for (int o = 0; o < sl.Count; o++)
         {
             if (o == s || sl.CrewCount(o) == 0 || !Site.InElevatedZone(sl.X[o], sl.Y[o])) continue;
             var (oa, or) = spot.Local(sl.X[o], sl.Y[o]);
-            // Sur la rampe enveloppante, l'autre côté de la pyramide ne compte pas.
-            if (oa > -0.7f * Body && (spot.Column < 0 || oa < 3f && MathF.Abs(or) < 1.3f && MathF.Abs(sl.Z[o] - sl.Z[s]) < 2f)) return true;
+            // L'autre côté de la pyramide ne compte pas.
+            if (spot.Column >= 0 && (oa > 3f || MathF.Abs(or) > 1.3f || MathF.Abs(sl.Z[o] - sl.Z[s]) > 2f)) continue;
+            float lead = spot.Local(sl.LeadX[o], sl.LeadY[o]).along;
+            if (oa > -0.7f || sl.Block[o] >= 0 && lead > hold + 0.55f && lead > along) return true;
         }
         return false;
     }
@@ -203,26 +212,29 @@ public sealed partial class Simulation
         if (MathF.Abs(Site.SurfaceHeight(px, py) - Site.SurfaceHeight(lx, ly)) > 1.2f || InOldCore(px, py) && !InOldCore(lx, ly)) return Obstacle.Ground;
         if (Nearing(lx, ly, nx, ny, sl.X[s], sl.Y[s], OwnSledge)) return Obstacle.Ground;
 
-        var (tx, ty) = Towed(sl.X[s], sl.Y[s], nx, ny);
+        var (tx, ty) = Towed(s, sl.X[s], sl.Y[s], nx, ny);
         for (int o = 0; o < sl.Count; o++)
         {
             if (o == s || ignoreTeams && (sl.Waited[o] > 0f || !sl.HasRoute(o))) continue; // en force, on ne frôle que des attelages arrêtés
             if (MathF.Abs(sl.X[o] - sl.X[s]) > 4f || MathF.Abs(sl.Y[o] - sl.Y[s]) > 4f || MathF.Abs(sl.Z[o] - sl.Z[s]) > 2.5f) continue;
             // Sur la rampe, on se croise en tenant chacun sa voie.
-            if (sl.HeadX[s] * sl.HeadX[o] + sl.HeadY[s] * sl.HeadY[o] < 0f && MathF.Abs((ly - sl.LeadY[o]) * sl.HeadX[s] - (lx - sl.LeadX[o]) * sl.HeadY[s]) > 0.6f && OnRampWay(lx, ly) && OnRampWay(sl.LeadX[o], sl.LeadY[o])) continue;
+            if (sl.HeadX[s] * sl.HeadX[o] + sl.HeadY[s] * sl.HeadY[o] < 0f
+                && MathF.Abs((ly - sl.LeadY[o]) * sl.HeadX[s] - (lx - sl.LeadX[o]) * sl.HeadY[s]) > 0.6f
+                && MathF.Abs((ly - sl.Y[o]) * sl.HeadX[s] - (lx - sl.X[o]) * sl.HeadY[s]) > 0.6f
+                && OnRampWay(lx, ly) && OnRampWay(sl.LeadX[o], sl.LeadY[o])) continue;
             // Même sens et derrière nous : c'est à lui d'attendre.
             float headings = sl.HeadX[s] * sl.HeadX[o] + sl.HeadY[s] * sl.HeadY[o];
             // Comparés le long de leur direction commune, pour que l'un des deux exactement cède le passage.
             float ahead = (sl.X[o] + sl.LeadX[o] - sl.X[s] - lx) * (sl.HeadX[s] + sl.HeadX[o]) + (sl.Y[o] + sl.LeadY[o] - sl.Y[s] - ly) * (sl.HeadY[s] + sl.HeadY[o]);
             if (headings > 0.3f && ahead < 0f && sl.HasRoute(o)) continue;
             // Trop près de celui qui précède et qui avance : on le laisse reprendre ses distances.
-            if (headings > 0.3f && sl.HasRoute(o) && sl.Waited[o] <= 0f && Distance(lx, ly, sl.X[o], sl.Y[o]) < LeadSledge - 0.06f * Body) { who = o; return Obstacle.Team; }
+            if (headings > 0.3f && sl.HasRoute(o) && sl.Waited[o] <= 0f && TooClose(lx, ly, o)) { who = o; return Obstacle.Team; }
             bool crewed = sl.CrewCount(o) > 0;
             if (Nearing(lx, ly, nx, ny, sl.X[o], sl.Y[o], LeadSledge)
                 || crewed && Nearing(lx, ly, nx, ny, sl.LeadX[o], sl.LeadY[o], LeadLead)
                 || Nearing(sl.X[s], sl.Y[s], tx, ty, sl.X[o], sl.Y[o], SledgeSledge)
                 || crewed && Nearing(sl.X[s], sl.Y[s], tx, ty, sl.LeadX[o], sl.LeadY[o], LeadSledge)
-                || crewed && CrewRows > 1 && NearingRope(lx, ly, nx, ny, tx, ty, s, o))
+                || crewed && CrewRows(o) > 1 && NearingRope(lx, ly, nx, ny, tx, ty, s, o))
             {
                 who = o;
                 return Obstacle.Team;
@@ -231,17 +243,30 @@ public sealed partial class Simulation
         return Obstacle.None;
     }
 
+    /// <summary>Point de la corde de l'attelage o, entre son premier et son dernier rang, le plus proche de (x, y).</summary>
+    private (float x, float y) OnRope(int o, float x, float y)
+    {
+        var sl = Sledges;
+        var (ax, ay) = RopeAxis(o);
+        float t = Math.Clamp((sl.LeadX[o] - x) * ax + (sl.LeadY[o] - y) * ay, 0f, RowGap * (CrewRows(o) - 1));
+        return (sl.LeadX[o] - ax * t, sl.LeadY[o] - ay * t);
+    }
+
+    private bool TooClose(float x, float y, int o)
+    {
+        if (Distance(x, y, Sledges.X[o], Sledges.Y[o]) < LeadSledge - 0.06f * Body) return true;
+        if (CrewRows(o) == 1) return false;
+        var (rx, ry) = OnRope(o, x, y);
+        return Distance(x, y, rx, ry) < LeadLead - 0.06f * Body;
+    }
+
     /// <summary>Longues cordes : ni nos haleurs de tête ni notre traîneau ne traversent les rangs de l'autre équipe.</summary>
     private bool NearingRope(float lx, float ly, float nx, float ny, float tx, float ty, int s, int o)
     {
         var sl = Sledges;
-        var (ax, ay) = RopeAxis(o);
-        for (int row = 1; row < CrewRows; row++)
-        {
-            float mx = sl.LeadX[o] - ax * RowGap * row, my = sl.LeadY[o] - ay * RowGap * row;
-            if (Nearing(lx, ly, nx, ny, mx, my, LeadLead) || Nearing(sl.X[s], sl.Y[s], tx, ty, mx, my, LeadSledge)) return true;
-        }
-        return false;
+        var (hx, hy) = OnRope(o, lx, ly);
+        var (bx, by) = OnRope(o, sl.X[s], sl.Y[s]);
+        return Nearing(lx, ly, nx, ny, hx, hy, LeadLead) || Nearing(sl.X[s], sl.Y[s], tx, ty, bx, by, LeadSledge);
     }
 
     /// <summary>Le déplacement de a vers b rapproche-t-il du point c, en deçà de la distance permise ?</summary>
@@ -252,10 +277,11 @@ public sealed partial class Simulation
     }
 
     /// <summary>Place du traîneau quand les haleurs sont en (lx, ly) : il ne bouge que si la corde se tend.</summary>
-    private (float x, float y) Towed(float x, float y, float lx, float ly)
+    private (float x, float y) Towed(int s, float x, float y, float lx, float ly)
     {
+        float rope = RopeLength(s);
         float dx = lx - x, dy = ly - y, d = MathF.Sqrt(dx * dx + dy * dy);
-        return d <= RopeLength ? (x, y) : (lx - dx / d * RopeLength, ly - dy / d * RopeLength);
+        return d <= rope ? (x, y) : (lx - dx / d * rope, ly - dy / d * rope);
     }
 
     private void Advance(int s, float vx, float vy, float step, float dt)
@@ -273,7 +299,7 @@ public sealed partial class Simulation
         sl.LeadX[s] += vx * step;
         sl.LeadY[s] += vy * step;
 
-        var (x, y) = Towed(sl.X[s], sl.Y[s], sl.LeadX[s], sl.LeadY[s]);
+        var (x, y) = Towed(s, sl.X[s], sl.Y[s], sl.LeadX[s], sl.LeadY[s]);
         if (x != sl.X[s] || y != sl.Y[s])
         {
             (sl.X[s], sl.Y[s]) = OutOfCore(sl.X[s], sl.Y[s], (x, y));
@@ -293,10 +319,10 @@ public sealed partial class Simulation
     {
         var sl = Sledges;
         var spot = Berth(s);
-        float ux = spot.Ux, uy = spot.Uy;
+        float rope = RopeLength(s), ux = spot.Ux, uy = spot.Uy;
         float lanes = 2f * (spot.Column >= 0 ? Plan.Wrap!.LaneOffset : spot.Shared ? Site.LaneOffset : 0.3f);
         // Écart vers la voie descendante, à gauche quand on monte.
-        float side = Math.Clamp(lanes + spot.Local(sl.X[s], sl.Y[s]).right, -0.62f * RopeLength, 0.62f * RopeLength), back = MathF.Sqrt(RopeLength * RopeLength - side * side);
+        float side = Math.Clamp(lanes + spot.Local(sl.X[s], sl.Y[s]).right, -0.87f * rope, 0.87f * rope), back = MathF.Sqrt(rope * rope - side * side);
         sl.LeadX[s] = sl.X[s] - ux * back + uy * side;
         sl.LeadY[s] = sl.Y[s] - uy * back - ux * side;
         sl.HeadX[s] = -ux; sl.HeadY[s] = -uy;
@@ -317,7 +343,7 @@ public sealed partial class Simulation
             int i = Sledges.CrewOf(s, k);
             if (i < 0 || Workers.State[i] != WorkerState.InTeam) continue;
             var (fx, fy) = CrewSpot(s, k);
-            if (Distance(Workers.X[i], Workers.Y[i], fx, fy) > 0.7f * Body + 0.05f) return false;
+            if (Distance(Workers.X[i], Workers.Y[i], fx, fy) > 0.7f * Body) return false;
         }
         return true;
     }
@@ -325,16 +351,16 @@ public sealed partial class Simulation
     /// <summary>Prochain pas d'un haleur vers sa place (fx, fy) : il longe le traîneau au lieu de passer dessus.</summary>
     private (float x, float y) AroundSledge(int s, float x, float y, float fx, float fy)
     {
-        float room = 0.5f * Body;
+        float room = 0.5f * Body, margin = 0.1f * Body;
         var sl = Sledges;
         float ax = sl.X[s] - x, ay = sl.Y[s] - y, bx = fx - x, by = fy - y, length = bx * bx + by * by;
         if (length < 0.5f * Body * Body) return (fx, fy);
         float t = Math.Clamp((ax * bx + ay * by) / length, 0f, 1f);
-        if (Distance(x + bx * t, y + by * t, sl.X[s], sl.Y[s]) >= room - 0.05f * Body) return (fx, fy);
+        if (Distance(x + bx * t, y + by * t, sl.X[s], sl.Y[s]) >= room - margin / 2f) return (fx, fy);
         // En haut de la rampe, on passe du côté de la voie descendante : l'autre bord est au maçon.
-        if (Site.InElevatedZone(sl.X[s], sl.Y[s])) return (sl.X[s] + sl.DirX[s] * 0.1f * Body - sl.DirY[s] * (room + 0.1f * Body), sl.Y[s] + sl.DirY[s] * 0.1f + sl.DirX[s] * (room + 0.1f * Body));
-        float side = MathF.CopySign(room + 0.1f * Body, ax * sl.DirY[s] - ay * sl.DirX[s]);
-        return (sl.X[s] - sl.DirY[s] * side - sl.DirX[s] * 0.1f, sl.Y[s] + sl.DirX[s] * side - sl.DirY[s] * 0.1f);
+        if (Site.InElevatedZone(sl.X[s], sl.Y[s])) return (sl.X[s] + sl.DirX[s] * margin - sl.DirY[s] * (room + margin), sl.Y[s] + sl.DirY[s] * margin + sl.DirX[s] * (room + margin));
+        float side = MathF.CopySign(room + margin, ax * sl.DirY[s] - ay * sl.DirX[s]);
+        return (sl.X[s] - sl.DirY[s] * side - sl.DirX[s] * margin, sl.Y[s] + sl.DirX[s] * side - sl.DirY[s] * margin);
     }
 
     private bool InOldCore(float x, float y)
@@ -351,7 +377,7 @@ public sealed partial class Simulation
     private (float x, float y) CrewSpot(int s, int k)
     {
         var sl = Sledges;
-        float behind = RowGap * (CrewRows - 1 - k / 2), side = sl.CrewSize == 1 ? 0f : k % 2 == 0 ? CrewSide : -CrewSide;
+        float behind = RowGap * (CrewRows(s) - 1 - k / 2), side = sl.Size[s] == 1 ? 0f : k % 2 == 0 ? CrewSide : -CrewSide;
         float hx = sl.HeadX[s], hy = sl.HeadY[s];
         if (behind > 0f) (hx, hy) = RopeAxis(s);
         return (sl.LeadX[s] - hx * behind - hy * side, sl.LeadY[s] - hy * behind + hx * side);

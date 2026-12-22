@@ -66,6 +66,7 @@ public sealed partial class Simulation
         BuildMap();
         Workers = new WorkerStore(config.Workers);
         Sledges = new SledgeStore(config.Sledges, config.Monument.Techniques.SledgeCrew);
+        Body = BodyFor(config.Monument);
         _astar = new AStar(Grid);
         _pathQueued = new bool[config.Workers];
         Site.Rubble = config.StartRubble;
@@ -90,6 +91,7 @@ public sealed partial class Simulation
         BuildMap();
         Workers = new WorkerStore(config.Workers);
         Sledges = new SledgeStore(config.Sledges, config.Monument.Techniques.SledgeCrew);
+        Body = BodyFor(config.Monument);
         _astar = new AStar(Grid);
         _pathQueued = new bool[config.Workers];
     }
@@ -347,7 +349,7 @@ public sealed partial class Simulation
             s.Teleport(k, x, y);
             s.Speed[k] = 1.5f;
             s.DirX[k] = 0; s.DirY[k] = 1;
-            s.Straighten(k, RopeLength);
+            s.Straighten(k, RopeLength(k));
         }
     }
 
