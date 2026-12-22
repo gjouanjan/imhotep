@@ -380,6 +380,7 @@ public sealed partial class Simulation
 
     private void UpdateSledges(float dt)
     {
+        RerouteFromTop();
         var sl = Sledges;
         for (int s = 0; s < sl.Count; s++)
         {

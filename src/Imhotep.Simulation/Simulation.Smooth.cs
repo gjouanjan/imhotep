@@ -24,7 +24,17 @@ public sealed partial class Simulation
         var wrap = Plan.Wrap!;
         int bx = (int)MathF.Floor(x * 2f), by = (int)MathF.Floor(y * 2f), c = wrap.ColumnAt(bx, by);
         if (c >= 0 && wrap.Columns[c].Reach <= WorkLayer + 1) return c;
-        return Plan.Courses[Math.Min(Site.CurrentCourse, Plan.Courses.Count - 1)].Covers(bx, by) || Site.AllPlaced && !OnFrontal(bx, by) ? wrap.LastFor(WorkLayer) : -1;
+        // Le bord de l'assise précédente compte aussi : on peut encore s'y trouver quand la suivante commence.
+        if (Site.CurrentCourse is > 0 and var k && k < Plan.Courses.Count && Plan.Courses[k - 1] is var below && bx >= below.X0 && bx < below.X1 && by >= below.Y0 && by < below.Y1) return TopColumn();
+        return Plan.Courses[Math.Min(Site.CurrentCourse, Plan.Courses.Count - 1)].Covers(bx, by) || Site.AllPlaced && !OnFrontal(bx, by) ? TopColumn() : -1;
+    }
+
+    /// <summary>Tronçon le plus haut déjà bâti pour l'assise en cours : c'est par lui qu'on redescend.</summary>
+    private int TopColumn()
+    {
+        int c = Plan.Wrap!.LastFor(WorkLayer);
+        while (c >= 0 && !Site.WrapDone(c)) c--;
+        return c;
     }
 
     private bool OnFrontal(int bx, int by) => bx < Plan.OriginBX + Plan.FrontalTop(0) / 2 && by >= Site.BandY0 && by < Site.BandY0 + Site.BandWidth;
@@ -36,13 +46,21 @@ public sealed partial class Simulation
         return (col.X + col.InX * wrap.LaneOffset * lane, col.Y + col.InY * wrap.LaneOffset * lane);
     }
 
-    /// <summary>Seuil de l'assise au bout du tronçon c : on quitte la rampe droit devant le cœur, jamais en biais par-dessus le vide.</summary>
+    private static readonly (float x, float y)[] Along = { (0f, 1f), (1f, 0f), (0f, -1f), (-1f, 0f) };
+
+    /// <summary>
+    /// Seuil de l'assise au bout du tronçon c : on quitte la rampe droit vers le cœur, jamais en biais par-dessus le vide.
+    /// Ceux qui entrent passent devant, ceux qui sortent un peu plus bas : ils ne se croisent pas nez à nez.
+    /// </summary>
     private (float x, float y) Doorstep(int c, int lane)
     {
-        var (x, y) = WrapPoint(c, lane);
         var col = Plan.Wrap!.Columns[c];
-        return (x + col.InX * 1.3f, y + col.InY * 1.3f);
+        float t = IsCorner(c) ? 0f : lane == UpLane ? 0.3f : col.Top < WorkLayer ? 0f : -0.7f; // rampe en retard d'une assise : on sort par son extrémité
+        return (col.X + col.InX * 1.5f + Along[col.Face].x * t, col.Y + col.InY * 1.5f + Along[col.Face].y * t);
     }
+
+    /// <summary>Tronçon par lequel on rejoint la descente depuis le seuil.</summary>
+    private int ExitColumn(int c) => c >= 2 && Plan.Wrap!.Columns[c].Top >= WorkLayer && !IsCorner(c) && !IsCorner(c - 2) && Plan.Wrap!.Columns[c - 2].Face == Plan.Wrap.Columns[c].Face ? c - 2 : c;
 
     private bool OnWrap(float x, float y) => Plan.Wrap!.ColumnAt((int)MathF.Floor(x * 2f), (int)MathF.Floor(y * 2f)) is >= 0 and var c && Plan.Wrap.Columns[c].Reach <= WorkLayer + 1;
 
@@ -108,6 +126,9 @@ public sealed partial class Simulation
     /// <summary>Largeur d'assise, en blocs, à partir de laquelle les attelages y circulent.</summary>
     private const int WideCourse = 16;
 
+    /// <summary>Distance que les attelages gardent avec le bord d'une assise, en tuiles.</summary>
+    private const float EdgeGap = 0.9f;
+
     private readonly List<Leg> _detour = new();
 
     private BerthSpot SpotFor(int b)
@@ -118,12 +139,23 @@ public sealed partial class Simulation
         int last = wrap.LastFor(course.Layer);
         if (course.X1 - course.X0 >= WideCourse)
         {
-            var (ex, ey) = last < 0 ? (Site.PlatformEdgeX(), front.Y) : Doorstep(last, UpLane);
+            var (ex, ey) = last < 0 ? (Site.PlatformEdgeX() + EdgeGap, front.Y) : Doorstep(last, UpLane);
+            // L'attelage ne longe pas le bord : pour le parement, il s'arrête en deçà et le maçon pousse le bloc jusqu'à sa place.
             var (tx, ty) = BlockTarget(Blocks, b);
+            tx = Math.Clamp(tx, course.X0 / 2f + EdgeGap, course.X1 / 2f - EdgeGap);
+            ty = Math.Clamp(ty, course.Y0 / 2f + EdgeGap, course.Y1 / 2f - EdgeGap);
             // La butte de roche des premières assises se contourne : le poste est sur la dernière ligne droite.
             _detour.Clear();
             WalkAround(_detour, ex, ey, tx, ty);
             if (_detour.Count > 1) (ex, ey) = (_detour[^2].X, _detour[^2].Y);
+            // Trop près de l'entrée pour que l'attelage tienne : il s'avance tout droit, et le maçon ramène le bloc.
+            float reach = 2f * LongestRope + 1.6f;
+            if (_detour.Count <= 1 && Distance(ex, ey, tx, ty) < reach)
+            {
+                var (nx, ny) = last < 0 ? (1f, 0f) : (wrap.Columns[last].InX, (float)wrap.Columns[last].InY);
+                float n = MathF.Sqrt(nx * nx + ny * ny), into = LongestRope + 0.6f;
+                return new BerthSpot(ex + nx / n * into, ey + ny / n * into, nx / n, ny / n, false, -1);
+            }
             float dx = tx - ex, dy = ty - ey, d = MathF.Max(0.01f, MathF.Sqrt(dx * dx + dy * dy)), stop = MathF.Max(0.6f, d - LongestRope - 1f);
             return new BerthSpot(ex + dx / d * stop, ey + dy / d * stop, dx / d, dy / d, false, -1);
         }
@@ -155,7 +187,7 @@ public sealed partial class Simulation
             FollowWrap(legs, -1, last);
             if (!spot.Shared) legs.Add(Leg.To(Doorstep(last, UpLane).x, Doorstep(last, UpLane).y));
         }
-        else if (!spot.Shared) legs.Add(Leg.To(Site.PlatformEdgeX(), Site.BandCenterY + Site.LaneOffset));
+        else if (!spot.Shared) legs.Add(Leg.To(Site.PlatformEdgeX() + EdgeGap, Site.BandCenterY + Site.LaneOffset));
         if (!spot.Shared) for (int k = 0; k + 1 < _detour.Count; k++) legs.Add(_detour[k]);
     }
 
@@ -167,13 +199,40 @@ public sealed partial class Simulation
         int c = WrapIndex(x, y);
         if (c >= 0)
         {
-            if (!OnWrap(x, y)) legs.Add(Leg.To(Doorstep(c, -UpLane).x, Doorstep(c, -UpLane).y));
+            if (!OnWrap(x, y))
+            {
+                WalkAround(legs, x, y, Doorstep(c, -UpLane).x, Doorstep(c, -UpLane).y);
+                c = ExitColumn(c);
+            }
             FollowWrap(legs, c, -1);
         }
-        else if (x > edge)
+        else if (x > edge || x > edge - 2f && MathF.Abs(Sledges.LeadY[s] - Site.BandCenterY + Site.LaneOffset) > 0.6f) // l'assise a pu changer entre-temps
         {
-            WalkAround(legs, x, y, edge + 2.5f, Site.BandCenterY - Site.LaneOffset - 1f); // on se présente du bon côté, sans couper la file qui monte
+// On se présente droit devant la rampe, du côté de ceux qui descendent, sans couper la file qui monte.
+            float down = Site.BandCenterY - Site.LaneOffset, lx = Sledges.LeadX[s], ly = Sledges.LeadY[s];
+            if (lx > edge + 1.8f || MathF.Abs(ly - down) > 0.4f) WalkAround(legs, x, y, edge + 1.5f, down);
             legs.Add(Leg.To(edge, Site.BandCenterY - Site.LaneOffset));
+        }
+    }
+
+    private int _routedCourse = -1;
+
+    /// <summary>L'assise vient de changer : l'entrée aussi. Ceux qui sont encore en haut reprennent leur chemin par la nouvelle.</summary>
+    private void RerouteFromTop()
+    {
+        if (Plan.Wrap == null || Site.CurrentCourse == _routedCourse) return;
+        bool first = _routedCourse < 0;
+        _routedCourse = Site.CurrentCourse;
+        if (first || Site.CurrentCourse == 0) return;
+        var c = Plan.Courses[Site.CurrentCourse - 1];
+        var sl = Sledges;
+        for (int s = 0; s < sl.Count; s++)
+        {
+            if (!sl.HasRoute(s) || sl.Block[s] >= 0 && sl.State[s] != SledgeState.ToPickup) continue;
+            float x = sl.X[s] * 2f, y = sl.Y[s] * 2f;
+            if (x < c.X0 || x >= c.X1 || y < c.Y0 || y >= c.Y1) continue;
+            var goal = sl.Legs[s][^1];
+            Drive(s, goal.X, goal.Y);
         }
     }
 
@@ -196,6 +255,16 @@ public sealed partial class Simulation
             return;
         }
         WalkAround(legs, x, y, tx, ty);
+    }
+
+    /// <summary>Gradin déjà fermé, sous l'assise en cours : un attelage n'y descend pas, il ne passe que par les rampes.</summary>
+    private bool OverEdge(float x, float y)
+    {
+        if (Plan.Wrap == null || Site.CurrentCourse == 0) return false;
+        int bx = (int)MathF.Floor(x * 2f), by = (int)MathF.Floor(y * 2f);
+        var c = Plan.Courses[Math.Min(Site.CurrentCourse, Plan.Courses.Count) - 1];
+        if (bx >= c.X0 && bx < c.X1 && by >= c.Y0 && by < c.Y1) return false;
+        return bx >= Plan.OriginBX && !OnWrapWay(x, y) && !(bx < c.X0 && by >= Site.BandY0 && by < Site.BandY0 + Site.BandWidth);
     }
 
     private bool OnWrapWay(float x, float y) =>

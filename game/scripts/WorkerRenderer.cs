@@ -83,13 +83,6 @@ public partial class WorkerRenderer : Node
         float y = same ? Mathf.Lerp(w.PrevY[i], w.Y[i], alpha) : w.Y[i];
         float z = same ? Mathf.Lerp(w.PrevZ[i], w.Z[i], alpha) : w.Z[i];
         var o = Crowd.WorkerOffset(i);
-        if (Iso.Figure < 1f && _sledges != null && w.State[i] == WorkerState.InTeam && w.Task[i] >= 0)
-        {
-            // À l'échelle réelle, l'attelage se resserre autour de son traîneau.
-            int s = w.Task[i];
-            float sx = Mathf.Lerp(_sledges.PrevX[s], _sledges.X[s], alpha), sy = Mathf.Lerp(_sledges.PrevY[s], _sledges.Y[s], alpha);
-            (x, y) = (sx + (x - sx) * Iso.Figure, sy + (y - sy) * Iso.Figure);
-        }
         if (Slope != null && w.Level[i] == (Underground ? Grid.Underground : Grid.Surface)) z = Slope(x + o.X, y) ?? z;
         return (Iso.ToScreen(x + o.X, y + o.Y), z);
     }

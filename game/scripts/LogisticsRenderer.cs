@@ -110,7 +110,7 @@ public partial class LogisticsRenderer : Node
         {
             var sp = _sledges[s];
             var (ground, z) = SledgeAt(s, alpha);
-            bool vis = surface && cull.HasPoint(ground) && !(Hidden != null && Hidden(sl.X[s], sl.Y[s], z));
+            bool vis = surface && cull.HasPoint(ground - new Vector2(0, z * Iso.BlockLayerH)) && !(Hidden != null && Hidden(sl.X[s], sl.Y[s], z));
             sp.Visible = vis;
             if (!vis) continue;
             sp.Position = ground + new Vector2(0, z * WorkerRenderer.SortPerLayer);
@@ -131,7 +131,7 @@ public partial class LogisticsRenderer : Node
                 // Sur un traîneau ou sous le ciseau du carrier, le bloc fait partie de l'image du traîneau ou de l'ouvrier.
                 if (_sim.OnSledge(b) || _sim.Blocks.State[b] == BlockState.Quarrying) continue;
                 var (ground, z, _) = BlockScreen(b, alpha);
-                if (!cull.HasPoint(ground) || Hidden != null && Iso.ToGrid(ground) is var at && Hidden(at.X, at.Y, z)) continue;
+                if (!cull.HasPoint(ground - new Vector2(0, z * Iso.BlockLayerH)) || Hidden != null && Iso.ToGrid(ground) is var at && Hidden(at.X, at.Y, z)) continue;
                 if (n == _blockPool.Count)
                 {
                     var spr = SpriteBank.NewSprite();

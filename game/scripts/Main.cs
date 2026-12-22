@@ -137,6 +137,13 @@ public partial class Main : Node2D, IMonumentScene
             Blocks.Refresh();
         }
 
+        if (focus == "halage") // le traîneau chargé le plus haut
+        {
+            var sl = Sim.Sledges;
+            int top = -1;
+            for (int s = 0; s < sl.Count; s++) if (sl.Block[s] >= 0 && sl.HasRoute(s) && Sim.Blocks.State[sl.Block[s]] == BlockState.Hauling && (top < 0 || sl.Z[s] > sl.Z[top])) top = s;
+            if (top >= 0) Camera.Position = Iso.ToScreen(sl.X[top], sl.Y[top]) - new Vector2(0, sl.Z[top] * Workers.LayerPx);
+        }
         if (args.ContainsKey("select")) Logistics.SelectedBlock = GetInt(args, "select", -1);
         if (args.ContainsKey("reload")) { QuickSave(); QuickLoad(); GD.Print(_lastSaveInfo); }
 

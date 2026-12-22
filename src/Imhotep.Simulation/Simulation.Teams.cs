@@ -81,7 +81,7 @@ public sealed partial class Simulation
             }
             bool last = sl.LegPos[s] == sl.Legs[s].Count - 2;
             if (last && Distance(sl.X[s], sl.Y[s], leg.X, leg.Y) < 0.4f) { sl.LegPos[s] += 2; return true; } // déjà sur place
-            if (Distance(lx, ly, leg.X, leg.Y) < 0.3f || !last && Distance(sl.X[s], sl.Y[s], leg.X, leg.Y) < 0.6f) { sl.LegPos[s]++; continue; }
+            if (Distance(lx, ly, leg.X, leg.Y) < 0.3f || !last && Distance(sl.X[s], sl.Y[s], leg.X, leg.Y) < 0.6f * Body) { sl.LegPos[s]++; continue; }
             gx = leg.X; gy = leg.Y;
             // Sur la rampe, chacun reste dans sa voie.
             if (onRamp && !OnWrapWay(lx, ly)) gx = lx + Math.Clamp(gx - lx, -0.8f, 0.8f);
@@ -120,7 +120,7 @@ public sealed partial class Simulation
                 return false;
             }
             // Seul un attelage à l'arrêt se contourne ; derrière un attelage en route, on attend son tour.
-            if (hurdle == Obstacle.Team && (onRamp || sl.Waited[s] < Patience || sl.HasRoute(who) && !high)) break;
+            if (hurdle == Obstacle.Team && (onRamp || sl.Waited[s] < Patience || sl.HasRoute(who) && (!high || sl.HeadX[s] * sl.HeadX[who] + sl.HeadY[s] * sl.HeadY[who] > 0.3f))) break;
             if (pullIn && hurdle == Obstacle.Ground) break; // au bord de l'assise : on s'arrête là, le bloc finit au levier
         }
         sl.Waited[s] += dt;
@@ -204,12 +204,12 @@ public sealed partial class Simulation
         who = -1;
         var sl = Sledges;
         float lx = sl.LeadX[s], ly = sl.LeadY[s], nx = lx + vx * step, ny = ly + vy * step;
-        float px = lx + vx * 0.3f * Body, py = ly + vy * 0.3f * Body;
+        float look = MathF.Max(0.3f * Body, step), px = lx + vx * look, py = ly + vy * look;
         int cx = (int)MathF.Floor(px), cy = (int)MathF.Floor(py);
         if (!Grid.InBounds(cx, cy)) return Obstacle.Ground;
         bool high = Site.InElevatedZone(px, py);
         if (!high && !Grid.Walkable(cx, cy, Grid.Surface)) return Obstacle.Ground;
-        if (MathF.Abs(Site.SurfaceHeight(px, py) - Site.SurfaceHeight(lx, ly)) > 1.2f || InOldCore(px, py) && !InOldCore(lx, ly)) return Obstacle.Ground;
+        if (MathF.Abs(Site.SurfaceHeight(px, py) - Site.SurfaceHeight(lx, ly)) > 1.2f || InOldCore(px, py) && !InOldCore(lx, ly) || high && OverEdge(px, py) && !OverEdge(lx, ly)) return Obstacle.Ground;
         if (Nearing(lx, ly, nx, ny, sl.X[s], sl.Y[s], OwnSledge)) return Obstacle.Ground;
 
         var (tx, ty) = Towed(s, sl.X[s], sl.Y[s], nx, ny);
