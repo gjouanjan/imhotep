@@ -43,6 +43,7 @@ public partial class Main : Node2D, IMonumentScene
 
     string IMonumentScene.MonumentId => Sim.Plan.Definition.Id;
     bool IMonumentScene.MonumentComplete => Sim.IsComplete;
+    bool IMonumentScene.MonumentResumed => Sim.Tick > 0;
     int IMonumentScene.GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
     bool IMonumentScene.CameraControl { set => Camera.UserControl = value; }
 
@@ -99,7 +100,7 @@ public partial class Main : Node2D, IMonumentScene
         _construction.Init(this);
         AddChild(_construction);
         _tools = new SiteTools { Name = "Outils" };
-        _tools.Init(this, campaignId != null);
+        _tools.Init(this);
         AddChild(_tools);
         if (campaignId != null)
         {
@@ -125,7 +126,7 @@ public partial class Main : Node2D, IMonumentScene
                 _ => Camera.Position,
             };
 
-        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; _tools.HideHud(); _knowledge.HideHud(); }
+        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.SetShown(false); _tools.HideHud(); _knowledge.HideHud(); }
         if (args.ContainsKey("perf")) _hud.Visible = true;
         if (args.TryGetValue("speed", out var speedArg)) Sim.Speed = int.Parse(speedArg, CultureInfo.InvariantCulture);
         if (args.TryGetValue("advance", out var adv))
@@ -282,6 +283,9 @@ public partial class Main : Node2D, IMonumentScene
         Scenery.Sky = 1 - cut;
     }
 
+    internal void ToggleDock() => _construction.ToggleDock();
+    internal float DockTop => _construction.DockTop;
+
     private WorkshopScreen? _workshop;
     private bool _hudShown = true;
     internal WorkshopScreen? Workshop => _workshop;
@@ -292,7 +296,8 @@ public partial class Main : Node2D, IMonumentScene
         bool leaving = _workshop != null;
         Camera.UserControl = leaving;
         Visible = leaving; // l'atelier couvre tout l'écran : inutile de dessiner le chantier derrière
-        if (leaving) _construction.Visible = _hudShown; else (_hudShown, _construction.Visible) = (_construction.Visible, false);
+        if (leaving) _construction.SetShown(_hudShown); else { _hudShown = _construction.Visible; _construction.SetShown(false); }
+        _tools.Visible = _hudShown && leaving;
         if (_workshop != null) { _workshop.QueueFree(); _workshop = null; return; }
         _workshop = new WorkshopScreen { Name = "Atelier" };
         _workshop.Init(ToggleWorkshop);

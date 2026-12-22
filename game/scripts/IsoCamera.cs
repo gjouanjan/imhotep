@@ -35,7 +35,7 @@ public partial class IsoCamera : Camera2D
         if (Input.IsKeyPressed(Key.S) || Input.IsKeyPressed(Key.Down)) move.Y += 1;
         if (Input.IsKeyPressed(Key.A) || Input.IsKeyPressed(Key.Q) || Input.IsKeyPressed(Key.Left)) move.X -= 1;
         if (Input.IsKeyPressed(Key.D) || Input.IsKeyPressed(Key.Right)) move.X += 1;
-        Position += move * 900f * (float)delta / z;
+        Position += move * 900f * GameSettings.CameraFactor * (float)delta / z;
     }
 
     public override void _UnhandledInput(InputEvent @event)

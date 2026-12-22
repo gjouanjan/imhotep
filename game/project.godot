@@ -3,7 +3,13 @@ config_version=5
 
 [application]
 
-config/name="Imhotep - prototype technique"
+config/name="Imhotep"
+; Dossier des sauvegardes d'avant le changement de nom : ne pas y toucher, les parties des joueurs y sont.
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Imhotep - prototype technique"
+config/icon="res://assets/habillage/icone.png"
+boot_splash/image="res://assets/habillage/lancement.png"
+boot_splash/bg_color=Color(0.11, 0.059, 0.027, 1)
 config/description="Prototype Djéser : construction pierre par pierre, rampe, traîneaux, carrière et bateau de Tourah."
 run/main_scene="res://scenes/Boot.tscn"
 config/features=PackedStringArray("4.7", "C#")

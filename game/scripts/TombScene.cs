@@ -26,6 +26,7 @@ public partial class TombScene : Node2D, IMonumentScene
     // Ce que le panthéon du savoir attend d'un chantier.
     public string MonumentId => Sim.Config.Tomb.Id;
     public bool MonumentComplete => Sim.IsComplete;
+    public bool MonumentResumed => Sim.Tick > 0;
     public int GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
     public bool CameraControl { set => Camera.UserControl = value; }
 
@@ -52,6 +53,9 @@ public partial class TombScene : Node2D, IMonumentScene
         var back = new CampaignReturn { Name = "RetourCarte" };
         back.Init(id, () => Sim.IsComplete, Save);
         AddChild(back);
+        var tabs = SideTabs.Of(this);
+        tabs.Add(0, "block_dressed_0", "Chantier", "Montrer ou cacher le panneau du chantier", () => _hud.ToggleDock());
+        tabs.Add(35, "rock_large", "Vallée", "Vallée des Rois (V). Le chantier est enregistré.", ToValley);
         var knowledge = new KnowledgeLayer { Name = "Savoir" };
         knowledge.Init(this, args);
         AddChild(knowledge);
@@ -72,7 +76,7 @@ public partial class TombScene : Node2D, IMonumentScene
         if (args.ContainsKey("select") && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == args["select"]) is var sel and >= 0) View.Select(sel);
         Camera.TargetZoom = Num("zoom", Camera.TargetZoom);
         Camera.Zoom = new Vector2(Camera.TargetZoom, Camera.TargetZoom);
-        if (args.ContainsKey("nohud")) { _hud.Visible = back.Visible = false; knowledge.HideHud(); }
+        if (args.ContainsKey("nohud")) { _hud.SetShown(false); tabs.Visible = false; knowledge.HideHud(); }
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
     }
 
@@ -94,20 +98,21 @@ public partial class TombScene : Node2D, IMonumentScene
         AddChild(_hud);
     }
 
-    /// <summary>Cadre toute la tombe dans la partie de l'écran que le panneau laisse libre.</summary>
+    /// <summary>Cadre toute la tombe dans la partie de l'écran que l'interface laisse libre.</summary>
     public void FrameTomb()
     {
-        var b = View.WorldBounds().Grow(130);
-        var free = GetViewportRect().Size - new Vector2(TombHud.PanelWidth + 20, 30);
-        Camera.TargetZoom = Mathf.Clamp(Math.Min(free.X / b.Size.X, free.Y / b.Size.Y), IsoCamera.MinZoom, 1f);
-        Camera.Position = b.GetCenter() + new Vector2((TombHud.PanelWidth + 20) / 2f / Camera.TargetZoom, 0);
+        var b = View.WorldBounds().Grow(60);
+        var window = GetViewportRect().Size;
+        var free = HudFrame.Free(window);
+        Camera.TargetZoom = Mathf.Clamp(Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y), IsoCamera.MinZoom, 1f);
+        Camera.Position = b.GetCenter() + (window / 2 - free.GetCenter()) / Camera.TargetZoom;
     }
 
     public void FocusRoom(int room)
     {
         View.Select(room);
         Camera.TargetZoom = Math.Max(Camera.TargetZoom, 0.7f);
-        Camera.Position = View.RoomCenter(room) + new Vector2(TombHud.PanelWidth / 2f / Camera.TargetZoom, 0);
+        Camera.Position = View.RoomCenter(room) + (GetViewportRect().Size / 2 - HudFrame.Free(GetViewportRect().Size).GetCenter()) / Camera.TargetZoom;
     }
 
     public override void _Process(double delta)

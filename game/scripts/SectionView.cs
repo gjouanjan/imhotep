@@ -55,12 +55,13 @@ public abstract partial class SectionView : Node2D
         if (instant) { _mix = (int)view; cam.Position = _camTo; cam.Zoom = new Vector2(_zoomTo, _zoomTo); cam.TargetZoom = _zoomTo; Apply(); }
     }
 
-    /// <summary>Zoom et centre qui font tenir un rectangle du monde à gauche du panneau du chantier.</summary>
+    /// <summary>Zoom et centre qui font tenir un rectangle du monde dans la partie libre de l'écran.</summary>
     protected (Vector2 pos, float zoom) Fit(Rect2 r, float min, float max)
     {
-        var free = Main.GetViewportRect().Size - new Vector2(410, 30);
-        float zoom = Mathf.Clamp(Math.Min(free.X / r.Size.X, free.Y / r.Size.Y), min, max);
-        return (r.GetCenter() + new Vector2(200 / zoom, 0), zoom);
+        var window = Main.GetViewportRect().Size;
+        var free = HudFrame.Free(window);
+        float zoom = Mathf.Clamp(Math.Min(free.Size.X / r.Size.X, free.Size.Y / r.Size.Y), min, max);
+        return (r.GetCenter() + (window / 2 - free.GetCenter()) / zoom, zoom);
     }
 
     protected static float Ease(float t) => t * t * (3 - 2 * t);

@@ -6,14 +6,16 @@ using Imhotep.Simulation.Construction;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Panneau du chantier (§12) : phase en cours, avancement par assise, rampe, stocks, transport,
-/// « pourquoi ça bloque » (§8.5) et répartition des ouvriers par métier (le joueur organise son chantier).
-/// En bas à gauche, la fiche du bloc sélectionné (clic gauche sur un bloc).
+/// Interface du chantier (§12) : bandeau du haut (stocks, temps, vitesses) et panneau du bas (phase, équipes, logistique,
+/// « pourquoi ça bloque », §8.5). À droite, la fiche du bloc sélectionné (clic gauche sur un bloc).
 /// </summary>
 public partial class ConstructionHud : CanvasLayer
 {
     private Main _main = null!;
-    private Label _title = null!, _place = null!, _phase = null!, _phaseDesc = null!, _course = null!, _details = null!, _why = null!, _speed = null!;
+    private Label _phase = null!, _phaseDesc = null!, _course = null!, _details = null!, _why = null!, _bannerText = null!;
+    private TopBar _top = null!;
+    private HudFrame _frame = null!;
+    private PanelContainer _dock = null!;
     private ProgressBar _progress = null!;
     private PanelContainer _inspector = null!;
     private Label _inspectorText = null!;
@@ -32,95 +34,81 @@ public partial class ConstructionHud : CanvasLayer
 
     public void Init(Main main) => _main = main;
 
+    /// <summary>Haut du panneau du bas, dans le cadre de l'interface : les fiches se posent au-dessus.</summary>
+    public float DockTop => _dock.Visible ? _dock.Position.Y : _frame.Size.Y;
+
+    public void ToggleDock() => _dock.Visible = !_dock.Visible;
+
+    /// <summary>Montre ou cache toute l'interface du chantier : bandeau, onglets et panneaux.</summary>
+    public void SetShown(bool on) => Visible = _top.Visible = SideTabs.Of(_main).Visible = on;
+
     public override void _Ready()
     {
-        var panel = TombUi.Scroll();
-        panel.AnchorLeft = panel.AnchorRight = 1;
-        panel.GrowHorizontal = Control.GrowDirection.Begin;
-        panel.OffsetLeft = panel.OffsetRight = -8;
-        panel.OffsetTop = 8;
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 2);
-        panel.AddChild(box);
-        AddChild(panel);
+        _top = new TopBar();
+        AddChild(_top);
+        int Used(int[] a) => a.Count(v => v >= 0);
+        _top.AddStock("block_dressed_0", "Blocs à l'entrepôt", () => $"{Used(_main.Sim.Site.YardSlotBlock)}/{_main.Sim.Site.YardSlots.Count}");
+        _top.AddStock("stock_rubble_1x1_lvl3", "Paniers de gravats pour la rampe", () => _main.Sim.Site.Rubble.ToString());
+        _top.AddStock("sledge_block", "Traîneaux en mission", () => $"{Enumerable.Range(0, _main.Sim.Sledges.Count).Count(k => _main.Sim.Sledges.Job[k] != SledgeJob.None)}/{_main.Sim.Sledges.Count}");
+        _top.AddStock("buste_ouvrier", "Personnes sur le chantier", () => _main.Sim.Workers.Count.ToString());
+        _top.SetClock(() => TopBar.Duration(_main.Sim.GameSeconds), new[] { 1, 2, 3, 5 }, () => _main.Sim.Speed, v => _main.Sim.Speed = v);
 
-        _title = TombUi.Title(box, "");
-        _place = TombUi.Label(box, 17, wrap: true);
-        _phase = TombUi.Label(box, 20, wrap: true);
-        _phaseDesc = TombUi.Label(box, 17, wrap: true);
-        _progress = TombUi.Progress(box);
-        _course = TombUi.Label(box, 18, wrap: true);
-        _details = TombUi.Label(box, 18, wrap: true);
-        var whyTitle = TombUi.Label(box, 18);
-        whyTitle.Text = "Pourquoi ça ralentit ?";
-        _why = TombUi.Label(box, 17, wrap: true);
-        _why.AddThemeColorOverride("font_color", TombUi.Alert);
+        _frame = HudFrame.On(this);
+        _dock = TombUi.Dock(_frame, out var columns);
+        var work = TombUi.Column(columns, "", 300);
+        _phase = work.GetChild<Label>(0);
+        _phaseDesc = TombUi.Label(work, 16, wrap: true, color: TombUi.Soft);
+        _phaseDesc.CustomMinimumSize = new Vector2(300, 0);
+        _progress = TombUi.Progress(work);
+        _course = TombUi.Label(work, 16, wrap: true);
+        _course.CustomMinimumSize = new Vector2(300, 0);
 
-        box.AddChild(new HSeparator());
-        var orgTitle = TombUi.Label(box, 19);
-        orgTitle.Text = "Organisation du chantier";
-        var grid = new GridContainer { Columns = 5 };
-        grid.AddThemeConstantOverride("h_separation", 8);
-        box.AddChild(grid);
-        AddRoleRow(grid, Role.Reserve, false);
+        var teams = TombUi.Column(columns, "Équipes", 470);
+        var grid = new GridContainer { Columns = 10 };
+        grid.AddThemeConstantOverride("h_separation", 7);
+        grid.AddThemeConstantOverride("v_separation", 5);
+        teams.AddChild(grid);
         foreach (var r in Assignable) AddRoleRow(grid, r, true);
-        var hint = TombUi.Label(box, 16, wrap: true);
-        hint.Text = "− / + : renvoyer un ouvrier en réserve ou en recruter un. Clic gauche sur un bloc : sa fiche.";
+        AddRoleRow(grid, Role.Reserve, false);
 
-        _speed = new Label { Theme = MapStyle.Theme, Position = new Vector2(0, 8), HorizontalAlignment = HorizontalAlignment.Center };
-        _speed.AnchorLeft = 0.5f; _speed.AnchorRight = 0.5f;
-        _speed.OffsetLeft = -120; _speed.OffsetRight = 120;
-        _speed.AddThemeFontSizeOverride("font_size", 24);
-        _speed.AddThemeColorOverride("font_color", new Color("fff3d6"));
-        _speed.AddThemeColorOverride("font_outline_color", TombUi.Ink);
-        _speed.AddThemeConstantOverride("outline_size", 6);
-        AddChild(_speed);
+        var logistics = TombUi.Column(columns, "Logistique", 270);
+        _details = TombUi.Label(logistics, 15);
+        _details.AddThemeConstantOverride("line_spacing", 1);
+
+        var why = TombUi.Column(columns, "Pourquoi ça ralentit ?", 230);
+        _why = TombUi.Label(why, 16, wrap: true, color: TombUi.Alert);
+        _why.CustomMinimumSize = new Vector2(230, 130); // hauteur réservée : le panneau ne bouge pas quand les messages changent
+        _why.MouseFilter = Control.MouseFilterEnum.Stop;
 
         _inspector = TombUi.Panel();
-        _inspector.AnchorTop = _inspector.AnchorBottom = 1;
-        _inspector.GrowVertical = Control.GrowDirection.Begin;
-        _inspector.OffsetTop = _inspector.OffsetBottom = -8; _inspector.OffsetLeft = 8;
         _inspector.CustomMinimumSize = new Vector2(360, 0);
-        _inspectorText = TombUi.Label(_inspector, 18);
+        _inspectorText = TombUi.Label(_inspector, 17);
         _inspector.Visible = false;
-        AddChild(_inspector);
-
-        _banner = TombUi.Panel();
-        _banner.AnchorLeft = _banner.AnchorRight = 0.5f;
-        _banner.OffsetTop = _banner.OffsetBottom = 48;
-        _banner.GrowHorizontal = Control.GrowDirection.Both;
-        var bannerText = TombUi.Label(_banner, 27);
-        bannerText.HorizontalAlignment = HorizontalAlignment.Center;
-        bannerText.CustomMinimumSize = new Vector2(620, 0);
-        bannerText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        bannerText.Name = "Texte";
-        _banner.Visible = false;
-        AddChild(_banner);
+        _frame.AddChild(_inspector);
+        _banner = TombUi.Banner(_frame, out _bannerText);
     }
 
     private void AddRoleRow(GridContainer grid, Role role, bool buttons)
     {
         TombUi.Face(grid, role);
-        var name = TombUi.Label(grid, 18);
+        var name = TombUi.Label(grid, 17);
         name.Text = WorkerStore.RoleLabel(role);
-        name.CustomMinimumSize = new Vector2(100, 0);
+        name.CustomMinimumSize = new Vector2(82, 0);
+        if (buttons) TombUi.Step(grid, "−", "Renvoyer un ouvrier en réserve", () => { _main.Sim.RequestRoleChange(role, Role.Reserve); _refresh = 0; });
+        else grid.AddChild(new Control());
         var count = TombUi.Label(grid, 18);
-        count.CustomMinimumSize = new Vector2(66, 0);
+        count.AddThemeFontOverride("font", WoodStyle.Heading);
+        count.HorizontalAlignment = HorizontalAlignment.Center;
+        count.CustomMinimumSize = new Vector2(34, 0);
+        count.MouseFilter = Control.MouseFilterEnum.Stop;
         _roleCounts[role] = count;
-        if (!buttons)
-        {
-            grid.AddChild(new Control());
-            grid.AddChild(new Control());
-            return;
-        }
-        TombUi.Button(grid, " − ", () => { _main.Sim.RequestRoleChange(role, Role.Reserve); _refresh = 0; }).TooltipText = "Renvoyer un ouvrier en réserve";
-        TombUi.Button(grid, " + ", () => { _main.Sim.RequestRoleChange(Role.Reserve, role); _refresh = 0; }).TooltipText = "Affecter un ouvrier de la réserve";
+        if (buttons) TombUi.Step(grid, "+", "Affecter un ouvrier de la réserve", () => { _main.Sim.RequestRoleChange(Role.Reserve, role); _refresh = 0; });
+        else grid.AddChild(new Control());
     }
 
     public override void _Process(double delta)
     {
         var sim = _main.Sim;
-        _speed.Text = sim.Speed == 0 ? "⏸ Pause" : $"Vitesse ×{sim.Speed}   ·   {(int)(sim.GameSeconds / 60)} min {(int)sim.GameSeconds % 60:00} s";
         _refresh -= delta;
         if (_refresh > 0) return;
         _refresh = 0.25;
@@ -128,10 +116,9 @@ public partial class ConstructionHud : CanvasLayer
         var site = sim.Site;
         var plan = sim.Plan;
         var def = plan.Definition;
-        _title.Text = def.Name;
-        _place.Text = $"{def.Location} · {def.Period} · architecte : {def.Architect}";
+        _top.SetTitle(def.Name, $"{def.Location}, {def.Period}, architecte : {def.Architect}");
         var (pi, phase) = sim.CurrentPhase();
-        _phase.Text = $"Phase {pi + 1}/{def.Phases.Count} : {phase.Name}";
+        _phase.Text = WoodStyle.Caps($"{pi + 1}/{def.Phases.Count} {phase.Name}");
         _phaseDesc.Text = phase.Description;
         _progress.Value = (double)sim.Blocks.PlacedCount / sim.Blocks.Count;
         int k = Math.Min(site.CurrentCourse, plan.Courses.Count - 1);
@@ -140,10 +127,9 @@ public partial class ConstructionHud : CanvasLayer
                 : $"Toutes les assises sont posées ({sim.Blocks.Count} blocs)."
             : $"Assise {plan.Courses[k].Layer + 1}/{plan.Stages[site.CurrentStage].Count}{(def.Smooth ? "" : $" (gradin {plan.Courses[k].Step + 1})")} : {site.PlacedPerCourse[k]}/{plan.Courses[k].Count} blocs posés";
 
-        int busySledges = 0, crewed = 0;
+        int crewed = 0;
         for (int s = 0; s < sim.Sledges.Count; s++)
         {
-            if (sim.Sledges.Job[s] != SledgeJob.None) busySledges++;
             if (sim.Sledges.CrewCount(s) == sim.Sledges.CrewSize) crewed++;
         }
         int Used(int[] a) => a.Count(v => v >= 0);
@@ -161,21 +147,24 @@ public partial class ConstructionHud : CanvasLayer
             : $"dessert l'assise {served + 1}, objectif {Math.Max(site.RampTarget, plan.Wrap != null ? plan.Courses[k].Layer + (site.CourseDelivered ? 1 : 0) : 0) + 1}";
         _details.Text =
             $"Rampe : {ramp}\n" +
-            $"Gravats au tas : {site.Rubble} paniers\n" +
-            $"Carrière : {Used(site.QuarrySlotBlock)}/{site.QuarrySlots.Count} fronts occupés · Entrepôt : {Used(site.YardSlotBlock)}/{site.YardSlots.Count}\n" +
-            $"{(plan.Wrap != null ? "Bateau de Tourah et d'Assouan" : "Bateau de Tourah")} : {boat} · Quai : {Used(site.QuaySlotBlock)}/{site.QuaySlots.Count}\n" +
-            $"Traîneaux : {busySledges} en mission, {crewed}/{sim.Sledges.Count} avec équipage\n" +
-            $"Rythme : {sim.PlacementsLastMinute} blocs posés par minute de jeu";
-        _why.Text = sim.Diagnostics.Count == 0 ? (sim.IsComplete ? "Chantier terminé." : "Rien à signaler : le chantier tourne.") : "• " + string.Join("\n• ", sim.Diagnostics);
+            $"Carrière : {Used(site.QuarrySlotBlock)}/{site.QuarrySlots.Count} fronts occupés\n" +
+            $"{(plan.Wrap != null ? "Bateau de Tourah et d'Assouan" : "Bateau de Tourah")} : {boat}\n" +
+            $"Quai : {Used(site.QuaySlotBlock)}/{site.QuaySlots.Count} places occupées\n" +
+            $"Équipages complets : {crewed}/{sim.Sledges.Count} traîneaux\n" +
+            $"Rythme : {sim.PlacementsLastMinute} blocs posés par minute";
+        _why.Text = sim.Diagnostics.Count == 0 ? (sim.IsComplete ? "Chantier terminé." : "Rien à signaler : le chantier tourne.") : string.Join("\n", sim.Diagnostics.Take(2));
+        _why.TooltipText = sim.Diagnostics.Count > 2 ? string.Join("\n", sim.Diagnostics) : "";
 
         foreach (var (role, label) in _roleCounts)
         {
             int n = sim.CountRole(role), pending = sim.PendingFor(role);
-            label.Text = pending > 0 ? $"{n} (−{pending})" : n.ToString();
+            label.Text = n.ToString();
+            label.TooltipText = pending > 0 ? $"{pending} en train de changer de poste" : "";
         }
 
         int sel = _main.Logistics.SelectedBlock;
         _inspector.Visible = sel >= 0;
+        TombUi.AboveDock(_inspector, DockTop);
         if (sel >= 0) _inspectorText.Text = sim.DescribeBlock(sel);
 
         bool complete = sim.IsComplete;
@@ -191,12 +180,12 @@ public partial class ConstructionHud : CanvasLayer
         {
             _stage = site.CurrentStage;
             _announce = AnnounceSeconds;
-            _banner.GetNode<Label>("Texte").Text = $"Nouveau projet : {plan.StageName(_stage)}\n{plan.StageAnnouncement(_stage)}";
+            _bannerText.Text = $"Nouveau projet : {plan.StageName(_stage)}\n{plan.StageAnnouncement(_stage)}";
         }
         _announce -= 0.25;
         _banner.Visible = (complete || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
         if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = sim.GameSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
-            _banner.GetNode<Label>("Texte").Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {(int)(_doneAt / 60)} min de jeu.";
+            _bannerText.Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {(int)(_doneAt / 60)} min de jeu.";
     }
 }
