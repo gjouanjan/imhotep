@@ -1,0 +1,28 @@
+{
+  "id": "deir_el_medineh",
+  "contexte": {
+    "accroche": "Les hommes qui creusent les tombes des rois préparent aussi la leur.",
+    "texte": [
+      "Thoutmosis Ier choisit une vallée cachée pour sa tombe. Il faut des artisans, et il faut qu'ils vivent tout près.",
+      "On fonde pour eux un village dans un creux du désert, loin des champs. C'est l'État qui les nourrit et les paie.",
+      "Pendant leurs jours libres, tailleurs et peintres creusent leurs propres caveaux. Petites chambres, couleurs éclatantes."
+    ],
+    "defi": "Décorer une voûte minuscule, à la lampe, avec le talent réservé d'habitude aux pharaons."
+  },
+  "reperes": { "Village": "environ 5 600 m²", "Habitants": "jusqu'à 1 200 personnes", "Tombe célèbre": "Sennedjem (TT1)", "Forme": "chapelle à petite pyramide de brique, caveau dessous" },
+  "decouverte": [
+    { "annee": 1810, "date": "à partir de 1810", "titre": "Le temps des collectionneurs", "texte": "Les chercheurs d'antiquités vident tombes et maisons pour les consuls européens." },
+    { "annee": 1886, "date": "janvier 1886", "titre": "La porte de Sennedjem", "texte": "On ouvre un caveau intact : une vingtaine de corps, des meubles, des outils et des peintures comme neuves." },
+    { "annee": 1917, "date": "1917 à 1947", "titre": "Trente ans de fouilles", "texte": "Bernard Bruyère et Jaroslav Černý explorent tout le village. Des milliers d'éclats de pierre écrits racontent les salaires, les disputes et les absences." }
+  ],
+  "histoire": [
+    { "annee": -1156, "date": "règne de Ramsès III", "titre": "La première grève connue", "texte": "Le grain n'arrive plus. Les ouvriers posent leurs outils et vont s'asseoir dans les temples jusqu'à être payés." },
+    { "annee": -1070, "date": "vers 1070 av. J.-C.", "titre": "Le village se vide", "texte": "Plus de tombes royales à creuser : le village est abandonné, puis pillé." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "On connaît par leur nom des centaines d'habitants, leurs maisons et leurs métiers." },
+    { "certitude": "atteste", "texte": "Le papyrus de la grève est conservé à Turin." },
+    { "certitude": "hypothese", "texte": "Le village aurait été fondé sous Thoutmosis Ier, qui crée l'équipe des tombes royales." }
+  ],
+  "sources": [ "Wikipédia (fr), « Deir el-Médineh »", "Wikipédia (fr), « Ramsès III »", "Wikipedia (en), « TT1 »" ]
+}

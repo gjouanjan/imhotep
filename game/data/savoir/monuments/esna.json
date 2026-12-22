@@ -1,0 +1,29 @@
+{
+  "id": "esna",
+  "contexte": {
+    "accroche": "Sous la suie, un ciel en couleurs.",
+    "texte": [
+      "À Esna, on vénère Khnoum, le dieu à tête de bélier qui façonne les hommes sur son tour de potier.",
+      "Les Ptolémées lui rebâtissent un temple. Puis Rome prend l'Égypte, et les empereurs continuent, en se faisant représenter en pharaons.",
+      "Sous Claude, on ajoute devant l'édifice une grande salle à colonnes. Chaque chapiteau sera un bouquet différent."
+    ],
+    "defi": "Élever vingt-quatre colonnes hautes et serrées, puis couvrir le plafond d'étoiles, de planètes et de dieux."
+  },
+  "reperes": { "Salle conservée": "environ 37 × 20 m, haute de 15 m", "Pierre": "grès", "Colonnes": "24", "Niveau du sol": "environ 9 m sous la ville actuelle" },
+  "decouverte": [
+    { "annee": 1799, "titre": "Un modèle d'élégance", "texte": "Les savants de l'expédition d'Égypte dessinent la salle et l'admirent." },
+    { "annee": 1952, "date": "années 1950", "titre": "Serge Sauneron", "texte": "L'égyptologue français étudie et publie les textes du temple." },
+    { "annee": 2018, "date": "2018 à 2023", "titre": "Les couleurs reviennent", "texte": "Une équipe égyptienne et l'université de Tübingen nettoient le plafond : zodiaque, planètes et près de 200 inscriptions à l'encre apparaissent." }
+  ],
+  "histoire": [
+    { "annee": 50, "date": "règne de Claude", "titre": "La grande salle", "texte": "La façade est bâtie devant un temple plus ancien, aujourd'hui disparu." },
+    { "annee": 250, "date": "vers 250", "titre": "L'un des derniers noms", "texte": "Le cartouche de l'empereur Dèce est l'un des derniers noms royaux gravés en hiéroglyphes." },
+    { "annee": 1828, "titre": "Un entrepôt de coton", "texte": "Champollion visite le temple, qui sert alors de magasin." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Seule la salle à colonnes est visible aujourd'hui." },
+    { "certitude": "atteste", "texte": "Deux hymnes sont écrits presque uniquement avec des signes de béliers et de crocodiles." },
+    { "certitude": "hypothese", "texte": "Le reste du temple dormirait encore sous les maisons." }
+  ],
+  "sources": [ "Université de Tübingen, communiqué sur le plafond d'Esna, 16 octobre 2023", "Wikipédia (fr), « Temple de Khnoum (Esna) »", "Wikipedia (en), « Temple of Esna »", "Attalus.org, « The cryptographic hymns of Esna »" ]
+}

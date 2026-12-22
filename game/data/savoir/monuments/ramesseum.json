@@ -1,0 +1,29 @@
+{
+  "id": "ramesseum",
+  "contexte": {
+    "accroche": "Le « château de millions d'années » de Ramsès II.",
+    "texte": [
+      "Ramsès II commence son temple funéraire peu après son couronnement. Il régnera assez longtemps pour le voir fini.",
+      "Il veut y montrer sa bataille de Qadesh, contre les Hittites, et y placer l'une des plus grandes statues jamais taillées.",
+      "Autour du temple, des dizaines de magasins voûtés garderont le grain qui paie les ouvriers de la région."
+    ],
+    "defi": "Amener d'Assouan un colosse d'un seul bloc de granit, d'environ mille tonnes."
+  },
+  "reperes": { "Durée des travaux": "une vingtaine d'années", "Colosse": "environ 1 000 tonnes, 16 à 19 m", "Magasins": "voûtes de brique crue, dont certaines tiennent encore", "Bataille représentée": "Qadesh, vers 1274 av. J.-C." },
+  "decouverte": [
+    { "annee": 1816, "titre": "Belzoni et le « jeune Memnon »", "texte": "Giovanni Belzoni fait glisser jusqu'au Nil un buste de sept tonnes. Il est exposé à Londres depuis 1818." },
+    { "annee": 1829, "titre": "Champollion lui donne son nom", "texte": "Il lit le nom de Ramsès sur les murs et baptise l'endroit Rhamesséion." },
+    { "annee": 1896, "titre": "Le coffre du magicien", "texte": "Sous les magasins, une tombe plus ancienne livre un coffre de papyrus : contes, médecine et rituels." },
+    { "annee": 1991, "date": "depuis 1991", "titre": "Cuisines et école", "texte": "Une équipe franco-égyptienne retrouve les boulangeries du temple et une école de scribes." }
+  ],
+  "histoire": [
+    { "annee": -60, "date": "Ier siècle av. J.-C.", "titre": "Le tombeau d'Osymandias", "texte": "L'historien grec Diodore décrit le lieu et cite l'inscription orgueilleuse du colosse." },
+    { "annee": 1818, "titre": "Un poème anglais", "texte": "Shelley publie « Ozymandias », sur un roi oublié dont il ne reste que des jambes de pierre." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le colosse gît en morceaux dans la première cour." },
+    { "certitude": "hypothese", "texte": "Le cœur du temple aurait été renversé par des séismes, puis exploité comme carrière." },
+    { "certitude": "discute", "texte": "Qadesh : Ramsès raconte une victoire, les Hittites aussi. Ce fut plutôt un match nul." }
+  ],
+  "sources": [ "Wikipédia (fr), « Ramesséum »", "Wikipedia (en), « Ramesseum »" ]
+}

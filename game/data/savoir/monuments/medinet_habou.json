@@ -1,0 +1,29 @@
+{
+  "id": "medinet_habou",
+  "contexte": {
+    "accroche": "Un temple-forteresse pour le dernier grand Ramsès.",
+    "texte": [
+      "Le monde méditerranéen s'effondre. Des villes brûlent, des peuples entiers se déplacent, et certains arrivent aux portes du delta.",
+      "Ramsès III les arrête sur terre et sur mer. Il veut que son temple funéraire le raconte, sur des murs immenses.",
+      "Le modèle est le Ramesseum voisin, qu'il admire. Mais l'entrée imitera une forteresse d'Asie, avec ses tours et ses créneaux."
+    ],
+    "defi": "Bâtir et sculpter en une douzaine d'années un temple de 150 mètres, avec des hiéroglyphes creusés très profond."
+  },
+  "reperes": { "Longueur du temple": "environ 150 m", "Enceinte": "environ 315 × 210 m", "Reliefs": "plus de 7 000 m²", "Achevé pour l'essentiel": "vers l'an 12 du règne" },
+  "decouverte": [
+    { "annee": 1799, "date": "1799 à 1801", "titre": "Denon dessine", "texte": "Vivant Denon est le premier Européen à décrire le temple à l'époque moderne." },
+    { "annee": 1859, "date": "1859 à 1899", "titre": "Vider le temple", "texte": "Le Service des antiquités déblaie les cours. Une église et un village copte disparaissent presque sans notes." },
+    { "annee": 1924, "date": "depuis 1924", "titre": "Copier chaque signe", "texte": "L'université de Chicago relève tous les reliefs, un travail toujours en cours." }
+  ],
+  "histoire": [
+    { "annee": -1175, "date": "an 8 du règne", "titre": "La bataille sur l'eau", "texte": "Un grand relief montre les navires des « peuples de la mer » pris au piège, l'une des plus vieilles batailles navales représentées." },
+    { "annee": -1156, "date": "vers 1156 av. J.-C.", "titre": "Les grévistes au temple", "texte": "Les artisans de Deir el-Médineh, privés de grain, viennent protester ici." },
+    { "annee": 700, "date": "jusqu'au IXe siècle", "titre": "Djêmé, ville copte", "texte": "Des milliers de personnes vivent dans l'enceinte. Une église occupe la deuxième cour." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Ramsès III fut victime d'un complot : les papyrus du procès ont été conservés." },
+    { "certitude": "hypothese", "texte": "Un examen de sa momie, en 2012, montre une entaille profonde à la gorge." },
+    { "certitude": "discute", "texte": "Qui étaient les peuples de la mer ? Leurs noms sont connus, leurs origines restent débattues." }
+  ],
+  "sources": [ "Wikipedia (en), « Medinet Habu »", "Wikipedia (en), « Ramesses III »", "Wikipédia (fr), « Ramsès III »" ]
+}

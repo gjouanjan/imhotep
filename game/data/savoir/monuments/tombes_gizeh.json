@@ -1,0 +1,27 @@
+{
+  "id": "tombes_gizeh",
+  "contexte": {
+    "accroche": "Une ville des morts, avec des rues, au pied de la Grande Pyramide.",
+    "texte": [
+      "Khéops ne veut pas être seul. Autour de sa pyramide, il fait tracer un cimetière en rues droites, réservé à sa famille et à ses grands serviteurs.",
+      "Être enterré là est une faveur du roi. À l'ouest vont les dignitaires, à l'est les reines et les princes.",
+      "Hémiounou, neveu du roi et vizir, dirige sans doute les travaux de la pyramide. Il reçoit l'un des plus grands mastabas."
+    ],
+    "defi": "Aligner des dizaines de tombes au cordeau pendant que le chantier de la Grande Pyramide occupe tout le plateau."
+  },
+  "reperes": { "Époque": "de la IVe à la VIe dynastie", "Tombe d'Hémiounou": "G 4000, cimetière ouest", "Tombe de Mérésânkh III": "G 7530-7540, cimetière est", "Forme": "mastabas et chapelles taillées dans la roche" },
+  "decouverte": [
+    { "annee": 1912, "titre": "L'homme aux larges épaules", "texte": "Hermann Junker découvre dans le mastaba d'Hémiounou sa statue assise, presque intacte. La tête avait été arrachée par des voleurs." },
+    { "annee": 1927, "date": "23 avril 1927", "titre": "Dix femmes dans la pierre", "texte": "L'équipe de George Reisner ouvre la tombe de Mérésânkh III. Des statues de femmes, taillées dans le mur, regardent les visiteurs." }
+  ],
+  "histoire": [
+    { "annee": -2520, "date": "vers 2520 av. J.-C.", "titre": "Un cadeau de mère", "texte": "Hétephérès II survit à sa fille Mérésânkh et lui donne sa propre tombe, avec son sarcophage de granit." },
+    { "annee": -2181, "date": "jusqu'à 2181 av. J.-C.", "titre": "Les rues se remplissent", "texte": "Les générations suivantes glissent leurs tombes entre les grands mastabas. Le plan régulier finit par disparaître." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le plan en rues du cimetière date du règne de Khéops." },
+    { "certitude": "hypothese", "texte": "Hémiounou aurait dirigé le chantier de la Grande Pyramide : ses titres le suggèrent, aucun texte ne le dit." },
+    { "certitude": "simplification", "texte": "Le jeu présente deux tombes célèbres. Le plateau en compte des centaines." }
+  ],
+  "sources": [ "Wikipédia (fr), « Hémiounou »", "Wikipedia (en), « Meresankh III »" ]
+}

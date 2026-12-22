@@ -1,0 +1,29 @@
+{
+  "id": "denderah",
+  "contexte": {
+    "accroche": "Le temple d'Hathor, avec le ciel entier au plafond.",
+    "texte": [
+      "Hathor est la déesse de la joie, de la musique et de l'amour. À Dendérah, on l'honore depuis l'époque des pyramides.",
+      "Ptolémée XII décide de tout rebâtir. Les travaux commencent en 54 av. J.-C. ; sa fille Cléopâtre VII les poursuivra.",
+      "Le temple cachera des cryptes dans l'épaisseur de ses murs, et portera sur son toit des chapelles pour Osiris."
+    ],
+    "defi": "Ménager des couloirs secrets dans les murs d'un bâtiment dont chaque surface sera sculptée."
+  },
+  "reperes": { "Début des travaux": "54 av. J.-C.", "Déesse": "Hathor", "Cryptes": "douze salles cachées", "Zodiaque": "au Louvre, copie sur place" },
+  "decouverte": [
+    { "annee": 1799, "titre": "Un ciel rond", "texte": "Vivant Denon et les savants découvrent sur le toit un zodiaque circulaire. L'Europe se passionne pour son âge." },
+    { "annee": 1821, "titre": "Le zodiaque emporté", "texte": "Claude Lelorrain découpe le plafond pour l'emporter à Paris." },
+    { "annee": 1859, "date": "à partir de 1859", "titre": "Mariette publie le temple", "texte": "Auguste Mariette dégage l'édifice et copie ses inscriptions." },
+    { "annee": 2005, "date": "2005 à 2021", "titre": "Du noir au bleu", "texte": "Une longue restauration enlève la suie et rend au plafond ses bleus." }
+  ],
+  "histoire": [
+    { "annee": -30, "date": "vers 30 av. J.-C.", "titre": "Cléopâtre et Césarion", "texte": "Sur le mur arrière, la reine et son fils font offrande aux dieux." },
+    { "annee": 30, "date": "règne de Tibère", "titre": "La grande salle", "texte": "Les empereurs romains bâtissent la salle aux colonnes à visage d'Hathor." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les positions des planètes datent le zodiaque d'environ 50 av. J.-C." },
+    { "certitude": "discute", "texte": "On l'a cru vieux de milliers d'années. La lecture des noms royaux et l'astronomie ont clos la querelle." },
+    { "certitude": "atteste", "texte": "Les prétendues « ampoules » des cryptes montrent un serpent sortant d'une fleur de lotus : c'est un mythe de création." }
+  ],
+  "sources": [ "Wikipedia (en), « Dendera Temple complex »", "Wikipédia (fr), « Temple d'Hathor (Dendérah) »", "Wikipédia (fr), « Zodiaque de Dendérah »" ]
+}

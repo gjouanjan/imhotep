@@ -1,0 +1,27 @@
+{
+  "id": "petit_temple_aton",
+  "contexte": {
+    "accroche": "Le temple du roi, dans l'axe de sa tombe.",
+    "texte": [
+      "La nouvelle capitale sort de terre. À côté de la Maison du Roi, Akhenaton veut un second temple, plus petit, qu'il pourra rejoindre à pied.",
+      "On l'appelle le Château d'Aton. Il est tourné vers une brèche de la montagne, là où le Soleil se lève.",
+      "Derrière cette brèche se trouve la vallée choisie pour la tombe royale."
+    ],
+    "defi": "Dresser vite trois rangées de pylônes de brique, sans perdre l'alignement vers l'horizon."
+  },
+  "reperes": { "Nom antique": "Hout-Aton, le Château d'Aton", "Entrée": "deux pylônes de brique à mâts", "Emplacement": "environ 500 m au sud du grand temple", "Matériaux": "brique crue et talatates" },
+  "decouverte": [
+    { "annee": 1931, "titre": "Première fouille", "texte": "L'Egypt Exploration Society dégage le temple et trouve les traces des blocs sur le plâtre du sol." },
+    { "annee": 1994, "titre": "Deux colonnes debout", "texte": "On remonte des répliques de colonnes en forme de papyrus, moulées sur les fragments d'origine." }
+  ],
+  "histoire": [
+    { "annee": -1335, "date": "vers 1335 av. J.-C.", "titre": "Encore utilisé", "texte": "Une bague au nom d'Ânkh-Khéperourê montre que le temple servait encore juste après Akhenaton." },
+    { "annee": -1300, "date": "vers 1300 av. J.-C.", "titre": "Démonté pierre à pierre", "texte": "Les talatates partent ailleurs. Il ne reste que le tracé des murs." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Des pylônes de brique, garnis de mâts, marquaient l'entrée." },
+    { "certitude": "hypothese", "texte": "Le temple serait lié au culte du roi lui-même, un peu comme un temple funéraire." },
+    { "certitude": "hypothese", "texte": "L'alignement avec la vallée royale serait voulu : l'horizon dessine le signe hiéroglyphique du nom de la ville." }
+  ],
+  "sources": [ "Wikipédia (fr), « Petit temple d'Aton »", "Wikipedia (en), « Royal Tomb of Akhenaten »" ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "tombes_nobles_thebes",
+  "contexte": {
+    "accroche": "Banquets, moissons et ateliers : la vie de Thèbes en couleurs.",
+    "texte": [
+      "Thèbes est riche. Vizirs, généraux et intendants veulent un tombeau sur la rive ouest, avec vue sur les temples.",
+      "La plupart sont creusés en forme de T renversé : une salle large, puis un couloir qui mène à la niche des statues.",
+      "La roche est souvent trop mauvaise pour être sculptée. On la couvre d'enduit, et on peint."
+    ],
+    "defi": "Peindre vite, avant que l'enduit ne sèche, des scènes pleines de détails sur une roche fissurée."
+  },
+  "reperes": { "Tombes numérotées": "plus de 400, repérées par les lettres TT", "Senenmout": "TT71 et TT353", "Rekhmirê": "TT100", "Technique": "peinture sur enduit de terre et de plâtre" },
+  "decouverte": [
+    { "annee": 1927, "date": "1925 à 1927", "titre": "Le ciel de Senenmout", "texte": "L'équipe du Metropolitan Museum découvre la tombe TT353 : son plafond est le plus ancien plafond astronomique connu en Égypte." },
+    { "annee": 1936, "date": "milieu des années 1930", "titre": "Les parents de Senenmout", "texte": "Les fouilleurs américains trouvent intacte la tombe de Ramosé et de Hatnofer, père et mère du grand intendant." }
+  ],
+  "histoire": [
+    { "annee": -1450, "date": "règne de Thoutmosis III", "titre": "L'atelier de Rekhmirê", "texte": "Le vizir fait peindre ses artisans au travail, dont des étrangers qui moulent des briques et montent un mur." },
+    { "annee": -1345, "date": "règne d'Akhenaton", "titre": "Le nom d'Amon effacé", "texte": "Des envoyés du roi grattent le nom du dieu dans de nombreuses tombes." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La tombe de Rekhmirê montre pas à pas la fabrication des briques." },
+    { "certitude": "discute", "texte": "Pourquoi Senenmout a-t-il deux tombes ? On ignore où il fut enterré." },
+    { "certitude": "simplification", "texte": "Le jeu montre une tombe type, inspirée de plusieurs tombes réelles." }
+  ],
+  "sources": [ "Wikipédia (fr), « Vallée des Nobles »", "Wikipédia (fr), « TT353 »", "Wikipédia (fr), « Rekhmirê »", "Wikipédia (fr), « Sénènmout »" ]
+}

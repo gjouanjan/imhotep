@@ -1,0 +1,27 @@
+{
+  "id": "pepi2",
+  "contexte": {
+    "accroche": "La dernière grande pyramide de l'Ancien Empire.",
+    "texte": [
+      "Pépi II monte sur le trône vers l'âge de six ans. C'est lui, enfant, qui écrit à Hirkhouf sa lettre impatiente.",
+      "Son règne semble ne jamais finir. Les gouverneurs s'enrichissent, l'autorité du roi s'use, mais le chantier suit le modèle établi.",
+      "Cent coudées de haut, cent cinquante de large : les mêmes mesures que son père, dans un ensemble soigné, au sud de Saqqarah."
+    ],
+    "defi": "Maintenir la qualité d'un grand chantier royal alors que les moyens de l'État diminuent."
+  },
+  "reperes": { "Base": "un peu plus de 78 m (150 coudées)", "Hauteur d'origine": "un peu plus de 52 m (100 coudées)", "Sarcophage": "grauwacke, près de 3 m de long", "Voisines": "trois pyramides de reines" },
+  "decouverte": [
+    { "annee": 1881, "date": "13 avril 1881", "titre": "Encore des textes", "texte": "Gaston Maspero ouvre la pyramide, longtemps exploitée comme carrière, et y retrouve les formules sacrées." },
+    { "annee": 1932, "date": "1932 à 1935", "titre": "Jéquier recolle les morceaux", "texte": "Gustave Jéquier étudie tout l'ensemble et recompose, à partir de blocs épars, les textes et le plan du temple." }
+  ],
+  "histoire": [
+    { "annee": -2184, "date": "vers 2184 av. J.-C.", "titre": "La fin d'un monde", "texte": "Peu après la mort du roi, le pouvoir central s'effondre. Plus aucun ensemble de cette taille ne sera bâti avant le Moyen Empire." },
+    { "annee": 2018, "date": "depuis 2018", "titre": "Une nouvelle étude", "texte": "La mission française restaure et relève l'ensemble des textes." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "C'est le dernier grand complexe pyramidal de l'Ancien Empire." },
+    { "certitude": "discute", "texte": "Un règne de 94 ans ? Manéthon le dit, mais certains historiens préfèrent une soixantaine d'années." },
+    { "certitude": "hypothese", "texte": "La crise qui suit aurait plusieurs causes : climat plus sec, faiblesse royale, pouvoir des provinces." }
+  ],
+  "sources": [ "Wikipédia (fr), « Pyramide de Pépi II »", "Wikipedia (en), « Harkhuf »" ]
+}

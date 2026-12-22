@@ -1,0 +1,29 @@
+{
+  "id": "louxor",
+  "contexte": {
+    "accroche": "Une fois par an, Amon vient ici en bateau.",
+    "texte": [
+      "Chaque année, pendant la crue, la statue d'Amon quitte Karnak. Prêtres, soldats et musiciens l'accompagnent vers le sud : c'est la fête d'Opet.",
+      "Amenhotep III veut une demeure digne de ce voyage. Il bâtit un sanctuaire, une cour et une colonnade aux chapiteaux en fleurs de papyrus.",
+      "Un siècle plus tard, Ramsès II ajoutera une cour, un pylône, des colosses et deux obélisques."
+    ],
+    "defi": "Construire en grès, au bord du fleuve, une colonnade de géants alignée sur la procession."
+  },
+  "reperes": { "Longueur": "plus de 260 m", "Fête": "Opet, pendant la crue", "Obélisques": "un sur place, l'autre à Paris", "Bâtisseurs principaux": "Amenhotep III et Ramsès II" },
+  "decouverte": [
+    { "annee": 1836, "date": "25 octobre 1836", "titre": "Un obélisque à Paris", "texte": "Offert à la France, l'obélisque ouest est dressé place de la Concorde. Champollion l'avait choisi." },
+    { "annee": 1884, "date": "à partir de 1884", "titre": "Le temple sous le village", "texte": "Gaston Maspero commence à dégager le monument, enfoui sous les maisons." },
+    { "annee": 1989, "titre": "Les statues cachées", "texte": "En étudiant le sol de la cour d'Amenhotep III, on trouve une fosse remplie de statues magnifiques." }
+  ],
+  "histoire": [
+    { "annee": -1330, "date": "règne de Toutânkhamon", "titre": "La fête sur les murs", "texte": "Toutânkhamon fait sculpter le cortège d'Opet le long de la colonnade." },
+    { "annee": 300, "date": "vers 300", "titre": "Un camp romain", "texte": "L'armée romaine s'installe autour du temple, et une salle devient chapelle impériale." },
+    { "annee": 1200, "date": "Moyen Âge", "titre": "La mosquée d'Abou el-Haggag", "texte": "Bâtie sur les colonnes enfouies, elle est toujours en service. On prie ici depuis plus de trois mille ans." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "L'axe du temple n'est pas droit : la cour de Ramsès II s'oriente autrement que celle d'Amenhotep III." },
+    { "certitude": "hypothese", "texte": "Le temple aurait servi à renouveler chaque année la part divine du roi." },
+    { "certitude": "discute", "texte": "Pourquoi enterrer les statues ? Pour faire de la place, ou pour les protéger." }
+  ],
+  "sources": [ "Wikipédia (fr), « Temple d'Amon (Louxor) »", "Wikipedia (en), « Luxor Temple »" ]
+}

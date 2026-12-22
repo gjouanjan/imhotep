@@ -1,0 +1,27 @@
+{
+  "id": "niouserre",
+  "contexte": {
+    "accroche": "Pour le Soleil, un temple sans toit et un obélisque géant.",
+    "texte": [
+      "Sous la Ve dynastie, le dieu Rê domine tous les autres. Chaque roi, ou presque, lui offre un temple en plus de sa propre pyramide.",
+      "Niouserrê choisit Abou Gorab, au bord du désert. Pas de salle obscure ici : la cour est ouverte, et le Soleil est la vraie statue.",
+      "Au centre, un obélisque trapu, tout en maçonnerie, se dressera sur une haute base."
+    ],
+    "defi": "Monter en maçonnerie un obélisque de plusieurs dizaines de mètres, sans qu'il penche."
+  },
+  "reperes": { "Hauteur estimée de l'obélisque": "35 à 50 m avec sa base", "Autel": "cinq blocs d'albâtre", "Bassins": "neuf bassins d'albâtre conservés", "Barque solaire": "en brique, environ 30 × 10 m" },
+  "decouverte": [
+    { "annee": 1898, "date": "1898 à 1901", "titre": "Les saisons sur les murs", "texte": "Ludwig Borchardt et Friedrich von Bissing fouillent le temple et découvrent les reliefs de la « chambre des saisons », pleine d'animaux et de plantes." },
+    { "annee": 2022, "titre": "Un temple sous le temple", "texte": "Une mission italo-polonaise étudie un bâtiment de brique plus ancien, sous celui de Niouserrê : peut-être l'un des temples solaires perdus." }
+  ],
+  "histoire": [
+    { "annee": -2421, "date": "vers 2421 av. J.-C.", "titre": "Le mieux conservé", "texte": "Les textes parlent de six temples solaires. On n'en a longtemps retrouvé que deux, celui d'Ouserkaf et celui-ci." },
+    { "annee": 1945, "titre": "Reliefs perdus", "texte": "Une partie des reliefs, partis dans les musées allemands, disparaît pendant la Seconde Guerre mondiale." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le grand autel d'albâtre est toujours en place dans la cour." },
+    { "certitude": "discute", "texte": "À quoi servaient les bassins ? Recueillir le sang des bêtes, décorer, ou régler le niveau des sols : rien n'est sûr." },
+    { "certitude": "hypothese", "texte": "Le bâtiment de brique caché dessous serait un temple solaire disparu." }
+  ],
+  "sources": [ "Wikipédia (fr), « Abou Ghorab »", "Wikipedia (en), « Abu Gorab »" ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "colosses_memnon",
+  "contexte": {
+    "accroche": "Deux géants assis, dont l'un chantait à l'aube.",
+    "texte": [
+      "Devant le temple d'Amenhotep III, il faut des gardiens à sa mesure. Le roi veut deux statues de lui, assises, chacune d'un seul bloc.",
+      "La pierre choisie est la quartzite, l'une des plus dures. La carrière principale se trouve près du Caire, à plus de six cents kilomètres.",
+      "Amenhotep fils de Hapou dirige l'opération. Il s'en vantera dans ses inscriptions."
+    ],
+    "defi": "Déplacer sur des centaines de kilomètres deux blocs de plusieurs centaines de tonnes."
+  },
+  "reperes": { "Hauteur": "environ 18 m avec le socle", "Poids estimé": "720 tonnes chacune, bien plus selon d'autres calculs", "Pierre": "quartzite", "Aux pieds du roi": "sa mère Moutemouia et sa femme Tiyi" },
+  "decouverte": [
+    { "annee": 1831, "titre": "Lire les graffitis", "texte": "Jean-Antoine Letronne étudie les inscriptions grecques et latines laissées sur les jambes du colosse." },
+    { "annee": 1998, "date": "depuis 1998", "titre": "Derrière les géants", "texte": "Les fouilles retrouvent d'autres colosses du même temple, tombés et brisés." }
+  ],
+  "histoire": [
+    { "annee": -27, "date": "27 av. J.-C.", "titre": "La statue se met à chanter", "texte": "Un séisme brise le colosse nord. Au lever du soleil, la pierre émet un son. Les Grecs y entendent Memnon saluer sa mère, l'Aurore." },
+    { "annee": 130, "date": "novembre 130", "titre": "Un empereur au spectacle", "texte": "Hadrien et Sabine viennent l'écouter. La poétesse Julia Balbilla grave ses vers sur la jambe." },
+    { "annee": 200, "date": "vers 200", "titre": "Le silence", "texte": "Le haut est reconstruit en blocs, sans doute sous Septime Sévère. La statue ne chantera plus." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "107 inscriptions grecques et latines témoignent des visites romaines." },
+    { "certitude": "hypothese", "texte": "Le son viendrait de la pierre fendue, humide de rosée et chauffée par le soleil." },
+    { "certitude": "discute", "texte": "D'où vient la pierre ? De Gebel el-Ahmar, près du Caire, selon la plupart des spécialistes." }
+  ],
+  "sources": [ "Wikipedia (en), « Colossi of Memnon »", "Wikipédia (fr), « Colosses de Memnon »" ]
+}

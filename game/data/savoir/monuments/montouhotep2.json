@@ -1,0 +1,29 @@
+{
+  "id": "montouhotep2",
+  "contexte": {
+    "accroche": "Le roi qui réunit l'Égypte invente un temple en terrasses.",
+    "texte": [
+      "Depuis plus d'un siècle, le pays est coupé en deux. Montouhotep II, prince de Thèbes, bat les rois du nord et redevient seul pharaon.",
+      "Il ne va pas à Memphis. Sa tombe sera chez lui, à l'ouest de Thèbes, au pied des grandes falaises de Deir el-Bahari.",
+      "Son monument mélange tout : rampe, terrasses, colonnades, et une tombe creusée loin sous la montagne."
+    ],
+    "defi": "Composer un temple sur plusieurs niveaux, contre une falaise, sans aucun modèle à copier."
+  },
+  "reperes": { "Terrasse": "60 × 43 m, haute de 5 m", "Salle hypostyle": "80 colonnes", "Édifice central": "22 m de côté, 11 m de haut", "Lieu": "Deir el-Bahari" },
+  "decouverte": [
+    { "annee": 1859, "titre": "Un lord dans les décombres", "texte": "Lord Dufferin et ses compagnons commencent à dégager la salle à colonnes." },
+    { "annee": 1898, "titre": "Le cheval de Carter", "texte": "Le cheval d'Howard Carter trébuche dans un trou. C'est l'entrée d'une galerie : elle mène à une statue du roi au visage noir." },
+    { "annee": 1903, "date": "1903 à 1907", "titre": "Naville fouille le temple", "texte": "Édouard Naville dégage tout le monument pour la première fois." },
+    { "annee": 1920, "date": "1920 à 1931", "titre": "Les Américains", "texte": "Herbert Winlock poursuit pour le Metropolitan Museum et retrouve les dépôts de fondation." }
+  ],
+  "histoire": [
+    { "annee": -1870, "date": "règne de Sésostris III", "titre": "Hommage d'un successeur", "texte": "Sésostris III y dresse six statues de lui-même, en l'honneur du roi qui réunit le pays." },
+    { "annee": -1473, "date": "vers 1473 av. J.-C.", "titre": "La voisine s'inspire", "texte": "Hatchepsout construit juste à côté son propre temple en terrasses, plus vaste." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Montouhotep II a réuni l'Égypte et ouvert le Moyen Empire." },
+    { "certitude": "discute", "texte": "Qu'y avait-il sur l'édifice central ? Une pyramide, un tertre ou un toit plat : les archéologues ne sont pas d'accord." },
+    { "certitude": "hypothese", "texte": "Une soixantaine de soldats retrouvés près du temple seraient morts dans les guerres de l'époque." }
+  ],
+  "sources": [ "Wikipédia (fr), « Temple funéraire de Montouhotep II »" ]
+}
