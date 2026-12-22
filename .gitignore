@@ -12,3 +12,6 @@ obj/
 # Builds
 build/
 *.tmp
+# Carte : données téléchargées et cache Python
+outils/carte/.cache/
+__pycache__/

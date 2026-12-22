@@ -47,7 +47,8 @@ public partial class Main : Node2D, IMonumentScene
     {
         var args = ParseArgs(OS.GetCmdlineUserArgs());
         bool bench = args.ContainsKey("bench");
-        string monumentId = args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser";
+        string? campaignId = CampaignSession.CurrentMonument;
+        string monumentId = campaignId ?? (args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser");
         var config = new SimConfig
         {
             Monument = LoadMonument(monumentId),
@@ -58,7 +59,8 @@ public partial class Main : Node2D, IMonumentScene
         };
         GD.Print($"Imhotep : {config.Monument.Name}, {config.Workers} personnages, {config.Sledges} traîneaux, graine {config.Seed}");
         var sw = Stopwatch.StartNew();
-        Build(new Simulation.Simulation(config));
+        // Ouvert depuis la carte : le chantier interrompu reprend là où il en était.
+        Build((campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null) ?? new Simulation.Simulation(config));
         GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
 
         Camera = new IsoCamera { Name = "Camera" };
@@ -72,6 +74,12 @@ public partial class Main : Node2D, IMonumentScene
         _construction = new ConstructionHud { Name = "Chantier" };
         _construction.Init(this);
         AddChild(_construction);
+        if (campaignId != null)
+        {
+            var back = new CampaignReturn { Name = "RetourCarte" };
+            back.Init(campaignId, () => Sim.IsComplete, () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
+            AddChild(back);
+        }
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(this, args);
         AddChild(_knowledge);
