@@ -3,13 +3,21 @@ using Imhotep.Simulation.World;
 
 namespace Imhotep.Simulation.Monuments;
 
-/// <summary>Emprise d'une assise, en coordonnées bloc absolues : [X0, X1) × [Y0, Y1).</summary>
-public readonly record struct Course(int Index, int Step, int X0, int Y0, int X1, int Y1)
+/// <summary>
+/// Assise à poser, en coordonnées bloc absolues : [X0, X1) × [Y0, Y1), moins ce qu'occupe déjà le projet précédent
+/// à la même hauteur ([HX0, HX1) × [HY0, HY1), vide pour une assise pleine).
+/// Index : rang dans l'ordre de pose ; Layer : hauteur ; Stage : projet auquel elle appartient.
+/// </summary>
+public readonly record struct Course(int Index, int Stage, int Layer, int Step, int X0, int Y0, int X1, int Y1, int HX0, int HY0, int HX1, int HY1)
 {
     public int Width => X1 - X0;
     public int Depth => Y1 - Y0;
-    public int Count => Width * Depth;
-    public bool Contains(int bx, int by) => bx >= X0 && bx < X1 && by >= Y0 && by < Y1;
+    public bool HasHole => HX1 > HX0 && HY1 > HY0;
+    public int Count => Width * Depth - (HasHole ? (HX1 - HX0) * (HY1 - HY0) : 0);
+    public bool InHole(int bx, int by) => bx >= HX0 && bx < HX1 && by >= HY0 && by < HY1;
+    /// <summary>Case comprise dans le contour de l'assise, noyau existant compris.</summary>
+    public bool Covers(int bx, int by) => bx >= X0 && bx < X1 && by >= Y0 && by < Y1;
+    public bool Contains(int bx, int by) => Covers(bx, by) && !InHole(bx, by);
     public bool IsRing(int bx, int by) => bx == X0 || by == Y0 || bx == X1 - 1 || by == Y1 - 1;
 }
 
@@ -22,7 +30,15 @@ public sealed class MonumentPlan
     public MonumentDefinition Definition { get; }
     public int OriginBX { get; }
     public int OriginBY { get; }
+    /// <summary>Assises dans l'ordre de pose, projet après projet.</summary>
     public IReadOnlyList<Course> Courses { get; }
+    /// <summary>Pour chaque projet, ses assises de bas en haut. Le dernier est la forme finale.</summary>
+    public IReadOnlyList<IReadOnlyList<Course>> Stages { get; }
+    /// <summary>Hauteur du monument achevé, en assises.</summary>
+    public int Layers => Stages[^1].Count;
+    /// <summary>Bloc prévu à chaque case de chaque assise de la forme finale, -1 hors du monument.</summary>
+    private readonly int[] _ids;
+    private readonly List<(short X, short Y, short Course)> _cells = new();
     /// <summary>Première ligne (index de bloc) de chaque assise dans le BlockStore, plus une sentinelle finale.</summary>
     public int[] CourseStart { get; }
     /// <summary>Matériaux dans l'ordre du catalogue : l'index sert de « Material » dans le BlockStore.</summary>
@@ -40,19 +56,63 @@ public sealed class MonumentPlan
         CoreMaterial = IndexOfMaterial(def.Stones.Core);
         CasingMaterial = IndexOfMaterial(def.Stones.Casing);
 
+        var outlines = (def.Projects ?? new()).Select(p => MonumentDefinition.Outline(p.OffsetX, p.OffsetY, p.Base, p.Steps)).ToList();
+        outlines.Add(MonumentDefinition.Outline(0, 0, def.Base, def.Steps));
         var courses = new List<Course>();
-        int off = 0;
-        for (int s = 0; s < def.Steps.Count; s++)
+        var stages = new List<IReadOnlyList<Course>>();
+        for (int g = 0; g < outlines.Count; g++)
         {
-            off += def.Steps[s].Setback;
-            for (int c = 0; c < def.Steps[s].Courses; c++)
-                courses.Add(new Course(courses.Count, s, originBX + off, originBY + off,
-                    originBX + def.Base.Width - off, originBY + def.Base.Depth - off));
+            var stage = new List<Course>();
+            for (int k = 0; k < outlines[g].Count; k++)
+            {
+                var (step, x0, y0, x1, y1) = outlines[g][k];
+                var h = g > 0 && k < outlines[g - 1].Count ? outlines[g - 1][k] : (0, 0, 0, 0, 0);
+                stage.Add(new Course(courses.Count + k, g, k, step, originBX + x0, originBY + y0, originBX + x1, originBY + y1,
+                    originBX + h.Item2, originBY + h.Item3, originBX + h.Item4, originBY + h.Item5));
+            }
+            courses.AddRange(stage);
+            stages.Add(stage);
         }
         Courses = courses;
+        Stages = stages;
+
+        _ids = new int[def.Base.Width * def.Base.Depth * Layers];
+        Array.Fill(_ids, -1);
         CourseStart = new int[courses.Count + 1];
-        for (int k = 0; k < courses.Count; k++) CourseStart[k + 1] = CourseStart[k] + courses[k].Count;
+        foreach (var c in courses)
+        {
+            foreach (var (x, y) in LayingOrder(c))
+            {
+                _ids[IdSlot(x, y, c.Layer)] = _cells.Count;
+                _cells.Add(((short)x, (short)y, (short)c.Index));
+            }
+            CourseStart[c.Index + 1] = _cells.Count;
+        }
     }
+
+    private int IdSlot(int bx, int by, int layer) => (layer * Definition.Base.Depth + by - OriginBY) * Definition.Base.Width + bx - OriginBX;
+
+    /// <summary>
+    /// Ordre de pose : de l'est (loin de la rampe) vers l'ouest, pour que les équipes n'aient jamais à enjamber un bloc
+    /// qu'elles viennent de poser. Autour d'un projet existant, on part du point le plus éloigné en suivant la bande libre.
+    /// </summary>
+    private IEnumerable<(int x, int y)> LayingOrder(Course c)
+    {
+        var cells = new List<(int x, int y)>(c.Count);
+        for (int x = c.X1 - 1; x >= c.X0; x--)
+            for (int y = c.Y0; y < c.Y1; y++) if (!c.InHole(x, y)) cells.Add((x, y));
+        if (!c.HasHole) return cells;
+        float midY = OriginBY + Definition.Base.Depth / 2f - 0.5f;
+        float Way((int x, int y) p) => p.x >= c.HX1 && p.y >= c.HY0 && p.y < c.HY1
+            ? p.x - c.X0 + MathF.Min(midY - c.HY0 + p.y - c.HY0, c.HY1 - midY + c.HY1 - p.y) // face est : par le côté le plus court
+            : p.x - c.X0 + MathF.Abs(p.y - midY);
+        return cells.OrderByDescending(Way); // tri stable
+    }
+
+    private MonumentDefinition.ProjectNameDef? StageText(int stage) =>
+        stage < Stages.Count - 1 ? Definition.Projects![stage] : Definition.FinalProject;
+    public string StageName(int stage) => StageText(stage)?.Name ?? Definition.Name;
+    public string StageAnnouncement(int stage) => StageText(stage)?.Announcement ?? "";
 
     public int IndexOfMaterial(string key)
     {
@@ -67,50 +127,44 @@ public sealed class MonumentPlan
     public int TileW => Definition.Base.Width / 2;
     public int TileD => Definition.Base.Depth / 2;
 
-    /// <summary>
-    /// Crée les blocs, rangés par assise puis par ordre de pose : de l'est (loin de la rampe) vers l'ouest,
-    /// pour que les équipes n'aient jamais à enjamber un bloc qu'elles viennent de poser.
-    /// </summary>
+    /// <summary>Crée les blocs, rangés dans l'ordre de pose.</summary>
     public BlockStore CreateBlocks(Rng rng)
     {
         var store = new BlockStore(TotalBlocks);
-        int i = 0;
-        foreach (var c in Courses)
-            for (int x = c.X1 - 1; x >= c.X0; x--)
-                for (int y = c.Y0; y < c.Y1; y++)
-                {
-                    bool ring = c.IsRing(x, y);
-                    int mat = ring ? CasingMaterial : CoreMaterial;
-                    var m = Material(mat);
-                    store.BX[i] = (short)x;
-                    store.BY[i] = (short)y;
-                    store.Layer[i] = (short)c.Index;
-                    store.Material[i] = (byte)mat;
-                    store.Casing[i] = ring;
-                    store.WeightTons[i] = m.WeightMin + rng.NextFloat() * (m.WeightMax - m.WeightMin);
-                    store.State[i] = BlockState.Planned;
-                    store.Holder[i] = -1;
-                    store.Slot[i] = -1;
-                    i++;
-                }
+        for (int i = 0; i < _cells.Count; i++)
+        {
+            var (x, y, course) = _cells[i];
+            var c = Courses[course];
+            bool ring = c.IsRing(x, y);
+            int mat = ring ? CasingMaterial : CoreMaterial;
+            var m = Material(mat);
+            store.BX[i] = x;
+            store.BY[i] = y;
+            store.Layer[i] = (short)c.Layer;
+            store.Course[i] = course;
+            store.Material[i] = (byte)mat;
+            store.Casing[i] = ring;
+            store.WeightTons[i] = m.WeightMin + rng.NextFloat() * (m.WeightMax - m.WeightMin);
+            store.State[i] = BlockState.Planned;
+            store.Holder[i] = -1;
+            store.Slot[i] = -1;
+        }
         store.BuildIndex();
         return store;
     }
 
-    /// <summary>Index du bloc prévu à (bx, by) dans l'assise <paramref name="layer"/>, -1 s'il n'y en a pas.</summary>
+    /// <summary>Index du bloc prévu à (bx, by) à la hauteur <paramref name="layer"/>, -1 s'il n'y en a pas.</summary>
     public int BlockIdAt(int bx, int by, int layer)
     {
-        if (layer < 0 || layer >= Courses.Count) return -1;
-        var c = Courses[layer];
-        if (!c.Contains(bx, by)) return -1;
-        return CourseStart[layer] + (c.X1 - 1 - bx) * c.Depth + (by - c.Y0);
+        if (layer < 0 || layer >= Layers || !Stages[^1][layer].Covers(bx, by)) return -1;
+        return _ids[IdSlot(bx, by, layer)];
     }
 
-    /// <summary>Hauteur (en assises) du monument terminé à la case bloc (bx, by) : sert de socle à la rampe.</summary>
-    public int FinishedHeightAt(int bx, int by)
+    /// <summary>Hauteur (en assises) d'un projet terminé à la case bloc (bx, by) : sert de socle à sa rampe.</summary>
+    public int FinishedHeightAt(int bx, int by, int stage)
     {
         int h = 0;
-        foreach (var c in Courses) if (c.Contains(bx, by)) h = c.Index + 1;
+        foreach (var c in Stages[stage]) if (c.Covers(bx, by)) h = c.Layer + 1;
         return h;
     }
 }

@@ -174,6 +174,7 @@ public static class SaveSystem
 
         var site = sim.Site;
         w.Write(site.RampColumns);
+        if (sim.Plan.Stages.Count > 1) w.Write(site.RampStage); // les parties d'un seul projet gardent leur format
         for (int k = 0; k < site.RampColumns; k++) { w.Write(site.RampTop[k]); w.Write(site.RampProgress[k]); }
         foreach (var arr in new[] { site.QuarrySlotBlock, site.YardSlotBlock, site.QuaySlotBlock })
         {
@@ -253,6 +254,12 @@ public static class SaveSystem
 
         var site = sim.Site;
         if (r.ReadInt32() != site.RampColumns) throw new SaveCorruptedException("Rampe incohérente avec le plan du monument.");
+        if (sim.Plan.Stages.Count > 1)
+        {
+            int stage = r.ReadInt32();
+            if (stage < 0 || stage >= sim.Plan.Stages.Count) throw new SaveCorruptedException("Projet inconnu.");
+            site.SetRampStage(stage);
+        }
         for (int k = 0; k < site.RampColumns; k++) { site.RampTop[k] = r.ReadInt16(); site.RampProgress[k] = r.ReadByte(); }
         foreach (var arr in new[] { site.QuarrySlotBlock, site.YardSlotBlock, site.QuaySlotBlock })
         {

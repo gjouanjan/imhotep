@@ -22,6 +22,10 @@ public partial class ConstructionHud : CanvasLayer
     private double _refresh;
     private bool _whyAlert = true;
     private Simulation.Simulation? _doneSim;
+    private const double AnnounceSeconds = 14;
+    private Simulation.Simulation? _stageSim;
+    private int _stage;
+    private double _announce;
     private float _doneAt;
 
     private static readonly Role[] Assignable = { Role.Quarryman, Role.Hauler, Role.Mason, Role.RampBuilder, Role.Digger };
@@ -87,7 +91,8 @@ public partial class ConstructionHud : CanvasLayer
         _banner.GrowHorizontal = Control.GrowDirection.Both;
         var bannerText = TombUi.Label(_banner, 27);
         bannerText.HorizontalAlignment = HorizontalAlignment.Center;
-        bannerText.CustomMinimumSize = new Vector2(460, 0);
+        bannerText.CustomMinimumSize = new Vector2(620, 0);
+        bannerText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         bannerText.Name = "Texte";
         _banner.Visible = false;
         AddChild(_banner);
@@ -132,7 +137,7 @@ public partial class ConstructionHud : CanvasLayer
         int k = Math.Min(site.CurrentCourse, plan.Courses.Count - 1);
         _course.Text = site.AllPlaced
             ? $"Toutes les assises sont posées ({sim.Blocks.Count} blocs)."
-            : $"Assise {k + 1}/{plan.Courses.Count} (gradin {plan.Courses[k].Step + 1}) : {site.PlacedPerCourse[k]}/{plan.Courses[k].Count} blocs posés";
+            : $"Assise {plan.Courses[k].Layer + 1}/{plan.Stages[site.CurrentStage].Count} (gradin {plan.Courses[k].Step + 1}) : {site.PlacedPerCourse[k]}/{plan.Courses[k].Count} blocs posés";
 
         int busySledges = 0, crewed = 0;
         for (int s = 0; s < sim.Sledges.Count; s++)
@@ -151,6 +156,7 @@ public partial class ConstructionHud : CanvasLayer
         int served = site.RampServedCourse();
         string ramp = site.RampColumns == 0 ? "aucune (une seule assise)"
             : site.AllPlaced ? (site.RampHasFill() ? $"démontage en cours ({site.RampFillUnits()} unités de gravats restantes)" : "démontée")
+            : site.RampRemoval ? $"démontage ({site.RampFillUnits()} unités restantes)"
             : $"dessert l'assise {served + 1}, objectif {site.RampTarget + 1}";
         _details.Text =
             $"Rampe : {ramp}\n" +
@@ -178,7 +184,16 @@ public partial class ConstructionHud : CanvasLayer
             _whyAlert = alert;
             _why.AddThemeColorOverride("font_color", alert ? TombUi.Alert : TombUi.Ink);
         }
-        _banner.Visible = complete;
+        // Le roi voit plus grand : le nouveau projet est annoncé quelques secondes.
+        if (_stageSim != sim) { _stageSim = sim; _stage = site.CurrentStage; _announce = 0; }
+        else if (site.CurrentStage != _stage)
+        {
+            _stage = site.CurrentStage;
+            _announce = AnnounceSeconds;
+            _banner.GetNode<Label>("Texte").Text = $"Nouveau projet : {plan.StageName(_stage)}\n{plan.StageAnnouncement(_stage)}";
+        }
+        _announce -= 0.25;
+        _banner.Visible = complete || _announce > 0;
         if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = sim.GameSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
             _banner.GetNode<Label>("Texte").Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {(int)(_doneAt / 60)} min de jeu.";

@@ -265,9 +265,10 @@ public sealed partial class Simulation
         {
             Blocks.Place(i);
             if (Blocks.Casing[i] && Plan.Material(Blocks.Material[i]).NeedsFinish) Blocks.Finish(i);
-            Site.OnPlaced(Blocks.BX[i], Blocks.BY[i], Blocks.Layer[i]);
+            Site.OnPlaced(Blocks.BX[i], Blocks.BY[i], Blocks.Layer[i], Blocks.Course[i]);
         }
-        int h = Site.AllPlaced ? 0 : Site.CurrentCourse;
+        if (Site.CurrentStage != Site.RampStage) Site.SetRampStage(Site.CurrentStage);
+        int h = Site.AllPlaced ? 0 : Plan.Courses[Site.CurrentCourse].Layer;
         for (int c = 0; c < Site.RampColumns; c++) Site.RampTop[c] = (short)Site.RampProfile(h, Site.RampMinX + c);
         Site.RampVersion++;
         _nextQuarryBlock = _nextBoatBlock = 0;

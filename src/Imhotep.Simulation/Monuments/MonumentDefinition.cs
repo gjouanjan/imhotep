@@ -38,6 +38,14 @@ public sealed class MonumentDefinition
     /// <summary>Gradins, du bas vers le haut.</summary>
     [JsonPropertyName("gradins")] public List<StepDef> Steps { get; set; } = new();
 
+    /// <summary>
+    /// Projets antérieurs, dans l'ordre : le monument est d'abord achevé sous ces formes, puis enveloppé par la suivante.
+    /// « base » et « gradins » décrivent la forme finale. Absent : le monument est bâti d'un seul jet.
+    /// </summary>
+    [JsonPropertyName("projets"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<ProjectDef>? Projects { get; set; }
+    /// <summary>Nom et présentation de la forme finale, quand il y a des projets antérieurs.</summary>
+    [JsonPropertyName("projet_final"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ProjectNameDef? FinalProject { get; set; }
+
     /// <summary>Catalogue des matériaux utilisés par ce monument.</summary>
     [JsonPropertyName("materiaux")] public Dictionary<string, MaterialDef> Materials { get; set; } = new();
 
@@ -60,6 +68,22 @@ public sealed class MonumentDefinition
         [JsonPropertyName("assises")] public int Courses { get; set; } = 1;
         /// <summary>Recul, en blocs et de chaque côté, par rapport au gradin précédent (0 pour le premier).</summary>
         [JsonPropertyName("retrait")] public int Setback { get; set; }
+    }
+
+    public class ProjectNameDef
+    {
+        [JsonPropertyName("nom")] public string Name { get; set; } = "";
+        /// <summary>Annonce faite au joueur quand ce projet commence.</summary>
+        [JsonPropertyName("annonce")] public string Announcement { get; set; } = "";
+    }
+
+    public sealed class ProjectDef : ProjectNameDef
+    {
+        /// <summary>Position, en blocs, par rapport au coin nord-ouest de l'emprise finale.</summary>
+        [JsonPropertyName("decalage_x")] public int OffsetX { get; set; }
+        [JsonPropertyName("decalage_y")] public int OffsetY { get; set; }
+        [JsonPropertyName("base")] public BaseDef Base { get; set; } = new();
+        [JsonPropertyName("gradins")] public List<StepDef> Steps { get; set; } = new();
     }
 
     public sealed class MaterialDef
@@ -162,6 +186,7 @@ public sealed class MonumentDefinition
             off += st.Setback;
             if (Base.Width - 2 * off < 2 || Base.Depth - 2 * off < 2) e.Add($"gradin {s + 1} : les retraits cumulés font disparaître l'emprise.");
         }
+        ValidateProjects(e);
         foreach (var (key, m) in Materials)
         {
             if (m.Origin is not ("carriere" or "bateau")) e.Add($"matériau « {key} » : origine « {m.Origin} » inconnue (carriere ou bateau).");
@@ -180,7 +205,7 @@ public sealed class MonumentDefinition
         if (Techniques.UphillFactor <= 0 || Techniques.UphillFactor > 1) e.Add("« techniques.vitesse_en_montee » : entre 0 et 1.");
         if (Techniques.BoatCapacity < 1) e.Add("« techniques.bateau_capacite » : au moins 1.");
         if (Phases.Count == 0) e.Add("« phases » : au moins une phase.");
-        int courses = Steps.Sum(s => Math.Max(0, s.Courses));
+        int courses = CourseCount;
         int last = -1;
         foreach (var p in Phases)
         {
@@ -194,6 +219,49 @@ public sealed class MonumentDefinition
         }
         if (courses > 0 && last != courses - 1) e.Add($"« phases » : la dernière phase d'assises doit finir à l'assise {courses - 1}.");
         return e;
+    }
+
+    /// <summary>Nombre d'assises à poser, tous projets confondus.</summary>
+    [JsonIgnore]
+    public int CourseCount => Steps.Sum(s => Math.Max(0, s.Courses)) + (Projects?.Sum(p => p.Steps.Sum(s => Math.Max(0, s.Courses))) ?? 0);
+
+    /// <summary>Emprise de chaque assise d'une forme : [x0, x1) × [y0, y1) en blocs, relative au coin de l'emprise finale.</summary>
+    internal static List<(int Step, int X0, int Y0, int X1, int Y1)> Outline(int ox, int oy, BaseDef b, List<StepDef> steps)
+    {
+        var list = new List<(int, int, int, int, int)>();
+        int off = 0;
+        for (int s = 0; s < steps.Count; s++)
+        {
+            off += steps[s].Setback;
+            for (int c = 0; c < steps[s].Courses; c++) list.Add((s, ox + off, oy + off, ox + b.Width - off, oy + b.Depth - off));
+        }
+        return list;
+    }
+
+    /// <summary>Chaque projet doit tenir dans le suivant, en laissant à l'ouest de quoi circuler, et dans l'axe de la rampe.</summary>
+    private void ValidateProjects(List<string> e)
+    {
+        if (Projects is null) return;
+        int band0 = Base.Depth / 2 - Ramp.Width / 2, band1 = band0 + Ramp.Width;
+        for (int p = 0; p < Projects.Count; p++)
+        {
+            var project = Projects[p];
+            string who = $"projet {p + 1}";
+            if (string.IsNullOrWhiteSpace(project.Name)) e.Add($"{who} : « nom » manquant.");
+            if (project.Steps.Count == 0) { e.Add($"{who} : au moins un gradin."); continue; }
+            if (project.Steps.Any(s => s.Courses < 1 || s.Setback < 0)) { e.Add($"{who} : gradins incohérents."); continue; }
+            var mine = Outline(project.OffsetX, project.OffsetY, project.Base, project.Steps);
+            var next = p + 1 < Projects.Count
+                ? Outline(Projects[p + 1].OffsetX, Projects[p + 1].OffsetY, Projects[p + 1].Base, Projects[p + 1].Steps)
+                : Outline(0, 0, Base, Steps);
+            if (mine.Count > next.Count) { e.Add($"{who} : plus haut que le projet qui l'enveloppe."); continue; }
+            for (int k = 0; k < mine.Count; k++)
+            {
+                var (a, b) = (mine[k], next[k]);
+                if (a.X1 <= a.X0 || a.Y0 > band0 || a.Y1 < band1) e.Add($"{who}, assise {k + 1} : la rampe ne tient pas dans sa largeur.");
+                if (a.X0 <= b.X0 || a.Y0 < b.Y0 || a.X1 > b.X1 || a.Y1 > b.Y1) e.Add($"{who}, assise {k + 1} : déborde du projet suivant (il faut au moins un bloc de marge à l'ouest).");
+            }
+        }
     }
 
     public static bool TryParseColor(string s, out float r, out float g, out float b)
