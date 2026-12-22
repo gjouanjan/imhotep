@@ -1,0 +1,28 @@
+{
+  "id": "pyramide_rouge",
+  "contexte": {
+    "accroche": "Troisième essai. Cette fois, il n'y aura pas d'erreur.",
+    "texte": [
+      "Snéfrou règne depuis longtemps déjà. Meïdoum a montré les limites d'un parement ajouté, la rhomboïdale celles d'une pente trop raide sur un mauvais sol.",
+      "Le roi fait ouvrir un nouveau chantier à Dahchour, un peu plus au nord. Les équipes ont désormais l'expérience d'une génération de travaux géants.",
+      "Leur choix est prudent : une base très large, une pente douce de 43 degrés et des blocs posés en assises horizontales."
+    ],
+    "defi": "Appliquer toutes les leçons du passé pour réussir la première grande pyramide à faces lisses."
+  },
+  "reperes": { "Hauteur": "environ 105 m", "Base": "environ 220 m", "Pente": "environ 43°", "Volume": "près de 1,7 million de m³" },
+  "decouverte": [
+    { "annee": 1839, "date": "Années 1830", "titre": "Les relevés de Perring", "texte": "L'ingénieur britannique explore les chambres aux hauts plafonds en encorbellement, où chaque assise avance un peu plus que la précédente." },
+    { "annee": 1982, "date": "Années 1980", "titre": "Des dates sur les pierres", "texte": "L'équipe de Rainer Stadelmann étudie les marques laissées par les ouvriers sur les blocs. Elles permettent d'estimer la vitesse du chantier." }
+  ],
+  "histoire": [
+    { "annee": -2595, "date": "vers 2595 av. J.-C.", "titre": "La réussite", "texte": "La première vraie pyramide de grande taille est achevée. Khéops, fils de Snéfrou, héritera d'équipes parfaitement formées." },
+    { "annee": 1300, "date": "Moyen Âge", "titre": "Une robe disparue", "texte": "Son parement de calcaire blanc est emporté, comme celui d'autres pyramides, pour servir de matériau. Le cœur de pierre rougeâtre apparaît et lui donne son nom." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La pyramide appartient à Snéfrou et sa pente est proche de celle de la partie haute de la rhomboïdale." },
+    { "certitude": "discute", "texte": "La durée du chantier : environ 17 ans pour R. Stadelmann, 10 à 11 ans pour R. Krauss, à partir des mêmes marques." },
+    { "certitude": "discute", "texte": "Le lieu où repose Snéfrou : la pyramide rouge est la candidate la plus citée, sans preuve décisive." }
+  ],
+  "sources": [ "R. Stadelmann, « Die ägyptischen Pyramiden », 1985", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Red Pyramid »" ],
+  "images": ["dahchour_lepsius"]
+}

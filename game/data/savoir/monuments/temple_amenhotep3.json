@@ -1,0 +1,29 @@
+{
+  "id": "temple_amenhotep3",
+  "contexte": {
+    "accroche": "Le plus grand temple de Thèbes, presque effacé par le fleuve.",
+    "texte": [
+      "Amenhotep III règne sur une Égypte en paix et immensément riche. Il confie ses chantiers à un homme de talent, Amenhotep fils de Hapou.",
+      "Son temple funéraire sera l'un des plus vastes jamais bâtis. Trois pylônes de brique, une cour solaire, des centaines de statues.",
+      "Il sera posé dans la plaine, si près du Nil que la crue pourra y entrer. Le temple sortira des eaux, comme le premier matin du monde."
+    ],
+    "defi": "Fonder un temple gigantesque sur une terre inondable, où le sol est mou."
+  },
+  "reperes": { "Enceinte": "environ 700 × 550 m", "Mur d'enceinte": "8,5 m d'épaisseur", "Statues de Sekhmet": "287 retrouvées depuis 1998", "À l'entrée": "les colosses de Memnon" },
+  "decouverte": [
+    { "annee": 1820, "date": "début du XIXe siècle", "titre": "Des sphinx pour le Nord", "texte": "Deux sphinx du roi quittent Thèbes. Ils gardent depuis 1832 un quai de Saint-Pétersbourg." },
+    { "annee": 1998, "date": "depuis 1998", "titre": "La mission de Hourig Sourouzian", "texte": "Une équipe internationale sauve les blocs du sel et de l'eau, et relève des statues géantes." },
+    { "annee": 2021, "titre": "Deux sphinx de huit mètres", "texte": "Les fouilles mettent au jour les restes de deux sphinx géants à l'effigie du roi." }
+  ],
+  "histoire": [
+    { "annee": -1213, "date": "début du règne de Mérenptah", "titre": "La terre tremble", "texte": "Un séisme aurait affaissé le sol et abattu colonnes et statues. Les crues continuent le travail." },
+    { "annee": -1208, "date": "règne de Mérenptah", "titre": "Une carrière voisine", "texte": "Mérenptah bâtit son propre temple à cent mètres, avec les pierres de celui-ci. Il y réemploie même une grande stèle." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les colosses de Memnon gardaient l'entrée de ce temple." },
+    { "certitude": "hypothese", "texte": "Les statues de Sekhmet, déesse des maladies, devaient peut-être protéger un roi souffrant." },
+    { "certitude": "discute", "texte": "La date et l'ampleur du séisme." }
+  ],
+  "sources": [ "Wikipédia (fr), « Kôm el-Hettan »", "Wikipédia (fr), « Colosses de Memnon »" ],
+  "images": ["sekhmet_met"]
+}

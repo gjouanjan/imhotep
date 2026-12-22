@@ -1,0 +1,28 @@
+{
+  "id": "rupestres_ancien_empire",
+  "contexte": {
+    "accroche": "Loin de la cour, les gouverneurs creusent leur tombe dans la falaise.",
+    "texte": [
+      "À la fin de l'Ancien Empire, les gouverneurs de province ne se font plus tous enterrer près du roi. Ils préfèrent leur région, où leur fils prendra la suite.",
+      "À Assouan, la falaise domine le Nil. Il suffit d'y creuser des salles, en laissant des piliers de roche pour tenir le plafond.",
+      "De longues rampes montent du fleuve : on y tirera les sarcophages, et les grandes aventures des défunts seront gravées sur la façade."
+    ],
+    "defi": "Tailler toute une tombe de l'intérieur, à flanc de falaise, sans jamais pouvoir remettre une pierre enlevée."
+  },
+  "reperes": { "Site principal": "Qoubbet el-Haoua, face à Assouan", "Époque": "surtout la VIe dynastie", "Technique": "salles et piliers taillés dans la roche", "Personnage célèbre": "Hirkhouf, chef d'expéditions" },
+  "decouverte": [
+    { "annee": 1885, "titre": "Un général curieux", "texte": "Des objets de la colline apparaissent chez les antiquaires d'Assouan. Le général Francis Grenfell fait ouvrir les premières tombes." },
+    { "annee": 1892, "titre": "La lettre d'un enfant roi", "texte": "Ernesto Schiaparelli met au jour la tombe d'Hirkhouf. Sur la façade, une lettre du jeune Pépi II le presse de lui ramener un pygmée." },
+    { "annee": 2019, "titre": "Dix crocodiles", "texte": "L'équipe de l'université de Jaén trouve dix momies de crocodiles dans une tombe restée intacte." }
+  ],
+  "histoire": [
+    { "annee": -2270, "date": "règne de Pépi II", "titre": "Quatre voyages au sud", "texte": "Hirkhouf raconte ses expéditions vers le pays de Yam, en Nubie, d'où il rapporte encens, ébène et peaux de panthère." },
+    { "annee": 550, "date": "VIe siècle", "titre": "Des moines chez les gouverneurs", "texte": "Une communauté copte s'installe dans les tombes et y bâtit une église." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le récit d'Hirkhouf est gravé dans la pierre : c'est l'un des plus anciens récits de voyage connus." },
+    { "certitude": "discute", "texte": "Où se trouvait le pays de Yam ? Quelque part au Soudan, mais les cartes varient." },
+    { "certitude": "simplification", "texte": "Le jeu prend Assouan pour modèle ; d'autres tombes du même genre existent en Moyenne-Égypte." }
+  ],
+  "sources": [ "Wikipédia (fr), « Qubbet el-Hawa »", "Wikipedia (en), « Harkhuf »" ]
+}

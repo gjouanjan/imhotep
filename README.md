@@ -102,6 +102,37 @@ docs/captures/                 Captures du prototype
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
 
+## Le panthéon du savoir
+
+Touche **P**, ou le bouton en haut à gauche. Trois vues : la frise du temps, les familles et les fiches des monuments.
+
+![Frise du temps](docs/captures/pantheon_frise.png)
+
+- **Avant la construction**, un écran présente le contexte : pourquoi ce monument, à ce moment-là, et quel défi attend le joueur.
+- **Une fois le monument achevé**, sa découverte, son histoire et ses personnages se révèlent. La progression est enregistrée
+  dans `user://pantheon.json`, à part des parties : elle survit à une nouvelle partie.
+- **« Tout révéler »** ouvre tout le savoir sans toucher à la progression.
+
+Tout est en données, dans `game/data/savoir/` :
+
+| Fichier | Contenu |
+| --- | --- |
+| `chronologie.json` | Périodes de l'histoire égyptienne |
+| `catalogue.json` | Tous les monuments : dates, lieu, personnages, numéros du cahier des charges |
+| `personnages.json` | Rois, reines, bâtisseurs et explorateurs, avec leurs liens de famille et la certitude de chaque lien |
+| `familles.json` | Place de chacun dans les arbres |
+| `images.json` | Images d'archives : auteur, source et licence obligatoires (domaine public ou CC0 seulement) ; les fichiers sont dans `images/`, un clic les agrandit dans la fiche |
+| `monuments/<id>.json` | Fiche complète, reliée à `data/monuments/<id>.json` par le même identifiant |
+
+Pour ajouter une fiche : écrire `monuments/<id>.json`, puis mettre `"fiche": true` dans le catalogue. Les tests refusent un
+personnage inconnu, une date hors d'ordre, une image sans licence libre ou un monument jouable sans fiche.
+
+Pour brancher une nouvelle scène de chantier : implémenter `IMonumentScene`, puis ajouter un `KnowledgeLayer`.
+
+Captures et démonstration : `-- --savoir contexte|frise|familles|monuments[:id] --unlock all` (rien n'est alors enregistré).
+
+Polices : Marcellus et Alegreya, licence SIL OFL (`game/fonts`).
+
 ## Mesurer les performances
 
 Depuis le dossier `game`, dans un terminal :

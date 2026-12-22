@@ -1,0 +1,28 @@
+{
+  "id": "grand_temple_aton",
+  "contexte": {
+    "accroche": "Un temple sans toit, pour que rien ne cache le Soleil.",
+    "texte": [
+      "Akhenaton n'honore plus qu'Aton, le disque du Soleil. En l'an 5 de son règne, il choisit une plaine vide pour y bâtir une ville entière.",
+      "Le dieu n'a pas de statue à cacher. Son temple sera donc ouvert au ciel, avec des autels par centaines pour les offrandes.",
+      "Il faut aller vite. On taille de petits blocs qu'un homme peut porter seul, les talatates."
+    ],
+    "defi": "Couvrir de cours et d'autels une enceinte de plus de sept cents mètres, en quelques années."
+  },
+  "reperes": { "Enceinte": "environ 730 à 760 × 229 à 270 m", "Autels": "au moins 365 en brique d'un côté", "Bloc type": "talatate, environ 52 × 26 × 24 cm", "Autre nom": "la Maison d'Aton" },
+  "decouverte": [
+    { "annee": 1891, "titre": "Petrie et le jeune Carter", "texte": "Flinders Petrie explore la ville. Son assistant Howard Carter, dix-sept ans, fouille le sanctuaire." },
+    { "annee": 1935, "date": "années 1930", "titre": "Le plan complet", "texte": "John Pendlebury dresse la carte de l'ensemble." },
+    { "annee": 2012, "date": "années 2010", "titre": "Refaire le tracé", "texte": "L'équipe de Barry Kemp fouille de nouveau et marque les murs au sol avec de la pierre neuve." }
+  ],
+  "histoire": [
+    { "annee": -1330, "date": "après Akhenaton", "titre": "La ville abandonnée", "texte": "Sous Toutânkhamon, la cour repart. Le temple est rasé quelques décennies plus tard." },
+    { "annee": -1310, "date": "règne d'Horemheb et après", "titre": "Des blocs qui traversent le Nil", "texte": "Les talatates sont réemployées à Hermopolis, sur l'autre rive." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Des milliers de talatates décorées ont été retrouvées dans d'autres monuments." },
+    { "certitude": "hypothese", "texte": "Les centaines d'autels auraient servi à nourrir la ville : les offrandes étaient ensuite partagées." },
+    { "certitude": "discute", "texte": "Le peuple pouvait-il entrer ? Les textes n'en parlent presque pas." }
+  ],
+  "sources": [ "Wikipédia (fr), « Grand temple d'Aton »", "Wikipédia (fr), « Talatate »" ]
+}

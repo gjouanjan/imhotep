@@ -1,0 +1,28 @@
+{
+  "id": "kv35",
+  "contexte": {
+    "accroche": "Pour un roi athlète, une tombe aux lignes parfaites.",
+    "texte": [
+      "Vers 1427 av. J.-C., Amenhotep II succède à Thoutmosis III. Il se vante de savoir percer de ses flèches des cibles de cuivre et de ramer mieux que ses soldats.",
+      "Les artisans royaux reprennent le plan de la tombe de son père et l'améliorent : des angles nets, six piliers, et une partie abaissée au fond pour le sarcophage.",
+      "Au plafond, un ciel bleu profond semé d'étoiles d'or."
+    ],
+    "defi": "Tailler une grande chambre à deux niveaux, soutenue par six piliers, sans fragiliser le plafond."
+  },
+  "reperes": { "Plan": "axe coudé", "Chambre": "rectangulaire, six piliers, deux niveaux", "Décor": "Livre de l'Amdouat, dans la chambre seulement", "Surprise": "une cachette de momies royales" },
+  "decouverte": [
+    { "annee": 1898, "date": "9 mars 1898", "titre": "Le roi est toujours là", "texte": "Victor Loret descend à la bougie. Amenhotep II repose encore dans son sarcophage, ce qui est rarissime." },
+    { "annee": 1898, "date": "quelques jours plus tard", "titre": "La chambre aux momies", "texte": "Derrière un mur, d'autres momies sont rangées côte à côte : Thoutmosis IV, Amenhotep III, Mérenptah, Séthi II et plusieurs Ramsès." },
+    { "annee": 2010, "titre": "Deux reines identifiées", "texte": "L'ADN reconnaît en l'une des momies la reine Tiyi, et en une autre, la « Jeune Dame », la mère de Toutânkhamon." }
+  ],
+  "histoire": [
+    { "annee": -1400, "date": "vers 1400 av. J.-C.", "titre": "Un modèle", "texte": "La chambre à deux niveaux servira de référence aux tombes royales suivantes." },
+    { "annee": -1000, "date": "vers 1000 av. J.-C.", "titre": "Un refuge", "texte": "Les tombes de la Vallée sont pillées. Les prêtres rassemblent ici une partie des rois pour les protéger." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La tombe a servi de cachette à une série de momies royales pendant la Troisième Période intermédiaire." },
+    { "certitude": "discute", "texte": "L'identité de la « Jeune Dame » : son lien avec Toutânkhamon est proposé par l'ADN, mais son nom reste inconnu." }
+  ],
+  "sources": [ "V. Loret, « Le tombeau d'Aménophis II », 1899", "Z. Hawass et al., JAMA, 2010", "Theban Mapping Project, KV 35", "Wikipedia (en), « KV35 »" ],
+  "images": ["vallee_burton"]
+}

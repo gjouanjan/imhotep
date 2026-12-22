@@ -1,0 +1,29 @@
+{
+  "id": "teti",
+  "contexte": {
+    "accroche": "Une nouvelle dynastie s'installe au nord de Djéser.",
+    "texte": [
+      "Téti ouvre la VIe dynastie. Ses liens avec la famille d'Ounas passent sans doute par son épouse Ipout.",
+      "Il choisit le nord de Saqqarah. Le plan de la pyramide est désormais une habitude : même chambre, même antichambre, mêmes formules gravées.",
+      "Autour, les reines auront leurs pyramides, et les vizirs leurs mastabas. Une petite ville funéraire se dessine."
+    ],
+    "defi": "Reproduire un plan éprouvé avec un noyau de petites pierres, tout en gravant les chambres profondes."
+  },
+  "reperes": { "Base": "environ 78,5 m (150 coudées)", "Hauteur d'origine": "environ 52,5 m (100 coudées)", "Pente": "environ 53°", "Voisins": "mastabas de Mérérouka et de Kagemni" },
+  "decouverte": [
+    { "annee": 1881, "date": "29 mai 1881", "titre": "À la recherche des textes", "texte": "Gaston Maspero ouvre la pyramide pour vérifier si elle porte, elle aussi, les Textes des pyramides. C'est le cas." },
+    { "annee": 1897, "date": "1897 à 1899", "titre": "Les reines", "texte": "Victor Loret trouve les pyramides d'Ipout et de Khouit, deux épouses du roi." },
+    { "annee": 1951, "date": "1951 à 1966", "titre": "Vider les chambres", "texte": "Jean Sainte Fare Garnot, Jean-Philippe Lauer et Jean Leclant déblaient les salles et consolident les énormes chevrons." },
+    { "annee": 2008, "titre": "Une reine de plus", "texte": "Zahi Hawass annonce une troisième pyramide de reine." }
+  ],
+  "histoire": [
+    { "annee": -2323, "date": "vers 2323 av. J.-C.", "titre": "Mort mystérieuse", "texte": "Bien plus tard, le prêtre Manéthon écrira que Téti fut tué par ses gardes." },
+    { "annee": -1950, "date": "Moyen Empire", "titre": "Un roi qu'on prie encore", "texte": "Son culte continue, et des tombes viennent se serrer autour de la pyramide." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "C'est la deuxième pyramide à textes connue, après celle d'Ounas." },
+    { "certitude": "discute", "texte": "L'assassinat de Téti : seul Manéthon en parle, deux mille ans après." },
+    { "certitude": "discute", "texte": "La reine de 2008 fut d'abord prise pour la mère du roi, puis identifiée autrement." }
+  ],
+  "sources": [ "Wikipédia (fr), « Pyramide de Téti »" ]
+}

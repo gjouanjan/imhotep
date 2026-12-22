@@ -1,0 +1,28 @@
+{
+  "id": "sekhemkhet",
+  "contexte": {
+    "accroche": "Une pyramide à degrés que le désert a avalée.",
+    "texte": [
+      "Djéser vient de mourir. Son successeur Sekhemkhet veut le même prodige : une pyramide à degrés dans une enceinte de pierre, à Saqqarah.",
+      "Le nom d'Imhotep, l'architecte de Djéser, est tracé sur un mur du nouveau chantier. Les blocs employés sont plus gros, et le plan plus ambitieux.",
+      "Mais le règne sera court. Tout se joue dans une course contre le temps."
+    ],
+    "defi": "Avancer assez vite pour élever tous les degrés, sans savoir combien d'années restent au roi."
+  },
+  "reperes": { "Base": "environ 120 m", "Enceinte prévue": "environ 546 × 185 m", "Hauteur atteinte": "un seul degré", "Sarcophage": "albâtre, un seul bloc" },
+  "decouverte": [
+    { "annee": 1951, "titre": "Un rectangle dans le sable", "texte": "Zakaria Goneim remarque une forme étrange dans le désert. Sous les gravats, il trouve une enceinte, puis une pyramide que personne ne connaissait." },
+    { "annee": 1954, "titre": "Scellé, et vide", "texte": "Le 31 mai, Goneim entre dans la chambre. Le sarcophage d'albâtre est encore fermé. Le 26 juin, on l'ouvre devant tous : il ne contient rien." },
+    { "annee": 1967, "titre": "La tombe sud", "texte": "Jean-Philippe Lauer dégage une seconde tombe, au sud, avec les restes d'un très jeune enfant." }
+  ],
+  "histoire": [
+    { "annee": -2640, "date": "vers 2640 av. J.-C.", "titre": "Le chantier s'arrête", "texte": "Le roi meurt après quelques années de règne. La pyramide reste au premier degré et disparaît peu à peu sous le sable." },
+    { "annee": 1959, "titre": "La fin d'un découvreur", "texte": "Critiqué et accusé à tort, Goneim meurt en janvier. La fouille reste inachevée." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La pyramide n'a jamais dépassé son premier degré." },
+    { "certitude": "atteste", "texte": "Le nom de Sekhemkhet figure sur des bouchons de jarres trouvés dans les galeries." },
+    { "certitude": "discute", "texte": "Le sarcophage vide : corps volé, enterré ailleurs, ou tombe symbolique ? Rien ne permet de trancher." }
+  ],
+  "sources": [ "Wikipédia (fr), « Complexe funéraire de Sekhemkhet »" ]
+}

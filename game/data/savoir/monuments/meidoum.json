@@ -1,0 +1,30 @@
+{
+  "id": "meidoum",
+  "contexte": {
+    "accroche": "La première pyramide à faces lisses doit naître ici.",
+    "texte": [
+      "Vers 2613 av. J.-C., Snéfrou fonde la IVe dynastie. Au sud de Memphis, à Meïdoum, un chantier s'élève : une pyramide à degrés dans la tradition de Djéser, peut-être commencée sous le roi Houni.",
+      "Le chantier grandit. La pyramide de sept degrés est portée à huit. Puis vient l'idée qui change tout : combler les gradins pour obtenir quatre faces lisses, comme des rayons de soleil descendant vers la terre.",
+      "Mais le nouveau revêtement s'appuie sur des couches inclinées et, à sa base, sur du sable."
+    ],
+    "defi": "Transformer une pyramide à degrés en vraie pyramide, en surveillant la stabilité d'un parement posé sur un sol fragile."
+  },
+  "reperes": { "Hauteur prévue": "environ 92 m", "Hauteur actuelle": "environ 65 m", "Base": "environ 144 m", "Pente": "près de 52°" },
+  "decouverte": [
+    { "annee": 1799, "titre": "Une tour dans le désert", "texte": "Les savants de l'expédition d'Égypte étudient cette étrange silhouette, plus proche d'une tour que d'une pyramide." },
+    { "annee": 1837, "titre": "Premières fouilles", "texte": "John Shae Perring explore le monument, suivi quelques années plus tard par l'expédition prussienne de Lepsius." },
+    { "annee": 1891, "date": "Fin du XIXe siècle", "titre": "Petrie déblaie le petit temple", "texte": "Flinders Petrie dégage au pied de la pyramide un temple encore intact. Des visiteurs du Nouvel Empire y avaient écrit que le monument appartenait à Snéfrou." }
+  ],
+  "histoire": [
+    { "annee": -2600, "date": "vers 2600 av. J.-C.", "titre": "Trois projets en un", "texte": "Les étapes, nommées E1, E2 et E3 par les archéologues, se lisent dans la maçonnerie : sept degrés, puis huit, puis des faces lisses." },
+    { "annee": -1400, "date": "Nouvel Empire", "titre": "Un lieu de visite", "texte": "Des scribes laissent leurs graffitis dans le petit temple et admirent le monument de Snéfrou." },
+    { "annee": 1871, "titre": "Les Oies de Meïdoum", "texte": "Dans le mastaba de Néfermaât et d'Itet, tout proche, on découvre une frise d'oies peintes, chef-d'œuvre du musée du Caire." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La pyramide a été construite en trois étapes, de la pyramide à degrés à la pyramide à faces lisses." },
+    { "certitude": "discute", "texte": "Le rôle de Houni : on lui attribue souvent le début du chantier, sans aucune inscription à son nom." },
+    { "certitude": "discute", "texte": "La date de l'effondrement du revêtement : pendant les travaux, d'un seul coup plus tard, ou lentement au fil des siècles." }
+  ],
+  "sources": [ "M. Lehner, « The Complete Pyramids », 1997", "F. Petrie, « Medum », 1892", "Wikipedia (en), « Meidum »" ],
+  "images": ["meidoum_goodyear", "meidoum_oies"]
+}

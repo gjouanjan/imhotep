@@ -1,0 +1,28 @@
+{
+  "id": "djedefre",
+  "contexte": {
+    "accroche": "Le fils de Khéops choisit sa propre colline.",
+    "texte": [
+      "Khéops est mort. Son fils Djédefrê termine ses funérailles, puis fait un choix surprenant : il quitte Gizeh pour Abou Rawash, huit kilomètres plus au nord.",
+      "La colline est haute et domine toute la vallée. Une pyramide moyenne y paraîtra immense.",
+      "Djédefrê est aussi l'un des premiers rois à s'appeler « fils de Rê », le dieu Soleil."
+    ],
+    "defi": "Creuser à ciel ouvert un puits de vingt mètres dans la roche, y bâtir la chambre, puis élever la pyramide par-dessus."
+  },
+  "reperes": { "Base": "environ 106 m (200 coudées)", "Hauteur estimée": "environ 67 m", "Puits central": "23 × 10 m, 21 m de fond", "Parement": "granit, au moins en bas" },
+  "decouverte": [
+    { "annee": 1837, "titre": "Un sommet arasé", "texte": "John Shae Perring décrit les restes. Presque tout le bâtiment a déjà disparu." },
+    { "annee": 1900, "date": "1900 à 1902", "titre": "Le visage du roi", "texte": "Émile Chassinat trouve dans la fosse à bateau des centaines de morceaux de statues, dont une tête de pierre rouge aujourd'hui au Louvre." },
+    { "annee": 1995, "date": "1995 à 2007", "titre": "Pas si inachevée", "texte": "L'équipe de Michel Valloggia dégage toute la base et montre que la pyramide avait bien été construite." }
+  ],
+  "histoire": [
+    { "annee": -2558, "date": "vers 2558 av. J.-C.", "titre": "Retour à Gizeh", "texte": "Son frère Khéphren lui succède et reprend le plateau de leur père." },
+    { "annee": 100, "date": "époque romaine", "titre": "Une carrière commode", "texte": "Les Romains commencent à démonter la pyramide pour sa pierre. L'exploitation durera jusqu'au XIXe siècle." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Djédefrê a bien achevé les funérailles de Khéops : son nom est écrit dans la fosse de la barque de Gizeh." },
+    { "certitude": "discute", "texte": "On a longtemps parlé de haine entre frères et de statues brisées exprès. Les débris viennent plutôt des carriers de pierre." },
+    { "certitude": "discute", "texte": "La forme exacte et la pente : l'angle de 52° est une estimation." }
+  ],
+  "sources": [ "Wikipédia (fr), « Pyramide de Djédefrê »" ]
+}

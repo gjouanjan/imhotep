@@ -1,0 +1,28 @@
+{
+  "id": "pepi1",
+  "contexte": {
+    "accroche": "Son nom deviendra celui de toute une ville : Memphis.",
+    "texte": [
+      "Fils de Téti, Pépi Ier règne longtemps et construit partout, du delta à Assouan.",
+      "Pour l'éternité, il choisit Saqqarah-Sud et nomme sa pyramide Men-nefer, « stable et parfaite ». Le nom gagnera les maisons d'alentour, puis la capitale.",
+      "À ses côtés reposeront plusieurs reines, chacune avec sa petite pyramide."
+    ],
+    "defi": "Élever cent coudées de haut avec un noyau de petites pierres, solide en apparence, fragile sans son parement."
+  },
+  "reperes": { "Base": "environ 79 m (150 coudées)", "Hauteur d'origine": "environ 52,5 m (100 coudées)", "Nom antique": "Men-nefer-Pépi", "État actuel": "une dizaine de mètres" },
+  "decouverte": [
+    { "annee": 1880, "date": "mai et juin 1880", "titre": "Des murs qui parlent", "texte": "Émile Brugsch entre dans la pyramide à la demande de Mariette et voit les premiers Textes des pyramides jamais retrouvés." },
+    { "annee": 1966, "date": "à partir de 1966", "titre": "Un puzzle de pierre", "texte": "Jean Leclant et Jean-Philippe Lauer déblaient les salles. Des milliers de fragments inscrits seront replacés un à un." },
+    { "annee": 1989, "date": "à partir de 1989", "titre": "Les pyramides des reines", "texte": "La mission française découvre autour du roi toute une série de petites pyramides." }
+  ],
+  "histoire": [
+    { "annee": -2287, "date": "vers 2287 av. J.-C.", "titre": "Deux fils sur le trône", "texte": "Mérenrê, puis Pépi II, succèdent à leur père." },
+    { "annee": 1200, "date": "Moyen Âge", "titre": "Éventrée", "texte": "Les carriers prennent le calcaire et ouvrent la pyramide jusqu'au cœur." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Memphis tire son nom grec de celui de cette pyramide." },
+    { "certitude": "atteste", "texte": "Mariette, malade, a longtemps cru que les pyramides étaient toutes muettes. Celle-ci lui a donné tort." },
+    { "certitude": "hypothese", "texte": "Le roi aurait échappé à un complot du harem : un juge, Ouni, y fait allusion sans donner de détails." }
+  ],
+  "sources": [ "Wikipédia (fr), « Pyramide de Pépi Ier »" ]
+}

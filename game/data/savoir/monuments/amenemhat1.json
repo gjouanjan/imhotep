@@ -1,0 +1,27 @@
+{
+  "id": "amenemhat1",
+  "contexte": {
+    "accroche": "Les pyramides sont de retour, bâties avec les pierres des anciens.",
+    "texte": [
+      "Amenemhat Ier n'est pas fils de roi. Vizir devenu pharaon, il fonde la XIIe dynastie et une capitale nouvelle, au nord : Itj-taoui.",
+      "Pour se montrer l'égal des grands ancêtres, il reprend leur forme : une vraie pyramide, à Licht, la première aussi grande depuis des siècles.",
+      "Son noyau contient des blocs venus des monuments de Khéops, de Khéphren et d'autres rois. Manque de temps, ou désir de toucher leur gloire ?"
+    ],
+    "defi": "Relancer un savoir-faire presque perdu depuis Pépi II."
+  },
+  "reperes": { "Base": "environ 84 m", "Hauteur d'origine": "environ 59 m", "Hauteur actuelle": "20 à 25 m", "Particularité": "blocs repris à des rois de l'Ancien Empire" },
+  "decouverte": [
+    { "annee": 1882, "titre": "Maspero et l'eau", "texte": "Gaston Maspero entre dans la pyramide, mais la nappe d'eau l'empêche d'atteindre le caveau. Personne n'y est encore parvenu." },
+    { "annee": 1894, "date": "1894 à 1895", "titre": "Premières vraies fouilles", "texte": "Joseph-Étienne Gautier et Gustave Jéquier explorent le site." },
+    { "annee": 1906, "date": "1906 à 1934", "titre": "Quatorze campagnes", "texte": "Le Metropolitan Museum fouille Licht. En 1922, une partie de l'équipe part aider Howard Carter chez Toutânkhamon." }
+  ],
+  "histoire": [
+    { "annee": -1956, "date": "vers 1956 av. J.-C.", "titre": "Un roi assassiné ?", "texte": "Un texte célèbre fait parler Amenemhat mort : il raconte à son fils une attaque nocturne de ses propres gardes." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Des noms de rois plus anciens se lisent sur les blocs du noyau." },
+    { "certitude": "discute", "texte": "Pourquoi ces pierres ? Économie, ou volonté de se relier aux grands rois." },
+    { "certitude": "hypothese", "texte": "L'assassinat du roi, d'après l'Enseignement d'Amenemhat, une œuvre littéraire." }
+  ],
+  "sources": [ "Wikipédia (fr), « Pyramide d'Amenemhat Ier »" ]
+}
