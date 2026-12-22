@@ -51,7 +51,7 @@ public partial class ConstructionHud : CanvasLayer
         _top.AddStock("stock_rubble_1x1_lvl3", "Paniers de gravats pour la rampe", () => _main.Sim.Site.Rubble.ToString());
         _top.AddStock("sledge_block", "Traîneaux en mission", () => $"{Enumerable.Range(0, _main.Sim.Sledges.Count).Count(k => _main.Sim.Sledges.Job[k] != SledgeJob.None)}/{_main.Sim.Sledges.Count}");
         _top.AddStock("buste_ouvrier", "Personnes sur le chantier", () => _main.Sim.Workers.Count.ToString());
-        _top.SetClock(() => TopBar.Duration(_main.Sim.GameSeconds), new[] { 1, 2, 3, 5 }, () => _main.Sim.Speed, v => _main.Sim.Speed = v);
+        _top.SetClock(() => TopBar.Duration(_main.Sim.GameSeconds), Main.Speeds, () => _main.Sim.Speed, v => _main.Sim.Speed = v);
 
         _frame = HudFrame.On(this);
         _dock = TombUi.Dock(_frame, out var columns);
@@ -186,6 +186,6 @@ public partial class ConstructionHud : CanvasLayer
         _banner.Visible = (complete || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
         if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = sim.GameSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
-            _bannerText.Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {(int)(_doneAt / 60)} min de jeu.";
+            _bannerText.Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {TopBar.Duration(_doneAt)}.";
     }
 }

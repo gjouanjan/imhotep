@@ -42,6 +42,9 @@ public partial class Main : Node2D, IMonumentScene
     public SectionView? Cutaway { get; private set; }
 
     string IMonumentScene.MonumentId => Sim.Plan.Definition.Id;
+    /// <summary>Vitesses d'un chantier de pierre, dans l'ordre des touches 1, 2, 3... La barre du haut les affiche telles quelles.</summary>
+    public static readonly int[] Speeds = { 1, 2, 3, 5 };
+
     bool IMonumentScene.MonumentComplete => Sim.IsComplete;
     bool IMonumentScene.MonumentResumed => Sim.Tick > 0;
     int IMonumentScene.GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
@@ -381,10 +384,7 @@ public partial class Main : Node2D, IMonumentScene
             case Key.Tab: Show(Cutaway == null ? _underground ? SiteView.Outside : SiteView.Inside : (SiteView)(((int)Cutaway.View + 1) % 3)); break;
             case Key.C: ToggleOpened(); break;
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
-            case Key.Key1: Sim.Speed = 1; break;
-            case Key.Key2: Sim.Speed = 2; break;
-            case Key.Key3: Sim.Speed = 3; break;
-            case Key.Key4: Sim.Speed = 5; break;
+            case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < Speeds.Length: Sim.Speed = Speeds[key.Keycode - Key.Key1]; break;
             case Key.Escape: Logistics.SelectedBlock = -1; if (Cutaway != null) Cutaway.SelectedRoom = -1; break;
             case Key.T: ToggleWorkshop(); break;
             case Key.K: _tools.ToggleSkills(); break;

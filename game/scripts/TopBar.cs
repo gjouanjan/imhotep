@@ -67,7 +67,7 @@ public partial class TopBar : CanvasLayer
         _stocks.Add((l, value));
     }
 
-    /// <param name="speeds">Vitesses proposées, dans l'ordre des touches 1 à 4. La pause est ajoutée d'office.</param>
+    /// <param name="speeds">Vitesses proposées, dans l'ordre des touches 1, 2, 3... La pause est ajoutée d'office.</param>
     public void SetClock(Func<string> clock, int[] speeds, Func<int> get, Action<int> set)
     {
         (_clock, _speed, _setSpeed) = (clock, get, set);

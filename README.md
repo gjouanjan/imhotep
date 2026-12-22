@@ -5,9 +5,24 @@ de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, en
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
+## L'accueil et l'habillage
+
+![Écran d'accueil](docs/captures/accueil.png)
+
+- **Continuer** reprend le dernier chantier, **Nouvelle partie** range la partie en cours sans rien effacer, **Charger une partie** la ressort.
+- Sur un chantier : barre du haut (stocks, temps, vitesses), onglets à gauche, panneau du bas (phase, équipes, logistique, ce qui ralentit).
+  L'interface suit la taille de la fenêtre (`HudFrame.cs`) ; le chantier garde la sienne.
+- Logo, panneaux de bois, boutons et icône sont fabriqués par `python3 outils/habillage/generer.py` à partir de
+  `outils/habillage/rendu_menu_principal.jpeg`. Les styles sont dans `WoodStyle.cs`.
+- Un onglet de plus : `SideTabs.Of(scene).Add(ordre, sprite, texte, aide, action)`. Les vitesses d'un chantier : `Main.Speeds`.
+- Les sauvegardes restent dans le dossier du premier prototype (`custom_user_dir_name` de `project.godot`) : le changer les ferait disparaître du jeu.
+- Police : Roboto Condensed, licence SIL OFL (`game/fonts`).
+
+Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reglages`.
+
 ## La carte de campagne
 
-Le jeu s'ouvre sur la carte d'Égypte : 30 sites, 65 monuments, 7 repères (carrières, mines, port).
+La carte d'Égypte : 30 sites, 65 monuments, 7 repères (carrières, mines, port).
 
 ![Carte de campagne au départ](docs/captures/carte_depart.png)
 
@@ -29,11 +44,11 @@ Pour changer un dessin, remplacer sa planche et relancer le script, puis `python
 qui dessine l'habillage des panneaux (rouleau, frise, boutons) et les illustrations des fiches.
 
 **Sources, gratuites** : relief [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM, GMTED2010, ETOPO1), côtes et fleuves
-[Natural Earth](https://www.naturalearthdata.com/) (domaine public), polices Pixelify Sans et Jersey 15 (licence OFL).
+[Natural Earth](https://www.naturalearthdata.com/) (domaine public).
 
 Capture automatique : `-- --carte-capture image.png --carte-site karnak --carte-zoom 2 --carte-couleur`.
 
-Les options du chantier (`--bench 40`, `--monument djeser`...) ouvrent directement le chantier, comme avant.
+`-- --carte` ouvre directement la carte. Les options du chantier (`--bench 40`, `--monument djeser`...) ouvrent directement le chantier, comme avant.
 
 ## Le chantier
 
@@ -44,7 +59,7 @@ Les options du chantier (`--bench 40`, `--monument djeser`...) ouvrent directeme
 5. Les **maçons** ajustent et posent chaque bloc, puis dressent le parement.
 6. Le monument posé, tout le monde redescend et la rampe est démontée.
 
-Le panneau de droite montre la phase, les stocks et **pourquoi ça ralentit**, et permet de répartir les ouvriers
+Le panneau du bas montre la phase, les stocks et **pourquoi ça ralentit**, et permet de répartir les ouvriers
 par métier. Un clic gauche sur un bloc ouvre sa fiche (pierre, poids, destination, état, qualité).
 
 ![Rampe et fiche d'un bloc](docs/captures/rampe.png)
@@ -150,6 +165,7 @@ dans cinq directions (s, se, e, ne, n) ; les trois autres sont obtenues par miro
 src/Imhotep.Simulation/        Simulation C# pure, sans Godot (grille, blocs, ouvriers, pathfinding, sauvegarde)
 tests/Imhotep.Simulation.Tests xUnit : pathfinding, déterminisme, sauvegarde, performance
 game/                          Projet Godot 4.7 (.NET) : rendu, caméra, HUD, benchmark
+outils/habillage/              Logo, panneaux de bois et boutons
 outils/sprites/                Assemblage des planches de sprites
 docs/captures/                 Captures du prototype
 ```
@@ -187,7 +203,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 
 ## Le panthéon du savoir
 
-Touche **P**, ou le bouton en haut à gauche. Trois vues : la frise du temps, les familles et les fiches des monuments.
+Touche **P**, ou l'onglet « Panthéon ». Trois vues : la frise du temps, les familles et les fiches des monuments.
 
 ![Frise du temps](docs/captures/pantheon_frise.png)
 
@@ -213,8 +229,6 @@ personnage inconnu, une date hors d'ordre, une image sans licence libre ou un mo
 Pour brancher une nouvelle scène de chantier : implémenter `IMonumentScene`, puis ajouter un `KnowledgeLayer`.
 
 Captures et démonstration : `-- --savoir contexte|frise|familles|monuments[:id] --unlock all` (rien n'est alors enregistré).
-
-Polices : Marcellus et Alegreya, licence SIL OFL (`game/fonts`).
 
 ## La Vallée des Rois
 

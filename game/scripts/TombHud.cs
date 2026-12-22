@@ -142,7 +142,7 @@ public partial class TombHud : CanvasLayer
         else if (_doneAt < 0) _doneAt = Sim.GameSeconds;
         _banner.Visible = Sim.IsComplete;
         if (Sim.IsComplete)
-            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{Sim.Stage.Length} m² creusés en {(int)(_doneAt / 60)} min de jeu." : "");
+            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{Sim.Stage.Length} m² creusés en {TopBar.Duration(_doneAt)}." : "");
         foreach (var (r, l) in _roles)
         {
             l.count.Text = Sim.CountRole(r).ToString();
