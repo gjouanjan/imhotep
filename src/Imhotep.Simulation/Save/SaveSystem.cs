@@ -1,7 +1,9 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using Imhotep.Simulation.Agents;
+using Imhotep.Simulation.Construction;
 using Imhotep.Simulation.Core;
+using Imhotep.Simulation.Monuments;
 using Imhotep.Simulation.World;
 
 namespace Imhotep.Simulation.Save;
@@ -27,7 +29,7 @@ public sealed class SaveCorruptedException : Exception
 /// </summary>
 public static class SaveSystem
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
     private static readonly byte[] Magic = "IMHT"u8.ToArray();
 
     // ------------------------------------------------------------------ API fichier
@@ -120,15 +122,38 @@ public static class SaveSystem
         return Convert.ToHexString(SHA256.HashData(ms.ToArray()));
     }
 
+    private static void WriteLegs(BinaryWriter w, Movers m, int i)
+    {
+        w.Write(m.StepTarget[i]);
+        w.Write((byte)m.LegPos[i]);
+        w.Write((byte)m.Legs[i].Count);
+        foreach (var leg in m.Legs[i]) { w.Write((byte)leg.Flow); w.Write(leg.X); w.Write(leg.Y); }
+    }
+
+    private static void ReadLegs(BinaryReader r, Movers m, int i)
+    {
+        m.StepTarget[i] = r.ReadInt32();
+        int pos = r.ReadByte();
+        int n = r.ReadByte();
+        m.Legs[i].Clear();
+        for (int k = 0; k < n; k++) m.Legs[i].Add(new Leg((Station)r.ReadByte(), r.ReadSingle(), r.ReadSingle()));
+        m.LegPos[i] = pos;
+    }
+
     private static void WriteState(Simulation sim, BinaryWriter w)
     {
         var c = sim.Config;
         w.Write(c.Seed); w.Write(c.MapWidth); w.Write(c.MapHeight); w.Write(c.Workers);
-        w.Write(c.DiggerRatio); w.Write(c.Blocks); w.Write(c.PlacedFraction); w.Write(c.TickRate);
+        w.Write(c.DiggerShare); w.Write(c.QuarrymanShare); w.Write(c.HaulerShare); w.Write(c.MasonShare); w.Write(c.RampBuilderShare);
+        w.Write(c.Sledges); w.Write(c.StartRubble); w.Write(c.PrebuiltFraction); w.Write(c.TickRate);
+        w.Write(c.Monument.ToJson());
+
         w.Write(sim.Tick);
         w.Write(sim.Rng.State);
         w.Write(sim.Speed);
         w.Write(sim.DigPlanNext);
+        var (cq, cb, dis) = sim.Cursors;
+        w.Write(cq); w.Write(cb); w.Write(dis);
 
         var g = sim.Grid;
         w.Write(g.Cells.Length);
@@ -136,65 +161,131 @@ public static class SaveSystem
 
         var b = sim.Blocks;
         w.Write(b.Count);
-        w.Write(b.NextToAssign);
         for (int i = 0; i < b.Count; i++)
         {
-            w.Write(b.BX[i]); w.Write(b.BY[i]); w.Write(b.Layer[i]);
-            w.Write((byte)b.State[i]); w.Write((byte)b.Stone[i]); w.Write(b.Quality[i]); w.Write(b.WeightTons[i]);
+            w.Write((byte)b.State[i]); w.Write((byte)b.Where[i]); w.Write(b.Slot[i]); w.Write(b.Holder[i]);
+            w.Write(b.Progress[i]); w.Write(b.Quality[i]); w.Write(b.WeightTons[i]);
         }
 
-        var k = sim.Workers;
-        w.Write(k.Count);
-        for (int i = 0; i < k.Count; i++)
+        var site = sim.Site;
+        w.Write(site.RampColumns);
+        for (int k = 0; k < site.RampColumns; k++) { w.Write(site.RampTop[k]); w.Write(site.RampProgress[k]); }
+        foreach (var arr in new[] { site.QuarrySlotBlock, site.YardSlotBlock, site.QuaySlotBlock })
         {
-            w.Write(k.X[i]); w.Write(k.Y[i]); w.Write(k.Level[i]);
-            w.Write((byte)k.Kind[i]); w.Write((byte)k.State[i]); w.Write(k.Timer[i]);
-            w.Write(k.Carry[i]); w.Write(k.StepTarget[i]); w.Write(k.DigTask[i]);
-            w.Write(k.Speed[i]); w.Write(k.Facing[i]);
+            w.Write(arr.Length);
+            foreach (int v in arr) w.Write(v);
+        }
+        w.Write(site.Rubble);
+        w.Write((byte)site.Boat); w.Write(site.BoatX); w.Write(site.BoatY); w.Write(site.BoatTimer);
+        w.Write(site.BoatCargo.Count);
+        foreach (int v in site.BoatCargo) w.Write(v);
+
+        var k2 = sim.Workers;
+        w.Write(k2.Count);
+        for (int i = 0; i < k2.Count; i++)
+        {
+            w.Write(k2.X[i]); w.Write(k2.Y[i]); w.Write(k2.Z[i]); w.Write(k2.Level[i]);
+            w.Write((byte)k2.Role[i]); w.Write((byte)k2.State[i]); w.Write(k2.Timer[i]);
+            w.Write(k2.Carry[i]); w.Write(k2.Task[i]); w.Write(k2.PendingRole[i]);
+            w.Write(k2.Speed[i]); w.Write(k2.Facing[i]);
+            WriteLegs(w, k2, i);
+        }
+
+        var s = sim.Sledges;
+        w.Write(s.Count);
+        for (int i = 0; i < s.Count; i++)
+        {
+            w.Write(s.X[i]); w.Write(s.Y[i]); w.Write(s.Z[i]); w.Write(s.Facing[i]); w.Write(s.DirX[i]); w.Write(s.DirY[i]);
+            w.Write((byte)s.State[i]); w.Write((byte)s.Job[i]); w.Write(s.Block[i]); w.Write(s.DropSlot[i]); w.Write(s.Timer[i]);
+            for (int k = 0; k < s.CrewSize; k++) w.Write(s.CrewOf(i, k));
+            WriteLegs(w, s, i);
         }
     }
 
     private static Simulation ReadState(BinaryReader r, int version)
     {
-        // Point d'entrée des migrations : if (version == 1) { ... lire l'ancien format et convertir ... }
+        // Point d'entrée des migrations. La version 1 (micro-prototype sans construction) n'est pas convertible.
+        if (version < 2) throw new SaveCorruptedException("Sauvegarde du micro-prototype technique (version 1) : incompatible avec le système de construction.");
+        var seed = r.ReadUInt32();
+        int mapW = r.ReadInt32(), mapH = r.ReadInt32(), workers = r.ReadInt32();
+        float dig = r.ReadSingle(), quarry = r.ReadSingle(), haul = r.ReadSingle(), mason = r.ReadSingle(), ramp = r.ReadSingle();
+        int sledges = r.ReadInt32(), rubble = r.ReadInt32();
+        float prebuilt = r.ReadSingle();
+        int tickRate = r.ReadInt32();
+        MonumentDefinition monument;
+        try { monument = MonumentDefinition.FromJson(r.ReadString()); }
+        catch (MonumentDefinitionException e) { throw new SaveCorruptedException(e.Message); }
         var config = new SimConfig
         {
-            Seed = r.ReadUInt32(), MapWidth = r.ReadInt32(), MapHeight = r.ReadInt32(), Workers = r.ReadInt32(),
-            DiggerRatio = r.ReadSingle(), Blocks = r.ReadInt32(), PlacedFraction = r.ReadSingle(), TickRate = r.ReadInt32(),
+            Seed = seed, MapWidth = mapW, MapHeight = mapH, Workers = workers,
+            DiggerShare = dig, QuarrymanShare = quarry, HaulerShare = haul, MasonShare = mason, RampBuilderShare = ramp,
+            Sledges = sledges, StartRubble = rubble, PrebuiltFraction = prebuilt, TickRate = tickRate, Monument = monument,
         };
         long tick = r.ReadInt64();
         var rng = new Rng(1) { State = r.ReadUInt32() };
-        int speed = r.ReadInt32();
-        int digPlanNext = r.ReadInt32();
+        var sim = new Simulation(config, rng, tick) { Speed = r.ReadInt32() };
+        sim.DigPlanNext = r.ReadInt32();
+        sim.SetCursors(r.ReadInt32(), r.ReadInt32(), r.ReadBoolean());
 
-        var grid = new Grid(config.MapWidth, config.MapHeight, 2);
+        var grid = sim.Grid;
         int cells = r.ReadInt32();
         if (cells != grid.Cells.Length) throw new SaveCorruptedException("Taille de carte incohérente.");
         for (int i = 0; i < cells; i++) grid.Cells[i] = (Terrain)r.ReadByte();
 
-        int blockCount = r.ReadInt32();
-        var blocks = new BlockStore(blockCount) { NextToAssign = r.ReadInt32() };
-        for (int i = 0; i < blockCount; i++)
+        var b = sim.Blocks;
+        if (r.ReadInt32() != b.Count) throw new SaveCorruptedException("Nombre de blocs incohérent avec le plan du monument.");
+        for (int i = 0; i < b.Count; i++)
         {
-            blocks.BX[i] = r.ReadInt16(); blocks.BY[i] = r.ReadInt16(); blocks.Layer[i] = r.ReadInt16();
-            blocks.State[i] = (BlockState)r.ReadByte(); blocks.Stone[i] = (StoneType)r.ReadByte();
-            blocks.Quality[i] = r.ReadByte(); blocks.WeightTons[i] = r.ReadSingle();
-        }
-        blocks.BuildIndex();
-
-        int workerCount = r.ReadInt32();
-        var workers = new WorkerStore(workerCount);
-        for (int i = 0; i < workerCount; i++)
-        {
-            workers.X[i] = workers.PrevX[i] = r.ReadSingle();
-            workers.Y[i] = workers.PrevY[i] = r.ReadSingle();
-            workers.Level[i] = workers.PrevLevel[i] = r.ReadByte();
-            workers.Kind[i] = (WorkerKind)r.ReadByte(); workers.State[i] = (WorkerState)r.ReadByte();
-            workers.Timer[i] = r.ReadSingle();
-            workers.Carry[i] = r.ReadInt32(); workers.StepTarget[i] = r.ReadInt32(); workers.DigTask[i] = r.ReadInt32();
-            workers.Speed[i] = r.ReadSingle(); workers.Facing[i] = r.ReadSByte();
+            b.State[i] = (BlockState)r.ReadByte(); b.Where[i] = (BlockSite)r.ReadByte(); b.Slot[i] = r.ReadInt16(); b.Holder[i] = r.ReadInt32();
+            b.Progress[i] = r.ReadSingle(); b.Quality[i] = r.ReadByte(); b.WeightTons[i] = r.ReadSingle();
         }
 
-        return new Simulation(config, grid, blocks, workers, rng, tick, digPlanNext) { Speed = speed };
+        var site = sim.Site;
+        if (r.ReadInt32() != site.RampColumns) throw new SaveCorruptedException("Rampe incohérente avec le plan du monument.");
+        for (int k = 0; k < site.RampColumns; k++) { site.RampTop[k] = r.ReadInt16(); site.RampProgress[k] = r.ReadByte(); }
+        foreach (var arr in new[] { site.QuarrySlotBlock, site.YardSlotBlock, site.QuaySlotBlock })
+        {
+            if (r.ReadInt32() != arr.Length) throw new SaveCorruptedException("Emplacements incohérents.");
+            for (int k = 0; k < arr.Length; k++) arr[k] = r.ReadInt32();
+        }
+        site.Rubble = r.ReadInt32();
+        site.Boat = (BoatState)r.ReadByte();
+        site.BoatX = site.PrevBoatX = r.ReadSingle();
+        site.BoatY = site.PrevBoatY = r.ReadSingle();
+        site.BoatTimer = r.ReadSingle();
+        int cargo = r.ReadInt32();
+        for (int k = 0; k < cargo; k++) site.BoatCargo.Add(r.ReadInt32());
+
+        var wk = sim.Workers;
+        if (r.ReadInt32() != wk.Count) throw new SaveCorruptedException("Nombre d'ouvriers incohérent.");
+        for (int i = 0; i < wk.Count; i++)
+        {
+            wk.X[i] = wk.PrevX[i] = r.ReadSingle();
+            wk.Y[i] = wk.PrevY[i] = r.ReadSingle();
+            wk.Z[i] = wk.PrevZ[i] = r.ReadSingle();
+            wk.Level[i] = wk.PrevLevel[i] = r.ReadByte();
+            wk.Role[i] = (Role)r.ReadByte(); wk.State[i] = (WorkerState)r.ReadByte(); wk.Timer[i] = r.ReadSingle();
+            wk.Carry[i] = r.ReadInt32(); wk.Task[i] = r.ReadInt32(); wk.PendingRole[i] = r.ReadByte();
+            wk.Speed[i] = r.ReadSingle(); wk.Facing[i] = r.ReadSByte();
+            ReadLegs(r, wk, i);
+        }
+
+        var s = sim.Sledges;
+        if (r.ReadInt32() != s.Count) throw new SaveCorruptedException("Nombre de traîneaux incohérent.");
+        for (int i = 0; i < s.Count; i++)
+        {
+            s.X[i] = s.PrevX[i] = r.ReadSingle();
+            s.Y[i] = s.PrevY[i] = r.ReadSingle();
+            s.Z[i] = s.PrevZ[i] = r.ReadSingle();
+            s.Facing[i] = r.ReadSByte(); s.DirX[i] = r.ReadSingle(); s.DirY[i] = r.ReadSingle();
+            s.State[i] = (SledgeState)r.ReadByte(); s.Job[i] = (SledgeJob)r.ReadByte(); s.Block[i] = r.ReadInt32();
+            s.DropSlot[i] = r.ReadInt32(); s.Timer[i] = r.ReadSingle();
+            for (int k = 0; k < s.CrewSize; k++) s.SetCrew(i, k, r.ReadInt32());
+            ReadLegs(r, s, i);
+            s.Speed[i] = 1.5f;
+        }
+
+        sim.AfterLoad();
+        return sim;
     }
 }

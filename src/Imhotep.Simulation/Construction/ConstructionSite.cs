@@ -1,0 +1,273 @@
+using Imhotep.Simulation.Monuments;
+using Imhotep.Simulation.World;
+
+namespace Imhotep.Simulation.Construction;
+
+/// <summary>Emplacement où un bloc peut attendre (front de carrière, entrepôt, quai), en coordonnées de tuiles.</summary>
+public readonly record struct BlockSlot(float X, float Y, float WorkerX, float WorkerY);
+
+public enum BoatState : byte { Away = 0, Arriving = 1, Docked = 2, Leaving = 3 }
+
+/// <summary>
+/// Chantier de construction : implantation des lieux (carrière, entrepôt, quai, rampe, tas de gravats),
+/// état de la rampe, hauteur du monument case par case, avancement par assise et stocks.
+/// Ne contient que des données et des règles géométriques ; la logique des ouvriers est dans <see cref="Simulation"/>.
+/// </summary>
+public sealed class ConstructionSite
+{
+    public MonumentPlan Plan { get; }
+
+    // ----- implantation (tuiles, sauf mention contraire)
+    public int EntryX { get; }
+    public int EntryY { get; }
+    /// <summary>Axe de la rampe (y en tuiles, flottant).</summary>
+    public float BandCenterY { get; }
+    /// <summary>Première ligne de blocs de la bande de rampe, et largeur en blocs.</summary>
+    public int BandY0 { get; }
+    public int BandWidth { get; }
+    /// <summary>Colonnes de rampe (x en blocs) : [RampMinX, RampMaxX]. Vide s'il n'y a qu'une assise.</summary>
+    public int RampMinX { get; }
+    public int RampMaxX { get; }
+    public int RampColumns => Math.Max(0, RampMaxX - RampMinX + 1);
+    public (int X0, int Y0, int X1, int Y1) CorridorTiles { get; }
+    public (int X0, int Y0, int X1, int Y1) HeapTiles { get; }
+    public (int X0, int Y0, int X1, int Y1) YardTiles { get; }
+    public (int X0, int Y0, int X1, int Y1) QuayTiles { get; }
+    public float DockX { get; }
+    /// <summary>Rive ouest du Nil (x en tuiles) ; le fleuve fait 10 tuiles de large.</summary>
+    public int NileX0 { get; }
+    public float BoatLaneX => NileX0 + 5.5f;
+    public float DockY { get; }
+
+    public readonly List<BlockSlot> QuarrySlots = new();
+    public readonly List<BlockSlot> YardSlots = new();
+    public readonly List<BlockSlot> QuaySlots = new();
+    /// <summary>Bloc présent ou attendu sur chaque emplacement, -1 = libre.</summary>
+    public int[] QuarrySlotBlock = Array.Empty<int>();
+    public int[] YardSlotBlock = Array.Empty<int>();
+    public int[] QuaySlotBlock = Array.Empty<int>();
+
+    // ----- rampe
+    /// <summary>Sommet de chaque colonne de rampe (en assises, hauteur absolue).</summary>
+    public readonly short[] RampTop;
+    /// <summary>Paniers déjà versés (ou retirés) sur la colonne pour l'assise en cours.</summary>
+    public readonly byte[] RampProgress;
+    /// <summary>Socle de chaque colonne : hauteur du monument achevé sous la rampe.</summary>
+    public readonly short[] RampBase;
+    /// <summary>Remblayeurs en route vers chaque colonne (non sauvegardé : recalculé).</summary>
+    public readonly short[] RampAssigned;
+    /// <summary>Incrémenté à chaque changement de la rampe (le rendu ne redessine qu'alors).</summary>
+    public int RampVersion;
+
+    // ----- monument
+    /// <summary>Hauteur posée (en assises) de chaque case bloc de l'emprise.</summary>
+    public readonly short[] Height;
+    public readonly int[] PlacedPerCourse;
+    public int CurrentCourse { get; private set; }
+    public bool AllPlaced => CurrentCourse >= Plan.Courses.Count;
+
+    // ----- stocks et bateau
+    public int Rubble;
+    public BoatState Boat;
+    public float BoatX, BoatY, PrevBoatX, PrevBoatY, BoatTimer;
+    public readonly List<int> BoatCargo = new();
+
+    public ConstructionSite(MonumentPlan plan, int mapW, int mapH, int nileX0)
+    {
+        Plan = plan;
+        var def = plan.Definition;
+        BandWidth = def.Ramp.Width;
+        BandY0 = plan.OriginBY + def.Base.Depth / 2 - BandWidth / 2;
+        BandCenterY = (BandY0 + BandWidth / 2f) / 2f;
+
+        int maxH = plan.Courses.Count - 1;
+        if (maxH >= 1)
+        {
+            RampMaxX = TopColumnFor(maxH);
+            RampMinX = int.MaxValue;
+            for (int h = 1; h <= maxH; h++) RampMinX = Math.Min(RampMinX, TopColumnFor(h) - def.Ramp.Run * h + 1);
+        }
+        else
+        {
+            RampMinX = plan.OriginBX;
+            RampMaxX = plan.OriginBX - 1;
+        }
+        RampTop = new short[RampColumns];
+        RampProgress = new byte[RampColumns];
+        RampBase = new short[RampColumns];
+        RampAssigned = new short[RampColumns];
+        for (int c = 0; c < RampColumns; c++)
+        {
+            RampBase[c] = (short)plan.FinishedHeightAt(RampMinX + c, BandY0);
+            RampTop[c] = RampBase[c];
+        }
+
+        int footTileX = Math.Min(RampMinX, plan.OriginBX) / 2;
+        EntryX = footTileX - 1;
+        EntryY = (int)MathF.Floor(BandCenterY);
+        CorridorTiles = (footTileX, BandY0 / 2, plan.TileX0 - 1, (BandY0 + BandWidth - 1) / 2);
+        HeapTiles = (EntryX - 7, EntryY - 9, EntryX - 3, EntryY - 5);
+        YardTiles = (EntryX - 12, EntryY + 3, EntryX - 3, EntryY + 8);
+        NileX0 = nileX0;
+        QuayTiles = (nileX0 - 6, EntryY - 4, nileX0 - 1, EntryY + 4);
+        DockX = nileX0 + 1.4f;
+        DockY = EntryY + 0.5f;
+
+        // Emplacements de l'entrepôt : les plus proches du pied de rampe d'abord.
+        var yard = new List<(int x, int y)>();
+        for (int y = YardTiles.Y0; y <= YardTiles.Y1; y++)
+            for (int x = YardTiles.X0; x <= YardTiles.X1; x++) yard.Add((x, y));
+        yard.Sort((a, b) => (Math.Abs(a.x - EntryX) + Math.Abs(a.y - EntryY)).CompareTo(Math.Abs(b.x - EntryX) + Math.Abs(b.y - EntryY)));
+        foreach (var (x, y) in yard) YardSlots.Add(new BlockSlot(x + 0.5f, y + 0.5f, x + 0.5f, y + 0.15f));
+
+        // Front de carrière : un emplacement toutes les 3 tuiles le long de la colonne x = 18.
+        for (int k = 0; k < 13; k++)
+        {
+            int y = mapH / 2 - 18 + 3 * k;
+            QuarrySlots.Add(new BlockSlot(18.5f, y + 0.5f, 17.55f, y + 0.5f));
+        }
+        for (int col = 0; col < 2; col++)
+            for (int y = QuayTiles.Y0 + 1; y < QuayTiles.Y1; y++)
+                QuaySlots.Add(new BlockSlot(QuayTiles.X1 - 0.5f - col * 1.5f, y + 0.5f, QuayTiles.X1 - 0.5f, y + 0.85f));
+
+        QuarrySlotBlock = Filled(QuarrySlots.Count);
+        YardSlotBlock = Filled(YardSlots.Count);
+        QuaySlotBlock = Filled(QuaySlots.Count);
+
+        Height = new short[def.Base.Width * def.Base.Depth];
+        PlacedPerCourse = new int[plan.Courses.Count];
+        BoatX = PrevBoatX = BoatLaneX;
+        BoatY = PrevBoatY = -3f;
+    }
+
+    private static int[] Filled(int n)
+    {
+        var a = new int[n];
+        Array.Fill(a, -1);
+        return a;
+    }
+
+    /// <summary>Colonne la plus haute de la rampe qui dessert l'assise h (juste à l'ouest de l'assise h - 1).</summary>
+    public int TopColumnFor(int h) => Plan.Courses[h - 1].X0 - 1;
+
+    // ------------------------------------------------------------------ monument
+
+    public bool InFootprint(int bx, int by) =>
+        bx >= Plan.OriginBX && by >= Plan.OriginBY && bx < Plan.OriginBX + Plan.Definition.Base.Width && by < Plan.OriginBY + Plan.Definition.Base.Depth;
+
+    public int HeightAt(int bx, int by) =>
+        InFootprint(bx, by) ? Height[(by - Plan.OriginBY) * Plan.Definition.Base.Width + (bx - Plan.OriginBX)] : 0;
+
+    /// <summary>Enregistre la pose d'un bloc : hauteur de la case et avancement de l'assise.</summary>
+    public void OnPlaced(int bx, int by, int layer)
+    {
+        int idx = (by - Plan.OriginBY) * Plan.Definition.Base.Width + (bx - Plan.OriginBX);
+        Height[idx] = (short)Math.Max(Height[idx], layer + 1);
+        PlacedPerCourse[layer]++;
+        while (CurrentCourse < Plan.Courses.Count && PlacedPerCourse[CurrentCourse] >= Plan.Courses[CurrentCourse].Count) CurrentCourse++;
+    }
+
+    /// <summary>Recalcule hauteurs et avancement à partir des blocs (chargement d'une sauvegarde).</summary>
+    public void RebuildFromBlocks(BlockStore blocks)
+    {
+        Array.Clear(Height);
+        Array.Clear(PlacedPerCourse);
+        CurrentCourse = 0;
+        for (int i = 0; i < blocks.Count; i++)
+            if (blocks.IsInMonument(i)) OnPlaced(blocks.BX[i], blocks.BY[i], blocks.Layer[i]);
+        while (CurrentCourse < Plan.Courses.Count && PlacedPerCourse[CurrentCourse] >= Plan.Courses[CurrentCourse].Count) CurrentCourse++;
+    }
+
+    // ------------------------------------------------------------------ rampe
+
+    /// <summary>Profil voulu de la rampe pour desservir l'assise h : hauteur visée de la colonne x (en blocs).</summary>
+    public int RampProfile(int h, int bx)
+    {
+        int c = bx - RampMinX;
+        int b = c >= 0 && c < RampColumns ? RampBase[c] : 0;
+        if (h <= 0) return b;
+        int xt = TopColumnFor(h);
+        if (bx > xt) return b;
+        return Math.Max(b, h - (xt - bx) / Plan.Definition.Ramp.Run);
+    }
+
+    /// <summary>La rampe permet-elle d'amener des blocs à l'assise h ?</summary>
+    public bool RampReaches(int h)
+    {
+        if (h <= 0) return true;
+        if (h > Plan.Courses.Count - 1) return false;
+        int xt = TopColumnFor(h);
+        for (int x = RampMinX; x <= xt; x++)
+            if (RampTop[x - RampMinX] < RampProfile(h, x)) return false;
+        return true;
+    }
+
+    /// <summary>Hauteur que les remblayeurs doivent atteindre : l'assise en cours, plus une d'avance.</summary>
+    public int RampTarget => AllPlaced ? 0 : Math.Min(CurrentCourse + 1, Plan.Courses.Count - 1);
+
+    /// <summary>Hauteur desservie actuellement (plus grande assise atteinte).</summary>
+    public int RampServedCourse()
+    {
+        int best = 0;
+        for (int h = 1; h <= Plan.Courses.Count - 1; h++)
+            if (RampReaches(h)) best = h; else break;
+        return best;
+    }
+
+    public bool RampHasFill()
+    {
+        for (int c = 0; c < RampColumns; c++) if (RampTop[c] > RampBase[c]) return true;
+        return false;
+    }
+
+    public int RampFillUnits()
+    {
+        int n = 0;
+        for (int c = 0; c < RampColumns; c++) n += RampTop[c] - RampBase[c];
+        return n;
+    }
+
+    // ------------------------------------------------------------------ géométrie
+
+    /// <summary>Le point (en tuiles) est-il sur la rampe ou sur le monument (zone sans champ de flux) ?</summary>
+    public bool InElevatedZone(float x, float y)
+    {
+        int tx = (int)MathF.Floor(x), ty = (int)MathF.Floor(y);
+        var c = CorridorTiles;
+        if (tx >= c.X0 && tx <= c.X1 && ty >= c.Y0 && ty <= c.Y1) return true;
+        return tx >= Plan.TileX0 && ty >= Plan.TileY0 && tx < Plan.TileX0 + Plan.TileW && ty < Plan.TileY0 + Plan.TileD;
+    }
+
+    /// <summary>Hauteur du sol praticable (en assises) au point (x, y) en tuiles : sable, rampe ou monument.</summary>
+    public float SurfaceHeight(float x, float y)
+    {
+        int bx = (int)MathF.Floor(x * 2f), by = (int)MathF.Floor(y * 2f);
+        float h = HeightAt(bx, by);
+        if (by >= BandY0 && by < BandY0 + BandWidth && RampColumns > 0 && bx >= RampMinX - 1 && bx <= RampMaxX + 1)
+        {
+            float fx = x * 2f - 0.5f;
+            int i0 = (int)MathF.Floor(fx);
+            float t = fx - i0;
+            float r = RampTopOrGround(i0, by) * (1 - t) + RampTopOrGround(i0 + 1, by) * t;
+            h = MathF.Max(h, r);
+        }
+        return h;
+    }
+
+    private float RampTopOrGround(int bx, int by)
+    {
+        int c = bx - RampMinX;
+        if (c >= 0 && c < RampColumns) return Math.Max(RampTop[c], HeightAt(bx, by));
+        return HeightAt(bx, by);
+    }
+
+    /// <summary>x (en tuiles) où l'on prend pied sur l'assise en cours depuis la rampe.</summary>
+    public float PlatformEdgeX()
+    {
+        int k = Math.Min(CurrentCourse, Plan.Courses.Count - 1);
+        return (Plan.Courses[k].X0 + 0.5f) / 2f;
+    }
+
+    public float EntryCenterX => EntryX + 0.5f;
+    public float EntryCenterY => EntryY + 0.5f;
+}

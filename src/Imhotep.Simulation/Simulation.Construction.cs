@@ -1,0 +1,932 @@
+using Imhotep.Simulation.Agents;
+using Imhotep.Simulation.Construction;
+using Imhotep.Simulation.Monuments;
+using Imhotep.Simulation.World;
+
+namespace Imhotep.Simulation;
+
+/// <summary>
+/// Construction pierre par pierre (§5, §8.5) :
+/// carriers → bloc taillé au front de carrière ; bateau de Tourah → bloc de parement au quai ;
+/// traîneau + haleurs → entrepôt ; traîneau + haleurs → rampe → assise en cours ;
+/// maçons → positionnement, ajustement, pose, finition ; remblayeurs → élévation puis démontage de la rampe.
+/// </summary>
+public sealed partial class Simulation
+{
+    public const byte NoPendingRole = 255;
+
+    // Durées (secondes de jeu).
+    private const float LoadTime = 1.5f;
+    private const float UnloadTime = 1.5f;
+    private const float DressTime = 2.0f;
+    private const float FinishTime = 2.5f;
+    private const float FillTime = 1.2f;
+    private const float TipTime = 1.0f;
+    private const float ExcavateTime = 1.3f;
+    private const float BoatSpeed = 4f;
+    private const float BoatUnloadTime = 1.0f;
+    private const float SledgeBaseSpeed = 1.8f;
+
+    /// <summary>Blocs hors du monument (en taille, en attente, en transport, en pose), triés par ordre de pose.</summary>
+    public readonly SortedSet<int> LooseBlocks = new();
+    private int _nextQuarryBlock, _nextBoatBlock;
+    private bool _dismantleStarted;
+    private readonly Queue<long> _recentPlacements = new();
+
+    /// <summary>Raisons pour lesquelles le chantier ralentit ou bloque (§8.5), rafraîchies chaque seconde.</summary>
+    public readonly List<string> Diagnostics = new();
+
+    public bool IsComplete => Site.AllPlaced && !Site.RampHasFill() && LooseBlocks.Count == 0 && !AnyFinishingPending();
+
+    private int LookAhead => Math.Min(24, Site.YardSlots.Count / 2);
+
+    private bool IsBoatMaterial(int b) => Plan.Material(Blocks.Material[b]).Origin == "bateau";
+
+    // ------------------------------------------------------------------ répartition des tâches
+
+    private readonly List<int>[] _idle = { new(), new(), new(), new(), new(), new() };
+
+    private void Dispatch()
+    {
+        var w = Workers;
+        foreach (var l in _idle) l.Clear();
+        for (int i = 0; i < w.Count; i++)
+            if (w.State[i] == WorkerState.Idle && w.PendingRole[i] == NoPendingRole && w.Task[i] < 0 && w.Level[i] == Grid.Surface)
+                _idle[(int)w.Role[i]].Add(i);
+
+        DispatchQuarry();
+        DispatchTeams();
+        DispatchSledgeJobs();
+        DispatchMasons();
+    }
+
+    /// <summary>Le bloc peut-il être produit maintenant ? (on ne fait pas d'avance au-delà de l'assise suivante)</summary>
+    private bool ProductionAllowed(int b, ref int future)
+    {
+        if (Blocks.Layer[b] <= Site.CurrentCourse) return true;
+        return future < LookAhead;
+    }
+
+    private int CountFutureProduced()
+    {
+        int n = 0;
+        foreach (int b in LooseBlocks) if (Blocks.Layer[b] > Site.CurrentCourse) n++;
+        foreach (int b in Site.BoatCargo) if (Blocks.Layer[b] > Site.CurrentCourse) n++;
+        return n;
+    }
+
+    /// <summary>Prochain bloc à produire pour une origine (carrière ou bateau), dans l'ordre de pose ; -1 si aucun.</summary>
+    private int NextProducible(bool boat, ref int cursor, ref int future)
+    {
+        for (int j = cursor; j < Blocks.Count; j++)
+        {
+            if (IsBoatMaterial(j) != boat) continue;
+            if (Blocks.State[j] != BlockState.Planned || Blocks.Holder[j] != -1)
+            {
+                if (j == cursor) cursor++;
+                continue;
+            }
+            cursor = j;
+            return ProductionAllowed(j, ref future) ? j : -1;
+        }
+        cursor = Blocks.Count;
+        return -1;
+    }
+
+    private int TakeNearest(List<int> pool, float x, float y)
+    {
+        int best = -1, bestK = -1;
+        float bestD = float.MaxValue;
+        for (int k = 0; k < pool.Count; k++)
+        {
+            int i = pool[k];
+            float dx = Workers.X[i] - x, dy = Workers.Y[i] - y;
+            float d = dx * dx + dy * dy;
+            if (d < bestD) { bestD = d; best = i; bestK = k; }
+        }
+        if (bestK >= 0) pool.RemoveAt(bestK);
+        return best;
+    }
+
+    private void DispatchQuarry()
+    {
+        var pool = _idle[(int)Role.Quarryman];
+        if (pool.Count == 0) return;
+        int future = CountFutureProduced();
+        for (int slot = 0; slot < Site.QuarrySlots.Count && pool.Count > 0; slot++)
+        {
+            if (Site.QuarrySlotBlock[slot] >= 0) continue;
+            int b = NextProducible(false, ref _nextQuarryBlock, ref future);
+            if (b < 0) return;
+            var s = Site.QuarrySlots[slot];
+            int i = TakeNearest(pool, s.WorkerX, s.WorkerY);
+            Site.QuarrySlotBlock[slot] = b;
+            Blocks.State[b] = BlockState.Quarrying;
+            Blocks.Where[b] = BlockSite.Quarry;
+            Blocks.Slot[b] = (short)slot;
+            Blocks.Holder[b] = i;
+            Blocks.Progress[b] = 0;
+            LooseBlocks.Add(b);
+            if (Blocks.Layer[b] > Site.CurrentCourse) future++;
+            _nextQuarryBlock = b + 1;
+            Workers.Task[i] = b;
+            Workers.State[i] = WorkerState.ToQuarryFace;
+            GoTo(Workers, i, s.WorkerX, s.WorkerY, Station.Quarry);
+        }
+    }
+
+    private void DispatchTeams()
+    {
+        var pool = _idle[(int)Role.Hauler];
+        var sl = Sledges;
+        for (int s = 0; s < sl.Count && pool.Count > 0; s++)
+        {
+            if (sl.State[s] != SledgeState.Idle) continue;
+            for (int k = 0; k < sl.CrewSize && pool.Count > 0; k++)
+            {
+                if (sl.CrewOf(s, k) >= 0) continue;
+                int i = TakeNearest(pool, sl.X[s], sl.Y[s]);
+                sl.SetCrew(s, k, i);
+                Workers.Task[i] = s;
+                Workers.State[i] = WorkerState.ToSledge;
+                var (fx, fy) = CrewSpot(s, k);
+                GoTo(Workers, i, fx, fy, StationNear(sl.X[s], sl.Y[s]));
+            }
+        }
+    }
+
+    private bool TeamReady(int s)
+    {
+        for (int k = 0; k < Sledges.CrewSize; k++)
+        {
+            int i = Sledges.CrewOf(s, k);
+            if (i < 0 || Workers.State[i] != WorkerState.InTeam) return false;
+        }
+        return true;
+    }
+
+    private readonly List<int> _readyForSite = new();
+    private readonly List<int> _waitingCut = new();
+
+    private void DispatchSledgeJobs()
+    {
+        var sl = Sledges;
+        bool anyReadyTeam = false;
+        for (int s = 0; s < sl.Count; s++)
+            if (sl.State[s] == SledgeState.Idle && sl.Job[s] == SledgeJob.None && TeamReady(s)) { anyReadyTeam = true; break; }
+        if (!anyReadyTeam) return;
+
+        int course = Site.CurrentCourse;
+        bool rampOk = !Site.AllPlaced && Site.RampReaches(course);
+        _readyForSite.Clear();
+        _waitingCut.Clear();
+        foreach (int b in LooseBlocks)
+        {
+            if (Blocks.Holder[b] != -1) continue;
+            if (Blocks.State[b] == BlockState.Stored && rampOk && Blocks.Layer[b] == course) _readyForSite.Add(b);
+            else if (Blocks.State[b] == BlockState.Cut) _waitingCut.Add(b);
+        }
+        int toSite = 0, toYard = 0;
+        for (int s = 0; s < sl.Count; s++)
+        {
+            if (sl.Job[s] == SledgeJob.ToSite) toSite++;
+            else if (sl.Job[s] == SledgeJob.ToYard) toYard++;
+        }
+
+        int siteK = 0, cutK = 0;
+        for (int s = 0; s < sl.Count; s++)
+        {
+            if (sl.State[s] != SledgeState.Idle || sl.Job[s] != SledgeJob.None || !TeamReady(s)) continue;
+            bool canSite = siteK < _readyForSite.Count;
+            int freeSlot = FreeYardSlot();
+            bool canYard = cutK < _waitingCut.Count && freeSlot >= 0;
+            if (!canSite && !canYard) return;
+            // Priorité d'approvisionnement : on équilibre l'acheminement vers l'assise et le déblaiement des fronts.
+            bool site = canSite && (!canYard || toSite <= toYard);
+            int b;
+            if (site)
+            {
+                b = _readyForSite[siteK++];
+                sl.Job[s] = SledgeJob.ToSite;
+                toSite++;
+            }
+            else
+            {
+                b = _waitingCut[cutK++];
+                sl.Job[s] = SledgeJob.ToYard;
+                sl.DropSlot[s] = freeSlot;
+                Site.YardSlotBlock[freeSlot] = b;
+                toYard++;
+            }
+            sl.Block[s] = b;
+            Blocks.Holder[b] = s;
+            sl.State[s] = SledgeState.ToPickup;
+            var (px, py, st) = PickupPoint(b);
+            GoTo(sl, s, px, py, st);
+        }
+    }
+
+    private int FreeYardSlot()
+    {
+        for (int k = 0; k < Site.YardSlotBlock.Length; k++) if (Site.YardSlotBlock[k] < 0) return k;
+        return -1;
+    }
+
+    private (float x, float y, Station st) PickupPoint(int b)
+    {
+        int slot = Blocks.Slot[b];
+        return Blocks.Where[b] switch
+        {
+            BlockSite.Quarry => (Site.QuarrySlots[slot].X + 0.55f, Site.QuarrySlots[slot].Y, Station.Quarry),
+            BlockSite.Quay => (Site.QuaySlots[slot].X - 0.4f, Site.QuaySlots[slot].Y, Station.Quay),
+            BlockSite.Yard => (Site.YardSlots[slot].X, Site.YardSlots[slot].Y, Station.Yard),
+            _ => (Workers.X[0], Workers.Y[0], Station.None),
+        };
+    }
+
+    private Station StationNear(float x, float y)
+    {
+        var yd = Site.YardTiles;
+        if (x >= yd.X0 - 2 && x <= yd.X1 + 3 && y >= yd.Y0 - 2 && y <= yd.Y1 + 4) return Station.Yard;
+        if (x < 21) return Station.Quarry;
+        var q = Site.QuayTiles;
+        if (x >= q.X0 - 1 && y >= q.Y0 - 1 && y <= q.Y1 + 1) return Station.Quay;
+        return Station.None;
+    }
+
+    public static (float x, float y) BlockTarget(BlockStore b, int id) => ((b.BX[id] + 0.5f) / 2f, (b.BY[id] + 0.5f) / 2f);
+
+    private void DispatchMasons()
+    {
+        var pool = _idle[(int)Role.Mason];
+        if (pool.Count == 0) return;
+        foreach (int b in LooseBlocks)
+        {
+            if (pool.Count == 0) return;
+            if (Blocks.State[b] != BlockState.Positioning || Blocks.Holder[b] != -1) continue;
+            var (bx, by) = BlockTarget(Blocks, b);
+            int i = TakeNearest(pool, bx, by);
+            Blocks.Holder[b] = i;
+            Workers.Task[i] = b;
+            Workers.State[i] = WorkerState.ToBlock;
+            GoTo(Workers, i, bx - 0.32f, by + 0.05f, Station.None);
+        }
+    }
+
+    // ------------------------------------------------------------------ traîneaux
+
+    /// <summary>Place de l'haleur k devant le traîneau, au bout de la corde.</summary>
+    private (float x, float y) CrewSpot(int s, int k)
+    {
+        var sl = Sledges;
+        float dx = sl.DirX[s], dy = sl.DirY[s];
+        float along = 0.6f + 0.3f * (k / 2);
+        float side = (k % 2 == 0 ? 0.14f : -0.14f) * (sl.CrewSize == 1 ? 0 : 1);
+        return (sl.X[s] + dx * along - dy * side, sl.Y[s] + dy * along + dx * side);
+    }
+
+    private void UpdateSledges(float dt)
+    {
+        var sl = Sledges;
+        var tech = Config.Monument.Techniques;
+        for (int s = 0; s < sl.Count; s++)
+        {
+            switch (sl.State[s])
+            {
+                case SledgeState.ToPickup:
+                    if (Move(sl, s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Loading; sl.Timer[s] = LoadTime; }
+                    break;
+                case SledgeState.Loading:
+                    if ((sl.Timer[s] -= dt) <= 0) StartDelivery(s);
+                    break;
+                case SledgeState.ToDrop:
+                {
+                    int b = sl.Block[s];
+                    float load = MathF.Min(1f, sl.CrewSize * tech.TonsPerHauler / MathF.Max(0.1f, Blocks.WeightTons[b]));
+                    float ahead = Site.SurfaceHeight(sl.X[s] + sl.DirX[s] * 0.5f, sl.Y[s] + sl.DirY[s] * 0.5f);
+                    float slope = ahead > sl.Z[s] + 0.05f ? tech.UphillFactor : 1f;
+                    if (Move(sl, s, SledgeBaseSpeed * load * slope, dt)) { sl.State[s] = SledgeState.Unloading; sl.Timer[s] = UnloadTime; }
+                    break;
+                }
+                case SledgeState.Unloading:
+                    if ((sl.Timer[s] -= dt) <= 0) FinishDelivery(s);
+                    break;
+                default:
+                    UpdateHeight(sl, s, dt);
+                    break;
+            }
+            // L'équipe marche devant le traîneau.
+            for (int k = 0; k < sl.CrewSize; k++)
+            {
+                int i = sl.CrewOf(s, k);
+                if (i < 0 || Workers.State[i] != WorkerState.InTeam) continue;
+                var (fx, fy) = CrewSpot(s, k);
+                Workers.X[i] = fx; Workers.Y[i] = fy;
+                Workers.Facing[i] = sl.Facing[s];
+                UpdateHeight(Workers, i, dt);
+            }
+        }
+    }
+
+    private void StartDelivery(int s)
+    {
+        var sl = Sledges;
+        int b = sl.Block[s];
+        int slot = Blocks.Slot[b];
+        switch (Blocks.Where[b])
+        {
+            case BlockSite.Quarry: Site.QuarrySlotBlock[slot] = -1; break;
+            case BlockSite.Quay: Site.QuaySlotBlock[slot] = -1; break;
+            case BlockSite.Yard: Site.YardSlotBlock[slot] = -1; break;
+        }
+        Blocks.State[b] = BlockState.Hauling;
+        Blocks.Where[b] = BlockSite.None;
+        Blocks.Slot[b] = -1;
+        sl.State[s] = SledgeState.ToDrop;
+        if (sl.Job[s] == SledgeJob.ToYard)
+        {
+            var y = Site.YardSlots[sl.DropSlot[s]];
+            GoTo(sl, s, y.X, y.Y, Station.Yard);
+        }
+        else
+        {
+            var (tx, ty) = BlockTarget(Blocks, b);
+            GoTo(sl, s, tx, ty, Station.None);
+        }
+    }
+
+    private void FinishDelivery(int s)
+    {
+        var sl = Sledges;
+        int b = sl.Block[s];
+        if (sl.Job[s] == SledgeJob.ToYard)
+        {
+            Blocks.State[b] = BlockState.Stored;
+            Blocks.Where[b] = BlockSite.Yard;
+            Blocks.Slot[b] = (short)sl.DropSlot[s];
+        }
+        else
+        {
+            Blocks.State[b] = BlockState.Positioning;
+            Blocks.Where[b] = BlockSite.Site;
+            Blocks.Progress[b] = 0;
+        }
+        Blocks.Holder[b] = -1;
+        sl.Block[s] = -1;
+        sl.DropSlot[s] = -1;
+        sl.Job[s] = SledgeJob.None;
+        sl.State[s] = SledgeState.Idle;
+        // Les haleurs réaffectés par le joueur quittent l'équipe entre deux missions.
+        for (int k = 0; k < sl.CrewSize; k++)
+        {
+            int i = sl.CrewOf(s, k);
+            if (i >= 0 && Workers.PendingRole[i] != NoPendingRole)
+            {
+                sl.SetCrew(s, k, -1);
+                ApplyRole(i, (Role)Workers.PendingRole[i]);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ ouvriers
+
+    private void UpdateHauler(int i, float dt)
+    {
+        var w = Workers;
+        switch (w.State[i])
+        {
+            case WorkerState.ToSledge:
+                if (Move(w, i, w.Speed[i], dt))
+                {
+                    int s = w.Task[i];
+                    if (w.PendingRole[i] != NoPendingRole)
+                    {
+                        for (int k = 0; k < Sledges.CrewSize; k++) if (Sledges.CrewOf(s, k) == i) Sledges.SetCrew(s, k, -1);
+                        ApplyRole(i, (Role)w.PendingRole[i]);
+                        break;
+                    }
+                    w.State[i] = WorkerState.InTeam;
+                }
+                break;
+            case WorkerState.InTeam:
+                break; // positionné par son traîneau
+            default:
+                UpdateHeight(w, i, dt);
+                break;
+        }
+    }
+
+    private void UpdateQuarryman(int i, float dt)
+    {
+        var w = Workers;
+        int b = w.Task[i];
+        switch (w.State[i])
+        {
+            case WorkerState.ToQuarryFace:
+                if (Move(w, i, w.Speed[i], dt))
+                {
+                    w.State[i] = WorkerState.Extracting;
+                    w.Timer[i] = 1.5f + Blocks.WeightTons[b] * 0.9f;
+                    w.Facing[i] = 1;
+                }
+                break;
+            case WorkerState.Extracting:
+                Blocks.Progress[b] = MathF.Min(0.6f, Blocks.Progress[b] + dt * 0.25f);
+                if ((w.Timer[i] -= dt) <= 0) { w.State[i] = WorkerState.Dressing; w.Timer[i] = DressTime; }
+                break;
+            case WorkerState.Dressing:
+                Blocks.Progress[b] = MathF.Min(1f, Blocks.Progress[b] + dt * 0.25f);
+                if ((w.Timer[i] -= dt) <= 0)
+                {
+                    Blocks.State[b] = BlockState.Cut;
+                    Blocks.Holder[b] = -1;
+                    Blocks.Progress[b] = 1f;
+                    Blocks.Quality[b] = (byte)Rng.Range(130, 256);
+                    Site.Rubble++; // éclats de taille : de quoi remblayer la rampe
+                    BecomeIdle(i);
+                }
+                break;
+            default:
+                UpdateHeight(w, i, dt);
+                break;
+        }
+    }
+
+    private void UpdateMason(int i, float dt)
+    {
+        var w = Workers;
+        int b = w.Task[i];
+        switch (w.State[i])
+        {
+            case WorkerState.ToBlock:
+                if (Move(w, i, w.Speed[i], dt))
+                {
+                    w.State[i] = WorkerState.Adjusting;
+                    w.Timer[i] = 2f + Blocks.WeightTons[b] * 0.6f;
+                    w.Facing[i] = 1;
+                }
+                break;
+            case WorkerState.Adjusting:
+                Blocks.Progress[b] = MathF.Min(1f, Blocks.Progress[b] + dt / 3f);
+                if ((w.Timer[i] -= dt) <= 0)
+                {
+                    PlaceBlock(b);
+                    if (Blocks.Casing[b] && Plan.Material(Blocks.Material[b]).NeedsFinish)
+                    {
+                        w.State[i] = WorkerState.Finishing;
+                        w.Timer[i] = FinishTime;
+                    }
+                    else BecomeIdle(i);
+                }
+                break;
+            case WorkerState.Finishing:
+                if ((w.Timer[i] -= dt) <= 0)
+                {
+                    Blocks.Finish(b);
+                    BecomeIdle(i);
+                }
+                break;
+            default:
+                UpdateHeight(w, i, dt);
+                break;
+        }
+    }
+
+    private void PlaceBlock(int b)
+    {
+        Blocks.Place(b);
+        Site.OnPlaced(Blocks.BX[b], Blocks.BY[b], Blocks.Layer[b]);
+        LooseBlocks.Remove(b);
+        _recentPlacements.Enqueue(Tick);
+    }
+
+    private bool AnyFinishingPending()
+    {
+        for (int i = 0; i < Workers.Count; i++) if (Workers.State[i] == WorkerState.Finishing) return true;
+        return false;
+    }
+
+    private void UpdateReserve(int i, float dt)
+    {
+        var w = Workers;
+        if (w.State[i] == WorkerState.Walking && Move(w, i, w.Speed[i], dt)) w.State[i] = WorkerState.Idle;
+        else UpdateHeight(w, i, dt);
+        if (w.State[i] == WorkerState.Idle && w.PendingRole[i] != NoPendingRole) ApplyRole(i, (Role)w.PendingRole[i]);
+    }
+
+    private void BecomeIdle(int i)
+    {
+        var w = Workers;
+        w.Task[i] = -1;
+        w.State[i] = WorkerState.Idle;
+        if (w.PendingRole[i] != NoPendingRole) ApplyRole(i, (Role)w.PendingRole[i]);
+    }
+
+    private void ApplyRole(int i, Role role)
+    {
+        var w = Workers;
+        w.Role[i] = role;
+        w.PendingRole[i] = NoPendingRole;
+        w.Task[i] = -1;
+        w.Carry[i] = -1;
+        w.ClearRoute(i);
+        w.State[i] = WorkerState.Idle;
+        if (role == Role.Digger)
+        {
+            // Rejoindre le puits avant de descendre.
+            w.State[i] = WorkerState.Walking;
+            GoTo(w, i, ShaftX + 0.5f, ShaftY + 1.5f, Station.Heap);
+        }
+        else if (role == Role.Reserve && IsWorkerOnMonument(i))
+        {
+            w.State[i] = WorkerState.Walking;
+            GoTo(w, i, Site.EntryCenterX - 3f, Site.EntryCenterY + 1f, Station.RampFoot);
+        }
+    }
+
+    /// <summary>
+    /// Réaffecte un ouvrier d'un métier à un autre (organisation du chantier par le joueur).
+    /// Un ouvrier libre change tout de suite ; sinon, le premier occupé changera à la fin de sa tâche.
+    /// </summary>
+    public bool RequestRoleChange(Role from, Role to)
+    {
+        if (from == to) return false;
+        var w = Workers;
+        for (int i = 0; i < w.Count; i++)
+            if (w.Role[i] == from && w.PendingRole[i] == NoPendingRole && w.State[i] == WorkerState.Idle && w.Task[i] < 0 && w.Level[i] == Grid.Surface)
+            {
+                ApplyRole(i, to);
+                return true;
+            }
+        for (int i = 0; i < w.Count; i++)
+            if (w.Role[i] == from && w.PendingRole[i] == NoPendingRole)
+            {
+                w.PendingRole[i] = (byte)to;
+                return true;
+            }
+        return false;
+    }
+
+    public int PendingFor(Role from)
+    {
+        int n = 0;
+        for (int i = 0; i < Workers.Count; i++) if (Workers.Role[i] == from && Workers.PendingRole[i] != NoPendingRole) n++;
+        return n;
+    }
+
+    // ------------------------------------------------------------------ rampe
+
+    private (float x, float y) ColumnSpot(int c) => ((Site.RampMinX + c + 0.5f) / 2f, Site.BandCenterY);
+
+    private int ChooseRampColumn(bool dismantle)
+    {
+        int loads = Config.Monument.Ramp.LoadsPerCourse;
+        if (dismantle)
+        {
+            for (int c = Site.RampColumns - 1; c >= 0; c--)
+            {
+                int left = (Site.RampTop[c] - Site.RampBase[c]) * loads - Site.RampProgress[c];
+                if (left > 0 && Site.RampAssigned[c] < Math.Min(left, 3)) return c;
+            }
+            return -1;
+        }
+        int t = Site.RampTarget;
+        if (t <= 0) return -1;
+        int xt = Site.TopColumnFor(t);
+        for (int x = xt; x >= Site.RampMinX; x--)
+        {
+            int c = x - Site.RampMinX;
+            int deficit = (Site.RampProfile(t, x) - Site.RampTop[c]) * loads - Site.RampProgress[c];
+            if (deficit > 0 && Site.RampAssigned[c] < Math.Min(deficit, 3)) return c;
+        }
+        return -1;
+    }
+
+    private void UpdateRampBuilder(int i, float dt)
+    {
+        var w = Workers;
+        int c = w.Task[i];
+        float speed = w.Speed[i] * (w.Carry[i] == -2 ? 0.85f : 1f);
+        int loads = Config.Monument.Ramp.LoadsPerCourse;
+        switch (w.State[i])
+        {
+            case WorkerState.Idle:
+            {
+                UpdateHeight(w, i, dt);
+                if (w.PendingRole[i] != NoPendingRole) { ApplyRole(i, (Role)w.PendingRole[i]); break; }
+                if ((w.Timer[i] -= dt) > 0) break;
+                w.Timer[i] = 0.5f;
+                bool dismantle = Site.AllPlaced;
+                if (dismantle && !_dismantleStarted)
+                {
+                    _dismantleStarted = true;
+                    Array.Clear(Site.RampProgress);
+                }
+                int col = ChooseRampColumn(dismantle);
+                if (col < 0) break;
+                w.Task[i] = col;
+                Site.RampAssigned[col]++;
+                var (cx, cy) = ColumnSpot(col);
+                if (dismantle)
+                {
+                    w.State[i] = WorkerState.ToRampDig;
+                    GoTo(w, i, cx, cy, Station.None);
+                }
+                else if (w.Carry[i] == -2)
+                {
+                    w.State[i] = WorkerState.ToRampColumn;
+                    GoTo(w, i, cx, cy, Station.None);
+                }
+                else
+                {
+                    w.State[i] = WorkerState.ToHeap;
+                    var hp = Site.HeapTiles;
+                    GoTo(w, i, hp.X1 + 0.3f - (i % 3) * 0.6f, (hp.Y0 + hp.Y1) / 2f + 0.5f + (i % 5) * 0.4f - 0.8f, Station.Heap);
+                }
+                break;
+            }
+            case WorkerState.ToHeap:
+                if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Filling; w.Timer[i] = FillTime; }
+                break;
+            case WorkerState.Filling:
+                if ((w.Timer[i] -= dt) <= 0)
+                {
+                    if (Site.Rubble <= 0) { w.Timer[i] = 1f; break; } // tas vide : on attend
+                    Site.Rubble--;
+                    w.Carry[i] = -2;
+                    w.State[i] = WorkerState.ToRampColumn;
+                    var (cx, cy) = ColumnSpot(c);
+                    GoTo(w, i, cx, cy, Station.None);
+                }
+                break;
+            case WorkerState.ToRampColumn:
+                if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Tipping; w.Timer[i] = TipTime; }
+                break;
+            case WorkerState.Tipping:
+                if ((w.Timer[i] -= dt) <= 0)
+                {
+                    int x = Site.RampMinX + c;
+                    if (!Site.AllPlaced && Site.RampTop[c] < Site.RampProfile(Site.RampTarget, x))
+                    {
+                        w.Carry[i] = -1;
+                        if (++Site.RampProgress[c] >= loads)
+                        {
+                            Site.RampProgress[c] = 0;
+                            Site.RampTop[c]++;
+                            Site.RampVersion++;
+                        }
+                    }
+                    Site.RampAssigned[c]--;
+                    BecomeIdle(i);
+                }
+                break;
+            case WorkerState.ToRampDig:
+                if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Excavating; w.Timer[i] = ExcavateTime; }
+                break;
+            case WorkerState.Excavating:
+                if ((w.Timer[i] -= dt) <= 0)
+                {
+                    Site.RampAssigned[c]--;
+                    w.Task[i] = -1;
+                    if (Site.RampTop[c] <= Site.RampBase[c]) { BecomeIdle(i); break; }
+                    if (++Site.RampProgress[c] >= loads)
+                    {
+                        Site.RampProgress[c] = 0;
+                        Site.RampTop[c]--;
+                        Site.RampVersion++;
+                    }
+                    w.Carry[i] = -2;
+                    w.State[i] = WorkerState.ToHeapReturn;
+                    var hp = Site.HeapTiles;
+                    GoTo(w, i, hp.X1 + 0.3f - (i % 3) * 0.6f, (hp.Y0 + hp.Y1) / 2f + 0.5f, Station.Heap);
+                }
+                break;
+            case WorkerState.ToHeapReturn:
+                if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Unloading; w.Timer[i] = TipTime; }
+                break;
+            case WorkerState.Unloading:
+                if ((w.Timer[i] -= dt) <= 0)
+                {
+                    w.Carry[i] = -1;
+                    Site.Rubble++;
+                    BecomeIdle(i);
+                }
+                break;
+            default:
+                UpdateHeight(w, i, dt);
+                break;
+        }
+    }
+
+    // ------------------------------------------------------------------ bateau de Tourah
+
+    private void UpdateBoat(float dt)
+    {
+        var site = Site;
+        float laneX = site.BoatLaneX;
+        switch (site.Boat)
+        {
+            case BoatState.Away:
+                if ((site.BoatTimer -= dt) > 0) break;
+                int future = CountFutureProduced();
+                for (int k = 0; k < Config.Monument.Techniques.BoatCapacity; k++)
+                {
+                    int b = NextProducible(true, ref _nextBoatBlock, ref future);
+                    if (b < 0) break;
+                    Blocks.Holder[b] = -2; // à bord
+                    site.BoatCargo.Add(b);
+                    if (Blocks.Layer[b] > site.CurrentCourse) future++;
+                    _nextBoatBlock = b + 1;
+                }
+                if (site.BoatCargo.Count == 0) { site.BoatTimer = 5f; break; }
+                site.Boat = BoatState.Arriving;
+                site.BoatX = site.PrevBoatX = laneX;
+                site.BoatY = site.PrevBoatY = -4f;
+                break;
+            case BoatState.Arriving:
+                if (MoveBoat(site.DockX, site.DockY, dt)) { site.Boat = BoatState.Docked; site.BoatTimer = BoatUnloadTime; }
+                break;
+            case BoatState.Docked:
+                if ((site.BoatTimer -= dt) > 0) break;
+                if (site.BoatCargo.Count == 0) { site.Boat = BoatState.Leaving; break; }
+                int slot = Array.IndexOf(site.QuaySlotBlock, -1);
+                if (slot < 0) { site.BoatTimer = 0.5f; break; } // quai encombré
+                int blk = site.BoatCargo[0];
+                site.BoatCargo.RemoveAt(0);
+                site.QuaySlotBlock[slot] = blk;
+                Blocks.State[blk] = BlockState.Cut;
+                Blocks.Where[blk] = BlockSite.Quay;
+                Blocks.Slot[blk] = (short)slot;
+                Blocks.Holder[blk] = -1;
+                Blocks.Progress[blk] = 1f;
+                Blocks.Quality[blk] = (byte)Rng.Range(170, 256); // calcaire fin, taillé à Tourah
+                LooseBlocks.Add(blk);
+                site.BoatTimer = BoatUnloadTime;
+                break;
+            case BoatState.Leaving:
+                if (MoveBoat(laneX, Config.MapHeight + 4f, dt))
+                {
+                    site.Boat = BoatState.Away;
+                    site.BoatTimer = Config.Monument.Techniques.BoatPeriod;
+                }
+                break;
+        }
+    }
+
+    private bool MoveBoat(float tx, float ty, float dt)
+    {
+        var site = Site;
+        float dx = tx - site.BoatX, dy = ty - site.BoatY;
+        float d = MathF.Sqrt(dx * dx + dy * dy);
+        float step = BoatSpeed * dt;
+        if (d <= step) { site.BoatX = tx; site.BoatY = ty; return true; }
+        site.BoatX += dx / d * step;
+        site.BoatY += dy / d * step;
+        return false;
+    }
+
+    // ------------------------------------------------------------------ état dérivé et diagnostics
+
+    /// <summary>Reconstruit ce qui n'est pas sauvegardé : liste des blocs en circulation, affectations de la rampe.</summary>
+    private void RebuildDerivedState()
+    {
+        LooseBlocks.Clear();
+        for (int b = 0; b < Blocks.Count; b++) if (Blocks.IsLoose(b)) LooseBlocks.Add(b);
+        Array.Clear(Site.RampAssigned);
+        for (int i = 0; i < Workers.Count; i++)
+            if (Workers.Role[i] == Role.RampBuilder && Workers.Task[i] >= 0 && Workers.State[i] is WorkerState.ToHeap
+                    or WorkerState.Filling or WorkerState.ToRampColumn or WorkerState.Tipping or WorkerState.ToRampDig or WorkerState.Excavating)
+                Site.RampAssigned[Workers.Task[i]]++;
+        _dismantleStarted = Site.AllPlaced;
+    }
+
+    internal (int quarry, int boat, bool dismantle) Cursors => (_nextQuarryBlock, _nextBoatBlock, _dismantleStarted);
+    internal void SetCursors(int quarry, int boat, bool dismantle) { _nextQuarryBlock = quarry; _nextBoatBlock = boat; _dismantleStarted = dismantle; }
+
+    /// <summary>Blocs posés pendant la dernière minute de jeu.</summary>
+    public int PlacementsLastMinute
+    {
+        get
+        {
+            long limit = Tick - 60L * Config.TickRate;
+            while (_recentPlacements.Count > 0 && _recentPlacements.Peek() < limit) _recentPlacements.Dequeue();
+            return _recentPlacements.Count;
+        }
+    }
+
+    /// <summary>Phase en cours (§5.1), tirée de la définition du monument.</summary>
+    public (int index, MonumentDefinition.PhaseDef phase) CurrentPhase()
+    {
+        var phases = Config.Monument.Phases;
+        if (!Site.AllPlaced)
+        {
+            for (int k = 0; k < phases.Count; k++)
+                if (phases[k].Type == "assises" && phases[k].UntilCourse >= Site.CurrentCourse) return (k, phases[k]);
+        }
+        else if (!IsComplete)
+        {
+            for (int k = 0; k < phases.Count; k++) if (phases[k].Type == "demontage_rampe") return (k, phases[k]);
+        }
+        for (int k = 0; k < phases.Count; k++) if (phases[k].Type == "acheve") return (k, phases[k]);
+        return (phases.Count - 1, phases[^1]);
+    }
+
+    /// <summary>Explique au joueur pourquoi un bloc n'arrive pas ou pourquoi une phase est bloquée (§8.5).</summary>
+    private void RefreshDiagnostics()
+    {
+        var d = Diagnostics;
+        d.Clear();
+        if (IsComplete) return;
+        var w = Workers;
+        int idleHaulers = 0, idleMasons = 0, builders = 0, waitingRubble = 0, quarrymen = 0;
+        for (int i = 0; i < w.Count; i++)
+        {
+            if (w.Role[i] == Role.Hauler && w.State[i] == WorkerState.Idle) idleHaulers++;
+            if (w.Role[i] == Role.Mason && w.State[i] == WorkerState.Idle) idleMasons++;
+            if (w.Role[i] == Role.RampBuilder) builders++;
+            if (w.Role[i] == Role.RampBuilder && w.State[i] == WorkerState.Filling && Site.Rubble <= 0) waitingRubble++;
+            if (w.Role[i] == Role.Quarryman) quarrymen++;
+        }
+
+        if (Site.AllPlaced)
+        {
+            if (builders == 0 && Site.RampHasFill()) d.Add("Aucun remblayeur : la rampe ne peut pas être démontée.");
+            return;
+        }
+        int course = Site.CurrentCourse;
+        if (course > 0 && !Site.RampReaches(course))
+            d.Add($"La rampe n'atteint pas encore l'assise {course + 1} : les remblayeurs l'élèvent.");
+        if (builders == 0 && course < Plan.Courses.Count - 1) d.Add("Aucun remblayeur : la rampe ne montera plus.");
+        if (waitingRubble > 0) d.Add($"Tas de gravats vide : {waitingRubble} remblayeurs attendent (la carrière et les galeries en fournissent).");
+
+        int boatBlocks = 0, positioning = 0;
+        for (int b = Plan.CourseStart[course]; b < Plan.CourseStart[course + 1]; b++)
+            if (Blocks.State[b] == BlockState.Planned && IsBoatMaterial(b)) boatBlocks++;
+        foreach (int b in LooseBlocks) if (Blocks.State[b] == BlockState.Positioning && Blocks.Holder[b] == -1) positioning++;
+        if (boatBlocks > 0 && Site.Boat == BoatState.Away && Site.BoatCargo.Count == 0)
+            d.Add($"{boatBlocks} blocs de parement de cette assise attendent le prochain bateau de Tourah.");
+        if (quarrymen == 0) d.Add("Aucun carrier : plus aucun bloc n'est extrait.");
+        if (Array.IndexOf(Site.QuarrySlotBlock, -1) < 0) d.Add("Front de carrière encombré : les traîneaux n'enlèvent pas les blocs assez vite.");
+        if (Array.IndexOf(Site.YardSlotBlock, -1) < 0) d.Add("Entrepôt plein : les blocs s'accumulent en carrière.");
+        if (Array.IndexOf(Site.QuaySlotBlock, -1) < 0) d.Add("Quai encombré : le bateau attend pour décharger.");
+
+        int incomplete = 0, idleTeams = 0;
+        for (int s = 0; s < Sledges.Count; s++)
+        {
+            if (Sledges.CrewCount(s) < Sledges.CrewSize) incomplete++;
+            else if (Sledges.State[s] == SledgeState.Idle && Sledges.Job[s] == SledgeJob.None && TeamReady(s)) idleTeams++;
+        }
+        if (incomplete > 0 && idleHaulers == 0) d.Add($"{incomplete} traîneaux sans équipage complet : il manque des haleurs.");
+        if (incomplete == 0 && idleHaulers > 0) d.Add($"{idleHaulers} haleurs sans traîneau : tous les traîneaux ont leur équipe.");
+        if (positioning > 0 && idleMasons == 0) d.Add($"{positioning} blocs attendent un maçon.");
+        if (idleTeams == 0 && incomplete == 0 && LooseBlocks.Count > 0 && positioning == 0)
+            d.Add("Toutes les équipes de traîneau sont en mission : le transport limite le rythme.");
+    }
+
+    // ------------------------------------------------------------------ fiche d'un bloc
+
+    /// <summary>Position actuelle d'un bloc (tuiles, assises) : à la carrière, sur un traîneau, à l'entrepôt ou en place.</summary>
+    public (float x, float y, float z) BlockPosition(int b)
+    {
+        int slot = Blocks.Slot[b];
+        switch (Blocks.State[b])
+        {
+            case BlockState.Hauling:
+                int s = Blocks.Holder[b];
+                return (Sledges.X[s], Sledges.Y[s], Sledges.Z[s]);
+            case BlockState.Quarrying:
+            case BlockState.Cut:
+            case BlockState.Stored:
+                var list = Blocks.Where[b] switch { BlockSite.Quarry => Site.QuarrySlots, BlockSite.Quay => Site.QuaySlots, _ => Site.YardSlots };
+                return (list[slot].X, list[slot].Y, 0);
+            default:
+                var (tx, ty) = BlockTarget(Blocks, b);
+                return (tx, ty, Blocks.Layer[b]);
+        }
+    }
+
+    /// <summary>Fiche lisible d'un bloc (§5 : caractéristiques individuelles).</summary>
+    public string DescribeBlock(int b)
+    {
+        var m = Plan.Material(Blocks.Material[b]);
+        string q = Blocks.State[b] >= BlockState.Cut ? $"{Blocks.Quality[b] * 100 / 255} %" : "pas encore taillé";
+        string where = Blocks.Where[b] switch
+        {
+            BlockSite.Quarry => "front de carrière",
+            BlockSite.Quay => "quai du Nil",
+            BlockSite.Yard => "entrepôt de blocs",
+            BlockSite.Site => "sur l'assise",
+            _ => Blocks.State[b] == BlockState.Hauling ? "sur un traîneau" : Blocks.IsInMonument(b) ? "dans le monument" : Blocks.Holder[b] == -2 ? "à bord du bateau" : "pas encore extrait",
+        };
+        string finish = !Blocks.Casing[b] ? "bloc de cœur, non visible" : !m.NeedsFinish ? "parement brut" :
+            Blocks.State[b] == BlockState.Finished ? "parement dressé" : "parement à dresser";
+        return $"Bloc n° {b + 1} / {Blocks.Count}\n" +
+               $"Pierre : {m.Name} ({(Blocks.Casing[b] ? "parement" : "cœur")})\n" +
+               $"Dimensions : {m.Dimensions}   poids : {Blocks.WeightTons[b]:F1} t\n" +
+               $"Destination : assise {Blocks.Layer[b] + 1}, case ({Blocks.BX[b] - Plan.OriginBX}, {Blocks.BY[b] - Plan.OriginBY})\n" +
+               $"État : {BlockStore.StateLabel(Blocks.State[b])}\n" +
+               $"Position : {where}\n" +
+               $"Qualité de taille : {q}\n" +
+               $"Finition : {finish}";
+    }
+}

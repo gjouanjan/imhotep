@@ -12,27 +12,116 @@ public class SimulationTests
     private readonly ITestOutputHelper _out;
     public SimulationTests(ITestOutputHelper output) => _out = output;
 
-    private static SimConfig Small => new() { Workers = 60, Blocks = 800, PlacedFraction = 0.2f, Seed = 42 };
+    private static SimConfig Small => TestData.Small;
 
-    [Fact]
-    public void La_pyramide_contient_le_bon_nombre_de_blocs_tries_par_assise()
+    /// <summary>Invariants physiques vérifiés en cours de partie.</summary>
+    private static void CheckInvariants(Simulation sim)
     {
-        var blocks = PyramidBuilder.Build(15000, 0, 0, 0f, new Rng(1));
-        Assert.Equal(15000, blocks.Count);
-        for (int i = 1; i < blocks.Count; i++) Assert.True(blocks.Layer[i] >= blocks.Layer[i - 1]);
-        Assert.Equal(15000, blocks.ChunkKeys.Sum(k => blocks.BlocksInChunk(k).Count));
+        var b = sim.Blocks;
+        var site = sim.Site;
+        for (int i = 0; i < b.Count; i++)
+        {
+            if (!b.IsInMonument(i)) continue;
+            // Un bloc posé repose sur l'assise inférieure complète (pas de bloc en l'air).
+            Assert.True(b.Layer[i] == 0 || site.PlacedPerCourse[b.Layer[i] - 1] == sim.Plan.Courses[b.Layer[i] - 1].Count,
+                $"bloc {i} posé à l'assise {b.Layer[i]} avant la fin de l'assise inférieure");
+        }
+        // Aucun emplacement n'est attribué à deux blocs.
+        foreach (var arr in new[] { site.QuarrySlotBlock, site.YardSlotBlock, site.QuaySlotBlock })
+            Assert.Equal(arr.Count(v => v >= 0), arr.Where(v => v >= 0).Distinct().Count());
+        // Chaque traîneau en mission porte ou a réservé son bloc.
+        for (int s = 0; s < sim.Sledges.Count; s++)
+            if (sim.Sledges.Job[s] != SledgeJob.None) Assert.Equal(s, b.Holder[sim.Sledges.Block[s]]);
     }
 
     [Fact]
-    public void Les_porteurs_posent_des_blocs_et_les_creuseurs_creusent()
+    public void Djeser_est_construit_pierre_par_pierre_jusqu_au_bout()
     {
         var sim = new Simulation(Small);
-        int placedBefore = sim.Blocks.PlacedCount;
-        for (int t = 0; t < 20 * 120; t++) sim.Step(); // 2 minutes de jeu
-        _out.WriteLine($"Blocs posés : {placedBefore} -> {sim.Blocks.PlacedCount}, cases creusées : {sim.DugCells}");
-        Assert.True(sim.Blocks.PlacedCount > placedBefore + 20, "les porteurs doivent poser des blocs");
-        Assert.True(sim.DugCells >= 3, "les creuseurs doivent avancer la galerie");
-        Assert.Contains(Enumerable.Range(0, sim.Workers.Count), i => sim.Workers.Level[i] == Grid.Underground);
+        var seen = new HashSet<BlockState>();
+        int maxRamp = 0, servedWhenCourse3 = -1;
+        long t = 0;
+        const long limit = 20L * 60 * 60; // une heure de jeu au maximum
+        while (!sim.IsComplete && t < limit)
+        {
+            sim.Step();
+            t++;
+            if (t % 20 == 0)
+                foreach (int bl in sim.LooseBlocks) seen.Add(sim.Blocks.State[bl]);
+            maxRamp = Math.Max(maxRamp, sim.Site.RampFillUnits());
+            if (sim.Site.CurrentCourse == 3 && servedWhenCourse3 < 0) servedWhenCourse3 = sim.Site.RampServedCourse();
+            if (t % (20 * 60) == 0)
+            {
+                CheckInvariants(sim);
+                _out.WriteLine($"{t / 1200} min : {sim.Blocks.PlacedCount}/{sim.Blocks.Count} posés, assise {sim.Site.CurrentCourse + 1}, rampe {sim.Site.RampFillUnits()}, phase « {sim.CurrentPhase().phase.Name} », {sim.PlacementsLastMinute}/min");
+                foreach (var d in sim.Diagnostics) _out.WriteLine("   · " + d);
+            }
+        }
+        _out.WriteLine($"Achevé en {t / 20 / 60} min {t / 20 % 60} s de jeu ; rampe au plus haut : {maxRamp} unités");
+        Assert.True(sim.IsComplete, $"monument inachevé : {sim.Blocks.PlacedCount}/{sim.Blocks.Count}, rampe {sim.Site.RampFillUnits()}");
+        Assert.Equal(sim.Blocks.Count, sim.Blocks.PlacedCount);
+        // Tous les blocs de parement ont été dressés, la rampe a été démontée, la phase finale est atteinte.
+        for (int i = 0; i < sim.Blocks.Count; i++) Assert.Equal(sim.Blocks.Casing[i] ? BlockState.Finished : BlockState.Placed, sim.Blocks.State[i]);
+        Assert.False(sim.Site.RampHasFill());
+        Assert.Equal("acheve", sim.CurrentPhase().phase.Id);
+        Assert.True(maxRamp > 10, "la rampe doit avoir été élevée");
+        Assert.True(servedWhenCourse3 >= 3, "l'assise 4 n'a pu commencer qu'avec une rampe assez haute");
+        // Les blocs sont réellement passés par toutes les étapes logistiques.
+        foreach (var st in new[] { BlockState.Quarrying, BlockState.Cut, BlockState.Hauling, BlockState.Stored, BlockState.Positioning })
+            Assert.Contains(st, seen);
+    }
+
+    [Fact]
+    public void Les_ouvriers_travaillent_tous_et_les_terrassiers_creusent()
+    {
+        var sim = new Simulation(Small);
+        var states = new HashSet<WorkerState>();
+        for (int t = 0; t < 20 * 180; t++)
+        {
+            sim.Step();
+            for (int i = 0; i < sim.Workers.Count; i++) states.Add(sim.Workers.State[i]);
+        }
+        foreach (var s in new[] { WorkerState.Extracting, WorkerState.Dressing, WorkerState.InTeam, WorkerState.Adjusting,
+                     WorkerState.Finishing, WorkerState.Filling, WorkerState.Tipping, WorkerState.Digging })
+            Assert.Contains(s, states);
+        Assert.True(sim.DugCells >= 3, "les terrassiers doivent avancer la galerie");
+        Assert.True(sim.Blocks.PlacedCount > 30, "des blocs doivent être posés");
+        // Des personnages sont montés sur la rampe ou le monument.
+        Assert.Contains(Enumerable.Range(0, sim.Workers.Count), i => sim.Workers.Z[i] > 0.9f);
+    }
+
+    [Fact]
+    public void Le_bateau_de_Tourah_livre_le_parement_au_quai()
+    {
+        var sim = new Simulation(Small);
+        bool docked = false, quay = false;
+        for (int t = 0; t < 20 * 90; t++)
+        {
+            sim.Step();
+            docked |= sim.Site.Boat == Construction.BoatState.Docked;
+            quay |= sim.LooseBlocks.Any(b => sim.Blocks.Where[b] == BlockSite.Quay);
+        }
+        Assert.True(docked && quay);
+    }
+
+    [Fact]
+    public void Le_joueur_reaffecte_des_ouvriers_et_le_chantier_explique_les_blocages()
+    {
+        var sim = new Simulation(Small);
+        int builders = sim.CountRole(Role.RampBuilder);
+        // On renvoie tous les remblayeurs en réserve : la rampe ne monte plus et le chantier le dit.
+        for (int k = 0; k < builders; k++) Assert.True(sim.RequestRoleChange(Role.RampBuilder, Role.Reserve));
+        for (int t = 0; t < 20 * 1200 && sim.Site.CurrentCourse < 1; t++) sim.Step();
+        for (int t = 0; t < 20 * 60; t++) sim.Step();
+        Assert.Equal(0, sim.CountRole(Role.RampBuilder));
+        Assert.Equal(1, sim.Site.CurrentCourse);
+        Assert.Contains(sim.Diagnostics, d => d.Contains("Aucun remblayeur"));
+        Assert.Contains(sim.Diagnostics, d => d.Contains("rampe n'atteint pas"));
+        // On rappelle des remblayeurs : la deuxième assise démarre.
+        for (int k = 0; k < 15; k++) sim.RequestRoleChange(Role.Reserve, Role.RampBuilder);
+        int placed = sim.Blocks.PlacedCount;
+        for (int t = 0; t < 20 * 240; t++) sim.Step();
+        Assert.True(sim.Blocks.PlacedCount > placed);
     }
 
     [Fact]
@@ -40,7 +129,7 @@ public class SimulationTests
     {
         var a = new Simulation(Small);
         var b = new Simulation(Small);
-        for (int t = 0; t < 400; t++) { a.Step(); b.Step(); }
+        for (int t = 0; t < 1200; t++) { a.Step(); b.Step(); }
         Assert.Equal(SaveSystem.StateHash(a), SaveSystem.StateHash(b));
     }
 
@@ -48,21 +137,23 @@ public class SimulationTests
     public void Sauvegarde_puis_chargement_restitue_l_etat_exact()
     {
         var sim = new Simulation(Small);
-        for (int t = 0; t < 300; t++) sim.Step();
+        for (int t = 0; t < 2400; t++) sim.Step();
         var loaded = SaveSystem.Deserialize(SaveSystem.Serialize(sim));
         Assert.Equal(SaveSystem.StateHash(sim), SaveSystem.StateHash(loaded));
         Assert.Equal(sim.Blocks.PlacedCount, loaded.Blocks.PlacedCount);
+        Assert.Equal(sim.Site.CurrentCourse, loaded.Site.CurrentCourse);
     }
 
     [Fact]
     public void Une_partie_rechargee_continue_a_l_identique()
     {
-        // Porteurs seuls : tout leur état est sauvegardé, la suite doit être identique au bit près.
-        var cfg = Small with { DiggerRatio = 0f };
+        // Sans terrassiers (leurs chemins A* sont recalculés au chargement), la suite doit être identique au bit près.
+        var cfg = Small with { DiggerShare = 0f };
         var original = new Simulation(cfg);
-        for (int t = 0; t < 200; t++) original.Step();
+        for (int t = 0; t < 3000; t++) original.Step();
+        Assert.Contains(Enumerable.Range(0, original.Sledges.Count), s => original.Sledges.Job[s] != SledgeJob.None);
         var copy = SaveSystem.Deserialize(SaveSystem.Serialize(original));
-        for (int t = 0; t < 400; t++) { original.Step(); copy.Step(); }
+        for (int t = 0; t < 3000; t++) { original.Step(); copy.Step(); }
         Assert.Equal(SaveSystem.StateHash(original), SaveSystem.StateHash(copy));
     }
 
@@ -91,19 +182,19 @@ public class SimulationTests
     [Fact]
     public void Performance_cible_500_personnages_15000_blocs()
     {
-        // Mesure indicative sur la machine de test ; le budget d'un tick à 20 Hz est de 50 ms,
-        // on vise moins de 5 ms pour laisser la place au rendu.
-        var sim = new Simulation(new SimConfig { Workers = 500, Blocks = 15000, PlacedFraction = 0.8f, Seed = 7 });
-        for (int t = 0; t < 40; t++) sim.Step(); // échauffement (JIT, champs de flux)
+        // Le budget d'un tick à 20 Hz est de 50 ms ; on vise moins de 5 ms pour laisser la place au rendu.
+        var sim = new Simulation(new SimConfig { Monument = TestData.Benchmark, Workers = 500, Sledges = 60, PrebuiltFraction = 0.8f, Seed = 7 });
+        Assert.True(sim.Blocks.Count > 14000);
+        for (int t = 0; t < 200; t++) sim.Step(); // échauffement (JIT, champs de flux)
         var sw = Stopwatch.StartNew();
-        const int ticks = 400;
+        const int ticks = 600;
         for (int t = 0; t < ticks; t++) sim.Step();
         double avg = sw.Elapsed.TotalMilliseconds / ticks;
         var bytes = SaveSystem.Serialize(sim);
         sw.Restart();
         SaveSystem.Deserialize(bytes);
         double loadMs = sw.Elapsed.TotalMilliseconds;
-        _out.WriteLine($"Tick moyen : {avg:F3} ms, max : {sim.Stats.MaxTickMs:F2} ms, chemins A* : {sim.Stats.PathsTotal}, sauvegarde : {bytes.Length / 1024} Ko, chargement : {loadMs:F1} ms");
+        _out.WriteLine($"Tick moyen : {avg:F3} ms, max : {sim.Stats.MaxTickMs:F2} ms, blocs en circulation : {sim.LooseBlocks.Count}, sauvegarde : {bytes.Length / 1024} Ko, chargement : {loadMs:F1} ms");
         Assert.True(avg < 5.0, $"tick moyen trop lent : {avg:F2} ms");
     }
 }
