@@ -20,6 +20,9 @@ public static class TestData
         }
     }
 
+    /// <summary>Parties enregistrées par d'anciennes versions du jeu.</summary>
+    public static string SavesDir => Path.Combine(RepoRoot, "tests", "Imhotep.Simulation.Tests", "sauvegardes");
+
     public static string MonumentJson(string id) => File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "monuments", id + ".json"));
 
     public static MonumentDefinition Djeser => MonumentDefinition.FromJson(MonumentJson("djeser"));

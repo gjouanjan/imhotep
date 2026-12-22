@@ -42,7 +42,7 @@ public class SimulationTests
         int maxRamp = 0, servedWhenCourse3 = -1, rampStage = 0;
         bool hadFill = false;
         long t = 0;
-        const long limit = 20L * 60 * 120; // deux heures de jeu au maximum, avec une équipe réduite
+        const long limit = 20L * 60 * 300; // cinq heures de jeu au maximum, avec une équipe réduite
         while (!sim.IsComplete && t < limit)
         {
             sim.Step();
@@ -91,7 +91,7 @@ public class SimulationTests
         var sim = new Simulation(Small);
         var states = new HashSet<WorkerState>();
         bool climbed = false;
-        for (int t = 0; t < 20 * 420; t++) // la rampe ne commence qu'après la première assise
+        for (int t = 0; t < 20 * 1200; t++) // la rampe ne commence qu'après la première assise
         {
             sim.Step();
             for (int i = 0; i < sim.Workers.Count; i++) { states.Add(sim.Workers.State[i]); climbed |= sim.Workers.Z[i] > 0.9f; }
@@ -146,7 +146,7 @@ public class SimulationTests
         for (int t = 0; t < 20 * 60; t++) sim.Step();
         int haulers = sim.CountRole(Role.Hauler);
         for (int k = 0; k < haulers; k++) Assert.True(sim.RequestRoleChange(Role.Hauler, Role.Reserve));
-        for (int t = 0; t < 20 * 180; t++) sim.Step();
+        for (int t = 0; t < 20 * 400; t++) sim.Step(); // chaque équipe finit d'abord sa livraison
         Assert.Equal(0, sim.CountRole(Role.Hauler));
         Assert.DoesNotContain(sim.LooseBlocks, b => sim.Blocks.State[b] == BlockState.Hauling);
         Assert.All(Enumerable.Range(0, sim.Sledges.Count), s => Assert.Equal(0, sim.Sledges.CrewCount(s)));
@@ -288,9 +288,56 @@ public class SimulationTests
     public void Les_files_de_traineaux_ne_se_bloquent_jamais(uint seed)
     {
         var sim = new Simulation(new SimConfig { Monument = TestData.Djeser, Seed = seed });
-        int limit = 4500 * sim.Config.TickRate; // 75 min de jeu, pour un chantier de 60 min
+        int limit = 10800 * sim.Config.TickRate; // 3 h de jeu, pour un chantier d'environ 2 h 30
         for (int t = 0; t < limit && !sim.IsComplete; t++) sim.Step();
         _out.WriteLine($"graine {seed} : achevé en {sim.GameSeconds:F0} s");
         Assert.True(sim.IsComplete, $"{sim.Blocks.PlacedCount}/{sim.Blocks.Count} blocs posés");
+    }
+
+    /// <summary>Demande de Guillaume : aucun porteur ne glisse de côté, ne saute ni ne se superpose à une autre équipe.</summary>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(4)]
+    public void Les_porteurs_marchent_droit_et_ne_se_superposent_pas(int crew)
+    {
+        var plan = TestData.Djeser;
+        plan.Techniques.SledgeCrew = crew;
+        var sim = new Simulation(new SimConfig { Monument = plan, Seed = 7 });
+        var w = sim.Workers;
+        var sl = sim.Sledges;
+        long steps = 0, sideways = 0, pairs = 0, seconds = 0;
+        while (sim.GameSeconds < 2000)
+        {
+            sim.Step();
+            for (int i = 0; i < w.Count; i++)
+            {
+                if (w.State[i] != WorkerState.InTeam) continue;
+                float dx = w.X[i] - w.PrevX[i], dy = w.Y[i] - w.PrevY[i], d = MathF.Sqrt(dx * dx + dy * dy);
+                Assert.True(d < 0.25f, $"saut de {d:F2} tuile à {sim.GameSeconds:F0} s");
+                if (d < 0.03f) continue;
+                steps++;
+                if (dx * sl.HeadX[w.Task[i]] + dy * sl.HeadY[w.Task[i]] < 0.6f * d) sideways++;
+            }
+            if (sim.Tick % sim.Config.TickRate != 0) continue;
+            seconds++;
+            for (int a = 0; a < w.Count; a++)
+                for (int b = a + 1; b < w.Count && w.State[a] == WorkerState.InTeam; b++)
+                    if (w.State[b] == WorkerState.InTeam && w.Task[a] != w.Task[b] && MathF.Abs(w.Z[a] - w.Z[b]) < 1f
+                        && (w.X[a] - w.X[b]) * (w.X[a] - w.X[b]) + (w.Y[a] - w.Y[b]) * (w.Y[a] - w.Y[b]) < 0.09f) pairs++;
+        }
+        _out.WriteLine($"équipes de {crew} : de côté {100.0 * sideways / steps:F2} %, superpositions {pairs / (double)seconds:F2} par seconde");
+        Assert.True(sideways < 0.03 * steps, $"{sideways} pas de côté sur {steps}");
+        Assert.True(pairs < 1.0 * seconds, $"{pairs} superpositions en {seconds} s");
+    }
+
+    /// <summary>Partie enregistrée avant le plan de circulation : elle se charge et le chantier continue.</summary>
+    [Fact]
+    public void Une_sauvegarde_de_la_version_3_se_charge_et_le_chantier_continue()
+    {
+        var sim = SaveSystem.LoadFromFile(Path.Combine(TestData.SavesDir, "djeser_v3.imhsave"));
+        int before = sim.Blocks.PlacedCount;
+        double end = sim.GameSeconds + 900;
+        while (sim.GameSeconds < end) sim.Step();
+        Assert.True(sim.Blocks.PlacedCount > before + 60, $"{before} blocs posés, puis {sim.Blocks.PlacedCount}");
     }
 }

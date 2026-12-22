@@ -95,12 +95,13 @@ public sealed partial class Simulation
     }
 
     /// <summary>Fin du chargement : reconstruit tout ce qui se déduit de l'état sauvegardé.</summary>
-    internal void AfterLoad(bool pathsRestored)
+    internal void AfterLoad(bool pathsRestored, bool reroute = false)
     {
         Blocks.BuildIndex();
         Site.RebuildFromBlocks(Blocks);
         Grid.LevelVersion[0]++; Grid.LevelVersion[1]++;
         RebuildDerivedState();
+        if (reroute) RestartTraffic();
         // Avant la version 3, les chemins A* n'étaient pas sauvegardés : on les recalcule tout de suite.
         for (int i = 0; i < Workers.Count && !pathsRestored; i++)
             if (Workers.Role[i] == Role.Digger && Workers.State[i] is WorkerState.ToFace or WorkerState.ToDump) RequestPath(i);
@@ -237,7 +238,7 @@ public sealed partial class Simulation
         // Ateliers.
         Put("carpentry", ex - 12, ey - 15, 2, 2);
         Put("ropewalk", ex - 8, ey - 14, 3, 1);
-        Put("stone_workshop", ex - 15, ey - 5, 2, 2);
+        Put("stone_workshop", ex - 14, ey - 5, 2, 2);
         Put("scribes_office", ex + 3, ey - 9, 2, 2);
         Put("rest_shelter", ex - 1, ey - 13, 2, 2);
         Put("physician_tent", ex + 3, ey - 14, 2, 2);
@@ -291,14 +292,24 @@ public sealed partial class Simulation
         Add(Role.RampBuilder, Config.RampBuilderShare);
         while (roles.Count < n) roles.Add(Role.Reserve);
 
+        var taken = new HashSet<(int, int)>();
         for (int i = 0; i < n; i++)
         {
-            int x, y;
+            // Chacun attend près de son travail, à l'écart des pistes, une personne par tuile.
+            var (x0, y0, x1, y1) = roles[i] switch
+            {
+                Role.Quarryman => (13, Config.MapHeight / 2 - 18, 17, Config.MapHeight / 2 + 18),
+                Role.RampBuilder or Role.Digger => (Site.EntryX - 13, Site.EntryY - 13, Site.EntryX - 1, Site.EntryY - 5),
+                Role.Mason => (Site.EntryX + 2, Site.EntryY - 13, Site.EntryX + 14, Site.EntryY - 4),
+                _ => (Site.EntryX - 13, Site.YardTiles.Y1 + 11, Site.EntryX + 8, Site.YardTiles.Y1 + 23),
+            };
+            int x, y, tries = 0;
             do
             {
-                x = Rng.Range(Site.EntryX - 22, Site.EntryX - 1);
-                y = Rng.Range(Site.EntryY - 16, Site.EntryY + 16);
-            } while (!Grid.Walkable(x, y, Grid.Surface));
+                bool lost = tries++ > 200; // carte trop petite : n'importe où sur le chantier
+                x = lost ? Rng.Range(Site.EntryX - 22, Site.EntryX - 1) : Rng.Range(x0, x1 + 1);
+                y = lost ? Rng.Range(Site.EntryY - 16, Site.EntryY + 16) : Rng.Range(y0, y1 + 1);
+            } while (!Grid.Walkable(x, y, Grid.Surface) || tries < 200 && !taken.Add((x, y)));
             w.Teleport(i, x + 0.5f, y + 0.5f);
             w.Speed[i] = 1.6f + Rng.NextFloat() * 0.6f; // tuiles par seconde
             w.Role[i] = roles[i];
@@ -308,12 +319,6 @@ public sealed partial class Simulation
         }
     }
 
-    private const int ParkPerRow = 6;
-    private int ParkRows => (Sledges.Count + ParkPerRow - 1) / ParkPerRow;
-
-    /// <summary>Place de stationnement d'un traîneau et de son équipe : en rangs au sud de l'entrepôt.</summary>
-    private (float x, float y) ParkSpot(int k) => (Site.YardTiles.X0 - 1f + k % ParkPerRow * 2.1f, Site.YardTiles.Y1 + 1.8f + k / ParkPerRow);
-
     private void SpawnSledges()
     {
         var s = Sledges;
@@ -322,7 +327,8 @@ public sealed partial class Simulation
             var (x, y) = ParkSpot(k);
             s.Teleport(k, x, y);
             s.Speed[k] = 1.5f;
-            s.DirX[k] = -1; s.DirY[k] = 0;
+            s.DirX[k] = 0; s.DirY[k] = 1;
+            s.Straighten(k, RopeLength);
         }
     }
 

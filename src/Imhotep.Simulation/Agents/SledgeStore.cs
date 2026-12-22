@@ -22,11 +22,17 @@ public sealed class SledgeStore : Movers
     public readonly SledgeState[] State;
     public readonly SledgeJob[] Job;
     public readonly int[] Block;
-    /// <summary>Emplacement d'entrepôt réservé pour une mission ToYard, -1 sinon.</summary>
+    /// <summary>Mission ToYard : emplacement d'entrepôt réservé. Mission ToSite : maçon qui attend le bloc. -1 sinon.</summary>
     public readonly int[] DropSlot;
     public readonly float[] Timer;
     /// <summary>Direction du dernier déplacement (l'équipe se place devant, dans cet axe).</summary>
     public readonly float[] DirX, DirY;
+    /// <summary>Milieu des haleurs de queue, au bout de la corde, et direction de leur marche.</summary>
+    public readonly float[] LeadX, LeadY, HeadX, HeadY;
+    /// <summary>Secondes passées à attendre derrière un obstacle, et temps restant pour forcer un carrefour bloqué.</summary>
+    public readonly float[] Waited, Forcing;
+    /// <summary>Attelage derrière lequel celui-ci attend, -1 sinon.</summary>
+    public readonly int[] Blocker;
     /// <summary>Équipage : CrewSize ouvriers par traîneau, -1 = place libre.</summary>
     public readonly int[] Crew;
 
@@ -40,10 +46,22 @@ public sealed class SledgeStore : Movers
         Timer = new float[count];
         DirX = new float[count];
         DirY = new float[count];
+        LeadX = new float[count]; LeadY = new float[count];
+        HeadX = new float[count]; HeadY = new float[count];
+        Waited = new float[count]; Forcing = new float[count];
         Crew = new int[count * crewSize];
+        Blocker = new int[count];
+        Array.Fill(Blocker, -1);
         Array.Fill(Block, -1);
         Array.Fill(DropSlot, -1);
         Array.Fill(Crew, -1);
+    }
+
+    /// <summary>Place les haleurs devant le traîneau, corde tendue (mise en place, anciennes sauvegardes).</summary>
+    public void Straighten(int s, float rope)
+    {
+        LeadX[s] = X[s] + DirX[s] * rope; LeadY[s] = Y[s] + DirY[s] * rope;
+        HeadX[s] = DirX[s]; HeadY[s] = DirY[s];
     }
 
     public int CrewOf(int s, int k) => Crew[s * CrewSize + k];

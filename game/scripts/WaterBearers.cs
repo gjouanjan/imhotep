@@ -71,7 +71,7 @@ public partial class WaterBearers : Node
     private void Update(Bearer b, int s, float alpha, float dt, Rect2 cull, bool surface)
     {
         var sl = _sim.Sledges;
-        var sledge = new Vector2(Mathf.Lerp(sl.PrevX[s], sl.X[s], alpha), Mathf.Lerp(sl.PrevY[s], sl.Y[s], alpha)) + _workers.Crowd.SledgeOffset(s);
+        var sledge = new Vector2(Mathf.Lerp(sl.PrevX[s], sl.X[s], alpha), Mathf.Lerp(sl.PrevY[s], sl.Y[s], alpha));
         var ahead = new Vector2(sl.DirX[s], sl.DirY[s]);
         // Toujours du côté éloigné du spectateur, pour ne cacher ni la pierre ni les cordes.
         var side = new Vector2(-ahead.Y, ahead.X);
@@ -80,7 +80,7 @@ public partial class WaterBearers : Node
 
         int block = sl.Block[s];
         bool wanted = block >= 0 && _sim.Blocks.State[block] == BlockState.Hauling && ahead != Vector2.Zero && sl.Z[s] < 0.02f
-            && OnSand(target) && OnSand(target - side * Side);
+            && OnSand(target) && OnSand(target - side * Side) && Free(s, target);
         if (wanted && (!b.Placed || b.Alpha <= 0f || b.At.DistanceTo(target) > 5f))
         {
             b.At = target;
@@ -141,6 +141,15 @@ public partial class WaterBearers : Node
 
     /// <summary>Direction de la grille correspondant à une image (0 à 7) : l'inverse de <see cref="Clip.Direction"/>.</summary>
     private static Vector2 PourDirection(int dir) => Vector2.FromAngle(Mathf.Pi / 4f - dir * Mathf.Pi / 4f);
+
+    /// <summary>Le verseur laisse la place quand un autre attelage passe tout près.</summary>
+    private bool Free(int s, Vector2 at)
+    {
+        var sl = _sim.Sledges;
+        for (int o = 0; o < sl.Count; o++)
+            if (o != s && (at.DistanceTo(new Vector2(sl.X[o], sl.Y[o])) < 0.8f || sl.CrewCount(o) > 0 && at.DistanceTo(new Vector2(sl.LeadX[o], sl.LeadY[o])) < 0.7f)) return false;
+        return true;
+    }
 
     /// <summary>On ne mouille que le sable et la piste : ni le dallage du quai, ni la rampe, ni la maçonnerie.</summary>
     private bool OnSand(Vector2 p)

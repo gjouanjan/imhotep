@@ -106,6 +106,10 @@ public partial class WorkerRenderer : Node
         var w = _workers;
         var role = w.Role[i];
         bool loaded = w.Carry[i] == -2;
+        if (w.State[i] == WorkerState.Pushing) return (_pull, 8f, -1); // penché en avant, il pousse
+        if (w.State[i] == WorkerState.InTeam && _sledges != null && w.Task[i] >= 0 && _sledges.State[w.Task[i]] == SledgeState.Unloading && (w.X[i] != w.PrevX[i] || w.Y[i] != w.PrevY[i]))
+            return (_walk, 10f, -1); // il fait le tour du traîneau, corde lâchée
+        if (Crowd.SteppingAside(i) != Vector2.Zero) return (_walk, 8f, -1);
         if (w.State[i] == WorkerState.InTeam)
             return w.X[i] != w.PrevX[i] || w.Y[i] != w.PrevY[i] ? (_pull, 10f, -1) : (_pullStand, 1f, -1);
         if (w.IsMoving(i)) return loaded ? (_carry, 10f, -1) : (_walk, 10f, -1);
@@ -196,10 +200,11 @@ public partial class WorkerRenderer : Node
     {
         var w = _workers;
         float dx = w.X[i] - w.PrevX[i], dy = w.Y[i] - w.PrevY[i];
-        if (_sledges != null && w.State[i] == WorkerState.InTeam && w.Task[i] >= 0)
+        if (_sledges != null && w.State[i] == WorkerState.InTeam && w.Task[i] >= 0 && Mathf.Abs(dx) + Mathf.Abs(dy) < 0.02f)
         {
-            dx = _sledges.DirX[w.Task[i]]; dy = _sledges.DirY[w.Task[i]];
+            dx = _sledges.HeadX[w.Task[i]]; dy = _sledges.HeadY[w.Task[i]];
         }
+        if (Crowd.SteppingAside(i) is var aside && aside != Vector2.Zero) { dx = aside.X; dy = aside.Y; }
         if (Mathf.Abs(dx) + Mathf.Abs(dy) < 0.004f) return;
         if (Clip.ShouldTurn(_dir[i], dx, dy)) _dir[i] = Clip.Direction(dx, dy);
     }
