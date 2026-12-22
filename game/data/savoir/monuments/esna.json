@@ -25,5 +25,6 @@
     { "certitude": "atteste", "texte": "Deux hymnes sont écrits presque uniquement avec des signes de béliers et de crocodiles." },
     { "certitude": "hypothese", "texte": "Le reste du temple dormirait encore sous les maisons." }
   ],
-  "sources": [ "Université de Tübingen, communiqué sur le plafond d'Esna, 16 octobre 2023", "Wikipédia (fr), « Temple de Khnoum (Esna) »", "Wikipedia (en), « Temple of Esna »", "Attalus.org, « The cryptographic hymns of Esna »" ]
+  "sources": [ "Université de Tübingen, communiqué sur le plafond d'Esna, 16 octobre 2023", "Wikipédia (fr), « Temple de Khnoum (Esna) »", "Wikipedia (en), « Temple of Esna »", "Attalus.org, « The cryptographic hymns of Esna »" ],
+  "images": ["esna_roberts"]
 }

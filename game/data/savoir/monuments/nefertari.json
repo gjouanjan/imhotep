@@ -23,5 +23,6 @@
     { "certitude": "hypothese", "texte": "Des genoux momifiés trouvés dans la tombe, étudiés en 2016, seraient ceux de Néfertari." },
     { "certitude": "discute", "texte": "L'origine de Néfertari : un objet au nom du roi Aÿ a fait rêver, mais aucun texte ne nomme ses parents." }
   ],
-  "sources": [ "Wikipédia (fr), « Tombe de Néfertari »", "Wikipédia (fr), « Vallée des Reines »", "Wikipedia (en), « Nefertari »" ]
+  "sources": [ "Wikipédia (fr), « Tombe de Néfertari »", "Wikipédia (fr), « Vallée des Reines »", "Wikipedia (en), « Nefertari »" ],
+  "images": ["nefertari_e615", "nefertari_e622"]
 }

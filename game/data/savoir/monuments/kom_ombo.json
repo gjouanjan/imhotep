@@ -24,5 +24,6 @@
     { "certitude": "discute", "texte": "Les fameux instruments : outils de médecin ou objets du culte ?" },
     { "certitude": "hypothese", "texte": "Un crocodile sacré aurait vécu dans un bassin du temple." }
   ],
-  "sources": [ "Wikipédia (fr), « Temple de Kôm Ombo »", "Wikipedia (en), « Temple of Kom Ombo »", "Ministère égyptien du Tourisme et des Antiquités, « Crocodile Museum »" ]
+  "sources": [ "Wikipédia (fr), « Temple de Kôm Ombo »", "Wikipedia (en), « Temple of Kom Ombo »", "Ministère égyptien du Tourisme et des Antiquités, « Crocodile Museum »" ],
+  "images": ["kom_ombo_roberts"]
 }

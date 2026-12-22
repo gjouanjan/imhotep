@@ -277,5 +277,104 @@
     "date": "vers 1870-1885",
     "source": "https://commons.wikimedia.org/wiki/File:Theban_region,_Valley_of_the_Kings,_19th_century_pictures,_F._Bonfils,_photo_1_of_8_-_Archivio_fotografico_Museo_Egizio,_Turin_INV05_003.jpg",
     "licence": "CC0 1.0"
+  },
+  {
+    "id": "ramesseum_belzoni",
+    "fichier": "ramesseum_belzoni.jpg",
+    "titre": "Belzoni fait haler le « jeune Memnon » jusqu'au Nil",
+    "auteur": "Agostino Aglio",
+    "date": "gravure de 1820, scène de 1816",
+    "source": "https://commons.wikimedia.org/wiki/File:Belzoni_memnon_halage_1816.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "esna_roberts",
+    "fichier": "esna_roberts.jpg",
+    "titre": "La salle à colonnes, en partie dégagée",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "dessin de novembre 1838",
+    "source": "https://commons.wikimedia.org/wiki/File:Temple_at_Esneh_Nov_25th_1838_-_David_Roberts,_R.A._LCCN2002717591.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "denderah_roberts",
+    "fichier": "denderah_roberts.jpg",
+    "titre": "Sous le portique de Dendérah",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "dessin de 1838",
+    "source": "https://commons.wikimedia.org/wiki/File:View_from_under_the_portico_of_the_Temple_of_Dendera_-_David_Roberts,_R.A._LCCN2002718686.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "nefertari_e615",
+    "fichier": "nefertari_e615.jpg",
+    "titre": "Néfertari présente des offrandes à Atoum",
+    "auteur": "Mission archéologique italienne (Museo Egizio, Turin)",
+    "date": "entre 1904 et 1935",
+    "source": "https://commons.wikimedia.org/wiki/File:Theban_region,_Valley_of_the_Queens,_QV_66,_Tomb_of_Nefertari,_1904-1935,_photo_113_of_227_-_Archivio_fotografico_Museo_Egizio,_Turin_E00615.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "nefertari_e622",
+    "fichier": "nefertari_e622.jpg",
+    "titre": "L'antichambre, l'année de la découverte",
+    "auteur": "Mission archéologique italienne (Museo Egizio, Turin)",
+    "date": "1904",
+    "source": "https://commons.wikimedia.org/wiki/File:Theban_region,_Valley_of_the_Queens,_QV_66,_Tomb_of_Nefertari,_1904,_photo_35_of_227_-_Archivio_fotografico_Museo_Egizio,_Turin_E00622.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "amarna_verte",
+    "fichier": "amarna_verte.jpg",
+    "titre": "Les oiseaux de la Chambre verte, palais Nord (copie peinte)",
+    "auteur": "Nina de Garis Davies",
+    "date": "XXᵉ siècle",
+    "source": "https://commons.wikimedia.org/wiki/File:Facsimile_painting_from_the_'Green_Room'_in_the_North_Palace_at_Amarna_MET_DT2845.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "sennedjem_met",
+    "fichier": "sennedjem_met.jpg",
+    "titre": "Sennedjem et sa femme aux champs de l'au-delà (copie peinte)",
+    "auteur": "Charles K. Wilkinson",
+    "date": "1922",
+    "source": "https://commons.wikimedia.org/wiki/File:Sennedjem_and_Iineferti_in_the_Fields_of_Iaru_MET_DT11771.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "sekhmet_met",
+    "fichier": "sekhmet_met.jpg",
+    "titre": "Une des statues de Sekhmet du roi",
+    "auteur": "The Metropolitan Museum of Art",
+    "date": "vers 1390-1352 av. J.-C.",
+    "source": "https://commons.wikimedia.org/wiki/File:Statue_of_the_Goddess_Sakhmet_MET_DP317907.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "luxor_roberts",
+    "fichier": "luxor_roberts.jpg",
+    "titre": "La grande entrée de Louxor",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "lithographie de 1846",
+    "source": "https://commons.wikimedia.org/wiki/File:Grand_entrance_to_the_Temple_of_Luxor_-_David_Roberts,_R.A._LCCN2002718698.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "memnon_roberts",
+    "fichier": "memnon_roberts.jpg",
+    "titre": "Les colosses pendant la crue du Nil",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "lithographie de 1846",
+    "source": "https://commons.wikimedia.org/wiki/File:Statues_of_Memnon_at_Thebes,_during_the_inundation_-_David_Roberts,_R.A._LCCN2002718696.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "kom_ombo_roberts",
+    "fichier": "kom_ombo_roberts.jpg",
+    "titre": "Kôm Ombo ensablé",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "dessin de novembre 1838",
+    "source": "https://commons.wikimedia.org/wiki/File:Kom_Ombo_Nov_16th_1838_-_David_Roberts,_R.A._LCCN2002717573.jpg",
+    "licence": "Domaine public"
   }
 ]

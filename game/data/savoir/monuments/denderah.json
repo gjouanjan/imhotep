@@ -25,5 +25,6 @@
     { "certitude": "discute", "texte": "On l'a cru vieux de milliers d'années. La lecture des noms royaux et l'astronomie ont clos la querelle." },
     { "certitude": "atteste", "texte": "Les prétendues « ampoules » des cryptes montrent un serpent sortant d'une fleur de lotus : c'est un mythe de création." }
   ],
-  "sources": [ "Wikipedia (en), « Dendera Temple complex »", "Wikipédia (fr), « Temple d'Hathor (Dendérah) »", "Wikipédia (fr), « Zodiaque de Dendérah »" ]
+  "sources": [ "Wikipedia (en), « Dendera Temple complex »", "Wikipédia (fr), « Temple d'Hathor (Dendérah) »", "Wikipédia (fr), « Zodiaque de Dendérah »" ],
+  "images": ["denderah_roberts"]
 }

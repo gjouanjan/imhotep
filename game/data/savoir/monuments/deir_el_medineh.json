@@ -24,5 +24,6 @@
     { "certitude": "atteste", "texte": "Le papyrus de la grève est conservé à Turin." },
     { "certitude": "hypothese", "texte": "Le village aurait été fondé sous Thoutmosis Ier, qui crée l'équipe des tombes royales." }
   ],
-  "sources": [ "Wikipédia (fr), « Deir el-Médineh »", "Wikipédia (fr), « Ramsès III »", "Wikipedia (en), « TT1 »" ]
+  "sources": [ "Wikipédia (fr), « Deir el-Médineh »", "Wikipédia (fr), « Ramsès III »", "Wikipedia (en), « TT1 »" ],
+  "images": ["sennedjem_met"]
 }

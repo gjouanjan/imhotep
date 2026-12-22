@@ -26,5 +26,6 @@
     { "certitude": "hypothese", "texte": "Un premier sanctuaire plus modeste a sans doute précédé le temple de Sésostris Ier." },
     { "certitude": "simplification", "texte": "Le jeu résume deux mille ans de travaux en un seul projet." }
   ],
-  "sources": [ "Wikipedia (en), « Karnak »", "Wikipédia (fr), « Karnak »", "Wikipédia (fr), « Enceinte d'Amon-Rê »", "Wikipédia (fr), « Georges Legrain »", "Wikipedia (en), « White Chapel »" ]
+  "sources": [ "Wikipedia (en), « Karnak »", "Wikipédia (fr), « Karnak »", "Wikipédia (fr), « Enceinte d'Amon-Rê »", "Wikipédia (fr), « Georges Legrain »", "Wikipedia (en), « White Chapel »" ],
+  "images": ["karnak_good", "karnak_braun"]
 }

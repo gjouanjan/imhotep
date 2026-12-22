@@ -24,5 +24,6 @@
     { "certitude": "hypothese", "texte": "Le son viendrait de la pierre fendue, humide de rosée et chauffée par le soleil." },
     { "certitude": "discute", "texte": "D'où vient la pierre ? De Gebel el-Ahmar, près du Caire, selon la plupart des spécialistes." }
   ],
-  "sources": [ "Wikipedia (en), « Colossi of Memnon »", "Wikipédia (fr), « Colosses de Memnon »" ]
+  "sources": [ "Wikipedia (en), « Colossi of Memnon »", "Wikipédia (fr), « Colosses de Memnon »" ],
+  "images": ["memnon_roberts"]
 }

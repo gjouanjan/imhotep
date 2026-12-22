@@ -25,5 +25,6 @@
     { "certitude": "hypothese", "texte": "Le cœur du temple aurait été renversé par des séismes, puis exploité comme carrière." },
     { "certitude": "discute", "texte": "Qadesh : Ramsès raconte une victoire, les Hittites aussi. Ce fut plutôt un match nul." }
   ],
-  "sources": [ "Wikipédia (fr), « Ramesséum »", "Wikipedia (en), « Ramesseum »" ]
+  "sources": [ "Wikipédia (fr), « Ramesséum »", "Wikipedia (en), « Ramesseum »" ],
+  "images": ["ramesseum_belzoni"]
 }

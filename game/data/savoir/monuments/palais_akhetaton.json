@@ -23,5 +23,6 @@
     { "certitude": "hypothese", "texte": "Le palais Nord aurait appartenu à une reine, puis à la princesse Mérytaton." },
     { "certitude": "discute", "texte": "Où vivait vraiment le roi ? Beaucoup pensent au palais de la rive nord, plus à l'écart." }
   ],
-  "sources": [ "Wikipédia (fr), « Tell el-Amarna »", "Amarna Project, « North Palace »" ]
+  "sources": [ "Wikipédia (fr), « Tell el-Amarna »", "Amarna Project, « North Palace »" ],
+  "images": ["amarna_verte"]
 }

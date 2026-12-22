@@ -24,5 +24,6 @@
     { "certitude": "hypothese", "texte": "Les statues de Sekhmet, déesse des maladies, devaient peut-être protéger un roi souffrant." },
     { "certitude": "discute", "texte": "La date et l'ampleur du séisme." }
   ],
-  "sources": [ "Wikipédia (fr), « Kôm el-Hettan »", "Wikipédia (fr), « Colosses de Memnon »" ]
+  "sources": [ "Wikipédia (fr), « Kôm el-Hettan »", "Wikipédia (fr), « Colosses de Memnon »" ],
+  "images": ["sekhmet_met"]
 }

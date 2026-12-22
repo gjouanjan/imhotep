@@ -25,5 +25,6 @@
     { "certitude": "hypothese", "texte": "Le temple aurait servi à renouveler chaque année la part divine du roi." },
     { "certitude": "discute", "texte": "Pourquoi enterrer les statues ? Pour faire de la place, ou pour les protéger." }
   ],
-  "sources": [ "Wikipédia (fr), « Temple d'Amon (Louxor) »", "Wikipedia (en), « Luxor Temple »" ]
+  "sources": [ "Wikipédia (fr), « Temple d'Amon (Louxor) »", "Wikipedia (en), « Luxor Temple »" ],
+  "images": ["luxor_roberts"]
 }
