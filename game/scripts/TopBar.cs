@@ -34,7 +34,7 @@ public partial class TopBar : CanvasLayer
         var row = new HBoxContainer();
         bar.AddChild(row);
         _left = new HBoxContainer();
-        _left.AddThemeConstantOverride("separation", 6);
+        _left.AddThemeConstantOverride("separation", 5);
         row.AddChild(_left);
         row.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
         _right = new HBoxContainer();
@@ -94,9 +94,13 @@ public partial class TopBar : CanvasLayer
     }
 
     /// <summary>« Vers 2560 av. J.-C. - Règne de Khéops ».</summary>
-    public void SetReign(string text)
+    public void SetReign(string text, string tip = "")
     {
-        _reign.Text = WoodStyle.Caps(text);
+        _reign.TooltipText = tip;
+        _reign.MouseFilter = tip.Length > 0 ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
+        text = WoodStyle.Caps(text);
+        if (_reign.Text == text) return;
+        _reign.Text = text;
         // La plaque se resserre vers le bas : un long nom de règne s'écrit plus petit.
         int size = 17;
         while (size > 12 && WoodStyle.Heading.GetStringSize(_reign.Text, HorizontalAlignment.Left, -1, size).X > 272) size--;
@@ -108,7 +112,7 @@ public partial class TopBar : CanvasLayer
     {
         if (!CampaignSession.Definition.Has(monumentId)) return "";
         var m = CampaignSession.Definition.Monument(monumentId);
-        return m.Pharaoh.Length == 0 ? m.DateText : $"{m.DateText} - Règne {(m.Pharaoh[0] is 'A' or 'E' or 'I' or 'O' or 'U' or 'H' or 'Â' ? "d'" : "de ")}{m.Pharaoh}";
+        return m.Pharaoh.Length == 0 ? m.DateText : $"{m.DateText} - {ReignOf(m.Pharaoh)}";
     }
 
     public void AddStock(string icon, string tip, Func<string> value)
@@ -125,6 +129,19 @@ public partial class TopBar : CanvasLayer
         (_clock, _speeds, _speed, _setSpeed) = (clock, speeds, get, set);
         _fastest.TooltipText = $"Vitesse la plus rapide (×{speeds[^1]})";
     }
+
+    /// <summary>Aide de la date (saison, durée du chantier), relue à chaque rafraîchissement.</summary>
+    public Func<string>? ClockTip;
+
+    /// <summary>« Djéser » donne « Règne de Djéser », « Aménophis » donne « Règne d'Aménophis ».</summary>
+    private static string ReignOf(string pharaoh) => $"Règne {(pharaoh[0] is 'A' or 'E' or 'I' or 'O' or 'U' or 'H' or 'Â' ? "d'" : "de ")}{pharaoh}";
+
+    /// <summary>« An 14 - Règne de Djéser », pour un chantier qui suit le calendrier.</summary>
+    public static string Reign(string monumentId, int year) =>
+        CampaignSession.Definition.Has(monumentId) && CampaignSession.Definition.Monument(monumentId).Pharaoh is { Length: > 0 } p ? $"An {year} - {ReignOf(p)}" : $"An {year}";
+
+    /// <summary>« 4 400 », puis « 22 k » au-delà de dix mille : la pastille garde sa largeur.</summary>
+    public static string Count(float n) => n >= 10000 ? $"{n / 1000:0} k" : n >= 1000 ? $"{(int)n / 1000} {(int)n % 1000:000}" : $"{(int)n}";
 
     private void Set(int speed) { _setSpeed(speed); Mark(); }
 
@@ -145,6 +162,7 @@ public partial class TopBar : CanvasLayer
         Dim(_faster, now >= _speeds[^1]);
         Dim(_fastest, now >= _speeds[^1]);
         _time.Text = $"{(now == 0 ? "Pause" : $"×{now}")}  /  {_clock()}";
+        if (ClockTip != null) _time.TooltipText = ClockTip();
     }
 
     public override void _Process(double delta)

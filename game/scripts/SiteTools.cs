@@ -127,6 +127,8 @@ public partial class SiteTools : CanvasLayer
         var sim = _main.Sim;
         if (sim.Skills != null)
             while (sim.Skills.News.TryDequeue(out var news)) Announce(sim.Skills, news);
+        if (sim.Supply != null)
+            while (sim.Supply.News.TryDequeue(out var word)) Announce(WoodStyle.Picture(word.Bad ? "grain" : "stock_grain_1x1_lvl4", new Vector2(72, 72)), word.Title, word.Text, !word.Bad);
         _refresh -= delta;
         if (_refresh > 0) return;
         _refresh = 0.15;
@@ -162,19 +164,24 @@ public partial class SiteTools : CanvasLayer
 
     private void Announce(SkillState skills, SkillNews news)
     {
-        if (_quiet) return;
         var s = skills.Catalogue.Skills[news.Skill];
+        Announce(new SkillEmblem { Skill = s.Id, CustomMinimumSize = new Vector2(72, 72) }, news.Acquired ? $"Le chantier a compris : {s.Name}" : $"Essai manqué : {s.Name}", news.Text, news.Acquired);
+    }
+
+    private void Announce(Control picture, string title, string text, bool good)
+    {
+        if (_quiet) { picture.QueueFree(); return; }
         var card = KnowledgeTheme.Panel(KnowledgeTheme.PapyrusLight, 14);
         card.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         card.MouseFilter = Control.MouseFilterEnum.Ignore;
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 14);
         card.AddChild(row);
-        row.AddChild(new SkillEmblem { Skill = s.Id, CustomMinimumSize = new Vector2(72, 72) });
+        row.AddChild(picture);
         var box = new VBoxContainer { CustomMinimumSize = new Vector2(440, 0) };
         row.AddChild(box);
-        box.AddChild(KnowledgeTheme.Label(news.Acquired ? $"Le chantier a compris : {s.Name}" : $"Essai manqué : {s.Name}", 22, news.Acquired ? KnowledgeTheme.GoldDark : KnowledgeTheme.Alert, KnowledgeTheme.TitleFont));
-        box.AddChild(KnowledgeTheme.Label(news.Text, 18, KnowledgeTheme.Ink, wrap: true));
+        box.AddChild(KnowledgeTheme.Label(title, 22, good ? KnowledgeTheme.GoldDark : KnowledgeTheme.Alert, KnowledgeTheme.TitleFont));
+        box.AddChild(KnowledgeTheme.Label(text, 18, KnowledgeTheme.Ink, wrap: true));
         _toasts.AddChild(card);
         var t = card.CreateTween();
         card.Modulate = Colors.Transparent;

@@ -124,6 +124,11 @@ public static class WoodStyle
         t.SetStylebox("panel", "PanelContainer", Panel());
         Dress((state, box) => t.SetStylebox(state, "Button", box), (state, c) => t.SetColor(state, "Button", c), false, 12, 5);
         t.SetFont("font", "Button", Heading);
+        // Bulles d'aide : même bois sombre que les pastilles, bordé d'or.
+        t.SetStylebox("panel", "TooltipPanel", MapStyle.Box(new Color("3a2415", 0.97f), Border, 2, 9));
+        t.SetColor("font_color", "TooltipLabel", Text);
+        t.SetFont("font", "TooltipLabel", Body);
+        t.SetFontSize("font_size", "TooltipLabel", 16);
         var line = new StyleBoxLine { Color = new Color(Border, 0.6f), Thickness = 1 };
         t.SetStylebox("separator", "HSeparator", line);
         t.SetStylebox("separator", "VSeparator", new StyleBoxLine { Color = new Color(Border, 0.6f), Thickness = 1, Vertical = true });

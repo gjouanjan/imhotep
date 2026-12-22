@@ -37,7 +37,7 @@ public partial class WorkerRenderer : Node
     private readonly Clip _walk = C("ouvrier_walk"), _carry = C("porteur_carry"), _pull = C("tireur_pull"), _pullStand = C("tireur_stand"),
         _idle = C("ouvrier_idle"), _eat = C("ouvrier_eat"), _sleep = C("ouvrier_sleep"), _pound = C("tailleur_pound"), _chisel = C("tailleur_chisel"),
         _lever = C("ouvrier_lever"), _mortar = C("ouvrier_mortar"), _trowel = C("ouvrier_trowel"), _load = C("porteur_load"), _unload = C("porteur_unload"),
-        _dig = C("excavateur_dig"), _scoop = C("excavateur_scoop"), _paint = C("peintre_paint"), _celebrate = C("ouvrier_celebrate"),
+        _dig = C("excavateur_dig"), _scoop = C("excavateur_scoop"), _paint = C("peintre_paint"), _knead = C("boulanger_knead"), _celebrate = C("ouvrier_celebrate"),
         _tailorStand = C("tailleur_stand"), _porterStand = C("porteur_stand"), _diggerStand = C("excavateur_stand"), _painterStand = C("peintre_stand");
 
     public int VisibleCount { get; private set; }
@@ -124,6 +124,7 @@ public partial class WorkerRenderer : Node
             case WorkerState.Finishing: return (_trowel, 6f, 1);
             case WorkerState.Digging: case WorkerState.Excavating: return (_dig, 7f, -1);
             case WorkerState.Filling: case WorkerState.LoadingRubble: return (role == Role.Digger ? _scoop : _load, 4f, -1);
+            case WorkerState.Baking: return i % 4 == 0 ? (_load, 4f, -1) : (_knead, 5f, 1 + i % 2 * 6);
             case WorkerState.TakingSupplies: return (_load, 4f, -1);
             case WorkerState.Tipping: case WorkerState.Unloading: case WorkerState.Dumping: return (_unload, 5f, -1);
             // Un essai : on soulève, on frappe, on tire, on attend le verdict.
