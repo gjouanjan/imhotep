@@ -11,11 +11,13 @@ public partial class IsoCamera : Camera2D
     public const float MinZoom = 0.12f;
     public const float MaxZoom = 3f;
     /// <summary>Crans de la molette : ×1, ×2 et ×3 affichent les sprites au pixel près.</summary>
-    private static readonly float[] Steps = { 0.12f, 0.16f, 0.2f, 0.25f, 0.3f, 0.36f, 0.43f, 0.5f, 0.6f, 0.75f, 0.87f, 1f, 1.25f, 1.5f, 2f, 2.5f, 3f, 4f, 5.5f, 7.5f, 10f };
+    private static readonly float[] Steps = { 0.06f, 0.09f, 0.12f, 0.16f, 0.2f, 0.25f, 0.3f, 0.36f, 0.43f, 0.5f, 0.6f, 0.75f, 0.87f, 1f, 1.25f, 1.5f, 2f, 2.5f, 3f, 4f, 5.5f, 7.5f, 10f };
     /// <summary>Zoom le plus fort permis ; la coupe d'une pyramide va au-delà, pour approcher les petites salles.</summary>
     public float Closest = Nearest;
     /// <summary>À l'échelle réelle, il faut s'approcher davantage pour voir travailler les hommes.</summary>
     public static float Nearest => Iso.Figure < 1f ? 7.5f : MaxZoom;
+    /// <summary>Zoom le plus faible permis ; KV20, qui descend de près de 100 m, demande plus de recul.</summary>
+    public float Farthest = MinZoom;
     public float TargetZoom = 0.5f;
     public bool UserControl = true;
     private bool _dragging;
@@ -42,7 +44,7 @@ public partial class IsoCamera : Camera2D
 
     /// <summary>Un cran de zoom : 1 pour approcher, -1 pour reculer.</summary>
     public void Step(int way) => TargetZoom = way > 0
-        ? Math.Min(Closest, Steps.FirstOrDefault(s => s > TargetZoom + 0.001f, Closest)) : Steps.LastOrDefault(s => s < TargetZoom - 0.001f, MinZoom);
+        ? Math.Min(Closest, Steps.FirstOrDefault(s => s > TargetZoom + 0.001f, Closest)) : Steps.LastOrDefault(s => s >= Farthest && s < TargetZoom - 0.001f, Farthest);
 
     public override void _UnhandledInput(InputEvent @event)
     {
