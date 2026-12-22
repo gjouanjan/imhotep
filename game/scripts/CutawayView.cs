@@ -12,7 +12,7 @@ public enum SiteView { Outside = 0, Cutaway = 1, Inside = 2 }
 public partial class CutawayView : Node2D
 {
     /// <summary>Taille des appartements dans la vue en coupe, et distance sous le monument.</summary>
-    private const float Small = 0.5f, Drop = 560, Thick = 54;
+    private const float Small = 0.5f, Drop = 700, Thick = 54;
 
     private Main _main = null!;
     private Slab _slab = null!;
@@ -134,7 +134,7 @@ public partial class CutawayView : Node2D
         float x0 = plan.TileX0 - 3, y0 = plan.TileY0 - 6;
         for (int c = 0; c < site.RampColumns; c++)
             if (site.RampTop[c] > site.RampBase[c]) { x0 = Math.Min(x0, (site.RampMinX + c) / 2 - 2); break; }
-        return new Vector4(x0, y0, plan.TileX0 + plan.TileW + 3, plan.TileY0 + plan.TileD + 3);
+        return new Vector4(x0, y0, plan.TileX0 + plan.TileW + 3, plan.TileY0 + plan.TileD + 2);
     }
 
     /// <summary>Tranche de la dalle et puits qui descend jusqu'aux salles.</summary>

@@ -301,7 +301,7 @@ public partial class InteriorRenderer : Node2D
         var (px, py, _) = _sim.Grid.Coords(_sim.RoomCells[0][0]);
         _ladder = SpriteBank.NewSprite("scaffold_1x1_ladder_full", Iso.ToScreen(px + 4.5f, py + 0.6f));
         _entities.AddChild(_ladder);
-        Put("rope_coils", px + 0.7f, py + 4.4f, _sim.RoomCells[0][^1], false);
+        Put("stock_rope_1x1_lvl2", px + 0.7f, py + 4.4f, _sim.RoomCells[0][^1], false);
         Put("tool_basket", px + 5.3f, py + 4.7f, _sim.RoomCells[0][^1], false);
     }
 

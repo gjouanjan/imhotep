@@ -65,11 +65,24 @@ public partial class BlockRenderer : Node
         foreach (int key in _toRebuild) Rebuild(key);
     }
 
+    /// <summary>Teinte de chaque projet sur la tranche ouverte : mastaba, quatre gradins, six gradins.</summary>
+    public static readonly Color[] StageTints = { new("ffb893"), new("ffe39a"), new("f4f6f6") };
+    public static Color StageTint(int stage, int stages) => StageTints[Math.Clamp(stage + StageTints.Length - stages, 0, StageTints.Length - 1)];
+
+    private int _cutRow = int.MaxValue;
+    /// <summary>Monument ouvert : les blocs dont BY atteint cette rangée ne sont plus dessinés, et la tranche montre les projets successifs.</summary>
+    public int CutRow
+    {
+        get => _cutRow;
+        set { if (_cutRow != value) { _cutRow = value; _blocks.MarkAllDirty(); } }
+    }
+
     private bool IsSolid(int bx, int by, int layer)
     {
         int c = bx - _site.RampMinX;
         if (c >= 0 && c < _site.RampColumns && by >= _site.BandY0 && by < _site.BandY0 + _site.BandWidth
             && layer >= _site.RampBase[c] && layer < _site.RampTop[c]) return true;
+        if (by >= _cutRow) return false;
         int id = _plan.BlockIdAt(bx, by, layer);
         return id >= 0 && _blocks.IsInMonument(id);
     }
@@ -128,12 +141,13 @@ public partial class BlockRenderer : Node
         _voxels.Clear();
         foreach (int id in _blocks.BlocksInSlice(key))
         {
-            if (!_blocks.IsInMonument(id) || IsBuried(_blocks.BX[id], _blocks.BY[id], _blocks.Layer[id])) continue;
+            if (_blocks.BY[id] >= _cutRow || !_blocks.IsInMonument(id) || IsBuried(_blocks.BX[id], _blocks.BY[id], _blocks.Layer[id])) continue;
             float q = _blocks.Quality[id] / 255f;
             int bx = _blocks.BX[id], by = _blocks.BY[id], layer = _blocks.Layer[id];
             var tint = Colors.White.Darkened((1f - q) * 0.16f);
+            if (by == _cutRow - 1) tint *= StageTint(_plan.Courses[_blocks.Course[id]].Stage, _plan.Stages.Count);
             // Le parement garde une taille grossière tant qu'il n'est pas dressé.
-            _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, BlockArt.Stone(bx, by, layer, _blocks.Casing[id], _blocks.State[id] == BlockState.Finished), InShade(bx, by, layer)));
+            _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, BlockArt.Stone(bx, by, layer, _blocks.Casing[id], _blocks.State[id] == BlockState.Finished), by != _cutRow - 1 && InShade(bx, by, layer)));
         }
         if (_ramp.TryGetValue(key, out var ramp)) _voxels.AddRange(ramp);
         if (_voxels.Count == 0 && !_slices.ContainsKey(key)) return;

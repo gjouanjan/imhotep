@@ -47,6 +47,8 @@ public partial class WorkerRenderer : Node
     public float LayerPx { get; set; } = Iso.BlockLayerH;
     /// <summary>Hauteur dessinée du sol à un endroit donné, si elle diffère de celle de la simulation (pente de la rampe).</summary>
     public Func<float, float, float?>? Slope { get; set; }
+    /// <summary>Ce qui se tient sur la partie retirée du monument ouvert n'est pas dessiné (x, y, hauteur).</summary>
+    public Func<float, float, float, bool>? Hidden { get; set; }
     /// <summary>Écarte les personnages qui se superposent.</summary>
     public Crowd Crowd { get; private set; } = null!;
     /// <summary>Chantier achevé : les ouvriers libres font la fête.</summary>
@@ -143,7 +145,7 @@ public partial class WorkerRenderer : Node
                 continue;
             }
             var (ground, z) = Interpolated(i, alpha);
-            if (!cull.HasPoint(ground - new Vector2(0, z * LayerPx)))
+            if (!cull.HasPoint(ground - new Vector2(0, z * LayerPx)) || Hidden != null && Hidden(w.X[i], w.Y[i], z))
             {
                 if (_shown[i]) { _shown[i] = false; s.Visible = false; }
                 continue;

@@ -13,6 +13,7 @@ namespace Imhotep.Game;
 public partial class LogisticsRenderer : Node
 {
     private Simulation.Simulation _sim = null!;
+    private Sprite2D[] _trial = Array.Empty<Sprite2D>();
     private WorkerRenderer _workers = null!;
     private Node2D _ySort = null!;
     private Color[] _materialTint = Array.Empty<Color>();
@@ -69,6 +70,15 @@ public partial class LogisticsRenderer : Node
         _pits = sim.Site.QuarrySlots.Select(q => SpriteBank.NewSprite("quarry_1x1_extract01", Iso.ToScreen(q.X, q.Y))).ToArray();
         foreach (var p in _pits) { p.UseParentMaterial = false; p.ZIndex = -5; AddChild(p); }
 
+        // Aire d'essai : traîneau chargé, levier, gravats et contremaître, le temps d'un essai.
+        if (sim.Skills != null)
+        {
+            var (tx, ty) = sim.TrialGround;
+            (string name, float x, float y)[] set = { ("sledge_block", 0, 0), ("stock_rubble_1x1_lvl2", -1.6f, 0.9f), ("stock_rope_1x1_lvl2", 0.9f, -1.5f), ("tool_water_jar", 1.4f, 1.3f), ("contremaitre_order_s_0", 1.9f, 0.1f) };
+            _trial = set.Select(p => SpriteBank.NewSprite(p.name, Iso.ToScreen(tx + p.x, ty + p.y))).ToArray();
+            foreach (var p in _trial) { p.Visible = false; _ySort.AddChild(p); }
+        }
+
         _selection = new Sprite2D
         {
             Texture = SpriteBank.Mipmapped("blocs"), Centered = false, ZIndex = 100, Visible = false, RegionEnabled = true,
@@ -76,6 +86,9 @@ public partial class LogisticsRenderer : Node
         };
         AddChild(_selection);
     }
+
+    /// <summary>Voir <see cref="WorkerRenderer.Hidden"/>.</summary>
+    public Func<float, float, float, bool>? Hidden { get; set; }
 
     /// <summary>Matériau des fronts de carrière, qui ne sont pas triés avec le reste (vue en coupe).</summary>
     public Material? GroundMaterial { set { foreach (var p in _pits) p.Material = value; } }
@@ -94,7 +107,7 @@ public partial class LogisticsRenderer : Node
         {
             var sp = _sledges[s];
             var (ground, z) = SledgeAt(s, alpha);
-            bool vis = surface && cull.HasPoint(ground);
+            bool vis = surface && cull.HasPoint(ground) && !(Hidden != null && Hidden(sl.X[s], sl.Y[s], z));
             sp.Visible = vis;
             if (!vis) continue;
             sp.Position = ground + new Vector2(0, z * WorkerRenderer.SortPerLayer);
@@ -129,7 +142,7 @@ public partial class LogisticsRenderer : Node
                 // Sur un traîneau ou sous le ciseau du carrier, le bloc fait partie de l'image du traîneau ou de l'ouvrier.
                 if (_sim.Blocks.State[b] is BlockState.Hauling or BlockState.Quarrying) continue;
                 var (ground, z, _) = BlockScreen(b, alpha);
-                if (!cull.HasPoint(ground)) continue;
+                if (!cull.HasPoint(ground) || Hidden != null && Iso.ToGrid(ground) is var at && Hidden(at.X, at.Y, z)) continue;
                 if (n == _blockPool.Count)
                 {
                     var spr = SpriteBank.NewSprite();
@@ -163,6 +176,14 @@ public partial class LogisticsRenderer : Node
             int b = site.QuarrySlotBlock[k];
             int step = b < 0 ? 1 : _sim.Blocks.State[b] != BlockState.Quarrying ? 4 : _sim.Blocks.Progress[b] < 0.3f ? 2 : 3;
             if (surface) SpriteBank.Show(_pits[k], SpriteBank.Get($"quarry_1x1_extract0{step}"));
+        }
+
+        if (_trial.Length > 0)
+        {
+            bool on = surface && _sim.Skills is { Trial: >= 0 };
+            foreach (var p in _trial) p.Visible = on;
+            var order = SpriteBank.Frames("contremaitre_order_s");
+            if (on) SpriteBank.Show(_trial[^1], order[(int)(_sim.GameSeconds * 5) % order.Length]);
         }
 
         // Bloc sélectionné.
