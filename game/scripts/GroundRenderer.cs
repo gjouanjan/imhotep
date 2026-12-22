@@ -29,7 +29,7 @@ public partial class GroundRenderer : Node2D
             Texture = ArtFactory.GroundAtlas(),
             TextureRegionSize = new Vector2I(Iso.TileW, Iso.TileH),
         };
-        for (int i = 0; i < 8; i++) source.CreateTile(new Vector2I(i, 0));
+        for (int i = 0; i < ArtFactory.GroundTileCount; i++) source.CreateTile(new Vector2I(i, 0));
         tileSet.AddSource(source, 0);
 
         SurfaceLayer = new TileMapLayer { TileSet = tileSet, Name = "Surface" };
@@ -78,6 +78,9 @@ public partial class GroundRenderer : Node2D
         Terrain.Dump => ArtFactory.GroundTile.Dump,
         Terrain.Monument => ArtFactory.GroundTile.Monument,
         Terrain.Shaft => ArtFactory.GroundTile.Shaft,
+        Terrain.Yard => ArtFactory.GroundTile.Yard,
+        Terrain.Quay => ArtFactory.GroundTile.Quay,
+        Terrain.RampZone => ArtFactory.GroundTile.RampZone,
         _ => ArtFactory.GroundTile.Sand,
     };
 }

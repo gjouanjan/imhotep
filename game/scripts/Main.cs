@@ -2,15 +2,18 @@ using System.Diagnostics;
 using System.Globalization;
 using Godot;
 using Imhotep.Simulation.Core;
+using Imhotep.Simulation.Monuments;
 using Imhotep.Simulation.Save;
+using Imhotep.Simulation.World;
 
 namespace Imhotep.Game;
 
 /// <summary>
-/// Point d'entrée du prototype. Construit la simulation, puis les couches de rendu :
-/// sol (TileMapLayer), entités triées en Y (blocs par lots + personnages), caméra et HUD.
+/// Point d'entrée du prototype Djéser. Charge la définition du monument (data/monuments/*.json),
+/// construit la simulation, puis les couches de rendu : sol (TileMapLayer), entités triées en Y
+/// (monument et rampe par lots, blocs en circulation, traîneaux, bateau, personnages), caméra et panneaux.
 ///
-/// Arguments (après « -- ») : --workers 500 --blocks 15000 --placed 0.8 --seed 1234 --bench 40
+/// Arguments (après « -- ») : --monument djeser --workers 220 --sledges 44 --prebuilt 0 --seed 1234 --bench 40
 /// </summary>
 public partial class Main : Node2D
 {
@@ -18,10 +21,12 @@ public partial class Main : Node2D
     public IsoCamera Camera { get; private set; } = null!;
     public BlockRenderer Blocks { get; private set; } = null!;
     public WorkerRenderer Workers { get; private set; } = null!;
+    public LogisticsRenderer Logistics { get; private set; } = null!;
 
     private GroundRenderer _ground = null!;
     private Node2D _entities = null!;
     private PerfHud _hud = null!;
+    private ConstructionHud _construction = null!;
     private bool _underground;
     private float _alpha;
     private string _lastSaveInfo = "";
@@ -34,25 +39,32 @@ public partial class Main : Node2D
     public override void _Ready()
     {
         var args = ParseArgs(OS.GetCmdlineUserArgs());
+        bool bench = args.ContainsKey("bench");
+        string monumentId = args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser";
         var config = new SimConfig
         {
-            Workers = GetInt(args, "workers", 500),
-            Blocks = GetInt(args, "blocks", 15000),
-            PlacedFraction = GetFloat(args, "placed", 0.8f),
+            Monument = LoadMonument(monumentId),
+            Workers = GetInt(args, "workers", bench ? 500 : 220),
+            Sledges = GetInt(args, "sledges", bench ? 60 : 44),
+            PrebuiltFraction = GetFloat(args, "prebuilt", bench ? 0.8f : 0f),
             Seed = (uint)GetInt(args, "seed", 1234),
         };
-        GD.Print($"Imhotep prototype : {config.Workers} personnages, {config.Blocks} blocs, graine {config.Seed}");
+        GD.Print($"Imhotep : {config.Monument.Name}, {config.Workers} personnages, {config.Sledges} traîneaux, graine {config.Seed}");
         var sw = Stopwatch.StartNew();
         Build(new Simulation.Simulation(config));
-        GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms");
+        GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
 
         Camera = new IsoCamera { Name = "Camera" };
         AddChild(Camera);
-        Camera.Position = Iso.ToScreen(Sim.MonumentTileX0 + Sim.MonumentTileSide / 2f, Sim.MonumentTileY0 + Sim.MonumentTileSide / 2f);
+        Camera.Position = Iso.ToScreen(Sim.Site.EntryX + 2f, Sim.Site.EntryY + 3f);
+        Camera.TargetZoom = bench ? 0.5f : 0.75f;
         Camera.MakeCurrent();
 
-        _hud = new PerfHud { Name = "Hud", ExtraLines = HudLines };
+        _hud = new PerfHud { Name = "Hud", ExtraLines = HudLines, Visible = bench };
         AddChild(_hud);
+        _construction = new ConstructionHud { Name = "Chantier" };
+        _construction.Init(this);
+        AddChild(_construction);
 
         if (args.TryGetValue("focus", out var focus))
             Camera.Position = focus switch
@@ -60,19 +72,42 @@ public partial class Main : Node2D
                 "carriere" => Iso.ToScreen(20, Sim.Config.MapHeight / 2f),
                 "galerie" => Iso.ToScreen(Sim.ShaftX + 6, Sim.ShaftY + 2),
                 "ensemble" => Iso.ToScreen(Sim.Config.MapWidth / 2f, Sim.Config.MapHeight / 2f),
+                "monument" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW / 2f, Sim.Plan.TileY0 + Sim.Plan.TileD / 2f),
+                "rampe" => Iso.ToScreen(Sim.Site.CorridorTiles.X0 + 2f, Sim.Site.BandCenterY),
+                "quai" => Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.EntryY),
                 _ => Camera.Position,
             };
 
-        if (args.ContainsKey("nohud")) _hud.Visible = false;
+        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; }
+        if (args.ContainsKey("perf")) _hud.Visible = true;
+        if (args.TryGetValue("speed", out var speedArg)) Sim.Speed = int.Parse(speedArg, CultureInfo.InvariantCulture);
+        if (args.TryGetValue("advance", out var adv))
+        {
+            // Avance rapide sans rendu (captures, démonstrations) : N secondes de jeu.
+            int ticks = (int)(float.Parse(adv, CultureInfo.InvariantCulture) * Sim.Config.TickRate);
+            for (int t = 0; t < ticks && !Sim.IsComplete; t++) Sim.Step();
+            Blocks.Refresh();
+        }
+
+        if (args.ContainsKey("select")) Logistics.SelectedBlock = GetInt(args, "select", -1);
+        if (args.ContainsKey("reload")) { QuickSave(); QuickLoad(); GD.Print(_lastSaveInfo); }
 
         if (args.TryGetValue("screenshot", out var shotPath)) CaptureLater(shotPath, GetFloat(args, "shot-delay", 3f), GetFloat(args, "zoom", 0.5f), args.ContainsKey("underground"));
 
         if (args.TryGetValue("bench", out var benchSeconds))
         {
-            var bench = new Benchmark { Name = "Benchmark" };
-            AddChild(bench);
-            bench.Init(this, float.Parse(benchSeconds, CultureInfo.InvariantCulture));
+            var benchmark = new Benchmark { Name = "Benchmark" };
+            AddChild(benchmark);
+            benchmark.Init(this, float.Parse(benchSeconds, CultureInfo.InvariantCulture));
         }
+    }
+
+    /// <summary>Lit une définition de monument fournie avec le jeu (res://data/monuments/&lt;id&gt;.json).</summary>
+    private static MonumentDefinition LoadMonument(string id)
+    {
+        string path = $"res://data/monuments/{id}.json";
+        if (!Godot.FileAccess.FileExists(path)) throw new FileNotFoundException($"Monument introuvable : {path}");
+        return MonumentDefinition.FromJson(Godot.FileAccess.GetFileAsString(path));
     }
 
     /// <summary>(Re)construit les couches de rendu pour une simulation (au démarrage et au chargement).</summary>
@@ -82,6 +117,7 @@ public partial class Main : Node2D
         _entities?.QueueFree();
         Blocks?.QueueFree();
         Workers?.QueueFree();
+        Logistics?.QueueFree();
 
         Sim = sim;
         _ground = new GroundRenderer { Name = "Sol", ZIndex = -10 };
@@ -92,10 +128,13 @@ public partial class Main : Node2D
         AddChild(_entities);
         Blocks = new BlockRenderer { Name = "Blocs" };
         AddChild(Blocks);
-        Blocks.Init(sim.Blocks, _entities);
+        Blocks.Init(sim.Blocks, sim.Site, sim.Plan, _entities);
         Workers = new WorkerRenderer { Name = "Personnages" };
         AddChild(Workers);
         Workers.Init(sim.Workers, _entities);
+        Logistics = new LogisticsRenderer { Name = "Logistique" };
+        AddChild(Logistics);
+        Logistics.Init(sim, Workers, _entities);
         SetUnderground(_underground);
     }
 
@@ -106,6 +145,7 @@ public partial class Main : Node2D
         _ground.UndergroundLayer.Visible = on;
         Blocks.SetVisible(!on);
         Workers.Underground = on;
+        Logistics.Underground = on;
     }
 
     public override void _Process(double delta)
@@ -113,6 +153,7 @@ public partial class Main : Node2D
         _alpha = Sim.Advance(delta);
         Blocks.Refresh();
         Workers.UpdateSprites(_alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X);
+        Logistics.UpdateSprites(_alpha, Camera.VisibleWorldRect());
 
         _autosaveTimer -= delta;
         if (_autosaveTimer <= 0 && (_autosaveTask == null || _autosaveTask.IsCompleted))
@@ -129,6 +170,16 @@ public partial class Main : Node2D
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click)
+        {
+            Logistics.SelectedBlock = _underground ? -1 : PickBlock(GetGlobalMousePosition());
+            return;
+        }
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
+        {
+            Logistics.SelectedBlock = -1;
+            return;
+        }
         if (@event is not InputEventKey { Pressed: true, Echo: false } key) return;
         switch (key.Keycode)
         {
@@ -137,6 +188,8 @@ public partial class Main : Node2D
             case Key.Key1: Sim.Speed = 1; break;
             case Key.Key2: Sim.Speed = 2; break;
             case Key.Key3: Sim.Speed = 3; break;
+            case Key.Key4: Sim.Speed = 5; break;
+            case Key.Escape: Logistics.SelectedBlock = -1; break;
             case Key.F3: _hud.Visible = !_hud.Visible; break;
             case Key.F5: QuickSave(); break;
             case Key.F9: QuickLoad(); break;
@@ -169,6 +222,31 @@ public partial class Main : Node2D
         }
     }
 
+    /// <summary>Bloc sous la souris : d'abord les blocs en circulation, puis le monument de l'assise la plus haute vers le sol.</summary>
+    private int PickBlock(Vector2 world)
+    {
+        int best = -1;
+        float bestD = 22f * 22f / Math.Max(0.5f, Camera.Zoom.X);
+        foreach (int b in Sim.LooseBlocks)
+        {
+            var (ground, z, onSledge) = Logistics.BlockScreen(b, _alpha);
+            var center = ground - new Vector2(0, z * Iso.BlockLayerH + Iso.BlockLayerH / 2f + (onSledge ? 9 : 0));
+            float d = center.DistanceSquaredTo(world);
+            if (d < bestD) { bestD = d; best = b; }
+        }
+        if (best >= 0) return best;
+        for (int layer = Sim.Plan.Courses.Count - 1; layer >= 0; layer--)
+        {
+            // Le dessus d'un bloc de l'assise « layer » est décalé de (layer + 1) × 24 px vers le haut.
+            var g = Iso.ToGrid(world + new Vector2(0, (layer + 1) * Iso.BlockLayerH));
+            int bx = (int)Mathf.Floor(g.X * 2f), by = (int)Mathf.Floor(g.Y * 2f);
+            if (Sim.Site.HeightAt(bx, by) != layer + 1) continue;
+            int id = Sim.Plan.BlockIdAt(bx, by, layer);
+            if (id >= 0 && Sim.Blocks.IsInMonument(id)) return id;
+        }
+        return -1;
+    }
+
     private string HudLines()
     {
         var st = Sim.Stats;
@@ -176,8 +254,8 @@ public partial class Main : Node2D
         return
             $"Simulation : tick {st.AvgTickMs:F3} ms (max {st.MaxTickMs:F2})   jeu {speed}   tick n° {Sim.Tick}\n" +
             $"Pathfinding : {st.LastPathCount} chemins ce tick, {st.PendingPaths} en attente, {st.PathsTotal} au total\n" +
-            $"Personnages : {Sim.Workers.Count} simulés, {Workers.VisibleCount} visibles, {Workers.AnimatedCount} animés cette image\n" +
-            $"Blocs : {Sim.Blocks.PlacedCount} posés / {Sim.Blocks.Count}, {Blocks.ChunkCount} chunks, {Blocks.LastRebuiltChunks} reconstruits\n" +
+            $"Personnages : {Sim.Workers.Count} simulés, {Workers.VisibleCount} visibles, {Workers.AnimatedCount} animés cette image ; {Sim.LooseBlocks.Count} blocs en circulation\n" +
+            $"Blocs : {Sim.Blocks.PlacedCount} posés / {Sim.Blocks.Count}, {Blocks.SliceCount} tranches, {Blocks.LastRebuiltSlices} reconstruites\n" +
             $"Galerie : {Sim.DugCells}/{Sim.DigPlan.Count} cases creusées   vue : {(_underground ? "souterrain" : "surface")}   zoom {Camera.Zoom.X:F2}\n" +
             (_lastSaveInfo.Length > 0 ? _lastSaveInfo + "\n" : "");
     }

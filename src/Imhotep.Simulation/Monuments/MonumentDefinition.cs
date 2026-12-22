@@ -1,0 +1,207 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Imhotep.Simulation.Monuments;
+
+public sealed class MonumentDefinitionException : Exception
+{
+    public IReadOnlyList<string> Errors { get; }
+    public MonumentDefinitionException(IReadOnlyList<string> errors)
+        : base("Définition de monument invalide :\n- " + string.Join("\n- ", errors)) => Errors = errors;
+}
+
+/// <summary>
+/// Définition d'un monument, lue depuis un fichier JSON (§18 : architecture data-driven).
+/// Ajouter un monument = écrire un nouveau fichier, sans toucher au code de simulation ni au rendu.
+/// Les clés JSON sont en français pour pouvoir être éditées sans connaître le code.
+///
+/// Unités : la « case bloc » est la moitié d'une tuile de sol (4 blocs par tuile). Une « assise » est
+/// une rangée horizontale de blocs ; un « gradin » regroupe plusieurs assises de même emprise.
+/// </summary>
+public sealed class MonumentDefinition
+{
+    public const int CurrentFormat = 1;
+
+    [JsonPropertyName("format")] public int Format { get; set; } = CurrentFormat;
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("nom")] public string Name { get; set; } = "";
+    [JsonPropertyName("periode")] public string Period { get; set; } = "";
+    [JsonPropertyName("lieu")] public string Location { get; set; } = "";
+    [JsonPropertyName("architecte")] public string Architect { get; set; } = "";
+    [JsonPropertyName("contexte")] public string Context { get; set; } = "";
+    [JsonPropertyName("echelle")] public string Scale { get; set; } = "";
+
+    /// <summary>Emprise au sol en blocs : largeur selon l'axe est-ouest (x), profondeur selon l'axe nord-sud (y).</summary>
+    [JsonPropertyName("base")] public BaseDef Base { get; set; } = new();
+
+    /// <summary>Gradins, du bas vers le haut.</summary>
+    [JsonPropertyName("gradins")] public List<StepDef> Steps { get; set; } = new();
+
+    /// <summary>Catalogue des matériaux utilisés par ce monument.</summary>
+    [JsonPropertyName("materiaux")] public Dictionary<string, MaterialDef> Materials { get; set; } = new();
+
+    /// <summary>Matériau du cœur et du parement (anneau extérieur de chaque assise).</summary>
+    [JsonPropertyName("pierres")] public StonesDef Stones { get; set; } = new();
+
+    [JsonPropertyName("rampe")] public RampDef Ramp { get; set; } = new();
+    [JsonPropertyName("techniques")] public TechniquesDef Techniques { get; set; } = new();
+    [JsonPropertyName("phases")] public List<PhaseDef> Phases { get; set; } = new();
+
+    public sealed class BaseDef
+    {
+        [JsonPropertyName("largeur")] public int Width { get; set; }
+        [JsonPropertyName("profondeur")] public int Depth { get; set; }
+    }
+
+    public sealed class StepDef
+    {
+        /// <summary>Nombre d'assises du gradin.</summary>
+        [JsonPropertyName("assises")] public int Courses { get; set; } = 1;
+        /// <summary>Recul, en blocs et de chaque côté, par rapport au gradin précédent (0 pour le premier).</summary>
+        [JsonPropertyName("retrait")] public int Setback { get; set; }
+    }
+
+    public sealed class MaterialDef
+    {
+        [JsonPropertyName("nom")] public string Name { get; set; } = "";
+        /// <summary>« carriere » : extrait sur place par les carriers ; « bateau » : livré par le Nil.</summary>
+        [JsonPropertyName("origine")] public string Origin { get; set; } = "carriere";
+        [JsonPropertyName("dimensions")] public string Dimensions { get; set; } = "";
+        [JsonPropertyName("poids_min")] public float WeightMin { get; set; } = 1f;
+        [JsonPropertyName("poids_max")] public float WeightMax { get; set; } = 1.5f;
+        /// <summary>Le parement de ce matériau doit être dressé (finition) après la pose.</summary>
+        [JsonPropertyName("finition")] public bool NeedsFinish { get; set; }
+        /// <summary>Couleur de teinte provisoire (#rrggbb), en attendant les sprites de la bible graphique.</summary>
+        [JsonPropertyName("couleur")] public string Color { get; set; } = "#e8dcc0";
+    }
+
+    public sealed class StonesDef
+    {
+        [JsonPropertyName("coeur")] public string Core { get; set; } = "";
+        [JsonPropertyName("parement")] public string Casing { get; set; } = "";
+    }
+
+    public sealed class RampDef
+    {
+        /// <summary>Seul « ouest » est géré pour l'instant (face tournée vers la carrière).</summary>
+        [JsonPropertyName("cote")] public string Side { get; set; } = "ouest";
+        /// <summary>Largeur de la rampe en blocs (paire).</summary>
+        [JsonPropertyName("largeur")] public int Width { get; set; } = 4;
+        /// <summary>Longueur horizontale, en blocs, pour monter d'une assise (3 = pente douce).</summary>
+        [JsonPropertyName("pente")] public int Run { get; set; } = 3;
+        /// <summary>Paniers de gravats pour élever une colonne de rampe d'une assise.</summary>
+        [JsonPropertyName("paniers_par_assise")] public int LoadsPerCourse { get; set; } = 2;
+    }
+
+    public sealed class TechniquesDef
+    {
+        /// <summary>Haleurs par traîneau.</summary>
+        [JsonPropertyName("equipage_traineau")] public int SledgeCrew { get; set; } = 3;
+        /// <summary>Tonnes tirées à pleine vitesse par haleur ; au-delà, le traîneau ralentit.</summary>
+        [JsonPropertyName("tonnes_par_haleur")] public float TonsPerHauler { get; set; } = 0.8f;
+        /// <summary>Facteur de vitesse d'un traîneau qui monte la rampe.</summary>
+        [JsonPropertyName("vitesse_en_montee")] public float UphillFactor { get; set; } = 0.55f;
+        [JsonPropertyName("bateau_periode_s")] public float BoatPeriod { get; set; } = 45f;
+        [JsonPropertyName("bateau_capacite")] public int BoatCapacity { get; set; } = 4;
+    }
+
+    public sealed class PhaseDef
+    {
+        [JsonPropertyName("id")] public string Id { get; set; } = "";
+        [JsonPropertyName("nom")] public string Name { get; set; } = "";
+        [JsonPropertyName("description")] public string Description { get; set; } = "";
+        /// <summary>« assises » (jusqu'à l'assise indiquée), « demontage_rampe » ou « acheve ».</summary>
+        [JsonPropertyName("type")] public string Type { get; set; } = "assises";
+        /// <summary>Pour le type « assises » : dernière assise (comptée à partir de 0) de la phase.</summary>
+        [JsonPropertyName("jusqu_a_assise")] public int UntilCourse { get; set; }
+    }
+
+    // ------------------------------------------------------------------ lecture
+
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        ReadCommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    /// <summary>Lit et valide une définition. Lève <see cref="MonumentDefinitionException"/> si elle est incohérente.</summary>
+    public static MonumentDefinition FromJson(string json)
+    {
+        MonumentDefinition? def;
+        try { def = JsonSerializer.Deserialize<MonumentDefinition>(json, Options); }
+        catch (JsonException e) { throw new MonumentDefinitionException(new[] { $"JSON illisible : {e.Message}" }); }
+        if (def is null) throw new MonumentDefinitionException(new[] { "Fichier vide." });
+        var errors = def.Validate();
+        if (errors.Count > 0) throw new MonumentDefinitionException(errors);
+        return def;
+    }
+
+    public string ToJson() => JsonSerializer.Serialize(this, Options);
+
+    /// <summary>Validation automatique (§18) : renvoie la liste des problèmes, vide si tout va bien.</summary>
+    public List<string> Validate()
+    {
+        var e = new List<string>();
+        if (Format != CurrentFormat) e.Add($"format {Format} non géré (attendu : {CurrentFormat}).");
+        if (string.IsNullOrWhiteSpace(Id)) e.Add("« id » manquant.");
+        if (string.IsNullOrWhiteSpace(Name)) e.Add("« nom » manquant.");
+        if (Base.Width < 2 || Base.Depth < 2 || Base.Width % 2 != 0 || Base.Depth % 2 != 0)
+            e.Add("« base » : largeur et profondeur doivent être paires et au moins 2 (4 blocs par tuile).");
+        if (Base.Width > 160 || Base.Depth > 160) e.Add("« base » : 160 blocs maximum par côté pour la carte du prototype.");
+        if (Steps.Count == 0) e.Add("« gradins » : au moins un gradin.");
+        int off = 0;
+        for (int s = 0; s < Steps.Count; s++)
+        {
+            var st = Steps[s];
+            if (st.Courses < 1) e.Add($"gradin {s + 1} : au moins une assise.");
+            if (st.Setback < 0) e.Add($"gradin {s + 1} : retrait négatif.");
+            if (s == 0 && st.Setback != 0) e.Add("le premier gradin doit avoir un retrait de 0.");
+            off += st.Setback;
+            if (Base.Width - 2 * off < 2 || Base.Depth - 2 * off < 2) e.Add($"gradin {s + 1} : les retraits cumulés font disparaître l'emprise.");
+        }
+        foreach (var (key, m) in Materials)
+        {
+            if (m.Origin is not ("carriere" or "bateau")) e.Add($"matériau « {key} » : origine « {m.Origin} » inconnue (carriere ou bateau).");
+            if (m.WeightMin <= 0 || m.WeightMax < m.WeightMin) e.Add($"matériau « {key} » : poids incohérents.");
+            if (!TryParseColor(m.Color, out _, out _, out _)) e.Add($"matériau « {key} » : couleur « {m.Color} » invalide (#rrggbb).");
+        }
+        if (!Materials.ContainsKey(Stones.Core)) e.Add($"« pierres.coeur » : matériau « {Stones.Core} » absent du catalogue.");
+        if (!Materials.ContainsKey(Stones.Casing)) e.Add($"« pierres.parement » : matériau « {Stones.Casing} » absent du catalogue.");
+        if (Ramp.Side != "ouest") e.Add("« rampe.cote » : seul « ouest » est géré pour l'instant.");
+        if (Ramp.Width < 2 || Ramp.Width % 2 != 0) e.Add("« rampe.largeur » : nombre pair d'au moins 2 blocs.");
+        if (Ramp.Run < 1) e.Add("« rampe.pente » : au moins 1.");
+        if (Ramp.LoadsPerCourse < 1) e.Add("« rampe.paniers_par_assise » : au moins 1.");
+        if (Ramp.Width > Base.Depth - 2 * off) e.Add("« rampe.largeur » : la rampe doit tenir dans la largeur du gradin sommital.");
+        if (Techniques.SledgeCrew < 1 || Techniques.SledgeCrew > 6) e.Add("« techniques.equipage_traineau » : entre 1 et 6.");
+        if (Techniques.TonsPerHauler <= 0) e.Add("« techniques.tonnes_par_haleur » : doit être positif.");
+        if (Techniques.UphillFactor <= 0 || Techniques.UphillFactor > 1) e.Add("« techniques.vitesse_en_montee » : entre 0 et 1.");
+        if (Techniques.BoatCapacity < 1) e.Add("« techniques.bateau_capacite » : au moins 1.");
+        if (Phases.Count == 0) e.Add("« phases » : au moins une phase.");
+        int courses = Steps.Sum(s => Math.Max(0, s.Courses));
+        int last = -1;
+        foreach (var p in Phases)
+        {
+            if (p.Type is not ("assises" or "demontage_rampe" or "acheve")) e.Add($"phase « {p.Id} » : type « {p.Type} » inconnu.");
+            if (p.Type == "assises")
+            {
+                if (p.UntilCourse <= last) e.Add($"phase « {p.Id} » : les assises doivent être croissantes d'une phase à l'autre.");
+                if (p.UntilCourse >= courses) e.Add($"phase « {p.Id} » : assise {p.UntilCourse} au-delà du sommet ({courses - 1}).");
+                last = p.UntilCourse;
+            }
+        }
+        if (courses > 0 && last != courses - 1) e.Add($"« phases » : la dernière phase d'assises doit finir à l'assise {courses - 1}.");
+        return e;
+    }
+
+    public static bool TryParseColor(string s, out float r, out float g, out float b)
+    {
+        r = g = b = 0;
+        if (s.Length != 7 || s[0] != '#') return false;
+        if (!int.TryParse(s.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int v)) return false;
+        r = ((v >> 16) & 0xFF) / 255f; g = ((v >> 8) & 0xFF) / 255f; b = (v & 0xFF) / 255f;
+        return true;
+    }
+}

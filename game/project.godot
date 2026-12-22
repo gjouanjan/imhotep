@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Imhotep - prototype technique"
-config/description="Micro-prototype : rendu isométrique, 500 personnages, 15 000 blocs, surface et souterrain."
+config/description="Prototype Djéser : construction pierre par pierre, rampe, traîneaux, carrière et bateau de Tourah."
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "C#")
 

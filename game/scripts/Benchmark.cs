@@ -29,13 +29,13 @@ public partial class Benchmark : Node
         _phaseDuration = Mathf.Max(4f, totalSeconds / 4f);
         var sim = main.Sim;
         var mapCenter = Iso.ToScreen(sim.Config.MapWidth / 2f, sim.Config.MapHeight / 2f);
-        float mx = sim.MonumentTileX0 + sim.MonumentTileSide / 2f, my = sim.MonumentTileY0 + sim.MonumentTileSide / 2f;
+        float mx = sim.Plan.TileX0 + sim.Plan.TileW / 2f, my = sim.Plan.TileY0 + sim.Plan.TileD / 2f;
         var monument = Iso.ToScreen(mx, my);
-        var path = Iso.ToScreen((18 + sim.MonumentTileX0) / 2f, my);
+        var path = Iso.ToScreen(sim.Site.EntryX - 4f, sim.Site.EntryY + 2f);
         var gallery = Iso.ToScreen(sim.ShaftX + 12, sim.ShaftY);
         _phases.Add(new Phase("Vue d'ensemble (zoom 0,15)", mapCenter, 0.15f, false));
         _phases.Add(new Phase("Monument, zoom intermédiaire (0,5)", monument, 0.5f, false));
-        _phases.Add(new Phase("Porteurs, zoom rapproché (2,0)", path, 2.0f, false));
+        _phases.Add(new Phase("Entrepôt et pied de rampe, zoom rapproché (2,0)", path, 2.0f, false));
         _phases.Add(new Phase("Souterrain (0,8)", gallery, 0.8f, true));
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
         Engine.MaxFps = 0;
@@ -85,7 +85,7 @@ public partial class Benchmark : Node
         sb.AppendLine($"- Build : {(OS.IsDebugBuild() ? "debug (éditeur)" : "release (exporté)")}, Godot {Engine.GetVersionInfo()["string"]}");
         if (DisplayServer.GetName() == "headless")
             sb.AppendLine("- **Attention : exécution sans écran (headless), les FPS ne sont pas significatifs.**");
-        sb.AppendLine($"- Scène : {sim.Workers.Count} personnages ({sim.Config.DiggerRatio:P0} creuseurs), {sim.Blocks.Count} blocs dont {sim.Blocks.PlacedCount} posés, {_main.Blocks.ChunkCount} chunks");
+        sb.AppendLine($"- Scène : {sim.Workers.Count} personnages, {sim.Sledges.Count} traîneaux, {sim.Blocks.Count} blocs dont {sim.Blocks.PlacedCount} posés, {_main.Blocks.SliceCount} tranches, {sim.LooseBlocks.Count} blocs en circulation");
         sb.AppendLine();
         sb.AppendLine();
         sb.AppendLine("| Plan | FPS moyen | FPS 1 % bas | Image moy. (ms) | Image max (ms) | Appels de dessin | Tick simu moy. (ms) | Persos visibles |");

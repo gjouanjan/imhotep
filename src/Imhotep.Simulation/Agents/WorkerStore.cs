@@ -1,61 +1,59 @@
 namespace Imhotep.Simulation.Agents;
 
-public enum WorkerKind : byte { Porter = 0, Digger = 1 }
+/// <summary>Métiers du chantier (§7.1). Le joueur les répartit depuis l'interface.</summary>
+public enum Role : byte
+{
+    Reserve = 0,     // manœuvres disponibles, au camp
+    Quarryman = 1,   // carriers : extraction et taille
+    Hauler = 2,      // haleurs : tirent les traîneaux
+    Mason = 3,       // maçons : positionnement, ajustement, pose, finition
+    RampBuilder = 4, // remblayeurs : élèvent puis démontent la rampe
+    Digger = 5,      // terrassiers : creusent les galeries souterraines
+}
 
 public enum WorkerState : byte
 {
     Idle = 0,
-    ToQuarry = 1,   // porteur : va à la carrière
-    Loading = 2,    // porteur : charge un bloc
-    ToSite = 3,     // porteur : apporte le bloc au monument
-    Placing = 4,    // porteur : pose le bloc
-    ToFace = 5,     // creuseur : va au front de taille souterrain
-    Digging = 6,    // creuseur : creuse
-    ToDump = 7,     // creuseur : remonte les déblais
-    Dumping = 8,    // creuseur : vide son panier
+    // Terrassiers
+    ToFace = 1, Digging = 2, ToDump = 3, Dumping = 4,
+    // Carriers
+    ToQuarryFace = 5, Extracting = 6, Dressing = 7,
+    // Haleurs
+    ToSledge = 8, InTeam = 9,
+    // Maçons
+    ToBlock = 10, Adjusting = 11, Finishing = 12,
+    // Remblayeurs
+    ToHeap = 13, Filling = 14, ToRampColumn = 15, Tipping = 16, ToRampDig = 17, Excavating = 18, ToHeapReturn = 19, Unloading = 20,
+    // Tous
+    Walking = 21,
 }
 
-/// <summary>
-/// Personnages en structure de tableaux. Position en coordonnées de tuiles (flottantes,
-/// centre d'une case = entier + 0,5). Prev* sert à l'interpolation du rendu entre deux ticks.
-/// </summary>
-public sealed class WorkerStore
+/// <summary>Personnages en structure de tableaux (voir <see cref="Movers"/>).</summary>
+public sealed class WorkerStore : Movers
 {
-    public readonly int Count;
-    public readonly float[] X, Y, PrevX, PrevY;
-    public readonly byte[] Level, PrevLevel;
-    public readonly WorkerKind[] Kind;
+    public readonly Role[] Role;
     public readonly WorkerState[] State;
     public readonly float[] Timer;
-    /// <summary>Id du bloc porté, -1 = rien, -2 = déblais.</summary>
+    /// <summary>Ce que porte l'ouvrier : -1 = rien, -2 = panier de gravats ou de déblais.</summary>
     public readonly int[] Carry;
-    /// <summary>Case visée par le pas en cours (index de grille), -1 = aucune.</summary>
-    public readonly int[] StepTarget;
-    /// <summary>Case du plan de creusement attribuée (creuseurs).</summary>
-    public readonly int[] DigTask;
-    public readonly float[] Speed;
-    /// <summary>+1 / -1 : orientation à l'écran (pour retourner le sprite).</summary>
-    public readonly sbyte[] Facing;
+    /// <summary>Objet de la tâche : bloc, traîneau, colonne de rampe ou case du plan de creusement ; -1 = aucune.</summary>
+    public readonly int[] Task;
+    /// <summary>Métier demandé par le joueur, appliqué dès que l'ouvrier finit sa tâche (255 = aucun).</summary>
+    public readonly byte[] PendingRole;
 
-    /// <summary>Chemins A* (creuseurs). Non sauvegardés : recalculés au chargement.</summary>
+    /// <summary>Chemins A* (terrassiers, souterrain). Non sauvegardés : recalculés au chargement.</summary>
     public readonly List<int>[] Path;
     public readonly int[] PathPos;
     public readonly bool[] NeedsPath;
 
-    public WorkerStore(int count)
+    public WorkerStore(int count) : base(count)
     {
-        Count = count;
-        X = new float[count]; Y = new float[count];
-        PrevX = new float[count]; PrevY = new float[count];
-        Level = new byte[count]; PrevLevel = new byte[count];
-        Kind = new WorkerKind[count];
+        Role = new Role[count];
         State = new WorkerState[count];
         Timer = new float[count];
         Carry = new int[count];
-        StepTarget = new int[count];
-        DigTask = new int[count];
-        Speed = new float[count];
-        Facing = new sbyte[count];
+        Task = new int[count];
+        PendingRole = new byte[count];
         Path = new List<int>[count];
         PathPos = new int[count];
         NeedsPath = new bool[count];
@@ -63,11 +61,54 @@ public sealed class WorkerStore
         {
             Path[i] = new List<int>(64);
             Carry[i] = -1;
-            StepTarget[i] = -1;
-            DigTask[i] = -1;
-            Facing[i] = 1;
+            Task[i] = -1;
+            PendingRole[i] = 255;
         }
     }
 
-    public bool IsMoving(int i) => State[i] is WorkerState.ToQuarry or WorkerState.ToSite or WorkerState.ToFace or WorkerState.ToDump;
+    public bool IsMoving(int i) => State[i] is WorkerState.ToFace or WorkerState.ToDump or WorkerState.ToQuarryFace
+        or WorkerState.ToSledge or WorkerState.ToBlock or WorkerState.ToHeap or WorkerState.ToRampColumn
+        or WorkerState.ToRampDig or WorkerState.ToHeapReturn or WorkerState.Walking;
+
+    public bool IsWorking(int i) => State[i] is WorkerState.Digging or WorkerState.Dumping or WorkerState.Extracting
+        or WorkerState.Dressing or WorkerState.Adjusting or WorkerState.Finishing or WorkerState.Filling
+        or WorkerState.Tipping or WorkerState.Excavating or WorkerState.Unloading;
+
+    public static string RoleLabel(Role r) => r switch
+    {
+        Agents.Role.Reserve => "Réserve",
+        Agents.Role.Quarryman => "Carriers",
+        Agents.Role.Hauler => "Haleurs",
+        Agents.Role.Mason => "Maçons",
+        Agents.Role.RampBuilder => "Remblayeurs",
+        Agents.Role.Digger => "Terrassiers",
+        _ => r.ToString(),
+    };
+
+    public static string StateLabel(WorkerState s) => s switch
+    {
+        WorkerState.Idle => "attend une tâche",
+        WorkerState.ToFace => "descend au front de taille",
+        WorkerState.Digging => "creuse la galerie",
+        WorkerState.ToDump => "remonte les déblais",
+        WorkerState.Dumping => "vide son panier",
+        WorkerState.ToQuarryFace => "va au front de carrière",
+        WorkerState.Extracting => "extrait un bloc",
+        WorkerState.Dressing => "taille le bloc",
+        WorkerState.ToSledge => "rejoint son traîneau",
+        WorkerState.InTeam => "tire le traîneau",
+        WorkerState.ToBlock => "va au bloc à poser",
+        WorkerState.Adjusting => "ajuste et pose le bloc",
+        WorkerState.Finishing => "dresse le parement",
+        WorkerState.ToHeap => "va au tas de gravats",
+        WorkerState.Filling => "remplit son panier",
+        WorkerState.ToRampColumn => "monte des gravats sur la rampe",
+        WorkerState.Tipping => "déverse et tasse les gravats",
+        WorkerState.ToRampDig => "va démonter la rampe",
+        WorkerState.Excavating => "démonte la rampe",
+        WorkerState.ToHeapReturn => "redescend les gravats",
+        WorkerState.Unloading => "vide son panier",
+        WorkerState.Walking => "se déplace",
+        _ => s.ToString(),
+    };
 }

@@ -1,0 +1,75 @@
+using Imhotep.Simulation.Core;
+using Imhotep.Simulation.Monuments;
+using Imhotep.Simulation.World;
+
+namespace Imhotep.Simulation.Tests;
+
+public class MonumentTests
+{
+    [Fact]
+    public void Les_definitions_du_jeu_sont_valides()
+    {
+        var dir = Path.Combine(TestData.RepoRoot, "game", "data", "monuments");
+        var files = Directory.GetFiles(dir, "*.json");
+        Assert.NotEmpty(files);
+        foreach (var f in files)
+        {
+            var def = MonumentDefinition.FromJson(File.ReadAllText(f)); // lève une exception si invalide
+            Assert.Empty(def.Validate());
+        }
+    }
+
+    [Fact]
+    public void Djeser_a_six_gradins_et_664_blocs_ranges_par_assise()
+    {
+        var plan = new MonumentPlan(TestData.Djeser, 100, 80);
+        Assert.Equal(6, plan.Courses.Count);
+        Assert.Equal(664, plan.TotalBlocks);
+        var blocks = plan.CreateBlocks(new Rng(1));
+        for (int i = 1; i < blocks.Count; i++) Assert.True(blocks.Layer[i] >= blocks.Layer[i - 1]);
+        // Chaque gradin recule d'un bloc de chaque côté.
+        for (int k = 1; k < 6; k++) Assert.Equal(plan.Courses[k - 1].X0 + 1, plan.Courses[k].X0);
+        // Parement en calcaire de Tourah sur l'anneau extérieur, cœur en calcaire local.
+        int casing = plan.IndexOfMaterial("calcaire_tourah");
+        for (int i = 0; i < blocks.Count; i++)
+        {
+            var c = plan.Courses[blocks.Layer[i]];
+            Assert.Equal(c.IsRing(blocks.BX[i], blocks.BY[i]), blocks.Casing[i]);
+            Assert.Equal(blocks.Casing[i], blocks.Material[i] == casing);
+            Assert.Equal(i, plan.BlockIdAt(blocks.BX[i], blocks.BY[i], blocks.Layer[i]));
+        }
+    }
+
+    [Fact]
+    public void Une_definition_incoherente_est_refusee_avec_des_messages_clairs()
+    {
+        var json = TestData.MonumentJson("djeser")
+            .Replace("\"largeur\": 16", "\"largeur\": 15")
+            .Replace("\"coeur\": \"calcaire_local\"", "\"coeur\": \"basalte\"");
+        var e = Assert.Throws<MonumentDefinitionException>(() => MonumentDefinition.FromJson(json));
+        Assert.Contains(e.Errors, m => m.Contains("paires"));
+        Assert.Contains(e.Errors, m => m.Contains("basalte"));
+        Assert.Throws<MonumentDefinitionException>(() => MonumentDefinition.FromJson("{ pas du json"));
+    }
+
+    [Fact]
+    public void La_rampe_monte_avec_les_assises_et_s_appuie_sur_les_gradins()
+    {
+        var sim = new Simulation(TestData.Small);
+        var site = sim.Site;
+        Assert.True(site.RampReaches(0));
+        Assert.False(site.RampReaches(1)); // pas de rampe au départ
+        // Profil : la colonne du sommet est à la hauteur visée, puis on descend d'une assise tous les « pente » blocs.
+        int run = TestData.Djeser.Ramp.Run;
+        int xt = site.TopColumnFor(3);
+        Assert.Equal(3, site.RampProfile(3, xt));
+        Assert.Equal(2, site.RampProfile(3, xt - run));
+        Assert.Equal(0, site.RampProfile(3, site.RampMinX - 1)); // au-delà du pied : le sol
+        // La colonne du sommet de l'assise 5 repose sur les gradins inférieurs (socle > 0).
+        Assert.True(site.RampBase[site.TopColumnFor(5) - site.RampMinX] > 0);
+        // Une fois chaque colonne montée au profil, l'assise est desservie.
+        for (int x = site.RampMinX; x <= site.RampMaxX; x++) site.RampTop[x - site.RampMinX] = (short)site.RampProfile(2, x);
+        Assert.True(site.RampReaches(2));
+        Assert.False(site.RampReaches(3));
+    }
+}
