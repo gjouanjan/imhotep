@@ -24,6 +24,10 @@ public static class TombSave
         return Convert.ToHexString(SHA256.HashData(ms.ToArray()));
     }
 
+    /// <summary>Les premières sauvegardes faisaient marcher les ouvriers à 8 km/h : ils reprennent un pas normal.</summary>
+    private static float Pace(float saved) =>
+        saved < 1.6f ? saved : TombSimulation.WalkMin + (saved - 2f) / 0.6f * TombSimulation.WalkSpread;
+
     private static void Write(TombSimulation s, BinaryWriter w)
     {
         w.Write(s.Config.Seed); w.Write(s.Workers.Count); w.Write(s.Config.TickRate); w.Write(s.Config.Tomb.ToJson());
@@ -71,7 +75,7 @@ public static class TombSave
         for (int i = 0; i < a.Count; i++)
         {
             a.X[i] = a.PrevX[i] = r.ReadSingle(); a.Y[i] = a.PrevY[i] = r.ReadSingle(); a.Z[i] = a.PrevZ[i] = r.ReadSingle();
-            a.Speed[i] = r.ReadSingle(); a.Facing[i] = r.ReadSByte();
+            a.Speed[i] = Pace(r.ReadSingle()); a.Facing[i] = r.ReadSByte();
             a.Role[i] = (Role)r.ReadByte(); a.State[i] = (WorkerState)r.ReadByte(); a.Timer[i] = r.ReadSingle(); a.Carry[i] = r.ReadInt32(); a.Task[i] = r.ReadInt32();
             a.PendingRole[i] = r.ReadByte(); s.Supplies[i] = r.ReadByte();
             int left = r.ReadInt32();

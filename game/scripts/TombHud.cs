@@ -39,7 +39,7 @@ public partial class TombHud : CanvasLayer
         _top.AddStock("tresor_vase", "Pigments", () => $"{Sim.Pigments:F0}");
         _top.AddStock("tool_basket", "Paniers de déblais sortis", () => Sim.DumpedBaskets.ToString());
         _top.AddStock("ouvriers", "Personnes sur le chantier", () => Sim.Workers.Count.ToString());
-        _top.SetClock(() => TopBar.Duration(Sim.GameSeconds), TombScene.Speeds, () => Sim.Speed, v => Sim.Speed = v);
+        _top.SetClock(() => TopBar.Duration(Sim.GameSeconds), TombSimulation.SpeedLevels, () => Sim.Speed, v => Sim.Speed = v);
 
         _frame = HudFrame.On(this);
         _dock = new SiteDock();

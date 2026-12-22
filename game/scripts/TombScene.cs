@@ -41,10 +41,10 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
 
     public override void _Ready()
     {
-        Iso.UseMonument(false); // une tombe a sa propre échelle
+        Iso.UseScale(TombRenderer.DepthPx); // une case vaut 1 m
         var args = Main.ParseArgs(OS.GetCmdlineUserArgs());
         string id = CampaignSession.CurrentMonument ?? args.GetValueOrDefault("monument", "kv62");
-        Camera = new IsoCamera { Name = "Camera" };
+        Camera = new IsoCamera { Name = "Camera", Closest = 2f };
         AddChild(Camera);
         TombSimulation? sim = null;
         if (CampaignSession.CurrentMonument != null && !TombSession.Fresh && CampaignSession.HasSavedSite(id)) sim = TryLoad(id);
@@ -81,7 +81,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         if (args.TryGetValue("focus", out var focus) && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == focus) is var room and >= 0)
         {
             Camera.Position = View.RoomCenter(room);
-            Camera.TargetZoom = 1f;
+            Camera.TargetZoom = 0.5f;
         }
         if (args.ContainsKey("select") && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == args["select"]) is var sel and >= 0) View.Select(sel);
         Camera.TargetZoom = Num("zoom", Camera.TargetZoom);
@@ -111,8 +111,6 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         MiniMap.Of(this).Init(this);
     }
 
-    /// <summary>Vitesses d'une tombe, dans l'ordre des touches 1, 2, 3...</summary>
-    public static readonly int[] Speeds = { 1, 2, 5, 10 };
     private KnowledgeLayer _knowledge = null!;
     public void OpenTimeline() => _knowledge.OpenTimeline();
     private void GlideTo(Vector2 target) => CreateTween().TweenProperty(Camera, "position", target, 0.6).SetTrans(Tween.TransitionType.Sine);
@@ -144,17 +142,19 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Cadre toute la tombe dans la partie de l'écran que l'interface laisse libre.</summary>
     public void FrameTomb()
     {
-        var b = View.WorldBounds().Grow(60);
+        var b = View.WorldBounds().Grow(120);
         var window = GetViewportRect().Size;
         var free = HudFrame.Free(window);
-        Camera.TargetZoom = Mathf.Clamp(Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y), IsoCamera.MinZoom, 1f);
+        float fit = Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y);
+        Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
+        Camera.TargetZoom = Math.Min(fit, 1f);
         Camera.Position = b.GetCenter() + (window / 2 - free.GetCenter()) / Camera.TargetZoom;
     }
 
     public void FocusRoom(int room)
     {
         View.Select(room);
-        Camera.TargetZoom = Math.Max(Camera.TargetZoom, 0.7f);
+        Camera.TargetZoom = Math.Max(Camera.TargetZoom, 0.45f);
         Camera.Position = View.RoomCenter(room) + (GetViewportRect().Size / 2 - HudFrame.Free(GetViewportRect().Size).GetCenter()) / Camera.TargetZoom;
     }
 
@@ -164,7 +164,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         View.Refresh(delta, alpha);
         _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X, Sim.Speed);
         _workers.Celebrate = Sim.IsComplete;
-        View.TextureFilter = _entities.TextureFilter = SpriteBank.FilterFor(Camera.Zoom.X);
+        View.TextureFilter = _entities.TextureFilter = SpriteBank.FilterFor(Camera.Zoom.X * Iso.Figure);
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -175,7 +175,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         switch (key.Keycode)
         {
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
-            case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < Speeds.Length: Sim.Speed = Speeds[key.Keycode - Key.Key1]; break;
+            case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < TombSimulation.SpeedLevels.Length: Sim.Speed = TombSimulation.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
             case Key.Escape: SiteMenu.Of(this).Toggle(); break;
             case Key.C: FrameTomb(); break;
             case Key.F5: Save(); break;

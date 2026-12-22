@@ -5,21 +5,29 @@ namespace Imhotep.Game;
 
 /// <summary>
 /// Vue en coupe d'une tombe : la roche est ouverte, on voit sols et parois du fond de chaque salle à sa vraie
-/// profondeur (24 px par mètre). Un nœud par salle, redessiné seulement quand elle change.
+/// profondeur, dans la même échelle qu'un ouvrier de 1,70 m. Un nœud par salle, redessiné seulement quand elle change.
 /// </summary>
 public partial class TombRenderer : Node2D
 {
-    public const float DepthPx = 24f;
-    private const float WallPx = 28f;
-    private const float WallMax = 128f;
+    /// <summary>
+    /// Hauteur d'un mètre à l'écran. Une case mesure 1 m, soit 128 px pour une diagonale de √2 m, et la projection 2:1
+    /// regarde le sol sous 30° : 128 / √2 × cos 30° = 78,4 px.
+    /// </summary>
+    public const float DepthPx = 78.4f;
+    /// <summary>Hauteur d'accrochage des torches, en mètres.</summary>
+    private const float TorchHeight = 1.35f;
+    /// <summary>Bas d'une paroi qui reste plein quand le haut devient transparent pour laisser voir la salle de derrière.</summary>
+    private const float GhostBase = 0.35f * DepthPx;
 
     private TombSimulation _sim = null!;
     private Texture2D _rock = null!, _floor = null!, _sand = null!, _gravel = null!, _earth = null!;
     private float[] _corner = Array.Empty<float>(); // profondeur de chaque coin de case
     private Room[] _rooms = Array.Empty<Room>();
     private readonly List<int> _dirty = new();
-    private readonly Dictionary<(CellStage, int), Texture2D> _walls = new();
+    private readonly Dictionary<(CellStage, int, int), Texture2D> _walls = new();
     private readonly List<(Sprite2D glow, Sprite2D flame, SpriteCell[] frames, float lift, bool flip, int cell)> _lamps = new();
+    private readonly Dictionary<(int cell, int side), List<int>> _hides = new();
+    private readonly Dictionary<int, HashSet<int>> _watchers = new(); // salle → salles dont une paroi la recouvre
     private Surface _surface = null!;
     private TombDecor _decor = null!;
     private double _redraw;
@@ -34,12 +42,8 @@ public partial class TombRenderer : Node2D
         var plan = sim.Plan;
         _rock = TombArt.Ground(3); _floor = TombArt.Ground(3, 0.42f); _sand = TombArt.Ground(0); _gravel = TombArt.Ground(4); _earth = TombArt.Ground(2);
         ComputeCorners();
-        var palette = sim.Config.Tomb.Palette;
-        var bg = new Color(palette.Background);
-        foreach (CellStage s in Enum.GetValues<CellStage>())
-            for (int v = 0; v < TombArt.Variants; v++) _walls[(s, v)] = TombArt.Wall(s, v, palette.Style, bg);
 
-        var bounds = WorldBounds().Grow(3000);
+        var bounds = WorldBounds().Grow(24000);
         var frame = new[] { bounds.Position, new Vector2(bounds.End.X, bounds.Position.Y), bounds.End, new Vector2(bounds.Position.X, bounds.End.Y) };
         AddChild(new Polygon2D { Texture = _rock, ZIndex = -30, Color = new Color(0.36f, 0.28f, 0.24f), Polygon = frame });
         AddChild(new Polygon2D { Texture = TombArt.Clouds(), ZIndex = -29, TextureScale = new Vector2(0.08f, 0.14f), Polygon = frame, TextureFilter = TextureFilterEnum.Linear });
@@ -62,9 +66,53 @@ public partial class TombRenderer : Node2D
             entities.AddChild(p);
             _rooms[room].Pillars.Add(p);
         }
+        FindHidden();
         PlaceLamps(entities);
         _decor = new TombDecor(sim, entities);
     }
+
+    /// <summary>Paroi à une étape, dessinée à la hauteur de la salle (arrondie à 8 px) la première fois qu'on la voit.</summary>
+    private Texture2D WallTexture(CellStage stage, int variant, float h)
+    {
+        var key = (stage, variant, Math.Max(12, Mathf.RoundToInt(h / 8f)) * 8);
+        if (_walls.TryGetValue(key, out var t)) return t;
+        var palette = _sim.Config.Tomb.Palette;
+        return _walls[key] = TombArt.Wall(stage, variant, palette.Style, new Color(palette.Background), key.Item3);
+    }
+
+    /// <summary>
+    /// À l'échelle réelle, la paroi d'une salle proche peut cacher la salle de derrière. On note, pour chaque pan de paroi,
+    /// les cases qu'il recouvre : dès que l'une d'elles est creusée, le haut du pan devient transparent.
+    /// </summary>
+    private void FindHidden()
+    {
+        var plan = _sim.Plan;
+        var centers = plan.Cells.Select(c => CellCenter(c.Cell)).ToArray();
+        for (int k = 0; k < plan.Cells.Count; k++)
+        {
+            var c = plan.Cells[k];
+            float h = c.Height * DepthPx;
+            for (int side = 0; side < 2; side++)
+            {
+                var a = Corner(c.X, c.Y);
+                var q = side == 0 ? Corner(c.X, c.Y + 1) : Corner(c.X + 1, c.Y);
+                var mid = (a + q) / 2f;
+                List<int>? hidden = null;
+                for (int j = 0; j < plan.Cells.Count; j++)
+                {
+                    var o = plan.Cells[j];
+                    if (o.Room == c.Room || o.X + o.Y >= c.X + c.Y || Mathf.Abs(centers[j].X - mid.X) > 60) continue;
+                    if (centers[j].Y > mid.Y - GhostBase || centers[j].Y < mid.Y - h) continue;
+                    (hidden ??= new()).Add(j);
+                    if (!_watchers.TryGetValue(o.Room, out var w)) _watchers[o.Room] = w = new();
+                    w.Add(c.Room);
+                }
+                if (hidden != null) _hides[(k, side)] = hidden;
+            }
+        }
+    }
+
+    private bool Ghost(int k, int side) => _hides.TryGetValue((k, side), out var cells) && cells.Any(j => _sim.Stage[j] != CellStage.Rock);
 
     private float PillarDepth(int cell, int room)
     {
@@ -157,12 +205,13 @@ public partial class TombRenderer : Node2D
                 // Torche fichée dans la paroi du fond ; du côté ouvert de la coupe, un brasero posé au sol.
                 bool right = Outside(c, 0, -1), left = Outside(c, -1, 0), onWall = right || left;
                 var flame = SpriteBank.NewSprite();
+                flame.Scale = Vector2.One * (onWall ? 1.1f : 1.3f);
                 var at = onWall ? right ? new Vector2(c.X + 0.5f, c.Y + 0.1f) : new Vector2(c.X + 0.1f, c.Y + 0.5f) : new Vector2(c.X + 0.5f, c.Y + 0.5f);
                 flame.Position = Iso.ToScreen(at.X, at.Y) - new Vector2(0, c.Depth * WorkerRenderer.SortPerLayer);
                 flame.Visible = false;
                 entities.AddChild(flame);
-                float lift = (onWall ? Math.Min(WallMax, c.Height * WallPx) * 0.34f : 0) - c.Depth * (DepthPx + WorkerRenderer.SortPerLayer);
-                var s = new Sprite2D { Texture = glow, Material = add, Position = CellCenter(c.Cell) - new Vector2(0, 14), Scale = new Vector2(3.4f, 3.4f), ZIndex = 5, Visible = false };
+                float lift = (onWall ? Math.Min(TorchHeight, c.Height * 0.6f) * DepthPx : 0) - c.Depth * (DepthPx + WorkerRenderer.SortPerLayer);
+                var s = new Sprite2D { Texture = glow, Material = add, Position = CellCenter(c.Cell) - new Vector2(0, onWall ? 60 : 20), Scale = new Vector2(3.4f, 3.4f), ZIndex = 5, Visible = false };
                 AddChild(s);
                 _lamps.Add((s, flame, SpriteBank.Frames(onWall ? "fx_torch_stand" : "fx_brazier"), lift, onWall && !right, k));
             }
@@ -177,7 +226,12 @@ public partial class TombRenderer : Node2D
         {
             _redraw = 0.12; // plusieurs cases changent par seconde : on regroupe
             if (_sim.TakeDirtyRooms(_dirty))
-                foreach (int r in _dirty) { _rooms[r].QueueRedraw(); foreach (var p in _rooms[r].Pillars) p.QueueRedraw(); }
+                foreach (int r in _dirty)
+                {
+                    _rooms[r].QueueRedraw();
+                    foreach (var p in _rooms[r].Pillars) p.QueueRedraw();
+                    if (_watchers.TryGetValue(r, out var front)) foreach (int f in front) _rooms[f].QueueRedraw();
+                }
         }
         float strength = _sim.Oil > 0 ? 1f : 0.25f;
         for (int i = 0; i < _lamps.Count; i++)
@@ -227,9 +281,13 @@ public partial class TombRenderer : Node2D
                 if (selected) node.DrawColoredPolygon(new[] { a, b, d, e }, new Color("d9694a", 0.18f));
                 continue;
             }
-            float h = Math.Min(WallMax, c.Height * WallPx);
-            if (!Open(c.X - 1, c.Y)) Wall(node, a, e, h, k, !Outside(c, -1, 0), 0.86f, def);
-            if (!Open(c.X, c.Y - 1)) Wall(node, a, b, h, k, !Outside(c, 0, -1), 1f, def);
+            // À ciel ouvert, la tranchée monte jusqu'au sol du désert ; ailleurs, jusqu'au plafond.
+            float ha = def.OpenAir ? _corner[c.Y * (plan.Width + 1) + c.X] * DepthPx : c.Height * DepthPx;
+            float hb = def.OpenAir ? _corner[c.Y * (plan.Width + 1) + c.X + 1] * DepthPx : ha, he = def.OpenAir ? _corner[(c.Y + 1) * (plan.Width + 1) + c.X] * DepthPx : ha;
+            if (!Open(c.X - 1, c.Y)) Wall(node, a, e, ha, he, 0, k, 0, !Outside(c, -1, 0), 0.86f);
+            else if (!def.OpenAir) Lintel(node, a, e, ha, k, 0, c.X - 1, c.Y, 0.86f);
+            if (!Open(c.X, c.Y - 1)) Wall(node, a, b, ha, hb, 0, k, 1, !Outside(c, 0, -1), 1f);
+            else if (!def.OpenAir) Lintel(node, a, b, ha, k, 1, c.X, c.Y - 1, 1f);
 
             var floor = FloorColor(_sim.Stage[k], k);
             if (selected) floor = floor.Lerp(new Color("ffd84a"), 0.22f);
@@ -258,20 +316,43 @@ public partial class TombRenderer : Node2D
 
     private bool Outside(RockCell c, int dx, int dy) => _sim.Plan.CellAt[(c.Y + dy) * _sim.Plan.Width + c.X + dx] < 0;
 
-    private void Wall(Node2D node, Vector2 p, Vector2 q, float h, int k, bool front, float light, TombDefinition.RoomDef def)
+    /// <summary>Au-dessus d'une porte plus basse que la salle, la paroi continue.</summary>
+    private void Lintel(Node2D node, Vector2 p, Vector2 q, float h, int k, int side, int nx, int ny, float light)
     {
+        if (_sim.Plan.CellAt[ny * _sim.Plan.Width + nx] is not (var n and >= 0)) return;
+        var c = _sim.Plan.Cells[k];
+        var o = _sim.Plan.Cells[n];
+        if (o.Room == c.Room && o.Gate == c.Gate) return;
+        float door = o.Height * DepthPx;
+        if (h - door > 0.15f * DepthPx) Wall(node, p, q, h, h, door, k, side, false, light);
+    }
+
+    /// <summary>Pan de paroi d'un mètre entre les coins p et q, de la hauteur « from » jusqu'à hp et hq.</summary>
+    private void Wall(Node2D node, Vector2 p, Vector2 q, float hp, float hq, float from, int k, int side, bool front, float light)
+    {
+        float h = Math.Max(hp, hq);
+        if (h < 2) return;
         var c = _sim.Plan.Cells[k];
         // Une case voisine encore pleine est le front de taille : roche brute, quel que soit l'état de la salle.
-        var stage = front ? CellStage.Cut : _sim.Stage[k];
-        int variant = (c.X * 3 + c.Y * 5 + c.Room) % TombArt.Variants;
-        var up = new Vector2(0, -h);
-        if (def.OpenAir) up *= Mathf.Clamp(c.Depth / 3f, 0.1f, 1f);
+        var texture = WallTexture(front ? CellStage.Cut : _sim.Stage[k], (c.X * 3 + c.Y * 5 + c.Room) % TombArt.Variants, h);
         // La texture se lit de gauche à droite à l'écran.
-        var (l, r) = p.X < q.X ? (p, q) : (q, p);
-        var tint = new Color(light, light, light * 0.98f);
-        node.DrawPolygon(new[] { l + up, r + up, r, l }, new[] { tint, tint, tint, tint },
-            new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) }, _walls[(stage, variant)]);
-        node.DrawLine(l + up, r + up, RockEdge, 3);
+        var (l, r, hl, hr) = p.X < q.X ? (p, q, hp, hq) : (q, p, hq, hp);
+        void Strip(float low, float highL, float highR, float alpha)
+        {
+            var tint = new Color(light, light, light * 0.98f, alpha);
+            Vector2 Up(float y) => new(0, -y);
+            node.DrawPolygon(new[] { l + Up(highL), r + Up(highR), r + Up(low), l + Up(low) }, new[] { tint, tint, tint, tint },
+                new[] { new Vector2(0, 1 - highL / h), new Vector2(1, 1 - highR / h), new Vector2(1, 1 - low / h), new Vector2(0, 1 - low / h) }, texture);
+        }
+        if (Ghost(k, side) && Math.Min(hl, hr) > GhostBase)
+        {
+            if (from < GhostBase) Strip(from, GhostBase, GhostBase, 1f);
+            Strip(Math.Max(from, GhostBase), hl, hr, 0.4f);
+            node.DrawLine(l - new Vector2(0, hl), r - new Vector2(0, hr), new Color(RockEdge, 0.6f), 3);
+            return;
+        }
+        Strip(Math.Min(from, Math.Min(hl, hr)), hl, hr, 1f);
+        node.DrawLine(l - new Vector2(0, hl), r - new Vector2(0, hr), RockEdge, 4);
     }
 
     private static void Steps(Node2D node, Vector2 a, Vector2 b, Vector2 d, Vector2 e, Color floor)
@@ -320,14 +401,14 @@ public partial class TombRenderer : Node2D
             var s1 = k1 >= 0 ? sim.Stage[k1] : CellStage.Cut;
             var s2 = k2 >= 0 ? sim.Stage[k2] : CellStage.Cut;
             if (s1 == CellStage.Rock && s2 == CellStage.Rock) return;
-            float h = Math.Min(WallMax, sim.Config.Tomb.Rooms[RoomIndex].Height * WallPx);
+            float h = sim.Config.Tomb.Rooms[RoomIndex].Height * DepthPx;
             var o = new Vector2(0, DrawLift);
             const float w = 0.78f; // un peu plus étroit que la case
             Vector2 left = o + new Vector2(-64 * w, 0), right = o + new Vector2(64 * w, 0), front = o + new Vector2(0, 32 * w), back = o - new Vector2(0, 32 * w), up = new(0, -h);
             var uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
             Color l = new(0.92f, 0.92f, 0.9f), r = new(0.68f, 0.66f, 0.66f);
-            DrawPolygon(new[] { left + up, front + up, front, left }, new[] { l, l, l, l }, uv, Owner2._walls[(s2, (x + y * 4) % TombArt.Variants)]);
-            DrawPolygon(new[] { front + up, right + up, right, front }, new[] { r, r, r, r }, uv, Owner2._walls[(s1, (x + y * 4 + 1) % TombArt.Variants)]);
+            DrawPolygon(new[] { left + up, front + up, front, left }, new[] { l, l, l, l }, uv, Owner2.WallTexture(s2, (x + y * 4) % TombArt.Variants, h));
+            DrawPolygon(new[] { front + up, right + up, right, front }, new[] { r, r, r, r }, uv, Owner2.WallTexture(s1, (x + y * 4 + 1) % TombArt.Variants, h));
             DrawColoredPolygon(new[] { left + up, back + up, right + up, front + up }, new Color("7a5e48"));
             DrawPolyline(new[] { left + up, front + up, right + up }, RockEdge, 2);
         }
