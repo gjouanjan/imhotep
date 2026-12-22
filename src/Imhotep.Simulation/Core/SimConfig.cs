@@ -22,7 +22,7 @@ public sealed record SimConfig
     public float RampBuilderShare { get; init; } = 0.15f;
 
     /// <summary>Nombre de traîneaux du chantier (moyens de transport disponibles, §8.5).</summary>
-    public int Sledges { get; init; } = 24;
+    public int Sledges { get; init; } = 44;
     /// <summary>Gravats au tas au démarrage.</summary>
     public int StartRubble { get; init; } = 20;
 

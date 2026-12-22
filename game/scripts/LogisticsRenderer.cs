@@ -8,7 +8,7 @@ namespace Imhotep.Game;
 /// <summary>
 /// Tout ce qui circule entre la carrière et le monument : blocs en taille, en attente, sur traîneau ou en pose,
 /// traîneaux avec leurs cordes, et bateau de Tourah. Quelques dizaines d'objets : un Sprite2D chacun, triés en Y
-/// avec les personnages et les chunks du monument.
+/// avec les personnages et les tranches du monument.
 /// </summary>
 public partial class LogisticsRenderer : Node
 {
@@ -60,7 +60,7 @@ public partial class LogisticsRenderer : Node
         for (int k = 0; k < 6; k++)
         {
             var c = new Sprite2D { Texture = _blockTex, Centered = false, Scale = new Vector2(0.45f, 0.45f), Visible = false,
-                Position = new Vector2(-40 + (k % 3) * 22, -98 + (k / 3) * 9), Modulate = new Color("f4ecd8") };
+                Position = new Vector2(-44 + (k % 3) * 30, -36 + (k / 3) * 8), Modulate = new Color("f4ecd8") };
             _boat.AddChild(c);
             _boatCargo.Add(c);
         }
@@ -120,7 +120,7 @@ public partial class LogisticsRenderer : Node
                 var p = _blockPool[n++];
                 p.Visible = true;
                 float sortZ = z + (onSledge ? 0.2f : 0f);
-                p.Position = ground + new Vector2(0, Iso.BlockTopH / 2f + sortZ * WorkerRenderer.SortPerLayer);
+                p.Position = ground + new Vector2(0, sortZ * WorkerRenderer.SortPerLayer);
                 float raise = onSledge ? 9f : 0f;
                 p.Offset = BlockOffset - new Vector2(0, z * Iso.BlockLayerH + raise) - (p.Position - ground);
                 p.Modulate = BlockTint(b);

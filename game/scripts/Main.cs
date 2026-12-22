@@ -13,7 +13,7 @@ namespace Imhotep.Game;
 /// construit la simulation, puis les couches de rendu : sol (TileMapLayer), entités triées en Y
 /// (monument et rampe par lots, blocs en circulation, traîneaux, bateau, personnages), caméra et panneaux.
 ///
-/// Arguments (après « -- ») : --monument djeser --workers 220 --sledges 24 --prebuilt 0 --seed 1234 --bench 40
+/// Arguments (après « -- ») : --monument djeser --workers 220 --sledges 44 --prebuilt 0 --seed 1234 --bench 40
 /// </summary>
 public partial class Main : Node2D
 {
@@ -45,7 +45,7 @@ public partial class Main : Node2D
         {
             Monument = LoadMonument(monumentId),
             Workers = GetInt(args, "workers", bench ? 500 : 220),
-            Sledges = GetInt(args, "sledges", bench ? 60 : 24),
+            Sledges = GetInt(args, "sledges", bench ? 60 : 44),
             PrebuiltFraction = GetFloat(args, "prebuilt", bench ? 0.8f : 0f),
             Seed = (uint)GetInt(args, "seed", 1234),
         };
@@ -88,6 +88,9 @@ public partial class Main : Node2D
             for (int t = 0; t < ticks && !Sim.IsComplete; t++) Sim.Step();
             Blocks.Refresh();
         }
+
+        if (args.ContainsKey("select")) Logistics.SelectedBlock = GetInt(args, "select", -1);
+        if (args.ContainsKey("reload")) { QuickSave(); QuickLoad(); GD.Print(_lastSaveInfo); }
 
         if (args.TryGetValue("screenshot", out var shotPath)) CaptureLater(shotPath, GetFloat(args, "shot-delay", 3f), GetFloat(args, "zoom", 0.5f), args.ContainsKey("underground"));
 
@@ -252,7 +255,7 @@ public partial class Main : Node2D
             $"Simulation : tick {st.AvgTickMs:F3} ms (max {st.MaxTickMs:F2})   jeu {speed}   tick n° {Sim.Tick}\n" +
             $"Pathfinding : {st.LastPathCount} chemins ce tick, {st.PendingPaths} en attente, {st.PathsTotal} au total\n" +
             $"Personnages : {Sim.Workers.Count} simulés, {Workers.VisibleCount} visibles, {Workers.AnimatedCount} animés cette image ; {Sim.LooseBlocks.Count} blocs en circulation\n" +
-            $"Blocs : {Sim.Blocks.PlacedCount} posés / {Sim.Blocks.Count}, {Blocks.ChunkCount} chunks, {Blocks.LastRebuiltChunks} reconstruits\n" +
+            $"Blocs : {Sim.Blocks.PlacedCount} posés / {Sim.Blocks.Count}, {Blocks.SliceCount} tranches, {Blocks.LastRebuiltSlices} reconstruites\n" +
             $"Galerie : {Sim.DugCells}/{Sim.DigPlan.Count} cases creusées   vue : {(_underground ? "souterrain" : "surface")}   zoom {Camera.Zoom.X:F2}\n" +
             (_lastSaveInfo.Length > 0 ? _lastSaveInfo + "\n" : "");
     }

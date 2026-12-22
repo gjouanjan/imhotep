@@ -25,15 +25,13 @@ public enum BlockSite : byte { None = 0, Quarry = 1, Quay = 2, Yard = 3, Site = 
 /// <summary>
 /// Tous les blocs du monument, en tableaux compacts (structure de tableaux).
 /// Un bloc n'est PAS un objet de scène : c'est une ligne de données, et le rendu dessine
-/// les blocs posés par lots (un lot par chunk de 8 × 8 blocs).
+/// les blocs posés par lots (un lot par tranche de profondeur).
 ///
 /// Coordonnées : grille « bloc » deux fois plus fine que les tuiles (4 blocs par tuile).
 /// Layer = assise. Les blocs sont rangés par ordre de pose prévu.
 /// </summary>
 public sealed class BlockStore
 {
-    public const int ChunkSizeBlocks = 4;
-
     public readonly int Count;
     // Destination dans le monument.
     public readonly short[] BX;
@@ -57,8 +55,8 @@ public sealed class BlockStore
     public int PlacedCount { get; private set; }
     public int FinishedCount { get; private set; }
 
-    private readonly Dictionary<int, List<int>> _byChunk = new();
-    private readonly HashSet<int> _dirtyChunks = new();
+    private readonly Dictionary<int, List<int>> _bySlice = new();
+    private readonly HashSet<int> _dirtySlices = new();
 
     public BlockStore(int count)
     {
@@ -71,39 +69,36 @@ public sealed class BlockStore
         Array.Fill(Holder, -1);
     }
 
-    public static int ChunkKey(int bx, int by) => (by / ChunkSizeBlocks) * 4096 + (bx / ChunkSizeBlocks);
-    public static (int cx, int cy) ChunkCoords(int key) => (key % 4096, key / 4096);
+    /// <summary>
+    /// Tranche de profondeur : tous les blocs de même x + y + assise. Deux blocs d'une même tranche ne se
+    /// recouvrent jamais à l'écran ; dessiner les tranches dans l'ordre donne donc un tri exact, et un
+    /// personnage peut s'intercaler entre deux tranches.
+    /// </summary>
+    public static int SliceKey(int bx, int by, int layer) => bx + by + layer;
 
     public bool IsInMonument(int id) => State[id] >= BlockState.Placed;
     public bool IsLoose(int id) => State[id] is >= BlockState.Quarrying and <= BlockState.Positioning;
 
-    /// <summary>À appeler une fois les coordonnées remplies : construit l'index par chunk et les compteurs.</summary>
+    /// <summary>À appeler une fois les coordonnées remplies : construit l'index par tranche et les compteurs.</summary>
     public void BuildIndex()
     {
-        _byChunk.Clear();
+        _bySlice.Clear();
         PlacedCount = 0;
         FinishedCount = 0;
         for (int i = 0; i < Count; i++)
         {
-            int key = ChunkKey(BX[i], BY[i]);
-            if (!_byChunk.TryGetValue(key, out var list)) _byChunk[key] = list = new List<int>();
+            int key = SliceKey(BX[i], BY[i], Layer[i]);
+            if (!_bySlice.TryGetValue(key, out var list)) _bySlice[key] = list = new List<int>();
             list.Add(i);
             if (IsInMonument(i)) PlacedCount++;
             if (State[i] == BlockState.Finished) FinishedCount++;
         }
-        // Ordre de dessin dans un chunk (algorithme du peintre pour des voxels isométriques).
-        foreach (var list in _byChunk.Values)
-            list.Sort((a, b) =>
-            {
-                int da = BX[a] + BY[a] + Layer[a], db = BX[b] + BY[b] + Layer[b];
-                return da != db ? da.CompareTo(db) : Layer[a].CompareTo(Layer[b]);
-            });
-        _dirtyChunks.Clear();
-        foreach (var k in _byChunk.Keys) _dirtyChunks.Add(k);
+        _dirtySlices.Clear();
+        foreach (var k in _bySlice.Keys) _dirtySlices.Add(k);
     }
 
-    public IReadOnlyCollection<int> ChunkKeys => _byChunk.Keys;
-    public IReadOnlyList<int> BlocksInChunk(int key) => _byChunk.TryGetValue(key, out var l) ? l : Array.Empty<int>();
+    public IReadOnlyCollection<int> SliceKeys => _bySlice.Keys;
+    public IReadOnlyList<int> BlocksInSlice(int key) => _bySlice.TryGetValue(key, out var l) ? l : Array.Empty<int>();
 
     public void Place(int id)
     {
@@ -113,7 +108,7 @@ public sealed class BlockStore
         Slot[id] = -1;
         Holder[id] = -1;
         PlacedCount++;
-        _dirtyChunks.Add(ChunkKey(BX[id], BY[id]));
+        _dirtySlices.Add(SliceKey(BX[id], BY[id], Layer[id]));
     }
 
     public void Finish(int id)
@@ -121,22 +116,22 @@ public sealed class BlockStore
         if (State[id] != BlockState.Placed) return;
         State[id] = BlockState.Finished;
         FinishedCount++;
-        _dirtyChunks.Add(ChunkKey(BX[id], BY[id]));
+        _dirtySlices.Add(SliceKey(BX[id], BY[id], Layer[id]));
     }
 
-    /// <summary>Le rendu récupère les chunks modifiés depuis le dernier appel.</summary>
-    public bool TakeDirtyChunks(List<int> into)
+    /// <summary>Le rendu récupère les tranches modifiées depuis le dernier appel.</summary>
+    public bool TakeDirtySlices(List<int> into)
     {
         into.Clear();
-        if (_dirtyChunks.Count == 0) return false;
-        into.AddRange(_dirtyChunks);
-        _dirtyChunks.Clear();
+        if (_dirtySlices.Count == 0) return false;
+        into.AddRange(_dirtySlices);
+        _dirtySlices.Clear();
         return true;
     }
 
     public void MarkAllDirty()
     {
-        foreach (var k in _byChunk.Keys) _dirtyChunks.Add(k);
+        foreach (var k in _bySlice.Keys) _dirtySlices.Add(k);
     }
 
     public static string StateLabel(BlockState s) => s switch
