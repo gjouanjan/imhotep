@@ -1,0 +1,28 @@
+{
+  "id": "hibis",
+  "contexte": {
+    "accroche": "Dans l'oasis, un roi de Perse se fait pharaon.",
+    "texte": [
+      "À Kharga, loin du Nil, l'eau jaillit du désert. L'oasis surveille les pistes et abrite un dieu Amon bien à elle.",
+      "Le temple est commencé à l'époque saïte. Puis la Perse conquiert l'Égypte, en 525 av. J.-C.",
+      "Le Grand Roi Darius Ier choisit de respecter les dieux du pays. C'est en pharaon qu'il se fera sculpter sur les murs."
+    ],
+    "defi": "Construire un grand temple de grès en plein désert, au bord d'un lac."
+  },
+  "reperes": { "Lieu": "oasis de Kharga", "Dieu": "Amon d'Hibis", "Décor principal": "règne de Darius Ier", "Sanctuaire": "près de 700 figures de dieux" },
+  "decouverte": [
+    { "annee": 1909, "date": "1909 à 1911", "titre": "Les Américains au désert", "texte": "Le Metropolitan Museum fouille et consolide le temple sous la direction d'Herbert Winlock." },
+    { "annee": 1985, "date": "à partir de 1985", "titre": "Relire les murs", "texte": "Eugene Cruz-Uribe reprend l'étude des textes et du décor." }
+  ],
+  "histoire": [
+    { "annee": -500, "date": "vers 500 av. J.-C.", "titre": "Darius devant Amon", "texte": "Le roi perse apparaît en tenue de pharaon, faisant offrande aux dieux égyptiens." },
+    { "annee": -370, "date": "XXXe dynastie", "titre": "Un portique en plus", "texte": "Nectanébo Ier et Nectanébo II agrandissent et protègent l'édifice." },
+    { "annee": 1941, "titre": "Un grand livre", "texte": "Le Metropolitan Museum publie le premier volume consacré au temple." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "C'est le temple le mieux conservé de l'époque saïte et perse." },
+    { "certitude": "discute", "texte": "Qui l'a commencé ? Psammétique II selon beaucoup, peut-être un roi plus ancien." },
+    { "certitude": "hypothese", "texte": "Seth à tête de faucon transperçant un serpent rappelle, pour certains, l'image plus tardive de saint Georges." }
+  ],
+  "sources": [ "Wikipédia (fr), « Temple d'Hibis »", "Wikipedia (en), « Temple of Hibis »" ]
+}

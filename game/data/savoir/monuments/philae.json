@@ -1,0 +1,31 @@
+{
+  "id": "philae",
+  "contexte": {
+    "accroche": "Sur une île du Nil, la demeure de la déesse Isis.",
+    "texte": [
+      "Au sud d'Assouan, juste après la première cataracte, l'île de Philae garde la porte de l'Égypte. En face, sur Biggeh, on situe une tombe d'Osiris.",
+      "Vers 380 av. J.-C., Nectanébo Ier fonde la dernière dynastie égyptienne et fait élever ici des édifices pour Isis. Les Ptolémées reprendront le projet en bien plus grand.",
+      "Le terrain est étroit et irrégulier. Les bâtisseurs devront suivre les contours de l'île plutôt qu'un axe parfait."
+    ],
+    "defi": "Apporter chaque pierre par bateau et composer un grand temple sur une île de quelques centaines de mètres."
+  },
+  "reperes": { "Déesse": "Isis, épouse d'Osiris et mère d'Horus", "Premiers édifices conservés": "VIe et IVe siècles av. J.-C.", "Emplacement actuel": "île d'Agilkia, à environ 500 m", "Dernier texte hiéroglyphique": "394 apr. J.-C." },
+  "decouverte": [
+    { "annee": 1815, "titre": "L'obélisque voyageur", "texte": "William Bankes remarque à Philae un obélisque et son socle portant une inscription grecque. Belzoni l'expédiera vers l'Angleterre quelques années plus tard." },
+    { "annee": 1822, "titre": "Le nom de Cléopâtre", "texte": "Champollion compare les cartouches de cet obélisque avec celui de Ptolémée sur la pierre de Rosette. L'obélisque confirme sa lecture, et il annonce son déchiffrement la même année." }
+  ],
+  "histoire": [
+    { "annee": -280, "date": "IIIe siècle av. J.-C.", "titre": "Le grand temple", "texte": "Ptolémée II fait bâtir l'essentiel du temple d'Isis. Ses successeurs, puis les empereurs romains, ajoutent pylônes, portiques et kiosques." },
+    { "annee": 394, "date": "24 août 394", "titre": "Les derniers hiéroglyphes", "texte": "Un prêtre grave le dernier texte hiéroglyphique daté que l'on connaisse. Après lui, l'écriture des pharaons devient muette pour quatorze siècles." },
+    { "annee": 537, "date": "vers 537", "titre": "La fin d'un culte", "texte": "Selon l'historien Procope, l'empereur Justinien fait fermer le temple. Une partie devient une église." },
+    { "annee": 1902, "titre": "La perle engloutie", "texte": "Le premier barrage d'Assouan inonde l'île une bonne partie de l'année. On visite les colonnades en barque." },
+    { "annee": 1977, "date": "1977 à 1980", "titre": "Un temple change d'île", "texte": "Le monument est démonté en près de 40 000 blocs et remonté à l'identique sur l'île voisine d'Agilkia, plus haute." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Philae a conservé le culte d'Isis plus longtemps que presque tous les autres temples d'Égypte." },
+    { "certitude": "hypothese", "texte": "Un premier sanctuaire existait dès l'époque du pharaon Taharqa : on n'en connaît que des blocs remployés." },
+    { "certitude": "discute", "texte": "La date de la fin du culte : l'historien Jitse Dijkstra la place dès le Ve siècle, avant la fermeture racontée par Procope." }
+  ],
+  "sources": [ "J. Dijkstra, « Philae and the End of Ancient Egyptian Religion », 2008", "UNESCO, campagne internationale de Nubie", "Wikipedia (en), « Philae temple complex »" ],
+  "images": ["philae_roberts"]
+}

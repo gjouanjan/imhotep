@@ -1,0 +1,29 @@
+{
+  "id": "kom_ombo",
+  "contexte": {
+    "accroche": "Deux dieux, deux portes, un seul temple.",
+    "texte": [
+      "Sur un coude du Nil, au nord d'Assouan, les bancs de sable attirent les crocodiles. On les craint, donc on les honore : ici règne Sobek.",
+      "Mais Haroëris, Horus l'Ancien, y est chez lui lui aussi. Aucun des deux ne cédera la place.",
+      "Les architectes de Ptolémée VI trouvent la solution : tout doubler. Deux entrées, deux allées, deux sanctuaires côte à côte."
+    ],
+    "defi": "Dessiner un plan parfaitement symétrique sur une colline que le fleuve ronge."
+  },
+  "reperes": { "Dieux": "Sobek au sud, Haroëris au nord", "Commencé sous": "Ptolémée VI", "Particularité": "deux sanctuaires jumeaux", "Momies": "environ 300 crocodiles trouvés à proximité" },
+  "decouverte": [
+    { "annee": 1893, "titre": "Morgan dégage le temple", "texte": "Jacques de Morgan enlève le sable et les décombres, et consolide les ruines." },
+    { "annee": 2012, "titre": "Un musée du crocodile", "texte": "Des momies de crocodiles trouvées dans la région sont exposées à côté du temple." }
+  ],
+  "histoire": [
+    { "annee": -50, "date": "Ier siècle av. J.-C.", "titre": "Les salles à colonnes", "texte": "Ptolémée XII et Ptolémée XIII ajoutent et décorent les grandes salles." },
+    { "annee": 100, "date": "époque romaine", "titre": "Des instruments de chirurgien ?", "texte": "Un relief montre une table couverte de pinces, de lames et de flacons." },
+    { "annee": 1200, "date": "Moyen Âge", "titre": "Mangé par le Nil", "texte": "Le fleuve emporte une partie de l'entrée. Des séismes et les récupérateurs de pierre abîment le reste." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le plan double est unique parmi les grands temples conservés." },
+    { "certitude": "discute", "texte": "Les fameux instruments : outils de médecin ou objets du culte ?" },
+    { "certitude": "hypothese", "texte": "Un crocodile sacré aurait vécu dans un bassin du temple." }
+  ],
+  "sources": [ "Wikipédia (fr), « Temple de Kôm Ombo »", "Wikipedia (en), « Temple of Kom Ombo »", "Ministère égyptien du Tourisme et des Antiquités, « Crocodile Museum »" ],
+  "images": ["kom_ombo_roberts"]
+}

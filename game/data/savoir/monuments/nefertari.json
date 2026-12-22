@@ -1,0 +1,28 @@
+{
+  "id": "nefertari",
+  "contexte": {
+    "accroche": "La plus belle tombe de la vallée des Reines.",
+    "texte": [
+      "Les Égyptiens l'appellent la « Place de la Beauté ». Princes et princesses y reposent déjà quand les reines de Ramsès Ier et de Séthi Ier les rejoignent.",
+      "Ramsès II veut pour Néfertari un tombeau sans égal. Dès l'escalier, le ciel sera bleu nuit, semé d'étoiles d'or.",
+      "La roche est mauvaise. Les artistes la couvrent de plâtre, y sculptent les figures, puis les peignent."
+    ],
+    "defi": "Modeler et peindre sur plâtre des murs entiers, dans une roche gorgée de sel."
+  },
+  "reperes": { "Nom de la tombe": "QV66", "Chambre funéraire": "environ 90 m², quatre piliers", "Surface de la tombe": "environ 520 m²", "Thème": "le voyage de la reine dans l'au-delà" },
+  "decouverte": [
+    { "annee": 1904, "titre": "Schiaparelli ouvre la porte", "texte": "La mission de Turin découvre la tombe. Elle a été pillée : il reste des morceaux de granit, des sandales et des peintures éblouissantes." }
+  ],
+  "histoire": [
+    { "annee": -1153, "date": "règne de Ramsès III", "titre": "La vallée des princes", "texte": "Ramsès III y fait enterrer plusieurs de ses fils, morts jeunes." },
+    { "annee": 1988, "date": "1988 à 1992", "titre": "Sauver les couleurs", "texte": "Le sel décolle le plâtre. Une équipe internationale nettoie et fixe les peintures sans rien repeindre." },
+    { "annee": 1995, "titre": "Visites comptées", "texte": "La tombe rouvre, mais le souffle des visiteurs la menace : leur nombre est strictement limité." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les textes viennent du Livre des morts, que la reine doit connaître pour passer les portes." },
+    { "certitude": "hypothese", "texte": "Des genoux momifiés trouvés dans la tombe, étudiés en 2016, seraient ceux de Néfertari." },
+    { "certitude": "discute", "texte": "L'origine de Néfertari : un objet au nom du roi Aÿ a fait rêver, mais aucun texte ne nomme ses parents." }
+  ],
+  "sources": [ "Wikipédia (fr), « Tombe de Néfertari »", "Wikipédia (fr), « Vallée des Reines »", "Wikipedia (en), « Nefertari »" ],
+  "images": ["nefertari_e615", "nefertari_e622"]
+}

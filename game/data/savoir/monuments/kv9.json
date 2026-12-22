@@ -1,0 +1,27 @@
+{
+  "id": "kv9",
+  "contexte": {
+    "accroche": "Une tombe pour deux rois, un ciel pour l'éternité.",
+    "texte": [
+      "Vers 1147 av. J.-C., Ramsès V fait commencer sa tombe au cœur de la Vallée. Il meurt après quatre ans de règne.",
+      "Son oncle Ramsès VI lui succède. L'Égypte est moins riche qu'autrefois : plutôt que d'ouvrir un nouveau chantier, il reprend celui-ci, l'agrandit et y fait mettre son nom.",
+      "Les artisans installent leurs huttes en contrebas, sur un tas de gravats. Ils ignorent ce qu'il y a dessous."
+    ],
+    "defi": "Achever et décorer rapidement une grande tombe commencée par un autre, avec le programme religieux le plus complet de la Vallée."
+  },
+  "reperes": { "Propriétaires": "Ramsès V, puis Ramsès VI", "Décor": "Livres des Portes, des Cavernes, de la Terre, du Jour et de la Nuit", "Plafond": "la déesse Nout avale puis enfante le soleil", "Graffitis antiques": "près d'un millier" },
+  "decouverte": [
+    { "annee": -50, "date": "dès l'Antiquité", "titre": "Les premiers touristes", "texte": "Des voyageurs grecs et romains croient visiter la tombe du héros Memnon. Près de mille graffitis en témoignent. « J'ai admiré ! », écrit l'un. « Je ne sais pas lire les hiéroglyphes ! », avoue un autre." },
+    { "annee": 1922, "titre": "Ce que cachaient les huttes", "texte": "En dégageant les abris des ouvriers de Ramsès VI, l'équipe de Carter tombe sur la première marche de la tombe de Toutânkhamon." }
+  ],
+  "histoire": [
+    { "annee": -1136, "date": "vers 1136 av. J.-C.", "titre": "Un plafond du ciel", "texte": "Le corps immense de la déesse Nout traverse la chambre funéraire : d'un côté les heures du jour, de l'autre celles de la nuit." },
+    { "annee": -1120, "date": "peu après", "titre": "Pillée très vite", "texte": "Les voleurs entrent moins de vingt ans après les funérailles. Les prêtres déplaceront les deux rois dans la tombe d'Amenhotep II." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les huttes des ouvriers ont recouvert l'entrée de la tombe de Toutânkhamon et ont contribué à la protéger." },
+    { "certitude": "discute", "texte": "On ignore si Ramsès V a d'abord été enterré ici, et pourquoi ses funérailles furent si tardives." }
+  ],
+  "sources": [ "A. Piankoff, « The Tomb of Ramesses VI », 1954", "Theban Mapping Project, KV 9", "Wikipedia (en), « KV9 »" ],
+  "images": ["kv9_lepsius"]
+}

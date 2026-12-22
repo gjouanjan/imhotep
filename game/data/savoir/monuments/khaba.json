@@ -1,0 +1,28 @@
+{
+  "id": "khaba",
+  "contexte": {
+    "accroche": "Un roi presque inconnu, et une pyramide sans nom.",
+    "texte": [
+      "Après Sekhemkhet, les règnes sont courts et les textes presque muets. On ne connaît guère de Khaba que son nom, gravé sur des vases de pierre.",
+      "À Zaouiet el-Aryan, entre Gizeh et Saqqarah, un chantier s'ouvre pourtant. On y bâtit comme avant : des couches de maçonnerie inclinées, appuyées sur un noyau.",
+      "Quarante mètres de haut sont peut-être prévus. Sous la pyramide, un couloir en peigne dessert 32 magasins."
+    ],
+    "defi": "Empiler des couches penchées vers l'intérieur, dont chacune doit soutenir la suivante."
+  },
+  "reperes": { "Base": "environ 84 m", "Hauteur prévue": "42 à 45 m, en cinq degrés (estimation)", "Hauteur conservée": "environ 17 m", "Couches": "14, épaisses de 2,6 m" },
+  "decouverte": [
+    { "annee": 1839, "titre": "Perring passe par là", "texte": "John Shae Perring explore la ruine, mais ne reconnaît pas encore clairement une pyramide." },
+    { "annee": 1900, "titre": "Des galeries toutes propres", "texte": "Alessandro Barsanti atteint les salles souterraines : elles sont vides, comme si les ouvriers venaient de partir." },
+    { "annee": 1910, "date": "1910 à 1911", "titre": "Le nom sur les bols", "texte": "George Reisner et Clarence Fisher fouillent les alentours. Dans un mastaba proche, des vases portent le nom de Khaba." }
+  ],
+  "histoire": [
+    { "annee": -2637, "date": "vers 2637 av. J.-C.", "titre": "Un tombeau jamais occupé", "texte": "Ni sarcophage ni objet dans la chambre : le roi n'a sans doute pas été enterré ici." },
+    { "annee": 1970, "date": "depuis 1970", "titre": "Derrière les barbelés", "texte": "Le site se trouve dans une zone militaire. Aucune fouille n'y est plus possible et le sable recouvre la pyramide." }
+  ],
+  "certitudes": [
+    { "certitude": "hypothese", "texte": "L'attribution à Khaba repose sur les vases du mastaba voisin, pas sur un texte de la pyramide." },
+    { "certitude": "discute", "texte": "Finie ou non ? Rainer Stadelmann la croit achevée, Miroslav Verner pense que le roi est mort trop tôt." },
+    { "certitude": "discute", "texte": "Certains confondent Khaba et Houni, le dernier roi de la dynastie. La plupart des égyptologues ne les suivent pas." }
+  ],
+  "sources": [ "Wikipedia (en), « Layer Pyramid »", "Wikipédia (fr), « Khaba »" ]
+}

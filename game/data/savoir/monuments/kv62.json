@@ -1,0 +1,36 @@
+{
+  "id": "kv62",
+  "contexte": {
+    "accroche": "Le roi est mort à dix-neuf ans. Rien n'est prêt.",
+    "texte": [
+      "Vers 1336 av. J.-C., un enfant de neuf ans environ devient roi. Autour de lui, le vizir Aÿ et le général Horemheb referment la parenthèse d'Akhenaton : la cour quitte Akhetaton et les temples d'Amon rouvrent.",
+      "Une dizaine d'années plus tard, le jeune Toutânkhamon meurt subitement. Sa grande tombe royale n'est pas terminée.",
+      "Les artisans de la Vallée doivent adapter en urgence une petite tombe déjà creusée. La tradition laisse environ soixante-dix jours entre la mort et les funérailles."
+    ],
+    "defi": "Agrandir, enduire et peindre quatre petites pièces en quelques semaines, puis y faire entrer tout le trésor d'un roi."
+  },
+  "reperes": { "Pièces": "antichambre, annexe, chambre funéraire, trésor", "Chambre funéraire": "environ 6,4 × 4 m, la seule décorée", "Objets": "environ 5 400", "Fouille": "10 saisons" },
+  "decouverte": [
+    { "annee": 1922, "date": "4 novembre 1922", "titre": "Une marche dans le sable", "texte": "Lord Carnarvon avait prévenu : ce serait la dernière saison financée. Les ouvriers d'Howard Carter dégagent une première marche, puis tout un escalier." },
+    { "annee": 1922, "date": "26 novembre 1922", "titre": "« Des choses merveilleuses »", "texte": "Carter perce un trou et tend une bougie. Carnarvon demande s'il voit quelque chose. « Oui, des choses merveilleuses », répond-il, selon son propre récit." },
+    { "annee": 1923, "titre": "La malédiction", "texte": "Lord Carnarvon meurt d'une infection en avril, au Caire. Les journaux inventent une malédiction ; la plupart des membres de l'équipe vivront encore longtemps." },
+    { "annee": 1925, "titre": "Le visage d'or", "texte": "Le dernier des trois cercueils emboîtés est en or massif. Sur la momie repose le masque le plus célèbre du monde." },
+    { "annee": 1932, "titre": "Dix saisons de patience", "texte": "Les derniers objets partent pour Le Caire. Harry Burton a photographié chaque étape de la fouille." }
+  ],
+  "histoire": [
+    { "annee": -1327, "date": "vers 1327 av. J.-C.", "titre": "Des funérailles hâtives", "texte": "Des taches brunes sur les murs, dues à des micro-organismes, laissent penser que la peinture n'était pas sèche quand on ferma la tombe." },
+    { "annee": -1325, "date": "peu après", "titre": "Deux pillages", "texte": "Des voleurs entrent à deux reprises. Les gardiens de la nécropole rangent, comblent le couloir et remettent les sceaux." },
+    { "annee": -1140, "date": "vers 1140 av. J.-C.", "titre": "Cachée par un voisin", "texte": "Les huttes des ouvriers de la tombe de Ramsès VI recouvrent l'entrée. La tombe disparaît des mémoires." },
+    { "annee": 2010, "titre": "Une famille par l'ADN", "texte": "Des analyses génétiques proposent pour parents la momie de la tombe KV55, souvent identifiée à Akhenaton, et une « Jeune Dame » anonyme, sœur de celui-ci." },
+    { "annee": 2019, "titre": "Une tombe restaurée", "texte": "Un long programme de conservation s'achève : peintures stabilisées, nouvelle ventilation et nouvelles passerelles." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La tombe a été visitée par des voleurs dans l'Antiquité, puis refermée. Elle n'était donc pas totalement intacte." },
+    { "certitude": "hypothese", "texte": "Elle était prévue pour quelqu'un d'autre, peut-être Aÿ : elle est très petite pour un roi." },
+    { "certitude": "discute", "texte": "La cause de la mort : paludisme, fracture de la jambe, maladie osseuse ou accident." },
+    { "certitude": "discute", "texte": "Les chambres cachées : les radars de 2016 et 2018 n'ont rien confirmé, mais l'idée est encore défendue." },
+    { "certitude": "simplification", "texte": "Toutânkhamon n'a pas construit lui-même sa tombe : ce sont les artisans royaux qui travaillent." }
+  ],
+  "sources": [ "H. Carter et A. Mace, « The Tomb of Tut.ankh.Amen », 1923-1933", "Griffith Institute (Oxford), archives de la fouille", "Z. Hawass et al., JAMA, 2010", "Wikipedia (en), « Tomb of Tutankhamun »" ],
+  "images": ["kv62_sceau", "kv62_masque", "vallee_burton"]
+}

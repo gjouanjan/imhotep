@@ -1,0 +1,35 @@
+{
+  "id": "kheops",
+  "contexte": {
+    "accroche": "Plus haut que tout ce que les hommes ont jamais bâti.",
+    "texte": [
+      "Vers 2589 av. J.-C., Khéops succède à son père Snéfrou. Il hérite d'un pays riche, d'une administration efficace et surtout d'équipes qui savent désormais élever de vraies pyramides.",
+      "Le roi choisit un plateau de calcaire solide, Gizeh, assez vaste pour des carrières, des rampes, un port et une ville d'ouvriers. Le vizir Hémiounou, son proche parent, supervise les travaux.",
+      "Tout le pays contribue : calcaire fin de Tourah, granit d'Assouan descendu par le Nil sur près de 900 kilomètres, cuivre du Sinaï pour les outils."
+    ],
+    "defi": "Poser plus de deux millions de blocs, avec une précision de quelques centimètres sur 230 mètres de côté, et hisser des poutres de granit de plusieurs dizaines de tonnes."
+  },
+  "reperes": { "Hauteur d'origine": "146,6 m (280 coudées)", "Hauteur actuelle": "138,5 m", "Base": "230,3 m (440 coudées)", "Blocs": "environ 2,3 millions", "Masse": "environ 6 millions de tonnes" },
+  "decouverte": [
+    { "annee": 832, "date": "vers 832", "titre": "Le tunnel du calife", "texte": "Selon la tradition, le calife al-Mamoun fait ouvrir un passage dans la maçonnerie. Les visiteurs empruntent encore ce tunnel." },
+    { "annee": 1837, "titre": "Le nom du roi dans l'ombre", "texte": "Vyse et Perring ouvrent à la poudre quatre chambres de décharge au-dessus de la chambre du roi. Sur les blocs, des marques d'équipes peintes en rouge portent le nom de Khéops." },
+    { "annee": 1880, "date": "1880 à 1882", "titre": "Petrie prend les mesures", "texte": "Logé dans une ancienne tombe, Flinders Petrie mesure le monument avec une rigueur nouvelle et écarte bien des théories fantaisistes." },
+    { "annee": 1954, "titre": "Une barque en pièces détachées", "texte": "Kamal el-Mallakh découvre au pied de la pyramide une fosse scellée. Elle contient une barque en cèdre de plus de 43 mètres, démontée." },
+    { "annee": 2013, "titre": "Le journal de Merer", "texte": "Au bord de la mer Rouge, l'équipe de Pierre Tallet trouve les papyrus d'un chef d'équipe qui livrait du calcaire de Tourah à Gizeh, l'an 27 de Khéops." },
+    { "annee": 2017, "titre": "Un grand vide", "texte": "En suivant des particules venues du ciel, les muons, la mission ScanPyramids détecte une cavité d'au moins 30 mètres au-dessus de la Grande Galerie." }
+  ],
+  "histoire": [
+    { "annee": -2566, "date": "vers 2566 av. J.-C.", "titre": "L'horizon de Khéops", "texte": "C'est le nom antique du monument. Il est entouré de temples, de pyramides de reines, de fosses à barques et de rues entières de mastabas." },
+    { "annee": -450, "date": "vers 450 av. J.-C.", "titre": "Le récit d'Hérodote", "texte": "Le voyageur grec rapporte que 100 000 hommes y auraient travaillé vingt ans. Les archéologues estiment aujourd'hui les équipes bien moins nombreuses." },
+    { "annee": 1311, "titre": "La plus haute, pendant 3 800 ans", "texte": "La Grande Pyramide est considérée comme le plus haut édifice du monde, jusqu'à la flèche de la cathédrale de Lincoln, en Angleterre." },
+    { "annee": 1356, "date": "XIVe siècle", "titre": "Les pierres du Caire", "texte": "Après un grand tremblement de terre en 1303, une bonne partie du parement est emportée pour bâtir la ville voisine." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Des ouvriers égyptiens nourris, logés et soignés ont bâti la pyramide : on a retrouvé leur ville et leurs tombes." },
+    { "certitude": "atteste", "texte": "Le calcaire fin arrivait de Tourah par bateau : le journal de Merer le raconte jour après jour." },
+    { "certitude": "hypothese", "texte": "Hémiounou a dirigé le chantier. Ses titres et sa position le rendent très probable." },
+    { "certitude": "discute", "texte": "La forme des rampes : frontale, en zigzag, en spirale ou combinée. Aucune théorie ne fait l'unanimité." }
+  ],
+  "sources": [ "M. Lehner et Z. Hawass, « Giza and the Pyramids », 2017", "P. Tallet, « Les papyrus de la mer Rouge I », 2017", "F. Petrie, « The Pyramids and Temples of Gizeh », 1883", "Wikipedia (en), « Great Pyramid of Giza »" ],
+  "images": ["kheops_ascension", "kheops_entree"]
+}

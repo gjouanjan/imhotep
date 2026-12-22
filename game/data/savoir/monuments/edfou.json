@@ -1,0 +1,29 @@
+{
+  "id": "edfou",
+  "contexte": {
+    "accroche": "Des rois grecs bâtissent pour un dieu égyptien.",
+    "texte": [
+      "Un siècle après la conquête d'Alexandre, les Ptolémées règnent depuis Alexandrie. Pour être acceptés comme pharaons, ils honorent les dieux du pays et soutiennent leurs prêtres.",
+      "À Edfou, le dieu faucon Horus possède un temple ancien, devenu trop petit. Ptolémée III accepte d'en élever un neuf, selon des règles que les prêtres disent venues des dieux eux-mêmes.",
+      "Le 23 août 237 av. J.-C., la cérémonie de fondation commence : on tend le cordeau et l'on trace le plan sur le sol."
+    ],
+    "defi": "Mener à bien un chantier de 180 ans, malgré les révoltes et les changements de roi, sans trahir le plan d'origine."
+  },
+  "reperes": { "Durée des travaux": "de 237 à 57 av. J.-C.", "Pylône": "environ 36 m de haut", "Matériau": "grès", "Dieu": "Horus, avec Hathor de Dendérah" },
+  "decouverte": [
+    { "annee": 1798, "date": "1798 à 1799", "titre": "Un village sur le toit", "texte": "Les savants français voient dépasser le haut du pylône. Le sable et le limon ont enseveli le reste jusqu'à une douzaine de mètres, et des maisons sont bâties sur le temple." },
+    { "annee": 1860, "titre": "Mariette libère le faucon", "texte": "Auguste Mariette fait déplacer les maisons et vider les salles. L'un des temples les plus complets d'Égypte réapparaît, avec sa toiture." }
+  ],
+  "histoire": [
+    { "annee": -206, "date": "vers 206 av. J.-C.", "titre": "Le chantier s'arrête", "texte": "La Haute-Égypte se soulève contre les Ptolémées. Les travaux sont interrompus pendant une vingtaine d'années." },
+    { "annee": -57, "titre": "Les portes sont posées", "texte": "Sous Ptolémée XII, père de Cléopâtre, les grandes portes de cèdre marquent la fin des travaux." },
+    { "annee": 391, "date": "fin du IVe siècle", "titre": "Le silence", "texte": "Les cultes anciens sont interdits dans l'Empire romain. Le temple est abandonné et beaucoup de figures divines sont martelées." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les textes du temple racontent sa propre construction, avec des dates précises. C'est exceptionnel." },
+    { "certitude": "atteste", "texte": "Chaque année, la déesse Hathor venait en bateau de Dendérah retrouver Horus, lors de la fête de la Bonne Réunion." },
+    { "certitude": "simplification", "texte": "Dans le jeu, plusieurs générations de bâtisseurs se succèdent en une seule partie." }
+  ],
+  "sources": [ "S. Cauville et D. Devauchelle, « Le temple d'Edfou », 1984 et suivants", "D. Kurth, « The Temple of Edfu », 2004", "Wikipedia (en), « Temple of Edfu »" ],
+  "images": ["edfou_beato", "edfou_teynard"]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "mastabas_nobles",
+  "contexte": {
+    "accroche": "Sur les murs, toute l'Égypte est au travail.",
+    "texte": [
+      "Les rois de la Ve et de la VIe dynastie gouvernent avec des fonctionnaires de plus en plus puissants. Leurs tombes grandissent avec leur fortune.",
+      "À l'intérieur, les salles se multiplient. On y sculpte ce que le mort veut garder pour toujours : des champs, des troupeaux, des bateaux, des ateliers.",
+      "Ti surveille les pyramides et les temples solaires. Mérérouka, vizir, a épousé une fille du roi Téti."
+    ],
+    "defi": "Couvrir des dizaines de salles de reliefs fins, où chaque geste de métier doit être juste."
+  },
+  "reperes": { "Époque": "Ve et VIe dynasties", "Mastaba de Mérérouka": "32 salles, avec sa femme et son fils", "Mastaba de Ti": "Ve dynastie", "Décor": "calcaire sculpté et peint" },
+  "decouverte": [
+    { "annee": 1865, "titre": "Mariette chez Ti", "texte": "Auguste Mariette découvre le mastaba de Ti. Pêche, élevage, chantier naval : les reliefs semblent avoir été sculptés la veille." },
+    { "annee": 1893, "titre": "Mérérouka sort du mur", "texte": "Jacques de Morgan dégage un immense mastaba près de la pyramide de Téti. Une statue du vizir s'avance encore vers la table d'offrandes." }
+  ],
+  "histoire": [
+    { "annee": -2300, "date": "VIe dynastie", "titre": "Presque des rois", "texte": "Les tombes des vizirs deviennent plus vastes que certaines chapelles royales. Le pouvoir se partage." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les scènes montrent de vrais métiers. On y reconnaît même les espèces de poissons, dont un poisson-chat électrique." },
+    { "certitude": "hypothese", "texte": "Le décor devait nourrir et servir le défunt par la magie de l'image." },
+    { "certitude": "simplification", "texte": "Le jeu regroupe des mastabas bâtis à plus d'un siècle d'écart." }
+  ],
+  "sources": [ "Wikipédia (fr), « Mastaba de Mérérouka »", "Wikipedia (en), « Mastaba of Ti »" ]
+}

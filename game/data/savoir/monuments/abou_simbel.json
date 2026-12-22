@@ -1,0 +1,30 @@
+{
+  "id": "abou_simbel",
+  "contexte": {
+    "accroche": "Que tous ceux qui descendent le Nil sachent qui règne ici.",
+    "texte": [
+      "Vers 1264 av. J.-C., Ramsès II règne depuis une quinzaine d'années. Il a affronté les Hittites à Qadesh et en a fait partout le récit de sa bravoure.",
+      "Au sud, la Nubie fournit l'or, l'ivoire et l'ébène. Ramsès y multiplie les temples pour affirmer la puissance de l'Égypte et sa propre nature divine.",
+      "À Abou Simbel, deux falaises tombent dans le fleuve. La plus grande accueillera le roi et les dieux, l'autre la déesse Hathor et la reine Néfertari."
+    ],
+    "defi": "Sculpter quatre colosses de vingt mètres dans la falaise, puis creuser un temple si bien orienté que le soleil en touche le fond deux fois par an."
+  },
+  "reperes": { "Façade": "33 m de haut, 38 m de large", "Colosses": "quatre, environ 20 m chacun", "Travaux": "une vingtaine d'années", "Soleil au sanctuaire": "vers le 22 février et le 22 octobre" },
+  "decouverte": [
+    { "annee": 1813, "titre": "Des têtes dans le sable", "texte": "Johann Ludwig Burckhardt visite le petit temple. En s'éloignant, il aperçoit le haut de quatre statues colossales, presque englouties." },
+    { "annee": 1817, "date": "1er août 1817", "titre": "Belzoni franchit la porte", "texte": "Après des semaines à repousser le sable sous un soleil écrasant, Belzoni et ses compagnons se glissent à l'intérieur. La chaleur est telle que la sueur trempe leurs carnets." },
+    { "annee": 1828, "date": "1828 à 1829", "titre": "Champollion et Rosellini", "texte": "L'expédition franco-toscane relève les scènes de la bataille de Qadesh." }
+  ],
+  "histoire": [
+    { "annee": -1244, "date": "vers 1244 av. J.-C.", "titre": "Quatre dieux dans l'ombre", "texte": "Au fond siègent Ptah, Amon, Ramsès divinisé et Rê-Horakhty. Le soleil éclaire les statues, sauf celle de Ptah, dieu lié au monde souterrain." },
+    { "annee": -1240, "date": "peu après l'achèvement", "titre": "Le colosse brisé", "texte": "Le haut de l'une des quatre statues s'effondre, sans doute lors d'un tremblement de terre. Il gît toujours à ses pieds." },
+    { "annee": 1964, "date": "1963 à 1968", "titre": "Déplacer une montagne", "texte": "Le haut barrage d'Assouan va noyer le site. Sous l'égide de l'UNESCO, les temples sont sciés en plus de mille blocs et remontés plus haut, à l'abri." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le petit temple est dédié à Hathor et à Néfertari. Les statues de la reine y ont la même taille que celles du roi, ce qui est très rare." },
+    { "certitude": "discute", "texte": "Les dates du soleil au sanctuaire : on les dit liées à la naissance et au couronnement du roi, mais aucun texte ne le confirme." },
+    { "certitude": "discute", "texte": "Le début des travaux : les propositions vont du début du règne à sa vingt-quatrième année." }
+  ],
+  "sources": [ "C. Desroches Noblecourt, « La Grande Nubiade », 1992", "UNESCO, campagne internationale de Nubie", "G. Belzoni, « Narrative of the Operations and Recent Discoveries », 1820", "Wikipedia (en), « Abu Simbel »" ],
+  "images": ["abou_simbel_frith"]
+}

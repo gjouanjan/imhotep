@@ -1,0 +1,29 @@
+{
+  "id": "obelisques_karnak",
+  "contexte": {
+    "accroche": "Un rayon de soleil taillé d'une seule pierre.",
+    "texte": [
+      "L'obélisque appartient au Soleil. Sa pointe, couverte de métal précieux, doit s'allumer la première à l'aube.",
+      "Thoutmosis Ier en dresse deux à Karnak. Sa fille Hatchepsout en veut de plus hauts, pour les années de fête de son règne.",
+      "Tout commence à Assouan. On frappe le granit avec des boules de pierre très dure, des mois durant, avant de confier le géant au fleuve."
+    ],
+    "defi": "Détacher, transporter et redresser un bloc de plus de trois cents tonnes sans le briser."
+  },
+  "reperes": { "Obélisque debout d'Hatchepsout": "29 à 30 m, plus de 320 tonnes", "Pierre": "granit rose d'Assouan", "Obélisque inachevé d'Assouan": "près de 42 m, 1 100 à 1 200 tonnes" },
+  "decouverte": [
+    { "annee": 1587, "titre": "Retrouvé à Rome", "texte": "On déterre au Circus Maximus, brisé en trois, un obélisque venu de Karnak. Il se dresse depuis 1588 devant Saint-Jean-de-Latran." },
+    { "annee": 1922, "titre": "L'enquête d'Assouan", "texte": "Reginald Engelbach étudie l'obélisque inachevé et comprend, grâce aux traces d'outils, comment les Égyptiens s'y prenaient." }
+  ],
+  "histoire": [
+    { "annee": -1463, "date": "an 16 du règne", "titre": "Pour le jubilé", "texte": "Hatchepsout dresse une paire d'obélisques entre deux pylônes de Karnak, pour sa fête de règne." },
+    { "annee": -1430, "date": "règne de Thoutmosis III", "titre": "Pris dans la pierre", "texte": "Une porte neuve vient enserrer leur base, et de nouveaux textes s'ajoutent à ceux de la reine." },
+    { "annee": -1400, "date": "vers 1400 av. J.-C.", "titre": "Trente-cinq ans couché", "texte": "Thoutmosis IV dresse enfin l'obélisque unique commandé par son grand-père Thoutmosis III." },
+    { "annee": 357, "titre": "Le voyage à Rome", "texte": "L'empereur Constance II fait dresser cet obélisque, le plus grand du monde antique encore debout, au Circus Maximus." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "L'obélisque d'Hatchepsout est toujours debout à Karnak, son jumeau gît près du lac sacré." },
+    { "certitude": "hypothese", "texte": "On l'aurait dressé en le faisant glisser d'une rampe dans une fosse remplie de sable. Aucun texte ne décrit la manœuvre." },
+    { "certitude": "discute", "texte": "Qui a fait enserrer les obélisques ? Longtemps attribué à Thoutmosis III, l'ouvrage pourrait dater d'Hatchepsout elle-même." }
+  ],
+  "sources": [ "Wikipédia (fr), « Obélisque inachevé »", "Wikipédia (fr), « Obélisque du Latran »", "Wikipedia (en), « Karnak »", "Digital Karnak (UC Santa Cruz), « Obelisks of Wadjet Hall »" ]
+}

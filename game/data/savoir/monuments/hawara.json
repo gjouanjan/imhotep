@@ -1,0 +1,28 @@
+{
+  "id": "hawara",
+  "contexte": {
+    "accroche": "Une chambre taillée dans un seul bloc, à côté du Labyrinthe.",
+    "texte": [
+      "Amenemhat III règne plus de quarante ans, en paix. Sa première pyramide, à Dahchour, s'est fissurée : le sol cède sous son poids.",
+      "Il recommence à Hawara, au bord du Fayoum qu'il a mis en valeur. Cette fois, on n'improvise pas.",
+      "La chambre du roi sera une cuve de quartzite d'une seule pièce. À côté s'étendra un temple si vaste que les Grecs l'appelleront le Labyrinthe."
+    ],
+    "defi": "Descendre dans le sol un bloc creusé d'environ cent tonnes, puis le fermer avec du sable qu'on laisse s'écouler."
+  },
+  "reperes": { "Base": "environ 105 m", "Hauteur d'origine": "environ 58 m", "Chambre": "un bloc de quartzite de 110 tonnes environ", "Noyau": "brique crue" },
+  "decouverte": [
+    { "annee": 1843, "titre": "Lepsius et le Labyrinthe", "texte": "Karl Lepsius croit retrouver les murs du monument décrit par Hérodote. Il ne voit que des maisons plus tardives." },
+    { "annee": 1888, "date": "1888 à 1889", "titre": "Petrie dans l'eau", "texte": "Flinders Petrie creuse un tunnel jusqu'à la chambre noyée. Tout a été brûlé ou volé, sauf quelques fragments." },
+    { "annee": 1888, "titre": "Des visages qui nous regardent", "texte": "Dans le cimetière voisin, Petrie découvre 146 portraits peints d'époque romaine, d'un réalisme saisissant." }
+  ],
+  "histoire": [
+    { "annee": -450, "date": "vers 450 av. J.-C.", "titre": "Hérodote émerveillé", "texte": "Le voyageur grec juge le Labyrinthe plus étonnant encore que les pyramides." },
+    { "annee": -270, "date": "IIIe siècle av. J.-C.", "titre": "Une carrière de luxe", "texte": "Le temple commence à être démonté pour fournir de la pierre à la région." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La cuve de quartzite est toujours en place, mais l'eau remplit les couloirs." },
+    { "certitude": "hypothese", "texte": "Le Labyrinthe serait le temple funéraire du roi : l'emplacement et les textes concordent, les murs ont disparu." },
+    { "certitude": "discute", "texte": "Hérodote compte trois mille salles. Le chiffre est invérifiable." }
+  ],
+  "sources": [ "Wikipedia (en), « Hawara »", "Wikipédia (fr), « Hawara »" ]
+}
