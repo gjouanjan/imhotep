@@ -343,14 +343,12 @@ L'atelier a été allégé après cette mesure (le chantier n'est plus dessiné 
 
 Ne pas lancer deux versions différentes du jeu en même temps : un plantage au démarrage a été vu dans ce cas, sans doute parce qu'elles partagent le même dossier .NET.
 
-Khéops à l'échelle réelle (32 908 blocs, 22 décembre 2026, build release, 1600 × 900, un seul passage, fiche d'introduction sans doute affichée) :
+Monuments à l'échelle réelle (`--bench-avancements`, 22 décembre 2026, build release, 1600 × 900, un passage) :
 
-| Personnages | FPS moyen selon la vue et la vitesse | Pire 1 % bas |
-| --- | --- | --- |
-| 650 | 77 à 277 | 47 (vue d'ensemble, ×280, 70 % bâti) ; plus de 60 ailleurs |
-| 1 600 | 89 à 271 | 30 (vue d'ensemble, ×280, 45 % bâti) ; plus de 60 ailleurs |
-
-Depuis cette mesure, le calcul du chantier est plafonné à 5 ms par image (`Simulation.Advance`). Pas encore remesuré.
+| Monument | Personnages | FPS moyen selon la vue et la vitesse | Pire 1 % bas |
+| --- | --- | --- | --- |
+| Khéops, 45 et 70 % bâti | 650 | 116 à 287 | 93 (vue d'ensemble, ×280) |
+| Djéser, 45 et 95 % bâti | 830 | 164 à 317 | 133 (vue d'ensemble, ×280) |
 
 ## Premières mesures (machine de développement cloud, sans carte graphique)
 
