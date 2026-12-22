@@ -290,6 +290,26 @@ Avec les vrais sprites (22 décembre 2026, avant le passage à deux assises par 
 | Entrepôt et pied de rampe (zoom 2,0) | 297 | 194 | 1,2 → 1,5 |
 | Souterrain (zoom 0,8) | 352 | 303 | 1,1 → 2,0 |
 
+Carte, vallée et nouveaux écrans (`--mesures 5`, 22 décembre 2026, build release, 1600 × 900, 220 personnages, moins bon de deux passages, PC chargé par intermittence) :
+
+| Écran | FPS moyen | FPS 1 % bas |
+| --- | --- | --- |
+| Carte d'Égypte, vue de départ | 304 | 240 |
+| Carte d'Égypte, tout le pays en couleur | 254 | 153 |
+| Carte d'Égypte, zoom maximal en mouvement | 282 | 180 |
+| Vallée des Rois, vue de départ | 348 | 228 |
+| Vallée des Rois, ensemble et plans souterrains | 94 | 59 |
+| Djéser, extérieur | 257 | 120 |
+| Djéser, pyramide ouverte | 256 | 144 |
+| Djéser, coupe | 101 | 68 |
+| Djéser, appartements | 169 | 132 |
+| Djéser, passages d'une vue à l'autre | 122 | 60 |
+| Atelier du tailleur, polissage | 70 | 55 |
+
+L'atelier a été allégé après cette mesure (le chantier n'est plus dessiné derrière lui) : 11 puis 39 FPS sur la machine de développement sans carte graphique. Pas encore remesuré sur ce PC.
+
+Ne pas lancer deux versions différentes du jeu en même temps : un plantage au démarrage a été vu dans ce cas, sans doute parce qu'elles partagent le même dossier .NET.
+
 ## Premières mesures (machine de développement cloud, sans carte graphique)
 
 Ces chiffres valident la partie processeur ; les FPS doivent être mesurés sur ton PC.

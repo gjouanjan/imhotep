@@ -249,12 +249,16 @@ public partial class Main : Node2D, IMonumentScene
     }
 
     private WorkshopScreen? _workshop;
+    private bool _hudShown = true;
     internal WorkshopScreen? Workshop => _workshop;
 
     /// <summary>Ouvre ou ferme l'atelier du tailleur. Le chantier est figé tant qu'il est ouvert (§11).</summary>
     public void ToggleWorkshop()
     {
-        Camera.UserControl = _workshop != null;
+        bool leaving = _workshop != null;
+        Camera.UserControl = leaving;
+        Visible = leaving; // l'atelier couvre tout l'écran : inutile de dessiner le chantier derrière
+        if (leaving) _construction.Visible = _hudShown; else (_hudShown, _construction.Visible) = (_construction.Visible, false);
         if (_workshop != null) { _workshop.QueueFree(); _workshop = null; return; }
         _workshop = new WorkshopScreen { Name = "Atelier" };
         _workshop.Init(ToggleWorkshop);
