@@ -1,6 +1,7 @@
 using Godot;
 using Imhotep.Simulation.Agents;
 using Imhotep.Simulation.Excavation;
+using Imhotep.Simulation.Supply;
 
 namespace Imhotep.Game;
 
@@ -28,18 +29,30 @@ public partial class TombHud : CanvasLayer
 
     public void SetShown(bool on) => Visible = _top.Visible = MiniMap.Of(_scene).Visible = on;
 
+    private Label? _granary, _paid, _oil, _plaster, _pigments;
+    private RationChoice? _rations;
+    private Toasts? _toasts;
+
     public override void _Ready()
     {
         var def = Sim.Config.Tomb;
         _top = new TopBar { Timeline = _scene.OpenTimeline, Menu = SiteMenu.Of(_scene).Toggle };
         AddChild(_top);
         _top.SetReign(TopBar.Reign(def.Id));
+        if (Sim.Supply != null)
+        {
+            const string per = "Chaque ouvrier reçoit dix pains et deux cruches de bière par jour.";
+            _top.AddStock("grain", "Sacs de grain au grenier du village, d'environ 77 litres.\nC'est le salaire de l'équipe, versé le 28 du mois : il nourrit les familles et sert de monnaie.", () => TopBar.Count(Sim.Supply!.Grain));
+            _top.AddStock("pain", $"Pains cuits au village. {per}", () => TopBar.Count(Sim.Supply!.Bread));
+            _top.AddStock("tool_water_jar", $"Cruches de bière. {per}", () => TopBar.Count(Sim.Supply!.Beer));
+        }
         _top.AddStock("fx_lamp_niche_0", "Huile pour les lampes", () => $"{Sim.Oil:F0}");
         _top.AddStock("tool_mortar_trough", "Plâtre", () => $"{Sim.Plaster:F0}");
         _top.AddStock("tresor_vase", "Pigments", () => $"{Sim.Pigments:F0}");
-        _top.AddStock("tool_basket", "Paniers de déblais sortis", () => Sim.DumpedBaskets.ToString());
+        if (Sim.Supply == null) _top.AddStock("tool_basket", "Paniers de déblais sortis", () => Sim.DumpedBaskets.ToString());
         _top.AddStock("ouvriers", "Personnes sur le chantier", () => Sim.Workers.Count.ToString());
-        _top.SetClock(() => TopBar.Duration(Sim.GameSeconds), TombScene.Speeds, () => Sim.Speed, v => Sim.Speed = v);
+        _top.ClockTip = () => $"{(Sim.Date is { } d ? $"{d.SeasonName} : {d.SeasonText}. Jour {d.Day}.\nL'équipe travaillait huit jours, puis se reposait deux jours.\n" : "")}Durée du chantier : {TopBar.Duration(Sim.GameSeconds)}";
+        _top.SetClock(() => Sim.Date?.MonthText ?? TopBar.Duration(Sim.GameSeconds), TombScene.Speeds, () => Sim.Speed, v => Sim.Speed = v);
 
         _frame = HudFrame.On(this);
         _dock = new SiteDock();
@@ -77,6 +90,19 @@ public partial class TombHud : CanvasLayer
             _rooms.Add(b);
         }
 
+        if (Sim.Supply != null)
+        {
+            var stores = _dock.Page("vivres");
+            var food = SiteDock.Column(stores, "Vivres du village", 330);
+            _granary = SiteDock.Entry(food, "grain", "Grain au grenier", 118);
+            _paid = SiteDock.Entry(food, "ane_pack_walk_e_0", "Dernier salaire", 118);
+            _rations = new RationChoice(food, Sim.Supply, () => _refresh = 0);
+            var depot = SiteDock.Column(stores, "Dépôt de la tombe", 330);
+            _oil = SiteDock.Entry(depot, "fx_lamp_niche_0", "Huile des lampes", 118);
+            _plaster = SiteDock.Entry(depot, "tool_mortar_trough", "Plâtre", 118);
+            _pigments = SiteDock.Entry(depot, "tresor_vase", "Pigments", 118);
+        }
+
         var people = _dock.Page("ouvriers");
         var left = SiteDock.Column(people, "Creusement", 325);
         foreach (var r in new[] { Role.Digger, Role.RubblePorter, Role.WallDresser }) AddCrew(left, r, true);
@@ -92,6 +118,8 @@ public partial class TombHud : CanvasLayer
             (0, "construction", "Construction", "Avancement et équipes", "construction"),
             (1, "tresor_malle", "Salles", "Toutes les salles de la tombe", "salles"),
             (2, "buste_ouvrier", "Ouvriers", "Répartir les ouvriers entre les métiers", "ouvriers"));
+        if (Sim.Supply != null) SideTabs.Of(_scene).AddPages(_dock, (3, "grain", "Vivres", "Salaire de grain, rations et réserves", "vivres"));
+        _toasts = Toasts.On(_frame);
 
         _roomCard = TombUi.Panel();
         _room = Wrapped(_roomCard, 17, 360);
@@ -150,6 +178,19 @@ public partial class TombHud : CanvasLayer
         _rock.Value.Text = $"{Sim.DugCells} / {Sim.Stage.Length}";
         _decor.Bar.Value = (double)done / def.Rooms.Count;
         _decor.Value.Text = $"{done} / {def.Rooms.Count}";
+        if (Sim.Supply is { } food && _granary != null)
+        {
+            var date = food.Date;
+            string ruler = def.Reign?.Ruler ?? "";
+            _top.SetReign(TopBar.Reign(def.Id, date.Year, ruler), $"{def.Period}\nLes années se comptaient par règne : on repartait de l'an 1 à chaque nouveau roi.\nLa place du chantier dans le règne est une hypothèse.");
+            _granary.Text = $"{food.MonthsLeft(Sim.Workers.Count):0.0} mois".Replace('.', ',');
+            _granary.TooltipText = $"Le grenier contient au plus {SupplyState.GranaryMonths:0} mois de grain.\nAllure du travail : {(Sim.OnStrike ? 0 : food.Vigor * 100):0} %.";
+            _paid!.Text = $"{food.LastDelivery / Sim.Workers.Count:0.0} sacs".Replace('.', ',');
+            _paid.TooltipText = $"Par homme. Il en faut {food.Diet.SacksPerMonth:0.0} par mois, comme sur le papyrus de la grève (Turin 1880).".Replace("5.5", "5,5");
+            _rations!.Mark(food.Ration);
+            (_oil!.Text, _plaster!.Text, _pigments!.Text) = ($"{Sim.Oil:F0}", $"{Sim.Plaster:F0}", $"{Sim.Pigments:F0}");
+            if (Visible) while (food.News.TryDequeue(out var word)) _toasts!.Show(word);
+        }
         _dug.Text = $"{Sim.DugCells} m²";
         _baskets.Text = Sim.DumpedBaskets.ToString();
         _delivery.Text = $"{Math.Max(0, Sim.DeliveryTimer):F0} s";

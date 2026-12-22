@@ -32,6 +32,8 @@ public sealed class TombDefinition
     [JsonPropertyName("angles_reels")] public bool TrueAngles { get; set; }
     [JsonPropertyName("aire_reelle_m2")] public float? RealArea { get; set; }
     [JsonPropertyName("longueur_reelle_m")] public float? RealLength { get; set; }
+    /// <summary>Calendrier du chantier, comme pour les monuments construits.</summary>
+    [JsonPropertyName("regne"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MonumentDefinition.ReignDef? Reign { get; set; }
     [JsonPropertyName("palette")] public PaletteDef Palette { get; set; } = new();
     [JsonPropertyName("salles")] public List<RoomDef> Rooms { get; set; } = new();
 
@@ -116,6 +118,7 @@ public sealed class TombDefinition
         if (string.IsNullOrWhiteSpace(Name)) e.Add("« nom » manquant.");
         if (!MonumentDefinition.TryParseColor(Palette.Background, out _, out _, out _)) e.Add($"palette : couleur « {Palette.Background} » invalide (#rrggbb).");
         if (Palette.Style is not ("papyrus" or "ocre" or "bleu" or "ramesside")) e.Add($"palette : style « {Palette.Style} » inconnu.");
+        if (Reign is { } g && (g.FirstYear < 1 || g.Years <= 0 || g.SiteSeconds <= 0 || g.ShortageYear < 0)) e.Add("« regne » : première année à partir de 1, durées positives.");
         if (Rooms.Count == 0) { e.Add("« salles » : au moins une salle."); return e; }
         var known = new HashSet<string>();
         for (int i = 0; i < Rooms.Count; i++)

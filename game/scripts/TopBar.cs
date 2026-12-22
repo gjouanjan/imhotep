@@ -137,8 +137,9 @@ public partial class TopBar : CanvasLayer
     private static string ReignOf(string pharaoh) => $"Règne {(pharaoh[0] is 'A' or 'E' or 'I' or 'O' or 'U' or 'H' or 'Â' ? "d'" : "de ")}{pharaoh}";
 
     /// <summary>« An 14 - Règne de Djéser », pour un chantier qui suit le calendrier.</summary>
-    public static string Reign(string monumentId, int year) =>
-        CampaignSession.Definition.Has(monumentId) && CampaignSession.Definition.Monument(monumentId).Pharaoh is { Length: > 0 } p ? $"An {year} - {ReignOf(p)}" : $"An {year}";
+    /// <param name="ruler">Roi dont on compte les années, si la carte en nomme plusieurs.</param>
+    public static string Reign(string monumentId, int year, string ruler = "") =>
+        ruler.Length > 0 ? $"An {year} - {ReignOf(ruler)}" : CampaignSession.Definition.Has(monumentId) && CampaignSession.Definition.Monument(monumentId).Pharaoh is { Length: > 0 } p ? $"An {year} - {ReignOf(p)}" : $"An {year}";
 
     /// <summary>« 4 400 », puis « 22 k » au-delà de dix mille : la pastille garde sa largeur.</summary>
     public static string Count(float n) => n >= 10000 ? $"{n / 1000:0} k" : n >= 1000 ? $"{(int)n / 1000} {(int)n % 1000:000}" : $"{(int)n}";

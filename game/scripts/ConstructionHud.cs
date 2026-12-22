@@ -22,7 +22,7 @@ public partial class ConstructionHud : CanvasLayer
     private readonly List<Label> _stones = new();
     private Label _ramp = null!, _quarry = null!, _boat = null!, _quay = null!, _crews = null!, _reserve = null!, _granary = null!;
     private Label? _rubble;
-    private readonly List<Button> _rations = new();
+    private RationChoice? _rations;
     private readonly List<Label> _paces = new();
     private PanelContainer _inspector = null!;
     private Label _inspectorText = null!;
@@ -127,21 +127,7 @@ public partial class ConstructionHud : CanvasLayer
             var food = SiteDock.Column(logistics, "Vivres", 236);
             AddCrew(food, Role.Baker, false);
             _granary = SiteDock.Entry(food, "grain", "Au grenier", 118);
-            var choice = new HBoxContainer();
-            choice.AddThemeConstantOverride("separation", 4);
-            food.AddChild(choice);
-            string[] names = { "Maigres", "Ordinaires", "Larges" };
-            string[] tips = { "Trois quarts de ration : le grain dure plus longtemps, mais le travail ralentit.", "Dix pains et deux cruches de bière par jour.", "Un quart de plus : les ouvriers vont un peu plus vite, le grain part plus vite aussi." };
-            for (int k = 0; k < 3; k++)
-            {
-                var level = (RationLevel)k;
-                var b = TombUi.Button(choice, names[k], () => { _main.Sim.Supply!.Ration = level; _refresh = 0; }, 15);
-                b.TooltipText = $"Rations {names[k].ToLower()}. {tips[k]}";
-                b.ToggleMode = true;
-                b.CustomMinimumSize = new Vector2(0, 27);
-                b.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-                _rations.Add(b);
-            }
+            _rations = new RationChoice(food, _main.Sim.Supply!, () => _refresh = 0);
         }
 
         var people = _dock.Page("ouvriers");
@@ -230,7 +216,7 @@ public partial class ConstructionHud : CanvasLayer
             _top.SetReign(TopBar.Reign(def.Id, date.Year), $"{def.Period}\nLes années se comptaient par règne. \nSous l'Ancien Empire, on les nommait souvent d'après le recensement du bétail,\ntenu tous les deux ans : {date.CountText}.\nLa place du chantier dans le règne est une hypothèse.");
             _granary.Text = $"{food.MonthsLeft(sim.Workers.Count):0.0} mois".Replace('.', ',');
             _granary.TooltipText = $"Dernière livraison : {food.LastDelivery:0} sacs. Le grenier contient au plus {SupplyState.GranaryMonths:0} mois de grain.\nAllure du travail : {food.Vigor * 100:0} %.";
-            for (int r = 0; r < _rations.Count; r++) _rations[r].SetPressedNoSignal(r == (int)food.Ration);
+            _rations?.Mark(food.Ration);
         }
         _quarry.Text = $"{Used(site.QuarrySlotBlock)} / {site.QuarrySlots.Count}";
         _boat.Text = sim.Supply == null ? boat : boat.Replace(" à bord", "").Replace(" blocs", "").Replace("départ dans", "dans");

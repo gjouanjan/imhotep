@@ -203,6 +203,10 @@ public sealed class MonumentDefinition
         [JsonPropertyName("annees")] public float Years { get; set; } = 18;
         /// <summary>Durée mesurée du chantier, en secondes de simulation (à ×1 sans échelle réelle).</summary>
         [JsonPropertyName("duree_simulee_s")] public float SiteSeconds { get; set; } = 9000;
+        /// <summary>Roi dont on compte les années, quand le monument en a servi plusieurs.</summary>
+        [JsonPropertyName("souverain")] public string Ruler { get; set; } = "";
+        /// <summary>Année où les livraisons de grain s'effondrent ; 0 = jamais.</summary>
+        [JsonPropertyName("disette")] public int ShortageYear { get; set; }
     }
 
     public sealed class TechniquesDef

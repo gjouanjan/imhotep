@@ -108,14 +108,18 @@ public sealed partial class Simulation
         }
     }
 
-    private void UpdateSupply(float dt) => Supply?.Advance(dt, Workers.Count, BakersAtWork);
+    private void UpdateSupply(float dt)
+    {
+        // Monument achevé : la date reste celle de la fin du chantier.
+        if (Supply != null && !IsComplete) Supply.Advance(dt, Workers.Count, BakersAtWork);
+    }
 
     /// <summary>Ce qui manque à table, en tête des ralentissements quand c'est grave.</summary>
     private void DiagnoseSupply(List<string> into)
     {
         if (Supply is not { } s) return;
         int needed = s.BakersNeeded(Workers.Count), bakers = CountRole(Role.Baker);
-        if (s.Fed < 0.9f && s.Grain <= SupplyState.SacksPerMonth) into.Insert(0, "Le grenier est vide : les ouvriers ont faim et travaillent moins vite.");
+        if (s.Fed < 0.9f && s.Grain <= s.Diet.SacksPerMonth) into.Insert(0, "Le grenier est vide : les ouvriers ont faim et travaillent moins vite.");
         else if (bakers < needed) into.Insert(0, $"Trop peu de boulangers : il en faut {needed} pour nourrir le chantier.");
         else if (s.Fed < 0.9f) into.Add("Rations maigres : les ouvriers se fatiguent et travaillent moins vite.");
     }

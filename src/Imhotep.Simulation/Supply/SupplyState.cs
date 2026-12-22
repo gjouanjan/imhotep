@@ -6,6 +6,26 @@ public enum RationLevel : byte { Lean = 0, Ordinary = 1, Generous = 2 }
 /// <summary>Annonce à montrer au joueur.</summary>
 public readonly record struct SupplyNews(string Title, string Text, bool Bad);
 
+/// <summary>Ce que reçoit un homme et comment le grain lui arrive : ce n'est pas pareil sous Djéser et à Deir el-Médina.</summary>
+public sealed record Diet
+{
+    /// <summary>Sacs de grain par homme et par mois.</summary>
+    public required float SacksPerMonth { get; init; }
+    /// <summary>Jour du mois où le grain arrive.</summary>
+    public required int PayDay { get; init; }
+    public float SacksPerRation => SacksPerMonth / ReignDate.DaysPerMonth;
+
+    /// <summary>Grand chantier de l'Ancien Empire : un sac d'environ 48 litres pour le pain, un demi pour la bière.</summary>
+    public static readonly Diet Site = new() { SacksPerMonth = 1.5f, PayDay = 1 };
+
+    /// <summary>
+    /// Équipe de la Tombe : cinq sacs et demi (khar de 76,9 litres) par mois pour un ouvrier, comme sur le papyrus de la grève
+    /// (Turin 1880, an 29 de Ramsès III : « 8 hommes, chacun 5 sacs et 2 oipé »). Ce salaire nourrit toute la famille et sert
+    /// de monnaie ; le jeu ne montre que le pain et la bière des hommes. Il est versé le 28 pour le mois suivant.
+    /// </summary>
+    public static readonly Diet Village = new() { SacksPerMonth = 5.5f, PayDay = 28 };
+}
+
 /// <summary>
 /// Vivres du chantier. Le grain arrive au début de chaque mois ; boulangers et brasseurs en font du pain et de la bière ;
 /// tout le monde mange chaque jour. Les calculs suivent les jours du calendrier, pas ceux du joueur.
@@ -18,9 +38,6 @@ public readonly record struct SupplyNews(string Title, string Text, bool Bad);
 public sealed class SupplyState
 {
     public const float LoavesPerRation = 10f, JugsPerRation = 2f;
-    /// <summary>Sacs de grain (khar, environ 48 litres) par homme et par mois : un pour le pain, un demi pour la bière.</summary>
-    public const float SacksPerMonth = 1.5f;
-    public const float SacksPerRation = SacksPerMonth / ReignDate.DaysPerMonth;
     /// <summary>Rations préparées par jour et par boulanger ou brasseur.</summary>
     public const float RationsPerBaker = 25f;
     /// <summary>Le pain et la bière se gardent peu : on n'en prépare pas plus d'avance.</summary>
@@ -41,6 +58,14 @@ public sealed class SupplyState
     /// <summary>Sacs livrés au début du mois en cours.</summary>
     public float LastDelivery;
 
+    /// <summary>Année où les greniers du roi manquent de grain ; 0 = jamais.</summary>
+    public int ShortageYear { get; init; }
+    /// <summary>Part des livraisons qui arrive pendant la disette.</summary>
+    public const float ShortageShare = 0.35f;
+    /// <summary>Livraisons reçues depuis le début (non sauvegardé : sert à montrer la caravane).</summary>
+    public int Deliveries { get; private set; }
+
+    public Diet Diet { get; }
     private int _warned = -1;
     public int FirstYear { get; }
     public double DaysPerSecond { get; }
@@ -49,7 +74,7 @@ public sealed class SupplyState
     /// <summary>Annonces pas encore affichées (non sauvegardées).</summary>
     public readonly Queue<SupplyNews> News = new();
 
-    public SupplyState(int firstYear, double daysPerSecond, uint seed) => (FirstYear, DaysPerSecond, Seed) = (firstYear, daysPerSecond, seed);
+    public SupplyState(int firstYear, double daysPerSecond, uint seed, Diet? diet = null) => (FirstYear, DaysPerSecond, Seed, Diet) = (firstYear, daysPerSecond, seed, diet ?? Diet.Site);
 
     public ReignDate Date => ReignDate.FromDay(Days, FirstYear);
 
@@ -70,14 +95,14 @@ public sealed class SupplyState
     public float Harvest(ReignDate d) => Flood(d.Season is Season.Shemu or Season.Epagomenal ? d.Year : d.Year - 1);
 
     /// <summary>Mois de rations ordinaires que contient le grenier.</summary>
-    public float MonthsLeft(int people) => Grain / (SacksPerMonth * Math.Max(1, people));
+    public float MonthsLeft(int people) => Grain / (Diet.SacksPerMonth * Math.Max(1, people));
 
     /// <summary>Boulangers et brasseurs nécessaires pour nourrir tout le monde.</summary>
     public int BakersNeeded(int people) => (int)MathF.Ceiling(people * Share(Ration) / RationsPerBaker);
 
     public void Fill(int people)
     {
-        Grain = LastDelivery = StartMonths * SacksPerMonth * people;
+        Grain = LastDelivery = StartMonths * Diet.SacksPerMonth * people;
         Bread = FreshDays * 0.5f * LoavesPerRation * people;
         Beer = FreshDays * 0.5f * JugsPerRation * people;
     }
@@ -94,22 +119,23 @@ public sealed class SupplyState
             var before = Date;
             Days += step;
             var now = Date;
-            if (now.Month != before.Month || now.Season != before.Season) StartMonth(now, people);
+            if (now.Month != before.Month || now.Season != before.Season) Announce(now, people);
+            if (now.Season != Season.Epagomenal && now.Day >= Diet.PayDay && (before.Day < Diet.PayDay || before.Month != now.Month || before.Season != now.Season)) Deliver(now, people);
             Live((float)step, people, bakersAtWork);
         }
     }
 
-    private void StartMonth(ReignDate d, int people)
+    /// <summary>Vrai pendant les mois de disette : du troisième mois d'Akhet au quatrième mois de Péret.</summary>
+    public bool Shortage(ReignDate d) => ShortageYear > 0 && d.Year == ShortageYear && (d.Season == Season.Akhet && d.Month >= 3 || d.Season == Season.Peret);
+
+    /// <summary>La dernière livraison couvrait-elle à peu près le mois ?</summary>
+    public bool PaidInFull(int people) => LastDelivery >= 0.75f * Diet.SacksPerMonth * people;
+
+    private void Deliver(ReignDate d, int people)
     {
-        if (d.Season == Season.Epagomenal) return;
-        LastDelivery = SacksPerMonth * people * DeliveryMargin * Harvest(d);
-        Grain = MathF.Min(GranaryMonths * SacksPerMonth * people, Grain + LastDelivery);
-        if (d.Season == Season.Akhet && d.Month == 3)
-        {
-            float f = Flood(d.Year);
-            if (f < 0.88f) News.Enqueue(new SupplyNews("Crue faible", "Le Nil monte peu cette année. Après les prochaines moissons, il arrivera moins de grain : pensez à en garder.", true));
-            else if (f > 1.05f) News.Enqueue(new SupplyNews("Belle crue", "Le Nil a bien couvert les champs. Les prochaines moissons seront bonnes.", false));
-        }
+        LastDelivery = Diet.SacksPerMonth * people * DeliveryMargin * (Shortage(d) ? ShortageShare : Harvest(d));
+        Grain = MathF.Min(GranaryMonths * Diet.SacksPerMonth * people, Grain + LastDelivery);
+        Deliveries++;
         // Une seule alerte par récolte : elle suffit pour choisir ses rations.
         int harvest = d.Season == Season.Shemu ? d.Year : d.Year - 1;
         if (_warned != harvest && MonthsLeft(people) < 1.3f && Harvest(d) < 0.93f)
@@ -119,14 +145,29 @@ public sealed class SupplyState
         }
     }
 
+    private void Announce(ReignDate d, int people)
+    {
+        if (d.Season == Season.Epagomenal) return;
+        if (ShortageYear > 0 && d.Year == ShortageYear - 1 && d is { Season: Season.Peret, Month: 1 })
+            News.Enqueue(new SupplyNews("Les greniers du roi se vident", $"Les scribes s'inquiètent : en l'an {ShortageYear}, les salaires de grain risquent d'arriver en retard. C'est le moment de faire des réserves.", true));
+        if (ShortageYear > 0 && d.Year == ShortageYear && d is { Season: Season.Akhet, Month: 3 })
+            News.Enqueue(new SupplyNews("Les salaires n'arrivent plus", "À peine plus d'un tiers du grain est livré, et cela durera des mois : le grenier devra tenir.", true));
+        if (d.Season == Season.Akhet && d.Month == 3)
+        {
+            float f = Flood(d.Year);
+            if (f < 0.88f) News.Enqueue(new SupplyNews("Crue faible", "Le Nil monte peu cette année. Après les prochaines moissons, il arrivera moins de grain : pensez à en garder.", true));
+            else if (f > 1.05f) News.Enqueue(new SupplyNews("Belle crue", "Le Nil a bien couvert les champs. Les prochaines moissons seront bonnes.", false));
+        }
+    }
+
     private void Live(float days, int people, int bakers)
     {
         float share = Share(Ration);
         float inStore = MathF.Min(Bread / LoavesPerRation, Beer / JugsPerRation);
         float need = people * share * days;
         float room = MathF.Max(0f, FreshDays * people * share + need - inStore);
-        float baked = MathF.Min(MathF.Min(bakers * RationsPerBaker * days, room), Grain / SacksPerRation);
-        Grain -= baked * SacksPerRation;
+        float baked = MathF.Min(MathF.Min(bakers * RationsPerBaker * days, room), Grain / Diet.SacksPerRation);
+        Grain -= baked * Diet.SacksPerRation;
         Bread += baked * LoavesPerRation;
         Beer += baked * JugsPerRation;
 
@@ -136,4 +177,21 @@ public sealed class SupplyState
         float today = people > 0 && days > 0 ? eaten / (people * days) : 1f;
         Fed += (today - Fed) * MathF.Min(1f, days / BodyDays);
     }
+
+    // ------------------------------------------------------------------ sauvegarde
+
+    internal void Write(BinaryWriter w)
+    {
+        w.Write(FirstYear); w.Write(DaysPerSecond); w.Write(Seed); w.Write(Days);
+        w.Write(Grain); w.Write(Bread); w.Write(Beer);
+        w.Write((byte)Ration); w.Write(Fed); w.Write(LastDelivery);
+    }
+
+    internal static SupplyState Read(BinaryReader r, Diet? diet = null, int shortageYear = 0) =>
+        new(r.ReadInt32(), r.ReadDouble(), r.ReadUInt32(), diet)
+        {
+            ShortageYear = shortageYear,
+            Days = r.ReadDouble(), Grain = r.ReadSingle(), Bread = r.ReadSingle(), Beer = r.ReadSingle(),
+            Ration = (RationLevel)r.ReadByte(), Fed = r.ReadSingle(), LastDelivery = r.ReadSingle(),
+        };
 }

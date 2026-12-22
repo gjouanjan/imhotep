@@ -15,6 +15,7 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": null,
+  "regne": { "premiere_annee": 1, "annees": 7, "duree_simulee_s": 1996, "souverain": "Ramsès VI" },
   "palette": {
     "fond": "#f2ead6",
     "style": "ramesside"

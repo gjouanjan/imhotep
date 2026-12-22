@@ -224,9 +224,7 @@ public static class SaveSystem
         // Version 6 : vivres et calendrier.
         w.Write(sim.Supply != null);
         if (sim.Supply is not { } supply) return;
-        w.Write(supply.FirstYear); w.Write(supply.DaysPerSecond); w.Write(supply.Seed); w.Write(supply.Days);
-        w.Write(supply.Grain); w.Write(supply.Bread); w.Write(supply.Beer);
-        w.Write((byte)supply.Ration); w.Write(supply.Fed); w.Write(supply.LastDelivery);
+        supply.Write(w);
     }
 
     private static Simulation ReadState(BinaryReader r, int version)
@@ -339,14 +337,7 @@ public static class SaveSystem
             }
         }
 
-        if (version >= 6 && r.ReadBoolean())
-        {
-            sim.Supply = new SupplyState(r.ReadInt32(), r.ReadDouble(), r.ReadUInt32())
-            {
-                Days = r.ReadDouble(), Grain = r.ReadSingle(), Bread = r.ReadSingle(), Beer = r.ReadSingle(),
-                Ration = (RationLevel)r.ReadByte(), Fed = r.ReadSingle(), LastDelivery = r.ReadSingle(),
-            };
-        }
+        if (version >= 6 && r.ReadBoolean()) sim.Supply = SupplyState.Read(r);
 
         sim.AfterLoad(pathsRestored: version >= 3);
         return sim;

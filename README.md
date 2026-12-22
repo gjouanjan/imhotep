@@ -42,6 +42,21 @@ Dans le fichier d'un monument, `regne` donne la première année, le nombre d'an
 - Choix de jeu : le grain de la bière, un boulanger pour vingt-cinq rations, l'effet de la crue et de la faim. La mouture est faite par les familles du village, qu'on ne compte pas.
 - Code : `Supply/` et `Simulation.Supply.cs`, à part du reste de la simulation.
 
+### Dans la Vallée des Rois
+
+![La grève de l'an 29](docs/captures/greve.png)
+
+Les dix tombes ont aussi leur calendrier et leurs vivres (onglet « Vivres »). Ici, pas de boulangers sur le chantier : le grain est un salaire,
+versé au village le 28 du mois, qui nourrit les familles et sert de monnaie. Trois ânes l'apportent au dépôt.
+Dans la tombe de Ramsès III, les livraisons s'effondrent en l'an 29. Si le grenier n'a pas été rempli à temps, l'équipe a faim et pose ses outils jusqu'au retour du grain.
+
+- Attesté : cinq sacs et demi par mois pour un ouvrier (papyrus de la grève, Turin 1880, et ostracon Varille 39,
+  [textes](https://scholarlypublications.universiteitleiden.nl/access/item%3A2976998/download)) ; paie le 28 et [grève de l'an 29](https://en.wikipedia.org/wiki/Deir_el-Medina_strikes) ;
+  huit jours de travail puis [deux de repos](https://en.wikipedia.org/wiki/Deir_el-Medina) ; sac de [76,88 litres](https://encyclopedia.com/history/news-wires-white-papers-and-books/prices-commodities).
+- Hypothèse : la place de chaque chantier dans son règne. Pour KV20, on compte les années d'Hatchepsout ; pour KV9, celles de Ramsès VI.
+- Choix de jeu : la part de grain livrée pendant la disette, sa durée et la faim qui déclenche la grève. Le salaire plus élevé du chef d'équipe n'est pas compté.
+- `regne` accepte ici deux clés de plus : `souverain` (roi dont on compte les années) et `disette` (année sans grain). Code : `Excavation/TombSimulation.Food.cs`.
+
 ## La carte de campagne
 
 La carte d'Égypte : 30 sites, 65 monuments, 7 repères (carrières, mines, port).

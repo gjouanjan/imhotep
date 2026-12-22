@@ -15,6 +15,7 @@
   "cap_depart": -60,
   "angles_reels": true,
   "aire_reelle_m2": 513.29,
+  "regne": { "premiere_annee": 7, "annees": 13, "duree_simulee_s": 2602, "souverain": "Hatchepsout" },
   "palette": {
     "fond": "#dccba2",
     "style": "papyrus"
