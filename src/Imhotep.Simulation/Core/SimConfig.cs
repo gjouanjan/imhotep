@@ -12,6 +12,9 @@ public sealed record SimConfig
     /// <summary>Monument à construire (lu depuis un fichier JSON de data/monuments).</summary>
     public required MonumentDefinition Monument { get; init; }
 
+    /// <summary>Connaissances à acquérir pendant le chantier ; null = chantier sans connaissances.</summary>
+    public Skills.SkillCatalogue? Skills { get; init; }
+
     /// <summary>Nombre total de personnages simulés.</summary>
     public int Workers { get; init; } = 220;
     /// <summary>Répartition de départ des métiers (le reste va en réserve).</summary>

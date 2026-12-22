@@ -35,6 +35,8 @@ public enum WorkerState : byte
     ToRubble = 22, LoadingRubble = 23,
     // Tombes : tailleurs, plâtriers, peintres
     ToStore = 24, TakingSupplies = 25, ToWall = 26, WallWork = 27,
+    // Essais : ouvriers de la réserve qui mettent au point une technique
+    ToTrial = 28, Trial = 29,
 }
 
 /// <summary>Personnages en structure de tableaux (voir <see cref="Movers"/>).</summary>
@@ -50,7 +52,7 @@ public sealed class WorkerStore : Movers
     /// <summary>Métier demandé par le joueur, appliqué dès que l'ouvrier finit sa tâche (255 = aucun).</summary>
     public readonly byte[] PendingRole;
 
-    /// <summary>Chemins A* (terrassiers, souterrain). Non sauvegardés : recalculés au chargement.</summary>
+    /// <summary>Chemins A* (terrassiers, souterrain). Sauvegardés, car un chemin recalculé plus tard peut différer.</summary>
     public readonly List<int>[] Path;
     public readonly int[] PathPos;
     public readonly bool[] NeedsPath;
@@ -78,12 +80,12 @@ public sealed class WorkerStore : Movers
     public bool IsMoving(int i) => State[i] is WorkerState.ToFace or WorkerState.ToDump or WorkerState.ToQuarryFace
         or WorkerState.ToSledge or WorkerState.ToBlock or WorkerState.ToHeap or WorkerState.ToRampColumn
         or WorkerState.ToRampDig or WorkerState.ToHeapReturn or WorkerState.Walking
-        or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall;
+        or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall or WorkerState.ToTrial;
 
     public bool IsWorking(int i) => State[i] is WorkerState.Digging or WorkerState.Dumping or WorkerState.Extracting
         or WorkerState.Dressing or WorkerState.Adjusting or WorkerState.Finishing or WorkerState.Filling
         or WorkerState.Tipping or WorkerState.Excavating or WorkerState.Unloading
-        or WorkerState.LoadingRubble or WorkerState.TakingSupplies or WorkerState.WallWork;
+        or WorkerState.LoadingRubble or WorkerState.TakingSupplies or WorkerState.WallWork or WorkerState.Trial;
 
     public static string RoleLabel(Role r) => r switch
     {
@@ -130,6 +132,8 @@ public sealed class WorkerStore : Movers
         WorkerState.TakingSupplies => "prend ses fournitures",
         WorkerState.ToWall => "rejoint sa paroi",
         WorkerState.WallWork => "travaille la paroi",
+        WorkerState.ToTrial => "rejoint l'aire d'essai",
+        WorkerState.Trial => "mène un essai",
         _ => s.ToString(),
     };
 }

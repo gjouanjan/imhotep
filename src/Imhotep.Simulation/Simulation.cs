@@ -71,6 +71,7 @@ public sealed partial class Simulation
         Site.Rubble = config.StartRubble;
         Site.BoatTimer = 5f;
         Prebuild(config.PrebuiltFraction);
+        if (config.Skills != null) AttachSkills(config.Skills);
         SpawnWorkers();
         SpawnSledges();
         RefreshDiagnostics();
@@ -94,16 +95,16 @@ public sealed partial class Simulation
     }
 
     /// <summary>Fin du chargement : reconstruit tout ce qui se déduit de l'état sauvegardé.</summary>
-    internal void AfterLoad()
+    internal void AfterLoad(bool pathsRestored)
     {
         Blocks.BuildIndex();
         Site.RebuildFromBlocks(Blocks);
         Grid.LevelVersion[0]++; Grid.LevelVersion[1]++;
         RebuildDerivedState();
-        // Les chemins A* ne sont pas sauvegardés : on les recalcule tout de suite.
-        for (int i = 0; i < Workers.Count; i++)
+        // Avant la version 3, les chemins A* n'étaient pas sauvegardés : on les recalcule tout de suite.
+        for (int i = 0; i < Workers.Count && !pathsRestored; i++)
             if (Workers.Role[i] == Role.Digger && Workers.State[i] is WorkerState.ToFace or WorkerState.ToDump) RequestPath(i);
-        ProcessPathRequests(int.MaxValue);
+        if (!pathsRestored) ProcessPathRequests(int.MaxValue);
         RefreshDiagnostics();
     }
 
@@ -147,14 +148,17 @@ public sealed partial class Simulation
         DumpCell = Grid.Index((hp.X0 + hp.X1) / 2, (hp.Y0 + hp.Y1) / 2, Grid.Surface);
 
         // Puits vers le souterrain et plan de creusement (couloir puis chambre).
+        var below = Config.Monument.Substructure;
         ShaftX = hp.X0 - 3; ShaftY = hp.Y0 - 6;
+        if (below != null) (ShaftX, ShaftY) = (Plan.TileX0 + Plan.TileW / 2 + below.Entrance.X, Plan.TileY0 - below.Entrance.North);
         Grid.Set(ShaftX, ShaftY, Grid.Surface, Terrain.Shaft);
         Grid.Set(ShaftX, ShaftY, Grid.Underground, Terrain.Shaft);
         Grid.AddLink(Grid.Index(ShaftX, ShaftY, Grid.Surface), Grid.Index(ShaftX, ShaftY, Grid.Underground));
         DigPlan.Clear();
-        for (int x = ShaftX + 1; x <= ShaftX + 16; x++) DigPlan.Add(Grid.Index(x, ShaftY, Grid.Underground));
+        if (below != null) PlanSubstructure(below);
+        for (int x = ShaftX + 1; x <= ShaftX + 16 && below == null; x++) DigPlan.Add(Grid.Index(x, ShaftY, Grid.Underground));
         int cx0 = ShaftX + 17;
-        for (int row = 0; row < 7; row++)
+        for (int row = 0; row < 7 && below == null; row++)
             for (int k = 0; k < 9; k++)
             {
                 int x = row % 2 == 0 ? cx0 + k : cx0 + 8 - k; // serpentin
@@ -371,6 +375,7 @@ public sealed partial class Simulation
             }
         }
         UpdateBoat(dt);
+        UpdateSkills(dt);
 
         ProcessPathRequests(PathBudgetPerTick);
         Tick++;
@@ -396,7 +401,7 @@ public sealed partial class Simulation
         get
         {
             int n = 0;
-            foreach (int c in DigPlan) if (Grid.Cells[c] == Terrain.Gallery) n++;
+            foreach (int c in DigPlan) if (Grid.Cells[c] is Terrain.Gallery or Terrain.Adorned) n++;
             return n;
         }
     }

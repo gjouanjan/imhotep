@@ -47,6 +47,8 @@ public partial class WorkerRenderer : Node
     public float LayerPx { get; set; } = Iso.BlockLayerH;
     /// <summary>Hauteur dessinée du sol à un endroit donné, si elle diffère de celle de la simulation (pente de la rampe).</summary>
     public Func<float, float, float?>? Slope { get; set; }
+    /// <summary>Ce qui se tient sur la partie retirée du monument ouvert n'est pas dessiné (x, y, hauteur).</summary>
+    public Func<float, float, float, bool>? Hidden { get; set; }
     /// <summary>Écarte les personnages qui se superposent.</summary>
     public Crowd Crowd { get; private set; } = null!;
     /// <summary>Chantier achevé : les ouvriers libres font la fête.</summary>
@@ -81,7 +83,7 @@ public partial class WorkerRenderer : Node
         float y = same ? Mathf.Lerp(w.PrevY[i], w.Y[i], alpha) : w.Y[i];
         float z = same ? Mathf.Lerp(w.PrevZ[i], w.Z[i], alpha) : w.Z[i];
         var o = Crowd.WorkerOffset(i);
-        if (Slope != null && w.Level[i] == Grid.Surface) z = Slope(x + o.X, y) ?? z;
+        if (Slope != null && w.Level[i] == (Underground ? Grid.Underground : Grid.Surface)) z = Slope(x + o.X, y) ?? z;
         return (Iso.ToScreen(x + o.X, y + o.Y), z);
     }
 
@@ -104,8 +106,10 @@ public partial class WorkerRenderer : Node
             case WorkerState.Filling: case WorkerState.LoadingRubble: return (role == Role.Digger ? _scoop : _load, 4f, -1);
             case WorkerState.TakingSupplies: return (_load, 4f, -1);
             case WorkerState.Tipping: case WorkerState.Unloading: case WorkerState.Dumping: return (_unload, 5f, -1);
+            // Un essai : on soulève, on frappe, on tire, on attend le verdict.
+            case WorkerState.Trial: return (w.Task[i] % 4) switch { 0 => (_lever, 6f, 1), 1 => (_pound, 7f, 7), 2 => (_mortar, 6f, 1), _ => (_pullStand, 3f, 7) };
             case WorkerState.WallWork:
-                return role switch { Role.Painter => (_paint, 5f, WallSide(i)), Role.Plasterer => (_mortar, 6f, WallSide(i)), _ => (_dig, 7f, WallSide(i)) };
+                return role switch { Role.Digger => (i % 3 == 0 ? _paint : i % 3 == 1 ? _trowel : _mortar, 5f, WallSide(i)), Role.Painter => (_paint, 5f, WallSide(i)), Role.Plasterer => (_mortar, 6f, WallSide(i)), _ => (_dig, 7f, WallSide(i)) };
         }
         if (Celebrate && i % 3 != 0) return (_celebrate, 6f, -1);
         if (role == Role.Reserve && i % 5 == 0) return (_eat, 4f, i % 2);
@@ -141,7 +145,7 @@ public partial class WorkerRenderer : Node
                 continue;
             }
             var (ground, z) = Interpolated(i, alpha);
-            if (!cull.HasPoint(ground - new Vector2(0, z * LayerPx)))
+            if (!cull.HasPoint(ground - new Vector2(0, z * LayerPx)) || Hidden != null && Hidden(w.X[i], w.Y[i], z))
             {
                 if (_shown[i]) { _shown[i] = false; s.Visible = false; }
                 continue;

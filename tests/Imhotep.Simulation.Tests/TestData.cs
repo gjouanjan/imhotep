@@ -1,5 +1,6 @@
 using Imhotep.Simulation.Core;
 using Imhotep.Simulation.Monuments;
+using Imhotep.Simulation.Skills;
 
 namespace Imhotep.Simulation.Tests;
 
@@ -24,5 +25,7 @@ public static class TestData
     public static MonumentDefinition Djeser => MonumentDefinition.FromJson(MonumentJson("djeser"));
     public static MonumentDefinition Benchmark => MonumentDefinition.FromJson(MonumentJson("djeser_benchmark"));
 
-    public static SimConfig Small => new() { Monument = Djeser, Workers = 120, Seed = 42 };
+    public static SkillCatalogue Skills => SkillCatalogue.FromJson(File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "connaissances.json")));
+
+    public static SimConfig Small => new() { Monument = Djeser, Skills = Skills, Workers = 120, Seed = 42 };
 }

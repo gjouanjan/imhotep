@@ -20,6 +20,9 @@ public partial class GroundRenderer : Node2D
     private Image _shadowImage = null!;
     private int _undergroundVersion = -1, _shadowPlaced = -1, _shadowRamp = -1;
     private double _shadowTimer;
+    private int _shadowCut = int.MaxValue;
+    /// <summary>Rangée où le monument est ouvert : la partie retirée ne porte plus d'ombre.</summary>
+    public int CutRow { get; set; } = int.MaxValue;
     private float _time;
     private Rect2 _rect;
     private bool _isUnderground;
@@ -29,6 +32,14 @@ public partial class GroundRenderer : Node2D
     public bool Underground
     {
         set { _isUnderground = value; _material.SetShaderParameter("souterrain", value); _material.SetShaderParameter("carte", value ? _underground : _surface); }
+    }
+
+    /// <summary>Vue en coupe : ne garde que la dalle (en cases), puis s'efface quand on plonge dans le souterrain.</summary>
+    public void Cut(Vector4 slab, float cut, float opacity)
+    {
+        _material.SetShaderParameter("dalle", slab);
+        _material.SetShaderParameter("coupe", cut);
+        _material.SetShaderParameter("opacite", opacity);
     }
 
     public void Init(Simulation.Simulation sim)
@@ -68,7 +79,7 @@ public partial class GroundRenderer : Node2D
             _underground.Update(UndergroundMap());
         }
         _shadowTimer -= delta;
-        if (_shadowTimer <= 0 && !_isUnderground && (_sim.Blocks.PlacedCount != _shadowPlaced || _sim.Site.RampVersion != _shadowRamp))
+        if (_shadowTimer <= 0 && !_isUnderground && (_sim.Blocks.PlacedCount != _shadowPlaced || CutRow != _shadowCut || _sim.Site.RampVersion != _shadowRamp))
         {
             _shadowTimer = 0.4;
             UpdateShadow();
@@ -179,6 +190,7 @@ public partial class GroundRenderer : Node2D
     {
         var site = _sim.Site;
         var plan = _sim.Plan;
+        _shadowCut = CutRow;
         _shadowPlaced = _sim.Blocks.PlacedCount;
         _shadowRamp = site.RampVersion;
         _shadowImage.Fill(Colors.Black);
@@ -188,7 +200,7 @@ public partial class GroundRenderer : Node2D
             for (int k = 0; k <= Mathf.CeilToInt(h * 1.1f) && h > 0; k++)
                 if (bx + k < w && by + k / 3 < hgt) _shadowImage.SetPixel(bx + k, by + k / 3, Colors.White);
         }
-        for (int by = plan.OriginBY; by < plan.OriginBY + plan.Definition.Base.Depth; by++)
+        for (int by = plan.OriginBY; by < plan.OriginBY + plan.Definition.Base.Depth && by < CutRow; by++)
             for (int bx = plan.OriginBX; bx < plan.OriginBX + plan.Definition.Base.Width; bx++) Cast(bx, by, site.HeightAt(bx, by));
         for (int c = 0; c < site.RampColumns; c++)
             for (int by = site.BandY0; by < site.BandY0 + site.BandWidth; by++) if (site.RampTop[c] > site.RampBase[c]) Cast(site.RampMinX + c, by, site.RampTop[c]);

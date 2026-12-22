@@ -54,6 +54,8 @@ public sealed class MonumentDefinition
 
     [JsonPropertyName("rampe")] public RampDef Ramp { get; set; } = new();
     [JsonPropertyName("techniques")] public TechniquesDef Techniques { get; set; } = new();
+    /// <summary>Appartements souterrains ; null = une simple galerie d'essai près du tas de gravats.</summary>
+    [JsonPropertyName("souterrain")] public SubstructureDef? Substructure { get; set; }
     [JsonPropertyName("phases")] public List<PhaseDef> Phases { get; set; } = new();
 
     public sealed class BaseDef
@@ -139,6 +141,8 @@ public sealed class MonumentDefinition
         [JsonPropertyName("type")] public string Type { get; set; } = "assises";
         /// <summary>Pour le type « assises » : dernière assise (comptée à partir de 0) de la phase.</summary>
         [JsonPropertyName("jusqu_a_assise")] public int UntilCourse { get; set; }
+        /// <summary>Connaissances à maîtriser pour bâtir cette phase (identifiants de data/connaissances.json).</summary>
+        [JsonPropertyName("exige")] public List<string> Requires { get; set; } = new();
     }
 
     // ------------------------------------------------------------------ lecture
@@ -204,6 +208,7 @@ public sealed class MonumentDefinition
         if (Techniques.TonsPerHauler <= 0) e.Add("« techniques.tonnes_par_haleur » : doit être positif.");
         if (Techniques.UphillFactor <= 0 || Techniques.UphillFactor > 1) e.Add("« techniques.vitesse_en_montee » : entre 0 et 1.");
         if (Techniques.BoatCapacity < 1) e.Add("« techniques.bateau_capacite » : au moins 1.");
+        Substructure?.Validate(e);
         if (Phases.Count == 0) e.Add("« phases » : au moins une phase.");
         int courses = CourseCount;
         int last = -1;
