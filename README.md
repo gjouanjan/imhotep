@@ -232,6 +232,7 @@ KV20, KV34, KV35, WV22, KV62, KV57, KV17, KV7, KV11 et KV9.
 Une tombe se creuse au lieu de s'empiler. Case par case (1 m²) : roche, creusement, déblais sortis au panier,
 parois dressées, enduites, dessinées en rouge puis peintes, et enfin cortège du sarcophage. L'huile éclaire les équipes,
 le silex ralentit la taille, et le panneau explique ce qui bloque. Une fois le roi en place, son mobilier funéraire remplit les salles.
+Les ouvriers marchent à 5 km/h : à vitesse ×1, une tombe demande de 10 min (KV62) à un peu plus d'une heure (KV20).
 
 Les tombes suivent la même échelle que les monuments : une case vaut 1 m, un ouvrier mesure 1,70 m, et parois, portes, piliers et
 descentes gardent leurs vraies hauteurs. Une paroi qui cacherait une salle déjà creusée devient transparente.

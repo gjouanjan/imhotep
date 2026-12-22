@@ -86,6 +86,16 @@ public class TombSimulationTests
     }
 
     [Fact]
+    public void Les_ouvriers_marchent_a_5_km_h_meme_dans_une_ancienne_sauvegarde()
+    {
+        var sim = Start("kv62");
+        Assert.InRange(sim.Workers.Speed.Average() * 3.6f, 4.8f, 5.2f);
+        for (int i = 0; i < sim.Workers.Count; i++) sim.Workers.Speed[i] = 2f + i % 7 * 0.1f; // pas des premières versions
+        var loaded = TombSave.Deserialize(TombSave.Serialize(sim));
+        Assert.All(loaded.Workers.Speed, v => Assert.InRange(v, 1.24f, 1.54f));
+    }
+
+    [Fact]
     public void Une_sauvegarde_abimee_ou_d_un_autre_chantier_est_refusee()
     {
         var bytes = TombSave.Serialize(Start("kv62"));

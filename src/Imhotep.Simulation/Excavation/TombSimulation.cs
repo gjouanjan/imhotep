@@ -35,6 +35,10 @@ public sealed record TombConfig
 public sealed class TombSimulation
 {
     public const int ProcessionCrew = 8;
+    /// <summary>Marche d'un ouvrier, en mètres (donc en cases) par seconde : 5 km/h en moyenne, chacun à son pas.</summary>
+    internal const float WalkMin = 1.25f, WalkSpread = 0.28f;
+    /// <summary>Le sarcophage avance au pas lent des haleurs, en mètres par seconde.</summary>
+    private const float HaulSpeed = 0.7f;
     private const int SuppliesPerTrip = 5;
     /// <summary>Paniers tolérés au pied du front avant que les terrassiers ne s'arrêtent.</summary>
     private const int RubbleLimit = 5;
@@ -256,7 +260,7 @@ public sealed class TombSimulation
             {
                 int c = Plan.Apron[Rng.Range(0, Plan.Apron.Count)];
                 Workers.Teleport(i, c % Grid.Width + 0.5f, c / Grid.Width + 0.5f);
-                Workers.Speed[i] = 2.0f + Rng.NextFloat() * 0.6f;
+                Workers.Speed[i] = WalkMin + Rng.NextFloat() * WalkSpread;
                 Workers.Role[i] = Crew[r];
             }
         }
@@ -285,8 +289,8 @@ public sealed class TombSimulation
     {
         if (Speed <= 0) return 1f;
         _accumulator += realDelta * Speed;
-        int steps = 0;
-        while (_accumulator >= TickSeconds && steps < 12) { Step(); _accumulator -= TickSeconds; steps++; }
+        int steps = 0, maxSteps = Math.Max(12, 4 * Speed);
+        while (_accumulator >= TickSeconds && steps < maxSteps) { Step(); _accumulator -= TickSeconds; steps++; }
         if (_accumulator > TickSeconds * 4) _accumulator = 0;
         return (float)(_accumulator / TickSeconds);
     }
@@ -693,7 +697,7 @@ public sealed class TombSimulation
 
     private void UpdateProcession(float dt)
     {
-        ProcessionPos = Math.Min(ProcessionPath.Count - 1, ProcessionPos + 1.2f * dt);
+        ProcessionPos = Math.Min(ProcessionPath.Count - 1, ProcessionPos + HaulSpeed * dt);
         bool arrived = ProcessionPos >= ProcessionPath.Count - 1;
         for (int i = 0; i < Math.Min(ProcessionCrew, Workers.Count); i++)
         {
