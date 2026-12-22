@@ -62,7 +62,7 @@
         "texte": "Taillée dans la roche à près de 30 m sous la base, puis laissée inachevée. Personne ne sait vraiment pourquoi." },
       { "id": "couloir_bas", "nom": "Couloir de la chambre souterraine", "genre": "couloir", "y0": -7.8, "z0": -29.9, "y1": 1.1, "z1": -29.9, "hauteur": 1.0, "dans_la_roche": true,
         "texte": "Les derniers mètres se font à plat, à quatre pattes." },
-      { "id": "puits", "nom": "Puits de service", "genre": "puits", "y0": -41, "z0": 20.5, "y1": -40.5, "z1": 5.7, "hauteur": 1.0,
+      { "id": "puits", "nom": "Puits de service", "genre": "puits", "y0": -41, "z0": 21.5, "y1": -40.5, "z1": 5.7, "hauteur": 1.0,
         "texte": "Un puits étroit relie la Grande Galerie à la descenderie. Il a sans doute servi à aérer, puis à sortir après la fermeture." },
       { "id": "puits_bas", "nom": "Puits de service", "genre": "puits", "y0": -40.5, "z0": 5.7, "y1": -18, "z1": -24.4, "hauteur": 1.0,
         "texte": "Il traverse la « grotte », une poche naturelle au sommet de la butte de roche, puis plonge vers la descenderie." },
@@ -112,6 +112,6 @@
       "description": "Plus de place pour une rampe : les derniers blocs montent au levier, d'un gradin à l'autre, jusqu'au pyramidion." },
     { "id": "ravalement", "nom": "Le ravalement, du sommet vers la base", "type": "demontage_rampe",
       "description": "Les maçons taillent le parement en biais en descendant. La rampe disparaît sous eux, et les faces lisses apparaissent." },
-    { "id": "acheve", "nom": "Horizon de Khéops", "type": "acheve", "description": "C'est le nom antique de la pyramide. Elle restera l'édifice le plus haut du monde pendant près de 3 800 ans." }
+    { "id": "acheve", "nom": "Horizon de Khéops", "type": "acheve", "description": "C'est le nom antique de la pyramide. Elle restera l'édifice le plus haut du monde pendant près de 3 800 ans." }
   ]
 }

@@ -23,6 +23,9 @@ public partial class GroundRenderer : Node2D
     private int _shadowCut = int.MaxValue;
     /// <summary>Rangée où le monument est ouvert : la partie retirée ne porte plus d'ombre.</summary>
     public int CutRow { get; set; } = int.MaxValue;
+    /// <summary>Même chose pour une pyramide lisse, ouverte sur sa moitié est.</summary>
+    public int CutColumn { get; set; } = int.MaxValue;
+    private int _shadowColumn = int.MaxValue;
     private float _time;
     private Rect2 _rect;
     private bool _isUnderground;
@@ -79,7 +82,7 @@ public partial class GroundRenderer : Node2D
             _underground.Update(UndergroundMap());
         }
         _shadowTimer -= delta;
-        if (_shadowTimer <= 0 && !_isUnderground && (_sim.Blocks.PlacedCount != _shadowPlaced || CutRow != _shadowCut || _sim.Site.RampVersion != _shadowRamp))
+        if (_shadowTimer <= 0 && !_isUnderground && (_sim.Blocks.PlacedCount != _shadowPlaced || CutRow != _shadowCut || CutColumn != _shadowColumn || _sim.Site.RampVersion != _shadowRamp))
         {
             _shadowTimer = 0.4;
             UpdateShadow();
@@ -191,6 +194,7 @@ public partial class GroundRenderer : Node2D
         var site = _sim.Site;
         var plan = _sim.Plan;
         _shadowCut = CutRow;
+        _shadowColumn = CutColumn;
         _shadowPlaced = _sim.Blocks.PlacedCount;
         _shadowRamp = site.RampVersion;
         _shadowImage.Fill(Colors.Black);
@@ -201,7 +205,7 @@ public partial class GroundRenderer : Node2D
                 if (bx + k < w && by + k / 3 < hgt) _shadowImage.SetPixel(bx + k, by + k / 3, Colors.White);
         }
         for (int by = plan.OriginBY; by < plan.OriginBY + plan.Definition.Base.Depth && by < CutRow; by++)
-            for (int bx = plan.OriginBX; bx < plan.OriginBX + plan.Definition.Base.Width; bx++) Cast(bx, by, site.HeightAt(bx, by));
+            for (int bx = plan.OriginBX; bx < plan.OriginBX + plan.Definition.Base.Width && bx < CutColumn; bx++) Cast(bx, by, Math.Max(site.HeightAt(bx, by), site.WrapTopAt(bx, by)));
         for (int c = 0; c < site.RampColumns; c++)
             for (int by = site.BandY0; by < site.BandY0 + site.BandWidth; by++) if (site.RampTop[c] > site.RampBase[c]) Cast(site.RampMinX + c, by, site.RampTop[c]);
         _shadow.Update(_shadowImage);

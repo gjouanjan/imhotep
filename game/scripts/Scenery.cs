@@ -18,7 +18,7 @@ public partial class Scenery : Node
     private readonly List<Bird> _birds = new();
     private readonly List<Drifter> _boats = new();
     private readonly List<(Sprite2D sprite, string name)> _annexes = new();
-    private readonly List<Sprite2D> _heap = new();
+    private readonly List<Sprite2D> _heap = new(), _queens = new();
     private readonly HashSet<(int, int)> _taken = new();
     private readonly List<Sprite2D> _water = new();
     private int _heapLevel = -1, _annexStage = -1, _lit = -1;
@@ -108,6 +108,7 @@ public partial class Scenery : Node
                 _annexes.Add((s, b.Kind));
                 continue;
             }
+            if (b.Kind == "pyramide") { Queen(cx, cy); continue; }
             string name = b.Kind switch
             {
                 "carpentry" => "carpentry_2x2_active", "ropewalk" => "ropewalk_3x1_active", "stone_workshop" => "stone_workshop_2x2_active",
@@ -118,6 +119,32 @@ public partial class Scenery : Node
             };
             Place(name, cx, cy);
             for (int j = 0; j < b.Depth; j++) for (int i = 0; i < b.Width; i++) _taken.Add((b.X + i, b.Y + j));
+        }
+    }
+
+    /// <summary>Petite pyramide lisse d'une reine : quatre dessins, de la première assise à l'achèvement.</summary>
+    private void Queen(float x, float y)
+    {
+        var texture = SpriteBank.Mipmapped("pyramides_reines");
+        var s = new Sprite2D
+        {
+            Texture = texture, Hframes = 4, Centered = false, UseParentMaterial = true, Position = Iso.ToScreen(x, y),
+            Offset = new Vector2(-texture.GetWidth() / 8f, 96 - texture.GetHeight()),
+        };
+        _entities.AddChild(s);
+        _all.Add(s);
+        _queens.Add(s);
+    }
+
+    /// <summary>Les reines suivent le roi avec du retard, l'une après l'autre.</summary>
+    private void Queens()
+    {
+        float done = _sim.Blocks.PlacedCount / (float)_sim.Blocks.Count;
+        for (int k = 0; k < _queens.Count; k++)
+        {
+            int frame = _sim.IsComplete ? 3 : Mathf.FloorToInt((done - 0.5f - k * 0.11f) / 0.12f);
+            _queens[k].SelfModulate = frame < 0 ? Colors.Transparent : Colors.White;
+            _queens[k].Frame = Math.Clamp(frame, 0, 3);
         }
     }
 
@@ -308,6 +335,7 @@ public partial class Scenery : Node
         foreach (var s in _water) s.SelfModulate = wet ? Colors.White : Colors.Transparent;
         Heap();
         Annexes();
+        Queens();
     }
 
     private void Stroll(Stroller w, float dt)

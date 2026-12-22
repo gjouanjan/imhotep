@@ -19,14 +19,16 @@ public partial class BlockRenderer : Node
     private MonumentPlan _plan = null!;
     private Node2D _ySortParent = null!;
     private readonly Dictionary<int, MultiMeshInstance2D> _slices = new();
-    private readonly Dictionary<int, List<(Vector2 pos, Color color, int cell, bool shade)>> _ramp = new();
+    private readonly Dictionary<int, List<(Vector2 pos, Color color, int cell, int light)>> _ramp = new();
     private readonly List<int> _dirty = new();
     private readonly HashSet<int> _toRebuild = new();
-    private readonly List<(Vector2 pos, Color color, int cell, bool shade)> _voxels = new();
+    private readonly List<(Vector2 pos, Color color, int cell, int light)> _voxels = new();
     private int _rampVersion = -1, _coursesPerStep = 1;
     private ArrayMesh _quad = null!;
     private Texture2D _texture = null!;
     private ShaderMaterial _material = null!;
+    private bool _smooth;
+    private int _granite = -1;
 
     public int SliceCount => _slices.Count;
     public int LastRebuiltSlices { get; private set; }
@@ -40,8 +42,11 @@ public partial class BlockRenderer : Node
         _plan = plan;
         _ySortParent = ySortParent;
         _coursesPerStep = plan.Definition.Steps.Max(s => s.Courses);
-        _texture = SpriteBank.Mipmapped("blocs");
+        _smooth = plan.Definition.Smooth;
+        _texture = SpriteBank.Mipmapped(_smooth ? "blocs_lisse" : "blocs");
+        _granite = plan.MaterialKeys.ToList().FindIndex(k => k.StartsWith("granit"));
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/blocs.gdshader") };
+        _material.SetShaderParameter("atlas", new Vector2(BlockArt.Columns, _smooth ? BlockArt.RowsSmooth : BlockArt.RowsPlain) * BlockArt.Pitch);
         _quad = MakeQuad(Iso.BlockW, Iso.BlockSpriteH);
         blocks.MarkAllDirty();
         Refresh();
@@ -77,14 +82,37 @@ public partial class BlockRenderer : Node
         set { if (_cutRow != value) { _cutRow = value; _blocks.MarkAllDirty(); } }
     }
 
+    private int _cutColumn = int.MaxValue;
+    /// <summary>Pyramide lisse ouverte : les blocs dont BX atteint cette colonne ne sont plus dessinés, et la tranche montre la coupe nord-sud.</summary>
+    public int CutColumn
+    {
+        get => _cutColumn;
+        set { if (_cutColumn != value) { _cutColumn = value; _rampVersion = -1; _blocks.MarkAllDirty(); } }
+    }
+
     private bool IsSolid(int bx, int by, int layer)
+    {
+        if (bx >= _cutColumn) return false;
+        if (_smooth && layer < _plan.BedrockAt(bx, by)) return true;
+        if (IsWrap(bx, by, layer)) return true;
+        return IsStone(bx, by, layer);
+    }
+
+    private bool IsWrap(int bx, int by, int layer) =>
+        _plan.Wrap is { } wrap && wrap.ColumnAt(bx, by) is var w && w >= 0 && layer >= wrap.BaseAt(bx, by)
+            // Le haut d'une pente laisse voir la pierre derrière lui.
+            && layer < _site.WrapTopAt(bx, by) - (wrap.Columns[w].Step >= 0 && _site.WrapDone(w) ? 1 : 0);
+
+    /// <summary>Bloc posé ou rampe frontale.</summary>
+    private bool IsStone(int bx, int by, int layer)
     {
         int c = bx - _site.RampMinX;
         if (c >= 0 && c < _site.RampColumns && by >= _site.BandY0 && by < _site.BandY0 + _site.BandWidth
             && layer >= _site.RampBase[c] && layer < _site.RampTop[c]) return true;
         if (by >= _cutRow) return false;
         int id = _plan.BlockIdAt(bx, by, layer);
-        return id >= 0 && _blocks.IsInMonument(id);
+        // Un parement en biais ne cache pas tout à fait ses voisins.
+        return id >= 0 && _blocks.IsInMonument(id) && !(_smooth && _blocks.Casing[id] && _blocks.State[id] == BlockState.Finished);
     }
 
     /// <summary>Vrai si le dessus et les deux faces tournées vers la caméra sont couverts.</summary>
@@ -95,8 +123,8 @@ public partial class BlockRenderer : Node
     private bool InShade(int bx, int by, int layer)
     {
         int top = layer;
-        for (int k = 1; k < _coursesPerStep && IsSolid(bx, by, top + 1); k++) top++;
-        return IsSolid(bx - 1, by, top + 1) || IsSolid(bx - 2, by, top + 2);
+        for (int k = 1; k < _coursesPerStep && IsStone(bx, by, top + 1); k++) top++;
+        return IsStone(bx - 1, by, top + 1) || IsStone(bx - 2, by, top + 2);
     }
 
     private void RebuildRamp()
@@ -105,6 +133,7 @@ public partial class BlockRenderer : Node
         for (int c = 0; c < _site.RampColumns; c++)
         {
             int bx = _site.RampMinX + c;
+            if (bx >= _cutColumn) break;
             for (int by = _site.BandY0; by < _site.BandY0 + _site.BandWidth; by++)
                 for (int layer = _site.RampBase[c]; layer < _site.RampTop[c]; layer++)
                 {
@@ -113,8 +142,41 @@ public partial class BlockRenderer : Node
                     if (IsBuried(bx, by, layer)) continue;
                     int wedge = layer == _site.RampTop[c] - 1 && _site.RampWedge(bx, out int w) ? w : -1;
                     int piece = BlockArt.RampPiece(c, by - _site.BandY0, _site.BandWidth, wedge, _plan.Definition.Ramp.Run);
-                    list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, piece, false));
+                    list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, piece, 0));
                 }
+        }
+        if (_smooth) RebuildBedrockAndWrap();
+    }
+
+    private void AddPiece(int bx, int by, int layer, int cell, int light = 0)
+    {
+        int key = BlockStore.SliceKey(bx, by, layer);
+        if (!_ramp.TryGetValue(key, out var list)) _ramp[key] = list = new();
+        list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, cell, light));
+    }
+
+    private void RebuildBedrockAndWrap()
+    {
+        for (int by = _plan.OriginBY; by < _plan.OriginBY + _plan.Definition.Base.Depth; by++)
+            for (int bx = _plan.OriginBX; bx < _plan.OriginBX + _plan.Definition.Base.Width && bx < _cutColumn; bx++)
+                for (int layer = 0; layer < _plan.BedrockAt(bx, by); layer++) AddPiece(bx, by, layer, BlockArt.Rock(bx, by, layer));
+        if (_plan.Wrap is not { } wrap) return;
+        for (int c = 0; c < wrap.Columns.Count; c++)
+        {
+            if (_site.WrapLoad[c] == 0) continue;
+            var col = wrap.Columns[c];
+            bool done = _site.WrapDone(c);
+            // Bord extérieur : aucun tronçon voisin de ce côté (un tour plus bas de la rampe ne compte pas).
+            bool Open(int bx, int by, int dx, int dy) => wrap.ColumnAt(bx + dx, by + dy) is var o && (o < 0 || Math.Abs(o - c) > 6);
+            foreach (var (bx, by) in col.Cells)
+            {
+                if (bx >= _cutColumn) continue;
+                bool onX = col.InX != 0 && Open(bx, by, -col.InX, 0), onY = col.InY != 0 && Open(bx, by, 0, -col.InY);
+                int face = col.Face, top = _site.WrapTopAt(bx, by);
+                if (col.InX != 0 && col.InY != 0) face = onX ? col.InX > 0 ? 0 : 2 : col.InY < 0 ? 1 : 3; // palier d'angle
+                for (int layer = wrap.BaseAt(bx, by); layer < top; layer++)
+                    AddPiece(bx, by, layer, BlockArt.WrapPiece(face, done && layer == top - 1 ? col.Step : -1, _plan.Definition.Ramp.Wrap!.Run, onX || onY, bx + by));
+            }
         }
     }
 
@@ -141,13 +203,15 @@ public partial class BlockRenderer : Node
         _voxels.Clear();
         foreach (int id in _blocks.BlocksInSlice(key))
         {
-            if (_blocks.BY[id] >= _cutRow || !_blocks.IsInMonument(id) || IsBuried(_blocks.BX[id], _blocks.BY[id], _blocks.Layer[id])) continue;
+            if (_blocks.BY[id] >= _cutRow || _blocks.BX[id] >= _cutColumn || !_blocks.IsInMonument(id) || IsBuried(_blocks.BX[id], _blocks.BY[id], _blocks.Layer[id])) continue;
             float q = _blocks.Quality[id] / 255f;
             int bx = _blocks.BX[id], by = _blocks.BY[id], layer = _blocks.Layer[id];
+            bool finished = _blocks.State[id] == BlockState.Finished;
+            if (_smooth) { AddSmooth(id, bx, by, layer, q, finished); continue; }
             var tint = Colors.White.Darkened((1f - q) * 0.16f);
             if (by == _cutRow - 1) tint *= StageTint(_plan.Courses[_blocks.Course[id]].Stage, _plan.Stages.Count);
             // Le parement garde une taille grossière tant qu'il n'est pas dressé.
-            _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, BlockArt.Stone(bx, by, layer, _blocks.Casing[id], _blocks.State[id] == BlockState.Finished), by != _cutRow - 1 && InShade(bx, by, layer)));
+            _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, BlockArt.Stone(bx, by, layer, _blocks.Casing[id], finished), by != _cutRow - 1 && InShade(bx, by, layer) ? 1 : 0));
         }
         if (_ramp.TryGetValue(key, out var ramp)) _voxels.AddRange(ramp);
         if (_voxels.Count == 0 && !_slices.ContainsKey(key)) return;
@@ -159,11 +223,28 @@ public partial class BlockRenderer : Node
         {
             mm.SetInstanceTransform2D(n, new Transform2D(0f, _voxels[n].pos - node.Position));
             mm.SetInstanceColor(n, _voxels[n].color);
-            mm.SetInstanceCustomData(n, new Color(_voxels[n].cell, _voxels[n].shade ? 1 : 0, 0));
+            mm.SetInstanceCustomData(n, new Color(_voxels[n].cell, _voxels[n].light, 0));
         }
         mm.VisibleInstanceCount = _voxels.Count;
         node.Visible = _visible && _voxels.Count > 0;
         LastRebuiltSlices++;
+    }
+
+    private void AddSmooth(int id, int bx, int by, int layer, float quality, bool finished)
+    {
+        var course = _plan.Courses[_blocks.Course[id]];
+        bool cut = bx == _cutColumn - 1;
+        if (finished && _blocks.Casing[id])
+        {
+            int dx = bx == course.X0 ? -1 : bx == course.X1 - 1 ? 1 : 0, dy = by == course.Y0 ? -1 : by == course.Y1 - 1 ? 1 : 0;
+            // Un seul grand pan de lumière : la teinte ne change que très peu d'une pierre à l'autre, et se réchauffe vers la base.
+            var sun = new Color(0.965f, 0.94f, 0.89f).Lerp(Colors.White, Mathf.Sqrt((layer + 1f) / _plan.Layers)).Darkened((1f - quality) * 0.05f);
+            _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), sun, BlockArt.Slope(bx, by, layer, dx, dy, layer % 2), 0));
+            return;
+        }
+        var tint = Colors.White.Darkened((1f - quality) * (cut ? 0.22f : 0.12f));
+        int cell = _blocks.Material[id] == _granite ? BlockArt.GraniteBeam(bx, by, layer) : BlockArt.Stone(bx, by, layer, _blocks.Casing[id], false);
+        _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, cut ? 2 : InShade(bx, by, layer) ? 1 : 0));
     }
 
     /// <summary>Opacité du monument (vue en coupe qui plonge vers le souterrain).</summary>

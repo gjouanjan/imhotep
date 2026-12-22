@@ -7,6 +7,23 @@ public static class BlockArt
     private const int Core = 0, RawCasing = 4, FinishedCasing = 8, Ramp = 12, RampFlat = 36;
     public const int Selection = 44;
     private const int WedgeSteps = 3;
+    // Cases propres à blocs_lisse.png (outils/sprites/pyramide_lisse.py).
+    private const int Bedrock = 48, Granite = 52, Slopes = 64, Wrap = 128, WrapFlat = 3;
+    public const int RowsPlain = 3, RowsSmooth = 12;
+
+    public static int Rock(int bx, int by, int layer) => Bedrock + Variant(bx, by, layer);
+    public static int GraniteBeam(int bx, int by, int layer) => Granite + Variant(bx, by, layer);
+
+    /// <summary>Parement taillé en biais. (dx, dy) : côté du gradin où il se trouve ; half : 0 pour l'assise du bas du gradin, 1 pour celle du haut.</summary>
+    public static int Slope(int bx, int by, int layer, int dx, int dy, int half)
+    {
+        int place = (dx, dy) switch { (0, 1) => 0, (1, 1) => 1, (1, 0) => 2, (1, -1) => 3, (0, -1) => 4, (-1, -1) => 5, (-1, 0) => 6, _ => 7 };
+        return Slopes + (place * 2 + half) * 4 + Variant(bx, by, layer);
+    }
+
+    /// <summary>Rampe enroulée ; face : 0 ouest, 1 sud, 2 est, 3 nord ; step : place dans la pente, -1 pour un palier ou un tronçon enfoui.</summary>
+    public static int WrapPiece(int face, int step, int run, bool outer, int parity) =>
+        Wrap + (face * 4 + (step < 0 ? WrapFlat : Math.Min(WedgeSteps - 1, step * WedgeSteps / run))) * 4 + (outer ? 2 : 0) + (parity & 1);
 
     private static int Variant(int bx, int by, int layer) => (int)((uint)(bx * 73856093 ^ by * 19349663 ^ layer * 83492791) >> 5) & 3;
 

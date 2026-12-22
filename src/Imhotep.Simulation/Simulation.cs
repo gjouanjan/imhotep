@@ -284,12 +284,13 @@ public sealed partial class Simulation
         for (int i = 0; i < n; i++)
         {
             Blocks.Place(i);
+            Blocks.Quality[i] = (byte)(185 + (uint)i * 2654435761u % 71); // comme un bloc livré
             if ((!Config.Monument.Smooth || n == Blocks.Count) && Blocks.Casing[i] && Plan.Material(Blocks.Material[i]).NeedsFinish) Blocks.Finish(i);
             Site.OnPlaced(Blocks.BX[i], Blocks.BY[i], Blocks.Layer[i], Blocks.Course[i]);
         }
         if (Site.CurrentStage != Site.RampStage) Site.SetRampStage(Site.CurrentStage);
         int h = Site.AllPlaced ? 0 : Plan.Courses[Site.CurrentCourse].Layer;
-        for (int c = 0; c < Site.RampColumns; c++) Site.RampTop[c] = (short)Site.RampProfile(h, Site.RampMinX + c);
+        for (int c = 0; c < Site.RampColumns; c++) Site.RampTop[c] = (short)Site.RampProfile(Math.Min(h, Plan.FrontalTop(Site.RampStage)), Site.RampMinX + c);
         if (Plan.Wrap is { } wrap)
             for (int c = 0; c < wrap.Columns.Count && !Site.AllPlaced && wrap.Columns[c].Reach <= h; c++) Site.WrapLoad[c] = (short)wrap.Columns[c].Need;
         Site.RampVersion++;

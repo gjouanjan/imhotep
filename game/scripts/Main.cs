@@ -35,7 +35,7 @@ public partial class Main : Node2D, IMonumentScene
     private SiteTools _tools = null!;
     private bool _underground;
     /// <summary>Coupe et vues intérieures ; null si le monument n'a pas d'appartements décrits.</summary>
-    public CutawayView? Cutaway { get; private set; }
+    public SectionView? Cutaway { get; private set; }
 
     string IMonumentScene.MonumentId => Sim.Plan.Definition.Id;
     bool IMonumentScene.MonumentComplete => Sim.IsComplete;
@@ -68,17 +68,18 @@ public partial class Main : Node2D, IMonumentScene
         var config = new SimConfig
         {
             Monument = LoadMonument(monumentId),
-            Workers = GetInt(args, "workers", bench ? 500 : 220),
-            Sledges = GetInt(args, "sledges", bench ? 60 : 44),
+            Workers = bench ? 500 : 220,
+            Sledges = bench ? 60 : 44,
             PrebuiltFraction = GetFloat(args, "prebuilt", bench ? 0.8f : 0f),
             Seed = (uint)GetInt(args, "seed", 1234),
-            Skills = bench ? null : LoadSkills(),
-        };
+            Skills = bench ? null : LoadSkills(monumentId),
+        }.WithMonumentCrew();
+        config = config with { Workers = GetInt(args, "workers", config.Workers), Sledges = GetInt(args, "sledges", config.Sledges) };
         GD.Print($"Imhotep : {config.Monument.Name}, {config.Workers} personnages, {config.Sledges} traîneaux, graine {config.Seed}");
         var sw = Stopwatch.StartNew();
         // Ouvert depuis la carte : le chantier interrompu reprend là où il en était.
         var saved = campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null;
-        saved?.AttachSkills(LoadSkills()); // chantier commencé avant l'arrivée des connaissances
+        saved?.AttachSkills(LoadSkills(monumentId)); // chantier commencé avant l'arrivée des connaissances
         Build(saved ?? new Simulation.Simulation(config));
         GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
 
@@ -156,8 +157,12 @@ public partial class Main : Node2D, IMonumentScene
         }
     }
 
-    private static Simulation.Skills.SkillCatalogue LoadSkills() =>
-        Simulation.Skills.SkillCatalogue.FromJson(Godot.FileAccess.GetFileAsString("res://data/connaissances.json"));
+    /// <summary>Connaissances propres au monument (connaissances_&lt;id&gt;.json), sinon le fichier commun.</summary>
+    private static Simulation.Skills.SkillCatalogue LoadSkills(string id)
+    {
+        string own = $"res://data/connaissances_{id}.json";
+        return Simulation.Skills.SkillCatalogue.FromJson(Godot.FileAccess.GetFileAsString(Godot.FileAccess.FileExists(own) ? own : "res://data/connaissances.json"));
+    }
 
     /// <summary>Lit une définition de monument fournie avec le jeu (res://data/monuments/&lt;id&gt;.json).</summary>
     private static MonumentDefinition LoadMonument(string id)
@@ -180,6 +185,7 @@ public partial class Main : Node2D, IMonumentScene
         Cutaway = null;
 
         Sim = sim;
+        Iso.UseMonument(sim.Plan.Definition.Smooth);
         _ground = new GroundRenderer { Name = "Sol", ZIndex = -10 };
         AddChild(_ground);
         _ground.Init(sim);
@@ -199,10 +205,11 @@ public partial class Main : Node2D, IMonumentScene
         Scenery = new Scenery { Name = "Decor" };
         AddChild(Scenery);
         Scenery.Init(sim, _entities);
-        if (sim.Config.Monument.Substructure != null)
+        if (sim.Config.Monument is { Substructure: not null } or { Profile: not null })
         {
             _underground = false;
-            Cutaway = new CutawayView { Name = "Coupe" };
+            Cutaway = sim.Config.Monument.Profile != null ? new ProfileView() : new CutawayView();
+            Cutaway.Name = "Coupe";
             AddChild(Cutaway);
             Cutaway.Init(this);
         }
@@ -212,13 +219,25 @@ public partial class Main : Node2D, IMonumentScene
     /// <summary>Pyramide ouverte en son milieu, pour voir les projets emboîtés.</summary>
     public bool Opened { get; set; }
     private float _opening;
+    /// <summary>De 0 (fermée) à 1 (moitié avant retirée).</summary>
+    public float Opening => _opening;
 
     /// <summary>Les rangées de devant s'effacent une à une, puis reviennent.</summary>
     private void UpdateOpening(float delta)
     {
         float goal = Opened ? 1 : 0;
-        if (_opening == goal && (goal > 0) == (Blocks.CutRow != int.MaxValue)) return;
+        if (_opening == goal && (goal > 0) == (Math.Min(Blocks.CutRow, Blocks.CutColumn) != int.MaxValue)) return;
         _opening = Mathf.MoveToward(_opening, goal, delta / 0.9f);
+        if (Sim.Plan.Definition.Profile != null)
+        {
+            // Coupe nord-sud : c'est la moitié est qui s'efface.
+            int width = Sim.Plan.Definition.Base.Width, east = Sim.Plan.OriginBX + width;
+            int column = _opening <= 0 ? int.MaxValue : east - Mathf.RoundToInt(_opening * (width / 2));
+            Blocks.CutColumn = _ground.CutColumn = column;
+            float cx = column / 2f, ex = east / 2f, ny = Sim.Plan.TileY0, sy = ny + Sim.Plan.TileD;
+            Workers.Hidden = Logistics.Hidden = column < east ? (x, y, z) => z > 0.2f && x >= cx && x < ex && y >= ny && y < sy : null;
+            return;
+        }
         int depth = Sim.Plan.Definition.Base.Depth, front = Sim.Plan.OriginBY + depth;
         int row = _opening <= 0 ? int.MaxValue : front - Mathf.RoundToInt(_opening * (depth / 2));
         Blocks.CutRow = _ground.CutRow = row;
@@ -235,7 +254,7 @@ public partial class Main : Node2D, IMonumentScene
     public void Show(SiteView view)
     {
         if (Cutaway == null) SetUnderground(view != SiteView.Outside);
-        else { Logistics.SelectedBlock = -1; Opened = view == SiteView.Cutaway || view == SiteView.Inside && Opened; Cutaway.Go(view); }
+        else { Logistics.SelectedBlock = -1; Opened = view == SiteView.Cutaway || view == SiteView.Inside && (Opened || Cutaway is ProfileView); Cutaway.Go(view); }
     }
 
     /// <summary>Réglages de la vue en coupe sur tout ce qui est en surface.</summary>
@@ -323,7 +342,7 @@ public partial class Main : Node2D, IMonumentScene
         {
             if (Cutaway is { Mix: > 0.5f } cut)
             {
-                cut.Interior.SelectedRoom = cut.Interior.RoomAt(cut.Interior.Transform.AffineInverse() * GetGlobalMousePosition());
+                cut.SelectedRoom = cut.RoomUnder(GetGlobalMousePosition());
                 return;
             }
             Logistics.SelectedBlock = _underground ? -1 : PickBlock(GetGlobalMousePosition());
@@ -332,20 +351,20 @@ public partial class Main : Node2D, IMonumentScene
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
         {
             Logistics.SelectedBlock = -1;
-            if (Cutaway != null) Cutaway.Interior.SelectedRoom = -1;
+            if (Cutaway != null) Cutaway.SelectedRoom = -1;
             return;
         }
         if (@event is not InputEventKey { Pressed: true, Echo: false } key) return;
         switch (key.Keycode)
         {
             case Key.Tab: Show(Cutaway == null ? _underground ? SiteView.Outside : SiteView.Inside : (SiteView)(((int)Cutaway.View + 1) % 3)); break;
-            case Key.C: if (Cutaway?.View != SiteView.Inside) Opened = !Opened; break;
+            case Key.C: if (Cutaway?.View is null or SiteView.Outside || Cutaway is CutawayView { View: SiteView.Cutaway }) Opened = !Opened; break;
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
             case Key.Key1: Sim.Speed = 1; break;
             case Key.Key2: Sim.Speed = 2; break;
             case Key.Key3: Sim.Speed = 3; break;
             case Key.Key4: Sim.Speed = 5; break;
-            case Key.Escape: Logistics.SelectedBlock = -1; if (Cutaway != null) Cutaway.Interior.SelectedRoom = -1; break;
+            case Key.Escape: Logistics.SelectedBlock = -1; if (Cutaway != null) Cutaway.SelectedRoom = -1; break;
             case Key.T: ToggleWorkshop(); break;
             case Key.K: _tools.ToggleSkills(); break;
             case Key.F3: _hud.Visible = !_hud.Visible; break;
@@ -370,7 +389,7 @@ public partial class Main : Node2D, IMonumentScene
         try
         {
             var loaded = SaveSystem.LoadFromFile(path);
-            loaded.AttachSkills(LoadSkills());
+            loaded.AttachSkills(LoadSkills(loaded.Plan.Definition.Id));
             double loadMs = sw.Elapsed.TotalMilliseconds;
             Build(loaded);
             _lastSaveInfo = $"Chargé en {loadMs:F1} ms (+ {sw.Elapsed.TotalMilliseconds - loadMs:F0} ms de reconstruction de la scène)";
@@ -396,10 +415,10 @@ public partial class Main : Node2D, IMonumentScene
         if (best >= 0) return best;
         for (int layer = Sim.Plan.Layers - 1; layer >= 0; layer--)
         {
-            // Le dessus d'un bloc de l'assise « layer » est décalé de (layer + 1) × 24 px vers le haut.
+            // Le dessus d'un bloc de l'assise « layer » est décalé de (layer + 1) assises vers le haut.
             var g = Iso.ToGrid(world + new Vector2(0, (layer + 1) * Iso.BlockLayerH));
             int bx = (int)Mathf.Floor(g.X * 2f), by = (int)Mathf.Floor(g.Y * 2f);
-            if (by >= Blocks.CutRow || Sim.Site.HeightAt(bx, by) != layer + 1) continue;
+            if (by >= Blocks.CutRow || bx >= Blocks.CutColumn || Sim.Site.HeightAt(bx, by) != layer + 1) continue;
             int id = Sim.Plan.BlockIdAt(bx, by, layer);
             if (id >= 0 && Sim.Blocks.IsInMonument(id)) return id;
         }
@@ -428,12 +447,12 @@ public partial class Main : Node2D, IMonumentScene
         if (Main.ParseArgs(OS.GetCmdlineUserArgs()).TryGetValue("view", out var view))
         {
             var parts = view.Split(':');
-            Opened = parts[0] == "coupe";
+            Opened = parts[0] == "coupe" || Cutaway is ProfileView;
             Cutaway?.Go(parts[0] == "coupe" ? SiteView.Cutaway : SiteView.Inside, true);
-            if (Cutaway != null && parts.Length > 1 && Sim.Config.Monument.Substructure!.Rooms.FindIndex(r => r.Id == parts[1]) is var room and >= 0)
+            if (Cutaway != null && parts.Length > 1 && Cutaway.FindRoom(parts[1]) is var room and >= 0)
             {
-                Cutaway.Interior.SelectedRoom = parts.Length > 2 ? room : -1;
-                Camera.Position = Cutaway.Interior.RoomCenter(room) + new Vector2(180 / zoom, -30);
+                Cutaway.SelectedRoom = parts.Length > 2 ? room : -1;
+                Camera.Position = Cutaway.RoomCenter(room) + new Vector2(180 / zoom, -30);
                 Camera.TargetZoom = zoom;
                 Camera.Zoom = new Vector2(zoom, zoom);
             }

@@ -13,7 +13,10 @@ public static class Iso
     public const int TileH = 64;
     public const int BlockW = 64;
     public const int BlockTopH = 32;
-    public const int BlockLayerH = 28;
+    /// <summary>Hauteur d'une assise à l'écran : 28 px, ou 25 px pour une pyramide lisse (deux assises par bloc de retrait, soit 51,8°).</summary>
+    public static int BlockLayerH { get; private set; } = 28;
+    /// <summary>À régler avant de construire la scène d'un monument.</summary>
+    public static void UseMonument(bool smooth) => BlockLayerH = smooth ? 25 : 28;
     public const int BlockSpriteH = 64; // case de blocs.png ; les derniers pixels sont vides
 
     /// <summary>Point continu de la grille (en tuiles) → pixels écran. Le centre de la case (x, y) est (x + 0,5 ; y + 0,5).</summary>
