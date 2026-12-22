@@ -133,7 +133,7 @@ par trouver, le jeu ne se bloque donc jamais. Chaque fiche dit ce qui est attest
 
 ### La rampe, première décision du bâtisseur
 
-![Dessiner la rampe](docs/captures/rampe.png)
+![Dessiner la rampe](docs/captures/projet_rampe.png)
 
 Avant chaque agrandissement de Djéser, le chantier attend ton projet de rampe : pente (32, 21 ou 16 %), largeur (10 ou 20 m) et
 poteaux de retenue comme à Hatnoub. Touche `R`. Le tracé apparaît sur le terrain ; le panneau donne la longueur, les paniers de
