@@ -101,22 +101,20 @@ dotnet test tests/Imhotep.Simulation.Tests
 des fichiers JSON, déterminisme, sauvegarde exacte et reprise identique, refus d'un fichier corrompu, budget de performance.
 Ils tournent aussi automatiquement sur GitHub à chaque push.
 
-## Résultats sur le PC de référence (20/12/2026)
-
-**Mesures du micro-prototype, antérieures au système de construction : à refaire avec `--bench 40`.**
+## Résultats sur le PC de référence (22/12/2026)
 
 HP EliteBook 850 G8 : i5-1145G7, Intel Iris Xe intégrée, 16 Go, Windows 11. Build release exportée,
-OpenGL Compatibility, fenêtre 1600 × 900, 500 personnages et 15 000 blocs, 40 s.
+OpenGL Compatibility, fenêtre 1600 × 900, 500 personnages et 14 880 blocs, 40 s.
+**PC très chargé par d'autres programmes pendant la mesure** (processeur à 100 %) : au repos, les chiffres seraient meilleurs.
 
 | Plan | FPS moyen | FPS 1 % bas | Image max (ms) | Appels de dessin | Tick simu (ms) |
 | --- | --- | --- | --- | --- | --- |
-| Vue d'ensemble (zoom 0,15) | 247 | 176 | 7,4 | 131 | 0,14 |
-| Monument (zoom 0,5) | 354 | 270 | 5,4 | 40 | 0,12 |
-| Porteurs (zoom 2,0) | 480 | 330 | 5,0 | 8 | 0,13 |
-| Souterrain (zoom 0,8) | 428 | 330 | 4,5 | 4 | 0,15 |
+| Vue d'ensemble (zoom 0,15) | 115 | 87 | 16,1 | 162 | 0,47 |
+| Monument (zoom 0,5) | 191 | 133 | 10,5 | 131 | 0,36 |
+| Entrepôt et pied de rampe (zoom 2,0) | 254 | 165 | 12,0 | 54 | 0,41 |
+| Souterrain (zoom 0,8) | 270 | 220 | 8,5 | 44 | 0,39 |
 
-Sauvegarde : 37 ms pour 116 Ko. Chargement : 11 ms. **Objectif 60 FPS tenu sur tous les plans, avec environ 3 fois de marge au pire cas.**
-Un seul passage de mesure : les écarts de quelques dizaines de FPS d'un passage à l'autre sont du bruit.
+**Objectif 60 FPS tenu sur tous les plans.** Un second passage, avec un PC moins chargé, donne 169 FPS et 114 au 1 % bas en vue d'ensemble.
 
 ## Premières mesures (machine de développement cloud, sans carte graphique)
 
