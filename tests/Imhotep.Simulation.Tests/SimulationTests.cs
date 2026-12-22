@@ -41,7 +41,7 @@ public class SimulationTests
         var seen = new HashSet<BlockState>();
         int maxRamp = 0, servedWhenCourse3 = -1;
         long t = 0;
-        const long limit = 20L * 60 * 60; // une heure de jeu au maximum
+        const long limit = 20L * 60 * 120; // deux heures de jeu au maximum, avec une équipe réduite
         while (!sim.IsComplete && t < limit)
         {
             sim.Step();
@@ -223,7 +223,7 @@ public class SimulationTests
     public void Les_files_de_traineaux_ne_se_bloquent_jamais(uint seed)
     {
         var sim = new Simulation(new SimConfig { Monument = TestData.Djeser, Seed = seed });
-        int limit = 2400 * sim.Config.TickRate; // 40 min de jeu, pour un chantier de 23 min
+        int limit = 4500 * sim.Config.TickRate; // 75 min de jeu, pour un chantier de 55 min
         for (int t = 0; t < limit && !sim.IsComplete; t++) sim.Step();
         _out.WriteLine($"graine {seed} : achevé en {sim.GameSeconds:F0} s");
         Assert.True(sim.IsComplete, $"{sim.Blocks.PlacedCount}/{sim.Blocks.Count} blocs posés");

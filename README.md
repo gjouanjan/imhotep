@@ -1,7 +1,7 @@
 # IMHOTEP : prototype Djéser
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
-de la pyramide à degrés de Djéser (664 blocs, 6 gradins). Moteur : **Godot 4.7 + C#**.
+de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, environ 55 min de jeu à vitesse ×1). Moteur : **Godot 4.7 + C#**.
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
@@ -78,7 +78,7 @@ Les personnages, traîneaux, bateaux, bâtiments, plantes, animaux, sols et bloc
 python3 outils/sprites/assembler.py CHEMIN/VERS/sprites_generes
 ```
 
-Gabarits : tuile 128 × 64, bloc 64 × 64 (32 px de haut), ouvrier de 76 px, lumière venant du nord-ouest. Un personnage est dessiné
+Gabarits : tuile 128 × 64, bloc de 64 px de large et 28 px par assise, ouvrier de 76 px, lumière venant du nord-ouest. Un personnage est dessiné
 dans cinq directions (s, se, e, ne, n) ; les trois autres sont obtenues par miroir. Les parois peintes des tombes restent dessinées par code.
 
 ## Arborescence
@@ -236,6 +236,15 @@ OpenGL Compatibility, fenêtre 1600 × 900, 500 personnages et 14 880 blocs, 40 
 | Souterrain (zoom 0,8) | 270 | 220 | 8,5 | 44 | 0,39 |
 
 **Objectif 60 FPS tenu sur tous les plans.** Un second passage, avec un PC moins chargé, donne 169 FPS et 114 au 1 % bas en vue d'ensemble.
+
+Avec les vrais sprites (22 décembre 2026, avant le passage à deux assises par gradin, même scène de 14 880 blocs, moins bon de deux essais) :
+
+| Plan | FPS moyen | FPS 1 % bas | Rendu GPU avant → avec sprites (ms) |
+| --- | --- | --- | --- |
+| Vue d'ensemble (zoom 0,15) | 123 | 90 | 1,7 → 3,3 |
+| Monument (zoom 0,5) | 239 | 180 | 1,5 → 2,2 |
+| Entrepôt et pied de rampe (zoom 2,0) | 297 | 194 | 1,2 → 1,5 |
+| Souterrain (zoom 0,8) | 352 | 303 | 1,1 → 2,0 |
 
 ## Premières mesures (machine de développement cloud, sans carte graphique)
 

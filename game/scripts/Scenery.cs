@@ -343,7 +343,7 @@ public partial class Scenery : Node
     /// <summary>Le complexe funéraire suit le monument : sable nu, chantier à partir du troisième gradin, puis achevé.</summary>
     private void Annexes()
     {
-        int stage = _sim.IsComplete ? 2 : _sim.Site.AllPlaced || _sim.Site.CurrentCourse >= 2 ? 1 : 0;
+        int stage = _sim.IsComplete ? 2 : _sim.Site.AllPlaced || _sim.Site.CurrentCourse >= _sim.Plan.Courses.Count / 3 ? 1 : 0;
         if (stage == _annexStage) return;
         _annexStage = stage;
         foreach (var (s, name) in _annexes)

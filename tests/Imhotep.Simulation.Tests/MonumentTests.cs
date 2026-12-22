@@ -22,15 +22,15 @@ public class MonumentTests
     }
 
     [Fact]
-    public void Djeser_a_six_gradins_et_664_blocs_ranges_par_assise()
+    public void Djeser_a_six_gradins_de_deux_assises_et_1328_blocs_ranges_par_assise()
     {
         var plan = new MonumentPlan(TestData.Djeser, 100, 80);
-        Assert.Equal(6, plan.Courses.Count);
-        Assert.Equal(664, plan.TotalBlocks);
+        Assert.Equal(12, plan.Courses.Count);
+        Assert.Equal(1328, plan.TotalBlocks);
         var blocks = plan.CreateBlocks(new Rng(1));
         for (int i = 1; i < blocks.Count; i++) Assert.True(blocks.Layer[i] >= blocks.Layer[i - 1]);
         // Chaque gradin recule d'un bloc de chaque côté.
-        for (int k = 1; k < 6; k++) Assert.Equal(plan.Courses[k - 1].X0 + 1, plan.Courses[k].X0);
+        for (int k = 1; k < 12; k++) Assert.Equal(plan.Courses[k - 1].X0 + (k % 2 == 0 ? 1 : 0), plan.Courses[k].X0);
         // Parement en calcaire de Tourah sur l'anneau extérieur, cœur en calcaire local.
         int casing = plan.IndexOfMaterial("calcaire_tourah");
         for (int i = 0; i < blocks.Count; i++)

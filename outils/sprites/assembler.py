@@ -6,7 +6,7 @@
 Produit dans game/assets/sprites/ :
 - entites.png + entites.json : personnages, traîneaux, bateaux, bâtiments, végétation et effets, rognés et rangés
   dans une seule texture (un seul appel de dessin pour tout ce qui se mêle au tri en profondeur) ;
-- blocs.png : blocs du monument et tronçons de rampe, au gabarit exact 64 × 64 (losange 64 × 32, hauteur 32) ;
+- blocs.png : blocs du monument et tronçons de rampe, au gabarit exact 64 × 64 (losange 64 × 32, hauteur 28) ;
 - sols.png : tuiles de sol 128 × 64, prolongées dans les coins pour se répéter sans couture ;
 - pistes.png : la piste seule (16 raccords N-E-S-O), sans son sable, à poser sur n'importe quel sol.
 """
@@ -240,7 +240,7 @@ def pack(width=4096, gap=4):
 
 
 # ---------------------------------------------------------------- blocs et rampe
-BW, TOP, LAYER = 64, 32, 32
+BW, TOP, LAYER = 64, 32, 28
 yy, xx = np.mgrid[0:64, 0:64] + 0.5
 IN_TOP = np.abs(xx - 32) / 32 + np.abs(yy - 16) / 16 <= 1
 EDGE = np.where(xx <= 32, 16 + xx / 2, 16 + (64 - xx) / 2)
@@ -258,6 +258,9 @@ def solid(rgb):
 def block_cell(name, warm, light, joint):
     im = load(f"hd/obj/{name}")
     a = np.asarray(im.crop(im.getchannel("A").getbbox()).resize((66, 66), Image.BOX))[1:65, 1:65].astype(float)
+    # Le sprite est un cube ; ses faces verticales sont ramenées à la hauteur d'une assise.
+    rows = np.where(yy > EDGE, EDGE + (yy - EDGE) * 32 / LAYER, yy)
+    a = a[np.clip(rows.astype(int), 0, 63), np.arange(64)[None, :]]
     rgb = a[..., :3].copy()
     # Les traits d'équerre rouges et le contour noir du sprite isolé deviennent des joints discrets.
     lum = rgb.mean(-1)
@@ -302,10 +305,11 @@ def ramp_cell(road, bx, by, i, run, width=4):
         for px in range(64):
             x, y = px + .5, py + .5
             # dessus : on résout la position (gx, gy) dans le bloc en tenant compte de la pente le long de x
-            a, b = (x - 32) / 32, (y - 16 - LAYER) / 16  # a = gx - gy, b = gx + gy - 1 - 2 h(gx)
-            # b = 2 gx - a - 1 - 2 (h0 + (h1 - h0) gx)
-            k = 2 * (1 - (h1 - h0))
-            gx = (b + a + 1 + 2 * h0) / k if k > 1e-6 else -1
+            a, b = (x - 32) / 32, (y - 16 - LAYER) / 16  # a = gx - gy, b = gx + gy - 1 - r h(gx)
+            # b = 2 gx - a - 1 - r (h0 + (h1 - h0) gx)
+            r = LAYER / 16
+            k = 2 - r * (h1 - h0)
+            gx = (b + a + 1 + r * h0) / k if k > 1e-6 else -1
             gy = gx - a
             if 0 <= gx <= 1 and 0 <= gy <= 1:
                 curb = (by == 0 and gy < .22) or (by == width - 1 and gy > .78)

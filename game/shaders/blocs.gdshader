@@ -1,10 +1,24 @@
 // Blocs du monument et de la rampe : chaque instance choisit sa case (66 × 66, un pixel de marge) dans blocs.png.
+// La lumière vient de la gauche : la face droite des pierres est à l'ombre, comme tout bloc dominé par le gradin voisin.
 shader_type canvas_item;
 render_mode unshaded;
 
 const vec2 ATLAS = vec2(1056.0, 198.0);
+const vec3 SHADE = vec3(0.74, 0.68, 0.70);
+
+varying vec2 local;
+varying flat float dominated;
+varying flat float stone;
 
 void vertex() {
 	vec2 cell = vec2(mod(INSTANCE_CUSTOM.x, 16.0), floor(INSTANCE_CUSTOM.x / 16.0));
+	local = UV * 64.0;
+	dominated = INSTANCE_CUSTOM.y;
+	stone = step(INSTANCE_CUSTOM.x, 11.5);
 	UV = (cell * 66.0 + 1.0 + UV * 64.0) / ATLAS;
+}
+
+void fragment() {
+	float right_face = stone * step(32.0, local.x) * step(48.0 - local.x * 0.5, local.y);
+	COLOR.rgb *= mix(vec3(1.0), SHADE, max(dominated, right_face));
 }
