@@ -10,7 +10,7 @@ namespace Imhotep.Game;
 /// Chantier d'une tombe creusée dans la roche. Ouverte depuis la vallée, ou seule :
 /// godot --path game res://scenes/Tombe.tscn -- --monument kv62 [--advance s] [--speed n] [--focus salle] [--zoom z] [--screenshot fichier]
 /// </summary>
-public partial class TombScene : Node2D
+public partial class TombScene : Node2D, IMonumentScene
 {
     public const string ScenePath = "res://scenes/Tombe.tscn";
 
@@ -22,9 +22,8 @@ public partial class TombScene : Node2D
     private WorkerRenderer _workers = null!;
     private Node2D _entities = null!;
     private TombHud _hud = null!;
-    private bool _completionSaved;
 
-    // Contrat prévu par la couche « panthéon du savoir ».
+    // Ce que le panthéon du savoir attend d'un chantier.
     public string MonumentId => Sim.Config.Tomb.Id;
     public bool MonumentComplete => Sim.IsComplete;
     public int GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
@@ -42,14 +41,20 @@ public partial class TombScene : Node2D
     public override void _Ready()
     {
         var args = Main.ParseArgs(OS.GetCmdlineUserArgs());
-        string id = TombSession.Current ?? args.GetValueOrDefault("monument", "kv62");
+        string id = CampaignSession.CurrentMonument ?? args.GetValueOrDefault("monument", "kv62");
         Camera = new IsoCamera { Name = "Camera" };
         AddChild(Camera);
         TombSimulation? sim = null;
-        if (TombSession.Resume) sim = TryLoad(id);
-        TombSession.Resume = false;
+        if (CampaignSession.CurrentMonument != null && !TombSession.Fresh && CampaignSession.HasSavedSite(id)) sim = TryLoad(id);
+        TombSession.Fresh = false;
         Build(sim ?? new TombSimulation(new TombConfig { Tomb = LoadDefinition(id) }));
         Camera.MakeCurrent();
+        var back = new CampaignReturn { Name = "RetourCarte" };
+        back.Init(id, () => Sim.IsComplete, Save);
+        AddChild(back);
+        var knowledge = new KnowledgeLayer { Name = "Savoir" };
+        knowledge.Init(this, args);
+        AddChild(knowledge);
 
         float Num(string k, float d) => args.TryGetValue(k, out var v) ? float.Parse(v, CultureInfo.InvariantCulture) : d;
         if (args.ContainsKey("advance"))
@@ -67,7 +72,7 @@ public partial class TombScene : Node2D
         if (args.ContainsKey("select") && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == args["select"]) is var sel and >= 0) View.Select(sel);
         Camera.TargetZoom = Num("zoom", Camera.TargetZoom);
         Camera.Zoom = new Vector2(Camera.TargetZoom, Camera.TargetZoom);
-        if (args.ContainsKey("nohud")) _hud.Visible = false;
+        if (args.ContainsKey("nohud")) { _hud.Visible = back.Visible = false; knowledge.HideHud(); }
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
     }
 
@@ -75,7 +80,6 @@ public partial class TombScene : Node2D
     {
         View?.QueueFree(); _entities?.QueueFree(); _workers?.QueueFree(); _hud?.QueueFree();
         Sim = sim;
-        _completionSaved = sim.IsComplete;
         _entities = new Node2D { Name = "Entites", YSortEnabled = true };
         View = new TombRenderer { Name = "Coupe" };
         AddChild(View);
@@ -110,9 +114,6 @@ public partial class TombScene : Node2D
         float alpha = Sim.Advance(delta);
         View.Refresh(delta, alpha);
         _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X);
-        if (!Sim.IsComplete || _completionSaved) return;
-        _completionSaved = true;
-        TombSession.MarkCompleted(MonumentId);
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -136,14 +137,14 @@ public partial class TombScene : Node2D
 
     public void Save()
     {
-        TombSave.SaveToFile(Sim, TombSession.SavePath(MonumentId));
+        TombSave.SaveToFile(Sim, CampaignSession.SitePath(MonumentId));
         Message = "Chantier sauvegardé.";
     }
 
     private TombSimulation? TryLoad(string id)
     {
-        if (!TombSession.HasSave(id)) { Message = "Aucune sauvegarde de cette tombe."; return null; }
-        try { var s = TombSave.LoadFromFile(TombSession.SavePath(id)); Message = "Chantier repris."; return s; }
+        if (!CampaignSession.HasSavedSite(id)) { Message = "Aucune sauvegarde de cette tombe."; return null; }
+        try { var s = TombSave.LoadFromFile(CampaignSession.SitePath(id)); Message = "Chantier repris."; return s; }
         catch (Exception e) when (e is SaveCorruptedException or IOException) { Message = $"Sauvegarde refusée : {e.Message}"; return null; }
     }
 

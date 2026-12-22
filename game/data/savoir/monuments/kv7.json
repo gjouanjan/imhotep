@@ -1,0 +1,30 @@
+{
+  "id": "kv7",
+  "contexte": {
+    "accroche": "Pour Ramsès le Grand, l'une des plus grandes tombes de la Vallée.",
+    "texte": [
+      "Vers 1279 av. J.-C., Ramsès II monte sur le trône, jeune et ambitieux. Dès le début de son règne, les artisans de Deir el-Médineh ouvrent le chantier de sa tombe.",
+      "L'emplacement est central et prestigieux, juste en face de la future tombe de ses fils. Mais il se trouve au creux de la vallée, là où l'eau des orages se rassemble.",
+      "En profondeur, les tailleurs atteignent une couche de schiste qui gonfle et se fend quand elle est mouillée."
+    ],
+    "defi": "Finir en une dizaine d'années une tombe immense, dans une roche instable et sur un terrain inondable."
+  },
+  "reperes": { "Travaux": "de l'an 2 à l'an 12 environ", "Plan": "retour à un axe coudé", "Décor": "Litanie de Rê, Livre des Portes, Amdouat", "Ennemi": "au moins dix grandes inondations" },
+  "decouverte": [
+    { "annee": 1829, "titre": "Champollion rampe dans la boue", "texte": "La tombe est remplie de débris apportés par les crues. Champollion parvient à en étudier une partie." },
+    { "annee": 1844, "date": "1844 à 1845", "titre": "Le plan de Lepsius", "texte": "L'expédition prussienne atteint le fond et dresse le premier plan précis." },
+    { "annee": 1991, "titre": "La fouille franco-égyptienne", "texte": "Christian Leblanc dirige une mission qui dégage, consolide et étudie la tombe pendant de longues années." }
+  ],
+  "histoire": [
+    { "annee": -1213, "date": "vers 1213 av. J.-C.", "titre": "Le grand départ", "texte": "Ramsès II meurt après soixante-six ans de règne. Il a survécu à plusieurs de ses héritiers." },
+    { "annee": -1155, "date": "an 29 de Ramsès III", "titre": "Voleurs et grévistes", "texte": "Un papyrus rapporte une tentative d'effraction, à l'époque où les artisans de la nécropole se mettent en grève." },
+    { "annee": -1000, "date": "vers 1000 av. J.-C.", "titre": "Une momie voyageuse", "texte": "Les prêtres abritent le roi dans la tombe de Séthi Ier, puis dans la cachette de Deir el-Bahari." },
+    { "annee": 1976, "titre": "Ramsès à Paris", "texte": "La momie, attaquée par des champignons, est soignée en France. Elle est accueillie à l'aéroport avec les honneurs." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les inondations ont détruit une grande partie du décor." },
+    { "certitude": "atteste", "texte": "La reine Néfertari est nommée dans la tombe, un cas unique pour cette époque." },
+    { "certitude": "hypothese", "texte": "Le coude du plan s'explique par la rencontre d'une mauvaise couche de roche ou par le retour voulu à un plan ancien." }
+  ],
+  "sources": [ "C. Leblanc, mission du Ramesseum et de la tombe de Ramsès II", "Theban Mapping Project, KV 7", "Wikipedia (en), « KV7 »" ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "rhomboidale",
+  "contexte": {
+    "accroche": "Que faire quand un géant commence à se fissurer ?",
+    "texte": [
+      "Snéfrou quitte Meïdoum pour un nouveau site, Dahchour, plus près de Memphis. Il y lance une pyramide conçue dès le départ avec des faces lisses, plus haute que tout ce qui existe.",
+      "Le premier projet est ambitieux et la pente très raide. Mais le sol, fait de graviers et d'argile, supporte mal une telle charge. Des fissures apparaissent dans les chambres.",
+      "Les bâtisseurs élargissent la base, colmatent les murs et cherchent une issue : le chantier ne peut plus continuer comme prévu."
+    ],
+    "defi": "Décider en plein chantier de changer la pente, pour alléger la masse et sauver le monument."
+  },
+  "reperes": { "Hauteur": "environ 105 m", "Base": "environ 189 m", "Pente": "54° en bas, 43° en haut", "Changement de pente": "à 47 m de hauteur" },
+  "decouverte": [
+    { "annee": 1839, "date": "Années 1830", "titre": "Perring entre dans les couloirs", "texte": "John Shae Perring étudie les pyramides de Dahchour et relève les deux entrées de ce monument unique." },
+    { "annee": 1951, "date": "Années 1950", "titre": "Les fouilles d'Ahmed Fakhry", "texte": "L'archéologue égyptien met au jour, près de la chaussée, un temple décoré : des femmes y personnifient les domaines du roi et apportent leurs offrandes." },
+    { "annee": 2019, "titre": "Réouverture au public", "texte": "La pyramide, fermée depuis 1965, rouvre en juillet. On y descend par un tunnel de 79 mètres." }
+  ],
+  "histoire": [
+    { "annee": -2600, "date": "vers 2600 av. J.-C.", "titre": "Le coude", "texte": "À 47 mètres du sol, l'angle passe brusquement de 54 à 43 degrés. Cette silhouette brisée vaut au monument son nom." },
+    { "annee": -2598, "date": "vers 2598 av. J.-C.", "titre": "Un nouveau départ", "texte": "Snéfrou ouvre un autre chantier deux kilomètres plus au nord : ce sera la pyramide rouge, bâtie dès le début avec une pente douce." },
+    { "annee": 2019, "date": "Aujourd'hui", "titre": "La mieux habillée", "texte": "Elle conserve l'essentiel de son parement de calcaire lisse, disparu presque partout ailleurs." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La pente a été modifiée en cours de construction et des réparations sont visibles à l'intérieur." },
+    { "certitude": "hypothese", "texte": "L'instabilité du sol et de la structure explique ce changement. C'est l'explication la plus courante." },
+    { "certitude": "discute", "texte": "D'autres causes sont proposées : un accident à Meïdoum au même moment, ou le manque de place pour les rampes près du sommet." }
+  ],
+  "sources": [ "A. Fakhry, « The Monuments of Sneferu at Dahshur », 1959-1961", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Bent Pyramid »" ]
+}

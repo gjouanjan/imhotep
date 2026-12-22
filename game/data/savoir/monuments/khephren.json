@@ -1,0 +1,28 @@
+{
+  "id": "khephren",
+  "contexte": {
+    "accroche": "Comment succéder à la plus grande pyramide du monde ?",
+    "texte": [
+      "Djédefrê, premier successeur de Khéops, a bâti sa pyramide à Abou Rawash. Vers 2558 av. J.-C., Khéphren monte sur le trône et revient à Gizeh, aux côtés de son père.",
+      "Il n'essaie pas de dépasser les dimensions de la Grande Pyramide. Il choisit un point plus haut du plateau et une pente plus raide : vue de loin, la sienne semblera dominer.",
+      "Autour d'elle, il veut un ensemble complet : temple haut, chaussée de près de 500 mètres et temple de la vallée aux piliers de granit poli."
+    ],
+    "defi": "Tailler et niveler un terrain en pente, puis élever une pyramide raide dont le sommet reste parfaitement centré."
+  },
+  "reperes": { "Hauteur d'origine": "environ 143,5 m", "Base": "environ 215 m", "Pente": "environ 53°", "Chaussée": "environ 495 m" },
+  "decouverte": [
+    { "annee": 1818, "date": "2 mars 1818", "titre": "Belzoni trouve l'entrée", "texte": "Après avoir étudié la disposition des entrées voisines, Belzoni pénètre dans la pyramide. Le sarcophage est ouvert et vide. Il écrit son nom en grand sur le mur de la chambre, où on le lit toujours." },
+    { "annee": 1858, "date": "Vers 1858 à 1860", "titre": "Le roi et le faucon", "texte": "Dans le temple de la vallée, Auguste Mariette découvre une statue de Khéphren en pierre sombre. Le dieu Horus enveloppe la tête du roi de ses ailes." }
+  ],
+  "histoire": [
+    { "annee": -2532, "date": "vers 2532 av. J.-C.", "titre": "Un modèle pour l'avenir", "texte": "Son temple haut réunit pour la première fois les cinq éléments que l'on retrouvera dans les temples des pyramides suivantes." },
+    { "annee": -1250, "date": "Nouvel Empire", "titre": "Une carrière royale", "texte": "Une partie des statues et du revêtement est récupérée, peut-être pour les chantiers de Ramsès II." },
+    { "annee": 2020, "date": "Aujourd'hui", "titre": "La coiffe blanche", "texte": "Seule des trois grandes pyramides de Gizeh, elle garde près de son sommet une partie de son parement de calcaire de Tourah." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La base du revêtement était en granit rose et le reste en calcaire fin." },
+    { "certitude": "atteste", "texte": "Elle paraît plus haute que celle de Khéops car elle repose sur une partie plus élevée du plateau." },
+    { "certitude": "hypothese", "texte": "Le Sphinx et son temple font partie du même programme de construction." }
+  ],
+  "sources": [ "G. Belzoni, « Narrative of the Operations and Recent Discoveries », 1820", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Pyramid of Khafre »" ]
+}

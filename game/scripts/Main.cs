@@ -15,7 +15,7 @@ namespace Imhotep.Game;
 ///
 /// Arguments (après « -- ») : --monument djeser --workers 220 --sledges 44 --prebuilt 0 --seed 1234 --bench 40
 /// </summary>
-public partial class Main : Node2D
+public partial class Main : Node2D, IMonumentScene
 {
     public Simulation.Simulation Sim { get; private set; } = null!;
     public IsoCamera Camera { get; private set; } = null!;
@@ -27,7 +27,14 @@ public partial class Main : Node2D
     private Node2D _entities = null!;
     private PerfHud _hud = null!;
     private ConstructionHud _construction = null!;
+    private KnowledgeLayer _knowledge = null!;
     private bool _underground;
+
+    string IMonumentScene.MonumentId => Sim.Plan.Definition.Id;
+    bool IMonumentScene.MonumentComplete => Sim.IsComplete;
+    int IMonumentScene.GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
+    bool IMonumentScene.CameraControl { set => Camera.UserControl = value; }
+
     private float _alpha;
     private string _lastSaveInfo = "";
     private double _autosaveTimer = 120;
@@ -82,6 +89,9 @@ public partial class Main : Node2D
             back.Init(campaignId, () => Sim.IsComplete, () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
             AddChild(back);
         }
+        _knowledge = new KnowledgeLayer { Name = "Savoir" };
+        _knowledge.Init(this, args);
+        AddChild(_knowledge);
 
         if (args.TryGetValue("focus", out var focus))
             Camera.Position = focus switch
@@ -95,7 +105,7 @@ public partial class Main : Node2D
                 _ => Camera.Position,
             };
 
-        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; }
+        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; _knowledge.HideHud(); }
         if (args.ContainsKey("perf")) _hud.Visible = true;
         if (args.TryGetValue("speed", out var speedArg)) Sim.Speed = int.Parse(speedArg, CultureInfo.InvariantCulture);
         if (args.TryGetValue("advance", out var adv))
@@ -207,7 +217,6 @@ public partial class Main : Node2D
             case Key.Key3: Sim.Speed = 3; break;
             case Key.Key4: Sim.Speed = 5; break;
             case Key.Escape: Logistics.SelectedBlock = -1; break;
-            case Key.V: GetTree().ChangeSceneToFile(ValleyScene.ScenePath); break;
             case Key.F3: _hud.Visible = !_hud.Visible; break;
             case Key.F5: QuickSave(); break;
             case Key.F9: QuickLoad(); break;

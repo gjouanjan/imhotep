@@ -1,0 +1,29 @@
+{
+  "id": "karnak_hypostyle",
+  "contexte": {
+    "accroche": "Une forêt de pierre pour le roi des dieux.",
+    "texte": [
+      "À Karnak, chaque pharaon ajoute sa pierre au domaine d'Amon. Sous Akhenaton, le dieu a été proscrit et ses images martelées. La XIXe dynastie veut effacer cet affront.",
+      "Vers 1294 av. J.-C., Séthi Ier entreprend de couvrir l'espace entre deux grands pylônes. La salle évoquera le marais des origines, où poussèrent les premiers papyrus.",
+      "Ses colonnes seront des tiges et des fleurs de pierre, peintes de couleurs vives. La lumière tombera de hautes fenêtres à claustras."
+    ],
+    "defi": "Dresser 134 colonnes géantes et poser leurs architraves, probablement en remplissant la salle de terre au fur et à mesure."
+  },
+  "reperes": { "Surface": "environ 5 000 m²", "Colonnes": "134, sur 16 rangées", "Allée centrale": "12 colonnes de plus de 20 m", "Tour des grandes colonnes": "environ 10 m" },
+  "decouverte": [
+    { "annee": 1799, "titre": "L'émerveillement des savants", "texte": "Les membres de l'expédition d'Égypte mesurent et dessinent la salle, à demi comblée par les débris." },
+    { "annee": 1899, "date": "3 octobre 1899", "titre": "Onze colonnes s'effondrent", "texte": "Minées par l'eau, onze colonnes tombent les unes contre les autres. Georges Legrain dirige leur remontage, achevé en 1902." },
+    { "annee": 1903, "titre": "La cachette de Karnak", "texte": "Dans une cour voisine, Legrain découvre une fosse remplie de statues. En quelques années, il en sort près de 800, ainsi que des milliers de bronzes, souvent les pieds dans l'eau." }
+  ],
+  "histoire": [
+    { "annee": -1279, "date": "vers 1279 av. J.-C.", "titre": "Le père et le fils", "texte": "Séthi Ier fait décorer le nord en relief léger. Son fils Ramsès II termine le sud, en relief creux." },
+    { "annee": -1258, "date": "vers 1258 av. J.-C.", "titre": "Un traité de paix sur un mur", "texte": "Près de la salle est gravé le traité entre Ramsès II et les Hittites, l'un des plus anciens accords de paix connus." },
+    { "annee": 1992, "date": "Depuis les années 1990", "titre": "Lire chaque colonne", "texte": "Une équipe de l'université de Memphis, aux États-Unis, relève toutes les inscriptions de la salle." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Séthi Ier a bâti la salle et commencé le décor ; Ramsès II l'a terminé." },
+    { "certitude": "hypothese", "texte": "Les colonnes ont été montées en remplissant la salle de terre, retirée ensuite pendant la décoration, du haut vers le bas." },
+    { "certitude": "discute", "texte": "La date de l'allée centrale : on l'a parfois attribuée à Amenhotep III ou à Horemheb." }
+  ],
+  "sources": [ "Karnak Great Hypostyle Hall Project (University of Memphis)", "Digital Karnak (UCSC / UCLA)", "Wikipedia (en), « Great Hypostyle Hall » et « Georges Legrain »" ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "kv20",
+  "contexte": {
+    "accroche": "Descendre, toujours plus loin, jusqu'à toucher la montagne d'Hathor.",
+    "texte": [
+      "Au début de la XVIIIe dynastie, vers 1500 av. J.-C., les rois renoncent aux pyramides, trop visibles et pillées depuis longtemps. Ils préfèrent une vallée désertique, dominée par une cime en forme de pyramide.",
+      "Une première tombe royale y est creusée, probablement pour Thoutmosis Ier. Sa fille Hatchepsout, devenue pharaon, décide de l'agrandir pour y reposer auprès de lui.",
+      "De l'autre côté de la falaise s'élève son temple de Deir el-Bahari. La tombe s'enfonce dans la même montagne."
+    ],
+    "defi": "Creuser plus de 200 mètres de couloirs qui tournent en descendant, dans une roche qui devient friable."
+  },
+  "reperes": { "Longueur": "environ 210 m", "Forme": "long couloir courbe et descendant", "Sarcophages": "deux, pour Hatchepsout et son père", "Décor prévu": "dalles de calcaire inscrites" },
+  "decouverte": [
+    { "annee": 1799, "titre": "Un trou comblé", "texte": "L'expédition d'Égypte connaît l'entrée, mais les gravats empêchent d'avancer." },
+    { "annee": 1824, "titre": "La première salle", "texte": "James Burton dégage le couloir jusqu'à la première chambre." },
+    { "annee": 1903, "date": "1903 à 1904", "titre": "Carter dans l'air irrespirable", "texte": "Financé par Theodore Davis, Howard Carter vide la tombe. Les débris sont si durs, écrit-il, qu'on ne savait plus si les hommes taillaient la roche ou les gravats. Au fond, deux sarcophages." }
+  ],
+  "histoire": [
+    { "annee": -1473, "date": "vers 1473 av. J.-C.", "titre": "Père et fille", "texte": "Hatchepsout fait retailler un sarcophage pour Thoutmosis Ier, afin qu'il repose près d'elle." },
+    { "annee": -1425, "date": "sous Thoutmosis III", "titre": "Le père déplacé", "texte": "Thoutmosis Ier est transféré dans une autre tombe de la Vallée, KV38." },
+    { "annee": 1994, "titre": "De nouveau inaccessible", "texte": "Des coulées de débris, lors d'une inondation, bloquent l'accès à la chambre funéraire." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Hatchepsout et Thoutmosis Ier y avaient chacun un sarcophage." },
+    { "certitude": "discute", "texte": "Le premier commanditaire : Thoutmosis Ier est le plus souvent proposé. Ce serait alors la plus ancienne tombe royale de la Vallée." },
+    { "certitude": "hypothese", "texte": "Le couloir devait rejoindre l'arrière du temple de Deir el-Bahari, mais la mauvaise roche aurait forcé les tailleurs à dévier." }
+  ],
+  "sources": [ "H. Carter et T. Davis, « The Tomb of Hâtshopsîtû », 1906", "Theban Mapping Project, KV 20", "Wikipedia (en), « KV20 »" ]
+}

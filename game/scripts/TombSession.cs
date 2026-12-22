@@ -1,37 +1,19 @@
-using System.Text.Json;
 using Godot;
 
 namespace Imhotep.Game;
 
-/// <summary>Lien entre la carte de la vallée et le chantier : tombe demandée, tombes achevées, sauvegardes.</summary>
+/// <summary>Passage de la vallée au chantier d'une tombe. Progression et sauvegardes sont celles de la campagne.</summary>
 public static class TombSession
 {
-    /// <summary>Tombe à ouvrir par la scène de chantier ; null si elle est lancée seule.</summary>
-    public static string? Current { get; set; }
-    /// <summary>Vrai pour reprendre la sauvegarde de la tombe au lieu de recommencer.</summary>
-    public static bool Resume { get; set; }
+    /// <summary>Vrai pour commencer un chantier neuf au lieu de reprendre la sauvegarde de la tombe.</summary>
+    public static bool Fresh { get; set; }
 
-    private static HashSet<string>? _completed;
-    private static string ProgressPath => ProjectSettings.GlobalizePath("user://vallee_des_rois.json");
+    public static bool IsCompleted(string id) => CampaignSession.Progress.IsCompleted(id);
 
-    public static string SavePath(string id) => ProjectSettings.GlobalizePath($"user://saves/tombe_{id}.imhsave");
-    public static bool HasSave(string id) => File.Exists(SavePath(id));
-
-    public static IReadOnlySet<string> Completed
+    /// <summary>Monuments à achever avant cette tombe, vide si elle est ouverte. L'option --libre lève l'ordre de la campagne.</summary>
+    public static IReadOnlyList<string> Missing(string id)
     {
-        get
-        {
-            if (_completed != null) return _completed;
-            _completed = new HashSet<string>();
-            try { if (File.Exists(ProgressPath)) _completed = JsonSerializer.Deserialize<HashSet<string>>(File.ReadAllText(ProgressPath)) ?? _completed; }
-            catch (Exception e) when (e is JsonException or IOException) { GD.PushWarning($"Progression de la vallée illisible : {e.Message}"); }
-            return _completed;
-        }
-    }
-
-    public static void MarkCompleted(string id)
-    {
-        _ = Completed;
-        if (_completed!.Add(id)) Simulation.Save.SaveSystem.WriteAtomic(JsonSerializer.SerializeToUtf8Bytes(_completed), ProgressPath);
+        if (OS.GetCmdlineUserArgs().Contains("--libre") || IsCompleted(id) || !CampaignSession.Definition.Has(id)) return Array.Empty<string>();
+        return CampaignSession.Progress.MissingFor(id);
     }
 }

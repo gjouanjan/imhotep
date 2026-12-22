@@ -1,0 +1,23 @@
+[
+  // Dates : chronologie conventionnelle (I. Shaw, « The Oxford History of Ancient Egypt »). Avant -664, elles restent approchées.
+  { "id": "thinite", "nom": "Époque thinite", "debut": -3100, "fin": -2686, "couleur": "#b98d5a", "dynasties": "Ire et IIe dynasties",
+    "resume": "Les premiers rois d'une Égypte unifiée bâtissent en brique crue leurs tombes et de vastes enceintes funéraires." },
+  { "id": "ancien_empire", "nom": "Ancien Empire", "debut": -2686, "fin": -2160, "couleur": "#e5b54d", "dynasties": "IIIe à VIIIe dynasties",
+    "resume": "L'âge des pyramides : en moins d'un siècle, on passe des petits blocs de Djéser à la Grande Pyramide." },
+  { "id": "ppi", "nom": "1re Période intermédiaire", "debut": -2160, "fin": -2055, "couleur": "#a89a84", "dynasties": "IXe à XIe dynasties",
+    "resume": "Le pouvoir se partage entre Hérakléopolis, au nord, et Thèbes, au sud." },
+  { "id": "moyen_empire", "nom": "Moyen Empire", "debut": -2055, "fin": -1650, "couleur": "#7fa36b", "dynasties": "XIe à XIIIe dynasties",
+    "resume": "Montouhotep II réunit le pays. Les pyramides reviennent, avec un noyau souvent en brique crue." },
+  { "id": "dpi", "nom": "2e Période intermédiaire", "debut": -1650, "fin": -1550, "couleur": "#a89a84", "dynasties": "XVe à XVIIe dynasties",
+    "resume": "Les souverains hyksôs règnent sur le nord, les princes thébains sur le sud." },
+  { "id": "nouvel_empire", "nom": "Nouvel Empire", "debut": -1550, "fin": -1069, "couleur": "#c9643f", "dynasties": "XVIIIe à XXe dynasties",
+    "resume": "Les rois renoncent aux pyramides, creusent leurs tombes dans la Vallée des Rois et couvrent Thèbes de temples." },
+  { "id": "tpi", "nom": "3e Période intermédiaire", "debut": -1069, "fin": -664, "couleur": "#a89a84", "dynasties": "XXIe à XXVe dynasties",
+    "resume": "Pouvoirs partagés, puis règne des pharaons venus de Koush." },
+  { "id": "basse_epoque", "nom": "Basse Époque", "debut": -664, "fin": -332, "couleur": "#5f8fa3", "dynasties": "XXVIe à XXXe dynasties",
+    "resume": "Renaissance saïte, dominations perses et dernières dynasties égyptiennes." },
+  { "id": "ptolemaique", "nom": "Époque ptolémaïque", "debut": -332, "fin": -30, "couleur": "#4f77a8", "dynasties": "Alexandre, puis les Ptolémées",
+    "resume": "Des rois d'origine macédonienne font bâtir de grands temples de tradition égyptienne." },
+  { "id": "romaine", "nom": "Époque romaine", "debut": -30, "fin": 395, "couleur": "#8a5f8f", "dynasties": "Empereurs romains",
+    "resume": "Les empereurs poursuivent les chantiers des temples, jusqu'à l'extinction des cultes anciens." }
+]

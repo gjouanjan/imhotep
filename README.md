@@ -99,6 +99,77 @@ docs/captures/                 Captures du prototype
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
 
+## Le panthéon du savoir
+
+Touche **P**, ou le bouton en haut à gauche. Trois vues : la frise du temps, les familles et les fiches des monuments.
+
+![Frise du temps](docs/captures/pantheon_frise.png)
+
+- **Avant la construction**, un écran présente le contexte : pourquoi ce monument, à ce moment-là, et quel défi attend le joueur.
+- **Une fois le monument achevé**, sa découverte, son histoire et ses personnages se révèlent. La progression est enregistrée
+  dans `user://pantheon.json`, à part des parties : elle survit à une nouvelle partie.
+- **« Tout révéler »** ouvre tout le savoir sans toucher à la progression.
+
+Tout est en données, dans `game/data/savoir/` :
+
+| Fichier | Contenu |
+| --- | --- |
+| `chronologie.json` | Périodes de l'histoire égyptienne |
+| `catalogue.json` | Tous les monuments : dates, lieu, personnages, numéros du cahier des charges |
+| `personnages.json` | Rois, reines, bâtisseurs et explorateurs, avec leurs liens de famille et la certitude de chaque lien |
+| `familles.json` | Place de chacun dans les arbres |
+| `images.json` | Images d'archives : auteur, source et licence obligatoires (domaine public ou CC0 seulement) |
+| `monuments/<id>.json` | Fiche complète, reliée à `data/monuments/<id>.json` par le même identifiant |
+
+Pour ajouter une fiche : écrire `monuments/<id>.json`, puis mettre `"fiche": true` dans le catalogue. Les tests refusent un
+personnage inconnu, une date hors d'ordre, une image sans licence libre ou un monument jouable sans fiche.
+
+Pour brancher une nouvelle scène de chantier : implémenter `IMonumentScene`, puis ajouter un `KnowledgeLayer`.
+
+Captures et démonstration : `-- --savoir contexte|frise|familles|monuments[:id] --unlock all` (rien n'est alors enregistré).
+
+Polices : Marcellus et Alegreya, licence SIL OFL (`game/fonts`).
+
+## La Vallée des Rois
+
+La vallée entière sur son relief réel (Copernicus, maille de 30 m), avec 66 tombes situées, dont dix à construire :
+KV20, KV34, KV35, WV22, KV62, KV57, KV17, KV7, KV11 et KV9.
+
+![La vallée et ses tombes](docs/captures/vallee_ensemble.png)
+![Plans souterrains à leur place, leur angle et leur échelle](docs/captures/vallee_plans.png)
+
+Une tombe se creuse au lieu de s'empiler. Case par case (1 m²) : roche, creusement, déblais sortis au panier,
+parois dressées, enduites, dessinées en rouge puis peintes, et enfin cortège du sarcophage. L'huile éclaire les équipes,
+le silex ralentit la taille, et le panneau explique ce qui bloque.
+
+![Chantier de KV34](docs/captures/tombe_chantier.png)
+![Chambre funéraire de Toutânkhamon achevée](docs/captures/tombe_achevee.png)
+
+Dans la campagne, l'ordre historique s'applique. Pour tout essayer sans attendre, depuis la racine du dépôt :
+
+```
+godot --path game res://scenes/ValleeDesRois.tscn -- --libre
+godot --path game res://scenes/Tombe.tscn -- --monument kv62
+```
+
+| Touche | Action |
+| --- | --- |
+| T | Vallée : plans souterrains |
+| Clic | Fiche d'une tombe ou d'une salle |
+| Espace, 1 à 4 | Tombe : pause et vitesses ×1, ×2, ×5, ×10 |
+| C, V, M | Tombe : tout voir, retour à la vallée, carte d'Égypte |
+| F5, F9 | Tombe : sauvegarder, recharger |
+
+**Données.** `game/data/monuments/kv*.json` et `wv22.json` : une définition par tombe, chaque salle étant marquée relevée ou estimée.
+`game/data/vallee_des_rois.json` et `game/assets/vallee/relief.png` sont produits par `tools/vallee/generer_relief.py`
+(Python avec numpy, scipy, numba et pillow) à partir de `tombes.csv` et `relief_copernicus.csv`.
+
+**Exactitude.** Positions : Wikipédia (en), page de chaque tombe ; quelques-unes, absentes ou erronées, sont placées approximativement et signalées dans leur fiche.
+Dimensions : Theban Mapping Project. Pour KV17, seuls les totaux sont sourcés, les salles sont estimées. Les plans de chantier sont ramenés à une grille
+à angles droits, et les pentes ainsi que la place des portes latérales sont en partie estimées. Ravines, strates et sentiers sont dessinés pour le jeu.
+
+Relief : © DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, fourni par l'Union européenne et l'ESA dans le cadre de Copernicus ; tous droits réservés.
+
 ## Mesurer les performances
 
 Depuis le dossier `game`, dans un terminal :

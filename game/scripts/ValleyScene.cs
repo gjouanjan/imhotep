@@ -6,7 +6,7 @@ namespace Imhotep.Game;
 
 /// <summary>
 /// La Vallée des Rois entière, sur son relief réel : toutes les tombes connues sont situées, dix se construisent.
-/// Arguments : --select kv62 --plans --zoom z --screenshot fichier
+/// Arguments : --libre (toutes les tombes ouvertes) --select kv62 --plans --zoom z --screenshot fichier
 /// </summary>
 public partial class ValleyScene : Node2D
 {
@@ -36,7 +36,7 @@ public partial class ValleyScene : Node2D
         {
             var def = _defs[t.Id] = TombScene.LoadDefinition(t.Id);
             _outlines[t.Id] = TombOutline.Rooms(def, t.Azimuth)
-                .Select(q => q.Select(p => { var (x, y) = _map.Project(p.North, p.East, p.Down); return Position(t) + new Vector2(x, y) * Pixel; }).ToArray()).ToList();
+                .Select(q => q.Select(p => { var (x, y) = _map.Project(p.North, p.East, p.Down); return EntrancePos(t) + new Vector2(x, y) * Pixel; }).ToArray()).ToList();
         }
         _plans = new Plans { Valley = this, Visible = args.ContainsKey("plans") };
         AddChild(_plans);
@@ -46,7 +46,7 @@ public partial class ValleyScene : Node2D
         _camera = new IsoCamera { Name = "Camera", TargetZoom = 1.25f };
         AddChild(_camera);
         var kings = _map.Tombs.First(t => t.Id == "kv10");
-        _camera.Position = Position(kings) + new Vector2(120, -20);
+        _camera.Position = EntrancePos(kings) + new Vector2(120, -20);
         _camera.MakeCurrent();
 
         var layer = new CanvasLayer();
@@ -63,7 +63,7 @@ public partial class ValleyScene : Node2D
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
     }
 
-    private static Vector2 Position(ValleyMap.Entry t) => new Vector2(t.Screen[0], t.Screen[1]) * Pixel;
+    private static Vector2 EntrancePos(ValleyMap.Entry t) => new Vector2(t.Screen[0], t.Screen[1]) * Pixel;
 
     private void BuildPanels(CanvasLayer layer)
     {
@@ -87,11 +87,12 @@ public partial class ValleyScene : Node2D
         {
             int i = _map.Tombs.FindIndex(t => t.Id == id);
             var t = _map.Tombs[i];
-            string state = TombSession.Completed.Contains(id) ? "  (achevée)" : TombSession.HasSave(id) ? "  (en chantier)" : "";
+            string state = TombSession.IsCompleted(id) ? "  (achevée)" : CampaignSession.HasSavedSite(id) ? "  (en chantier)" : TombSession.Missing(id).Count > 0 ? "  (à venir)" : "";
             var b = TombUi.Button(box, $"{t.Number}  {t.Occupant}{state}", () => Select(i, true), 13);
             b.Alignment = HorizontalAlignment.Left;
         }
         box.AddChild(new HSeparator());
+        TombUi.Button(box, "Carte d'Égypte (M)", () => CampaignSession.ReturnToMap(GetTree()), 14);
         TombUi.Button(box, "Voir les plans souterrains (T)", () => _plans.Visible = !_plans.Visible, 14);
 
         _sheet = new Label { Text = string.Join("\n", _map.Sources) + "\nStrates, ravines et sentiers dessinés pour le jeu.", AutowrapMode = TextServer.AutowrapMode.WordSmart };
@@ -110,7 +111,7 @@ public partial class ValleyScene : Node2D
     private void Select(int i, bool center)
     {
         _selected = i;
-        int done = _map.Tombs.Count(t => t.Buildable && TombSession.Completed.Contains(t.Id));
+        int done = _map.Tombs.Count(t => t.Buildable && TombSession.IsCompleted(t.Id));
         _count.Text = $"Tombes à construire, par ordre de règne : {done} achevée{(done > 1 ? "s" : "")} sur {_defs.Count}";
         bool any = i >= 0;
         var e = any ? _map.Tombs[i] : null;
@@ -121,20 +122,26 @@ public partial class ValleyScene : Node2D
         _text.Visible = _text.Text.Length > 0;
         _accuracy.Text = any ? e!.AccuracyLabel : "";
         _accuracy.Visible = _accuracy.Text.Length > 0;
+        var missing = any && e!.Buildable ? TombSession.Missing(e.Id) : Array.Empty<string>();
+        if (missing.Count > 0)
+        {
+            _accuracy.Text = "À achever d'abord : " + string.Join(", ", missing.Select(m => CampaignSession.Definition.Monument(m).Name)) + ".";
+            _accuracy.Visible = true;
+        }
         _build.Visible = any && e!.Buildable;
-        bool save = any && TombSession.HasSave(e!.Id);
+        _build.Disabled = missing.Count > 0;
+        bool save = any && CampaignSession.HasSavedSite(e!.Id);
         _build.Text = save ? "Reprendre le chantier" : "Ouvrir le chantier";
         _restart.Visible = _build.Visible && save;
-        if (any && center) _camera.Position = Position(e!) + new Vector2(190 / _camera.TargetZoom, 0);
+        if (any && center) _camera.Position = EntrancePos(e!) + new Vector2(190 / _camera.TargetZoom, 0);
         _plans.QueueRedraw();
     }
 
     private void Open(bool resume)
     {
         var t = _map.Tombs[_selected];
-        TombSession.Current = t.Id;
-        TombSession.Resume = resume && TombSession.HasSave(t.Id);
-        GetTree().ChangeSceneToFile(TombScene.ScenePath);
+        TombSession.Fresh = !resume;
+        CampaignSession.OpenSite(GetTree(), t.Id);
     }
 
     private int Pick(Vector2 screen)
@@ -143,7 +150,7 @@ public partial class ValleyScene : Node2D
         int best = -1; float bestD = 18 * 18;
         for (int i = 0; i < _map.Tombs.Count; i++)
         {
-            float d = (xf * Position(_map.Tombs[i])).DistanceSquaredTo(screen);
+            float d = (xf * EntrancePos(_map.Tombs[i])).DistanceSquaredTo(screen);
             if (d < bestD) { bestD = d; best = i; }
         }
         return best;
@@ -154,6 +161,7 @@ public partial class ValleyScene : Node2D
         if (e is InputEventMouseMotion mm) _hover = Pick(mm.Position);
         else if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } mb) Select(Pick(mb.Position), false);
         else if (e is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }) Select(-1, false);
+        else if (e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.M }) CampaignSession.ReturnToMap(GetTree());
         else if (e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.T }) _plans.Visible = !_plans.Visible;
     }
 
@@ -176,10 +184,10 @@ public partial class ValleyScene : Node2D
         {
             foreach (var t in Valley._map.Tombs)
             {
-                var p = Position(t);
+                var p = EntrancePos(t);
                 float s = t.Buildable ? 2f : 1.3f;
                 DrawRect(new Rect2(p + new Vector2(-5, -9) * s, new Vector2(10, 10) * s), new Color("f6e6c0"));
-                DrawRect(new Rect2(p + new Vector2(-6, -10) * s, new Vector2(12, 2) * s), new Color("c79b5e"));
+                DrawRect(new Rect2(p + new Vector2(-6, -10) * s, new Vector2(12, 2) * s), new Color(!t.Buildable ? "c79b5e" : TombSession.IsCompleted(t.Id) ? "35b7b0" : "f2b11e"));
                 DrawRect(new Rect2(p + new Vector2(-3, -7) * s, new Vector2(6, 8) * s), new Color("2a1a14"));
             }
         }
@@ -214,11 +222,21 @@ public partial class ValleyScene : Node2D
             float zoom = v._camera.Zoom.X;
             var font = ThemeDB.FallbackFont;
             var taken = new List<Rect2>();
+            // Flèche du nord : la vue est tournée, le nord n'est pas en haut.
+            var (nx, ny) = v._map.Project(1, 0, 0);
+            var north = new Vector2(nx, ny).Normalized();
+            var foot = new Vector2(50, 60);
+            var tip = foot + north * 26;
+            var side0 = north.Orthogonal() * 8;
+            DrawCircle(foot, 34, new Color(TombUi.Ink, 0.75f));
+            DrawLine(foot - north * 22, tip, new Color("f3e3c2"), 3);
+            DrawColoredPolygon(new[] { tip, tip - north * 14 + side0, tip - north * 14 - side0 }, new Color("f2c230"));
+            DrawString(font, foot + new Vector2(38, 5), "Nord", HorizontalAlignment.Left, -1, 14, new Color("f3e3c2"));
             // Une étiquette ne recouvre jamais une porte.
             foreach (var t in v._map.Tombs)
             {
                 float s = zoom < 0.8f ? 5 : (t.Buildable ? 12 : 8) * zoom;
-                taken.Add(new Rect2(xf * Position(t) + new Vector2(-s, zoom < 0.8f ? -s : -1.7f * s), new Vector2(2 * s, 2 * s)));
+                taken.Add(new Rect2(xf * EntrancePos(t) + new Vector2(-s, zoom < 0.8f ? -s : -1.7f * s), new Vector2(2 * s, 2 * s)));
             }
             // Priorité : sélection, survol, constructibles, puis les autres.
             int Rank(int i) => i == v._selected ? 0 : i == v._hover ? 1 : v._map.Tombs[i].Buildable ? 2 : 3;
@@ -226,9 +244,9 @@ public partial class ValleyScene : Node2D
             {
                 var t = v._map.Tombs[i];
                 int rank = Rank(i);
-                var p = xf * Position(t);
+                var p = xf * EntrancePos(t);
                 if (!new Rect2(-50, -50, Size.X + 100, Size.Y + 100).HasPoint(p)) continue;
-                bool done = TombSession.Completed.Contains(t.Id);
+                bool done = TombSession.IsCompleted(t.Id);
                 var color = done ? new Color("35b7b0") : t.Buildable ? new Color("f2c230") : new Color("f3e3c2");
                 float r = t.Buildable ? 6 : 3.5f;
                 // De près, la porte dessinée suffit ; de loin, une pastille la remplace.
@@ -239,15 +257,17 @@ public partial class ValleyScene : Node2D
                 int size = rank < 3 ? 15 : 12;
                 var ext = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
                 float side = zoom < 0.8f ? 12 : (t.Buildable ? 14 : 10) * zoom + 4;
-                foreach (var o in new[] { new Vector2(side, 3), new Vector2(-side - ext.X, 3), new Vector2(-ext.X / 2, 24), new Vector2(-ext.X / 2, -side - 8), new Vector2(side, 20), new Vector2(-side - ext.X, 20), new Vector2(side, -14), new Vector2(-side - ext.X, -14) })
+                var spots = new[] { new Vector2(side, 3), new Vector2(-side - ext.X, 3), new Vector2(-ext.X / 2, 24), new Vector2(-ext.X / 2, -side - 8), new Vector2(side, 20), new Vector2(-side - ext.X, 20), new Vector2(side, -14), new Vector2(-side - ext.X, -14) };
+                Rect2 Box(Vector2 o) => new(p + o - new Vector2(2, size), ext + new Vector2(4, 0));
+                int spot = rank < 2 ? 0 : Array.FindIndex(spots, o => !taken.Any(b => b.Intersects(Box(o))));
+                if (spot < 0)
                 {
-                    var box = new Rect2(p + o - new Vector2(2, size), ext + new Vector2(4, 0));
-                    if (rank >= 2 && taken.Any(b => b.Intersects(box))) continue;
-                    taken.Add(box);
-                    DrawStringOutline(font, p + o, text, HorizontalAlignment.Left, -1, size, 6, TombUi.Ink);
-                    DrawString(font, p + o, text, HorizontalAlignment.Left, -1, size, color);
-                    break;
+                    if (rank == 3 || zoom < 0.8f) continue;
+                    spot = 0; // de près, une tombe à construire garde toujours son nom
                 }
+                taken.Add(Box(spots[spot]));
+                DrawStringOutline(font, p + spots[spot], text, HorizontalAlignment.Left, -1, size, 6, TombUi.Ink);
+                DrawString(font, p + spots[spot], text, HorizontalAlignment.Left, -1, size, color);
             }
         }
     }

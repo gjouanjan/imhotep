@@ -20,7 +20,7 @@ public partial class CampaignReturn : CanvasLayer
 
     public override void _Ready()
     {
-        _button = new Button { Text = "Carte d'Égypte (M)", Position = new Vector2(8, 8), FocusMode = Control.FocusModeEnum.None, Theme = MapStyle.Theme };
+        _button = new Button { Text = "Carte d'Égypte (M)", Position = new Vector2(8, 54), FocusMode = Control.FocusModeEnum.None, Theme = MapStyle.Theme };
         _button.Pressed += Leave;
         AddChild(_button);
         _done = CampaignSession.Progress.IsCompleted(_monument);

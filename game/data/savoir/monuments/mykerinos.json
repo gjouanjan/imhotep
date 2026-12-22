@@ -1,0 +1,27 @@
+{
+  "id": "mykerinos",
+  "contexte": {
+    "accroche": "Plus petite, mais habillée de granit.",
+    "texte": [
+      "Vers 2532 av. J.-C., Mykérinos succède à Khéphren. Il reste une place sur le plateau de Gizeh, au bout de la diagonale formée par les deux géantes.",
+      "Le roi fait un autre choix : une pyramide bien moins volumineuse, mais dont le bas sera revêtu de granit rose d'Assouan, une pierre bien plus dure que le calcaire.",
+      "Les temples et les statues reçoivent un soin particulier. Les sculpteurs royaux travaillent sans relâche à l'image du souverain."
+    ],
+    "defi": "Transporter et poser un parement de granit, long à tailler et à polir, avant la fin du règne."
+  },
+  "reperes": { "Hauteur d'origine": "environ 65 m (125 coudées)", "Base": "environ 102 × 105 m", "Parement": "granit en bas, calcaire de Tourah en haut", "Pente": "environ 51°" },
+  "decouverte": [
+    { "annee": 1837, "titre": "Le sarcophage perdu", "texte": "Vyse et Perring atteignent la chambre funéraire et y trouvent un beau sarcophage de basalte. Embarqué pour l'Angleterre, il disparaît en mer avec le navire Beatrice." },
+    { "annee": 1908, "date": "1908 à 1910", "titre": "Les statues de Reisner", "texte": "George Reisner fouille les temples de la pyramide et met au jour un ensemble exceptionnel de statues du roi, seul ou entouré de divinités." }
+  ],
+  "histoire": [
+    { "annee": -2503, "date": "vers 2503 av. J.-C.", "titre": "Un chantier inachevé", "texte": "Le roi meurt avant la fin des travaux. Une partie du granit reste brute, et son successeur Chepseskaf termine les temples en brique crue." },
+    { "annee": 1196, "titre": "Huit mois pour une cicatrice", "texte": "Al-Aziz Othman, fils de Saladin, veut démolir les pyramides et commence par celle-ci. Ses ouvriers n'enlèvent qu'une ou deux pierres par jour et renoncent. L'entaille se voit encore sur la face nord." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le parement de granit n'a jamais été terminé : plusieurs blocs gardent leur surface brute." },
+    { "certitude": "discute", "texte": "La raison de sa petite taille : moindre richesse, goût pour les matériaux nobles ou manque de place." },
+    { "certitude": "discute", "texte": "Les restes humains trouvés en 1837 dans la pyramide ne sont probablement pas ceux du roi." }
+  ],
+  "sources": [ "G. Reisner, « Mycerinus », 1931", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Pyramid of Menkaure »" ]
+}

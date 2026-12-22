@@ -5,12 +5,23 @@ namespace Imhotep.Game;
 /// <summary>Éléments d'interface communs à la vallée et aux tombes (papyrus et encre, provisoires).</summary>
 internal static class TombUi
 {
-    public static readonly Color Parchment = new("e6d5b8", 0.96f), Ink = new("2b1f16"), Alert = new("8a2e12"), Soft = new("6a543f"), Border = new("4a3728");
+    public static readonly Color Parchment = new("e6d5b8"), Ink = new("2b1f16"), Alert = new("8a2e12"), Soft = new("6a543f"), Border = new("4a3728");
 
     public static PanelContainer Panel()
     {
         var p = new PanelContainer();
         p.AddThemeStyleboxOverride("panel", Box(Parchment, 10));
+        return p;
+    }
+
+    public static ProgressBar Progress(Control parent)
+    {
+        var p = new ProgressBar { MinValue = 0, MaxValue = 1, Step = 0.001, CustomMinimumSize = new Vector2(0, 20) };
+        p.AddThemeStyleboxOverride("background", Box(new Color("cdbd9f"), 0));
+        p.AddThemeStyleboxOverride("fill", Box(new Color("dba53a"), 0));
+        p.AddThemeColorOverride("font_color", Ink);
+        p.AddThemeFontSizeOverride("font_size", 13);
+        parent.AddChild(p);
         return p;
     }
 

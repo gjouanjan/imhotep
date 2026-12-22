@@ -1,0 +1,30 @@
+{
+  "id": "akhetaton",
+  "contexte": {
+    "accroche": "Une capitale entière à faire surgir du désert, en quelques années.",
+    "texte": [
+      "Amenhotep IV règne depuis cinq ans environ. Il a changé de nom : il est désormais Akhenaton, serviteur du disque solaire Aton. Le puissant clergé d'Amon, à Thèbes, perd sa place.",
+      "Au dieu unique du roi, il faut une ville qui n'ait jamais appartenu à un autre. Akhenaton la fonde en Moyenne-Égypte, dans un cirque de falaises où le soleil se lève au creux d'un vallon.",
+      "Son nom est Akhetaton, « l'horizon d'Aton ». Des stèles gravées dans la montagne en fixent les limites."
+    ],
+    "defi": "Bâtir en même temps temples, palais, bureaux et quartiers d'habitation, grâce à de petits blocs standard, les talatat, qu'un homme seul peut porter."
+  },
+  "reperes": { "Fondation": "vers l'an 5 d'Akhenaton", "Nom actuel": "Tell el-Amarna", "Matériaux": "talatat de pierre, brique crue", "Durée d'occupation": "une vingtaine d'années" },
+  "decouverte": [
+    { "annee": 1714, "titre": "Une stèle dans la falaise", "texte": "Le jésuite Claude Sicard décrit l'une des stèles frontières. Personne ne sait encore qui sont ces rois aux corps étranges." },
+    { "annee": 1887, "titre": "Les lettres d'Amarna", "texte": "Une villageoise trouve plus de 300 tablettes d'argile en écriture cunéiforme : la correspondance du pharaon avec les rois du Proche-Orient." },
+    { "annee": 1891, "titre": "Petrie dans le palais", "texte": "Flinders Petrie fouille le centre de la ville et protège un magnifique sol peint d'oiseaux et de plantes." },
+    { "annee": 1912, "date": "6 décembre 1912", "titre": "Le buste de Néfertiti", "texte": "L'équipe de Ludwig Borchardt découvre le buste dans l'atelier du sculpteur Thoutmès. Il est aujourd'hui à Berlin, et l'Égypte demande son retour." }
+  ],
+  "histoire": [
+    { "annee": -1348, "date": "vers 1348 av. J.-C.", "titre": "La fondation", "texte": "Le roi vient lui-même délimiter le terrain. Les temples sont à ciel ouvert, pour que la lumière du dieu touche les offrandes." },
+    { "annee": -1332, "date": "vers 1332 av. J.-C.", "titre": "La ville se vide", "texte": "Après la mort d'Akhenaton, la cour de Toutânkhamon quitte la capitale et les anciens cultes sont rétablis." },
+    { "annee": -1300, "date": "vers 1300 av. J.-C.", "titre": "Une carrière de talatat", "texte": "Horemheb et ses successeurs démontent les monuments d'Aton. Les petits blocs finissent dans les fondations d'autres temples, ce qui les a sauvés." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La ville a été fondée sur un terrain vierge et abandonnée peu après la mort du roi." },
+    { "certitude": "discute", "texte": "Parler de monothéisme fait débat : les autres dieux ne disparaissent pas partout ni tout de suite." },
+    { "certitude": "hypothese", "texte": "L'étude des cimetières montre une population laborieuse, souvent jeune et en mauvaise santé, sans doute mobilisée pour les chantiers." }
+  ],
+  "sources": [ "B. Kemp, « The City of Akhenaten and Nefertiti », 2012", "Amarna Project (amarnaproject.com)", "Wikipedia (en), « Amarna »" ]
+}

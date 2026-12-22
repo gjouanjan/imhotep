@@ -35,8 +35,7 @@ public partial class TombHud : CanvasLayer
         TombUi.Label(box, 19, $"{def.Number}, {def.Name}", true);
         TombUi.Label(box, 13, def.Period, true, TombUi.Soft);
         _phase = TombUi.Label(box, 15);
-        _progress = new ProgressBar { MinValue = 0, MaxValue = 1, Step = 0.001, ShowPercentage = true, CustomMinimumSize = new Vector2(0, 18) };
-        box.AddChild(_progress);
+        _progress = TombUi.Progress(box);
         _supplies = TombUi.Label(box, 13, "", true);
         _why = TombUi.Label(box, 13, "", true, TombUi.Alert);
         box.AddChild(new HSeparator());
@@ -85,7 +84,7 @@ public partial class TombHud : CanvasLayer
         TombUi.Button(row, "Tout voir (C)", () => _scene.FrameTomb(), 13);
         _message = TombUi.Label(box, 12, "", true, TombUi.Soft);
 
-        _speed = new Label { Position = new Vector2(12, 44) };
+        _speed = new Label { Position = new Vector2(12, 104) };
         _speed.AddThemeFontSizeOverride("font_size", 16);
         _speed.AddThemeColorOverride("font_color", new Color("fff3d6"));
         _speed.AddThemeColorOverride("font_outline_color", TombUi.Ink);
@@ -114,7 +113,7 @@ public partial class TombHud : CanvasLayer
         var def = Sim.Config.Tomb;
         _phase.Text = Sim.PhaseLabel;
         _progress.Value = Sim.Progress;
-        _supplies.Text = $"Huile {Sim.Oil:F0}   Plâtre {Sim.Plaster:F0}   Pigments {Sim.Pigments:F0}   (caravane dans {Math.Max(0, Sim.DeliveryTimer):F0} s)\n" +
+        _supplies.Text = $"Huile {Sim.Oil:F0}   Plâtre {Sim.Plaster:F0}   Pigments {Sim.Pigments:F0}   (livraison : {Math.Max(0, Sim.DeliveryTimer):F0} s)\n" +
                          $"Roche creusée : {Sim.DugCells} m² sur {Sim.Stage.Length}. Paniers sortis : {Sim.DumpedBaskets}.";
         var why = Sim.Blockers();
         _why.Visible = why.Count > 0;
@@ -134,7 +133,7 @@ public partial class TombHud : CanvasLayer
         if (s >= 0)
         {
             var r = def.Rooms[s];
-            string dims = $"{r.Width:0.##} × {r.Length:0.##} m, hauteur {r.Height:0.##} m" + (r.Dimensions == "estime" ? " (estimé)" : " (relevé)");
+            string dims = string.Create(System.Globalization.CultureInfo.GetCultureInfo("fr-FR"), $"{r.Width:0.##} × {r.Length:0.##} m, hauteur {r.Height:0.##} m") + (r.Dimensions == "estime" ? " (estimé)" : " (relevé)");
             _room.Text = $"{r.Name}\n{dims}\n{(r.Decorated ? r.Decoration : "Salle sans décor : parois simplement dressées")}.";
         }
         _message.Visible = _scene.Message.Length > 0;
