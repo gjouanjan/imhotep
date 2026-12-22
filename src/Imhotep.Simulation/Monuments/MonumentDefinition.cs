@@ -49,6 +49,13 @@ public sealed class MonumentDefinition
     /// <summary>Couloirs et chambres bâtis dans la maçonnerie, vus de profil quand la pyramide est ouverte.</summary>
     [JsonPropertyName("profil"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ProfileDef? Profile { get; set; }
 
+    /// <summary>
+    /// Côté d'un bloc du jeu, en mètres. C'est lui qui met les personnages à l'échelle : un ouvrier mesure 1,70 m partout.
+    /// Un monument décrit de profil le donne déjà dans « profil » ; absent des deux, les personnages gardent leur grande taille.
+    /// </summary>
+    [JsonPropertyName("bloc_m"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? BlockMetersOwn { get; set; }
+    [JsonIgnore] public float? BlockMeters => Profile?.BlockMeters ?? BlockMetersOwn;
+
     /// <summary>Gradins, du bas vers le haut. Une pyramide lisse peut les omettre : ils se déduisent de sa base.</summary>
     [JsonPropertyName("gradins")] public List<StepDef> Steps { get; set; } = new();
 

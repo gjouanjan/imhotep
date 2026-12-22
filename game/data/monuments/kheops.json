@@ -26,13 +26,13 @@
       "poids_min": 2.0, "poids_max": 3.0, "finition": false, "couleur": "#d8c49a"
     },
     "calcaire_tourah": {
-      "nom": "Calcaire fin de Tourah", "origine": "bateau", "dimensions": "1,5 × 2,5 × 1,5 m à la base",
-      "poids_min": 2.5, "poids_max": 5.0, "finition": true, "couleur": "#f4ecd8"
+      "nom": "Calcaire fin de Tourah", "origine": "bateau", "dimensions": "jusqu'à 1,5 × 2,5 × 1,5 m à la base",
+      "poids_min": 2.5, "poids_max": 13, "finition": true, "renfort": 3, "couleur": "#f4ecd8"
     },
     // Une poutre de granit rassemble bien plus de bras qu'un bloc ordinaire.
     "granit_assouan": {
       "nom": "Granit d'Assouan", "origine": "bateau", "dimensions": "poutres de 5 à 8 m",
-      "poids_min": 25, "poids_max": 60, "finition": false, "renfort": 6, "couleur": "#c98a78"
+      "poids_min": 25, "poids_max": 80, "finition": false, "renfort": 17, "couleur": "#c98a78"
     }
   },
   "pierres": {

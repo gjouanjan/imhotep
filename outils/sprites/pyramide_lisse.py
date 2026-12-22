@@ -6,7 +6,10 @@
 Tout part de blocs.png (déjà dans le dépôt) : aucune image extérieure n'est nécessaire. L'assise mesure 25 px au lieu
 de 28 : deux assises par gradin d'un bloc donnent alors la vraie pente de Khéops, 51,8°.
 
-Cases (16 par ligne, 66 px de pas, un pixel de marge) :
+L'échelle est celle d'un ouvrier de 1,70 m : un bloc du jeu mesure 5 m, soit quatre vraies pierres de côté et quatre lits
+de haut. L'image est donc dessinée quatre fois plus fine (K), pour rester nette quand on s'approche.
+
+Cases (16 par ligne, 66 px de pas, un pixel de marge, le tout × K) :
   0-44    mêmes cases que blocs.png, ramenées à 25 px
   48-51   rocher naturel          52-55  granit d'Assouan
   64-127  parement en biais : (position × 2 + demi-gradin) × 4 variantes
@@ -17,11 +20,19 @@ import numpy as np
 from PIL import Image
 
 DIR = Path(__file__).resolve().parents[2] / "game/assets/sprites"
-OLD, H = 28, 25
+OLD, H, K = 28, 25, 4
 SHADE = np.array([.74, .68, .70])
 src = np.asarray(Image.open(DIR / "blocs.png").convert("RGBA"))
-yy, xx = np.mgrid[0:64, 0:64] + 0.5
-A = (xx - 32) / 32  # x - y, constant le long du regard
+
+
+def pixels(k):
+    """Dessine désormais à k points par pixel ; xx et yy restent exprimés dans la case de 64."""
+    global yy, xx, A
+    yy, xx = (np.mgrid[0:64 * k, 0:64 * k] + 0.5) / k
+    A = (xx - 32) / 32  # x - y, constant le long du regard
+
+
+pixels(1)
 
 
 def cell(n):
@@ -34,7 +45,7 @@ def cast(planes):
     # À la hauteur z, le pixel vise x + y = (py - (1 - z) H) / 16.
     x0, y0 = ((yy - H) / 16 + A) / 2, ((yy - H) / 16 - A) / 2
     s = H / 32
-    hi, lo, hit = np.full((64, 64), 9.), np.full((64, 64), -9.), np.full((64, 64), -1)
+    hi, lo, hit = np.full(xx.shape, 9.), np.full(xx.shape, -9.), np.full(xx.shape, -1)
     for k, (a, b, c, d) in enumerate(planes):
         slope, rest = a * s + b * s + c, d - a * x0 - b * y0
         if slope > 0:
@@ -52,8 +63,13 @@ def wrapped(tex, u, v):
     return tex[np.clip((v * h).astype(int), 0, h - 1), np.clip((u * w).astype(int), 0, w - 1)].astype(float)
 
 
+def tiled(v):
+    """Motif répété K fois par bloc ; le liseré de la case d'origine reste dehors."""
+    return .06 + .88 * (v * K % 1)
+
+
 def rgba(rgb, seen, spread=False):
-    out = np.zeros((64, 64, 4), "uint8")
+    out = np.zeros((*xx.shape, 4), "uint8")
     out[..., :3], out[..., 3] = rgb.clip(0, 255), np.where(seen, 255, 0)
     if spread:  # déborde d'un pixel : pas de liseré entre deux pierres en vue éloignée
         for dy, dx in ((1, 0), (0, 1), (0, -1), (-1, 0)):
@@ -78,6 +94,17 @@ def shift_cube(c):
     return rgba(c[np.clip(rows.astype(int), 0, 63), np.arange(64)[None, :]][..., :3], hit >= 0)
 
 
+def lot(stones, k):
+    """Un bloc du jeu, fait de K × K × K vraies pierres tirées parmi « stones »."""
+    pick = np.random.default_rng(300 + k)
+    out = Image.new("RGBA", (64 * K, 64 * K))
+    for z in range(K):
+        for y in range(K):
+            for x in range(K):
+                out.alpha_composite(Image.fromarray(stones[pick.integers(len(stones))], "RGBA"), ((x - y) * 32 + 32 * K - 32, (x + y) * 16 + (K - 1 - z) * H))
+    return np.asarray(out)
+
+
 def noise(size, seed, step):
     g = np.random.default_rng(seed).random((size // step + 2, size // step + 2))
     im = Image.fromarray((g * 255).astype("uint8")).resize((size + 2 * step, size + 2 * step), Image.BICUBIC)
@@ -100,18 +127,18 @@ POSITIONS = [(0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1
 
 
 def ashlar(u, v, seed):
-    """Trois lits de fin calcaire par assise ; joints à peine visibles, comme ceux que Petrie a mesurés."""
-    r = np.clip((v * 3).astype(int), 0, 2)
-    widths = np.random.default_rng(seed).uniform(-.05, .05, (3, 5))
-    tone = np.random.default_rng(seed + 50).normal(0, .016, (3, 6))
-    offset = np.array([0, .13, .06])[r]
+    """Quatre lits de fin calcaire par assise ; joints à peine visibles, comme ceux que Petrie a mesurés."""
+    r = np.clip((v * 4).astype(int), 0, 3)
+    widths = np.random.default_rng(seed).uniform(-.05, .05, (4, 5))
+    tone = np.random.default_rng(seed + 50).normal(0, .016, (4, 6))
+    offset = np.array([0, .13, .06, .17])[r]
     s = (u + offset) * 4
     n = s.astype(int) % 6
     lum = 1 + tone[r, n]
-    fv = v * 3 - r
-    lum = np.where(fv < .13, lum - .055, lum)
+    fv = v * 4 - r
+    lum = np.where(fv < .07, lum - .06, lum)
     fu = s - s.astype(int) + widths[r, n % 5]
-    return np.where((fu >= 0) & (fu < .14), lum - .04, lum)
+    return np.where((fu >= 0) & (fu < .05), lum - .045, lum)
 
 
 def slope(dx, dy, half, variant):
@@ -155,27 +182,29 @@ def ramp(face, step, outer, parity):
     hit, x, y, z = cast([up, (0, 1, 0, 1), (1, 0, 0, 1), (0, 0, -1, 0), (-1, 0, 0, 0), (0, -1, 0, 0)])
     t = {0: y, 1: x, 2: 1 - y, 3: 1 - x}[face]
     e = {0: 1 - x, 1: y, 2: x, 3: 1 - y}[face]
-    top = wrapped(CURB[parity] if outer else ROAD[(parity, parity)], t, e)
+    top = wrapped(CURB[parity] if outer else ROAD[(parity, parity)], tiled(t), e)
     rgb = np.where((hit == 0)[..., None], top, 0)
-    rgb = np.where((hit == 1)[..., None], wrapped(WALL[parity], x, 1 - z), rgb)
-    rgb = np.where((hit == 2)[..., None], wrapped(WALL[parity], 1 - y, 1 - z) * SHADE, rgb)
+    rgb = np.where((hit == 1)[..., None], wrapped(WALL[parity], tiled(x), tiled(1 - z)), rgb)
+    rgb = np.where((hit == 2)[..., None], wrapped(WALL[parity], tiled(1 - y), tiled(1 - z)) * SHADE, rgb)
     return rgba(rgb, hit >= 0)
 
 
 def main():
-    cells = {n: shift_cube(cell(n)) for n in range(12)}
+    stones = {n: shift_cube(cell(n)) for n in range(12)}
+    for k in range(4):
+        stones[48 + k] = rough(k, (192, 160, 116), .08, .26)
+        stones[52 + k] = rough(20 + k, (200, 146, 128), .22, .14)
+    cells = {n: lot([stones[n // 4 * 4 + v] for v in range(4)], n) for n in stones}
+    pixels(K)
     for n in range(12, 44):
         piece = n - 12
         cells[n] = frontal(piece // 8, piece % 8)
     hit, *_ = cast(CUBE)
-    ring = np.zeros((64, 64, 4), "uint8")
+    ring = np.zeros((*xx.shape, 4), "uint8")
     inner = np.abs(xx - 32) / 32 + np.abs(yy - 16) / 16
     edge = np.where(xx <= 32, 16 + xx / 2, 16 + (64 - xx) / 2)
     ring[((hit == 0) & (inner > .86)) | ((hit > 0) & ((yy > edge + H - 2.5) | (xx < 2.5) | (xx > 61.5)))] = (255, 216, 74, 255)
     cells[44] = ring
-    for k in range(4):
-        cells[48 + k] = rough(k, (192, 160, 116), .08, .26)
-        cells[52 + k] = rough(20 + k, (200, 146, 128), .22, .14)
     for p, (dx, dy) in enumerate(POSITIONS):
         for half in (0, 1):
             for v in range(4):
@@ -185,35 +214,37 @@ def main():
             for outer in (0, 1):
                 for parity in (0, 1):
                     cells[128 + (face * 4 + step) * 4 + outer * 2 + parity] = ramp(face, step, outer, parity)
-    atlas = Image.new("RGBA", (16 * 66, 12 * 66))
+    atlas = Image.new("RGBA", (16 * 66 * K, 12 * 66 * K))
     for n, c in cells.items():
-        atlas.paste(Image.fromarray(c, "RGBA"), (n % 16 * 66 + 1, n // 16 * 66 + 1))
+        atlas.paste(Image.fromarray(c, "RGBA"), (n % 16 * 66 * K + K, n // 16 * 66 * K + K))
     atlas.save(DIR / "blocs_lisse.png")
     print(f"blocs_lisse.png : {atlas.size}, {len(cells)} cellules")
     queens(cells)
 
 
 def queens(cells):
-    """Pyramides des reines (6 × 6 blocs, 6 assises) : quatre étapes côte à côte, de la première assise aux faces lisses."""
-    w, h = 6 * 64, 6 * 32 + 6 * H
+    """Pyramides des reines (47 m, soit 10 × 10 blocs et 10 assises) : quatre étapes côte à côte, de la première assise aux faces lisses."""
+    q, f = 10, 2  # f : points par pixel de l'image
+    w, h, small = q * 64 * f, (q * 32 + q * H) * f, {n: np.asarray(Image.fromarray(c, "RGBA").resize((64 * f, 64 * f), Image.BOX)) for n, c in cells.items()}
+    pixels(f)
+    right = (xx > 32) & (yy > 16 + (64 - xx) / 2)
     sheet = Image.new("RGBA", (4 * w, h))
-    for stage, (layers, done) in enumerate(((2, 9), (4, 9), (6, 4), (6, 0))):
+    for stage, (layers, done) in enumerate(((3, 99), (6, 99), (q, 6), (q, 0))):
         for l in range(layers):
             s = l // 2
-            for by in range(s, 6 - s):
-                for bx in range(s, 6 - s):
-                    dx, dy = (bx == 5 - s) - (bx == s), (by == 5 - s) - (by == s)
+            for by in range(s, q - s):
+                for bx in range(s, q - s):
+                    dx, dy = (bx == q - 1 - s) - (bx == s), (by == q - 1 - s) - (by == s)
                     v = (bx * 7 + by * 13 + l * 5) % 4
                     if (dx, dy) == (0, 0):
-                        c = cells[v].copy()
+                        c = small[v].copy()
                     elif l >= done:
-                        c = cells[64 + (POSITIONS.index((dx, dy)) * 2 + l % 2) * 4 + v]
+                        c = small[64 + (POSITIONS.index((dx, dy)) * 2 + l % 2) * 4 + v]
                     else:
-                        c = cells[4 + v].copy()
+                        c = small[4 + v].copy()
                     if l < done or (dx, dy) == (0, 0):  # même ombre que dans blocs.gdshader
-                        right = (xx > 32) & (yy > 16 + (64 - xx) / 2)
                         c[right, :3] = (c[right, :3] * SHADE).astype("uint8")
-                    sheet.alpha_composite(Image.fromarray(c, "RGBA"), (stage * w + (bx - by) * 32 + w // 2 - 32, (bx + by) * 16 + (5 - l) * H))
+                    sheet.alpha_composite(Image.fromarray(c, "RGBA"), (stage * w + ((bx - by) * 32 - 32) * f + w // 2, ((bx + by) * 16 + (q - 1 - l) * H) * f))
     sheet.save(DIR / "pyramides_reines.png")
     print(f"pyramides_reines.png : {sheet.size}")
 
@@ -223,9 +254,9 @@ def frontal(step, piece):
     band, parity = divmod(piece, 2)
     lo, hi = (1, 1) if step == 3 else (step / 3, (step + 1) / 3)
     hit, x, y, z = cast([(-(hi - lo), 0, 1, lo), (0, 1, 0, 1), (1, 0, 0, 1), (0, 0, -1, 0), (-1, 0, 0, 0), (0, -1, 0, 0)])
-    rgb = np.where((hit == 0)[..., None], wrapped(unwrap_top(36 + piece), x, y), 0)
-    rgb = np.where((hit == 1)[..., None], wrapped(WALL[parity], x, 1 - z), rgb)
-    rgb = np.where((hit == 2)[..., None], wrapped(WALL[parity], 1 - y, 1 - z) * SHADE, rgb)
+    rgb = np.where((hit == 0)[..., None], wrapped(unwrap_top(36 + piece), tiled(x), y), 0)
+    rgb = np.where((hit == 1)[..., None], wrapped(WALL[parity], tiled(x), tiled(1 - z)), rgb)
+    rgb = np.where((hit == 2)[..., None], wrapped(WALL[parity], tiled(1 - y), tiled(1 - z)) * SHADE, rgb)
     return rgba(rgb, hit >= 0)
 
 

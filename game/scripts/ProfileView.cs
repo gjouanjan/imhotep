@@ -241,7 +241,7 @@ public partial class ProfileView : SectionView
         float site = 1 - Ease(Mathf.Clamp(dive * 2.6f, 0, 1));
         Face(Ease(Mathf.Clamp(dive * 1.5f - 0.25f, 0, 1)));
         Main.Cut(Mix > 0 ? _cut : null, _area, cut, site, site <= 0);
-        if (Main.Camera is { } cam) cam.Closest = Mix > 0 || Main.Opened ? 10f : IsoCamera.MaxZoom;
+        if (Main.Camera is { } cam) cam.Closest = Mix > 0 || Main.Opened ? 10f : IsoCamera.Nearest;
         _cut.SetShaderParameter("dalle", _area);
         _cut.SetShaderParameter("coupe", cut);
         _cut.SetShaderParameter("opacite", site);

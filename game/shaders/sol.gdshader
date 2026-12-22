@@ -16,6 +16,7 @@ uniform bool souterrain = false;
 uniform vec4 dalle = vec4(0.0);          // vue en coupe : cases gardées (x0, y0, x1, y1)
 uniform float coupe = 0.0;               // 0 = tout le désert, 1 = la dalle seule
 uniform float opacite = 1.0;
+uniform float finesse = 1.0;             // > 1 à l'échelle réelle : de près, le sol montre un grain à la mesure des hommes
 
 const int SILT = 5;
 const int EAU = 8;
@@ -35,13 +36,16 @@ ivec3 lire(vec2 g) {
 }
 
 vec3 tuile(vec2 uv, int genre, int variante, float lod) {
-	return textureLod(sols, vec3(uv, float(genre * 4 + variante)), lod).rgb;
+	float couche = float(genre * 4 + variante);
+	vec3 loin = textureLod(sols, vec3(uv, couche), lod).rgb;
+	float pres = finesse > 1.0 ? smoothstep(1.2, 3.0, zoom) : 0.0;
+	return pres > 0.0 ? mix(loin, textureLod(sols, vec3(uv * finesse, couche), 0.0).rgb, pres * 0.85) : loin;
 }
 
 void fragment() {
 	float lod = max(0.0, -log2(zoom));
 	// De près, on se cale sur les pixels des tuiles : le dessin reste net et la lisière est elle aussi en pixels.
-	vec2 p = zoom >= 0.999 ? floor(monde) + 0.5 : monde;
+	vec2 p = zoom >= 0.999 ? (floor(monde * finesse) + 0.5) / finesse : monde;
 	vec2 g = grille(p);
 	vec2 tremble = vec2(texture(bruit, p / 420.0).r, texture(bruit, p / 420.0 + 0.37).r) - 0.5;
 	vec2 grain = vec2(texture(bruit, p / 61.0).r, texture(bruit, p / 61.0 + 0.61).r) - 0.5;
