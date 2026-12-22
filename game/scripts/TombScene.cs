@@ -76,6 +76,9 @@ public partial class TombScene : Node2D, IMonumentScene
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
     }
 
+    /// <summary>L'agrandissement des sprites ne vaut que dans la tombe.</summary>
+    public override void _ExitTree() => SpriteBank.Scale = 1f;
+
     private void Build(TombSimulation sim)
     {
         View?.QueueFree(); _entities?.QueueFree(); _workers?.QueueFree(); _hud?.QueueFree();
