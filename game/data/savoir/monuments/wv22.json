@@ -25,5 +25,6 @@
     { "certitude": "hypothese", "texte": "Les travaux ont commencé sous Thoutmosis IV : des dépôts de fondation à son nom ont été trouvés devant l'entrée." },
     { "certitude": "discute", "texte": "On ignore si Tiyi et Satamon ont vraiment été enterrées dans les suites prévues pour elles." }
   ],
-  "sources": [ "Université Waseda, mission de la Vallée de l'Ouest", "Theban Mapping Project, WV 22", "Wikipedia (en), « WV22 »" ]
+  "sources": [ "Université Waseda, mission de la Vallée de l'Ouest", "Theban Mapping Project, WV 22", "Wikipedia (en), « WV22 »" ],
+  "images": ["wv22_lepsius"]
 }

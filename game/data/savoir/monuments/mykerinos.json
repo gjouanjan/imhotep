@@ -23,5 +23,6 @@
     { "certitude": "discute", "texte": "La raison de sa petite taille : moindre richesse, goût pour les matériaux nobles ou manque de place." },
     { "certitude": "discute", "texte": "Les restes humains trouvés en 1837 dans la pyramide ne sont probablement pas ceux du roi." }
   ],
-  "sources": [ "G. Reisner, « Mycerinus », 1931", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Pyramid of Menkaure »" ]
+  "sources": [ "G. Reisner, « Mycerinus », 1931", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Pyramid of Menkaure »" ],
+  "images": ["mykerinos_bonfils"]
 }

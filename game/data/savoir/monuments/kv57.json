@@ -21,5 +21,6 @@
     { "certitude": "atteste", "texte": "Les parois inachevées montrent la méthode de travail des artisans, du croquis à la couleur." },
     { "certitude": "discute", "texte": "Les ossements trouvés dans la tombe appartiennent à plusieurs personnes. Aucun n'est attribué avec certitude à Horemheb." }
   ],
-  "sources": [ "T. Davis, « The Tombs of Harmhabi and Touatânkhamanou », 1912", "Theban Mapping Project, KV 57", "Wikipedia (en), « KV57 »" ]
+  "sources": [ "T. Davis, « The Tombs of Harmhabi and Touatânkhamanou », 1912", "Theban Mapping Project, KV 57", "Wikipedia (en), « KV57 »" ],
+  "images": ["kv57_anubis", "kv57_isis"]
 }

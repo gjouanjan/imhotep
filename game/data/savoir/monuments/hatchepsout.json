@@ -26,5 +26,6 @@
     { "certitude": "discute", "texte": "L'architecte : Senenmout est souvent cité, le grand prêtre Hapouseneb est un autre candidat." },
     { "certitude": "discute", "texte": "Les raisons de Thoutmosis III : assurer la succession de son fils semble plus probable qu'une vengeance, si longtemps après." }
   ],
-  "sources": [ "É. Naville, « The Temple of Deir el Bahari », 1895-1908", "Centre polonais d'archéologie méditerranéenne (PCMA), mission du temple d'Hatchepsout", "Wikipedia (en), « Mortuary temple of Hatshepsut »" ]
+  "sources": [ "É. Naville, « The Temple of Deir el Bahari », 1895-1908", "Centre polonais d'archéologie méditerranéenne (PCMA), mission du temple d'Hatchepsout", "Wikipedia (en), « Mortuary temple of Hatshepsut »" ],
+  "images": ["hatchepsout_beato"]
 }

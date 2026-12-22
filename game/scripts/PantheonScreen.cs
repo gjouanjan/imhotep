@@ -28,6 +28,7 @@ public partial class PantheonScreen : Control
     private ScrollContainer _sheetScroll = null!, _listScroll = null!, _treeScroll = null!;
     private PanelContainer _detailPanel = null!;
     private bool _focused;
+    private ColorRect? _viewer;
 
     public void Init(KnowledgeBase kb, PantheonProgress progress) => (_kb, _progress) = (kb, progress);
 
@@ -415,13 +416,61 @@ public partial class PantheonScreen : Control
         if (tex == null) return;
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 4);
-        box.AddChild(new TextureRect
+        var picture = new TextureRect
         {
-            Texture = tex, ExpandMode = TextureRect.ExpandModeEnum.FitWidthProportional, StretchMode = TextureRect.StretchModeEnum.KeepAspect,
-            TextureFilter = TextureFilterEnum.LinearWithMipmaps, CustomMinimumSize = new Vector2(0, 260),
-        });
-        box.AddChild(KnowledgeTheme.Label(i.Title + (i.Date.Length > 0 ? $", {i.Date}" : ""), 17, KnowledgeTheme.Ink, KnowledgeTheme.ItalicFont, true));
+            Texture = tex, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps, MouseFilter = MouseFilterEnum.Pass,
+            MouseDefaultCursorShape = CursorShape.PointingHand, TooltipText = "Cliquer pour agrandir",
+        };
+        // La hauteur suit la largeur de la colonne, sans dépasser celle d'un écran.
+        picture.Resized += () => picture.CustomMinimumSize = new Vector2(0, Mathf.Min(picture.Size.X * tex.GetHeight() / tex.GetWidth(), 520));
+        picture.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) ShowViewer(i, tex);
+        };
+        box.AddChild(picture);
+        box.AddChild(KnowledgeTheme.Label(Caption(i), 17, KnowledgeTheme.Ink, KnowledgeTheme.ItalicFont, true));
         box.AddChild(KnowledgeTheme.Label($"{i.Author}. {i.Licence}.", 15, KnowledgeTheme.InkSoft, wrap: true));
         _gallery.AddChild(box);
+    }
+
+    private static string Caption(ArchiveImage i) => i.Title + (i.Date.Length > 0 ? $", {i.Date}" : "");
+
+    /// <summary>Affiche l'image en grand ; un clic ou Échap la referme.</summary>
+    private void ShowViewer(ArchiveImage i, Texture2D tex)
+    {
+        CloseViewer();
+        _viewer = new ColorRect { Color = new Color(KnowledgeTheme.Night, 0.94f), MouseFilter = MouseFilterEnum.Stop };
+        AddChild(_viewer);
+        _viewer.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _viewer.GuiInput += e =>
+        {
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) CloseViewer();
+        };
+        var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+        _viewer.AddChild(column);
+        column.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, margin: 24);
+        column.AddChild(new TextureRect
+        {
+            Texture = tex, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps, MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ExpandFill,
+        });
+        void Line(string text, int size, Color color)
+        {
+            var label = KnowledgeTheme.Label(text, size, color, wrap: true);
+            label.HorizontalAlignment = HorizontalAlignment.Center;
+            column.AddChild(label);
+        }
+        Line(Caption(i), 22, KnowledgeTheme.Papyrus);
+        Line($"{i.Author}. {i.Licence}. Source : {new Uri(i.Source).Host}", 16, new Color(KnowledgeTheme.Papyrus, 0.75f));
+    }
+
+    /// <summary>Referme l'image agrandie ; renvoie faux s'il n'y en avait pas.</summary>
+    public bool CloseViewer()
+    {
+        if (_viewer == null) return false;
+        _viewer.QueueFree();
+        _viewer = null;
+        return true;
     }
 }

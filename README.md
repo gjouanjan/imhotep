@@ -24,6 +24,9 @@ Un prérequis sans chantier jouable ne bloque pas : la campagne remonte à ses p
 À relancer après avoir ajouté ou déplacé un site. C'est une carte illustrée : les régions de Memphis et de Thèbes sont agrandies,
 et les vignettes voisines écartées, avec un trait vers l'emplacement réel.
 
+Les vignettes, le bateau et les décors sont découpés dans les planches de `outils/carte/planches/` (générées avec Gemini, sur fond magenta).
+Pour changer un dessin, remplacer sa planche et relancer le script.
+
 **Sources, gratuites** : relief [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM, GMTED2010, ETOPO1), côtes et fleuves
 [Natural Earth](https://www.naturalearthdata.com/) (domaine public), polices Pixelify Sans et Jersey 15 (licence OFL).
 
@@ -118,7 +121,7 @@ Tout est en données, dans `game/data/savoir/` :
 | `catalogue.json` | Tous les monuments : dates, lieu, personnages, numéros du cahier des charges |
 | `personnages.json` | Rois, reines, bâtisseurs et explorateurs, avec leurs liens de famille et la certitude de chaque lien |
 | `familles.json` | Place de chacun dans les arbres |
-| `images.json` | Images d'archives : auteur, source et licence obligatoires (domaine public ou CC0 seulement) |
+| `images.json` | Images d'archives : auteur, source et licence obligatoires (domaine public ou CC0 seulement) ; les fichiers sont dans `images/`, un clic les agrandit dans la fiche |
 | `monuments/<id>.json` | Fiche complète, reliée à `data/monuments/<id>.json` par le même identifiant |
 
 Pour ajouter une fiche : écrire `monuments/<id>.json`, puis mettre `"fiche": true` dans le catalogue. Les tests refusent un

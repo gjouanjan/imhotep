@@ -26,5 +26,6 @@
     { "certitude": "hypothese", "texte": "Le tunnel devait rejoindre symboliquement les eaux souterraines, domaine d'Osiris." },
     { "certitude": "simplification", "texte": "Dans le jeu, les équipes avancent pièce par pièce. En réalité, tailleurs, sculpteurs et peintres travaillaient souvent en même temps." }
   ],
-  "sources": [ "G. Belzoni, « Narrative of the Operations and Recent Discoveries », 1820", "Theban Mapping Project, KV 17", "Sir John Soane's Museum (Londres)", "Wikipedia (en), « KV17 »" ]
+  "sources": [ "G. Belzoni, « Narrative of the Operations and Recent Discoveries », 1820", "Theban Mapping Project, KV 17", "Sir John Soane's Museum (Londres)", "Wikipedia (en), « KV17 »" ],
+  "images": ["kv17_belzoni", "plans_lepsius"]
 }

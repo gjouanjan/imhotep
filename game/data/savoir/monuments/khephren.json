@@ -24,5 +24,6 @@
     { "certitude": "atteste", "texte": "Elle paraît plus haute que celle de Khéops car elle repose sur une partie plus élevée du plateau." },
     { "certitude": "hypothese", "texte": "Le Sphinx et son temple font partie du même programme de construction." }
   ],
-  "sources": [ "G. Belzoni, « Narrative of the Operations and Recent Discoveries », 1820", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Pyramid of Khafre »" ]
+  "sources": [ "G. Belzoni, « Narrative of the Operations and Recent Discoveries », 1820", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Pyramid of Khafre »" ],
+  "images": ["khephren_temple"]
 }

@@ -25,5 +25,6 @@
     { "certitude": "hypothese", "texte": "Il date du règne de Khéphren. C'est l'avis de la majorité des spécialistes." },
     { "certitude": "discute", "texte": "Certains égyptologues l'attribuent à Khéops ou à Djédefrê. Aucune inscription de l'époque ne tranche." }
   ],
-  "sources": [ "S. Hassan, « The Sphinx: Its History in the Light of Recent Excavations », 1949", "M. Lehner et Z. Hawass, « Giza and the Pyramids », 2017", "Wikipedia (en), « Great Sphinx of Giza »" ]
+  "sources": [ "S. Hassan, « The Sphinx: Its History in the Light of Recent Excavations », 1949", "M. Lehner et Z. Hawass, « Giza and the Pyramids », 2017", "Wikipedia (en), « Great Sphinx of Giza »" ],
+  "images": ["sphinx_bonfils", "sphinx_description"]
 }

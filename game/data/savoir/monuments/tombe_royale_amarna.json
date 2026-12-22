@@ -1,0 +1,29 @@
+{
+  "id": "tombe_royale_amarna",
+  "contexte": {
+    "accroche": "La seule tombe royale où l'on pleure une enfant.",
+    "texte": [
+      "Sur les bornes de sa ville, Akhenaton a fait un serment : lui, Néfertiti et leurs filles seront enterrés ici, à l'est, où le Soleil se lève.",
+      "La tombe est creusée au fond d'un vallon désert, à plusieurs kilomètres de la ville. Son couloir est droit : la lumière peut y descendre.",
+      "D'autres salles sont prévues pour la famille. Elles serviront plus tôt que prévu."
+    ],
+    "defi": "Sculpter dans le plâtre, sur une roche médiocre, un décor entièrement nouveau, sans aucun dieu ancien."
+  },
+  "reperes": { "Longueur de l'axe": "environ 53 m", "Chambre à piliers": "environ 10,4 m de côté", "Distance de la ville": "environ 6 km à l'est", "Tombe": "numéro 26 d'Amarna" },
+  "decouverte": [
+    { "annee": 1891, "date": "28 décembre 1891", "titre": "Une découverte officielle", "texte": "Alessandro Barsanti annonce la tombe. Les villageois la connaissaient déjà depuis quelques années et avaient vendu des bijoux." },
+    { "annee": 1931, "date": "années 1930", "titre": "Pendlebury reprend", "texte": "Une équipe britannique recueille les derniers fragments et copie les murs." },
+    { "annee": 1980, "date": "1980 à 1982", "titre": "Le relevé complet", "texte": "Geoffrey Martin enregistre les scènes, très abîmées depuis." }
+  ],
+  "histoire": [
+    { "annee": -1338, "date": "vers l'an 14", "titre": "La mort de Mâketaton", "texte": "Dans une petite salle, le roi et la reine pleurent devant le corps de leur deuxième fille." },
+    { "annee": -1332, "date": "vers 1332 av. J.-C.", "titre": "Les morts repartent", "texte": "Quand la cour quitte la ville, les corps royaux sont sans doute emmenés à Thèbes. La tombe est saccagée." },
+    { "annee": 1934, "titre": "Vandalisée", "texte": "Une dispute locale coûte aux reliefs une grande partie de ce qui restait." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le sarcophage de granit d'Akhenaton, reconstitué à partir de fragments, est au Caire." },
+    { "certitude": "discute", "texte": "De quoi Mâketaton est-elle morte ? Accouchement ou épidémie, les deux ont été proposés." },
+    { "certitude": "hypothese", "texte": "Akhenaton serait l'homme de la tombe KV55, dans la Vallée des Rois." }
+  ],
+  "sources": [ "Wikipedia (en), « Royal Tomb of Akhenaten »" ]
+}

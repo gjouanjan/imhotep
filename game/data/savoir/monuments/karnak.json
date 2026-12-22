@@ -1,0 +1,31 @@
+{
+  "id": "karnak",
+  "contexte": {
+    "accroche": "Deux mille ans de chantier pour un seul dieu, Amon.",
+    "texte": [
+      "Au début du Moyen Empire, Amon n'est qu'un dieu de Thèbes. Mais les rois viennent de cette ville, et son importance grandit avec la leur.",
+      "Sésostris Ier lui offre un vrai temple de pierre à Karnak. Chaque pharaon voudra ensuite ajouter sa porte, sa cour ou son obélisque.",
+      "On ne termine jamais Karnak. On démonte, on déplace, on agrandit, en réemployant les pierres des rois précédents."
+    ],
+    "defi": "Agrandir un temple sans interrompre le culte, en gardant l'axe et les processions."
+  },
+  "reperes": { "Durée des travaux": "environ 2 000 ans", "Rois bâtisseurs": "une trentaine", "Premier pylône": "113 m de long, 15 m d'épaisseur", "Enceintes": "Amon, Mout et Montou" },
+  "decouverte": [
+    { "annee": 1589, "titre": "Un Vénitien anonyme", "texte": "Un voyageur inconnu laisse la première description moderne du site." },
+    { "annee": 1903, "date": "26 décembre 1903", "titre": "Des statues par centaines", "texte": "Georges Legrain fouille la cour de la Cachette et sort de l'eau près de huit cents statues de pierre." },
+    { "annee": 1927, "date": "à partir de 1927", "titre": "La chapelle démontée", "texte": "Dans le troisième pylône, on retrouve les blocs de la Chapelle blanche de Sésostris Ier. Elle est remontée en trois ans." },
+    { "annee": 1967, "date": "depuis 1967", "titre": "Une équipe franco-égyptienne", "texte": "Un centre commun étudie, fouille et restaure les temples." }
+  ],
+  "histoire": [
+    { "annee": -1450, "date": "XVIIIe dynastie", "titre": "Le temple d'un empire", "texte": "Les Thoutmosis multiplient pylônes et obélisques, payés par les conquêtes." },
+    { "annee": -370, "date": "vers 370 av. J.-C.", "titre": "La grande porte", "texte": "Nectanébo Ier fait bâtir une enceinte monumentale et le premier pylône, celui que l'on franchit aujourd'hui." },
+    { "annee": 1979, "titre": "Patrimoine mondial", "texte": "L'UNESCO inscrit Thèbes et sa nécropole." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Des dizaines de rois ont travaillé ici, de Sésostris Ier aux Ptolémées." },
+    { "certitude": "hypothese", "texte": "Un premier sanctuaire plus modeste a sans doute précédé le temple de Sésostris Ier." },
+    { "certitude": "simplification", "texte": "Le jeu résume deux mille ans de travaux en un seul projet." }
+  ],
+  "sources": [ "Wikipedia (en), « Karnak »", "Wikipédia (fr), « Karnak »", "Wikipédia (fr), « Enceinte d'Amon-Rê »", "Wikipédia (fr), « Georges Legrain »", "Wikipedia (en), « White Chapel »" ],
+  "images": ["karnak_good", "karnak_braun"]
+}

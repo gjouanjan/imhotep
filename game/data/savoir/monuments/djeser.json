@@ -27,5 +27,6 @@
     { "certitude": "hypothese", "texte": "Imhotep est l'architecte du monument. C'est très plausible, mais aucun texte de son époque ne le dit explicitement." },
     { "certitude": "simplification", "texte": "Dans le jeu, une rampe unique dessert tous les gradins et le nombre de blocs est très réduit. Le tracé des vraies rampes est inconnu." }
   ],
-  "sources": [ "J.-P. Lauer, « La Pyramide à degrés », 1936-1939", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Pyramid of Djoser » et « Imhotep »", "World History Encyclopedia, « The Step Pyramid of Djoser at Saqqara »" ]
+  "sources": [ "J.-P. Lauer, « La Pyramide à degrés », 1936-1939", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Pyramid of Djoser » et « Imhotep »", "World History Encyclopedia, « The Step Pyramid of Djoser at Saqqara »" ],
+  "images": ["djeser_bonfils"]
 }

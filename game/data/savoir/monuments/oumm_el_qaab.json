@@ -1,0 +1,28 @@
+{
+  "id": "oumm_el_qaab",
+  "contexte": {
+    "accroche": "Les premiers rois d'Égypte reposent au désert, loin des vivants.",
+    "texte": [
+      "Vers 3100 av. J.-C., la vallée du Nil n'obéit plus qu'à un seul roi. À Abydos, les ancêtres de la dynastie sont déjà enterrés dans le désert, au pied des falaises.",
+      "Les nouveaux souverains veulent rester près d'eux. Ils font creuser de grandes fosses, doublées de brique crue et de bois, puis couvertes d'un toit et de sable.",
+      "Le roi n'emporte pas seulement des jarres et des bijoux : des dizaines de serviteurs et de proches reposent dans des tombes alignées autour de la sienne."
+    ],
+    "defi": "Creuser des chambres profondes dans un sable qui s'éboule, et les tenir avec de simples murs de brique crue."
+  },
+  "reperes": { "Époque": "Ire et IIe dynasties", "Matériaux": "brique crue, bois, puis calcaire", "Tombe de Mérneith": "environ 19 × 16 m, 41 tombes autour", "Nom arabe": "« la mère des pots »" },
+  "decouverte": [
+    { "annee": 1895, "date": "1895 à 1898", "titre": "Amélineau, trop vite", "texte": "Émile Amélineau ouvre les tombes royales. Il croit avoir trouvé celle du dieu Osiris, mais note peu de choses et laisse beaucoup de questions." },
+    { "annee": 1899, "date": "1899 à 1903", "titre": "Petrie reprend tout", "texte": "Flinders Petrie passe derrière lui et tamise les déblais. Des étiquettes et des sceaux lui rendent la liste des premiers rois." },
+    { "annee": 1973, "date": "depuis 1973", "titre": "Les fouilles allemandes", "texte": "Werner Kaiser, puis Günter Dreyer, réexaminent chaque tombe et remontent jusqu'aux prédécesseurs de la Ire dynastie." },
+    { "annee": 2023, "titre": "Le vin de la reine", "texte": "L'équipe de Christiana Köhler trouve chez Mérneith des centaines de jarres à vin, dont certaines encore fermées." }
+  ],
+  "histoire": [
+    { "annee": -1900, "date": "Moyen Empire", "titre": "La tombe d'un dieu", "texte": "Les Égyptiens prennent la tombe du roi Djer pour celle d'Osiris. Pendant des siècles, les pèlerins y déposent des poteries : le site leur doit son nom." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les rois de la Ire dynastie, et deux rois de la IIe, ont leur tombe ici." },
+    { "certitude": "discute", "texte": "La mort des serviteurs : sacrifiés avec le roi, ou enterrés peu à peu. Les fouilles récentes chez Mérneith montrent plusieurs phases de construction." },
+    { "certitude": "discute", "texte": "Mérneith a-t-elle régné en son propre nom ? Sa tombe est digne d'un roi, mais les listes royales hésitent." }
+  ],
+  "sources": [ "Wikipédia (fr), « Oumm el-Qa'ab »", "Université de Vienne, communiqué sur la tombe de Mérneith, 2023" ]
+}

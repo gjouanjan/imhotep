@@ -157,7 +157,8 @@ public partial class KnowledgeLayer : CanvasLayer
         }
         else if (key.Keycode == Key.P || (key.Keycode == Key.Escape && _pantheon.Visible))
         {
-            if (_pantheon.Visible) ClosePantheon(); else OpenPantheon();
+            if (!_pantheon.Visible) OpenPantheon();
+            else if (!_pantheon.CloseViewer()) ClosePantheon();
             GetViewport().SetInputAsHandled();
         }
     }

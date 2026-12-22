@@ -1,0 +1,27 @@
+{
+  "id": "sesostris3",
+  "contexte": {
+    "accroche": "Le roi au visage fatigué se fait un tombeau de granit.",
+    "texte": [
+      "Sésostris III est un chef de guerre. Il pousse la frontière loin en Nubie et la ferme par une chaîne de forteresses.",
+      "À Dahchour, près des pyramides de Snéfrou, il choisit un noyau entièrement en brique crue, couvert de calcaire blanc.",
+      "Ses filles et ses reines auront leur place sous terre, le long de galeries reliées entre elles."
+    ],
+    "defi": "Protéger une chambre de granit sous des milliers de tonnes de brique, grâce à trois voûtes de décharge superposées."
+  },
+  "reperes": { "Base": "environ 105 m", "Hauteur d'origine": "62 à 78 m selon les auteurs", "Noyau": "brique crue", "Chambre": "granit, blanchi au plâtre" },
+  "decouverte": [
+    { "annee": 1894, "titre": "Les coffres des princesses", "texte": "Jacques de Morgan suit une galerie et tombe sur deux coffres remplis de bijoux aux noms des rois, cachés sous le sol." },
+    { "annee": 1990, "date": "à partir de 1990", "titre": "L'étude complète", "texte": "Dieter Arnold et le Metropolitan Museum reprennent tout le site." }
+  ],
+  "histoire": [
+    { "annee": -1831, "date": "vers 1831 av. J.-C.", "titre": "Deux tombes pour un roi", "texte": "Sésostris III a aussi une immense tombe souterraine à Abydos, au pays d'Osiris." },
+    { "annee": -1250, "date": "époque ramesside", "titre": "Démontée", "texte": "Le temple sud est détruit et ses pierres réemployées." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les bijoux de Sathathor et de Méréret comptent parmi les plus beaux du Moyen Empire. Ils sont au Caire." },
+    { "certitude": "discute", "texte": "Enterré à Dahchour ou à Abydos ? Le sarcophage de Dahchour était vide et la chambre très propre." },
+    { "certitude": "hypothese", "texte": "Ses portraits au visage marqué montreraient un roi inquiet pour son peuple, plus qu'un vrai portrait." }
+  ],
+  "sources": [ "Wikipedia (en), « Pyramid of Senusret III »", "Wikipédia (fr), « Pyramide de Sésostris III »" ]
+}

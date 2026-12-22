@@ -1,0 +1,26 @@
+{
+  "id": "necropoles_moyen_empire",
+  "contexte": {
+    "accroche": "Dans la falaise de Thèbes, on emporte sa maison en miniature.",
+    "texte": [
+      "Avec Montouhotep II, Thèbes devient capitale. Ses ministres veulent reposer face au temple du roi, dans la falaise.",
+      "Depuis le fleuve, on ne voit que de grandes façades à piliers. Derrière, un couloir s'enfonce vers la chapelle et le caveau.",
+      "Plutôt que de tout sculpter, on dépose souvent des modèles en bois : greniers, ateliers, barques, tous peuplés de petits personnages."
+    ],
+    "defi": "Ouvrir de larges tombes dans une roche souvent cassante, au sommet de pentes raides."
+  },
+  "reperes": { "Époque": "XIe à XIIIe dynastie", "Tombe célèbre": "Méketrê (TT280)", "Type ancien": "tombes « saff », à rangée de piliers", "Objets typiques": "modèles en bois peint" },
+  "decouverte": [
+    { "annee": 1920, "titre": "Une fente dans le sol", "texte": "Dans la tombe de Méketrê, déjà pillée, l'équipe d'Herbert Winlock aperçoit une petite chambre oubliée. Elle est pleine de modèles en bois intacts." }
+  ],
+  "histoire": [
+    { "annee": -2000, "date": "vers 2000 av. J.-C.", "titre": "Méketrê, serviteur de plusieurs rois", "texte": "Haut fonctionnaire sous Montouhotep II et ses successeurs, il meurt sans doute au début de la XIIe dynastie." },
+    { "annee": -1985, "date": "vers 1985 av. J.-C.", "titre": "La cour s'en va", "texte": "Amenemhat Ier installe la capitale au nord. Thèbes garde ses morts et son dieu Amon." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les modèles de Méketrê sont partagés entre Le Caire et New York." },
+    { "certitude": "hypothese", "texte": "Ces figurines devaient travailler pour le défunt dans l'au-delà." },
+    { "certitude": "simplification", "texte": "Le jeu réunit en un seul projet des cimetières voisins, creusés sur plusieurs siècles." }
+  ],
+  "sources": [ "Wikipedia (en), « Meketre »", "Wikipédia (fr), « Temple funéraire de Montouhotep II »" ]
+}

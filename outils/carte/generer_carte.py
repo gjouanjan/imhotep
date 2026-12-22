@@ -7,7 +7,7 @@ Dépendances gratuites : numpy, scipy, pillow (et curl pour le premier télécha
   carte_couleur.png   Égypte peinte (régions « éveillées » par la campagne)
   carte_papyrus.png   la même, esquissée à l'encre sur papyrus (régions pas encore atteintes)
   carte_eau.png       masque : rouge = mer et lac, vert = Nil (reflets animés)
-  vignettes.png       atlas : ligne 1 en couleur, ligne 2 à l'encre, ligne 3 bateau et repères
+  vignettes.png       atlas découpé dans les planches Gemini (voir vignettes.py)
 et game/data/campagne/carte.json : positions en pixels des sites, repères, tracé du Nil, index de l'atlas.
 """
 import json
@@ -108,12 +108,19 @@ def principal():
     masque = np.zeros((ZH + 2 * MARGE, geo.LARG + 2 * MARGE, 3), np.uint8); masque[MARGE:-MARGE, MARGE:-MARGE] = eau
     Image.fromarray(masque).save(ASSETS / "carte_eau.png")
 
-    # Atlas
-    vs = vig.toutes(); n = len(vs)
-    atlas = Image.new("RGBA", (n * vig.L, vig.H * 2 + 32))
+    # Atlas : sites en couleur, les mêmes à l'encre, bateau et repères, puis décors (couleur et encre)
+    vs = vig.sites(); y_bateau = 2 * vig.H; y_decors = y_bateau + max(vig.HB, vig.HR); x_reperes = 5 * vig.LB
+    decors = vig.decors(); h_decors = max(d.height for d in decors.values())
+    largeur = max(len(vs) * vig.L, sum(d.width for d in decors.values()))
+    atlas = Image.new("RGBA", (largeur, y_decors + 2 * h_decors))
     for i, v in enumerate(vs.values()): atlas.paste(v, (i * vig.L, 0)); atlas.paste(a_l_encre(v), (i * vig.L, vig.H))
-    atlas.paste(vig.bateau(), (0, 2 * vig.H))
-    for i, g in enumerate(vig.REPERES): atlas.paste(vig.repere(g), (32 * (i + 1), 2 * vig.H))
+    for i, v in enumerate(vig.bateaux()): atlas.paste(v, (i * vig.LB, y_bateau))
+    for i, v in enumerate(vig.reperes()): atlas.paste(v, (x_reperes + i * vig.LR, y_bateau))
+    x, lignes_d = 0, []
+    for nom, _, position, _ in vig.DECORS:
+        d = decors[nom]; atlas.paste(d, (x, y_decors)); atlas.paste(a_l_encre(d), (x, y_decors + h_decors))
+        lignes_d.append(json.dumps({"id": nom, "x": position[0], "y": position[1], "couleur": [x, y_decors, d.width, d.height], "encre": [x, y_decors + h_decors, d.width, d.height]}))
+        x += d.width
     atlas.save(ASSETS / "vignettes.png")
 
     def place(s):
@@ -129,8 +136,10 @@ def principal():
     (DONNEES / "carte.json").write_text("{\n"
         '  "note": "Fichier généré par outils/carte/generer_carte.py : ne pas modifier à la main.",\n'
         f'  "largeur": {geo.LARG + 2 * MARGE}, "hauteur": {ZH + 2 * MARGE}, "marge": {MARGE},\n'
-        f'  "case": {vig.L}, "ancre": [{vig.CX}, {vig.BAS}],\n'
-        f'  "vignettes": {json.dumps(list(vs))},\n  "genres_reperes": {json.dumps(list(vig.REPERES))},\n'
+        f'  "densite": {vig.DENSITE}, "case": {vig.L}, "ancre": [{vig.CX}, {vig.BAS}],\n'
+        f'  "bateau": [0, {y_bateau}, {vig.LB}, {vig.HB}], "repere": [{x_reperes}, {y_bateau}, {vig.LR}, {vig.HR}],\n'
+        f'  "vignettes": {json.dumps(list(vs))},\n  "genres_reperes": {json.dumps(vig.REPERES)},\n'
+        f'  "decors": [\n    {(","+chr(10)+"    ").join(lignes_d)}\n  ],\n'
         f'  "sites": {{\n{lignes}\n  }},\n  "reperes": {{\n{lignes_r}\n  }},\n'
         f'  "nil": {json.dumps(pts)}\n}}\n', "utf-8")
     print(f"Carte écrite dans {ASSETS} : {len(campagne['sites'])} sites, {len(pts)} points du Nil")

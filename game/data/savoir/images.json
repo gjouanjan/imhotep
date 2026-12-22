@@ -1,1 +1,380 @@
-[]
+[
+  {
+    "id": "djeser_bonfils",
+    "fichier": "djeser_bonfils.jpg",
+    "titre": "La pyramide à degrés avant les fouilles du complexe",
+    "auteur": "Félix Bonfils",
+    "date": "vers 1870-1885",
+    "source": "https://commons.wikimedia.org/wiki/File:Saqqara,_Pyramid_of_Djoser_and_nearby_tombs,_Pictures,_F._Bonfils,_photo_3_of_8_-_Archivio_fotografico_Museo_Egizio,_Turin_INV01_002.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "meidoum_goodyear",
+    "fichier": "meidoum_goodyear.jpg",
+    "titre": "La tour de Meïdoum sur son talus",
+    "auteur": "William Henry Goodyear",
+    "date": "avant 1923",
+    "source": "https://commons.wikimedia.org/wiki/File:Meidum_Pyramid_S10.08_Gizeh,_image_9942.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "meidoum_oies",
+    "fichier": "meidoum_oies.jpg",
+    "titre": "Les oies du mastaba de Néfermaât et Itet, à Meïdoum (copie peinte)",
+    "auteur": "Charles K. Wilkinson",
+    "date": "vers 1920",
+    "source": "https://commons.wikimedia.org/wiki/File:Facsimile_Painting_of_Geese,_Tomb_of_Nefermaat_and_Itet_MET_DT226227.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "rhomboidale_1870",
+    "fichier": "rhomboidale_1870.jpg",
+    "titre": "La pyramide rhomboïdale et son changement de pente",
+    "auteur": "Rodolfo Vittorio Lanzone",
+    "date": "1870",
+    "source": "https://commons.wikimedia.org/wiki/File:Miscellanea,_Dahshur,_The_Bent_Pyramid,_1870,_photo_1_of_1_-_Archivio_fotografico_Museo_Egizio,_Turin_Album1_009.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "dahchour_lepsius",
+    "fichier": "dahchour_lepsius.jpg",
+    "titre": "Le plan de Dahchour : la Pyramide rouge en haut à droite, la rhomboïdale à gauche",
+    "auteur": "Carl Richard Lepsius (expédition prussienne)",
+    "date": "1849",
+    "source": "https://commons.wikimedia.org/wiki/File:Pyramiden_und_Todtenfeld_von_Dahschur_(Dahsh%C3%BBr)_(NYPL_b14291191-37538).jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "kheops_ascension",
+    "fichier": "kheops_ascension.jpg",
+    "titre": "L'ascension de la Grande Pyramide par des touristes",
+    "auteur": "Maison Bonfils",
+    "date": "1867",
+    "source": "https://commons.wikimedia.org/wiki/File:Ascension_de_la_grande_pyramide_par_un_touriste_-_Bonfils._LCCN2004666847.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "kheops_entree",
+    "fichier": "kheops_entree.jpg",
+    "titre": "L'entrée d'origine, sous ses chevrons de pierre",
+    "auteur": "Maison Bonfils",
+    "date": "1867",
+    "source": "https://commons.wikimedia.org/wiki/File:Entr%C3%A9e_de_la_grande_pyramide_de_Ch%C3%A9ops_-_Bonfils._LCCN2004666759.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "khephren_temple",
+    "fichier": "khephren_temple.jpg",
+    "titre": "Khéphren, Khéops, le Sphinx et le temple de la vallée",
+    "auteur": "Maison Bonfils",
+    "date": "1867",
+    "source": "https://commons.wikimedia.org/wiki/File:Pyramides_de_Ch%C3%A9ops_et_de_Cheffren,_le_sphynx,_et_la_temple_de_Cheffren_-_Bonfils._LCCN2004666849.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "sphinx_bonfils",
+    "fichier": "sphinx_bonfils.jpg",
+    "titre": "Le Sphinx enseveli jusqu'aux épaules",
+    "auteur": "Félix Bonfils",
+    "date": "vers 1870-1885",
+    "source": "https://commons.wikimedia.org/wiki/File:Giza,_Sphynx_and_funerary_temple_of_Khafre,_19th_century_pictures,_F._Bonfils,_photo_1_of_9_-_Archivio_fotografico_Museo_Egizio,_Turin_INV01_009.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "sphinx_description",
+    "fichier": "sphinx_description.jpg",
+    "titre": "Le Sphinx et la deuxième pyramide, gravure de la Description de l'Égypte",
+    "auteur": "Expédition d'Égypte",
+    "date": "1809",
+    "source": "https://commons.wikimedia.org/wiki/File:Pyramides_de_Memphis._Vue_du_Sphinx_et_de_la_seconde_pyramide,_prise_du_levant_(NYPL_b14212718-1268180).jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "mykerinos_bonfils",
+    "fichier": "mykerinos_bonfils.jpg",
+    "titre": "Les pyramides de Gizeh, celle de Mykérinos au premier plan à gauche",
+    "auteur": "Félix Bonfils",
+    "date": "vers 1870-1885",
+    "source": "https://commons.wikimedia.org/wiki/File:Giza,_Pyramids,_Pictures,_F._Bonfils,_photo_13_of_27_-_Archivio_fotografico_Museo_Egizio,_Turin_INV27_002.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "hatchepsout_beato",
+    "fichier": "hatchepsout_beato.jpg",
+    "titre": "Deir el-Bahari avant les grandes fouilles ; le temple d'Hatchepsout est à droite",
+    "auteur": "Antonio Beato",
+    "date": "vers 1870-1888",
+    "source": "https://commons.wikimedia.org/wiki/File:Theban_region,_Deir_el-Bahari,_19th_century_pictures,_1870-1888,_photo_1_of_1_-_Archivio_fotografico_Museo_Egizio,_Turin_INV27_006.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "akhetaton_lepsius",
+    "fichier": "akhetaton_lepsius.jpg",
+    "titre": "Le plan des ruines d'El-Amarna",
+    "auteur": "Carl Richard Lepsius (expédition prussienne)",
+    "date": "1849",
+    "source": "https://commons.wikimedia.org/wiki/File:Specialplan_der_Ruinen_von_El_Amarna_(NYPL_b14291191-37567).jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "kv62_sceau",
+    "fichier": "kv62_sceau.jpg",
+    "titre": "Le sceau encore intact d'une des chapelles dorées",
+    "auteur": "Harry Burton",
+    "date": "années 1920",
+    "source": "https://commons.wikimedia.org/wiki/File:The_unbroken_seal_on_Tutankhamun%E2%80%99s_tomb,_1922.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "kv62_masque",
+    "fichier": "kv62_masque.jpg",
+    "titre": "Le masque d'or, encore en place sur la momie",
+    "auteur": "Harry Burton",
+    "date": "29 octobre 1925",
+    "source": "https://commons.wikimedia.org/wiki/File:Tutankhamun's_mask,_Burton_photograph_P0744,_1922.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "vallee_burton",
+    "fichier": "vallee_burton.jpg",
+    "titre": "La Vallée des Rois au pied de la cime thébaine",
+    "auteur": "Harry Burton",
+    "date": "1922",
+    "source": "https://commons.wikimedia.org/wiki/File:Burton_Tutankhamun_tomb_photographs_1_009.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "kv17_belzoni",
+    "fichier": "kv17_belzoni.jpg",
+    "titre": "Des visiteurs à la torche dans la tombe de Séthi Iᵉʳ, gravure de presse",
+    "auteur": "Harper's New Monthly Magazine",
+    "date": "1857",
+    "source": "https://commons.wikimedia.org/wiki/File:Harpersnew14harper_0060;_HALL_IN_BELZONI'S_TOMB.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "plans_lepsius",
+    "fichier": "plans_lepsius.jpg",
+    "titre": "Les plans de KV20 (en haut) et de KV17 (en bas)",
+    "auteur": "Carl Richard Lepsius (expédition prussienne)",
+    "date": "1849",
+    "source": "https://commons.wikimedia.org/wiki/File:Theben_(Thebes)._Bab_el_Meluk_(B%C3%AEb%C3%A2n_el-Mul%C3%BBk)-_Felsenschacht_(No._XX);_Grab_Sethos_I_(No.XVII)_(NYPL_b14291191-37957).jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "karnak_braun",
+    "fichier": "karnak_braun.jpg",
+    "titre": "La salle hypostyle, dressée au milieu des éboulis",
+    "auteur": "Adolphe Braun",
+    "date": "vers 1870",
+    "source": "https://commons.wikimedia.org/wiki/File:Haute-Egypt,_Salle_Hypostyle_%C3%A0_Karnak_MET_DT10693.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "karnak_good",
+    "fichier": "karnak_good.jpg",
+    "titre": "Les colonnes de la salle hypostyle vues de côté",
+    "auteur": "Frank Mason Good",
+    "date": "seconde moitié du XIXᵉ siècle",
+    "source": "https://commons.wikimedia.org/wiki/File:Egypt_-_Karnak_-_Hall_of_Columns,_side_view_LCCN2004672033.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "abou_simbel_frith",
+    "fichier": "abou_simbel_frith.jpg",
+    "titre": "Un colosse de Ramsès II, les jambes prises dans le sable",
+    "auteur": "Francis Frith",
+    "date": "1857",
+    "source": "https://commons.wikimedia.org/wiki/File:Abou_Simbel,_Nubia_MET_DP116347.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "edfou_beato",
+    "fichier": "edfou_beato.jpg",
+    "titre": "Le pylône d'Edfou derrière les maisons du village",
+    "auteur": "Antonio Beato",
+    "date": "vers 1870-1888",
+    "source": "https://commons.wikimedia.org/wiki/File:Edfu,_Temple_of_Horus,_19th_century_pictures,_1870-1888,_photo_1_of_29_-_Archivio_fotografico_Museo_Egizio,_Turin_INV09_004.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "edfou_teynard",
+    "fichier": "edfou_teynard.jpg",
+    "titre": "Le village vu du haut du pylône, avant le dégagement du temple",
+    "auteur": "Félix Teynard",
+    "date": "1851-1852",
+    "source": "https://commons.wikimedia.org/wiki/File:Edfou,_Aspect_G%C3%A9n%C3%A9rale_de_la_Ville_Vue_de_la_Plateforme_Centrale_du_Pyl%C3%B4ne_MET_DP71392.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "philae_roberts",
+    "fichier": "philae_roberts.jpg",
+    "titre": "L'île de Philae, dessinée sur place en novembre 1838",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "lithographie de 1846",
+    "source": "https://commons.wikimedia.org/wiki/File:General_view_of_the_island_of_Philae_Nubia_Nov_18th_1838_-_David_Roberts,_R.A._LCCN2002717593.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "wv22_lepsius",
+    "fichier": "wv22_lepsius.jpg",
+    "titre": "Les peintures de la tombe d'Amenhotep III, relevées trait par trait",
+    "auteur": "Carl Richard Lepsius (expédition prussienne)",
+    "date": "1849",
+    "source": "https://commons.wikimedia.org/wiki/File:Neues_Reich._Dynastie_XVIII._Theben_(Thebes)._Bab_el_Meluk_(B%C3%AEb%C3%A2n_el-Mul%C3%BBk)-_Grab_Amenophis_III_(NYPL_b14291191-38249).jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "kv57_anubis",
+    "fichier": "kv57_anubis.jpg",
+    "titre": "Horemheb devant Anubis (copie peinte)",
+    "auteur": "Lancelot Crane",
+    "date": "début du XXᵉ siècle",
+    "source": "https://commons.wikimedia.org/wiki/File:The_King_with_Anubis,_Tomb_of_Haremhab_MET_DP234736.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "kv57_isis",
+    "fichier": "kv57_isis.jpg",
+    "titre": "Horemheb et Isis (copie peinte)",
+    "auteur": "Lancelot Crane",
+    "date": "début du XXᵉ siècle",
+    "source": "https://commons.wikimedia.org/wiki/File:The_King_with_Isis,_Tomb_of_Haremhab_MET_DP276167.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "kv7_lepsius",
+    "fichier": "kv7_lepsius.jpg",
+    "titre": "Le plan et la coupe de la tombe de Ramsès II",
+    "auteur": "Carl Richard Lepsius (expédition prussienne)",
+    "date": "1849",
+    "source": "https://commons.wikimedia.org/wiki/File:Theben_(Thebes)._Bab_el_Meluk_(B%C3%AEb%C3%A2n_el-Mul%C3%BBk)-_Grundriss_(und)_Durchschnitt_nach_der_Linie_a.b.c._,_Grab_Ramses_II_(No.VII)_(NYPL_b14291191-37958).jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "kv11_harpistes",
+    "fichier": "kv11_harpistes.jpg",
+    "titre": "Les deux harpistes, planche de la Description de l'Égypte",
+    "auteur": "Expédition d'Égypte",
+    "date": "1809",
+    "source": "https://commons.wikimedia.org/wiki/File:Th%C3%A8bes._Byb%C3%A2n_el-Molouk_(B%C3%AEb%C3%A2n_al-Mul%C3%BBk)._1.2._Tableaux_de_la_salle_des_harpes_dans_le_5-e_tombeau_des_rois_%C3%A0_l'est;_3-8._Peintures_des_tombeaux_(NYPL_b14212718-1268021).jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "kv9_lepsius",
+    "fichier": "kv9_lepsius.jpg",
+    "titre": "Les tables d'étoiles du plafond, qui donnaient l'heure la nuit",
+    "auteur": "Carl Richard Lepsius (expédition prussienne)",
+    "date": "1849",
+    "source": "https://commons.wikimedia.org/wiki/File:Neues_Reich._Dynastie_XX._Theben_(Thebes)._Bab_el_Meluk_(B%C3%AEb%C3%A2n_el-Mul%C3%BBk),_Grab_9,_Deckeninschriften._Blatt_1,_s%C3%BCdlicher_Theil_(NYPL_b14291191-38402).jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "vallee_bonfils",
+    "fichier": "vallee_bonfils.jpg",
+    "titre": "La Vallée des Rois, avant la découverte de la tombe",
+    "auteur": "Félix Bonfils",
+    "date": "vers 1870-1885",
+    "source": "https://commons.wikimedia.org/wiki/File:Theban_region,_Valley_of_the_Kings,_19th_century_pictures,_F._Bonfils,_photo_1_of_8_-_Archivio_fotografico_Museo_Egizio,_Turin_INV05_003.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "ramesseum_belzoni",
+    "fichier": "ramesseum_belzoni.jpg",
+    "titre": "Belzoni fait haler le « jeune Memnon » jusqu'au Nil",
+    "auteur": "Agostino Aglio",
+    "date": "gravure de 1820, scène de 1816",
+    "source": "https://commons.wikimedia.org/wiki/File:Belzoni_memnon_halage_1816.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "esna_roberts",
+    "fichier": "esna_roberts.jpg",
+    "titre": "La salle à colonnes, en partie dégagée",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "dessin de novembre 1838",
+    "source": "https://commons.wikimedia.org/wiki/File:Temple_at_Esneh_Nov_25th_1838_-_David_Roberts,_R.A._LCCN2002717591.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "denderah_roberts",
+    "fichier": "denderah_roberts.jpg",
+    "titre": "Sous le portique de Dendérah",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "dessin de 1838",
+    "source": "https://commons.wikimedia.org/wiki/File:View_from_under_the_portico_of_the_Temple_of_Dendera_-_David_Roberts,_R.A._LCCN2002718686.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "nefertari_e615",
+    "fichier": "nefertari_e615.jpg",
+    "titre": "Néfertari présente des offrandes à Atoum",
+    "auteur": "Mission archéologique italienne (Museo Egizio, Turin)",
+    "date": "entre 1904 et 1935",
+    "source": "https://commons.wikimedia.org/wiki/File:Theban_region,_Valley_of_the_Queens,_QV_66,_Tomb_of_Nefertari,_1904-1935,_photo_113_of_227_-_Archivio_fotografico_Museo_Egizio,_Turin_E00615.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "nefertari_e622",
+    "fichier": "nefertari_e622.jpg",
+    "titre": "L'antichambre, l'année de la découverte",
+    "auteur": "Mission archéologique italienne (Museo Egizio, Turin)",
+    "date": "1904",
+    "source": "https://commons.wikimedia.org/wiki/File:Theban_region,_Valley_of_the_Queens,_QV_66,_Tomb_of_Nefertari,_1904,_photo_35_of_227_-_Archivio_fotografico_Museo_Egizio,_Turin_E00622.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "amarna_verte",
+    "fichier": "amarna_verte.jpg",
+    "titre": "Les oiseaux de la Chambre verte, palais Nord (copie peinte)",
+    "auteur": "Nina de Garis Davies",
+    "date": "XXᵉ siècle",
+    "source": "https://commons.wikimedia.org/wiki/File:Facsimile_painting_from_the_'Green_Room'_in_the_North_Palace_at_Amarna_MET_DT2845.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "sennedjem_met",
+    "fichier": "sennedjem_met.jpg",
+    "titre": "Sennedjem et sa femme aux champs de l'au-delà (copie peinte)",
+    "auteur": "Charles K. Wilkinson",
+    "date": "1922",
+    "source": "https://commons.wikimedia.org/wiki/File:Sennedjem_and_Iineferti_in_the_Fields_of_Iaru_MET_DT11771.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "sekhmet_met",
+    "fichier": "sekhmet_met.jpg",
+    "titre": "Une des statues de Sekhmet du roi",
+    "auteur": "The Metropolitan Museum of Art",
+    "date": "vers 1390-1352 av. J.-C.",
+    "source": "https://commons.wikimedia.org/wiki/File:Statue_of_the_Goddess_Sakhmet_MET_DP317907.jpg",
+    "licence": "CC0 1.0"
+  },
+  {
+    "id": "luxor_roberts",
+    "fichier": "luxor_roberts.jpg",
+    "titre": "La grande entrée de Louxor",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "lithographie de 1846",
+    "source": "https://commons.wikimedia.org/wiki/File:Grand_entrance_to_the_Temple_of_Luxor_-_David_Roberts,_R.A._LCCN2002718698.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "memnon_roberts",
+    "fichier": "memnon_roberts.jpg",
+    "titre": "Les colosses pendant la crue du Nil",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "lithographie de 1846",
+    "source": "https://commons.wikimedia.org/wiki/File:Statues_of_Memnon_at_Thebes,_during_the_inundation_-_David_Roberts,_R.A._LCCN2002718696.jpg",
+    "licence": "Domaine public"
+  },
+  {
+    "id": "kom_ombo_roberts",
+    "fichier": "kom_ombo_roberts.jpg",
+    "titre": "Kôm Ombo ensablé",
+    "auteur": "David Roberts et Louis Haghe",
+    "date": "dessin de novembre 1838",
+    "source": "https://commons.wikimedia.org/wiki/File:Kom_Ombo_Nov_16th_1838_-_David_Roberts,_R.A._LCCN2002717573.jpg",
+    "licence": "Domaine public"
+  }
+]

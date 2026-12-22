@@ -1,0 +1,28 @@
+{
+  "id": "beni_hassan",
+  "contexte": {
+    "accroche": "Des lutteurs, des oiseaux et une caravane sur les murs d'une falaise.",
+    "texte": [
+      "Au milieu de l'Égypte, les gouverneurs de la province de l'Oryx sont puissants. Le roi compte sur eux, et ils le savent.",
+      "Leurs tombes s'ouvrent haut dans la falaise, face au Nil. Des colonnes taillées dans la roche donnent à l'entrée l'allure d'un temple.",
+      "Khnoumhotep II veut plus que des offrandes : ses chasses, ses oiseaux, et même l'arrivée d'une caravane venue d'Asie."
+    ],
+    "defi": "Creuser une salle à colonnes parfaitement droite, puis peindre des centaines de scènes sur un enduit fin."
+  },
+  "reperes": { "Tombes principales": "39, dont une douzaine décorées", "Cimetière du bas": "environ 900 tombes", "Tombe de Khnoumhotep II": "BH3", "Scène célèbre": "37 voyageurs asiatiques" },
+  "decouverte": [
+    { "annee": 1798, "titre": "Les savants montent", "texte": "Edme Jomard étudie deux tombes pour la Description de l'Égypte." },
+    { "annee": 1890, "date": "1890 à 1894", "titre": "Copier pour sauver", "texte": "Percy Newberry relève les peintures. Howard Carter le rejoint à dix-sept ans : c'est son premier métier en Égypte." },
+    { "annee": 1902, "date": "1902 à 1904", "titre": "Le cimetière du bas", "texte": "John Garstang fouille 888 tombes plus modestes, avec leurs barques et figurines en bois." }
+  ],
+  "histoire": [
+    { "annee": -1872, "date": "an 6 de Sésostris II", "titre": "La caravane d'Abisharié", "texte": "Sur un mur, un chef étranger et les siens arrivent avec du fard pour les yeux." },
+    { "annee": -1850, "date": "règne de Sésostris III", "titre": "Les grandes tombes s'arrêtent", "texte": "Le pouvoir des gouverneurs diminue. Plus personne ne creuse ici à cette échelle." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Une date, un nom et un nombre accompagnent la caravane : c'est un événement précis." },
+    { "certitude": "hypothese", "texte": "Ces voyageurs viendraient du désert de l'Est ou du sud du Levant." },
+    { "certitude": "discute", "texte": "Le roi a-t-il brisé les gouverneurs, ou les a-t-il attirés à la cour ? La seconde idée gagne du terrain." }
+  ],
+  "sources": [ "Wikipédia (fr), « Beni Hassan »" ]
+}

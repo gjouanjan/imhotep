@@ -1,0 +1,28 @@
+{
+  "id": "mastabas_saqqarah",
+  "contexte": {
+    "accroche": "Des palais de brique au bord du plateau, pour les grands de Memphis.",
+    "texte": [
+      "Les premiers rois gouvernent depuis Memphis, à la pointe du delta. Leurs hauts fonctionnaires y vivent, et veulent y être enterrés.",
+      "Au bord du plateau de Saqqarah, leurs tombes se voient depuis la ville. Chacune est un long massif de brique crue, le mastaba, dont la façade imite celle d'un palais.",
+      "Sous le massif se cachent la chambre funéraire et des magasins remplis de vivres, d'outils et de vaisselle de pierre."
+    ],
+    "defi": "Monter d'immenses murs de brique à niches et redans, réguliers sur plus de cinquante mètres."
+  },
+  "reperes": { "Époque": "Ire dynastie", "Matériau": "brique crue peinte", "Mastaba S3504": "environ 56 × 25 m", "Mastaba d'Hémaka": "environ 57 × 26 m" },
+  "decouverte": [
+    { "annee": 1931, "titre": "Firth commence", "texte": "Cecil Firth dégage une partie de la grande tombe d'Hémaka, chancelier du roi Den." },
+    { "annee": 1936, "titre": "Les disques d'Hémaka", "texte": "Walter Emery reprend la fouille et trouve des disques de pierre décorés, peut-être des toupies ou des pièces de jeu." },
+    { "annee": 1953, "titre": "Une rangée de cornes", "texte": "Au pied du mastaba S3504, Emery découvre des têtes de bovins en argile, portant de vraies cornes." }
+  ],
+  "histoire": [
+    { "annee": -2900, "date": "Ire dynastie", "titre": "Pillé, puis réparé", "texte": "Le mastaba S3504 est volé dès l'Antiquité, puis remis en état sous le roi Qaâ." },
+    { "annee": -2667, "date": "vers 2667 av. J.-C.", "titre": "La pierre prend la suite", "texte": "Quand Djéser choisit Saqqarah pour sa pyramide, son enceinte reprend en calcaire le dessin des façades de brique." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les objets portent les noms de plusieurs hauts dignitaires de la Ire dynastie, dont Hémaka." },
+    { "certitude": "discute", "texte": "Emery y voyait les tombes des rois eux-mêmes. La plupart des spécialistes placent aujourd'hui les rois à Abydos." },
+    { "certitude": "simplification", "texte": "Le jeu réunit en un seul projet des mastabas construits sur plusieurs règnes." }
+  ],
+  "sources": [ "Wikipedia (en), « Mastaba S3504 »", "Wikipedia (en), « Mastaba S3035 »", "Wikipédia (fr), « Saqqarah »" ]
+}
