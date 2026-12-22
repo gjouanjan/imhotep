@@ -1,0 +1,31 @@
+{
+  "id": "djeser",
+  "contexte": {
+    "accroche": "Et si l'on bâtissait l'éternité en pierre ?",
+    "texte": [
+      "Nous sommes vers 2667 av. J.-C. Le roi Netjerikhet, que la postérité appellera Djéser, monte sur le trône d'une Égypte unie et prospère. Comme ses ancêtres, il doit préparer sa demeure d'éternité.",
+      "Jusqu'ici, les rois reposent sous des mastabas, de grands massifs rectangulaires en brique crue. La brique est rapide à produire, mais elle s'use. La pierre, elle, n'a servi qu'à quelques sols, portes et chambres.",
+      "Sur le plateau de Saqqarah, face à la capitale Memphis, le roi confie son chantier à ses meilleurs hommes. Parmi eux, un haut dignitaire : Imhotep, chancelier et grand prêtre d'Héliopolis."
+    ],
+    "defi": "Empiler six gradins de petits blocs de calcaire, une hauteur jamais tentée, avec des équipes qui apprennent le métier en le pratiquant."
+  },
+  "reperes": { "Hauteur d'origine": "environ 62 m, six gradins", "Base": "121 × 109 m", "Enceinte": "plus de 1,6 km de tour, 10,5 m de haut", "Puits central": "7 m de côté, 28 m de profondeur" },
+  "decouverte": [
+    { "annee": 1821, "date": "XIXe siècle", "titre": "Les premiers explorateurs", "texte": "Des voyageurs européens pénètrent dans les galeries souterraines. Ils y trouvent des chambres tapissées de carreaux de faïence bleue, puis repartent sans pouvoir expliquer le monument." },
+    { "annee": 1924, "date": "Années 1920", "titre": "Le roi dans sa cabane de pierre", "texte": "Cecil Firth dégage les abords de la pyramide. Contre la face nord, il trouve une petite pièce close, le serdab : Djéser y est assis, regardant le ciel par deux trous percés dans le mur." },
+    { "annee": 1926, "titre": "L'architecte qui ne repartit pas", "texte": "Jean-Philippe Lauer, jeune architecte français, arrive pour quelques mois. Il consacrera presque toute sa vie à retrouver la place des blocs tombés et à relever l'enceinte et ses colonnades." }
+  ],
+  "histoire": [
+    { "annee": -2667, "date": "vers 2667 av. J.-C.", "titre": "Un mastaba qui grandit", "texte": "Le projet change plusieurs fois. Un premier massif carré est élargi, puis recouvert de quatre gradins, et enfin de six." },
+    { "annee": -1250, "date": "Nouvel Empire", "titre": "Des visiteurs admiratifs", "texte": "Plus de mille ans après, des scribes viennent visiter le site et y laissent des inscriptions. Imhotep est désormais honoré comme un sage." },
+    { "annee": 1979, "titre": "Patrimoine mondial", "texte": "La nécropole de Memphis, avec les pyramides de Gizeh à Dahchour, est inscrite au patrimoine mondial de l'UNESCO." },
+    { "annee": 2020, "titre": "La pyramide rouvre", "texte": "Après une restauration lancée en 2006, interrompue puis reprise, l'intérieur est de nouveau ouvert aux visiteurs." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La pyramide a connu plusieurs agrandissements : les différentes maçonneries sont visibles dans ses flancs." },
+    { "certitude": "atteste", "texte": "Imhotep a vécu sous Djéser : son nom et ses titres sont gravés sur la base d'une statue du roi." },
+    { "certitude": "hypothese", "texte": "Imhotep est l'architecte du monument. C'est très plausible, mais aucun texte de son époque ne le dit explicitement." },
+    { "certitude": "simplification", "texte": "Dans le jeu, une rampe unique dessert tous les gradins et le nombre de blocs est très réduit. Le tracé des vraies rampes est inconnu." }
+  ],
+  "sources": [ "J.-P. Lauer, « La Pyramide à degrés », 1936-1939", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Pyramid of Djoser » et « Imhotep »", "World History Encyclopedia, « The Step Pyramid of Djoser at Saqqara »" ]
+}

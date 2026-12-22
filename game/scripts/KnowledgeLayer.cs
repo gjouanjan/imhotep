@@ -1,0 +1,219 @@
+using Godot;
+using Imhotep.Simulation.Knowledge;
+
+namespace Imhotep.Game;
+
+/// <summary>Ce qu'une scène de chantier (pyramide, tombe…) expose au savoir. Il suffit de l'implémenter et d'ajouter un KnowledgeLayer.</summary>
+public interface IMonumentScene
+{
+    /// <summary>Identifiant du monument, le même que dans data/monuments et data/savoir.</summary>
+    string MonumentId { get; }
+    bool MonumentComplete { get; }
+    /// <summary>Vitesse de la simulation, 0 = pause.</summary>
+    int GameSpeed { get; set; }
+    /// <summary>Faux tant qu'un écran du savoir couvre le chantier.</summary>
+    bool CameraControl { set; }
+}
+
+/// <summary>
+/// Relie le savoir au jeu : contexte présenté avant de poser la première pierre, déblocage quand le
+/// monument est achevé, et panthéon consultable à tout moment (touche P), partie en cours ou en pause (§27.3).
+///
+/// Arguments de démonstration : --savoir contexte|frise|familles|monuments[:id] --unlock all|id1,id2
+/// (avec --unlock, rien n'est enregistré).
+/// </summary>
+public partial class KnowledgeLayer : CanvasLayer
+{
+    private IMonumentScene _main = null!;
+    private Dictionary<string, string> _args = null!;
+    private KnowledgeBase _kb = null!;
+    private PantheonProgress _progress = null!;
+    private PantheonScreen _pantheon = null!;
+    private BriefingScreen? _briefing;
+    private Button _open = null!;
+    private PanelContainer? _toast;
+    private bool _demo;
+    private string _handled = "";
+
+    private static string ProgressPath => ProjectSettings.GlobalizePath("user://pantheon.json");
+
+    public void Init(IMonumentScene main, Dictionary<string, string> args) => (_main, _args) = (main, args);
+
+    public override void _Ready()
+    {
+        Layer = 50;
+        _kb = KnowledgeBase.Load(f => Godot.FileAccess.GetFileAsString($"res://data/savoir/{f}"));
+        _demo = _args.ContainsKey("unlock");
+        _progress = _demo ? new PantheonProgress() : PantheonProgress.LoadFromFile(ProgressPath);
+        if (_demo)
+            foreach (var id in _args["unlock"] == "all" ? _kb.Catalogue.Select(m => m.Id) : _args["unlock"].Split(',')) _progress.Complete(_kb, id);
+
+        _open = KnowledgeTheme.Button("Panthéon du savoir (P)", size: 16);
+        _open.Position = new Vector2(8, 8);
+        _open.Pressed += () => OpenPantheon();
+        AddChild(_open);
+
+        _pantheon = new PantheonScreen { Visible = false };
+        _pantheon.Init(_kb, _progress);
+        _pantheon.Closed += ClosePantheon;
+        AddChild(_pantheon);
+
+        string monument = _main.MonumentId;
+        bool automated = _args.ContainsKey("bench") || _args.ContainsKey("screenshot") || _args.ContainsKey("advance");
+        if (_args.TryGetValue("savoir", out var view))
+        {
+            var parts = view.Split(':');
+            if (parts[0] == "contexte") ShowBriefing(parts.Length > 1 ? parts[1] : monument);
+            else { OpenPantheon(); _pantheon.CallDeferred(PantheonScreen.MethodName.Go, parts[0], parts.Length > 1 ? parts[1] : ""); }
+        }
+        else if (!automated) ShowBriefing(monument);
+    }
+
+    public void HideHud() => _open.Visible = false;
+
+    private void ShowBriefing(string monumentId)
+    {
+        if (_kb.Sheet(monumentId) is not { } sheet) return;
+        int speed = Math.Max(1, _main.GameSpeed);
+        _main.GameSpeed = 0;
+        _main.CameraControl = false;
+        _briefing = new BriefingScreen();
+        _briefing.Init(_kb.Entry(monumentId)!, sheet);
+        _briefing.Started += () =>
+        {
+            _briefing!.QueueFree();
+            _briefing = null;
+            _main.CameraControl = true;
+            _main.GameSpeed = speed;
+        };
+        AddChild(_briefing);
+    }
+
+    private void OpenPantheon(string monumentId = "")
+    {
+        _toast?.QueueFree();
+        _toast = null;
+        _main.CameraControl = false;
+        _pantheon.Visible = true;
+        _pantheon.Refresh();
+        if (monumentId.Length > 0) _pantheon.Go("monuments", monumentId);
+    }
+
+    private void ClosePantheon()
+    {
+        _pantheon.Visible = false;
+        _main.CameraControl = true;
+    }
+
+    public override void _Process(double delta)
+    {
+        string id = _main.MonumentId;
+        if (!_main.MonumentComplete || _handled == id) return;
+        _handled = id;
+        var fresh = _progress.Complete(_kb, id);
+        if (fresh == null) return;
+        if (!_demo) _progress.SaveToFile(ProgressPath);
+        if (_pantheon.Visible) _pantheon.Refresh();
+        ShowToast(_kb.Entry(id)!, fresh);
+    }
+
+    private void ShowToast(CatalogueEntry m, IReadOnlyList<Person> fresh)
+    {
+        _toast = KnowledgeTheme.Panel(KnowledgeTheme.PapyrusLight, 16);
+        _toast.AnchorLeft = _toast.AnchorRight = 0.5f;
+        _toast.AnchorTop = _toast.AnchorBottom = 1;
+        _toast.GrowHorizontal = Control.GrowDirection.Both;
+        _toast.GrowVertical = Control.GrowDirection.Begin;
+        _toast.OffsetBottom = -24;
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 8);
+        box.AddChild(KnowledgeTheme.Label("Le panthéon du savoir s'enrichit", 24, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
+        string who = fresh.Count == 0 ? "" : $"\nPersonnages révélés : {string.Join(", ", fresh.Select(p => p.Name))}.";
+        var text = KnowledgeTheme.Label($"{m.Name} : sa découverte et son histoire sont débloquées.{who}", 18, KnowledgeTheme.Ink, wrap: true);
+        text.CustomMinimumSize = new Vector2(560, 0);
+        box.AddChild(text);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 10);
+        var go = KnowledgeTheme.Button("Lire son histoire", true);
+        go.Pressed += () => OpenPantheon(m.Id);
+        var later = KnowledgeTheme.Button("Plus tard");
+        later.Pressed += () => { _toast?.QueueFree(); _toast = null; };
+        row.AddChild(go);
+        row.AddChild(later);
+        box.AddChild(row);
+        _toast.AddChild(box);
+        AddChild(_toast);
+        MoveChild(_toast, _pantheon.GetIndex());
+    }
+
+    public override void _UnhandledInput(InputEvent e)
+    {
+        if (e is not InputEventKey { Pressed: true, Echo: false } key) return;
+        if (_briefing != null)
+        {
+            if (key.Keycode is Key.Enter or Key.KpEnter or Key.Escape) _briefing.Started?.Invoke();
+            // Tant que le contexte est affiché, aucune touche ne doit lancer ou charger la partie derrière.
+            GetViewport().SetInputAsHandled();
+        }
+        else if (key.Keycode == Key.P || (key.Keycode == Key.Escape && _pantheon.Visible))
+        {
+            if (_pantheon.Visible) ClosePantheon(); else OpenPantheon();
+            GetViewport().SetInputAsHandled();
+        }
+    }
+}
+
+/// <summary>« Pourquoi ce monument ? » : le contexte, présenté avant de commencer la construction.</summary>
+public partial class BriefingScreen : Control
+{
+    public Action? Started;
+    private CatalogueEntry _entry = null!;
+    private MonumentSheet _sheet = null!;
+
+    public void Init(CatalogueEntry entry, MonumentSheet sheet) => (_entry, _sheet) = (entry, sheet);
+
+    public override void _Ready()
+    {
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        MouseFilter = MouseFilterEnum.Stop;
+        var veil = new ColorRect { Color = new Color(KnowledgeTheme.Night, 0.82f), MouseFilter = MouseFilterEnum.Ignore };
+        veil.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(veil);
+        var center = new CenterContainer();
+        center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(center);
+
+        var panel = KnowledgeTheme.Panel(KnowledgeTheme.PapyrusLight, 0);
+        center.AddChild(panel);
+        var row = new HBoxContainer();
+        row.AddThemeConstantOverride("separation", 0);
+        panel.AddChild(row);
+        row.AddChild(new MonumentPortrait { Silhouette = _entry.Silhouette, CustomMinimumSize = new Vector2(400, 0) });
+
+        var margin = new MarginContainer();
+        foreach (var side in new[] { "left", "right" }) margin.AddThemeConstantOverride($"margin_{side}", 40);
+        foreach (var side in new[] { "top", "bottom" }) margin.AddThemeConstantOverride($"margin_{side}", 32);
+        row.AddChild(margin);
+        var box = new VBoxContainer { CustomMinimumSize = new Vector2(640, 0) };
+        box.AddThemeConstantOverride("separation", 12);
+        margin.AddChild(box);
+
+        box.AddChild(KnowledgeTheme.Label(_entry.Name, 36, KnowledgeTheme.Ink, KnowledgeTheme.TitleFont, true));
+        box.AddChild(KnowledgeTheme.Label($"{_entry.Place}, vers {KnowledgeBase.FormatYear(_entry.Start)}", 18, KnowledgeTheme.InkSoft));
+        box.AddChild(KnowledgeTheme.Label(_sheet.Context.Hook, 24, KnowledgeTheme.GoldDark, KnowledgeTheme.ItalicFont, true));
+        foreach (var p in _sheet.Context.Paragraphs) box.AddChild(KnowledgeTheme.Label(p, 19, KnowledgeTheme.Ink, wrap: true));
+
+        var challenge = new PanelContainer();
+        challenge.AddThemeStyleboxOverride("panel", KnowledgeTheme.Box(KnowledgeTheme.Papyrus, KnowledgeTheme.GoldDark, 1, 14));
+        var inner = new VBoxContainer();
+        inner.AddChild(KnowledgeTheme.Label("Ton défi", 20, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
+        inner.AddChild(KnowledgeTheme.Label(_sheet.Context.Challenge, 19, KnowledgeTheme.Ink, wrap: true));
+        challenge.AddChild(inner);
+        box.AddChild(challenge);
+
+        var start = KnowledgeTheme.Button("Commencer la construction", true, 20);
+        start.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
+        start.Pressed += () => Started?.Invoke();
+        box.AddChild(start);
+    }
+}

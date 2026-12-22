@@ -1,0 +1,25 @@
+{
+  "id": "kv57",
+  "contexte": {
+    "accroche": "Le général devenu roi change les règles.",
+    "texte": [
+      "Horemheb a servi Toutânkhamon à la tête de l'armée. Vers 1323 av. J.-C., il monte sur le trône sans être né prince.",
+      "Il possède déjà une belle tombe de dignitaire à Saqqarah. Un pharaon doit reposer dans la Vallée des Rois : il faut en creuser une autre.",
+      "Cette fois, l'axe sera presque droit et les murs ne seront plus seulement peints : ils seront sculptés en relief, puis colorés."
+    ],
+    "defi": "Remplacer la peinture par le bas-relief peint, plus long et plus coûteux, sur toutes les parois principales."
+  },
+  "reperes": { "Plan": "axe presque droit, transition entre deux époques", "Nouveauté": "premiers bas-reliefs peints d'une tombe royale", "Texte nouveau": "le Livre des Portes", "Sarcophage": "granit rouge" },
+  "decouverte": [
+    { "annee": 1908, "date": "22 février 1908", "titre": "Ayrton trouve l'escalier", "texte": "Edward Ayrton, qui fouille pour Theodore Davis, dégage une entrée bouchée par le sable. Une inscription donne le nom d'Horemheb." }
+  ],
+  "histoire": [
+    { "annee": -1295, "date": "vers 1295 av. J.-C.", "titre": "Un atelier figé", "texte": "Le roi meurt avant la fin des travaux. Sur les murs, on suit chaque étape : quadrillage, dessin rouge, correction noire, sculpture, couleur." },
+    { "annee": -1290, "date": "XIXe dynastie", "titre": "Une nouvelle norme", "texte": "Séthi Ier reprendra l'axe presque droit et le relief peint, et les portera à leur sommet." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les parois inachevées montrent la méthode de travail des artisans, du croquis à la couleur." },
+    { "certitude": "discute", "texte": "Les ossements trouvés dans la tombe appartiennent à plusieurs personnes. Aucun n'est attribué avec certitude à Horemheb." }
+  ],
+  "sources": [ "T. Davis, « The Tombs of Harmhabi and Touatânkhamanou », 1912", "Theban Mapping Project, KV 57", "Wikipedia (en), « KV57 »" ]
+}

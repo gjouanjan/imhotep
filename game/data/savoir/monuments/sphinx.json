@@ -1,0 +1,29 @@
+{
+  "id": "sphinx",
+  "contexte": {
+    "accroche": "Dans la carrière, il reste une colline de pierre. Elle a déjà une forme.",
+    "texte": [
+      "Sous le règne de Khéphren, vers 2558 à 2532 av. J.-C., le plateau de Gizeh est un immense chantier. On y extrait le calcaire par blocs entiers, tout autour de massifs laissés en place.",
+      "Au bas de la chaussée du roi se dresse l'un de ces massifs. Plutôt que de le débiter, les sculpteurs y voient un corps de lion couché, surmonté d'une tête royale coiffée du némès.",
+      "L'animal regardera le soleil levant. Les blocs retirés autour de lui serviront à bâtir le temple placé devant ses pattes."
+    ],
+    "defi": "Sculpter un colosse d'un seul tenant dans une roche aux couches inégales, tendres au milieu et dures à la tête."
+  },
+  "reperes": { "Longueur": "73 m", "Hauteur": "20 m", "Matériau": "calcaire du plateau, taillé sur place", "Orientation": "plein est" },
+  "decouverte": [
+    { "annee": 1817, "titre": "Caviglia dégage la poitrine", "texte": "Pendant des siècles, seule la tête dépasse du sable. Le capitaine Caviglia creuse et retrouve la stèle dressée entre les pattes." },
+    { "annee": 1886, "date": "Années 1880", "titre": "Maspero contre le sable", "texte": "Gaston Maspero organise un nouveau dégagement. Le désert finit encore par revenir." },
+    { "annee": 1925, "date": "1925 à 1936", "titre": "Le corps entier reparaît", "texte": "Émile Baraize libère enfin le monument et consolide la tête. Selim Hassan poursuit ensuite les fouilles alentour." }
+  ],
+  "histoire": [
+    { "annee": -1400, "date": "vers 1400 av. J.-C.", "titre": "Le rêve du prince", "texte": "Un prince s'endort à l'ombre du Sphinx. Le dieu lui promet la couronne s'il le délivre du sable. Devenu Thoutmosis IV, il raconte ce songe sur une stèle placée entre les pattes." },
+    { "annee": 1378, "titre": "Le nez brisé", "texte": "L'historien al-Maqrizi attribue la mutilation à un religieux, Mohammed Saïm el-Dahr. Une chose est sûre : le nez manquait bien avant Bonaparte, comme le montrent des dessins de 1737." },
+    { "annee": 1798, "titre": "Bonaparte innocent", "texte": "La légende du boulet de canon français est fausse, mais elle court toujours." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le Sphinx est taillé dans la roche du plateau et les blocs de son temple viennent de la même fosse." },
+    { "certitude": "hypothese", "texte": "Il date du règne de Khéphren. C'est l'avis de la majorité des spécialistes." },
+    { "certitude": "discute", "texte": "Certains égyptologues l'attribuent à Khéops ou à Djédefrê. Aucune inscription de l'époque ne tranche." }
+  ],
+  "sources": [ "S. Hassan, « The Sphinx: Its History in the Light of Recent Excavations », 1949", "M. Lehner et Z. Hawass, « Giza and the Pyramids », 2017", "Wikipedia (en), « Great Sphinx of Giza »" ]
+}

@@ -15,7 +15,7 @@ namespace Imhotep.Game;
 ///
 /// Arguments (après « -- ») : --monument djeser --workers 220 --sledges 24 --prebuilt 0 --seed 1234 --bench 40
 /// </summary>
-public partial class Main : Node2D
+public partial class Main : Node2D, IMonumentScene
 {
     public Simulation.Simulation Sim { get; private set; } = null!;
     public IsoCamera Camera { get; private set; } = null!;
@@ -27,7 +27,14 @@ public partial class Main : Node2D
     private Node2D _entities = null!;
     private PerfHud _hud = null!;
     private ConstructionHud _construction = null!;
+    private KnowledgeLayer _knowledge = null!;
     private bool _underground;
+
+    string IMonumentScene.MonumentId => Sim.Plan.Definition.Id;
+    bool IMonumentScene.MonumentComplete => Sim.IsComplete;
+    int IMonumentScene.GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
+    bool IMonumentScene.CameraControl { set => Camera.UserControl = value; }
+
     private float _alpha;
     private string _lastSaveInfo = "";
     private double _autosaveTimer = 120;
@@ -65,6 +72,9 @@ public partial class Main : Node2D
         _construction = new ConstructionHud { Name = "Chantier" };
         _construction.Init(this);
         AddChild(_construction);
+        _knowledge = new KnowledgeLayer { Name = "Savoir" };
+        _knowledge.Init(this, args);
+        AddChild(_knowledge);
 
         if (args.TryGetValue("focus", out var focus))
             Camera.Position = focus switch
@@ -78,7 +88,7 @@ public partial class Main : Node2D
                 _ => Camera.Position,
             };
 
-        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; }
+        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; _knowledge.HideHud(); }
         if (args.ContainsKey("perf")) _hud.Visible = true;
         if (args.TryGetValue("speed", out var speedArg)) Sim.Speed = int.Parse(speedArg, CultureInfo.InvariantCulture);
         if (args.TryGetValue("advance", out var adv))
