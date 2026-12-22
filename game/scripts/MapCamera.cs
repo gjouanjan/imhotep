@@ -12,7 +12,7 @@ public partial class MapCamera : Camera2D
     public bool WasDragged { get; private set; }
 
     /// <summary>Place prise par le panneau de gauche et la frise : la mise au point vise le centre de l'espace libre.</summary>
-    public Vector2 FreeOffset = new(200, -50);
+    public Vector2 FreeOffset = new(215, -70);
 
     private const float MaxZoom = 4f;
     private Vector2 _target;
@@ -20,13 +20,13 @@ public partial class MapCamera : Camera2D
     private float _travelled;
 
     private Vector2 View => GetViewportRect().Size;
-    private float MinZoom => Mathf.Min((View.X - 440) / MapSize.X, (View.Y - 130) / MapSize.Y);
+    private float MinZoom => Mathf.Min((View.X - 440) / MapSize.X, (View.Y - 170) / MapSize.Y);
 
     public void Focus(Vector2 point) => _target = Clamp(point - FreeOffset / TargetZoom, TargetZoom);
 
     public void Frame(Rect2 area)
     {
-        var free = View - new Vector2(440, 150);
+        var free = View - new Vector2(460, 190);
         TargetZoom = Mathf.Clamp(Mathf.Min(free.X / area.Size.X, free.Y / area.Size.Y), MinZoom, 3f);
         Focus(area.GetCenter());
     }

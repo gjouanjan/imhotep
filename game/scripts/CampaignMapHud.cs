@@ -9,15 +9,19 @@ namespace Imhotep.Game;
 /// </summary>
 public partial class CampaignMapHud : CanvasLayer
 {
-    private const float PanelWidth = 400;
+    private const float PanelWidth = 420, InnerWidth = 340;      // rouleau de papyrus, et sa colonne de texte
+    private const int PictureHeight = 132, RowHeight = 35, MaxRows = 4;
 
     private CampaignMap _map = null!;
     private Control _names = null!;
-    private Label _progress = null!, _site = null!, _region = null!, _monument = null!, _facts = null!, _context = null!, _status = null!, _announce = null!;
+    private Label _progress = null!, _site = null!, _monument = null!, _facts = null!, _context = null!, _status = null!, _announce = null!;
     private PanelContainer _sitePanel = null!, _announcePanel = null!;
     private VBoxContainer _list = null!;
+    private ScrollContainer _scroll = null!;
+    private AtlasTexture _picture = null!;
+    private Label _region = null!;
     private Button _action = null!, _enter = null!, _colorButton = null!;
-    private readonly Dictionary<string, Button> _eraButtons = new();
+    private readonly Dictionary<string, EraTile> _eras = new();
     private readonly List<Control> _panels = new();
     private string? _chosen;
     private string _scene = "";
@@ -48,7 +52,7 @@ public partial class CampaignMapHud : CanvasLayer
         _announcePanel.AnchorLeft = _announcePanel.AnchorRight = 0.5f;
         _announcePanel.GrowHorizontal = Control.GrowDirection.Both;
         _announcePanel.OffsetTop = 18;
-        _announcePanel.AddThemeStyleboxOverride("panel", MapStyle.Box(MapStyle.Gold, MapStyle.Ink, 3, 14));
+        _announcePanel.AddThemeStyleboxOverride("panel", MapStyle.Framed("bouton_or_survol", 10, 10, 26, 14, 14, tiled: false));
         _announce = Text(_announcePanel, 24);
         _announcePanel.Visible = false;
         _panels.Remove(_announcePanel);
@@ -67,52 +71,56 @@ public partial class CampaignMapHud : CanvasLayer
         var l = new Label();
         l.AddThemeFontSizeOverride("font_size", size);
         if (color is { } c) l.AddThemeColorOverride("font_color", c);
-        if (wrap) { l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.CustomMinimumSize = new Vector2(PanelWidth - 28, 0); }
+        if (wrap) { l.AutowrapMode = TextServer.AutowrapMode.WordSmart; l.CustomMinimumSize = new Vector2(InnerWidth, 0); }
         parent.AddChild(l);
         return l;
     }
 
     private void BuildLeftColumn()
     {
-        var column = new VBoxContainer { Position = new Vector2(12, 12), CustomMinimumSize = new Vector2(PanelWidth, 0), Theme = MapStyle.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
-        column.AddThemeConstantOverride("separation", 8);
-        AddChild(column);
-
-        var title = new PanelContainer();
-        column.AddChild(title);
-        _panels.Add(title);
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 2);
-        title.AddChild(box);
-        var name = Text(box, 34, MapStyle.Lapis);
-        name.Text = "Kemet, la Terre noire";
-        name.AddThemeFontOverride("font", MapStyle.TitleFont);
-        _progress = Text(box, 20, MapStyle.Faded);
-
-        _sitePanel = new PanelContainer();
-        column.AddChild(_sitePanel);
-        _panels.Add(_sitePanel);
+        _sitePanel = Panel();
+        _sitePanel.Position = new Vector2(10, 10);
+        _sitePanel.CustomMinimumSize = new Vector2(PanelWidth, 0);
+        _sitePanel.AddThemeStyleboxOverride("panel", MapStyle.Framed("rouleau", 40, 44, (int)(PanelWidth - InnerWidth) / 2, 46, 44));
         var site = new VBoxContainer();
         site.AddThemeConstantOverride("separation", 6);
         _sitePanel.AddChild(site);
         _site = Text(site, 28);
         _site.AddThemeFontOverride("font", MapStyle.TitleFont);
-        _region = Text(site, 18, MapStyle.Faded);
-        _list = new VBoxContainer();
+        _site.HorizontalAlignment = HorizontalAlignment.Center;
+        BuildPicture(site);
+        _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        site.AddChild(_scroll);
+        _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _list.AddThemeConstantOverride("separation", 3);
-        site.AddChild(_list);
+        _scroll.AddChild(_list);
         site.AddChild(new HSeparator());
         _monument = Text(site, 24, null, wrap: true);
         _facts = Text(site, 18, MapStyle.Faded, wrap: true);
         _context = Text(site, 20, null, wrap: true);
         _status = Text(site, 18, null, wrap: true);
-        _action = new Button { CustomMinimumSize = new Vector2(0, 42) };
-        _action.AddThemeStyleboxOverride("normal", MapStyle.Box(MapStyle.Gold, MapStyle.Ink, 2, 8));
-        _action.AddThemeStyleboxOverride("hover", MapStyle.Box(new Color("f4c869"), MapStyle.Ink, 2, 8));
+        _action = new Button { CustomMinimumSize = new Vector2(260, 44), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        MapStyle.Carve(_action, gold: true);
         _action.AddThemeFontSizeOverride("font_size", 23);
         _action.Pressed += () => { if (_chosen != null) _map.Launch(_chosen); };
         site.AddChild(_action);
         _enter = AddButton(site, "Entrer sur le site", () => { if (_scene.Length > 0) GetTree().ChangeSceneToFile(_scene); });
+        MapStyle.Carve(_enter);
+    }
+
+    /// <summary>Le monument dans son paysage, cerclé d'or, avec le nom de la région en légende.</summary>
+    private void BuildPicture(Node parent)
+    {
+        var frame = new PanelContainer();
+        frame.AddThemeStyleboxOverride("panel", MapStyle.Box(MapStyle.Gold, MapStyle.Ink, 2, 4));
+        parent.AddChild(frame);
+        _picture = new AtlasTexture { Atlas = MapStyle.Art("illustrations") };
+        var image = new TextureRect { Texture = _picture, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, ClipContents = true, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, CustomMinimumSize = new Vector2(0, PictureHeight) };
+        frame.AddChild(image);
+        var tag = new PanelContainer();
+        tag.AddThemeStyleboxOverride("panel", MapStyle.Box(new Color(MapStyle.PapyrusLight, 0.92f), MapStyle.Ink, 1, 4));
+        image.AddChild(tag);
+        _region = Text(tag, 17);
     }
 
     private void BuildRegions()
@@ -122,17 +130,19 @@ public partial class CampaignMapHud : CanvasLayer
         panel.GrowHorizontal = Control.GrowDirection.Begin;
         panel.OffsetRight = -12;
         panel.OffsetTop = 12;
+        panel.AddThemeStyleboxOverride("panel", MapStyle.Framed("mosaique", 24, 24, 28, 28, 28));
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 4);
         panel.AddChild(box);
-        AddButton(box, "Toute l'Égypte", () => _map.Camera.Overview());
+        MapStyle.Carve(AddButton(box, "Toute l'Égypte", () => _map.Camera.Overview()));
         foreach (var r in _map.Definition.Regions)
         {
             var sites = _map.Definition.Sites.Where(s => s.Region == r.Id).Select(s => s.Id).ToHashSet();
-            AddButton(box, r.Name, () => _map.FrameSites(p => sites.Contains(p.Id)));
+            MapStyle.Carve(AddButton(box, r.Name, () => _map.FrameSites(p => sites.Contains(p.Id))));
         }
         box.AddChild(new HSeparator());
         _colorButton = AddButton(box, "", _map.ToggleColor);
+        MapStyle.Carve(_colorButton);
         RefreshColorButton();
     }
 
@@ -146,39 +156,57 @@ public partial class CampaignMapHud : CanvasLayer
 
     public void RefreshColorButton() => _colorButton.Text = _map.FullColor ? "Voir ma progression (C)" : "Tout en couleur (C)";
 
+    /// <summary>Barre sombre à montants dorés : une case par époque sur la ligne du temps, et l'onglet du titre au-dessus.</summary>
     private void BuildEras()
     {
-        var panel = Panel();
-        panel.AnchorLeft = panel.AnchorRight = 0.5f;
-        panel.AnchorTop = panel.AnchorBottom = 1;
-        panel.GrowHorizontal = Control.GrowDirection.Both;
-        panel.GrowVertical = Control.GrowDirection.Begin;
-        panel.OffsetBottom = -12;
-        panel.AddThemeStyleboxOverride("panel", MapStyle.Box(new Color(MapStyle.Papyrus, 0.95f), MapStyle.Ink, 2, 8));
+        var stack = new VBoxContainer { Theme = MapStyle.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
+        stack.AnchorLeft = stack.AnchorRight = 0.5f;
+        stack.AnchorTop = stack.AnchorBottom = 1;
+        stack.GrowHorizontal = Control.GrowDirection.Both;
+        stack.GrowVertical = Control.GrowDirection.Begin;
+        stack.OffsetBottom = -10;
+        stack.AddThemeConstantOverride("separation", -8);          // l'onglet s'emboîte dans le bord doré
+        AddChild(stack);
+
+        var tab = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
+        tab.AddThemeStyleboxOverride("panel", MapStyle.Framed("onglet", 22, 8, 36, 8, 4, tiled: false));
+        stack.AddChild(tab);
+        _panels.Add(tab);
+        var title = new HBoxContainer();
+        title.AddThemeConstantOverride("separation", 16);
+        tab.AddChild(title);
+        var name = Text(title, 24, MapStyle.GoldLight);
+        name.Text = "Kemet, la Terre noire";
+        name.AddThemeFontOverride("font", MapStyle.TitleFont);
+        _progress = Text(title, 20, MapStyle.PapyrusLight);
+
+        var bar = new PanelContainer { CustomMinimumSize = new Vector2(0, 104) };
+        bar.AddThemeStyleboxOverride("panel", MapStyle.Framed("frise", 28, 16, 30, 16, 14, tiled: false));
+        stack.AddChild(bar);
+        _panels.Add(bar);
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 6);
-        panel.AddChild(row);
+        row.AddThemeConstantOverride("separation", 0);
+        bar.AddChild(row);
         foreach (var era in _map.Definition.Eras)
         {
-            var b = AddButton(row, "", () => _map.ToggleEra(era.Id));
-            b.ToggleMode = true;
-            b.AddThemeFontSizeOverride("font_size", 18);
-            _eraButtons[era.Id] = b;
+            var tile = new EraTile(era);
+            tile.Pressed += () => _map.ToggleEra(era.Id);
+            row.AddChild(tile);
+            _eras[era.Id] = tile;
         }
         RefreshEras();
     }
 
     public void RefreshEras()
     {
-        var done = _map.Progress;
+        var progress = _map.Progress;
         foreach (var era in _map.Definition.Eras)
         {
             var all = _map.Definition.Monuments.Where(m => m.Era == era.Id).ToList();
-            var b = _eraButtons[era.Id];
-            b.Text = $"{era.Name}\n{era.Dates}\n{all.Count(m => done.IsCompleted(m.Id))} / {all.Count}";
-            b.SetPressedNoSignal(_map.EraFilter == era.Id);
+            bool open = all.Any(m => progress.StateOf(m.Id) is MonumentState.Available or MonumentState.Completed);
+            _eras[era.Id].Show(all.Count(m => progress.IsCompleted(m.Id)), all.Count, open, _map.EraFilter == era.Id);
         }
-        int n = done.Completed.Count;
+        int n = progress.Completed.Count;
         _progress.Text = $"{n} monument{(n > 1 ? "s" : "")} achevé{(n > 1 ? "s" : "")} sur {_map.Definition.Monuments.Count}";
     }
 
@@ -197,6 +225,7 @@ public partial class CampaignMapHud : CanvasLayer
         if (place == null) return;
         var site = _map.Definition.Sites.First(s => s.Id == place.Id);
         _site.Text = site.Name;
+        _picture.Region = new Rect2(0, place.Column * PictureHeight, InnerWidth, PictureHeight);
         _region.Text = _map.Definition.Regions.First(r => r.Id == site.Region).Name;
         foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
 
@@ -223,7 +252,10 @@ public partial class CampaignMapHud : CanvasLayer
             b.AddThemeFontSizeOverride("font_size", 19);
             b.SetPressedNoSignal(m == first);
         }
-        _list.Visible = monuments.Count > 1;
+        _scroll.Visible = monuments.Count > 1;
+        _scroll.CustomMinimumSize = new Vector2(0, Math.Min(monuments.Count, MaxRows + 0.5f) * RowHeight);   // une demi-ligne visible invite à défiler
+        _scroll.ScrollVertical = 0;
+        if (monuments.IndexOf(first) >= MaxRows) Callable.From(() => _scroll.EnsureControlVisible(_list.GetChild<Control>(monuments.IndexOf(first)))).CallDeferred();
         ShowMonument(first);
     }
 
