@@ -25,5 +25,6 @@
     { "certitude": "discute", "texte": "Les dates du soleil au sanctuaire : on les dit liées à la naissance et au couronnement du roi, mais aucun texte ne le confirme." },
     { "certitude": "discute", "texte": "Le début des travaux : les propositions vont du début du règne à sa vingt-quatrième année." }
   ],
-  "sources": [ "C. Desroches Noblecourt, « La Grande Nubiade », 1992", "UNESCO, campagne internationale de Nubie", "G. Belzoni, « Narrative of the Operations and Recent Discoveries », 1820", "Wikipedia (en), « Abu Simbel »" ]
+  "sources": [ "C. Desroches Noblecourt, « La Grande Nubiade », 1992", "UNESCO, campagne internationale de Nubie", "G. Belzoni, « Narrative of the Operations and Recent Discoveries », 1820", "Wikipedia (en), « Abu Simbel »" ],
+  "images": ["abou_simbel_frith"]
 }

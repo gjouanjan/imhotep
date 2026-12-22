@@ -21,5 +21,6 @@
     { "certitude": "atteste", "texte": "La tombe a été pillée dans l'Antiquité et son sarcophage endommagé." },
     { "certitude": "hypothese", "texte": "Le puits servait à protéger la tombe des eaux de pluie et des voleurs, et avait aussi un sens religieux." }
   ],
-  "sources": [ "Theban Mapping Project, KV 34", "E. Hornung, « The Valley of the Kings », 1990", "Wikipedia (en), « KV34 »" ]
+  "sources": [ "Theban Mapping Project, KV 34", "E. Hornung, « The Valley of the Kings », 1990", "Wikipedia (en), « KV34 »" ],
+  "images": ["vallee_bonfils"]
 }

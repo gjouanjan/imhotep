@@ -26,5 +26,6 @@
     { "certitude": "hypothese", "texte": "Un premier sanctuaire existait dès l'époque du pharaon Taharqa : on n'en connaît que des blocs remployés." },
     { "certitude": "discute", "texte": "La date de la fin du culte : l'historien Jitse Dijkstra la place dès le Ve siècle, avant la fermeture racontée par Procope." }
   ],
-  "sources": [ "J. Dijkstra, « Philae and the End of Ancient Egyptian Religion », 2008", "UNESCO, campagne internationale de Nubie", "Wikipedia (en), « Philae temple complex »" ]
+  "sources": [ "J. Dijkstra, « Philae and the End of Ancient Egyptian Religion », 2008", "UNESCO, campagne internationale de Nubie", "Wikipedia (en), « Philae temple complex »" ],
+  "images": ["philae_roberts"]
 }

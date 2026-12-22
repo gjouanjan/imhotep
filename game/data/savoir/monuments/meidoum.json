@@ -25,5 +25,6 @@
     { "certitude": "discute", "texte": "Le rôle de Houni : on lui attribue souvent le début du chantier, sans aucune inscription à son nom." },
     { "certitude": "discute", "texte": "La date de l'effondrement du revêtement : pendant les travaux, d'un seul coup plus tard, ou lentement au fil des siècles." }
   ],
-  "sources": [ "M. Lehner, « The Complete Pyramids », 1997", "F. Petrie, « Medum », 1892", "Wikipedia (en), « Meidum »" ]
+  "sources": [ "M. Lehner, « The Complete Pyramids », 1997", "F. Petrie, « Medum », 1892", "Wikipedia (en), « Meidum »" ],
+  "images": ["meidoum_goodyear", "meidoum_oies"]
 }

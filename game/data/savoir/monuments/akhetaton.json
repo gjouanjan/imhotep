@@ -26,5 +26,6 @@
     { "certitude": "discute", "texte": "Parler de monothéisme fait débat : les autres dieux ne disparaissent pas partout ni tout de suite." },
     { "certitude": "hypothese", "texte": "L'étude des cimetières montre une population laborieuse, souvent jeune et en mauvaise santé, sans doute mobilisée pour les chantiers." }
   ],
-  "sources": [ "B. Kemp, « The City of Akhenaten and Nefertiti », 2012", "Amarna Project (amarnaproject.com)", "Wikipedia (en), « Amarna »" ]
+  "sources": [ "B. Kemp, « The City of Akhenaten and Nefertiti », 2012", "Amarna Project (amarnaproject.com)", "Wikipedia (en), « Amarna »" ],
+  "images": ["akhetaton_lepsius"]
 }

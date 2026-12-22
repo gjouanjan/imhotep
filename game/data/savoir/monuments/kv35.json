@@ -23,5 +23,6 @@
     { "certitude": "atteste", "texte": "La tombe a servi de cachette à une série de momies royales pendant la Troisième Période intermédiaire." },
     { "certitude": "discute", "texte": "L'identité de la « Jeune Dame » : son lien avec Toutânkhamon est proposé par l'ADN, mais son nom reste inconnu." }
   ],
-  "sources": [ "V. Loret, « Le tombeau d'Aménophis II », 1899", "Z. Hawass et al., JAMA, 2010", "Theban Mapping Project, KV 35", "Wikipedia (en), « KV35 »" ]
+  "sources": [ "V. Loret, « Le tombeau d'Aménophis II », 1899", "Z. Hawass et al., JAMA, 2010", "Theban Mapping Project, KV 35", "Wikipedia (en), « KV35 »" ],
+  "images": ["vallee_burton"]
 }

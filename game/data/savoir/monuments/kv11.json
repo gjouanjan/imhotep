@@ -23,5 +23,6 @@
     { "certitude": "atteste", "texte": "Le premier chantier a percé la tombe KV10, ce qui explique le décalage de l'axe." },
     { "certitude": "atteste", "texte": "De petites salles montrent la vie quotidienne : cuisine, bateaux, armes, vaisselle. C'est unique dans une tombe royale." }
   ],
-  "sources": [ "The Ramesses III (KV 11) Publication and Conservation Project", "Z. Hawass et al., BMJ, 2012", "Theban Mapping Project, KV 11", "Wikipedia (en), « KV11 »" ]
+  "sources": [ "The Ramesses III (KV 11) Publication and Conservation Project", "Z. Hawass et al., BMJ, 2012", "Theban Mapping Project, KV 11", "Wikipedia (en), « KV11 »" ],
+  "images": ["kv11_harpistes"]
 }

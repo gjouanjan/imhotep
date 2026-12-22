@@ -30,5 +30,6 @@
     { "certitude": "hypothese", "texte": "Hémiounou a dirigé le chantier. Ses titres et sa position le rendent très probable." },
     { "certitude": "discute", "texte": "La forme des rampes : frontale, en zigzag, en spirale ou combinée. Aucune théorie ne fait l'unanimité." }
   ],
-  "sources": [ "M. Lehner et Z. Hawass, « Giza and the Pyramids », 2017", "P. Tallet, « Les papyrus de la mer Rouge I », 2017", "F. Petrie, « The Pyramids and Temples of Gizeh », 1883", "Wikipedia (en), « Great Pyramid of Giza »" ]
+  "sources": [ "M. Lehner et Z. Hawass, « Giza and the Pyramids », 2017", "P. Tallet, « Les papyrus de la mer Rouge I », 2017", "F. Petrie, « The Pyramids and Temples of Gizeh », 1883", "Wikipedia (en), « Great Pyramid of Giza »" ],
+  "images": ["kheops_ascension", "kheops_entree"]
 }

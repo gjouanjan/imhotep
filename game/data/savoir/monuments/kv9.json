@@ -22,5 +22,6 @@
     { "certitude": "atteste", "texte": "Les huttes des ouvriers ont recouvert l'entrée de la tombe de Toutânkhamon et ont contribué à la protéger." },
     { "certitude": "discute", "texte": "On ignore si Ramsès V a d'abord été enterré ici, et pourquoi ses funérailles furent si tardives." }
   ],
-  "sources": [ "A. Piankoff, « The Tomb of Ramesses VI », 1954", "Theban Mapping Project, KV 9", "Wikipedia (en), « KV9 »" ]
+  "sources": [ "A. Piankoff, « The Tomb of Ramesses VI », 1954", "Theban Mapping Project, KV 9", "Wikipedia (en), « KV9 »" ],
+  "images": ["kv9_lepsius"]
 }

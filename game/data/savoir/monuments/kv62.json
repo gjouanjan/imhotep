@@ -31,5 +31,6 @@
     { "certitude": "discute", "texte": "Les chambres cachées : les radars de 2016 et 2018 n'ont rien confirmé, mais l'idée est encore défendue." },
     { "certitude": "simplification", "texte": "Toutânkhamon n'a pas construit lui-même sa tombe : ce sont les artisans royaux qui travaillent." }
   ],
-  "sources": [ "H. Carter et A. Mace, « The Tomb of Tut.ankh.Amen », 1923-1933", "Griffith Institute (Oxford), archives de la fouille", "Z. Hawass et al., JAMA, 2010", "Wikipedia (en), « Tomb of Tutankhamun »" ]
+  "sources": [ "H. Carter et A. Mace, « The Tomb of Tut.ankh.Amen », 1923-1933", "Griffith Institute (Oxford), archives de la fouille", "Z. Hawass et al., JAMA, 2010", "Wikipedia (en), « Tomb of Tutankhamun »" ],
+  "images": ["kv62_sceau", "kv62_masque", "vallee_burton"]
 }

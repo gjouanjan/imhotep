@@ -23,5 +23,6 @@
     { "certitude": "discute", "texte": "La durée du chantier : environ 17 ans pour R. Stadelmann, 10 à 11 ans pour R. Krauss, à partir des mêmes marques." },
     { "certitude": "discute", "texte": "Le lieu où repose Snéfrou : la pyramide rouge est la candidate la plus citée, sans preuve décisive." }
   ],
-  "sources": [ "R. Stadelmann, « Die ägyptischen Pyramiden », 1985", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Red Pyramid »" ]
+  "sources": [ "R. Stadelmann, « Die ägyptischen Pyramiden », 1985", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Red Pyramid »" ],
+  "images": ["dahchour_lepsius"]
 }

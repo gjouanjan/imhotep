@@ -92,7 +92,7 @@ Tout est en données, dans `game/data/savoir/` :
 | `catalogue.json` | Tous les monuments : dates, lieu, personnages, numéros du cahier des charges |
 | `personnages.json` | Rois, reines, bâtisseurs et explorateurs, avec leurs liens de famille et la certitude de chaque lien |
 | `familles.json` | Place de chacun dans les arbres |
-| `images.json` | Images d'archives : auteur, source et licence obligatoires (domaine public ou CC0 seulement) |
+| `images.json` | Images d'archives : auteur, source et licence obligatoires (domaine public ou CC0 seulement) ; les fichiers sont dans `images/`, un clic les agrandit dans la fiche |
 | `monuments/<id>.json` | Fiche complète, reliée à `data/monuments/<id>.json` par le même identifiant |
 
 Pour ajouter une fiche : écrire `monuments/<id>.json`, puis mettre `"fiche": true` dans le catalogue. Les tests refusent un

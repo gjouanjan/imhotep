@@ -26,5 +26,6 @@
     { "certitude": "atteste", "texte": "La reine Néfertari est nommée dans la tombe, un cas unique pour cette époque." },
     { "certitude": "hypothese", "texte": "Le coude du plan s'explique par la rencontre d'une mauvaise couche de roche ou par le retour voulu à un plan ancien." }
   ],
-  "sources": [ "C. Leblanc, mission du Ramesseum et de la tombe de Ramsès II", "Theban Mapping Project, KV 7", "Wikipedia (en), « KV7 »" ]
+  "sources": [ "C. Leblanc, mission du Ramesseum et de la tombe de Ramsès II", "Theban Mapping Project, KV 7", "Wikipedia (en), « KV7 »" ],
+  "images": ["kv7_lepsius"]
 }

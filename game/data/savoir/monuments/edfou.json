@@ -24,5 +24,6 @@
     { "certitude": "atteste", "texte": "Chaque année, la déesse Hathor venait en bateau de Dendérah retrouver Horus, lors de la fête de la Bonne Réunion." },
     { "certitude": "simplification", "texte": "Dans le jeu, plusieurs générations de bâtisseurs se succèdent en une seule partie." }
   ],
-  "sources": [ "S. Cauville et D. Devauchelle, « Le temple d'Edfou », 1984 et suivants", "D. Kurth, « The Temple of Edfu », 2004", "Wikipedia (en), « Temple of Edfu »" ]
+  "sources": [ "S. Cauville et D. Devauchelle, « Le temple d'Edfou », 1984 et suivants", "D. Kurth, « The Temple of Edfu », 2004", "Wikipedia (en), « Temple of Edfu »" ],
+  "images": ["edfou_beato", "edfou_teynard"]
 }

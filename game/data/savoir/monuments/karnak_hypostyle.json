@@ -25,5 +25,6 @@
     { "certitude": "hypothese", "texte": "Les colonnes ont été montées en remplissant la salle de terre, retirée ensuite pendant la décoration, du haut vers le bas." },
     { "certitude": "discute", "texte": "La date de l'allée centrale : on l'a parfois attribuée à Amenhotep III ou à Horemheb." }
   ],
-  "sources": [ "Karnak Great Hypostyle Hall Project (University of Memphis)", "Digital Karnak (UCSC / UCLA)", "Wikipedia (en), « Great Hypostyle Hall » et « Georges Legrain »" ]
+  "sources": [ "Karnak Great Hypostyle Hall Project (University of Memphis)", "Digital Karnak (UCSC / UCLA)", "Wikipedia (en), « Great Hypostyle Hall » et « Georges Legrain »" ],
+  "images": ["karnak_braun", "karnak_good"]
 }

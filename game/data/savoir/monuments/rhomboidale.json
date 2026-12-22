@@ -25,5 +25,6 @@
     { "certitude": "hypothese", "texte": "L'instabilité du sol et de la structure explique ce changement. C'est l'explication la plus courante." },
     { "certitude": "discute", "texte": "D'autres causes sont proposées : un accident à Meïdoum au même moment, ou le manque de place pour les rampes près du sommet." }
   ],
-  "sources": [ "A. Fakhry, « The Monuments of Sneferu at Dahshur », 1959-1961", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Bent Pyramid »" ]
+  "sources": [ "A. Fakhry, « The Monuments of Sneferu at Dahshur », 1959-1961", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Bent Pyramid »" ],
+  "images": ["rhomboidale_1870", "dahchour_lepsius"]
 }
