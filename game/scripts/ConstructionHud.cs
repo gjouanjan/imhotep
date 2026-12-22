@@ -79,7 +79,7 @@ public partial class ConstructionHud : CanvasLayer
         _top.AddStock("stock_rubble_1x1_lvl3", "Paniers de gravats pour la rampe", () => _main.Sim.Site.Rubble.ToString());
         _top.AddStock("sledge_empty", "Traîneaux en mission", () => $"{Enumerable.Range(0, _main.Sim.Sledges.Count).Count(k => _main.Sim.Sledges.Job[k] != SledgeJob.None)} / {_main.Sim.Sledges.Count}");
         _top.AddStock("ouvriers", "Ouvriers affectés à un métier, sur l'ensemble du chantier", () => $"{_main.Sim.Workers.Count - _main.Sim.CountRole(Role.Reserve)} / {_main.Sim.Workers.Count}");
-        _top.SetClock(() => TopBar.Duration(_main.Sim.GameSeconds), Main.Speeds, () => _main.Sim.Speed, v => _main.Sim.Speed = v);
+        _top.SetClock(() => TopBar.Duration(_main.Sim.SiteSeconds), _main.Sim.SpeedLevels, () => _main.Sim.Speed, v => _main.Sim.Speed = v);
 
         _frame = HudFrame.On(this);
         _dock = new SiteDock();
@@ -174,10 +174,10 @@ public partial class ConstructionHud : CanvasLayer
 
         int crewed = 0;
         for (int s = 0; s < sim.Sledges.Count; s++)
-            if (sim.Sledges.CrewCount(s) == sim.Sledges.CrewSize) crewed++;
+            if (sim.Sledges.CrewCount(s) == sim.Sledges.Size[s]) crewed++;
         string boat = site.Boat switch
         {
-            BoatState.Away => site.BoatCargo.Count > 0 ? "en route" : $"départ dans {Math.Max(0, site.BoatTimer):F0} s",
+            BoatState.Away => site.BoatCargo.Count > 0 ? "en route" : $"départ dans {TopBar.Duration(Math.Max(0, site.BoatTimer) * sim.RealTimeRatio)}",
             BoatState.Arriving => $"arrive ({site.BoatCargo.Count} blocs)",
             BoatState.Docked => $"à quai ({site.BoatCargo.Count} à bord)",
             _ => "repart à vide",
@@ -219,8 +219,8 @@ public partial class ConstructionHud : CanvasLayer
         }
         _announce -= 0.25;
         _banner.Visible = (complete || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
-        if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = sim.GameSeconds; } // le chronomètre s'arrête à l'achèvement
+        if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = (float)sim.SiteSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
-            _bannerText.Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {TopBar.Duration(_doneAt)}.";
+            _bannerText.Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {TopBar.Duration(_doneAt)} de chantier.";
     }
 }

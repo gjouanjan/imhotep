@@ -234,16 +234,16 @@ public partial class BlockRenderer : Node
     {
         var course = _plan.Courses[_blocks.Course[id]];
         bool cut = bx == _cutColumn - 1;
+        int dx = bx == course.X0 ? -1 : bx == course.X1 - 1 ? 1 : 0, dy = by == course.Y0 ? -1 : by == course.Y1 - 1 ? 1 : 0;
         if (finished && _blocks.Casing[id])
         {
-            int dx = bx == course.X0 ? -1 : bx == course.X1 - 1 ? 1 : 0, dy = by == course.Y0 ? -1 : by == course.Y1 - 1 ? 1 : 0;
             // Un seul grand pan de lumière : la teinte ne change que très peu d'une pierre à l'autre, et se réchauffe vers la base.
             var sun = new Color(0.965f, 0.94f, 0.89f).Lerp(Colors.White, Mathf.Sqrt((layer + 1f) / _plan.Layers)).Darkened((1f - quality) * 0.05f);
             _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), sun, BlockArt.Slope(bx, by, layer, dx, dy, layer % 2), 0));
             return;
         }
         var tint = Colors.White.Darkened((1f - quality) * (cut ? 0.22f : 0.12f));
-        int cell = _blocks.Material[id] == _granite ? BlockArt.GraniteBeam(bx, by, layer) : BlockArt.Stone(bx, by, layer, _blocks.Casing[id], false);
+        int cell = _blocks.Material[id] == _granite ? BlockArt.GraniteBeam(bx, by, layer) : BlockArt.BondedStone(bx, by, layer, _blocks.Casing[id], false, cut ? 0 : dx, dy);
         _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, cut ? 2 : InShade(bx, by, layer) ? 1 : 0));
     }
 

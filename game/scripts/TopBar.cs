@@ -156,7 +156,7 @@ public partial class TopBar : CanvasLayer
     }
 
     /// <summary>Temps de jeu, « 12 min 40 s » ou « 1 h 05 min ».</summary>
-    public static string Duration(float seconds)
+    public static string Duration(double seconds)
     {
         int s = (int)seconds;
         return s >= 3600 ? $"{s / 3600} h {s / 60 % 60:00} min" : $"{s / 60} min {s % 60:00} s";

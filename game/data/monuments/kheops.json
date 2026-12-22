@@ -17,7 +17,7 @@
   // Son étendue exacte est inconnue, celle-ci est supposée.
   "rocher": [ { "largeur": 30, "profondeur": 30 }, { "largeur": 28, "profondeur": 28 } ],
 
-  "effectifs": { "ouvriers": 500, "traineaux": 68, "haleurs": 272, "carriers": 40, "macons": 60, "remblayeurs": 40, "terrassiers": 10 },
+  "effectifs": { "ouvriers": 650, "traineaux": 24, "haleurs": 432, "carriers": 40, "macons": 60, "remblayeurs": 40, "terrassiers": 10 },
   "distance_nil": 21,
 
   "materiaux": {
@@ -48,7 +48,7 @@
     "enveloppante": { "depart_assise": 14, "jusqu_a_assise": 42, "largeur": 3, "pente": 3 }
   },
 
-  "techniques": { "equipage_traineau": 4, "tonnes_par_haleur": 1.2, "vitesse_en_montee": 0.6, "bateau_periode_s": 3, "bateau_capacite": 30 },
+  "techniques": { "equipage_traineau": 20, "equipes_selon_poids": true, "tonnes_par_haleur": 1.2, "vitesse_en_montee": 0.6, "bateau_periode_s": 3, "bateau_capacite": 30 },
 
   // Coupe nord-sud, en mètres : y vers le sud depuis le centre, z vers le haut depuis la base.
   // Cotes d'après Petrie et les relevés modernes, arrondies. Les vrais couloirs passent 7 à 8 m à l'est du centre.
