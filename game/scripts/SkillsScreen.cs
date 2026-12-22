@@ -178,7 +178,9 @@ public partial class SkillEmblem : Control
     private static string SpriteOf(string id) => id switch
     {
         "trace_corde" => "tool_aframe_level", "lits_inclines" => "stock_limestone_1x1_lvl4", "rampe_gravats" => "stock_rubble_1x1_lvl4", "leviers" => "ouvrier_lever_e_1",
-        "sable_mouille" => "tool_water_jar", "cordages" => "stock_rope_1x1_lvl3", "dressage_parement" => "block_dressed_0", "faience_bleue" => "tresor_vase", _ => "block_dressed_0",
+        "sable_mouille" => "tool_water_jar", "cordages" => "stock_rope_1x1_lvl3", "dressage_parement" => "block_dressed_0", "faience_bleue" => "tresor_vase",
+        "assises_plates" => "stock_limestone_1x1_lvl3", "chambres_decharge" => "beams_lashed", "encorbellement" => "stock_limestone_1x1_lvl4", "rampe_enveloppante" => "stock_rubble_1x1_lvl4",
+        "port_gizeh" => "boat_skiff_se", "poteaux_corde" => "rope_coils", "boules_dolerite" => "rock_medium", "face_en_biais" => "tool_aframe_level", _ => "block_dressed_0",
     };
 
     public override void _Ready() => (MouseFilter, TextureFilter) = (MouseFilterEnum.Ignore, TextureFilterEnum.LinearWithMipmaps);

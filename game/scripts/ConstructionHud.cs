@@ -143,8 +143,9 @@ public partial class ConstructionHud : CanvasLayer
         _progress.Value = (double)sim.Blocks.PlacedCount / sim.Blocks.Count;
         int k = Math.Min(site.CurrentCourse, plan.Courses.Count - 1);
         _course.Text = site.AllPlaced
-            ? $"Toutes les assises sont posées ({sim.Blocks.Count} blocs)."
-            : $"Assise {plan.Courses[k].Layer + 1}/{plan.Stages[site.CurrentStage].Count} (gradin {plan.Courses[k].Step + 1}) : {site.PlacedPerCourse[k]}/{plan.Courses[k].Count} blocs posés";
+            ? sim.Polishing ? $"Parement taillé en biais : {plan.Layers - 1 - sim.PolishLayer}/{plan.Layers} assises, du sommet vers la base."
+                : $"Toutes les assises sont posées ({sim.Blocks.Count} blocs)."
+            : $"Assise {plan.Courses[k].Layer + 1}/{plan.Stages[site.CurrentStage].Count}{(def.Smooth ? "" : $" (gradin {plan.Courses[k].Step + 1})")} : {site.PlacedPerCourse[k]}/{plan.Courses[k].Count} blocs posés";
 
         int busySledges = 0, crewed = 0;
         for (int s = 0; s < sim.Sledges.Count; s++)
@@ -158,18 +159,18 @@ public partial class ConstructionHud : CanvasLayer
             BoatState.Away => site.BoatCargo.Count > 0 ? "en route" : $"prochain départ dans {Math.Max(0, site.BoatTimer):F0} s",
             BoatState.Arriving => $"arrive ({site.BoatCargo.Count} blocs à bord)",
             BoatState.Docked => $"à quai, déchargement ({site.BoatCargo.Count} à bord)",
-            _ => "repart vers Tourah",
+            _ => "repart à vide",
         };
         int served = site.RampServedCourse();
         string ramp = site.RampColumns == 0 ? "aucune (une seule assise)"
             : site.AllPlaced ? (site.RampHasFill() ? $"démontage en cours ({site.RampFillUnits()} unités de gravats restantes)" : "démontée")
             : site.RampRemoval ? $"démontage ({site.RampFillUnits()} unités restantes)"
-            : $"dessert l'assise {served + 1}, objectif {site.RampTarget + 1}";
+            : $"dessert l'assise {served + 1}, objectif {Math.Max(site.RampTarget, plan.Wrap != null ? plan.Courses[k].Layer + (site.CourseDelivered ? 1 : 0) : 0) + 1}";
         _details.Text =
             $"Rampe : {ramp}\n" +
             $"Gravats au tas : {site.Rubble} paniers\n" +
             $"Carrière : {Used(site.QuarrySlotBlock)}/{site.QuarrySlots.Count} fronts occupés · Entrepôt : {Used(site.YardSlotBlock)}/{site.YardSlots.Count}\n" +
-            $"Bateau de Tourah : {boat} · Quai : {Used(site.QuaySlotBlock)}/{site.QuaySlots.Count}\n" +
+            $"{(plan.Wrap != null ? "Bateau de Tourah et d'Assouan" : "Bateau de Tourah")} : {boat} · Quai : {Used(site.QuaySlotBlock)}/{site.QuaySlots.Count}\n" +
             $"Traîneaux : {busySledges} en mission, {crewed}/{sim.Sledges.Count} avec équipage\n" +
             $"Rythme : {sim.PlacementsLastMinute} blocs posés par minute de jeu";
         _why.Text = sim.Diagnostics.Count == 0 ? (sim.IsComplete ? "Chantier terminé." : "Rien à signaler : le chantier tourne.") : "• " + string.Join("\n• ", sim.Diagnostics);

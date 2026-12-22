@@ -13,7 +13,43 @@ public static class Iso
     public const int TileH = 64;
     public const int BlockW = 64;
     public const int BlockTopH = 32;
-    public const int BlockLayerH = 28;
+    /// <summary>Hauteur d'une assise à l'écran : 28 px, ou 25 px (3,19 m) à l'échelle réelle et pour une pyramide lisse.</summary>
+    public static int BlockLayerH { get; private set; } = 28;
+    /// <summary>À régler avant de construire la scène d'un monument.</summary>
+    public static void UseMonument(bool smooth, float? blockMeters = null)
+    {
+        BlockLayerH = smooth || blockMeters != null ? 25 : 28;
+        UseScale(blockMeters is { } m ? BlockW * 0.7071f * 0.866f / m : null);
+    }
+
+    /// <summary>
+    /// Échelle d'une scène, à régler avant de créer ses sprites : pixels par mètre de hauteur (7,8 pour les pyramides ;
+    /// 78,4 pour une tombe dont la case vaut 1 m). Sans valeur, les personnages sont dessinés au pixel près.
+    /// </summary>
+    public static void UseScale(float? pxPerMeter)
+    {
+        PxPerMeter = pxPerMeter;
+        Figure = pxPerMeter is { } px ? ManMeters * px / ManPx : 1f;
+    }
+
+    /// <summary>
+    /// Exécute une action avec des personnages au pixel près. Les appartements souterrains sont dessinés ainsi, puis
+    /// leur nœud entier est réduit : une case y mesure un peu moins de 2 m, et non 10 comme sur le chantier.
+    /// </summary>
+    public static void DrawnToPixel(Action draw)
+    {
+        var (px, figure) = (PxPerMeter, Figure);
+        (PxPerMeter, Figure) = (null, 1f);
+        try { draw(); } finally { (PxPerMeter, Figure) = (px, figure); }
+    }
+
+    private const float ManMeters = 1.7f, ManPx = 71f;
+    /// <summary>Pixels par mètre de hauteur ; null pour un monument sans échelle réelle.</summary>
+    public static float? PxPerMeter { get; private set; }
+    /// <summary>Taille d'un personnage par rapport à son dessin : 1 au pixel près, moins quand l'ouvrier mesure 1,70 m à côté du monument.</summary>
+    public static float Figure { get; private set; } = 1f;
+    /// <summary>Taille d'un dessin dont on connaît la vraie hauteur en mètres.</summary>
+    public static float Sized(float meters, float drawnPx) => PxPerMeter is { } px ? meters * px / drawnPx : 1f;
     public const int BlockSpriteH = 64; // case de blocs.png ; les derniers pixels sont vides
 
     /// <summary>Point continu de la grille (en tuiles) → pixels écran. Le centre de la case (x, y) est (x + 0,5 ; y + 0,5).</summary>

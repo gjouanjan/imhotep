@@ -52,7 +52,7 @@ public sealed partial class Simulation
                 {
                     if (w.State[i] == WorkerState.ToDump) { w.State[i] = WorkerState.Dumping; w.Timer[i] = 0.8f; }
                     else if (w.Task[i] >= DigPlan.Count && IsNextTo(i, FinishPlan[w.Task[i] - DigPlan.Count])) { w.State[i] = WorkerState.WallWork; w.Timer[i] = AdornTime; }
-                    else if (w.Task[i] < DigPlan.Count && IsNextTo(i, DigPlan[w.Task[i]])) { w.State[i] = WorkerState.Digging; w.Timer[i] = 2.5f / Boost("creusement"); }
+                    else if (w.Task[i] < DigPlan.Count && IsNextTo(i, DigPlan[w.Task[i]])) { w.State[i] = WorkerState.Digging; w.Timer[i] = (Config.Monument.Profile?.Dig.Seconds ?? Config.Monument.Substructure?.DigSeconds ?? 2.5f) / Boost("creusement"); }
                     else { w.State[i] = WorkerState.Idle; w.Timer[i] = 1f; } // front pas encore accessible : attente au puits
                 }
                 break;
@@ -129,6 +129,8 @@ public sealed partial class Simulation
         float dx = gx - w.X[i], dy = gy - w.Y[i];
         float dist = MathF.Sqrt(dx * dx + dy * dy);
         float step = w.Speed[i] * dt;
+        // Les appartements ont des cases d'un peu moins de 2 m, bien plus petites que celles du chantier à l'échelle réelle.
+        if (w.Level[i] == Grid.Underground && Config.Monument.Substructure != null) step /= Body;
         float screenDx = dx - dy;
         if (MathF.Abs(screenDx) > 0.01f) w.Facing[i] = (sbyte)(screenDx > 0 ? 1 : -1);
         if (dist <= step)

@@ -1,0 +1,119 @@
+{
+  // Définition data-driven d'un monument (§18). Clés en français, commentaires autorisés.
+  // Ajouter un monument = copier ce fichier et changer les valeurs : aucun code à modifier.
+  "format": 1,
+  "id": "djeser",
+  "nom": "Pyramide à degrés de Djéser",
+  "periode": "IIIe dynastie, vers 2650 av. J.-C.",
+  "lieu": "Saqqarah",
+  "architecte": "Imhotep",
+  "contexte": "Premier grand monument entièrement en pierre taillée. Six mastabas de taille décroissante empilés, en petits blocs de calcaire local, parés de calcaire fin de Tourah apporté par le Nil.",
+  "echelle": "Maquette jouable du prototype : proportions (121 × 109 m, 62 m de haut) et logique respectées, nombre de blocs réduit (1 328 blocs, 6 gradins de deux assises).",
+
+  // Emprise au sol en blocs (4 blocs par tuile). Djéser est plus large d'est en ouest (121 m) que du nord au sud (109 m).
+  "base": { "largeur": 16, "profondeur": 14 },
+
+  // Projets successifs d'Imhotep (J.-Ph. Lauer) : le mastaba M1 (63 m de côté, 8,4 m de haut), la pyramide P1 à quatre
+  // gradins (85,5 × 77 m, 42 m), puis la forme finale P2 décrite plus bas. Simplifications : les agrandissements
+  // M2 et M3 du mastaba sont omis, et l'extension vers le nord est répartie des deux côtés (la rampe reste dans l'axe).
+  "projets": [
+    { "nom": "le mastaba", "annonce": "",
+      "decalage_x": 6, "decalage_y": 3, "base": { "largeur": 8, "profondeur": 8 },
+      "gradins": [ { "assises": 2, "retrait": 0 } ] },
+    { "nom": "la pyramide à quatre gradins",
+      "annonce": "Imhotep voit plus grand : il enveloppe le mastaba dans une pyramide à quatre gradins, un escalier vers le ciel.",
+      "decalage_x": 4, "decalage_y": 2, "base": { "largeur": 12, "profondeur": 10 },
+      "gradins": [ { "assises": 2, "retrait": 0 }, { "assises": 2, "retrait": 1 }, { "assises": 2, "retrait": 1 }, { "assises": 2, "retrait": 1 } ] }
+  ],
+  "projet_final": { "nom": "la pyramide à six gradins",
+    "annonce": "Encore plus haut ! La pyramide est élargie vers l'ouest et passe de quatre à six gradins. La rampe doit être démontée et rebâtie." },
+
+  // Six gradins, du bas vers le haut. « retrait » : recul en blocs de chaque côté par rapport au gradin précédent.
+  "gradins": [
+    { "assises": 2, "retrait": 0 },
+    { "assises": 2, "retrait": 1 },
+    { "assises": 2, "retrait": 1 },
+    { "assises": 2, "retrait": 1 },
+    { "assises": 2, "retrait": 1 },
+    { "assises": 2, "retrait": 1 }
+  ],
+
+  "materiaux": {
+    "calcaire_local": {
+      "nom": "Calcaire local de Saqqarah",
+      "origine": "carriere",
+      "dimensions": "1,0 × 0,5 × 0,5 m",
+      "poids_min": 1.2,
+      "poids_max": 1.8,
+      "finition": false,
+      "couleur": "#d8c49a"
+    },
+    "calcaire_tourah": {
+      "nom": "Calcaire fin de Tourah",
+      "origine": "bateau",
+      "dimensions": "1,0 × 0,6 × 0,5 m",
+      "poids_min": 2.0,
+      "poids_max": 2.7,
+      "finition": true,
+      "couleur": "#f4ecd8"
+    }
+  },
+
+  // Le cœur de chaque assise est en calcaire local, l'anneau extérieur (parement) en calcaire de Tourah.
+  "pierres": { "coeur": "calcaire_local", "parement": "calcaire_tourah" },
+
+  // Rampe frontale côté ouest (face à la carrière), élevée assise par assise puis démontée à la fin.
+  "rampe": { "cote": "ouest", "largeur": 4, "pente": 3, "paniers_par_assise": 1 },
+
+  "techniques": {
+    "equipage_traineau": 2,
+    "tonnes_par_haleur": 1.0,
+    "vitesse_en_montee": 0.55,
+    "bateau_periode_s": 4,
+    "bateau_capacite": 24
+  },
+
+  // Appartements souterrains, en tuiles par rapport au centre du monument (x vers l'est, y vers le sud).
+  // Plan simplifié et agrandi : le vrai réseau compte près de 6 km de galeries autour d'un puits de 7 m de côté et 28 m de fond.
+  "souterrain": {
+    "entree": { "x": -1, "distance_nord": 5, "nom": "Descenderie",
+      "texte": "L'entrée s'ouvre au nord de la pyramide. Un couloir en pente rejoint le grand puits." },
+    "salles": [
+      { "id": "puits", "nom": "Grand puits et caveau", "genre": "puits", "x": -3, "y": -3, "largeur": 6, "profondeur": 6, "paree": true,
+        "texte": "Un puits de 7 m de côté et 28 m de fond. Le caveau du roi y est bâti en granit d'Assouan, fermé par un bouchon de 3,5 tonnes." },
+      { "id": "galerie_est", "nom": "Galerie de l'est", "genre": "couloir", "x": 3, "y": -1, "largeur": 3, "profondeur": 1,
+        "texte": "Elle mène aux appartements du roi." },
+      { "id": "chambre_bleue", "nom": "Chambre bleue", "genre": "faience", "x": 6, "y": -3, "largeur": 6, "profondeur": 4, "paree": true, "exige": "faience_bleue",
+        "texte": "Des carreaux de faïence bleue sertis dans le calcaire imitent les nattes de roseaux du palais du roi." },
+      { "id": "couloir_steles", "nom": "Passage du roi", "genre": "couloir", "x": 8, "y": 1, "largeur": 1, "profondeur": 2,
+        "texte": "Un passage étroit entre les deux chambres." },
+      { "id": "chambre_steles", "nom": "Chambre des stèles", "genre": "steles", "x": 6, "y": 3, "largeur": 6, "profondeur": 3, "paree": true, "exige": "faience_bleue",
+        "texte": "De fausses portes en calcaire fin montrent Djéser pendant la fête-Sed, le jubilé qui renouvelle ses forces." },
+      { "id": "galerie_sud", "nom": "Galerie du sud", "genre": "couloir", "x": 0, "y": 3, "largeur": 1, "profondeur": 3,
+        "texte": "Elle descend vers les réserves." },
+      { "id": "galerie_vases", "nom": "Galerie des vases", "genre": "vases", "x": -3, "y": 6, "largeur": 7, "profondeur": 3, "paree": true,
+        "texte": "Plus de 40 000 vases de pierre ont été retrouvés sous la pyramide, beaucoup plus anciens que Djéser." },
+      { "id": "galerie_ouest", "nom": "Galerie de l'ouest", "genre": "couloir", "x": -6, "y": 0, "largeur": 3, "profondeur": 1,
+        "texte": "Elle dessert les magasins." },
+      { "id": "magasins", "nom": "Magasins", "genre": "magasin", "x": -11, "y": -2, "largeur": 5, "profondeur": 4, "paree": true,
+        "texte": "Des provisions pour l'éternité : grain, jarres et coffres." }
+    ]
+  },
+
+  // Phases de construction (§5.1) adaptées à Djéser. Les assises sont comptées à partir de 0, dans l'ordre de pose :
+  // 2 pour le mastaba, 8 pour les quatre gradins, 12 pour les six gradins.
+  "phases": [
+    { "id": "mastaba", "nom": "Projet 1, le mastaba", "type": "assises", "jusqu_a_assise": 1,
+      "description": "Une tombe basse et carrée, comme celles des rois précédents, mais tout en pierre taillée." },
+    { "id": "quatre_gradins", "nom": "Projet 2, quatre gradins", "type": "assises", "jusqu_a_assise": 9, "exige": ["rampe_gravats", "lits_inclines"],
+      "description": "Les traîneaux contournent le mastaba, qui disparaît dans une pyramide à quatre gradins." },
+    { "id": "six_gradins", "nom": "Projet 3, six gradins", "type": "assises", "jusqu_a_assise": 17, "exige": ["cordages"],
+      "description": "La rampe est rebâtie plus à l'ouest et la pyramide grandit autour de la précédente." },
+    { "id": "sommet", "nom": "Projet 3, le sommet", "type": "assises", "jusqu_a_assise": 21, "exige": ["dressage_parement"],
+      "description": "Quatre dernières assises, au sommet d'une rampe toujours plus longue : le transport ralentit." },
+    { "id": "demontage", "nom": "Démontage de la rampe et finitions", "type": "demontage_rampe",
+      "description": "La rampe est démontée du haut vers le bas ; ses gravats retournent au tas." },
+    { "id": "acheve", "nom": "Pyramide achevée", "type": "acheve",
+      "description": "Le monument est terminé." }
+  ]
+}

@@ -126,14 +126,14 @@ public sealed partial class Simulation
         int w = config.MapWidth, h = config.MapHeight;
         int tileW = def.Base.Width / 2, tileD = def.Base.Depth / 2;
         // Le monument est placé juste assez loin de la carrière (x ≤ 18) pour loger l'entrepôt et la rampe.
-        int maxH = def.Steps.Sum(s => s.Courses) - 1;
+        int maxH = Math.Min(def.Steps.Sum(s => s.Courses) - 1, def.Ramp.Wrap?.StartCourse ?? int.MaxValue);
         int x0 = Math.Clamp(34 + (def.Ramp.Run * maxH + 1) / 2, 30, w - 40 - tileW);
         int y0 = Math.Clamp(h / 2 - tileD / 2, 4, h - 4 - tileD);
         return new MonumentPlan(def, x0 * 2, y0 * 2);
     }
 
     /// <summary>Le Nil coule à l'est, à 14 tuiles du monument : le quai de Tourah est tout proche du chantier.</summary>
-    private static int NileX0For(MonumentPlan plan, SimConfig config) => Math.Min(plan.TileX0 + plan.TileW + 14, config.MapWidth - 12);
+    private static int NileX0For(MonumentPlan plan, SimConfig config) => Math.Min(plan.TileX0 + plan.TileW + plan.Definition.RiverGap, config.MapWidth - 12);
 
     // ------------------------------------------------------------------ carte
 
@@ -163,14 +163,25 @@ public sealed partial class Simulation
         var below = Config.Monument.Substructure;
         ShaftX = hp.X0 - 3; ShaftY = hp.Y0 - 6;
         if (below != null) (ShaftX, ShaftY) = (Plan.TileX0 + Plan.TileW / 2 + below.Entrance.X, Plan.TileY0 - below.Entrance.North);
+        var dig = Config.Monument.Profile?.Dig;
+        if (dig != null) (ShaftX, ShaftY) = (Plan.TileX0 + Plan.TileW / 2 + dig.X, Plan.TileY0 - dig.North);
         Grid.Set(ShaftX, ShaftY, Grid.Surface, Terrain.Shaft);
         Grid.Set(ShaftX, ShaftY, Grid.Underground, Terrain.Shaft);
         Grid.AddLink(Grid.Index(ShaftX, ShaftY, Grid.Surface), Grid.Index(ShaftX, ShaftY, Grid.Underground));
         DigPlan.Clear();
         if (below != null) PlanSubstructure(below);
-        for (int x = ShaftX + 1; x <= ShaftX + 16 && below == null; x++) DigPlan.Add(Grid.Index(x, ShaftY, Grid.Underground));
+        if (dig != null)
+        {
+            // Descenderie d'une pyramide : un boyau vers le sud, puis la chambre souterraine.
+            for (int k = 1; k <= dig.Length; k++) DigPlan.Add(Grid.Index(ShaftX, ShaftY + k, Grid.Underground));
+            for (int j = 1; j <= dig.RoomDepth; j++)
+                for (int k = 0; k < dig.RoomWidth; k++) // du couloir vers l'ouest, puis en serpentin
+                    DigPlan.Add(Grid.Index(ShaftX - (j % 2 == 1 ? k : dig.RoomWidth - 1 - k), ShaftY + dig.Length + j, Grid.Underground));
+        }
+        bool gallery = below == null && dig == null;
+        for (int x = ShaftX + 1; x <= ShaftX + 16 && gallery; x++) DigPlan.Add(Grid.Index(x, ShaftY, Grid.Underground));
         int cx0 = ShaftX + 17;
-        for (int row = 0; row < 7 && below == null; row++)
+        for (int row = 0; row < 7 && gallery; row++)
             for (int k = 0; k < 9; k++)
             {
                 int x = row % 2 == 0 ? cx0 + k : cx0 + 8 - k; // serpentin
@@ -263,6 +274,11 @@ public sealed partial class Simulation
         Put("house3", vx + 17, vy + 4, 2, 2); Put("house1_3", vx + 1, vy + 8, 1, 1); Put("house1_1", vx + 7, vy + 8, 1, 1);
         // Annexes funéraires, sur les bords du monument.
         int mx = Plan.TileX0, my = Plan.TileY0, mw = Plan.TileW, md = Plan.TileD;
+        if (Config.Monument.Annexes is { } annexes)
+        {
+            foreach (var a in annexes) Put(a.Kind, mx + a.X, my + a.Y, a.Width, a.Depth);
+            return;
+        }
         Put("temple_north", mx + mw / 2 - 1, my - 3, 2, 2);
         Put("serdab", mx + mw / 2 + 2, my - 2, 1, 1);
         Put("south_tomb", mx + mw / 2 - 1, my + md + 4, 2, 1);
@@ -280,12 +296,15 @@ public sealed partial class Simulation
         for (int i = 0; i < n; i++)
         {
             Blocks.Place(i);
-            if (Blocks.Casing[i] && Plan.Material(Blocks.Material[i]).NeedsFinish) Blocks.Finish(i);
+            Blocks.Quality[i] = (byte)(185 + (uint)i * 2654435761u % 71); // comme un bloc livré
+            if ((!Config.Monument.Smooth || n == Blocks.Count) && Blocks.Casing[i] && Plan.Material(Blocks.Material[i]).NeedsFinish) Blocks.Finish(i);
             Site.OnPlaced(Blocks.BX[i], Blocks.BY[i], Blocks.Layer[i], Blocks.Course[i]);
         }
         if (Site.CurrentStage != Site.RampStage) Site.SetRampStage(Site.CurrentStage);
         int h = Site.AllPlaced ? 0 : Plan.Courses[Site.CurrentCourse].Layer;
-        for (int c = 0; c < Site.RampColumns; c++) Site.RampTop[c] = (short)Site.RampProfile(h, Site.RampMinX + c);
+        for (int c = 0; c < Site.RampColumns; c++) Site.RampTop[c] = (short)Site.RampProfile(Math.Min(h, Plan.FrontalTop(Site.RampStage)), Site.RampMinX + c);
+        if (Plan.Wrap is { } wrap)
+            for (int c = 0; c < wrap.Columns.Count && !Site.AllPlaced && wrap.Columns[c].Reach <= h; c++) Site.WrapLoad[c] = (short)wrap.Columns[c].Need;
         Site.RampVersion++;
         _nextQuarryBlock = _nextBoatBlock = 0;
     }
@@ -349,20 +368,25 @@ public sealed partial class Simulation
     /// Avance la simulation selon le temps réel écoulé et la vitesse de jeu.
     /// Retourne le facteur d'interpolation (0–1) pour le rendu.
     /// </summary>
-    public float Advance(double realDeltaSeconds)
+    public float Advance(double realDeltaSeconds, double budgetMs = double.PositiveInfinity)
     {
         if (Speed <= 0) return 1f;
         _accumulator += realDeltaSeconds * Pace;
         int steps = 0;
         int maxSteps = GamePace.MaxSteps(Pace);
+        long start = Stopwatch.GetTimestamp();
+        bool late = false;
         while (_accumulator >= TickSeconds && steps < maxSteps)
         {
+            // Budget dépassé : le reste passe aux images suivantes, au lieu d'en figer une.
+            if (steps > 0 && Stopwatch.GetElapsedTime(start).TotalMilliseconds >= budgetMs) { late = true; break; }
             Step();
             _accumulator -= TickSeconds;
             steps++;
         }
-        if (_accumulator > TickSeconds * 4) _accumulator = 0; // machine trop lente : on lâche du retard
-        return (float)(_accumulator / TickSeconds);
+        if (late) _accumulator = Math.Min(_accumulator, TickSeconds * maxSteps); // un quart de seconde de retard au plus
+        else if (_accumulator > TickSeconds * 4) _accumulator = 0; // machine trop lente : on lâche du retard
+        return (float)Math.Min(1, _accumulator / TickSeconds);
     }
 
     /// <summary>Un tick logique.</summary>

@@ -1,0 +1,117 @@
+{
+  // Grande Pyramide de Khéops : première pyramide à faces lisses du jeu. Mêmes clés que djeser.json, plus
+  // « forme », « rocher », « rampe.enveloppante », « pierres.particulieres », « profil » et « annexes ».
+  "format": 1,
+  "id": "kheops",
+  "nom": "Grande Pyramide de Khéops",
+  "periode": "IVe dynastie, vers 2560 av. J.-C.",
+  "lieu": "Gizeh",
+  "architecte": "Hémiounou (très probable)",
+  "contexte": "Environ 2,3 millions de blocs, 146,6 m de haut, quatre faces lisses en calcaire de Tourah. Au cœur, une chambre de granit apporté d'Assouan sur près de 900 km.",
+  "echelle": "Un bloc du jeu en représente environ 70 vrais. Base de 46 blocs pour 230,3 m, 46 assises pour 146,6 m, pente réelle de 51,8°.",
+
+  "forme": "lisse",
+  "base": { "largeur": 46, "profondeur": 46 },
+
+  // Une butte de roche a été gardée au centre : près de 6 m de haut là où on la voit, dans la « grotte » du puits.
+  // Son étendue exacte est inconnue, celle-ci est supposée.
+  "rocher": [ { "largeur": 30, "profondeur": 30 }, { "largeur": 28, "profondeur": 28 } ],
+
+  "effectifs": { "ouvriers": 650, "traineaux": 24, "haleurs": 432, "carriers": 40, "macons": 60, "remblayeurs": 40, "terrassiers": 10 },
+  "distance_nil": 21,
+
+  "materiaux": {
+    "calcaire_local": {
+      "nom": "Calcaire de Gizeh", "origine": "carriere", "dimensions": "1,3 × 1,3 × 0,7 m",
+      "poids_min": 2.0, "poids_max": 3.0, "finition": false, "couleur": "#d8c49a"
+    },
+    "calcaire_tourah": {
+      "nom": "Calcaire fin de Tourah", "origine": "bateau", "dimensions": "jusqu'à 1,5 × 2,5 × 1,5 m à la base",
+      "poids_min": 2.5, "poids_max": 13, "finition": true, "renfort": 3, "couleur": "#f4ecd8"
+    },
+    // Une poutre de granit rassemble bien plus de bras qu'un bloc ordinaire.
+    "granit_assouan": {
+      "nom": "Granit d'Assouan", "origine": "bateau", "dimensions": "poutres de 5 à 8 m",
+      "poids_min": 25, "poids_max": 80, "finition": false, "renfort": 17, "couleur": "#c98a78"
+    }
+  },
+  "pierres": {
+    "coeur": "calcaire_local", "parement": "calcaire_tourah",
+    // Chambre du roi et chambres de décharge, à leur vraie place : un peu au sud du centre, de 43 à 64 m de haut.
+    "particulieres": [ { "materiau": "granit_assouan", "x": -1, "y": 2, "largeur": 2, "profondeur": 1, "de_assise": 13, "a_assise": 20 } ]
+  },
+
+  // La forme des rampes de Khéops est discutée. Choix du jeu : une rampe droite jusqu'au niveau de la chambre du roi (44 m),
+  // puis une rampe qui s'enroule sur les gradins. Les dernières assises montent au levier.
+  "rampe": {
+    "cote": "ouest", "largeur": 4, "pente": 3, "paniers_par_assise": 1,
+    "enveloppante": { "depart_assise": 14, "jusqu_a_assise": 42, "largeur": 3, "pente": 3 }
+  },
+
+  "techniques": { "equipage_traineau": 20, "equipes_selon_poids": true, "tonnes_par_haleur": 1.2, "vitesse_en_montee": 0.6, "bateau_periode_s": 3, "bateau_capacite": 30 },
+
+  // Coupe nord-sud, en mètres : y vers le sud depuis le centre, z vers le haut depuis la base.
+  // Cotes d'après Petrie et les relevés modernes, arrondies. Les vrais couloirs passent 7 à 8 m à l'est du centre.
+  "profil": {
+    "bloc_m": 5.007, "assise_m": 3.187, "sous_sol_m": 38,
+    "creusement": { "x": 0, "distance_nord": 2, "longueur": 9, "chambre_largeur": 4, "chambre_profondeur": 3, "secondes_par_case": 20 },
+    "salles": [
+      { "id": "descenderie", "nom": "Descenderie", "genre": "couloir", "y0": -101.8, "z0": 17, "y1": -7.8, "z1": -29.9, "hauteur": 1.2,
+        "texte": "Un boyau de 1 m de large et 1,20 m de haut, parfaitement droit sur plus de 100 m. On y travaille courbé, à la lampe." },
+      { "id": "souterraine", "nom": "Chambre souterraine", "genre": "brute", "y0": 1.1, "z0": -30.9, "y1": 9.5, "z1": -30.9, "hauteur": 4, "dans_la_roche": true,
+        "texte": "Taillée dans la roche à près de 30 m sous la base, puis laissée inachevée. Personne ne sait vraiment pourquoi." },
+      { "id": "couloir_bas", "nom": "Couloir de la chambre souterraine", "genre": "couloir", "y0": -7.8, "z0": -29.9, "y1": 1.1, "z1": -29.9, "hauteur": 1.0, "dans_la_roche": true,
+        "texte": "Les derniers mètres se font à plat, à quatre pattes." },
+      { "id": "puits", "nom": "Puits de service", "genre": "puits", "y0": -41, "z0": 21.5, "y1": -40.5, "z1": 5.7, "hauteur": 1.0,
+        "texte": "Un puits étroit relie la Grande Galerie à la descenderie. Il a sans doute servi à aérer, puis à sortir après la fermeture." },
+      { "id": "puits_bas", "nom": "Puits de service", "genre": "puits", "y0": -40.5, "z0": 5.7, "y1": -18, "z1": -24.4, "hauteur": 1.0,
+        "texte": "Il traverse la « grotte », une poche naturelle au sommet de la butte de roche, puis plonge vers la descenderie." },
+      { "id": "couloir_montant", "nom": "Couloir ascendant", "genre": "couloir", "y0": -76.8, "z0": 4.5, "y1": -41.5, "z1": 21.8, "hauteur": 1.2,
+        "texte": "39 m de montée raide. Trois bouchons de granit en ferment encore l'entrée." },
+      { "id": "couloir_reine", "nom": "Couloir horizontal", "genre": "couloir", "y0": -41.5, "z0": 21.6, "y1": -2.6, "z1": 21.4, "hauteur": 1.2,
+        "texte": "Il mène à la chambre dite de la Reine, juste sous la pointe de la pyramide." },
+      { "id": "reine", "nom": "Chambre dite de la Reine", "genre": "chambre_chevrons", "y0": -2.6, "z0": 21.2, "y1": 2.6, "z1": 21.2, "hauteur": 6.2,
+        "texte": "Aucune reine n'y a reposé : le nom vient de visiteurs bien plus tardifs. Son plafond en chevrons renvoie le poids sur les côtés." },
+      { "id": "galerie", "nom": "Grande Galerie", "genre": "galerie", "y0": -41.5, "z0": 21.8, "y1": 0.4, "z1": 42.6, "hauteur": 8.6,
+        "texte": "Près de 47 m de long et 8,60 m de haut. Sept rangs de pierre débordent chacun un peu plus que le précédent, jusqu'à se toucher presque." },
+      { "id": "antichambre", "nom": "Antichambre des herses", "genre": "granit", "y0": 1.8, "z0": 43, "y1": 5.0, "z1": 43, "hauteur": 3.8,
+        "texte": "Trois lourdes herses de granit descendaient dans des rainures pour fermer le passage après l'enterrement." },
+      { "id": "seuil", "nom": "Passage de granit", "genre": "couloir", "y0": 0.4, "z0": 43, "y1": 8.6, "z1": 43, "hauteur": 1.1,
+        "texte": "Le dernier passage avant la chambre du roi." },
+      { "id": "roi", "nom": "Chambre du Roi", "genre": "granit", "y0": 8.6, "z0": 43, "y1": 13.8, "z1": 43, "hauteur": 5.8,
+        "texte": "10,50 m sur 5,20 m, tout en granit d'Assouan. Neuf dalles, environ 400 tonnes à elles toutes, forment le plafond. Le sarcophage est plus large que l'entrée : il a été posé avant le toit." },
+      { "id": "decharge", "nom": "Chambres de décharge", "genre": "decharge", "y0": 8.6, "z0": 50, "y1": 13.8, "z1": 50, "hauteur": 14,
+        "texte": "Cinq chambres basses superposées, coiffées de chevrons. Des équipes d'ouvriers y ont laissé leurs noms peints en rouge, avec celui de Khéops." },
+      { "id": "conduit_nord", "nom": "Conduit nord", "genre": "conduit", "y0": 8.6, "z0": 44, "y1": -50.8, "z1": 82, "hauteur": 0.25,
+        "texte": "Un conduit d'une vingtaine de centimètres de côté traverse toute la maçonnerie. Aération, ou chemin vers les étoiles du nord : on en discute." },
+      { "id": "conduit_sud", "nom": "Conduit sud", "genre": "conduit", "y0": 13.8, "z0": 44, "y1": 51.2, "z1": 81.4, "hauteur": 0.25,
+        "texte": "Le jumeau du conduit nord, tourné vers le ciel du sud." }
+    ]
+  },
+
+  // À l'est : les trois pyramides des reines (environ 47 m de côté) et le temple funéraire.
+  "annexes": [
+    { "genre": "temple_north", "x": 24, "y": 2, "largeur": 2, "profondeur": 2 },
+    { "genre": "pyramide", "x": 25, "y": 5, "largeur": 5, "profondeur": 5 },
+    { "genre": "pyramide", "x": 25, "y": 11, "largeur": 5, "profondeur": 5 },
+    { "genre": "pyramide", "x": 25, "y": 17, "largeur": 5, "profondeur": 5 }
+  ],
+
+  "phases": [
+    { "id": "socle", "nom": "Le socle, autour du rocher", "type": "assises", "jusqu_a_assise": 2,
+      "description": "Les premières assises enferment une butte de roche laissée au centre : autant de pierre à ne pas transporter." },
+    { "id": "reine", "nom": "Chambre dite de la Reine", "type": "assises", "jusqu_a_assise": 8,
+      "description": "Les couloirs se bâtissent en même temps que les assises, à ciel ouvert. Ouvrez la pyramide (C) pour les voir." },
+    { "id": "galerie", "nom": "La Grande Galerie", "type": "assises", "jusqu_a_assise": 13, "exige": ["encorbellement"],
+      "description": "Sept rangs de pierre en surplomb. La rampe droite atteint sa plus grande hauteur, et le premier granit arrive d'Assouan." },
+    { "id": "roi", "nom": "Chambre du Roi", "type": "assises", "jusqu_a_assise": 20, "exige": ["rampe_enveloppante", "chambres_decharge"],
+      "description": "Une chambre de granit et cinq chambres de décharge. La rampe commence à s'enrouler autour de la pyramide." },
+    { "id": "ciel", "nom": "Vers le ciel", "type": "assises", "jusqu_a_assise": 42,
+      "description": "Les assises rétrécissent, mais chaque pierre fait presque le tour du monument avant d'arriver." },
+    { "id": "pointe", "nom": "Les dernières pierres", "type": "assises", "jusqu_a_assise": 45, "exige": ["leviers", "face_en_biais"],
+      "description": "Plus de place pour une rampe : les derniers blocs montent au levier, d'un gradin à l'autre, jusqu'au pyramidion." },
+    { "id": "ravalement", "nom": "Le ravalement, du sommet vers la base", "type": "demontage_rampe",
+      "description": "Les maçons taillent le parement en biais en descendant. La rampe disparaît sous eux, et les faces lisses apparaissent." },
+    { "id": "acheve", "nom": "Horizon de Khéops", "type": "acheve", "description": "C'est le nom antique de la pyramide. Elle restera l'édifice le plus haut du monde pendant près de 3 800 ans." }
+  ]
+}

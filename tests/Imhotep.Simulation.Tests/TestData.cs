@@ -26,9 +26,19 @@ public static class TestData
     public static string MonumentJson(string id) => File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "monuments", id + ".json"));
 
     public static MonumentDefinition Djeser => MonumentDefinition.FromJson(MonumentJson("djeser"));
+    /// <summary>Première maquette de Djéser (1 328 blocs, sans échelle) : rapide à bâtir, elle sert aux règles générales du chantier.</summary>
+    public static string ModelJson => File.ReadAllText(Path.Combine(RepoRoot, "tests", "Imhotep.Simulation.Tests", "maquettes", "djeser_maquette.json"));
+    public static MonumentDefinition Model => MonumentDefinition.FromJson(ModelJson);
     public static MonumentDefinition Benchmark => MonumentDefinition.FromJson(MonumentJson("djeser_benchmark"));
 
     public static SkillCatalogue Skills => SkillCatalogue.FromJson(File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "connaissances.json")));
 
-    public static SimConfig Small => new() { Monument = Djeser, Skills = Skills, Workers = 120, Seed = 42 };
+    public static MonumentDefinition Kheops => MonumentDefinition.FromJson(MonumentJson("kheops"));
+    public static SkillCatalogue KheopsSkills => SkillCatalogue.FromJson(File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "connaissances_kheops.json")));
+    public static SimConfig KheopsSite => new SimConfig { Monument = Kheops, Skills = KheopsSkills, Seed = 42 }.WithMonumentCrew();
+
+    /// <summary>Le Djéser du jeu, à l'échelle réelle, avec ses effectifs.</summary>
+    public static SimConfig DjeserSite(uint seed, float prebuilt = 0) => new SimConfig { Monument = Djeser, Skills = Skills, Seed = seed, PrebuiltFraction = prebuilt }.WithMonumentCrew();
+
+    public static SimConfig Small => new() { Monument = Model, Skills = Skills, Workers = 120, Seed = 42 };
 }

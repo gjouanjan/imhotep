@@ -24,7 +24,7 @@ public class MonumentTests
     [Fact]
     public void Djeser_grandit_en_trois_projets_jusqu_a_six_gradins_et_1328_blocs()
     {
-        var plan = new MonumentPlan(TestData.Djeser, 100, 80);
+        var plan = new MonumentPlan(TestData.Model, 100, 80);
         Assert.Equal(new[] { 2, 8, 12 }, plan.Stages.Select(s => s.Count));
         Assert.Equal(22, plan.Courses.Count);
         Assert.Equal(1328, plan.TotalBlocks);
@@ -54,7 +54,7 @@ public class MonumentTests
     [Fact]
     public void Un_projet_qui_deborde_du_suivant_est_refuse()
     {
-        var json = TestData.MonumentJson("djeser").Replace("\"decalage_x\": 6", "\"decalage_x\": 4");
+        var json = TestData.ModelJson.Replace("\"decalage_x\": 6", "\"decalage_x\": 4");
         var e = Assert.Throws<MonumentDefinitionException>(() => MonumentDefinition.FromJson(json));
         Assert.Contains(e.Errors, m => m.Contains("déborde du projet suivant"));
     }
@@ -71,7 +71,7 @@ public class MonumentTests
     [Fact]
     public void Une_definition_incoherente_est_refusee_avec_des_messages_clairs()
     {
-        var json = TestData.MonumentJson("djeser")
+        var json = TestData.ModelJson
             .Replace("\"largeur\": 16", "\"largeur\": 15")
             .Replace("\"coeur\": \"calcaire_local\"", "\"coeur\": \"basalte\"");
         var e = Assert.Throws<MonumentDefinitionException>(() => MonumentDefinition.FromJson(json));
@@ -89,7 +89,7 @@ public class MonumentTests
         Assert.True(site.RampReaches(0));
         Assert.False(site.RampReaches(1)); // pas de rampe au départ
         // Profil : la colonne du sommet est à la hauteur visée, puis on descend d'une assise tous les « pente » blocs.
-        int run = TestData.Djeser.Ramp.Run;
+        int run = TestData.Model.Ramp.Run;
         int xt = site.TopColumnFor(3);
         Assert.Equal(3, site.RampProfile(3, xt));
         Assert.Equal(2, site.RampProfile(3, xt - run));
