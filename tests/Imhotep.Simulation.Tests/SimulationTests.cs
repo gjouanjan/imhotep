@@ -31,7 +31,7 @@ public class SimulationTests
             Assert.Equal(arr.Count(v => v >= 0), arr.Where(v => v >= 0).Distinct().Count());
         // Chaque traîneau en mission porte ou a réservé son bloc.
         for (int s = 0; s < sim.Sledges.Count; s++)
-            if (sim.Sledges.Job[s] != SledgeJob.None) Assert.Equal(s, b.Holder[sim.Sledges.Block[s]]);
+            if (sim.Sledges.Job[s] is SledgeJob.ToYard or SledgeJob.ToSite) Assert.Equal(s, b.Holder[sim.Sledges.Block[s]]);
     }
 
     [Fact]
@@ -63,6 +63,9 @@ public class SimulationTests
         // Tous les blocs de parement ont été dressés, la rampe a été démontée, la phase finale est atteinte.
         for (int i = 0; i < sim.Blocks.Count; i++) Assert.Equal(sim.Blocks.Casing[i] ? BlockState.Finished : BlockState.Placed, sim.Blocks.State[i]);
         Assert.False(sim.Site.RampHasFill());
+        // Haleurs, maçons et traîneaux sont redescendus avant le démontage de la rampe.
+        Assert.DoesNotContain(Enumerable.Range(0, sim.Workers.Count), i => sim.Workers.Role[i] != Role.RampBuilder && sim.IsWorkerOnMonument(i));
+        Assert.DoesNotContain(Enumerable.Range(0, sim.Sledges.Count), s => sim.Site.InElevatedZone(sim.Sledges.X[s], sim.Sledges.Y[s]));
         Assert.Equal("acheve", sim.CurrentPhase().phase.Id);
         Assert.True(maxRamp > 10, "la rampe doit avoir été élevée");
         Assert.True(servedWhenCourse3 >= 3, "l'assise 4 n'a pu commencer qu'avec une rampe assez haute");
@@ -122,6 +125,19 @@ public class SimulationTests
         int placed = sim.Blocks.PlacedCount;
         for (int t = 0; t < 20 * 240; t++) sim.Step();
         Assert.True(sim.Blocks.PlacedCount > placed);
+    }
+
+    [Fact]
+    public void Les_haleurs_renvoyes_quittent_leur_traineau_sans_perdre_de_bloc()
+    {
+        var sim = new Simulation(Small);
+        for (int t = 0; t < 20 * 60; t++) sim.Step();
+        int haulers = sim.CountRole(Role.Hauler);
+        for (int k = 0; k < haulers; k++) Assert.True(sim.RequestRoleChange(Role.Hauler, Role.Reserve));
+        for (int t = 0; t < 20 * 180; t++) sim.Step();
+        Assert.Equal(0, sim.CountRole(Role.Hauler));
+        Assert.DoesNotContain(sim.LooseBlocks, b => sim.Blocks.State[b] == BlockState.Hauling);
+        Assert.All(Enumerable.Range(0, sim.Sledges.Count), s => Assert.Equal(0, sim.Sledges.CrewCount(s)));
     }
 
     [Fact]

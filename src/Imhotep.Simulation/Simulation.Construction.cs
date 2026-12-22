@@ -142,6 +142,7 @@ public sealed partial class Simulation
         for (int s = 0; s < sl.Count && pool.Count > 0; s++)
         {
             if (sl.State[s] != SledgeState.Idle) continue;
+            if (Site.AllPlaced && !Site.InElevatedZone(sl.X[s], sl.Y[s])) continue; // plus de transport à prévoir
             for (int k = 0; k < sl.CrewSize && pool.Count > 0; k++)
             {
                 if (sl.CrewOf(s, k) >= 0) continue;
@@ -165,6 +166,54 @@ public sealed partial class Simulation
         return true;
     }
 
+    /// <summary>Au moins un haleur, et tous ceux de l'équipage sont en place.</summary>
+    private bool CrewPresent(int s)
+    {
+        for (int k = 0; k < Sledges.CrewSize; k++)
+        {
+            int i = Sledges.CrewOf(s, k);
+            if (i >= 0 && Workers.State[i] != WorkerState.InTeam) return false;
+        }
+        return Sledges.CrewCount(s) > 0;
+    }
+
+    /// <summary>Une équipe sans mission ne reste pas sur le monument : elle ramène son traîneau à vide près de l'entrepôt.</summary>
+    private void SendDown(int s)
+    {
+        var sl = Sledges;
+        if (!Site.InElevatedZone(sl.X[s], sl.Y[s])) return;
+        sl.Job[s] = SledgeJob.Return;
+        sl.State[s] = SledgeState.ToDrop;
+        var (x, y) = ParkSpot(s);
+        GoTo(sl, s, x, y, Station.Yard);
+    }
+
+    /// <summary>
+    /// Monument posé : les ouvriers libres redescendent par la rampe avant son démontage.
+    /// Retourne true si l'ouvrier est en train de redescendre.
+    /// </summary>
+    private bool UpdateDescent(int i, float dt)
+    {
+        var w = Workers;
+        if (!Site.AllPlaced || w.Role[i] is Role.Digger or Role.RampBuilder or Role.Reserve) return false;
+        if (w.State[i] == WorkerState.Walking)
+        {
+            if (Move(w, i, w.Speed[i], dt)) BecomeIdle(i);
+            return true;
+        }
+        if (w.State[i] != WorkerState.Idle || !IsWorkerOnMonument(i)) return false;
+        w.State[i] = WorkerState.Walking;
+        GoTo(w, i, Site.EntryCenterX - 2f - i % 8, Site.EntryCenterY - 2f + i % 4, Station.RampFoot);
+        return true;
+    }
+
+    private bool AnyoneStillUp()
+    {
+        for (int i = 0; i < Workers.Count; i++)
+            if (Workers.Role[i] != Role.RampBuilder && IsWorkerOnMonument(i)) return true;
+        return false;
+    }
+
     private readonly List<int> _readyForSite = new();
     private readonly List<int> _waitingCut = new();
 
@@ -173,7 +222,8 @@ public sealed partial class Simulation
         var sl = Sledges;
         bool anyReadyTeam = false;
         for (int s = 0; s < sl.Count; s++)
-            if (sl.State[s] == SledgeState.Idle && sl.Job[s] == SledgeJob.None && TeamReady(s)) { anyReadyTeam = true; break; }
+            if (sl.State[s] == SledgeState.Idle && sl.Job[s] == SledgeJob.None && TeamReady(s)) anyReadyTeam = true;
+            else if (Site.AllPlaced && sl.State[s] == SledgeState.Idle && CrewPresent(s)) SendDown(s); // même une équipe réduite redescend
         if (!anyReadyTeam) return;
 
         int course = Site.CurrentCourse;
@@ -200,7 +250,11 @@ public sealed partial class Simulation
             bool canSite = siteK < _readyForSite.Count;
             int freeSlot = FreeYardSlot();
             bool canYard = cutK < _waitingCut.Count && freeSlot >= 0;
-            if (!canSite && !canYard) return;
+            if (!canSite && !canYard)
+            {
+                SendDown(s);
+                continue;
+            }
             // Priorité d'approvisionnement : on équilibre l'acheminement vers l'assise et le déblaiement des fronts.
             bool site = canSite && (!canYard || toSite <= toYard);
             int b;
@@ -302,6 +356,11 @@ public sealed partial class Simulation
                 case SledgeState.ToDrop:
                 {
                     int b = sl.Block[s];
+                    if (b < 0) // retour à vide
+                    {
+                        if (Move(sl, s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Idle; sl.Job[s] = SledgeJob.None; }
+                        break;
+                    }
                     float load = MathF.Min(1f, sl.CrewSize * tech.TonsPerHauler / MathF.Max(0.1f, Blocks.WeightTons[b]));
                     float ahead = Site.SurfaceHeight(sl.X[s] + sl.DirX[s] * 0.5f, sl.Y[s] + sl.DirY[s] * 0.5f);
                     float slope = ahead > sl.Z[s] + 0.05f ? tech.UphillFactor : 1f;
@@ -409,7 +468,14 @@ public sealed partial class Simulation
                 }
                 break;
             case WorkerState.InTeam:
-                break; // positionné par son traîneau
+                // Positionné par son traîneau ; une équipe sans mission laisse partir un haleur réaffecté.
+                int sledge = w.Task[i];
+                if (w.PendingRole[i] != NoPendingRole && Sledges.Job[sledge] == SledgeJob.None)
+                {
+                    for (int k = 0; k < Sledges.CrewSize; k++) if (Sledges.CrewOf(sledge, k) == i) Sledges.SetCrew(sledge, k, -1);
+                    ApplyRole(i, (Role)w.PendingRole[i]);
+                }
+                break;
             default:
                 UpdateHeight(w, i, dt);
                 break;
@@ -583,6 +649,7 @@ public sealed partial class Simulation
         int loads = Config.Monument.Ramp.LoadsPerCourse;
         if (dismantle)
         {
+            if (AnyoneStillUp()) return -1; // tout le monde redescend d'abord
             for (int c = Site.RampColumns - 1; c >= 0; c--)
             {
                 int left = (Site.RampTop[c] - Site.RampBase[c]) * loads - Site.RampProgress[c];
@@ -797,7 +864,6 @@ public sealed partial class Simulation
             if (Workers.Role[i] == Role.RampBuilder && Workers.Task[i] >= 0 && Workers.State[i] is WorkerState.ToHeap
                     or WorkerState.Filling or WorkerState.ToRampColumn or WorkerState.Tipping or WorkerState.ToRampDig or WorkerState.Excavating)
                 Site.RampAssigned[Workers.Task[i]]++;
-        _dismantleStarted = Site.AllPlaced;
     }
 
     internal (int quarry, int boat, bool dismantle) Cursors => (_nextQuarryBlock, _nextBoatBlock, _dismantleStarted);

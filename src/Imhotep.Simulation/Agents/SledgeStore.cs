@@ -10,7 +10,7 @@ public enum SledgeState : byte
 }
 
 /// <summary>Mission d'un traîneau (§8.5 : priorités d'approvisionnement).</summary>
-public enum SledgeJob : byte { None = 0, ToYard = 1, ToSite = 2 }
+public enum SledgeJob : byte { None = 0, ToYard = 1, ToSite = 2, Return = 3 }
 
 /// <summary>
 /// Traîneaux de bois tirés par une équipe de haleurs. L'équipe reste attachée au traîneau

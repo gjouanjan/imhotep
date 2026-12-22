@@ -14,13 +14,15 @@ namespace Imhotep.Game;
 public partial class ConstructionHud : CanvasLayer
 {
     private Main _main = null!;
-    private Label _title = null!, _phase = null!, _phaseDesc = null!, _course = null!, _details = null!, _why = null!, _speed = null!;
+    private Label _title = null!, _place = null!, _phase = null!, _phaseDesc = null!, _course = null!, _details = null!, _why = null!, _speed = null!;
     private ProgressBar _progress = null!;
     private PanelContainer _inspector = null!;
     private Label _inspectorText = null!;
     private PanelContainer _banner = null!;
     private readonly Dictionary<Role, Label> _roleCounts = new();
     private double _refresh;
+    private Simulation.Simulation? _doneSim;
+    private float _doneAt;
 
     private static readonly Color Parchment = new("e6d5b8", 0.94f);
     private static readonly Color InkColor = new("2b1f16");
@@ -32,20 +34,23 @@ public partial class ConstructionHud : CanvasLayer
 
     public override void _Ready()
     {
-        var panel = Panel(new Vector2(-392, 8));
+        var panel = Panel(Vector2.Zero);
         panel.AnchorLeft = panel.AnchorRight = 1;
-        panel.CustomMinimumSize = new Vector2(384, 0);
+        panel.GrowHorizontal = Control.GrowDirection.Begin;
+        panel.OffsetLeft = panel.OffsetRight = -8;
+        panel.OffsetTop = 8;
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 4);
         panel.AddChild(box);
         AddChild(panel);
 
-        _title = AddLabel(box, 17);
-        _phase = AddLabel(box, 15);
+        _title = AddLabel(box, 17, wrap: true);
+        _place = AddLabel(box, 12, wrap: true);
+        _phase = AddLabel(box, 15, wrap: true);
         _phaseDesc = AddLabel(box, 12, wrap: true);
         _progress = new ProgressBar { MinValue = 0, MaxValue = 1, Step = 0.001, ShowPercentage = true, CustomMinimumSize = new Vector2(0, 18) };
         box.AddChild(_progress);
-        _course = AddLabel(box, 13);
+        _course = AddLabel(box, 13, wrap: true);
         _details = AddLabel(box, 13, wrap: true);
         var whyTitle = AddLabel(box, 13);
         whyTitle.Text = "Pourquoi ça ralentit ?";
@@ -74,7 +79,8 @@ public partial class ConstructionHud : CanvasLayer
 
         _inspector = Panel(Vector2.Zero);
         _inspector.AnchorTop = _inspector.AnchorBottom = 1;
-        _inspector.OffsetTop = -190; _inspector.OffsetLeft = 8;
+        _inspector.GrowVertical = Control.GrowDirection.Begin;
+        _inspector.OffsetTop = _inspector.OffsetBottom = -8; _inspector.OffsetLeft = 8;
         _inspector.CustomMinimumSize = new Vector2(360, 0);
         _inspectorText = AddLabel(_inspector, 13);
         _inspector.Visible = false;
@@ -82,8 +88,8 @@ public partial class ConstructionHud : CanvasLayer
 
         _banner = Panel(Vector2.Zero);
         _banner.AnchorLeft = _banner.AnchorRight = 0.5f;
-        _banner.AnchorTop = _banner.AnchorBottom = 0.5f;
-        _banner.OffsetLeft = -230; _banner.OffsetTop = -40;
+        _banner.OffsetTop = _banner.OffsetBottom = 48;
+        _banner.GrowHorizontal = Control.GrowDirection.Both;
         var bannerText = AddLabel(_banner, 22);
         bannerText.HorizontalAlignment = HorizontalAlignment.Center;
         bannerText.CustomMinimumSize = new Vector2(460, 0);
@@ -146,7 +152,8 @@ public partial class ConstructionHud : CanvasLayer
         var site = sim.Site;
         var plan = sim.Plan;
         var def = plan.Definition;
-        _title.Text = $"{def.Name}\n{def.Location} · {def.Period} · architecte : {def.Architect}";
+        _title.Text = def.Name;
+        _place.Text = $"{def.Location} · {def.Period} · architecte : {def.Architect}";
         var (pi, phase) = sim.CurrentPhase();
         _phase.Text = $"Phase {pi + 1}/{def.Phases.Count} : {phase.Name}";
         _phaseDesc.Text = phase.Description;
@@ -193,8 +200,11 @@ public partial class ConstructionHud : CanvasLayer
         _inspector.Visible = sel >= 0;
         if (sel >= 0) _inspectorText.Text = sim.DescribeBlock(sel);
 
-        _banner.Visible = sim.IsComplete;
-        if (sim.IsComplete)
-            _banner.GetNode<Label>("Texte").Text = $"{def.Name} est achevée !\n{sim.Blocks.Count} blocs posés en {(int)(sim.GameSeconds / 60)} min de jeu.";
+        bool complete = sim.IsComplete;
+        _why.AddThemeColorOverride("font_color", sim.Diagnostics.Count == 0 ? InkColor : Alert);
+        _banner.Visible = complete;
+        if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = sim.GameSeconds; } // le chronomètre s'arrête à l'achèvement
+        if (complete)
+            _banner.GetNode<Label>("Texte").Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {(int)(_doneAt / 60)} min de jeu.";
     }
 }

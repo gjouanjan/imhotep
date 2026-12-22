@@ -5,7 +5,7 @@ using Imhotep.Simulation.World;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Personnages : un Sprite2D par ouvrier ; une planche par métier (Godot regroupe les sprites d'une même texture).
+/// Personnages : un Sprite2D par ouvrier ; un atlas unique, un bloc de lignes par métier.
 /// Position interpolée entre deux ticks de simulation, hauteur (rampe, assises) comprise.
 ///
 /// Tri en profondeur : la clé de tri (position Y du nœud) d'un personnage perché à la hauteur z est
@@ -23,8 +23,6 @@ public partial class WorkerRenderer : Node
 
     private WorkerStore _workers = null!;
     private Sprite2D[] _sprites = Array.Empty<Sprite2D>();
-    private Role[] _shownRole = Array.Empty<Role>();
-    private readonly Dictionary<Role, Texture2D> _sheets = new();
     private float _time;
     private long _frameIndex;
     private static readonly Vector2 BaseOffset = new(-ArtFactory.WorkerFrameW / 2f, -ArtFactory.WorkerFrameH + 4);
@@ -33,7 +31,7 @@ public partial class WorkerRenderer : Node
     public int AnimatedCount { get; private set; }
     public bool Underground { get; set; }
 
-    public static Texture2D SheetFor(Role r) => r switch
+    private static ImageTexture SheetFor(Role r) => r switch
     {
         Role.Quarryman => ArtFactory.WorkerSheet(new Color("d9d4c8"), new Color("9c3b2a"), new Color("7a7a7a")),
         Role.Hauler => ArtFactory.WorkerSheet(new Color("f4efe2"), new Color("2f5f9e"), new Color("6b6b6b")),
@@ -43,23 +41,31 @@ public partial class WorkerRenderer : Node
         _ => ArtFactory.WorkerSheet(new Color("e9dfc7"), new Color("1d1410"), new Color("6b6b6b")),
     };
 
+    /// <summary>Un seul atlas pour tous les métiers : les ouvriers partagent la même texture et se dessinent par lots.</summary>
+    private static ImageTexture BuildAtlas()
+    {
+        int w = ArtFactory.WorkerFrameW * ArtFactory.WorkerFrames, h = ArtFactory.WorkerFrameH * ArtFactory.WorkerRows;
+        var roles = Enum.GetValues<Role>();
+        var atlas = Image.CreateEmpty(w, h * roles.Length, false, Image.Format.Rgba8);
+        foreach (var r in roles) atlas.BlitRect(SheetFor(r).GetImage(), new Rect2I(0, 0, w, h), new Vector2I(0, (int)r * h));
+        return ImageTexture.CreateFromImage(atlas);
+    }
+
     public void Init(WorkerStore workers, Node2D ySortParent)
     {
         _workers = workers;
-        foreach (Role r in Enum.GetValues<Role>()) _sheets[r] = SheetFor(r);
+        var atlas = BuildAtlas();
         _sprites = new Sprite2D[workers.Count];
-        _shownRole = new Role[workers.Count];
         for (int i = 0; i < workers.Count; i++)
         {
             var s = new Sprite2D
             {
-                Texture = _sheets[workers.Role[i]],
+                Texture = atlas,
                 Hframes = ArtFactory.WorkerFrames,
-                Vframes = ArtFactory.WorkerRows,
+                Vframes = ArtFactory.WorkerRows * Enum.GetValues<Role>().Length,
                 Centered = false,
                 Offset = BaseOffset,
             };
-            _shownRole[i] = workers.Role[i];
             _sprites[i] = s;
             ySortParent.AddChild(s);
         }
@@ -102,7 +108,6 @@ public partial class WorkerRenderer : Node
                 continue;
             }
             if (!s.Visible) s.Visible = true;
-            if (_shownRole[i] != w.Role[i]) { _shownRole[i] = w.Role[i]; s.Texture = _sheets[w.Role[i]]; }
             float lift = z * (Iso.BlockLayerH + SortPerLayer);
             s.Position = ground + new Vector2(0, z * SortPerLayer);
             s.Offset = BaseOffset - new Vector2(0, lift);
@@ -135,7 +140,7 @@ public partial class WorkerRenderer : Node
                 row = ArtFactory.WorkerRow.Idle;
                 frame = (int)((_time * 3f + i * 0.21f) % ArtFactory.WorkerFrames);
             }
-            s.Frame = (int)row * ArtFactory.WorkerFrames + frame;
+            s.Frame = ((int)w.Role[i] * ArtFactory.WorkerRows + (int)row) * ArtFactory.WorkerFrames + frame;
             s.FlipH = w.Facing[i] < 0;
         }
         VisibleCount = visible;

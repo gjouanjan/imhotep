@@ -85,7 +85,7 @@ public partial class Benchmark : Node
         sb.AppendLine($"- Build : {(OS.IsDebugBuild() ? "debug (éditeur)" : "release (exporté)")}, Godot {Engine.GetVersionInfo()["string"]}");
         if (DisplayServer.GetName() == "headless")
             sb.AppendLine("- **Attention : exécution sans écran (headless), les FPS ne sont pas significatifs.**");
-        sb.AppendLine($"- Scène : {sim.Workers.Count} personnages, {sim.Sledges.Count} traîneaux, {sim.Blocks.Count} blocs dont {sim.Blocks.PlacedCount} posés, {_main.Blocks.ChunkCount} chunks, {sim.LooseBlocks.Count} blocs en circulation");
+        sb.AppendLine($"- Scène : {sim.Workers.Count} personnages, {sim.Sledges.Count} traîneaux, {sim.Blocks.Count} blocs dont {sim.Blocks.PlacedCount} posés, {_main.Blocks.SliceCount} tranches, {sim.LooseBlocks.Count} blocs en circulation");
         sb.AppendLine();
         sb.AppendLine();
         sb.AppendLine("| Plan | FPS moyen | FPS 1 % bas | Image moy. (ms) | Image max (ms) | Appels de dessin | Tick simu moy. (ms) | Persos visibles |");

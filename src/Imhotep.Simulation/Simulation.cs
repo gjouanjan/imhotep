@@ -232,15 +232,15 @@ public sealed partial class Simulation
         }
     }
 
+    /// <summary>Place de stationnement d'un traîneau : en rangs au sud de l'entrepôt.</summary>
+    private (float x, float y) ParkSpot(int k) => (Site.YardTiles.X0 + 0.5f + k % 10, Site.YardTiles.Y1 + 1.6f + k / 10 * 0.9f);
+
     private void SpawnSledges()
     {
         var s = Sledges;
-        var yard = Site.YardTiles;
         for (int k = 0; k < s.Count; k++)
         {
-            // Garés en rangs au sud de l'entrepôt.
-            float x = yard.X0 + 0.5f + (k % 10);
-            float y = yard.Y1 + 1.6f + (k / 10) * 0.9f;
+            var (x, y) = ParkSpot(k);
             s.Teleport(k, x, y);
             s.Speed[k] = 1.5f;
             s.DirX[k] = -1; s.DirY[k] = 0;
@@ -284,6 +284,7 @@ public sealed partial class Simulation
         UpdateSledges(dt);
         for (int i = 0; i < w.Count; i++)
         {
+            if (UpdateDescent(i, dt)) continue;
             switch (w.Role[i])
             {
                 case Role.Digger: UpdateDigger(i, dt); break;

@@ -1,10 +1,29 @@
-# IMHOTEP : micro-prototype technique
+# IMHOTEP : prototype Djéser
 
-Prototype de validation du choix **Godot 4.7 + C#** (section 16.3 du cahier des charges).
-Il ne s'agit pas encore du jeu : il mesure si le moteur tient la charge visée
-(60 FPS, 300 à 500 personnages animés, 5 000 à 15 000 blocs individualisés) sur un PC réel.
+Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
+de la pyramide à degrés de Djéser (664 blocs, 6 gradins). Moteur : **Godot 4.7 + C#**.
 
-![Monument de 15 000 blocs, zoom intermédiaire](docs/captures/monument_zoom_0.5.png)
+![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
+
+## Le chantier
+
+1. Les **carriers** extraient et taillent chaque bloc de cœur. Leurs éclats alimentent le tas de gravats.
+2. Le **bateau de Tourah** débarque les blocs de parement au quai.
+3. Les **haleurs** tirent les traîneaux jusqu'à l'entrepôt, puis jusqu'à l'assise en cours. Un bloc lourd ou une montée les ralentit.
+4. Les **remblayeurs** élèvent la rampe. Une assise ne démarre que si la précédente est finie et si la rampe l'atteint.
+5. Les **maçons** ajustent et posent chaque bloc, puis dressent le parement.
+6. Le monument posé, tout le monde redescend et la rampe est démontée.
+
+Le panneau de droite montre la phase, les stocks et **pourquoi ça ralentit**, et permet de répartir les ouvriers
+par métier. Un clic gauche sur un bloc ouvre sa fiche (pierre, poids, destination, état, qualité).
+
+![Rampe et fiche d'un bloc](docs/captures/rampe.png)
+
+## Ajouter un monument
+
+Copier `game/data/monuments/djeser.json`, changer les valeurs (base, gradins, matériaux, rampe, phases) et lancer avec
+`-- --monument <nom du fichier>`. Le fichier est validé au chargement, avec des messages en français.
+Limites actuelles : monuments à gradins rectangulaires, rampe côté ouest.
 
 ## Ce que le prototype contient
 
@@ -12,9 +31,9 @@ Il ne s'agit pas encore du jeu : il mesure si le moteur tient la charge visée
 | --- | --- |
 | Rendu isométrique 2:1, tuile 128 × 64 | `TileMapLayer` en losange, projection unique dans `game/scripts/Iso.cs` |
 | Caméra et zoom multi-niveaux | `IsoCamera` : zoom de 0,12 à 3, déplacement clavier et clic milieu |
-| 500 personnages animés | `Sprite2D` sur une planche commune, interpolés entre deux ticks, culling hors écran, animation allégée en vue éloignée |
-| 15 000 blocs individualisés | Données compactes (`BlockStore`), dessin par lots `MultiMeshInstance2D` (un lot par chunk de 8 × 8 blocs) |
-| Pathfinding | Champs de flux partagés pour les porteurs, A* multi-niveaux pour les creuseurs, budget de calculs par tick |
+| 500 personnages animés | `Sprite2D` sur un atlas commun, interpolés entre deux ticks, masqués hors écran, animation allégée en vue éloignée |
+| 15 000 blocs individualisés | Données compactes (`BlockStore`), dessin par lots `MultiMeshInstance2D` (un lot par tranche de profondeur, tri exact avec les personnages) |
+| Pathfinding | Champs de flux partagés en surface, A* multi-niveaux pour les terrassiers, budget de calculs par tick |
 | Plusieurs couches | Surface et souterrain reliés par un puits ; la galerie se creuse case par case |
 | Simulation indépendante du rendu | Bibliothèque C# pure (`src/Imhotep.Simulation`), tick fixe 20 Hz, graine aléatoire |
 | Sauvegarde | Binaire versionné, compressé, SHA-256, écriture atomique, 3 sauvegardes auto tournantes |
@@ -49,9 +68,10 @@ docs/captures/                 Captures du prototype
 | Molette | Zoom |
 | ZQSD, WASD ou flèches, clic milieu | Déplacer la caméra |
 | Tab | Vue surface ou souterrain |
-| Espace, 1, 2, 3 | Pause et vitesses |
+| Espace, 1, 2, 3, 4 | Pause et vitesses ×1, ×2, ×3, ×5 |
+| Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
-| F3 | Masquer le panneau de mesures |
+| F3 | Afficher ou masquer le panneau de mesures |
 
 ## Le panthéon du savoir
 
@@ -96,7 +116,7 @@ Le benchmark enchaîne 4 plans de caméra (vue d'ensemble, monument, porteurs en
 désactive la synchro verticale pour mesurer la marge réelle, puis écrit un rapport Markdown dans :
 `%APPDATA%\Godot\app_userdata\Imhotep - prototype technique\bench\`.
 
-Options : `--workers 500 --blocks 15000 --placed 0.8 --seed 1234`.
+Options : `--monument djeser_benchmark --workers 500 --sledges 60 --prebuilt 0.8 --seed 1234`.
 
 **Important :** lancé depuis l'éditeur, le jeu tourne en build *debug*, plus lent. Pour la mesure de référence,
 exporter le jeu (menu Projet > Exporter > Windows Desktop ; Godot propose de télécharger les modèles d'export,
@@ -108,12 +128,13 @@ gratuits) et lancer `build/windows/Imhotep.exe -- --bench 40`.
 dotnet test tests/Imhotep.Simulation.Tests
 ```
 
-12 tests : contournement d'obstacles, passage surface/souterrain par le puits, champs de flux, pose des blocs,
-creusement, déterminisme (même graine, même partie), sauvegarde exacte, reprise identique après chargement,
-refus d'un fichier corrompu, écriture atomique, et budget de performance (500 personnages, 15 000 blocs).
+19 tests, dont : construction de Djéser du premier bloc au démontage de la rampe, réaffectation des ouvriers, validation
+des fichiers JSON, déterminisme, sauvegarde exacte et reprise identique, refus d'un fichier corrompu, budget de performance.
 Ils tournent aussi automatiquement sur GitHub à chaque push.
 
 ## Résultats sur le PC de référence (20/12/2026)
+
+**Mesures du micro-prototype, antérieures au système de construction : à refaire avec `--bench 40`.**
 
 HP EliteBook 850 G8 : i5-1145G7, Intel Iris Xe intégrée, 16 Go, Windows 11. Build release exportée,
 OpenGL Compatibility, fenêtre 1600 × 900, 500 personnages et 15 000 blocs, 40 s.
@@ -143,9 +164,8 @@ Ces chiffres valident la partie processeur ; les FPS doivent être mesurés sur 
 
 ## Limites connues et suites prévues
 
-- Tri de profondeur blocs/personnages au niveau du chunk : un personnage collé à un flanc du monument peut
-  être mal ordonné sur quelques pixels. À affiner si le défaut se voit avec les vrais sprites.
-- Les porteurs ne s'évitent pas encore (pas de collisions entre personnages) et posent les blocs depuis le pied du monument :
-  rampes et montée des blocs viendront avec le système de construction.
+- Les personnages et traîneaux ne s'évitent pas encore : ils peuvent se superposer.
+- Sprites, sons et interface sont provisoires.
+- Les sauvegardes du micro-prototype (version 1) ne sont pas relues.
 - Pathfinding hiérarchique (HPA*) à ajouter quand la carte grandira ; le A* actuel suffit à 128 × 128.
 - Sauvegarde écrite à la main pour rester sans dépendance ; passage prévu à MessagePack-CSharp (MIT).
