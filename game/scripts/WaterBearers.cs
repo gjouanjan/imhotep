@@ -51,9 +51,9 @@ public partial class WaterBearers : Node
         }
     }
 
-    public void UpdateSprites(float alpha, double delta, Rect2 visibleWorldRect, bool surface, int gameSpeed)
+    public void UpdateSprites(float alpha, double delta, Rect2 visibleWorldRect, bool surface, float pace)
     {
-        float dt = Mathf.Min((float)delta, 0.1f) * gameSpeed;
+        float dt = Mathf.Min((float)delta, 0.1f) * pace;
         for (int k = 0; k < _wet.Length; k++)
         {
             if (_wetAge[k] <= 0f) continue;

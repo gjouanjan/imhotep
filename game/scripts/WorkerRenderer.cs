@@ -141,8 +141,8 @@ public partial class WorkerRenderer : Node
     /// <summary>Dans une tombe, on travaille la paroi du fond : à gauche ou à droite, vu de trois quarts dos.</summary>
     private static int WallSide(int i) => i % 2 == 0 ? 3 : 5;
 
-    /// <summary>« gameSpeed » règle la cadence : les gestes s'arrêtent quand le jeu est en pause.</summary>
-    public void UpdateSprites(float alpha, double delta, Rect2 visibleWorldRect, float zoom, int gameSpeed = 1)
+    /// <summary>« gameSpeed » règle la cadence des gestes, qui s'arrêtent en pause ; « pace », la vitesse des déplacements.</summary>
+    public void UpdateSprites(float alpha, double delta, Rect2 visibleWorldRect, float zoom, int gameSpeed = 1, float? pace = null)
     {
         _time += (float)delta * Math.Min(gameSpeed, 3);
         _frameIndex++;
@@ -151,7 +151,7 @@ public partial class WorkerRenderer : Node
         var w = _workers;
         var cull = visibleWorldRect.Grow(96);
         int level = Underground ? Grid.Underground : Grid.Surface;
-        if (gameSpeed > 0) Crowd.Update((float)delta * gameSpeed, level);
+        if (gameSpeed > 0) Crowd.Update((float)delta * (pace ?? gameSpeed), level);
 
         for (int i = 0; i < w.Count; i++)
         {

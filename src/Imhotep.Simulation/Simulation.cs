@@ -32,6 +32,15 @@ public sealed partial class Simulation
 
     /// <summary>Vitesse de jeu : 0 = pause, 1, 2, 3, 5 (§19.1).</summary>
     public int Speed { get; set; } = 1;
+    /// <summary>Secondes réelles racontées par une seconde de simulation : 1, ou 14 environ à l'échelle réelle.</summary>
+    public float RealTimeRatio => Config.Monument.BlockMeters is { } side ? GamePace.RealTimeRatio(WalkTiles * 2f * side) : 1f;
+    private const float WalkTiles = 1.9f;        // marche moyenne, en tuiles par seconde
+    /// <summary>Secondes de simulation par seconde réelle, à la vitesse choisie.</summary>
+    public float Pace => Speed / RealTimeRatio;
+    /// <summary>Paliers de vitesse proposés au joueur.</summary>
+    public int[] SpeedLevels => Config.Monument.BlockMeters.HasValue ? GamePace.RealTimeLevels : GamePace.PlainLevels;
+    /// <summary>Durée du chantier telle que le joueur la lit : du temps réel à l'échelle réelle.</summary>
+    public double SiteSeconds => GameSeconds * RealTimeRatio;
 
     public float TickSeconds => 1f / Config.TickRate;
     public float GameSeconds => Tick * TickSeconds;
@@ -343,9 +352,9 @@ public sealed partial class Simulation
     public float Advance(double realDeltaSeconds)
     {
         if (Speed <= 0) return 1f;
-        _accumulator += realDeltaSeconds * Speed;
+        _accumulator += realDeltaSeconds * Pace;
         int steps = 0;
-        int maxSteps = 4 * Math.Max(1, Speed);
+        int maxSteps = GamePace.MaxSteps(Pace);
         while (_accumulator >= TickSeconds && steps < maxSteps)
         {
             Step();

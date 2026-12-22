@@ -127,7 +127,7 @@ public partial class ConstructionHud : CanvasLayer
     public override void _Process(double delta)
     {
         var sim = _main.Sim;
-        _speed.Text = sim.Speed == 0 ? "⏸ Pause" : $"Vitesse ×{sim.Speed} (touches 1 à 6)   ·   {Duration(sim.GameSeconds)}";
+        _speed.Text = sim.Speed == 0 ? "⏸ Pause" : $"Vitesse ×{sim.Speed} (touches 1 à {sim.SpeedLevels.Length})   ·   {Duration(sim.SiteSeconds)}";
         _refresh -= delta;
         if (_refresh > 0) return;
         _refresh = 0.25;
@@ -201,7 +201,7 @@ public partial class ConstructionHud : CanvasLayer
         }
         _announce -= 0.25;
         _banner.Visible = (complete || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
-        if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = sim.GameSeconds; } // le chronomètre s'arrête à l'achèvement
+        if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = (float)sim.SiteSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
             _banner.GetNode<Label>("Texte").Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {Duration(_doneAt)} de chantier.";
     }

@@ -302,10 +302,10 @@ public partial class Main : Node2D, IMonumentScene
         float zoom = Camera.Zoom.X;
         _entities.TextureFilter = SpriteBank.FilterFor(zoom);
         Workers.Celebrate = Sim.IsComplete;
-        Workers.UpdateSprites(_alpha, delta, view, zoom, Sim.Speed);
+        Workers.UpdateSprites(_alpha, delta, view, zoom, Sim.Speed, Sim.Pace);
         Logistics.UpdateSprites(_alpha, view, zoom);
-        _water.UpdateSprites(_alpha, delta, view, !_underground, Sim.Speed);
-        Scenery.Refresh(delta, view, Sim.Speed);
+        _water.UpdateSprites(_alpha, delta, view, !_underground, Sim.Pace);
+        Scenery.Refresh(delta, view, Sim.Speed, Sim.Pace);
         _ground.Refresh(delta, view, zoom, Sim.Speed);
         Cutaway?.Refresh(delta, _alpha, Sim.Speed);
         LogicMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -347,12 +347,7 @@ public partial class Main : Node2D, IMonumentScene
             case Key.Tab: Show(Cutaway == null ? _underground ? SiteView.Outside : SiteView.Inside : (SiteView)(((int)Cutaway.View + 1) % 3)); break;
             case Key.C: if (Cutaway?.View != SiteView.Inside) Opened = !Opened; break;
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
-            case Key.Key1: Sim.Speed = 1; break;
-            case Key.Key2: Sim.Speed = 2; break;
-            case Key.Key3: Sim.Speed = 3; break;
-            case Key.Key4: Sim.Speed = 5; break;
-            case Key.Key5: Sim.Speed = 10; break;
-            case Key.Key6: Sim.Speed = 20; break;
+            case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < Sim.SpeedLevels.Length: Sim.Speed = Sim.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
             case Key.Escape: Logistics.SelectedBlock = -1; if (Cutaway != null) Cutaway.Interior.SelectedRoom = -1; break;
             case Key.T: ToggleWorkshop(); break;
             case Key.K: _tools.ToggleSkills(); break;
