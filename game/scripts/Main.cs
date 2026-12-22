@@ -24,6 +24,9 @@ public partial class Main : Node2D, IMonumentScene
     public LogisticsRenderer Logistics { get; private set; } = null!;
     public Scenery Scenery { get; private set; } = null!;
 
+    /// <summary>Monument et part déjà bâtie imposés par les mesures ; null en jeu.</summary>
+    internal static (string Monument, float Prebuilt)? Forced;
+
     /// <summary>Durée de la dernière image côté C# : simulation et mise à jour des sprites, hors rendu du moteur.</summary>
     public double LogicMs { get; private set; }
 
@@ -55,7 +58,7 @@ public partial class Main : Node2D, IMonumentScene
         var args = ParseArgs(OS.GetCmdlineUserArgs());
         bool bench = args.ContainsKey("bench");
         string? campaignId = CampaignSession.CurrentMonument;
-        string monumentId = campaignId ?? (args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser");
+        string monumentId = campaignId ?? Forced?.Monument ?? (args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser");
         if (TombScene.IsTomb(monumentId))
         {
             // Une tombe se creuse : elle a sa propre scène.
@@ -70,7 +73,7 @@ public partial class Main : Node2D, IMonumentScene
             Monument = LoadMonument(monumentId),
             Workers = bench ? 500 : 220,
             Sledges = bench ? 60 : 44,
-            PrebuiltFraction = GetFloat(args, "prebuilt", bench ? 0.8f : 0f),
+            PrebuiltFraction = GetFloat(args, "prebuilt", Forced?.Prebuilt ?? (bench ? 0.8f : 0f)),
             Seed = (uint)GetInt(args, "seed", 1234),
             Skills = bench ? null : LoadSkills(monumentId),
         }.WithMonumentCrew();
@@ -219,6 +222,13 @@ public partial class Main : Node2D, IMonumentScene
     /// <summary>Pyramide ouverte en son milieu, pour voir les projets emboîtés.</summary>
     public bool Opened { get; set; }
     private float _opening;
+
+    /// <summary>Ouvre ou referme la pyramide. Une coupe nord-sud, elle, reste toujours ouverte.</summary>
+    public void ToggleOpened()
+    {
+        if (Cutaway?.View is null or SiteView.Outside || Cutaway is CutawayView { View: SiteView.Cutaway }) Opened = !Opened;
+    }
+
     /// <summary>De 0 (fermée) à 1 (moitié avant retirée).</summary>
     public float Opening => _opening;
 
@@ -358,7 +368,7 @@ public partial class Main : Node2D, IMonumentScene
         switch (key.Keycode)
         {
             case Key.Tab: Show(Cutaway == null ? _underground ? SiteView.Outside : SiteView.Inside : (SiteView)(((int)Cutaway.View + 1) % 3)); break;
-            case Key.C: if (Cutaway?.View is null or SiteView.Outside || Cutaway is CutawayView { View: SiteView.Cutaway }) Opened = !Opened; break;
+            case Key.C: ToggleOpened(); break;
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
             case Key.Key1: Sim.Speed = 1; break;
             case Key.Key2: Sim.Speed = 2; break;

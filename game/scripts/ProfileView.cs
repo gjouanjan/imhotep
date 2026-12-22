@@ -127,12 +127,12 @@ public partial class ProfileView : SectionView
     }
 
     /// <summary>Parties visibles d'un contour : ce qui est bâti au-dessus du sol, ce qui est creusé dessous.</summary>
-    private IEnumerable<Vector2[]> Existing(Vector2[] shape, bool below)
+    private IEnumerable<Vector2[]> Existing(Vector2[] shape, bool below, bool late = false)
     {
         const float far = 400;
         IEnumerable<Vector2[]> Keep(float y0, float z0, float y1, float z1) => Geometry2D.IntersectPolygons(shape, new Vector2[] { new(y0, z0), new(y1, z0), new(y1, z1), new(y0, z1) });
         if (_built > 0) foreach (var p in Keep(-far, 0, far, _built)) yield return p;
-        if (below && _front > -far) foreach (var p in Keep(-far, -far, _front, 0)) yield return p;
+        if (below && _front > (late ? 500 : -far)) foreach (var p in Keep(-far, -far, _front, 0)) yield return p;
     }
 
     private float RoomProgress(ProfileDef.RoomDef r)
@@ -403,7 +403,7 @@ public partial class ProfileView : SectionView
         for (int k = 0; k < _shapes.Length; k++)
         {
             var r = _def.Rooms[k];
-            var parts = Existing(_shapes[k], below).ToList();
+            var parts = Existing(_shapes[k], below, r.Kind == "puits").ToList();
             if (parts.Count == 0) continue;
             if (r.Kind == "conduit")
             {
@@ -627,7 +627,7 @@ public partial class ProfileView : SectionView
         float px = 1f / Main.Camera.Zoom.X, fade = Mathf.Clamp((Mix - 1.7f) * 4, 0, 1);
         var font = KnowledgeTheme.TitleFont;
         const int size = 19;
-        foreach (var r in _def.Rooms.Where(r => IsMain(r) && RoomProgress(r) > 0))
+        foreach (var r in _def.Rooms.Where(r => IsMain(r) && RoomProgress(r) > 0.35f))
         {
             float w = font.GetStringSize(r.Name, HorizontalAlignment.Left, -1, size).X;
             var m = RoomAnchor(r);

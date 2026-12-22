@@ -48,7 +48,7 @@ public partial class SiteTools : CanvasLayer
                 _views[k].Pressed += () => _main.Show(view);
                 row.AddChild(_views[k]);
             }
-            _open = Add("Ouvrir la pyramide (C)", _main.Cutaway.Tips.open, () => _main.Opened = !_main.Opened);
+            _open = Add("Ouvrir la pyramide (C)", _main.Cutaway.Tips.open, _main.ToggleOpened);
         }
         if (_main.Sim.Skills != null) _skills = Add("Connaissances (K)", "Ce que le chantier sait faire, et ce qu'il peut essayer", ToggleSkills);
 
@@ -147,7 +147,7 @@ public partial class SiteTools : CanvasLayer
         if (_main.Cutaway != null) _views[(int)view].SetPressedNoSignal(true);
         if (_open != null)
         {
-            _open.Visible = view != SiteView.Inside;
+            _open.Visible = view == SiteView.Outside || _main.Cutaway is CutawayView { View: SiteView.Cutaway };
             _open.Text = _main.Opened ? "Refermer la pyramide (C)" : "Ouvrir la pyramide (C)";
         }
         _legend.Visible = _main.Opened && view != SiteView.Inside && _main.Sim.Plan.Stages.Count > 1;

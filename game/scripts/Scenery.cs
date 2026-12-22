@@ -18,7 +18,7 @@ public partial class Scenery : Node
     private readonly List<Bird> _birds = new();
     private readonly List<Drifter> _boats = new();
     private readonly List<(Sprite2D sprite, string name)> _annexes = new();
-    private readonly List<Sprite2D> _heap = new(), _queens = new();
+    private readonly List<Sprite2D> _heap = new(), _queens = new(), _sparkles = new();
     private readonly HashSet<(int, int)> _taken = new();
     private readonly List<Sprite2D> _water = new();
     private int _heapLevel = -1, _annexStage = -1, _lit = -1;
@@ -134,6 +134,31 @@ public partial class Scenery : Node
         _entities.AddChild(s);
         _all.Add(s);
         _queens.Add(s);
+    }
+
+    /// <summary>Le calcaire de Tourah fraîchement poli accroche le soleil.</summary>
+    private void Sparkles()
+    {
+        if (!_sim.Config.Monument.Smooth || !_sim.IsComplete) return;
+        var frames = SpriteBank.Frames("fx_sparkle");
+        if (_sparkles.Count == 0)
+            for (int k = 0; k < 14; k++) { var s = SpriteBank.NewSprite(); _sky.AddChild(s); _sparkles.Add(s); }
+        var plan = _sim.Plan;
+        for (int k = 0; k < _sparkles.Count; k++)
+        {
+            // Un éclat bref, puis un long silence, et toujours ailleurs sur la face éclairée.
+            float t = _time * 0.45f + k * 0.37f;
+            int turn = Mathf.FloorToInt(t);
+            float life = (t - turn) * 3.2f;
+            _sparkles[k].Visible = life < 1;
+            if (life >= 1) continue;
+            uint h = Hash(k * 31 + turn, turn * 17 + k);
+            float up = k == 0 ? 1 : h % 97 / 97f, along = (h / 97 % 101 / 101f - 0.5f) * (1 - up);
+            float x = plan.TileX0 + plan.TileW * (0.5f + along), y = plan.TileY0 + plan.TileD * (1 - up / 2);
+            _sparkles[k].Position = Iso.ToScreen(x, y) - new Vector2(0, up * plan.Layers * Iso.BlockLayerH);
+            _sparkles[k].Scale = Vector2.One * (k == 0 ? 2.4f : 1.6f);
+            SpriteBank.Show(_sparkles[k], frames[(int)(life * frames.Length)]);
+        }
     }
 
     /// <summary>Les reines suivent le roi avec du retard, l'une après l'autre.</summary>
@@ -336,6 +361,7 @@ public partial class Scenery : Node
         Heap();
         Annexes();
         Queens();
+        Sparkles();
     }
 
     private void Stroll(Stroller w, float dt)
