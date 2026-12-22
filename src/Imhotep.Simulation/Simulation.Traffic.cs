@@ -17,7 +17,7 @@ public sealed partial class Simulation
 {
     private const float LoadingLane = 20f;                 // le long du front de carrière, vers le sud
     private const float QuarryRoad = 21.1f;                // piste de la carrière, vers le nord
-    private float ParkPitch => 3.05f + RopeLength;                 // d'un rang de stationnement au suivant
+    private float ParkPitch => 3.05f + ShortRope + RowGap * (Sledges.CrewSize / 2f - 1f); // d'un rang de stationnement au suivant
 
     private float WestGate => Site.YardTiles.X0 - 1f;
     private float ParkRoad => WestGate - 1.6f;              // vers le stationnement, du nord au sud
@@ -41,7 +41,7 @@ public sealed partial class Simulation
         var sl = Sledges;
         if (sl.LegPos[s] != 0 || !sl.HasRoute(s)) return false;
         var (x, y) = ParkSpot(s);
-        return Distance(sl.X[s], sl.Y[s], x, y) < 0.5f && Distance(sl.LeadX[s], sl.LeadY[s], sl.X[s], sl.Y[s] + RopeLength) < 0.3f;
+        return Distance(sl.X[s], sl.Y[s], x, y) < 0.5f && Distance(sl.LeadX[s], sl.LeadY[s], sl.X[s], sl.Y[s] + RopeLength(s)) < 0.3f;
     }
 
     /// <summary>Les attelages garés partent un par un, à intervalle régulier, et seulement dans une allée libre.</summary>
@@ -232,7 +232,7 @@ public sealed partial class Simulation
         var (x, y) = ParkSpot(s);
         sl.X[s] = sl.PrevX[s] = x; sl.Y[s] = sl.PrevY[s] = y; sl.Z[s] = sl.PrevZ[s] = 0f;
         sl.DirX[s] = 0f; sl.DirY[s] = 1f;
-        sl.Straighten(s, RopeLength);
+        sl.Straighten(s, RopeLength(s));
         for (int k = 0; k < sl.CrewSize; k++)
         {
             int i = sl.CrewOf(s, k);

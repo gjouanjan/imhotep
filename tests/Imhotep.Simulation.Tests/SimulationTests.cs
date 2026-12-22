@@ -1,3 +1,4 @@
+using Imhotep.Simulation.Construction;
 using System.Diagnostics;
 using Imhotep.Simulation.Agents;
 using Imhotep.Simulation.Core;
@@ -339,5 +340,47 @@ public class SimulationTests
         double end = sim.GameSeconds + 900;
         while (sim.GameSeconds < end) sim.Step();
         Assert.True(sim.Blocks.PlacedCount > before + 60, $"{before} blocs posés, puis {sim.Blocks.PlacedCount}");
+    }
+
+    /// <summary>Repères historiques de la règle d'effectif : essai d'Obayashi et peinture de Djéhoutihotep.</summary>
+    [Fact]
+    public void L_effectif_d_une_equipe_suit_le_poids_la_pente_et_le_sol()
+    {
+        Assert.Equal(18, Hauling.TeamSize(2.5f, 0.25f, wet: true));
+        Assert.InRange(Hauling.TeamSize(60f, 0f, wet: true), 160, 190);
+        Assert.Equal(2 * Hauling.TeamSize(4f, 0f, wet: true), Hauling.TeamSize(4f, 0f, wet: false));
+        Assert.Equal(1f, Hauling.Pace(18, 2.5f, 0.25f, wet: true));
+        Assert.InRange(Hauling.Pace(9, 2.571f, 0.25f, wet: true), 0.49f, 0.51f);
+    }
+
+    /// <summary>À l'échelle réelle, de grandes équipes calculées d'après le poids travaillent sans se traverser.</summary>
+    [Fact]
+    public void Les_grandes_equipes_a_l_echelle_reelle_ne_se_superposent_pas()
+    {
+        var plan = TestData.Djeser;
+        plan.BlockMeters = 5.007f;
+        plan.Techniques.TeamsByWeight = true;
+        plan.Techniques.SledgeCrew = 26;
+        var sim = new Simulation(new SimConfig { Monument = plan, Seed = 7, Workers = 800, HaulerShare = 0.6f, DiggerShare = 0.03f, QuarrymanShare = 0.1f, MasonShare = 0.08f, RampBuilderShare = 0.14f });
+        var w = sim.Workers;
+        long pairs = 0, seconds = 0;
+        float near = 0.3f * sim.Body;
+        while (sim.GameSeconds < 1200)
+        {
+            sim.Step();
+            if (sim.Tick % sim.Config.TickRate != 0) continue;
+            seconds++;
+            for (int a = 0; a < w.Count; a++)
+                for (int b = a + 1; b < w.Count && w.State[a] == WorkerState.InTeam; b++)
+                    if (w.State[b] == WorkerState.InTeam && w.Task[a] != w.Task[b] && MathF.Abs(w.Z[a] - w.Z[b]) < 1f
+                        && (w.X[a] - w.X[b]) * (w.X[a] - w.X[b]) + (w.Y[a] - w.Y[b]) * (w.Y[a] - w.Y[b]) < near * near) pairs++;
+        }
+        _out.WriteLine($"{sim.Sledges.Size[0]} et {sim.Sledges.Size[1]} haleurs, superpositions {pairs / (double)seconds:F2} par seconde, {sim.Blocks.PlacedCount} blocs");
+        Assert.True(sim.Sledges.Size[0] > sim.Sledges.Size[1] && sim.Sledges.Size[1] >= 8);
+        Assert.True(sim.Blocks.PlacedCount > 130);
+        Assert.True(pairs < 0.6 * seconds, $"{pairs} superpositions en {seconds} s");
+        var copy = SaveSystem.Deserialize(SaveSystem.Serialize(sim));
+        for (int t = 0; t < 400; t++) { sim.Step(); copy.Step(); }
+        Assert.Equal(SaveSystem.StateHash(sim), SaveSystem.StateHash(copy));
     }
 }

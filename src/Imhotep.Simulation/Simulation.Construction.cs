@@ -159,11 +159,12 @@ public sealed partial class Simulation
                 sl.SetCrew(s, k, -1);
                 BecomeIdle(i);
             }
-        for (int s = 0; s < sl.Count && s < MaxTeams && pool.Count > 0; s++)
+        for (int s = 0; s < sl.Count && s < MaxTeams; s++)
         {
             if (sl.State[s] != SledgeState.Idle) continue;
             if (Site.AllPlaced && !Site.InElevatedZone(sl.X[s], sl.Y[s])) continue; // plus de transport à prévoir
-            for (int k = 0; k < sl.CrewSize && pool.Count > 0; k++)
+            if (sl.State[s] == SledgeState.Idle && sl.Job[s] == SledgeJob.None) ResizeTeam(s);
+            for (int k = 0; k < sl.Size[s] && pool.Count > 0; k++)
             {
                 if (sl.CrewOf(s, k) >= 0) continue;
                 int i = TakeNearest(pool, sl.X[s], sl.Y[s]);
@@ -181,7 +182,7 @@ public sealed partial class Simulation
 
     private bool TeamReady(int s)
     {
-        for (int k = 0; k < Sledges.CrewSize; k++)
+        for (int k = 0; k < Sledges.Size[s]; k++)
         {
             int i = Sledges.CrewOf(s, k);
             if (i < 0 || Workers.State[i] != WorkerState.InTeam) return false;
@@ -274,7 +275,7 @@ public sealed partial class Simulation
         for (int s = 0; s < sl.Count; s++)
         {
             if (sl.State[s] != SledgeState.Idle || sl.Job[s] != SledgeJob.None || !TeamReady(s)) continue;
-            bool canSite = siteK < _readyForSite.Count && toSite < MaxToSite;
+            bool canSite = siteK < _readyForSite.Count && toSite < MaxToSite && (!ByWeight || ClimbsRamp(s));
             int freeSlot = FreeYardSlot();
             // Trop d'attelages au même endroit se gêneraient : on passe au bloc suivant de l'autre provenance.
             while (cutK < _waitingCut.Count && (IsBoatMaterial(_waitingCut[cutK]) ? toQuay >= MaxToQuay : toYard - toQuay >= MaxToQuarry)) cutK++;
@@ -379,7 +380,6 @@ public sealed partial class Simulation
     private void UpdateSledges(float dt)
     {
         var sl = Sledges;
-        var tech = Config.Monument.Techniques;
         for (int s = 0; s < sl.Count; s++)
         {
             switch (sl.State[s])
@@ -398,10 +398,8 @@ public sealed partial class Simulation
                         if (MoveTeam(s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Idle; sl.Job[s] = SledgeJob.None; }
                         break;
                     }
-                    float load = MathF.Min(1f, sl.CrewSize * tech.TonsPerHauler / MathF.Max(0.1f, Blocks.WeightTons[b]));
                     float ahead = Site.SurfaceHeight(sl.X[s] + sl.DirX[s] * 0.5f, sl.Y[s] + sl.DirY[s] * 0.5f);
-                    float slope = ahead > sl.Z[s] + 0.05f ? tech.UphillFactor : 1f;
-                    if (MoveTeam(s, SledgeBaseSpeed * load * slope * Boost("traineau") * (slope < 1f ? Boost("montee") : 1f), dt)) 
+                    if (MoveTeam(s, SledgeBaseSpeed * LoadedPace(s, b, ahead > sl.Z[s] + 0.05f), dt))
                     {
                         sl.State[s] = SledgeState.Unloading;
                         sl.Timer[s] = UnloadTime;
@@ -1128,7 +1126,7 @@ public sealed partial class Simulation
         int incomplete = 0, idleTeams = 0;
         for (int s = 0; s < Sledges.Count; s++)
         {
-            if (Sledges.CrewCount(s) < Sledges.CrewSize) incomplete++;
+            if (Sledges.CrewCount(s) < Sledges.Size[s]) incomplete++;
             else if (Sledges.State[s] == SledgeState.Idle && Sledges.Job[s] == SledgeJob.None && TeamReady(s)) idleTeams++;
         }
         if (incomplete > 0 && idleHaulers == 0) d.Add($"{incomplete} traîneaux sans équipage complet : il manque des haleurs.");

@@ -35,6 +35,9 @@ public sealed class MonumentDefinition
     /// <summary>Emprise au sol en blocs : largeur selon l'axe est-ouest (x), profondeur selon l'axe nord-sud (y).</summary>
     [JsonPropertyName("base")] public BaseDef Base { get; set; } = new();
 
+    /// <summary>Côté d'un bloc du jeu, en mètres ; absent, les personnages gardent leur grande taille.</summary>
+    [JsonPropertyName("bloc_m"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? BlockMeters { get; set; }
+
     /// <summary>Gradins, du bas vers le haut.</summary>
     [JsonPropertyName("gradins")] public List<StepDef> Steps { get; set; } = new();
 
@@ -122,6 +125,11 @@ public sealed class MonumentDefinition
 
     public sealed class TechniquesDef
     {
+        /// <summary>
+        /// Équipes calculées d'après le poids de la pierre, la pente et l'état du sol (voir Construction.Hauling), au lieu
+        /// d'un effectif et d'une charge fixes.
+        /// </summary>
+        [JsonPropertyName("equipes_selon_poids")] public bool TeamsByWeight { get; set; }
         /// <summary>Haleurs par traîneau.</summary>
         [JsonPropertyName("equipage_traineau")] public int SledgeCrew { get; set; } = 3;
         /// <summary>Tonnes tirées à pleine vitesse par haleur ; au-delà, le traîneau ralentit.</summary>
@@ -204,7 +212,7 @@ public sealed class MonumentDefinition
         if (Ramp.Run < 1) e.Add("« rampe.pente » : au moins 1.");
         if (Ramp.LoadsPerCourse < 1) e.Add("« rampe.paniers_par_assise » : au moins 1.");
         if (Ramp.Width > Base.Depth - 2 * off) e.Add("« rampe.largeur » : la rampe doit tenir dans la largeur du gradin sommital.");
-        if (Techniques.SledgeCrew < 1 || Techniques.SledgeCrew > 6) e.Add("« techniques.equipage_traineau » : entre 1 et 6.");
+        if (Techniques.SledgeCrew < 1 || Techniques.SledgeCrew > 60) e.Add("« techniques.equipage_traineau » : entre 1 et 60.");
         if (Techniques.TonsPerHauler <= 0) e.Add("« techniques.tonnes_par_haleur » : doit être positif.");
         if (Techniques.UphillFactor <= 0 || Techniques.UphillFactor > 1) e.Add("« techniques.vitesse_en_montee » : entre 0 et 1.");
         if (Techniques.BoatCapacity < 1) e.Add("« techniques.bateau_capacite » : au moins 1.");
