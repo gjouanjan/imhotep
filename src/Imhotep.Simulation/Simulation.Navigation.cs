@@ -19,6 +19,7 @@ public sealed partial class Simulation
         var legs = m.Legs[i];
         bool fromHigh = m.Level[i] == Grid.Surface && Site.InElevatedZone(m.X[i], m.Y[i]);
         bool toHigh = Site.InElevatedZone(tx, ty);
+        if (Plan.Wrap != null && GoAroundWrap(m, i, tx, ty, station, fromHigh, toHigh)) return;
         float edge = Site.PlatformEdgeX();
         // Deux voies sur la rampe : on monte du côté de l'entrepôt, on redescend de l'autre, sans se couper au pied.
         float up = Site.BandCenterY + Site.LaneOffset, down = Site.BandCenterY - Site.LaneOffset;

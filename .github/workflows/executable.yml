@@ -79,6 +79,8 @@ jobs:
           }
           essai pierre -- --monument djeser
           grep -q "personnages" pierre.log   # le code C# a bien construit le chantier
+          essai lisse -- --monument kheops
+          grep -q "32908 blocs" lisse.log
           essai tombe -- --monument kv62
           essai carte
 

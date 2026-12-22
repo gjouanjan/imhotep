@@ -30,5 +30,9 @@ public static class TestData
 
     public static SkillCatalogue Skills => SkillCatalogue.FromJson(File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "connaissances.json")));
 
+    public static MonumentDefinition Kheops => MonumentDefinition.FromJson(MonumentJson("kheops"));
+    public static SkillCatalogue KheopsSkills => SkillCatalogue.FromJson(File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "connaissances_kheops.json")));
+    public static SimConfig KheopsSite => new SimConfig { Monument = Kheops, Skills = KheopsSkills, Seed = 42 }.WithMonumentCrew();
+
     public static SimConfig Small => new() { Monument = Djeser, Skills = Skills, Workers = 120, Seed = 42 };
 }

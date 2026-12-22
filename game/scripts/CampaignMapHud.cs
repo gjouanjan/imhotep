@@ -282,8 +282,9 @@ public partial class CampaignMapHud : CanvasLayer
             _ => ("À achever avant : " + string.Join(", ", _map.Progress.MissingFor(m.Id).Select(i => _map.Definition.Monument(i).Name)) + ".", MapStyle.Red),
         };
         _status.AddThemeColorOverride("font_color", color);
-        _action.Visible = playable && state != MonumentState.Locked;
-        _action.Text = state == MonumentState.Completed ? "Revoir le chantier" : CampaignSession.HasSavedSite(m.Id) ? "Reprendre le chantier" : "Ouvrir le chantier";
+        _action.Visible = playable;
+        _action.TooltipText = state == MonumentState.Locked ? "Pour découvrir le chantier dès maintenant. L'achever ainsi ne compte pas dans la campagne." : "";
+        _action.Text = state == MonumentState.Completed ? "Revoir le chantier" : CampaignSession.HasSavedSite(m.Id) ? "Reprendre le chantier" : state == MonumentState.Locked ? "Essayer hors campagne" : "Ouvrir le chantier";
         _restart.Visible = _action.Visible && CampaignSession.CanRestart(m.Id);
         // Le conteneur ne rétrécit pas seul quand le nouveau texte est plus court.
         _sitePanel.ResetSize();

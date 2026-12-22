@@ -1,4 +1,4 @@
-# IMHOTEP : prototype Djéser
+# IMHOTEP : prototypes Djéser et Khéops
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
 de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, environ 60 min de jeu à vitesse ×1). Moteur : **Godot 4.7 + C#**.
@@ -87,11 +87,38 @@ pendant la partie et reprend dans l'état exact où on l'a laissé.
 
 ![Atelier du tailleur](docs/captures/atelier.png)
 
+## La Grande Pyramide de Khéops
+
+Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 16 h de chantier à ×1.
+Tout y est à l'échelle d'un ouvrier de 1,70 m : la pyramide mesure 86 hommes de haut, et la molette approche jusqu'à ×7,5 pour les voir
+travailler. Un bloc du jeu (5 × 5 × 3,2 m) représente environ 68 vraies pierres ; le traîneau n'en montre qu'une.
+Sur la carte, elle s'ouvre dans l'ordre de la campagne ; « Essayer hors campagne » permet de la bâtir tout de suite, sans compter
+dans la progression. En ligne de commande : `-- --monument kheops`.
+
+- Une butte de roche naturelle reste au cœur de la première assise.
+- La rampe est droite jusqu'à la chambre du roi, puis s'enroule autour de la pyramide. Les dernières pierres montent au levier.
+  La forme des vraies rampes est discutée : c'est un choix du jeu.
+- Les poutres de granit d'Assouan forment la chambre du roi et les chambres de décharge.
+- Une fois le sommet posé, les maçons taillent le parement en biais en descendant, et la rampe disparaît sous eux.
+- « Coupe » tranche la pyramide du nord au sud ; « Intérieur » la présente de face, où les couloirs ont leur vraie pente.
+
+![Une équipe de haleurs au pied de la rampe, à l'échelle](docs/captures/kheops_echelle.png)
+![La rampe s'enroule autour de la pyramide](docs/captures/kheops_chantier.png)
+![Le parement est taillé du sommet vers la base](docs/captures/kheops_ravalement.png)
+![La pyramide achevée et celles des reines](docs/captures/kheops_acheve.png)
+![Coupe nord-sud](docs/captures/kheops_coupe.png)
+![Grande Galerie et chambre du roi](docs/captures/kheops_interieur.png)
+
+Cotes des couloirs d'après Petrie et les relevés modernes, arrondies. Les vrais couloirs passent 7 à 8 m à l'est du plan de coupe.
+Simplifications : étendue du rocher supposée, temple funéraire emprunté à Djéser, reines bâties en même temps que la fin du chantier.
+
 ## Ajouter un monument
 
-Copier `game/data/monuments/djeser.json`, changer les valeurs (base, gradins, matériaux, rampe, phases) et lancer avec
+Copier `game/data/monuments/djeser.json` (gradins) ou `kheops.json` (`"forme": "lisse"`), changer les valeurs et lancer avec
 `-- --monument <nom du fichier>`. Le fichier est validé au chargement, avec des messages en français.
-Limites actuelles : monuments à gradins rectangulaires, rampe côté ouest.
+Un fichier `game/data/connaissances_<nom>.json` remplace les connaissances communes. `profil` décrit les salles de la coupe, en mètres.
+`bloc_m` (ou `profil.bloc_m`) donne le côté d'un bloc en mètres : les personnages, le décor et le zoom s'y adaptent (`Iso.UseScale`).
+Limites actuelles : base carrée pour une pyramide lisse, rampe frontale côté ouest.
 
 ## Ce que le prototype contient
 
@@ -115,6 +142,9 @@ Les personnages, traîneaux, bateaux, bâtiments, plantes, animaux, sols et bloc
 ```
 python3 outils/sprites/assembler.py CHEMIN/VERS/sprites_generes
 ```
+
+`outils/sprites/pyramide_lisse.py` fabrique ensuite les blocs des pyramides lisses (25 px par assise) à partir de `blocs.png`,
+quatre fois plus fins : chaque bloc y montre ses 4 × 4 × 4 pierres.
 
 Gabarits : tuile 128 × 64, bloc de 64 px de large et 28 px par assise, ouvrier de 76 px, lumière venant du nord-ouest. Un personnage est dessiné
 dans cinq directions (s, se, e, ne, n) ; les trois autres sont obtenues par miroir. Les parois peintes des tombes restent dessinées par code.

@@ -95,7 +95,7 @@ public static class CampaignSession
 
     public static void MarkCompleted(string id)
     {
-        if (!Progress.Complete(id)) return;
+        if (Progress.StateOf(id) == MonumentState.Locked || !Progress.Complete(id)) return; // essayé hors campagne : rien à enregistrer
         JustCompleted = id;
         Progress.SaveToFile(ProgressPath);
     }
