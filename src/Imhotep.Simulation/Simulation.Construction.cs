@@ -227,7 +227,7 @@ public sealed partial class Simulation
         if (!anyReadyTeam) return;
 
         int course = Site.CurrentCourse;
-        bool rampOk = !Site.AllPlaced && Site.RampReaches(course);
+        bool rampOk = !Site.AllPlaced && Site.RampReaches(course) && MissingSkillFor(course) < 0;
         _readyForSite.Clear();
         _waitingCut.Clear();
         foreach (int b in LooseBlocks)
@@ -391,7 +391,7 @@ public sealed partial class Simulation
                     float load = MathF.Min(1f, sl.CrewSize * tech.TonsPerHauler / MathF.Max(0.1f, Blocks.WeightTons[b]));
                     float ahead = Site.SurfaceHeight(sl.X[s] + sl.DirX[s] * 0.5f, sl.Y[s] + sl.DirY[s] * 0.5f);
                     float slope = ahead > sl.Z[s] + 0.05f ? tech.UphillFactor : 1f;
-                    if (Move(sl, s, SledgeBaseSpeed * load * slope, dt)) { sl.State[s] = SledgeState.Unloading; sl.Timer[s] = UnloadTime; }
+                    if (Move(sl, s, SledgeBaseSpeed * load * slope * Boost("traineau") * (slope < 1f ? Boost("montee") : 1f), dt)) { sl.State[s] = SledgeState.Unloading; sl.Timer[s] = UnloadTime; }
                     break;
                 }
                 case SledgeState.Unloading:
@@ -450,6 +450,7 @@ public sealed partial class Simulation
             Blocks.State[b] = BlockState.Stored;
             Blocks.Where[b] = BlockSite.Yard;
             Blocks.Slot[b] = (short)sl.DropSlot[s];
+            Skills?.Observe("bloc_livre");
         }
         else
         {
@@ -519,13 +520,13 @@ public sealed partial class Simulation
                 if (Move(w, i, w.Speed[i], dt))
                 {
                     w.State[i] = WorkerState.Extracting;
-                    w.Timer[i] = 1.5f + Blocks.WeightTons[b] * 0.9f;
+                    w.Timer[i] = (1.5f + Blocks.WeightTons[b] * 0.9f) / Boost("taille");
                     w.Facing[i] = 1;
                 }
                 break;
             case WorkerState.Extracting:
                 Blocks.Progress[b] = MathF.Min(0.6f, Blocks.Progress[b] + dt * 0.25f);
-                if ((w.Timer[i] -= dt) <= 0) { w.State[i] = WorkerState.Dressing; w.Timer[i] = DressTime; }
+                if ((w.Timer[i] -= dt) <= 0) { w.State[i] = WorkerState.Dressing; w.Timer[i] = DressTime / Boost("taille"); }
                 break;
             case WorkerState.Dressing:
                 Blocks.Progress[b] = MathF.Min(1f, Blocks.Progress[b] + dt * 0.25f);
@@ -534,7 +535,8 @@ public sealed partial class Simulation
                     Blocks.State[b] = BlockState.Cut;
                     Blocks.Holder[b] = -1;
                     Blocks.Progress[b] = 1f;
-                    Blocks.Quality[b] = (byte)Rng.Range(130, 256);
+                    Blocks.Quality[b] = (byte)Math.Min(255, Rng.Range(130, 256) + QualityBonus);
+                    Skills?.Observe("bloc_taille");
                     Site.Rubble++; // éclats de taille : de quoi remblayer la rampe
                     BecomeIdle(i);
                 }
@@ -555,7 +557,7 @@ public sealed partial class Simulation
                 if (Move(w, i, w.Speed[i], dt))
                 {
                     w.State[i] = WorkerState.Adjusting;
-                    w.Timer[i] = 2f + Blocks.WeightTons[b] * 0.6f;
+                    w.Timer[i] = (2f + Blocks.WeightTons[b] * 0.6f) / Boost("pose");
                     w.Facing[i] = 1;
                 }
                 break;
@@ -567,7 +569,7 @@ public sealed partial class Simulation
                     if (Blocks.Casing[b] && Plan.Material(Blocks.Material[b]).NeedsFinish)
                     {
                         w.State[i] = WorkerState.Finishing;
-                        w.Timer[i] = FinishTime;
+                        w.Timer[i] = FinishTime / Boost("dressage");
                     }
                     else BecomeIdle(i);
                 }
@@ -576,6 +578,7 @@ public sealed partial class Simulation
                 if ((w.Timer[i] -= dt) <= 0)
                 {
                     Blocks.Finish(b);
+                    Skills?.Observe("bloc_dresse");
                     BecomeIdle(i);
                 }
                 break;
@@ -591,6 +594,7 @@ public sealed partial class Simulation
         Site.OnPlaced(Blocks.BX[b], Blocks.BY[b], Blocks.Layer[b]);
         LooseBlocks.Remove(b);
         _recentPlacements.Enqueue(Tick);
+        Skills?.Observe("bloc_pose");
     }
 
     private bool AnyFinishingPending()
@@ -602,6 +606,7 @@ public sealed partial class Simulation
     private void UpdateReserve(int i, float dt)
     {
         var w = Workers;
+        if (UpdateTrialWorker(i, dt)) return;
         if (w.State[i] == WorkerState.Walking && Move(w, i, w.Speed[i], dt)) w.State[i] = WorkerState.Idle;
         else UpdateHeight(w, i, dt);
         if (w.State[i] == WorkerState.Idle && w.PendingRole[i] != NoPendingRole) ApplyRole(i, (Role)w.PendingRole[i]);
@@ -692,6 +697,8 @@ public sealed partial class Simulation
             return -1;
         }
         int t = Site.RampTarget;
+        // On n'élève pas d'avance une rampe que l'on ne sait pas encore bâtir.
+        while (t > 0 && MissingSkillFor(t) >= 0) t--;
         if (t <= 0) return -1;
         int xt = Site.TopColumnFor(t);
         for (int x = xt; x >= Site.RampMinX; x--)
@@ -756,7 +763,7 @@ public sealed partial class Simulation
                 if (Move(w, i, speed, dt)) w.State[i] = WorkerState.Idle;
                 break;
             case WorkerState.ToHeap:
-                if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Filling; w.Timer[i] = FillTime; }
+                if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Filling; w.Timer[i] = FillTime / Boost("remblai"); }
                 break;
             case WorkerState.Filling:
                 if ((w.Timer[i] -= dt) <= 0)
@@ -770,7 +777,7 @@ public sealed partial class Simulation
                 }
                 break;
             case WorkerState.ToRampColumn:
-                if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Tipping; w.Timer[i] = TipTime; }
+                if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Tipping; w.Timer[i] = TipTime / Boost("remblai"); }
                 break;
             case WorkerState.Tipping:
                 if ((w.Timer[i] -= dt) <= 0)
@@ -779,6 +786,7 @@ public sealed partial class Simulation
                     if (!Site.AllPlaced && Site.RampTop[c] < Site.RampProfile(Site.RampTarget, x))
                     {
                         w.Carry[i] = -1;
+                        Skills?.Observe("panier_verse");
                         if (++Site.RampProgress[c] >= loads)
                         {
                             Site.RampProgress[c] = 0;
@@ -962,7 +970,13 @@ public sealed partial class Simulation
             return;
         }
         int course = Site.CurrentCourse;
-        if (course > 0 && !Site.RampReaches(course))
+        int missing = MissingSkillFor(course);
+        if (missing >= 0)
+        {
+            var need = Skills!.Catalogue.Skills[missing];
+            d.Add($"Phase bloquée : il faut maîtriser « {need.Name} ». " + (Skills.Trial == missing ? "L'essai est en cours." : "Lancez un essai (K) ; en attendant, les équipes tâtonnent."));
+        }
+        else if (course > 0 && !Site.RampReaches(course))
             d.Add($"La rampe n'atteint pas encore l'assise {course + 1} : les remblayeurs l'élèvent.");
         if (builders == 0 && course < Plan.Courses.Count - 1) d.Add("Aucun remblayeur : la rampe ne montera plus.");
         if (waitingRubble > 0) d.Add($"Tas de gravats vide : {waitingRubble} remblayeurs attendent (la carrière et les galeries en fournissent).");

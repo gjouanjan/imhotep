@@ -4,6 +4,7 @@ using Imhotep.Simulation.Agents;
 using Imhotep.Simulation.Construction;
 using Imhotep.Simulation.Core;
 using Imhotep.Simulation.Monuments;
+using Imhotep.Simulation.Skills;
 using Imhotep.Simulation.World;
 
 namespace Imhotep.Simulation.Save;
@@ -29,7 +30,7 @@ public sealed class SaveCorruptedException : Exception
 /// </summary>
 public static class SaveSystem
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
     private static readonly byte[] Magic = "IMHT"u8.ToArray();
 
     // ------------------------------------------------------------------ API fichier
@@ -205,6 +206,15 @@ public static class SaveSystem
             for (int k = 0; k < s.CrewSize; k++) w.Write(s.CrewOf(i, k));
             WriteLegs(w, s, i);
         }
+
+        // Version 3 : connaissances et parures du souterrain.
+        w.Write(sim.FinishNext);
+        sim.WritePaths(w);
+        w.Write(sim.Skills != null);
+        if (sim.Skills is not { } skills) return;
+        w.Write(skills.Catalogue.ToJson());
+        foreach (float p in skills.Progress) w.Write(p);
+        w.Write(skills.Trial); w.Write(skills.TrialLeft);
     }
 
     private static Simulation ReadState(BinaryReader r, int version)
@@ -296,7 +306,21 @@ public static class SaveSystem
             s.Speed[i] = 1.5f;
         }
 
-        sim.AfterLoad();
+        if (version >= 3)
+        {
+            sim.FinishNext = r.ReadInt32();
+            sim.ReadPaths(r);
+            if (r.ReadBoolean())
+            {
+                try { sim.Skills = new SkillState(SkillCatalogue.FromJson(r.ReadString())); }
+                catch (FormatException e) { throw new SaveCorruptedException(e.Message); }
+                for (int k = 0; k < sim.Skills.Progress.Length; k++) sim.Skills.Progress[k] = r.ReadSingle();
+                sim.Skills.Trial = r.ReadInt32(); sim.Skills.TrialLeft = r.ReadSingle();
+                sim.Skills.RefreshBoosts();
+            }
+        }
+
+        sim.AfterLoad(pathsRestored: version >= 3);
         return sim;
     }
 }
