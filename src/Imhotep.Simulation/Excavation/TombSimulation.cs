@@ -699,7 +699,8 @@ public sealed class TombSimulation
         {
             if (Workers.State[i] != WorkerState.InTeam) continue;
             // Moitié de l'équipe tire devant, l'autre retient derrière.
-            float offset = i % 2 == 0 ? 1.2f + i * 0.45f : -1.0f - i * 0.45f;
+            // Le sarcophage mesure environ 2,70 m : le premier homme de chaque file se tient à son extrémité.
+            float offset = i % 2 == 0 ? 2.0f + i * 0.45f : -1.5f - i * 0.45f;
             var (x, y) = ProcessionPoint(ProcessionPos + offset);
             float dx = x - Workers.X[i], dy = y - Workers.Y[i];
             if (MathF.Abs(dx - dy) > 0.005f) Workers.Facing[i] = (sbyte)(dx - dy > 0 ? 1 : -1);

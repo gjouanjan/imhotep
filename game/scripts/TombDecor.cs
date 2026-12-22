@@ -31,9 +31,23 @@ public sealed class TombDecor
 
     private static uint Hash(int x, int y) => (uint)(x * 668265263 + y * 374761393) * 2246822519u >> 7;
 
+    /// <summary>Correction de taille des objets dessinés trop grands à côté d'un homme de 1,70 m (cotes du mobilier de KV62).</summary>
+    private static float Size(string name) => name switch
+    {
+        "tresor_anubis" => 0.55f, // coffre au chacal : 1,18 m
+        "tresor_vase" => 0.55f,   // vase d'albâtre : environ 0,65 m
+        "tresor_coffres" or "tresor_coffrets" => 0.68f,
+        "tresor_malle" => 0.75f,
+        "tresor_jarre" => 0.8f,
+        "tresor_lit" => 0.72f,    // lit : environ 1,80 m de long
+        "rock_large" => 0.6f, "rock_medium" => 0.5f, "rock_small" => 0.4f,
+        _ => name.StartsWith("scrub") ? 0.55f : name.StartsWith("stock_beer") || name.StartsWith("stock_grain") || name.StartsWith("stock_rope") ? 0.75f : 1f,
+    };
+
     private Sprite2D Place(string name, float x, float y, float depth = 0, bool flip = false)
     {
         var s = SpriteBank.NewSprite();
+        s.Scale *= Size(name);
         Pose(s, name, x, y, depth, flip);
         _entities.AddChild(s);
         return s;

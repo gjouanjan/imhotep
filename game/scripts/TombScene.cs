@@ -42,7 +42,7 @@ public partial class TombScene : Node2D, IMonumentScene
     {
         var args = Main.ParseArgs(OS.GetCmdlineUserArgs());
         string id = CampaignSession.CurrentMonument ?? args.GetValueOrDefault("monument", "kv62");
-        Camera = new IsoCamera { Name = "Camera" };
+        Camera = new IsoCamera { Name = "Camera", Closest = 2f };
         AddChild(Camera);
         TombSimulation? sim = null;
         if (CampaignSession.CurrentMonument != null && !TombSession.Fresh && CampaignSession.HasSavedSite(id)) sim = TryLoad(id);
@@ -67,7 +67,7 @@ public partial class TombScene : Node2D, IMonumentScene
         if (args.TryGetValue("focus", out var focus) && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == focus) is var room and >= 0)
         {
             Camera.Position = View.RoomCenter(room);
-            Camera.TargetZoom = 1f;
+            Camera.TargetZoom = 0.5f;
         }
         if (args.ContainsKey("select") && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == args["select"]) is var sel and >= 0) View.Select(sel);
         Camera.TargetZoom = Num("zoom", Camera.TargetZoom);
@@ -80,6 +80,7 @@ public partial class TombScene : Node2D, IMonumentScene
     {
         View?.QueueFree(); _entities?.QueueFree(); _workers?.QueueFree(); _hud?.QueueFree();
         Sim = sim;
+        SpriteBank.Scale = TombRenderer.SpriteScale;
         _entities = new Node2D { Name = "Entites", YSortEnabled = true };
         View = new TombRenderer { Name = "Coupe" };
         AddChild(View);
@@ -97,16 +98,18 @@ public partial class TombScene : Node2D, IMonumentScene
     /// <summary>Cadre toute la tombe dans la partie de l'écran que le panneau laisse libre.</summary>
     public void FrameTomb()
     {
-        var b = View.WorldBounds().Grow(130);
+        var b = View.WorldBounds().Grow(200);
         var free = GetViewportRect().Size - new Vector2(TombHud.PanelWidth + 20, 30);
-        Camera.TargetZoom = Mathf.Clamp(Math.Min(free.X / b.Size.X, free.Y / b.Size.Y), IsoCamera.MinZoom, 1f);
+        float fit = Math.Min(free.X / b.Size.X, free.Y / b.Size.Y);
+        Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
+        Camera.TargetZoom = Math.Min(fit, 1f);
         Camera.Position = b.GetCenter() + new Vector2((TombHud.PanelWidth + 20) / 2f / Camera.TargetZoom, 0);
     }
 
     public void FocusRoom(int room)
     {
         View.Select(room);
-        Camera.TargetZoom = Math.Max(Camera.TargetZoom, 0.7f);
+        Camera.TargetZoom = Math.Max(Camera.TargetZoom, 0.45f);
         Camera.Position = View.RoomCenter(room) + new Vector2(TombHud.PanelWidth / 2f / Camera.TargetZoom, 0);
     }
 

@@ -90,7 +90,9 @@ public static class SpriteBank
 
     public static Clip Clip(string name) => Clips.TryGetValue(name, out var c) ? c : Clips[name] = new Clip(name);
 
-    public static Sprite2D NewSprite() => new() { Texture = Atlas, RegionEnabled = true, Centered = false, UseParentMaterial = true };
+    /// <summary>Agrandissement des sprites, propre à chaque scène : dans une tombe, un homme de 1,70 m occupe 133 px.</summary>
+    public static float Scale { get; set; } = 1f;
+    public static Sprite2D NewSprite() => new() { Scale = Vector2.One * Scale, Texture = Atlas, RegionEnabled = true, Centered = false, UseParentMaterial = true };
 
     public static Sprite2D NewSprite(string name, Vector2 position, bool flip = false)
     {
@@ -105,7 +107,7 @@ public static class SpriteBank
     {
         s.RegionRect = c.Region;
         s.FlipH = flip;
-        s.Offset = new Vector2(flip ? c.Anchor.X - c.Region.Size.X : -c.Anchor.X, -c.Anchor.Y - lift);
+        s.Offset = new Vector2(flip ? c.Anchor.X - c.Region.Size.X : -c.Anchor.X, -c.Anchor.Y - lift / s.Scale.Y);
     }
 
     /// <summary>Filtre d'affichage : pixels nets en vue rapprochée, réduction douce en vue éloignée.</summary>

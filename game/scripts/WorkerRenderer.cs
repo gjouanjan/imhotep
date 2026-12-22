@@ -145,7 +145,7 @@ public partial class WorkerRenderer : Node
         bool farView = zoom < 0.35f;
         int visible = 0, animated = 0;
         var w = _workers;
-        var cull = visibleWorldRect.Grow(96);
+        var cull = visibleWorldRect.Grow(96 * SpriteBank.Scale);
         int level = Underground ? Grid.Underground : Grid.Surface;
         if (gameSpeed > 0) Crowd.Update((float)delta * gameSpeed, level);
 
