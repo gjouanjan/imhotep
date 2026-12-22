@@ -9,4 +9,7 @@
     <RootNamespace>Imhotep.Simulation</RootNamespace>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Imhotep.Simulation.Tests" />
+  </ItemGroup>
 </Project>

@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "genre": "excavation",
+  "id": "kv57",
+  "numero": "KV57",
+  "nom": "Tombe d'Horemheb",
+  "occupant": "Horemheb",
+  "periode": "XVIIIe dynastie, vers 1292 av. J.-C.",
+  "lieu": "Vallée des Rois",
+  "contexte": "Général devenu pharaon, Horemheb rompt avec le plan coudé : sa tombe suit un axe presque droit. Ses décors inachevés montrent toutes les étapes du travail des artistes.",
+  "precision": "Largeurs, longueurs, hauteurs et angles : relevés du Theban Mapping Project. Descentes, position des portes latérales et piliers : estimés d'après les descriptions publiées. Angles ramenés à l'angle droit sur la grille de jeu.",
+  "sources": [
+    "Theban Mapping Project (thebanmappingproject.com, cairo.arce.org) : dimensions salle par salle"
+  ],
+  "cap_depart": 0,
+  "angles_reels": false,
+  "aire_reelle_m2": null,
+  "palette": {
+    "fond": "#8fa3b5",
+    "style": "bleu"
+  },
+  "salles": [
+    {"id": "A", "nom": "Entrée", "type": "entree", "depuis": "", "cote": "avant", "largeur": 2.66, "longueur": 8.27, "hauteur": 3, "descente": 4},
+    {"id": "B", "nom": "Premier couloir", "type": "couloir", "depuis": "A", "cote": "avant", "largeur": 2.65, "longueur": 13.24, "hauteur": 2.56, "descente": 6},
+    {"id": "C", "nom": "Escalier", "type": "escalier", "depuis": "B", "cote": "avant", "largeur": 2.59, "longueur": 7.92, "hauteur": 5.37, "descente": 4.5},
+    {"id": "D", "nom": "Deuxième couloir", "type": "couloir", "depuis": "C", "cote": "avant", "largeur": 2.6, "longueur": 9.7, "hauteur": 2.6, "descente": 4, "cotes": "estime"},
+    {"id": "E", "nom": "Chambre du puits", "type": "puits", "depuis": "D", "cote": "avant", "largeur": 4.16, "longueur": 3.37, "hauteur": 2.39, "descente": 0, "decor": "Horemheb face aux dieux, sur fond gris-bleu"},
+    {"id": "F", "nom": "Salle à piliers", "type": "salle", "depuis": "E", "cote": "avant", "largeur": 6.88, "longueur": 7.53, "hauteur": 2.72, "descente": 0, "piliers": [2, 1]},
+    {"id": "G", "nom": "Couloir", "type": "couloir", "depuis": "F", "cote": "avant", "largeur": 2.62, "longueur": 7.6, "hauteur": 2.6, "descente": 4, "porte_a": -2},
+    {"id": "H", "nom": "Escalier", "type": "escalier", "depuis": "G", "cote": "avant", "largeur": 3.12, "longueur": 4.93, "hauteur": 2.99, "descente": 3},
+    {"id": "I", "nom": "Antichambre", "type": "salle", "depuis": "H", "cote": "avant", "largeur": 4.12, "longueur": 5.21, "hauteur": 2.66, "descente": 0, "decor": "Horemheb face à Hathor, Isis, Osiris et Horus"},
+    {"id": "J", "nom": "Chambre funéraire", "type": "chambre_funeraire", "depuis": "I", "cote": "avant", "largeur": 8.95, "longueur": 14.12, "hauteur": 4.27, "descente": 0, "piliers": [2, 3], "decor": "Livre des Portes, première apparition dans la vallée, décor inachevé"},
+    {"id": "Ja", "nom": "Annexe Ja", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 2.63, "longueur": 2.11, "hauteur": 2.2, "descente": 0, "position": 3},
+    {"id": "Jaa", "nom": "Annexe Jaa", "type": "annexe", "depuis": "Ja", "cote": "avant", "largeur": 2.87, "longueur": 2.3, "hauteur": 1.07, "descente": 0},
+    {"id": "Jb", "nom": "Annexe Jb", "type": "annexe", "depuis": "J", "cote": "gauche", "largeur": 3.16, "longueur": 3.19, "hauteur": 2.64, "descente": 0, "position": 8.5, "decor": "Osiris devant un pilier-djed"},
+    {"id": "Jbb", "nom": "Annexe Jbb", "type": "annexe", "depuis": "Jb", "cote": "droite", "largeur": 2.65, "longueur": 2.13, "hauteur": 1.81, "descente": 0},
+    {"id": "Jc", "nom": "Salle arrière", "type": "annexe", "depuis": "J", "cote": "avant", "largeur": 7.25, "longueur": 5.23, "hauteur": 3.11, "descente": 0},
+    {"id": "Jcc", "nom": "Annexe Jcc", "type": "annexe", "depuis": "Jc", "cote": "avant", "largeur": 2.65, "longueur": 3.14, "hauteur": 2.14, "descente": 0},
+    {"id": "Jccc", "nom": "Annexe Jccc", "type": "annexe", "depuis": "Jcc", "cote": "avant", "largeur": 2.43, "longueur": 2.09, "hauteur": 0.98, "descente": 0},
+    {"id": "Jd", "nom": "Annexe Jd", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 3.14, "longueur": 2.13, "hauteur": 1.84, "descente": 0, "position": 3},
+    {"id": "Je", "nom": "Annexe Je", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 2.57, "longueur": 2.07, "hauteur": 2.02, "descente": 0, "position": 8.5}
+  ]
+}

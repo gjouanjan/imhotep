@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "genre": "excavation",
+  "id": "kv62",
+  "numero": "KV62",
+  "nom": "Tombe de Toutânkhamon",
+  "occupant": "Toutânkhamon",
+  "periode": "XVIIIe dynastie, vers 1323 av. J.-C.",
+  "lieu": "Vallée des Rois",
+  "contexte": "Le jeune roi meurt après une dizaine d'années de règne, peu après la restauration des cultes traditionnels. Une petite tombe est achevée en hâte ; seule la chambre funéraire reçoit des peintures.",
+  "precision": "Largeurs, longueurs, hauteurs et angles : relevés du Theban Mapping Project. Descentes, position des portes latérales et piliers : estimés d'après les descriptions publiées. Angles ramenés à l'angle droit sur la grille de jeu.",
+  "sources": [
+    "Theban Mapping Project (thebanmappingproject.com, cairo.arce.org) : dimensions salle par salle"
+  ],
+  "cap_depart": 0,
+  "angles_reels": false,
+  "aire_reelle_m2": 109.83,
+  "palette": {
+    "fond": "#d9a93f",
+    "style": "ocre"
+  },
+  "salles": [
+    {"id": "A", "nom": "Escalier d'entrée", "type": "entree", "depuis": "", "cote": "avant", "largeur": 1.66, "longueur": 5.61, "hauteur": 3, "descente": 3.5},
+    {"id": "B", "nom": "Couloir", "type": "couloir", "depuis": "A", "cote": "avant", "largeur": 1.66, "longueur": 7.67, "hauteur": 1.98, "descente": 1.5},
+    {"id": "I", "nom": "Antichambre", "type": "salle", "depuis": "B", "cote": "avant", "largeur": 7.86, "longueur": 3.55, "hauteur": 2.75, "descente": 0, "decalage": 1.5},
+    {"id": "Ia", "nom": "Annexe", "type": "annexe", "depuis": "I", "cote": "avant", "largeur": 4.3, "longueur": 2.6, "hauteur": 2.63, "descente": 1, "porte_a": -3},
+    {"id": "J", "nom": "Chambre funéraire", "type": "chambre_funeraire", "depuis": "I", "cote": "droite", "largeur": 6.4, "longueur": 4.14, "hauteur": 3.68, "descente": 1, "decalage": -1, "decor": "Livre de l'Amdouat, ouverture de la bouche, cortège funèbre sur fond ocre"},
+    {"id": "Ja", "nom": "Trésor", "type": "annexe", "depuis": "J", "cote": "droite", "largeur": 4.75, "longueur": 3.83, "hauteur": 2.35, "descente": 0, "position": 2.5, "decalage": 0}
+  ]
+}

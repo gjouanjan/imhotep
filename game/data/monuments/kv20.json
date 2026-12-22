@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "genre": "excavation",
+  "id": "kv20",
+  "numero": "KV20",
+  "nom": "Tombe de Thoutmosis Ier et Hatchepsout",
+  "occupant": "Thoutmosis Ier et Hatchepsout",
+  "periode": "XVIIIe dynastie, vers 1470 av. J.-C.",
+  "lieu": "Vallée des Rois",
+  "contexte": "Hatchepsout fait prolonger une tombe creusée au pied de la falaise qui sépare la vallée de son temple de Deir el-Bahari. Ses couloirs décrivent une longue courbe à travers une roche de plus en plus friable.",
+  "precision": "Largeurs, longueurs, hauteurs et angles : relevés du Theban Mapping Project ; la courbe de la tombe est conservée. Descentes estimées, profondeur totale d'environ 97 m sous l'entrée.",
+  "sources": [
+    "Theban Mapping Project (thebanmappingproject.com, cairo.arce.org) : dimensions salle par salle"
+  ],
+  "cap_depart": -60,
+  "angles_reels": true,
+  "aire_reelle_m2": 513.29,
+  "palette": {
+    "fond": "#dccba2",
+    "style": "papyrus"
+  },
+  "longueur_reelle_m": 210.32,
+  "salles": [
+    {"id": "A", "nom": "Entrée", "type": "entree", "depuis": "", "cote": "avant", "largeur": 1.42, "longueur": 5.02, "hauteur": 3, "descente": 3, "angle": 0},
+    {"id": "B", "nom": "Couloir B", "type": "couloir", "depuis": "A", "cote": "avant", "largeur": 1.65, "longueur": 23.58, "hauteur": 2.15, "descente": 12, "angle": 7.23},
+    {"id": "C1a", "nom": "Couloir C1", "type": "couloir", "depuis": "B", "cote": "avant", "largeur": 2.32, "longueur": 14.97, "hauteur": 2.03, "descente": 8, "angle": 37.62},
+    {"id": "C1", "nom": "Salle C1", "type": "salle", "depuis": "C1a", "cote": "avant", "largeur": 5.16, "longueur": 6.73, "hauteur": 1.85, "descente": 0, "angle": 34.51},
+    {"id": "D1", "nom": "Couloir D1", "type": "couloir", "depuis": "C1", "cote": "avant", "largeur": 2.05, "longueur": 23.41, "hauteur": 2.08, "descente": 13, "angle": 4.67},
+    {"id": "C2a", "nom": "Couloir C2", "type": "couloir", "depuis": "D1", "cote": "avant", "largeur": 1.66, "longueur": 16.32, "hauteur": 1.88, "descente": 9, "angle": 4.56},
+    {"id": "C2", "nom": "Salle C2", "type": "salle", "depuis": "C2a", "cote": "avant", "largeur": 3.36, "longueur": 9.22, "hauteur": 2.84, "descente": 4, "angle": 21.13},
+    {"id": "D2", "nom": "Couloir D2", "type": "couloir", "depuis": "C2", "cote": "avant", "largeur": 2.27, "longueur": 46.52, "hauteur": 1.76, "descente": 30, "angle": 23.25},
+    {"id": "J1", "nom": "Antichambre", "type": "salle", "depuis": "D2", "cote": "avant", "largeur": 7.18, "longueur": 10.11, "hauteur": 4.53, "descente": 8, "angle": 79.13, "entree_a": 0},
+    {"id": "G", "nom": "Descente", "type": "couloir", "depuis": "J1", "cote": "avant", "largeur": 1.93, "longueur": 6.11, "hauteur": 1.36, "descente": 6, "angle": -8.78},
+    {"id": "J2", "nom": "Chambre funéraire", "type": "chambre_funeraire", "depuis": "G", "cote": "avant", "largeur": 5.45, "longueur": 11.1, "hauteur": 2.7, "descente": 0, "angle": 7.29, "piliers": [1, 3], "decor": "Blocs de calcaire peints de l'Amdouat, préparés pour les parois"},
+    {"id": "J2a", "nom": "Annexe J2a", "type": "annexe", "depuis": "J2", "cote": "avant", "largeur": 2.46, "longueur": 3.48, "hauteur": 1.5, "descente": 0, "angle": 22.24},
+    {"id": "J2b", "nom": "Annexe J2b", "type": "annexe", "depuis": "J2", "cote": "droite", "largeur": 2.61, "longueur": 4.16, "hauteur": 1.7, "descente": 0, "position": 2.5, "angle": -15},
+    {"id": "J2c", "nom": "Annexe J2c", "type": "annexe", "depuis": "J2", "cote": "droite", "largeur": 3.05, "longueur": 4.34, "hauteur": 1.7, "descente": 0, "position": 8, "angle": 0}
+  ]
+}
