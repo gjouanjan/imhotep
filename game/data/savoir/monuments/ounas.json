@@ -1,0 +1,28 @@
+{
+  "id": "ounas",
+  "contexte": {
+    "accroche": "La plus petite, mais la première à parler.",
+    "texte": [
+      "Ounas ferme la Ve dynastie. L'époque des géantes est finie : sa pyramide n'atteindra que 43 mètres.",
+      "La richesse sera ailleurs. Une chaussée couverte de plus de 700 mètres, entièrement sculptée, reliera la vallée au temple.",
+      "Et sous la pyramide, les prêtres vont tenter une chose nouvelle : graver dans la pierre les formules qui feront renaître le roi."
+    ],
+    "defi": "Graver des centaines de colonnes de hiéroglyphes, sans faute, dans les salles les plus secrètes."
+  },
+  "reperes": { "Base": "57,75 m", "Hauteur d'origine": "43 m", "Chaussée": "720 à 750 m", "Nouveauté": "premiers Textes des pyramides gravés" },
+  "decouverte": [
+    { "annee": 1881, "date": "28 février 1881", "titre": "Des murs bleus", "texte": "Gaston Maspero ouvre la pyramide. Les murs sont couverts de hiéroglyphes peints en bleu, sous un plafond d'étoiles." },
+    { "annee": 1899, "date": "1899 à 1901", "titre": "Le temple retrouvé", "texte": "Alessandro Barsanti dégage une partie du temple funéraire et trouve des tombes bien plus anciennes en dessous." },
+    { "annee": 1937, "date": "1937 à 1949", "titre": "La longue chaussée", "texte": "Selim Hassan, Zakaria Goneim et A. H. Hussein fouillent la chaussée et ses reliefs : marché, bateaux, travaux des champs." }
+  ],
+  "histoire": [
+    { "annee": -1250, "date": "règne de Ramsès II", "titre": "Restaurée par un prince", "texte": "Khâemouaset, fils de Ramsès II, fait réparer la pyramide et grave son nom sur une face." },
+    { "annee": 2001, "date": "1999 à 2001", "titre": "Une nouvelle jeunesse", "texte": "Le temple de la vallée est restauré et en partie relevé." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Ce sont les plus anciens Textes des pyramides gravés que l'on connaisse." },
+    { "certitude": "hypothese", "texte": "Beaucoup de ces formules sont plus vieilles qu'Ounas et se récitaient déjà avant lui." },
+    { "certitude": "discute", "texte": "Des reliefs montrent des gens affamés : famine en Égypte, ou étrangers du désert ? On en débat." }
+  ],
+  "sources": [ "Wikipédia (fr), « Pyramide d'Ounas »" ]
+}

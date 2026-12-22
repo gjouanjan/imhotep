@@ -1,0 +1,30 @@
+{
+  "id": "wv22",
+  "contexte": {
+    "accroche": "Le roi le plus riche du monde veut une vallée pour lui seul.",
+    "texte": [
+      "Vers 1390 av. J.-C., Amenhotep III hérite d'un empire en paix. L'or de Nubie afflue, les rois étrangers écrivent pour en demander.",
+      "Pour sa tombe, il s'écarte de ses ancêtres et ouvre un nouveau site : la Vallée de l'Ouest, vaste et silencieuse.",
+      "Le chantier, peut-être commencé sous son père Thoutmosis IV, comprend des appartements pour la grande épouse Tiyi et pour leur fille Satamon."
+    ],
+    "defi": "Creuser une tombe à deux angles droits, avec des suites annexes, et confier ses murs aux meilleurs peintres du règne."
+  },
+  "reperes": { "Longueur": "environ 85 m", "Puits": "environ 7,5 m de profondeur", "Annexes": "deux suites, pour Tiyi et Satamon", "Décor": "Livre de l'Amdouat, scènes divines" },
+  "decouverte": [
+    { "annee": 1799, "date": "août 1799", "titre": "Deux ingénieurs curieux", "texte": "Prosper Jollois et Édouard de Villiers du Terrage, de l'expédition d'Égypte, repèrent la tombe et la relèvent." },
+    { "annee": 1915, "titre": "Carter passe au tamis", "texte": "Howard Carter reprend les déblais pour lord Carnarvon et retrouve des objets au nom du roi et de Tiyi." },
+    { "annee": 1989, "titre": "La mission japonaise", "texte": "L'université Waseda commence une nouvelle fouille, puis une longue restauration des peintures." }
+  ],
+  "histoire": [
+    { "annee": -1352, "date": "vers 1352 av. J.-C.", "titre": "Le sommet d'un art", "texte": "Les visages peints ont une finesse remarquable. Son fils Akhenaton va bientôt bouleverser ce style." },
+    { "annee": 1829, "date": "1828 à 1829", "titre": "Des visages découpés", "texte": "Des têtes du roi sont sciées dans les murs lors de l'expédition franco-toscane. Elles sont au Louvre, et l'Égypte en demande le retour." },
+    { "annee": 2025, "date": "4 octobre 2025", "titre": "La réouverture", "texte": "Après une longue restauration, la tombe accueille de nouveau les visiteurs." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le roi y a été enterré, mais sa momie a été retrouvée ailleurs, dans la tombe d'Amenhotep II." },
+    { "certitude": "hypothese", "texte": "Les travaux ont commencé sous Thoutmosis IV : des dépôts de fondation à son nom ont été trouvés devant l'entrée." },
+    { "certitude": "discute", "texte": "On ignore si Tiyi et Satamon ont vraiment été enterrées dans les suites prévues pour elles." }
+  ],
+  "sources": [ "Université Waseda, mission de la Vallée de l'Ouest", "Theban Mapping Project, WV 22", "Wikipedia (en), « WV22 »" ],
+  "images": ["wv22_lepsius"]
+}

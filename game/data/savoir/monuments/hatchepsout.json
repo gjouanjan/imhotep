@@ -1,0 +1,31 @@
+{
+  "id": "hatchepsout",
+  "contexte": {
+    "accroche": "Une femme est devenue pharaon. Son temple doit le proclamer.",
+    "texte": [
+      "À la mort de Thoutmosis II, l'héritier Thoutmosis III n'est qu'un enfant. Hatchepsout, sa belle-mère, assure la régence. Quelques années plus tard, vers 1473 av. J.-C., elle se fait couronner pharaon.",
+      "Il lui faut un monument qui affirme son droit à régner : elle est fille de roi, et même, disent les images, fille du dieu Amon.",
+      "Elle choisit le cirque rocheux de Deir el-Bahari, face à Karnak, tout près du temple à terrasses de Montouhotep II, vieux de plus de cinq siècles. Son favori, Senenmout, dirige de nombreux travaux du règne."
+    ],
+    "defi": "Accorder trois longues terrasses à portiques avec une falaise verticale de cent mètres, dans une symétrie parfaite."
+  },
+  "reperes": { "Nom antique": "Djéser-Djésérou, « le sublime des sublimes »", "Travaux": "de l'an 7 à l'an 20 environ", "Plan": "trois terrasses à portiques", "Voie d'accès": "environ 1 km jusqu'à la vallée" },
+  "decouverte": [
+    { "annee": 1798, "titre": "Des ruines sous un couvent", "texte": "Les savants de Bonaparte décrivent le site. Un monastère copte s'était installé dans le temple : Deir el-Bahari signifie « le couvent du Nord »." },
+    { "annee": 1858, "date": "Années 1850 et 1860", "titre": "Mariette et le pays de Pount", "texte": "Auguste Mariette dégage une partie des reliefs qui racontent l'expédition envoyée par Hatchepsout vers la lointaine terre de l'encens." },
+    { "annee": 1893, "date": "1893 à 1906", "titre": "Naville fouille tout le temple", "texte": "Édouard Naville dégage le monument. Le jeune Howard Carter en dessine les reliefs." },
+    { "annee": 1911, "date": "1911 à 1936", "titre": "Les statues brisées", "texte": "Herbert Winlock, pour le musée de New York, retrouve dans des fosses des milliers de fragments et reconstitue les statues de la reine." }
+  ],
+  "histoire": [
+    { "annee": -1458, "date": "vers 1458 av. J.-C.", "titre": "Un temple de fêtes", "texte": "Chaque année, la barque sacrée d'Amon traverse le Nil depuis Karnak et fait halte au temple, lors de la Belle Fête de la Vallée." },
+    { "annee": -1437, "date": "vers 1437 av. J.-C.", "titre": "Effacer un pharaon", "texte": "Une vingtaine d'années après la mort d'Hatchepsout, Thoutmosis III fait marteler ses images et détruire ses statues." },
+    { "annee": 1961, "titre": "Le chantier polonais", "texte": "Kazimierz Michałowski lance une mission égypto-polonaise qui étudie et remonte patiemment les terrasses. Elle travaille encore sur le site." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Les reliefs montrent l'expédition de Pount, avec ses arbres à encens transportés dans des paniers." },
+    { "certitude": "discute", "texte": "L'architecte : Senenmout est souvent cité, le grand prêtre Hapouseneb est un autre candidat." },
+    { "certitude": "discute", "texte": "Les raisons de Thoutmosis III : assurer la succession de son fils semble plus probable qu'une vengeance, si longtemps après." }
+  ],
+  "sources": [ "É. Naville, « The Temple of Deir el Bahari », 1895-1908", "Centre polonais d'archéologie méditerranéenne (PCMA), mission du temple d'Hatchepsout", "Wikipedia (en), « Mortuary temple of Hatshepsut »" ],
+  "images": ["hatchepsout_beato"]
+}

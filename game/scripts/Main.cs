@@ -15,7 +15,7 @@ namespace Imhotep.Game;
 ///
 /// Arguments (après « -- ») : --monument djeser --workers 220 --sledges 44 --prebuilt 0 --seed 1234 --bench 40
 /// </summary>
-public partial class Main : Node2D
+public partial class Main : Node2D, IMonumentScene
 {
     public Simulation.Simulation Sim { get; private set; } = null!;
     public IsoCamera Camera { get; private set; } = null!;
@@ -30,7 +30,14 @@ public partial class Main : Node2D
     private Node2D _entities = null!;
     private PerfHud _hud = null!;
     private ConstructionHud _construction = null!;
+    private KnowledgeLayer _knowledge = null!;
     private bool _underground;
+
+    string IMonumentScene.MonumentId => Sim.Plan.Definition.Id;
+    bool IMonumentScene.MonumentComplete => Sim.IsComplete;
+    int IMonumentScene.GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
+    bool IMonumentScene.CameraControl { set => Camera.UserControl = value; }
+
     private float _alpha;
     private string _lastSaveInfo = "";
     private double _autosaveTimer = 120;
@@ -43,7 +50,8 @@ public partial class Main : Node2D
     {
         var args = ParseArgs(OS.GetCmdlineUserArgs());
         bool bench = args.ContainsKey("bench");
-        string monumentId = args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser";
+        string? campaignId = CampaignSession.CurrentMonument;
+        string monumentId = campaignId ?? (args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser");
         var config = new SimConfig
         {
             Monument = LoadMonument(monumentId),
@@ -54,7 +62,8 @@ public partial class Main : Node2D
         };
         GD.Print($"Imhotep : {config.Monument.Name}, {config.Workers} personnages, {config.Sledges} traîneaux, graine {config.Seed}");
         var sw = Stopwatch.StartNew();
-        Build(new Simulation.Simulation(config));
+        // Ouvert depuis la carte : le chantier interrompu reprend là où il en était.
+        Build((campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null) ?? new Simulation.Simulation(config));
         GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
 
         Camera = new IsoCamera { Name = "Camera" };
@@ -68,6 +77,15 @@ public partial class Main : Node2D
         _construction = new ConstructionHud { Name = "Chantier" };
         _construction.Init(this);
         AddChild(_construction);
+        if (campaignId != null)
+        {
+            var back = new CampaignReturn { Name = "RetourCarte" };
+            back.Init(campaignId, () => Sim.IsComplete, () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
+            AddChild(back);
+        }
+        _knowledge = new KnowledgeLayer { Name = "Savoir" };
+        _knowledge.Init(this, args);
+        AddChild(_knowledge);
 
         if (args.TryGetValue("focus", out var focus))
             Camera.Position = focus switch
@@ -81,7 +99,7 @@ public partial class Main : Node2D
                 _ => Camera.Position,
             };
 
-        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; }
+        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; _knowledge.HideHud(); }
         if (args.ContainsKey("perf")) _hud.Visible = true;
         if (args.TryGetValue("speed", out var speedArg)) Sim.Speed = int.Parse(speedArg, CultureInfo.InvariantCulture);
         if (args.TryGetValue("advance", out var adv))

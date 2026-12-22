@@ -1,0 +1,27 @@
+{
+  "id": "sesostris2",
+  "contexte": {
+    "accroche": "Une pyramide de brique, et une entrée cachée au sud.",
+    "texte": [
+      "Sésostris II s'intéresse au Fayoum, une grande oasis où l'on commence à maîtriser l'eau. Il y placera sa pyramide, à Illahoun.",
+      "Le noyau part d'une butte de roche naturelle, complétée par des murs de calcaire et de la brique crue. L'ensemble sera habillé de beau calcaire.",
+      "Contre les pillards, les architectes rompent avec la règle : l'entrée n'est plus au nord. Elle se cache au sud, au fond d'un puits."
+    ],
+    "defi": "Faire tenir un revêtement de calcaire sur de la brique crue, qui craint l'eau plus que tout."
+  },
+  "reperes": { "Base": "environ 106 m", "Hauteur d'origine": "environ 48 m", "Noyau": "roche, calcaire et brique crue", "Ville voisine": "Kahoun, la ville des bâtisseurs" },
+  "decouverte": [
+    { "annee": 1889, "date": "1889 à 1890", "titre": "Petrie cherche la porte", "texte": "Flinders Petrie met des mois à trouver l'entrée. Dans la chambre, il ne reste qu'un sarcophage de granit rouge vide." },
+    { "annee": 1914, "titre": "Le trésor de Sathathoriounet", "texte": "Petrie et Guy Brunton trouvent dans une niche boueuse les bijoux d'une princesse, oubliés par les voleurs." },
+    { "annee": 2019, "date": "28 juin 2019", "titre": "Ouverte aux visiteurs", "texte": "On peut entrer dans la pyramide pour la première fois depuis sa découverte." }
+  ],
+  "histoire": [
+    { "annee": -1250, "date": "règne de Ramsès II", "titre": "Dépouillée par un pharaon", "texte": "Une inscription montre que les ouvriers de Ramsès II ont emporté le parement pour d'autres chantiers." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La ville de Kahoun a gardé des maisons, des outils et des papyrus : on y suit la vie des ouvriers." },
+    { "certitude": "hypothese", "texte": "L'entrée au sud devait tromper les pillards. Elle a surtout trompé Petrie." },
+    { "certitude": "discute", "texte": "L'uræus d'or trouvé dans la pyramide prouve-t-il que le roi y fut enterré ? C'est probable, sans plus." }
+  ],
+  "sources": [ "Wikipédia (fr), « Pyramide de Sésostris II »" ]
+}

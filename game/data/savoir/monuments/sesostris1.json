@@ -1,0 +1,28 @@
+{
+  "id": "sesostris1",
+  "contexte": {
+    "accroche": "Un squelette de murs de pierre sous une peau de calcaire.",
+    "texte": [
+      "Sésostris Ier a partagé le pouvoir avec son père. Devenu seul roi, il lance des chantiers dans tout le pays, dont le premier grand temple d'Amon à Karnak.",
+      "À Licht, sa pyramide sera plus grande que celle de son père. Ses architectes essaient une méthode nouvelle.",
+      "Huit murs partent du centre vers les angles et les côtés, puis d'autres les recoupent. Entre eux, on remplit de pierres et de sable."
+    ],
+    "defi": "Monter une charpente de murs assez rigide pour qu'un remplissage de fortune ne la fasse pas glisser."
+  },
+  "reperes": { "Base": "environ 105 m (200 coudées)", "Hauteur d'origine": "environ 61 m", "Structure": "murs rayonnants et remplissage", "Voisines": "neuf petites pyramides" },
+  "decouverte": [
+    { "annee": 1882, "titre": "L'entrée retrouvée", "texte": "Gaston Maspero identifie le propriétaire grâce à des objets inscrits." },
+    { "annee": 1894, "date": "1894 à 1895", "titre": "Dix rois assis", "texte": "Gautier et Jéquier découvrent dix statues de calcaire du roi, enterrées en cachette dans l'Antiquité." },
+    { "annee": 1906, "date": "1906 à 1934", "titre": "Le Metropolitan Museum", "texte": "Les équipes américaines dégagent l'ensemble et les pyramides secondaires." },
+    { "annee": 1984, "date": "1984 à 1987", "titre": "Le mode d'emploi", "texte": "Dieter Arnold étudie la construction : rampes, traîneaux, marques d'équipes." }
+  ],
+  "histoire": [
+    { "annee": -1911, "date": "vers 1911 av. J.-C.", "titre": "Une méthode à défauts", "texte": "Le remplissage se tasse et le parement bouge. Les successeurs passeront peu à peu à la brique crue." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Neuf petites pyramides de reines et de princesses entourent celle du roi." },
+    { "certitude": "atteste", "texte": "Des marques de contrôle sur les blocs donnent des dates et l'origine des équipes." },
+    { "certitude": "hypothese", "texte": "Son père aurait été assassiné pendant que Sésostris était en campagne : c'est le début du conte de Sinouhé." }
+  ],
+  "sources": [ "Wikipédia (fr), « Pyramide de Sésostris Ier »" ]
+}

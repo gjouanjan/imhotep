@@ -1,0 +1,28 @@
+{
+  "id": "kv11",
+  "contexte": {
+    "accroche": "Un mur s'effondre : derrière, il y a déjà une tombe.",
+    "texte": [
+      "Vers 1186 av. J.-C., Sethnakht fonde la XXe dynastie et lance le chantier de sa tombe. Un jour, les tailleurs percent par accident la tombe voisine, celle d'Amenmès. Le chantier est abandonné.",
+      "Son fils Ramsès III reprend l'ouvrage. Pas question de perdre tout ce travail : il faut décaler l'axe et continuer.",
+      "Le roi vient de repousser les Peuples de la mer. Il veut une tombe à la hauteur de son modèle, Ramsès II."
+    ],
+    "defi": "Contourner la tombe voisine en déplaçant tout l'axe, puis prolonger les couloirs jusqu'à près de 190 mètres."
+  },
+  "reperes": { "Longueur": "environ 188 m", "Particularité": "axe décalé après une collision", "Pièces rares": "petites salles latérales dans les premiers couloirs", "Surnom": "la tombe des Harpistes" },
+  "decouverte": [
+    { "annee": 1768, "titre": "Les harpistes de Bruce", "texte": "L'Écossais James Bruce copie deux harpistes aveugles jouant devant les dieux. Son dessin, très libre, passionne l'Europe et donne à la tombe son surnom." },
+    { "annee": 1816, "date": "Années 1810", "titre": "Un sarcophage partagé", "texte": "Le sarcophage de granit quitte la tombe. La cuve est aujourd'hui au Louvre, le couvercle au musée Fitzwilliam de Cambridge." },
+    { "annee": 2017, "titre": "Un vaste programme d'étude", "texte": "Une équipe germano-égyptienne entreprend la documentation et la conservation de toute la tombe." }
+  ],
+  "histoire": [
+    { "annee": -1155, "date": "vers 1155 av. J.-C.", "titre": "La première grève", "texte": "Privés de leurs rations, les artisans de Deir el-Médineh cessent le travail et manifestent près des temples." },
+    { "annee": -1153, "date": "vers 1153 av. J.-C.", "titre": "Le complot du harem", "texte": "Une épouse secondaire tente de placer son fils sur le trône. L'examen de la momie de Ramsès III, publié en 2012, montre que sa gorge a été tranchée." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Le premier chantier a percé la tombe KV10, ce qui explique le décalage de l'axe." },
+    { "certitude": "atteste", "texte": "De petites salles montrent la vie quotidienne : cuisine, bateaux, armes, vaisselle. C'est unique dans une tombe royale." }
+  ],
+  "sources": [ "The Ramesses III (KV 11) Publication and Conservation Project", "Z. Hawass et al., BMJ, 2012", "Theban Mapping Project, KV 11", "Wikipedia (en), « KV11 »" ],
+  "images": ["kv11_harpistes"]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "tombe_den",
+  "contexte": {
+    "accroche": "Pour la première fois, un escalier descend jusqu'au roi.",
+    "texte": [
+      "Den monte jeune sur le trône, et sa mère Mérneith gouverne d'abord pour lui. Son long règne est l'un des plus riches de la Ire dynastie.",
+      "Il porte la double couronne et invente des usages que ses successeurs garderont. Sa tombe d'Abydos doit être à cette hauteur.",
+      "Les architectes ajoutent un long escalier. On pourra terminer et remplir la tombe du vivant du roi, puis y descendre le corps le jour venu."
+    ],
+    "defi": "Installer un sol de granit d'Assouan, l'un des tout premiers grands usages de cette pierre, au fond d'une fosse de six mètres."
+  },
+  "reperes": { "Fosse": "environ 23,5 × 16,4 m", "Profondeur": "environ 6 m", "Escalier": "près de 24 m", "Épaisseur des murs": "environ 4 m" },
+  "decouverte": [
+    { "annee": 1895, "date": "1895 à 1898", "titre": "Première ouverture", "texte": "Émile Amélineau fouille la tombe, sans en relever tous les détails." },
+    { "annee": 1900, "date": "vers 1900", "titre": "Le dallage de granit", "texte": "Petrie retrouve le sol de granit et de nombreuses étiquettes d'ivoire et d'ébène au nom du roi." }
+  ],
+  "histoire": [
+    { "annee": -2930, "date": "vers 2930 av. J.-C.", "titre": "Un modèle", "texte": "Les tombes royales suivantes reprennent l'escalier. Il deviendra un couloir en pente dans les pyramides." },
+    { "annee": -1900, "date": "Moyen Empire", "titre": "Au milieu des pèlerins", "texte": "La tombe voisine de Djer est vénérée comme celle d'Osiris. Tout le cimetière se couvre d'offrandes." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "C'est la première tombe royale connue avec un escalier d'accès." },
+    { "certitude": "hypothese", "texte": "Den serait le fils du roi Ouadji (Djet) et de Mérneith, d'après un sceau et la pierre de Palerme." },
+    { "certitude": "discute", "texte": "Des serviteurs ont-ils été tués pour l'accompagner ? Certains squelettes le suggèrent, sans certitude." }
+  ],
+  "sources": [ "Wikipédia (fr), « Den (pharaon) »", "Wikipédia (fr), « Oumm el-Qa'ab »" ]
+}

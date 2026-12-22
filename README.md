@@ -5,6 +5,35 @@ de la pyramide à degrés de Djéser (664 blocs, 6 gradins). Moteur : **Godot 4.
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
+## La carte de campagne
+
+Le jeu s'ouvre sur la carte d'Égypte : 30 sites, 65 monuments, 7 repères (carrières, mines, port).
+
+![Carte de campagne au départ](docs/captures/carte_depart.png)
+
+- L'Égypte est une esquisse à l'encre. **Chaque monument achevé rend ses couleurs à sa région.** Touche `C` : tout voir en couleur.
+- Cliquer sur un site ouvre sa fiche : le contexte de chaque monument, puis « Ouvrir le chantier ». Le bateau rejoint le site par le Nil.
+- La touche `M` ramène du chantier à la carte. Le chantier est enregistré et reprend où il en était.
+- La frise du bas montre l'avancement par époque ; cliquer sur une époque met ses sites en valeur.
+- Molette : zoom. Glisser, ZQSD ou flèches : déplacer. Page suivante ou précédente : site suivant. Début : toute l'Égypte. Échap : fermer la fiche.
+
+**Contenu** : `game/data/campagne/egypte.json` (sites, dates, prérequis, textes). Un monument devient jouable dès que `game/data/monuments/<id>.json` existe.
+Un prérequis sans chantier jouable ne bloque pas : la campagne remonte à ses propres prérequis.
+
+**Images** : `python3 outils/carte/generer_carte.py` (numpy, scipy, pillow) redessine la carte à partir du vrai relief.
+À relancer après avoir ajouté ou déplacé un site. C'est une carte illustrée : les régions de Memphis et de Thèbes sont agrandies,
+et les vignettes voisines écartées, avec un trait vers l'emplacement réel.
+
+Les vignettes, le bateau et les décors sont découpés dans les planches de `outils/carte/planches/` (générées avec Gemini, sur fond magenta).
+Pour changer un dessin, remplacer sa planche et relancer le script.
+
+**Sources, gratuites** : relief [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM, GMTED2010, ETOPO1), côtes et fleuves
+[Natural Earth](https://www.naturalearthdata.com/) (domaine public), polices Pixelify Sans et Jersey 15 (licence OFL).
+
+Capture automatique : `-- --carte-capture image.png --carte-site karnak --carte-zoom 2 --carte-couleur`.
+
+Les options du chantier (`--bench 40`, `--monument djeser`...) ouvrent directement le chantier, comme avant.
+
 ## Le chantier
 
 1. Les **carriers** extraient et taillent chaque bloc de cœur. Leurs éclats alimentent le tas de gravats.
@@ -72,6 +101,37 @@ docs/captures/                 Captures du prototype
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
+
+## Le panthéon du savoir
+
+Touche **P**, ou le bouton en haut à gauche. Trois vues : la frise du temps, les familles et les fiches des monuments.
+
+![Frise du temps](docs/captures/pantheon_frise.png)
+
+- **Avant la construction**, un écran présente le contexte : pourquoi ce monument, à ce moment-là, et quel défi attend le joueur.
+- **Une fois le monument achevé**, sa découverte, son histoire et ses personnages se révèlent. La progression est enregistrée
+  dans `user://pantheon.json`, à part des parties : elle survit à une nouvelle partie.
+- **« Tout révéler »** ouvre tout le savoir sans toucher à la progression.
+
+Tout est en données, dans `game/data/savoir/` :
+
+| Fichier | Contenu |
+| --- | --- |
+| `chronologie.json` | Périodes de l'histoire égyptienne |
+| `catalogue.json` | Tous les monuments : dates, lieu, personnages, numéros du cahier des charges |
+| `personnages.json` | Rois, reines, bâtisseurs et explorateurs, avec leurs liens de famille et la certitude de chaque lien |
+| `familles.json` | Place de chacun dans les arbres |
+| `images.json` | Images d'archives : auteur, source et licence obligatoires (domaine public ou CC0 seulement) ; les fichiers sont dans `images/`, un clic les agrandit dans la fiche |
+| `monuments/<id>.json` | Fiche complète, reliée à `data/monuments/<id>.json` par le même identifiant |
+
+Pour ajouter une fiche : écrire `monuments/<id>.json`, puis mettre `"fiche": true` dans le catalogue. Les tests refusent un
+personnage inconnu, une date hors d'ordre, une image sans licence libre ou un monument jouable sans fiche.
+
+Pour brancher une nouvelle scène de chantier : implémenter `IMonumentScene`, puis ajouter un `KnowledgeLayer`.
+
+Captures et démonstration : `-- --savoir contexte|frise|familles|monuments[:id] --unlock all` (rien n'est alors enregistré).
+
+Polices : Marcellus et Alegreya, licence SIL OFL (`game/fonts`).
 
 ## Mesurer les performances
 

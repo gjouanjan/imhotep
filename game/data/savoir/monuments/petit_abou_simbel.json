@@ -1,0 +1,26 @@
+{
+  "id": "petit_abou_simbel",
+  "contexte": {
+    "accroche": "Pour elle, le soleil brille : le temple de Néfertari.",
+    "texte": [
+      "En Nubie, Ramsès II fait tailler son grand temple dans la falaise. À une centaine de mètres, il en commande un second.",
+      "Celui-ci sera pour la déesse Hathor et pour la reine Néfertari. Une inscription le dit sans détour : pour elle, le soleil brille.",
+      "Sur la façade, la reine aura la même taille que le roi. En Égypte, c'est presque du jamais vu."
+    ],
+    "defi": "Sculpter six colosses de dix mètres dans la falaise, sans possibilité de corriger une erreur."
+  },
+  "reperes": { "Façade": "six colosses d'un peu plus de 10 m", "Dédié à": "Hathor et Néfertari", "Salle": "six piliers à tête d'Hathor", "Démontage": "235 blocs" },
+  "decouverte": [
+    { "annee": 1813, "date": "mars 1813", "titre": "Burckhardt cherche un temple, en trouve deux", "texte": "Jean Louis Burckhardt visite le petit temple, connu des habitants. En remontant, il aperçoit des têtes géantes dans le sable : le grand temple." }
+  ],
+  "histoire": [
+    { "annee": -1255, "date": "vers l'an 24 du règne", "titre": "L'inauguration", "texte": "Les temples sont consacrés. Néfertari est peut-être déjà morte." },
+    { "annee": 1964, "date": "1964 à 1968", "titre": "Déménagé avant l'eau", "texte": "Le haut barrage va noyer la vallée. L'UNESCO fait découper les deux temples et les remonte plus de soixante mètres plus haut." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Un roi avait déjà dédié un temple à sa reine : Amenhotep III pour Tiyi, à Sedeinga, en Nubie aussi." },
+    { "certitude": "discute", "texte": "Néfertari a-t-elle vu son temple achevé ? Elle disparaît des textes vers cette date." },
+    { "certitude": "simplification", "texte": "Le jeu fait de ce temple un projet à part ; en réalité, les deux avançaient ensemble." }
+  ],
+  "sources": [ "Wikipedia (en), « Abu Simbel temples »", "Wikipédia (fr), « Temples d'Abou Simbel »", "Wikipédia (fr), « Sedeinga »" ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "palais_akhetaton",
+  "contexte": {
+    "accroche": "Un pont, une fenêtre, et des jardins peints sur le sol.",
+    "texte": [
+      "Une capitale neuve a besoin de palais. Akhenaton en fait bâtir plusieurs, étagés du nord au sud le long du Nil.",
+      "Au centre, le Grand Palais sert aux cérémonies. Un pont couvert, au-dessus de la route royale, le relie à la maison du roi.",
+      "De la « fenêtre d'apparition », le couple royal jette des colliers d'or à ceux qui l'ont bien servi."
+    ],
+    "defi": "Bâtir en brique crue un palais éclatant, où peintures et incrustations font oublier la terre."
+  },
+  "reperes": { "Palais connus": "quatre, du nord au sud", "Matériau": "brique crue, peinte et incrustée de faïence", "Route royale": "franchie par un pont couvert", "Décor célèbre": "sols peints de marais et d'oiseaux" },
+  "decouverte": [
+    { "annee": 1891, "titre": "Le sol de Petrie", "texte": "Flinders Petrie découvre un sol peint de marais et d'oiseaux dans le Grand Palais." },
+    { "annee": 1912, "date": "6 décembre 1912", "titre": "Le visage de la reine", "texte": "L'équipe de Ludwig Borchardt trouve le buste de Néfertiti dans l'atelier d'un sculpteur." },
+    { "annee": 1923, "date": "1923 et 1924", "titre": "Le palais Nord", "texte": "On y dégage la Chambre verte, où des oiseaux volent dans les papyrus." }
+  ],
+  "histoire": [
+    { "annee": -1332, "date": "vers 1332 av. J.-C.", "titre": "Le grand déménagement", "texte": "Toutânkhamon et la cour quittent la ville. Les palais, en terre, s'effritent sous le vent." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "Des reliefs montrent la famille royale à la fenêtre d'apparition, distribuant l'or." },
+    { "certitude": "hypothese", "texte": "Le palais Nord aurait appartenu à une reine, puis à la princesse Mérytaton." },
+    { "certitude": "discute", "texte": "Où vivait vraiment le roi ? Beaucoup pensent au palais de la rive nord, plus à l'écart." }
+  ],
+  "sources": [ "Wikipédia (fr), « Tell el-Amarna »", "Amarna Project, « North Palace »" ],
+  "images": ["amarna_verte"]
+}

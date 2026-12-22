@@ -1,0 +1,106 @@
+using Imhotep.Simulation.Knowledge;
+
+namespace Imhotep.Simulation.Tests;
+
+/// <summary>Le panthéon du savoir : cohérence des vraies données du jeu et règles de déblocage.</summary>
+public class KnowledgeTests
+{
+    private static string DataDir => Path.Combine(TestData.RepoRoot, "game", "data", "savoir");
+    private static string Read(string file) => File.ReadAllText(Path.Combine(DataDir, file));
+    private static readonly KnowledgeBase Kb = KnowledgeBase.Load(Read);
+
+    [Fact]
+    public void Catalogue_covers_the_whole_library_of_the_specification()
+    {
+        var covered = Kb.Catalogue.SelectMany(m => m.Covers).ToHashSet();
+        Assert.Empty(Enumerable.Range(1, 62).Where(n => !covered.Contains(n)));
+    }
+
+    [Fact]
+    public void Every_playable_monument_has_a_full_sheet()
+    {
+        foreach (var file in Directory.GetFiles(Path.Combine(DataDir, "..", "monuments"), "*.json"))
+        {
+            string id = Path.GetFileNameWithoutExtension(file);
+            if (id.EndsWith("_benchmark")) continue;
+            Assert.True(Kb.Sheet(id) != null, $"Le monument jouable « {id} » n'a pas de fiche dans data/savoir/monuments.");
+        }
+    }
+
+    [Fact]
+    public void Every_sheet_and_image_file_is_declared_and_present()
+    {
+        foreach (var file in Directory.GetFiles(Path.Combine(DataDir, "monuments"), "*.json"))
+            Assert.NotNull(Kb.Sheet(Path.GetFileNameWithoutExtension(file)));
+        foreach (var i in Kb.Images) Assert.True(File.Exists(Path.Combine(DataDir, "images", i.File)), i.File);
+    }
+
+    [Theory]
+    [InlineData("personnages.json", "\"id\": \"nimaathap\", \"certitude\": \"hypothese\"", "\"id\": \"inconnue\", \"certitude\": \"hypothese\"", "inconnue")]
+    [InlineData("personnages.json", "\"certitude\": \"hypothese\"", "\"certitude\": \"certain\"", "certitude")]
+    [InlineData("catalogue.json", "\"imhotep\"", "\"imotep\"", "imotep")]
+    [InlineData("familles.json", "\"den\": [0, 1]", "\"den\": [2, 1]", "deux personnages")]
+    [InlineData("familles.json", "\"snefrou\": [2, 1]", "\"snefrou\": [2, 5]", "au-dessus")]
+    [InlineData("chronologie.json", "\"resume\"", "\"resumé\"", "chronologie.json")]
+    public void Broken_data_is_refused_with_a_clear_message(string file, string from, string to, string expected)
+    {
+        string Broken(string f) => f == file ? Read(f).Replace(from, to) : Read(f);
+        Assert.NotEqual(Read(file), Broken(file));
+        var e = Assert.Throws<KnowledgeException>(() => KnowledgeBase.Load(Broken));
+        Assert.Contains(expected, e.Message);
+    }
+
+    [Fact]
+    public void An_image_without_a_free_licence_or_a_source_is_refused()
+    {
+        const string image = """[{ "id": "x", "fichier": "x.jpg", "titre": "X", "auteur": "Y", "source": "", "licence": "CC BY-NC 4.0" }]""";
+        var e = Assert.Throws<KnowledgeException>(() => KnowledgeBase.Load(f => f == "images.json" ? image : Read(f)));
+        Assert.Contains("licence", e.Message);
+        Assert.Contains("source", e.Message);
+    }
+
+    [Fact]
+    public void Completing_a_monument_reveals_its_people_once()
+    {
+        var p = new PantheonProgress();
+        Assert.False(p.IsRevealed(Kb, "imhotep"));
+
+        var fresh = p.Complete(Kb, "djeser");
+        Assert.Contains(fresh!, x => x.Id == "imhotep");
+        Assert.True(p.IsUnlocked("djeser"));
+        Assert.True(p.IsRevealed(Kb, "imhotep"));
+        Assert.False(p.IsRevealed(Kb, "kheops"));
+
+        Assert.Null(p.Complete(Kb, "djeser"));
+        Assert.Null(p.Complete(Kb, "djeser_benchmark"));
+        // Imhotep est aussi lié à Sekhemkhet : il n'est pas annoncé une seconde fois.
+        Assert.DoesNotContain(p.Complete(Kb, "sekhemkhet")!, x => x.Id == "imhotep");
+    }
+
+    [Fact]
+    public void Progress_survives_a_restart_and_a_damaged_file_is_kept_aside()
+    {
+        string dir = Directory.CreateTempSubdirectory("pantheon").FullName;
+        string path = Path.Combine(dir, "pantheon.json");
+        try
+        {
+            Assert.Empty(PantheonProgress.LoadFromFile(path).Completed);
+            var p = new PantheonProgress();
+            p.Complete(Kb, "kv62");
+            p.Complete(Kb, "djeser");
+            p.SaveToFile(path);
+            Assert.Equal(new[] { "kv62", "djeser" }, PantheonProgress.LoadFromFile(path).Completed);
+
+            File.WriteAllText(path, "{ abîmé");
+            Assert.Empty(PantheonProgress.LoadFromFile(path).Completed);
+            Assert.Equal("{ abîmé", File.ReadAllText(path + ".illisible"));
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
+    [Theory]
+    [InlineData(-2667, -2648, "2667 à 2648 av. J.-C.")]
+    [InlineData(-380, 300, "380 av. J.-C. à 300")]
+    [InlineData(1922, 1922, "1922")]
+    public void Dates_are_readable(int start, int end, string expected) => Assert.Equal(expected, KnowledgeBase.FormatSpan(start, end));
+}

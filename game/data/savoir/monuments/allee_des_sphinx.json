@@ -1,0 +1,28 @@
+{
+  "id": "allee_des_sphinx",
+  "contexte": {
+    "accroche": "Près de trois kilomètres de gardiens entre deux temples.",
+    "texte": [
+      "Karnak et Louxor sont liés par la fête d'Opet. Le dieu passe de l'un à l'autre, par le fleuve ou par la route.",
+      "Au fil du Nouvel Empire, des béliers et des sphinx commencent à border ce chemin.",
+      "Mille ans plus tard, Nectanébo Ier reprend l'idée d'un bout à l'autre et achève la voie des sphinx."
+    ],
+    "defi": "Aligner des centaines de statues semblables sur près de trois kilomètres, à travers une ville habitée."
+  },
+  "reperes": { "Longueur": "environ 2,7 km", "Statues": "1 057, dont 807 sphinx et 250 à tête de bélier", "Achèvement": "règne de Nectanébo Ier", "Ouverture au public": "25 novembre 2021" },
+  "decouverte": [
+    { "annee": 1949, "titre": "Les huit premiers", "texte": "Zakaria Goneim découvre huit sphinx devant le temple de Louxor." },
+    { "annee": 1958, "date": "1958 à 1964", "titre": "Mètre par mètre", "texte": "Soixante-douze autres statues sortent de terre." },
+    { "annee": 1984, "date": "1984 à 2000", "titre": "Tout le tracé", "texte": "Les fouilles suivent la voie sous les rues et les maisons." }
+  ],
+  "histoire": [
+    { "annee": -370, "date": "vers 370 av. J.-C.", "titre": "La voie de Nectanébo", "texte": "Le roi grave son nom sur les socles et fait remplacer quelques têtes de sphinx." },
+    { "annee": 2021, "date": "25 novembre 2021", "titre": "La fête recommence", "texte": "Louxor inaugure l'allée restaurée par un grand défilé inspiré d'Opet." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La voie, commencée au Nouvel Empire, est achevée sous Nectanébo Ier." },
+    { "certitude": "hypothese", "texte": "Un chemin de procession existait sans doute dès Hatchepsout, première à attester la fête d'Opet." },
+    { "certitude": "simplification", "texte": "Le jeu résume en un chantier mille ans de travaux." }
+  ],
+  "sources": [ "Wikipedia (en), « Avenue of Sphinxes »", "Wikipédia (fr), « Allée des sphinx »", "Wikipédia (fr), « Fête d'Opet »" ]
+}

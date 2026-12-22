@@ -5,7 +5,7 @@ config_version=5
 
 config/name="Imhotep - prototype technique"
 config/description="Prototype Djéser : construction pierre par pierre, rampe, traîneaux, carrière et bateau de Tourah."
-run/main_scene="res://scenes/Main.tscn"
+run/main_scene="res://scenes/Boot.tscn"
 config/features=PackedStringArray("4.7", "C#")
 
 [display]

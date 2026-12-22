@@ -1,0 +1,31 @@
+{
+  "id": "kv17",
+  "contexte": {
+    "accroche": "La plus belle tombe de la Vallée commence par un simple escalier.",
+    "texte": [
+      "Vers 1294 av. J.-C., Séthi Ier succède à son père Ramsès Ier, dont le règne a duré moins de deux ans. La dynastie est neuve et doit prouver sa légitimité.",
+      "Le roi restaure les monuments abîmés sous Akhenaton et lance ses propres chantiers. Pour sa tombe, il veut ce qu'aucun roi n'a encore eu : un décor complet, de l'entrée jusqu'au fond.",
+      "Les artisans de Deir el-Médineh se relaient. Les uns creusent, les autres dressent les parois, tracent au rouge, corrigent au noir, sculptent et peignent."
+    ],
+    "defi": "Creuser plus de cent mètres de couloirs, d'escaliers et de salles à piliers, et couvrir chaque paroi de reliefs peints."
+  },
+  "reperes": { "Longueur": "environ 137 m", "Tunnel du fond": "environ 174 m", "Décor": "de l'entrée à la chambre funéraire", "Plafond": "voûte astronomique bleu nuit et or" },
+  "decouverte": [
+    { "annee": 1817, "date": "16 octobre 1817", "titre": "Belzoni devine l'entrée", "texte": "Il remarque un endroit où l'eau de pluie s'infiltre et fait creuser. Derrière, les couleurs semblent posées de la veille." },
+    { "annee": 1821, "titre": "Londres se passionne", "texte": "Belzoni expose une reproduction de deux salles de la tombe à Piccadilly. Le succès est immense." },
+    { "annee": 1824, "titre": "Le sarcophage de Soane", "texte": "Refusé par le British Museum, le sarcophage d'albâtre translucide rejoint la maison de l'architecte John Soane, qui l'éclaire à la bougie pour ses invités." },
+    { "annee": 2010, "date": "2007 à 2010", "titre": "Le tunnel sans trésor", "texte": "Une équipe égyptienne vide enfin le mystérieux couloir qui plonge sous la chambre funéraire. Il s'arrête net, inachevé." }
+  ],
+  "histoire": [
+    { "annee": -1279, "date": "vers 1279 av. J.-C.", "titre": "Le voyage du soleil", "texte": "Les parois guident le roi dans l'au-delà avec les grands livres funéraires : Litanie de Rê, Amdouat, Livre des Portes, Livre de la Vache céleste." },
+    { "annee": -960, "date": "Xe siècle av. J.-C.", "titre": "La momie déménage", "texte": "Des prêtres mettent les momies royales à l'abri des pillards. Celle de Séthi Ier sera retrouvée en 1881 dans la cachette de Deir el-Bahari." },
+    { "annee": 1829, "titre": "Des panneaux arrachés", "texte": "Champollion et Rosellini font découper deux reliefs, aujourd'hui au Louvre et à Florence. Les moulages des visiteurs emportent aussi une partie des couleurs." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "C'est la première tombe royale de la Vallée décorée dans toutes ses salles et tous ses passages." },
+    { "certitude": "hypothese", "texte": "Le tunnel devait rejoindre symboliquement les eaux souterraines, domaine d'Osiris." },
+    { "certitude": "simplification", "texte": "Dans le jeu, les équipes avancent pièce par pièce. En réalité, tailleurs, sculpteurs et peintres travaillaient souvent en même temps." }
+  ],
+  "sources": [ "G. Belzoni, « Narrative of the Operations and Recent Discoveries », 1820", "Theban Mapping Project, KV 17", "Sir John Soane's Museum (Londres)", "Wikipedia (en), « KV17 »" ],
+  "images": ["kv17_belzoni", "plans_lepsius"]
+}

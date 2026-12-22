@@ -1,0 +1,26 @@
+{
+  "id": "kv34",
+  "contexte": {
+    "accroche": "Une tombe cachée à trente mètres du sol, dans une fente de la falaise.",
+    "texte": [
+      "Thoutmosis III a longtemps régné dans l'ombre d'Hatchepsout. Seul roi depuis 1458 av. J.-C. environ, il mène campagne sur campagne et porte l'Égypte à sa plus grande étendue.",
+      "Pour son repos, le conquérant choisit la discrétion : une faille étroite, tout au bout de la Vallée, difficile à atteindre même avec une échelle.",
+      "À l'intérieur, les murs de la chambre seront décorés comme un immense papyrus déroulé."
+    ],
+    "defi": "Hisser hommes et outils dans la falaise, puis tailler une chambre aux angles arrondis, en forme de cartouche royal."
+  },
+  "reperes": { "Plan": "axe coudé, puits et antichambre", "Chambre": "en forme de cartouche", "Décor": "Livre de l'Amdouat, Litanie de Rê", "Sarcophage": "quartzite, toujours en place" },
+  "decouverte": [
+    { "annee": 1898, "titre": "La trouvaille de Victor Loret", "texte": "L'égyptologue français et ses équipes découvrent l'entrée, perchée dans la paroi. La tombe a été pillée, mais les peintures sont magnifiques." }
+  ],
+  "histoire": [
+    { "annee": -1425, "date": "vers 1425 av. J.-C.", "titre": "Douze heures de nuit", "texte": "Sur les murs, le soleil traverse les douze heures de la nuit avant de renaître. Les dieux y sont dessinés d'un trait, comme de petites silhouettes." },
+    { "annee": -960, "date": "Xe siècle av. J.-C.", "titre": "La momie à l'abri", "texte": "Les prêtres déplacent les momies royales. Celle de Thoutmosis III sera retrouvée en 1881 dans la cachette de Deir el-Bahari." }
+  ],
+  "certitudes": [
+    { "certitude": "atteste", "texte": "La tombe a été pillée dans l'Antiquité et son sarcophage endommagé." },
+    { "certitude": "hypothese", "texte": "Le puits servait à protéger la tombe des eaux de pluie et des voleurs, et avait aussi un sens religieux." }
+  ],
+  "sources": [ "Theban Mapping Project, KV 34", "E. Hornung, « The Valley of the Kings », 1990", "Wikipedia (en), « KV34 »" ],
+  "images": ["vallee_bonfils"]
+}

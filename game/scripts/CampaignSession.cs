@@ -1,0 +1,99 @@
+using System.Text.Json;
+using Godot;
+using Imhotep.Simulation.Campaign;
+using Imhotep.Simulation.Save;
+
+namespace Imhotep.Game;
+
+/// <summary>
+/// Ce qui survit au changement de scène entre la carte et un chantier : campagne, progression, monument en cours.
+/// Fichiers : user://saves/campagne.json (progression) et user://saves/chantier_&lt;id&gt;.imhsave (chantier interrompu).
+/// </summary>
+public static class CampaignSession
+{
+    public const string MapScene = "res://scenes/CampaignMap.tscn";
+    public const string SiteScene = "res://scenes/Main.tscn";
+
+    private const string TombScene = "res://scenes/Tombe.tscn";
+
+    private static readonly Dictionary<string, bool> _playable = new();
+    private static CampaignDefinition? _definition;
+    private static CampaignProgress? _progress;
+
+    /// <summary>Monument ouvert depuis la carte ; null si le chantier a été lancé directement.</summary>
+    public static string? CurrentMonument { get; private set; }
+
+    /// <summary>Monument achevé depuis la dernière visite de la carte : elle joue alors l'animation d'éveil.</summary>
+    public static string? JustCompleted { get; set; }
+
+    /// <summary>Vrai si la progression était illisible (elle a été mise de côté, pas effacée).</summary>
+    public static bool ProgressWasDamaged { get; private set; }
+
+    public static CampaignDefinition Definition =>
+        _definition ??= CampaignDefinition.FromJson(Godot.FileAccess.GetFileAsString("res://data/campagne/egypte.json"));
+
+    public static CampaignProgress Progress
+    {
+        get
+        {
+            if (_progress != null) return _progress;
+            _progress = new CampaignProgress(Definition, IsPlayable);
+            ProgressWasDamaged = !_progress.LoadFromFile(ProgressPath);
+            return _progress;
+        }
+    }
+
+    private static string SaveDir => ProjectSettings.GlobalizePath("user://saves");
+    private static string ProgressPath => Path.Combine(SaveDir, "campagne.json");
+    /// <summary>Fichier du chantier interrompu de ce monument.</summary>
+    public static string SitePath(string id) => Path.Combine(SaveDir, $"chantier_{id}.imhsave");
+
+    /// <summary>Un monument devient jouable dès que sa définition et la scène de son genre existent : rien à déclarer ailleurs.</summary>
+    public static bool IsPlayable(string id)
+    {
+        if (!_playable.TryGetValue(id, out bool ok)) _playable[id] = ok = SceneOf(id) is { } scene && ResourceLoader.Exists(scene);
+        return ok;
+    }
+
+    /// <summary>Scène qui joue ce monument selon son « genre » (maçonnerie par défaut), ou null sans définition.</summary>
+    private static string? SceneOf(string id)
+    {
+        string path = $"res://data/monuments/{id}.json";
+        if (!Godot.FileAccess.FileExists(path)) return null;
+        using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        return doc.RootElement.TryGetProperty("genre", out var g) && g.GetString() == "excavation" ? TombScene : SiteScene;
+    }
+
+    public static bool HasSavedSite(string id) => File.Exists(SitePath(id));
+
+    public static void OpenSite(SceneTree tree, string monumentId)
+    {
+        CurrentMonument = monumentId;
+        tree.ChangeSceneToFile(SceneOf(monumentId) ?? SiteScene);
+    }
+
+    /// <summary>Chantier interrompu de ce monument, ou null (absent, ou refusé car abîmé ou trop ancien).</summary>
+    public static Simulation.Simulation? LoadSavedSite(string id)
+    {
+        if (!HasSavedSite(id)) return null;
+        try { return SaveSystem.LoadFromFile(SitePath(id)); }
+        catch (SaveCorruptedException e)
+        {
+            GD.PushWarning($"Chantier sauvegardé refusé ({id}) : {e.Message}");
+            return null;
+        }
+    }
+
+    public static void MarkCompleted(string id)
+    {
+        if (!Progress.Complete(id)) return;
+        JustCompleted = id;
+        Progress.SaveToFile(ProgressPath);
+    }
+
+    public static void ReturnToMap(SceneTree tree)
+    {
+        CurrentMonument = null;
+        tree.ChangeSceneToFile(MapScene);
+    }
+}
