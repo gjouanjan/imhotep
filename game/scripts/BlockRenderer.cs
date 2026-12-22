@@ -152,6 +152,9 @@ public partial class BlockRenderer : Node
         LastRebuiltSlices++;
     }
 
+    /// <summary>Opacité du monument (vue en coupe qui plonge vers le souterrain).</summary>
+    public float Opacity { set => _material.SetShaderParameter("opacite", value); }
+
     private bool _visible = true;
 
     public void SetVisible(bool visible)

@@ -31,6 +31,14 @@ public partial class GroundRenderer : Node2D
         set { _isUnderground = value; _material.SetShaderParameter("souterrain", value); _material.SetShaderParameter("carte", value ? _underground : _surface); }
     }
 
+    /// <summary>Vue en coupe : ne garde que la dalle (en cases), puis s'efface quand on plonge dans le souterrain.</summary>
+    public void Cut(Vector4 slab, float cut, float opacity)
+    {
+        _material.SetShaderParameter("dalle", slab);
+        _material.SetShaderParameter("coupe", cut);
+        _material.SetShaderParameter("opacite", opacity);
+    }
+
     public void Init(Simulation.Simulation sim)
     {
         _sim = sim;

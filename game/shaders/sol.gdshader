@@ -13,6 +13,9 @@ uniform vec2 nil = vec2(1000.0, 1010.0);                     // rives du fleuve 
 uniform float zoom = 1.0;
 uniform float temps = 0.0;
 uniform bool souterrain = false;
+uniform vec4 dalle = vec4(0.0);          // vue en coupe : cases gardées (x0, y0, x1, y1)
+uniform float coupe = 0.0;               // 0 = tout le désert, 1 = la dalle seule
+uniform float opacite = 1.0;
 
 const int SILT = 5;
 const int EAU = 8;
@@ -120,5 +123,6 @@ void fragment() {
 		o = smoothstep(0.25, 0.75, o + grain.x * 0.12);
 		col *= mix(vec3(1.0), vec3(0.64, 0.56, 0.6), o);
 	}
-	COLOR = vec4(col, 1.0);
+	float dedans = float(all(greaterThanEqual(g, dalle.xy)) && all(lessThan(g, dalle.zw)));
+	COLOR = vec4(col, mix(1.0, dedans, coupe) * opacite);
 }

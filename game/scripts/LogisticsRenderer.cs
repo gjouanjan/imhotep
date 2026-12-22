@@ -67,7 +67,7 @@ public partial class LogisticsRenderer : Node
 
         // Fronts de carrière : le tracé, les tranchées, les coins de bois puis le trou laissé par le bloc.
         _pits = sim.Site.QuarrySlots.Select(q => SpriteBank.NewSprite("quarry_1x1_extract01", Iso.ToScreen(q.X, q.Y))).ToArray();
-        foreach (var p in _pits) { p.ZIndex = -5; AddChild(p); }
+        foreach (var p in _pits) { p.UseParentMaterial = false; p.ZIndex = -5; AddChild(p); }
 
         _selection = new Sprite2D
         {
@@ -76,6 +76,9 @@ public partial class LogisticsRenderer : Node
         };
         AddChild(_selection);
     }
+
+    /// <summary>Matériau des fronts de carrière, qui ne sont pas triés avec le reste (vue en coupe).</summary>
+    public Material? GroundMaterial { set { foreach (var p in _pits) p.Material = value; } }
 
     private static Vector2 Lerp(float px, float py, float x, float y, float a) => Iso.ToScreen(Mathf.Lerp(px, x, a), Mathf.Lerp(py, y, a));
 
