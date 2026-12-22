@@ -40,12 +40,13 @@ public partial class Main : Node2D
     {
         var args = ParseArgs(OS.GetCmdlineUserArgs());
         bool bench = args.ContainsKey("bench");
-        string monumentId = args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser";
+        string? campaignId = CampaignSession.CurrentMonument;
+        string monumentId = campaignId ?? (args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser");
         if (TombScene.IsTomb(monumentId))
         {
             // Une tombe se creuse : elle a sa propre scène.
-            TombSession.Current = monumentId;
-            GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, TombScene.ScenePath);
+            TombSession.Fresh = true;
+            Callable.From(() => CampaignSession.OpenSite(GetTree(), monumentId)).CallDeferred();
             SetProcess(false);
             SetProcessUnhandledInput(false);
             return;
@@ -60,7 +61,8 @@ public partial class Main : Node2D
         };
         GD.Print($"Imhotep : {config.Monument.Name}, {config.Workers} personnages, {config.Sledges} traîneaux, graine {config.Seed}");
         var sw = Stopwatch.StartNew();
-        Build(new Simulation.Simulation(config));
+        // Ouvert depuis la carte : le chantier interrompu reprend là où il en était.
+        Build((campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null) ?? new Simulation.Simulation(config));
         GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
 
         Camera = new IsoCamera { Name = "Camera" };
@@ -74,6 +76,12 @@ public partial class Main : Node2D
         _construction = new ConstructionHud { Name = "Chantier" };
         _construction.Init(this);
         AddChild(_construction);
+        if (campaignId != null)
+        {
+            var back = new CampaignReturn { Name = "RetourCarte" };
+            back.Init(campaignId, () => Sim.IsComplete, () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
+            AddChild(back);
+        }
 
         if (args.TryGetValue("focus", out var focus))
             Camera.Position = focus switch
