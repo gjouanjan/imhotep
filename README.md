@@ -1,7 +1,7 @@
 # IMHOTEP : prototype Djéser
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
-de la pyramide à degrés de Djéser (664 blocs, 6 gradins). Moteur : **Godot 4.7 + C#**.
+de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, environ 60 min de jeu à vitesse ×1). Moteur : **Godot 4.7 + C#**.
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
@@ -39,7 +39,7 @@ Les options du chantier (`--bench 40`, `--monument djeser`...) ouvrent directeme
 
 1. Les **carriers** extraient et taillent chaque bloc de cœur. Leurs éclats alimentent le tas de gravats.
 2. Le **bateau de Tourah** débarque les blocs de parement au quai.
-3. Les **haleurs** tirent les traîneaux jusqu'à l'entrepôt, puis jusqu'à l'assise en cours. Un bloc lourd ou une montée les ralentit.
+3. Les **haleurs** tirent les traîneaux en file sur la piste jusqu'à l'entrepôt, puis jusqu'à l'assise en cours, par la voie montante de la rampe. Un bloc lourd ou une montée les ralentit.
 4. Les **remblayeurs** élèvent la rampe. Une assise ne démarre que si la précédente est finie et si la rampe l'atteint.
 5. Les **maçons** ajustent et posent chaque bloc, puis dressent le parement.
 6. Le monument posé, tout le monde redescend et la rampe est démontée.
@@ -48,6 +48,14 @@ Le panneau de droite montre la phase, les stocks et **pourquoi ça ralentit**, e
 par métier. Un clic gauche sur un bloc ouvre sa fiche (pierre, poids, destination, état, qualité).
 
 ![Rampe et fiche d'un bloc](docs/captures/rampe.png)
+
+## Trois projets successifs
+
+Comme sur le vrai chantier (étapes M1, P1 et P2 de J.-Ph. Lauer), Imhotep change d'avis en cours de route : un mastaba,
+puis une pyramide à quatre gradins qui l'enveloppe, puis la pyramide à six gradins. À chaque changement, la rampe est
+démontée puis rebâtie. Les étapes sont décrites par le bloc facultatif `projets` de `djeser.json`.
+
+![La pyramide à six gradins enveloppe celle à quatre gradins](docs/captures/projets.png)
 
 ## Ajouter un monument
 
@@ -59,9 +67,9 @@ Limites actuelles : monuments à gradins rectangulaires, rampe côté ouest.
 
 | Fonction testée | Implémentation |
 | --- | --- |
-| Rendu isométrique 2:1, tuile 128 × 64 | `TileMapLayer` en losange, projection unique dans `game/scripts/Iso.cs` |
+| Rendu isométrique 2:1, tuile 128 × 64 | Projection unique dans `game/scripts/Iso.cs` ; tout le sol est un seul rectangle dont le shader (`game/shaders/sol.gdshader`) mêle les terrains, la piste et le Nil animé |
 | Caméra et zoom multi-niveaux | `IsoCamera` : zoom de 0,12 à 3, déplacement clavier et clic milieu |
-| 500 personnages animés | `Sprite2D` sur un atlas commun, interpolés entre deux ticks, masqués hors écran, animation allégée en vue éloignée |
+| 500 personnages animés | Vrais sprites animés en huit directions, `Sprite2D` sur un atlas commun, écartés quand ils se superposent, interpolés entre deux ticks, masqués hors écran, animation allégée en vue éloignée |
 | 15 000 blocs individualisés | Données compactes (`BlockStore`), dessin par lots `MultiMeshInstance2D` (un lot par tranche de profondeur, tri exact avec les personnages) |
 | Pathfinding | Champs de flux partagés en surface, A* multi-niveaux pour les terrassiers, budget de calculs par tick |
 | Plusieurs couches | Surface et souterrain reliés par un puits ; la galerie se creuse case par case |
@@ -69,8 +77,17 @@ Limites actuelles : monuments à gradins rectangulaires, rampe côté ouest.
 | Sauvegarde | Binaire versionné, compressé, SHA-256, écriture atomique, 3 sauvegardes auto tournantes |
 | Mesures | Panneau de mesures en jeu et mode benchmark qui écrit un rapport |
 
-Les images sont des **placeholders générés par code** : ils respectent les gabarits de la fiche de calibration
-(128 × 64, lumière nord-ouest) mais pas encore la direction artistique, qui viendra de la bible graphique.
+### Images
+
+Les personnages, traîneaux, bateaux, bâtiments, plantes, animaux, sols et blocs viennent des planches de la bible graphique.
+`outils/sprites/assembler.py` les réunit en quelques textures légères dans `game/assets/sprites/` (dossier source hors du dépôt) :
+
+```
+python3 outils/sprites/assembler.py CHEMIN/VERS/sprites_generes
+```
+
+Gabarits : tuile 128 × 64, bloc de 64 px de large et 28 px par assise, ouvrier de 76 px, lumière venant du nord-ouest. Un personnage est dessiné
+dans cinq directions (s, se, e, ne, n) ; les trois autres sont obtenues par miroir. Les parois peintes des tombes restent dessinées par code.
 
 ## Arborescence
 
@@ -78,6 +95,7 @@ Les images sont des **placeholders générés par code** : ils respectent les ga
 src/Imhotep.Simulation/        Simulation C# pure, sans Godot (grille, blocs, ouvriers, pathfinding, sauvegarde)
 tests/Imhotep.Simulation.Tests xUnit : pathfinding, déterminisme, sauvegarde, performance
 game/                          Projet Godot 4.7 (.NET) : rendu, caméra, HUD, benchmark
+outils/sprites/                Assemblage des planches de sprites
 docs/captures/                 Captures du prototype
 ```
 
@@ -150,7 +168,7 @@ KV20, KV34, KV35, WV22, KV62, KV57, KV17, KV7, KV11 et KV9.
 
 Une tombe se creuse au lieu de s'empiler. Case par case (1 m²) : roche, creusement, déblais sortis au panier,
 parois dressées, enduites, dessinées en rouge puis peintes, et enfin cortège du sarcophage. L'huile éclaire les équipes,
-le silex ralentit la taille, et le panneau explique ce qui bloque.
+le silex ralentit la taille, et le panneau explique ce qui bloque. Une fois le roi en place, son mobilier funéraire remplit les salles.
 
 ![Chantier de KV34](docs/captures/tombe_chantier.png)
 ![Chambre funéraire de Toutânkhamon achevée](docs/captures/tombe_achevee.png)
@@ -208,11 +226,11 @@ gratuits) et lancer `build/windows/Imhotep.exe -- --bench 40`.
 dotnet test tests/Imhotep.Simulation.Tests
 ```
 
-19 tests, dont : construction de Djéser du premier bloc au démontage de la rampe, réaffectation des ouvriers, validation
+78 tests, dont : construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
 des fichiers JSON, déterminisme, sauvegarde exacte et reprise identique, refus d'un fichier corrompu, budget de performance.
 Ils tournent aussi automatiquement sur GitHub à chaque push.
 
-## Résultats sur le PC de référence (22/12/2026)
+## Résultats sur le PC de référence (22/12/2026, avant l'arrivée des sprites)
 
 HP EliteBook 850 G8 : i5-1145G7, Intel Iris Xe intégrée, 16 Go, Windows 11. Build release exportée,
 OpenGL Compatibility, fenêtre 1600 × 900, 500 personnages et 14 880 blocs, 40 s.
@@ -226,6 +244,15 @@ OpenGL Compatibility, fenêtre 1600 × 900, 500 personnages et 14 880 blocs, 40 
 | Souterrain (zoom 0,8) | 270 | 220 | 8,5 | 44 | 0,39 |
 
 **Objectif 60 FPS tenu sur tous les plans.** Un second passage, avec un PC moins chargé, donne 169 FPS et 114 au 1 % bas en vue d'ensemble.
+
+Avec les vrais sprites (22 décembre 2026, avant le passage à deux assises par gradin, même scène de 14 880 blocs, moins bon de deux essais) :
+
+| Plan | FPS moyen | FPS 1 % bas | Rendu GPU avant → avec sprites (ms) |
+| --- | --- | --- | --- |
+| Vue d'ensemble (zoom 0,15) | 123 | 90 | 1,7 → 3,3 |
+| Monument (zoom 0,5) | 239 | 180 | 1,5 → 2,2 |
+| Entrepôt et pied de rampe (zoom 2,0) | 297 | 194 | 1,2 → 1,5 |
+| Souterrain (zoom 0,8) | 352 | 303 | 1,1 → 2,0 |
 
 ## Premières mesures (machine de développement cloud, sans carte graphique)
 
@@ -242,8 +269,8 @@ Ces chiffres valident la partie processeur ; les FPS doivent être mesurés sur 
 
 ## Limites connues et suites prévues
 
-- Les personnages et traîneaux ne s'évitent pas encore : ils peuvent se superposer.
-- Sprites, sons et interface sont provisoires.
+- Les personnages s'écartent à l'écran seulement : la simulation ne gère pas encore les bousculades.
+- Pas encore de sons.
 - Les sauvegardes du micro-prototype (version 1) ne sont pas relues.
 - Pathfinding hiérarchique (HPA*) à ajouter quand la carte grandira ; le A* actuel suffit à 128 × 128.
 - Sauvegarde écrite à la main pour rester sans dépendance ; passage prévu à MessagePack-CSharp (MIT).

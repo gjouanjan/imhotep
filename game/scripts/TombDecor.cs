@@ -1,0 +1,176 @@
+using Godot;
+using Imhotep.Simulation.Excavation;
+
+namespace Imhotep.Game;
+
+/// <summary>
+/// Décor d'une tombe : abris, réserves et végétation du parvis, tas de déblais qui grandit, sarcophage tiré par le
+/// cortège, puis mobilier funéraire déposé dans les salles quand le chantier est achevé. N'agit pas sur la simulation.
+/// </summary>
+public sealed class TombDecor
+{
+    private readonly TombSimulation _sim;
+    private readonly Node2D _entities;
+    private readonly List<Sprite2D> _heap = new();
+    private readonly List<(Sprite2D sprite, SpriteCell[] frames, float fps, float lift)> _loops = new();
+    private readonly List<(int x, int y)> _taken = new();
+    private readonly Sprite2D _coffin;
+    private int _heapLevel = -1;
+    private bool _furnished, _coffinFlip;
+    private float _time;
+
+    public TombDecor(TombSimulation sim, Node2D entities)
+    {
+        _sim = sim;
+        _entities = entities;
+        Apron();
+        _coffin = SpriteBank.NewSprite();
+        _coffin.Visible = false;
+        entities.AddChild(_coffin);
+    }
+
+    private static uint Hash(int x, int y) => (uint)(x * 668265263 + y * 374761393) * 2246822519u >> 7;
+
+    private Sprite2D Place(string name, float x, float y, float depth = 0, bool flip = false)
+    {
+        var s = SpriteBank.NewSprite();
+        Pose(s, name, x, y, depth, flip);
+        _entities.AddChild(s);
+        return s;
+    }
+
+    /// <summary>Même tri en profondeur que les ouvriers : la position suit le plan, le dessin descend au fond de la salle.</summary>
+    private static void Pose(Sprite2D s, string name, float x, float y, float depth, bool flip)
+    {
+        s.Position = Iso.ToScreen(x, y) - new Vector2(0, depth * WorkerRenderer.SortPerLayer);
+        SpriteBank.Show(s, SpriteBank.Get(name), flip, Lift(depth));
+    }
+
+    private static float Lift(float depth) => -depth * (TombRenderer.DepthPx + WorkerRenderer.SortPerLayer);
+
+    private void Animate(string name, float x, float y, float fps, float depth = 0, float raise = 0) =>
+        _loops.Add((Place(name + "_0", x, y, depth), SpriteBank.Frames(name), fps, Lift(depth) + raise));
+
+    // ------------------------------------------------------------------ parvis
+
+    private void Apron()
+    {
+        var plan = _sim.Plan;
+        int w = plan.Width;
+        Vector2 Center(int c) => new(c % w + 0.5f, c / w + 0.5f);
+        Vector2 dump = Center(plan.DumpCell), store = Center(plan.StoreCell);
+        var gate = plan.RoomCells[0].Select(k => Center(plan.Cells[k].Cell)).OrderBy(p => plan.Apron.Min(c => Center(c).DistanceSquaredTo(p))).First();
+
+        foreach (var (dx, dy) in new[] { (-0.9f, -0.9f), (0.5f, -1.3f), (-1.4f, 0.4f), (-0.3f, -2f), (-2.1f, -0.6f), (1.5f, -1.1f), (-1.2f, 1.5f) }) _heap.Add(Place("stock_rubble_1x1_lvl1", dump.X + dx, dump.Y + dy));
+
+        // Dépôt : l'abri derrière, les réserves d'huile, de plâtre et de pigments autour.
+        Place("rest_shelter_2x2_idle", store.X - 1.5f, store.Y - 1.5f);
+        Place("stock_beer_1x1_lvl3", store.X + 0.6f, store.Y - 1.2f); Place("stock_grain_1x1_lvl3", store.X - 1.3f, store.Y + 0.7f);
+        Place("stock_rope_1x1_lvl2", store.X + 1.5f, store.Y - 0.6f); Place("tool_basket", store.X - 0.4f, store.Y + 1.2f);
+        Animate("scribe_count_se", store.X + 1.1f, store.Y + 0.9f, 3f);
+
+        // Le reste du parvis, hors des chemins qui relient l'entrée, le dépôt et les déblais.
+        float Path(Vector2 p, Vector2 a, Vector2 b) => p.DistanceTo(Geometry2D.GetClosestPointToSegment(p, a, b));
+        var apron = new HashSet<int>(plan.Apron);
+        var free = plan.Apron.Where(c => Center(c) is var p && p.DistanceTo(dump) > 3.6f && p.DistanceTo(store) > 3.4f && Path(p, gate, dump) > 1.7f && Path(p, gate, store) > 1.7f).ToList();
+        bool Rim(int c) => !apron.Contains(c + 1) || !apron.Contains(c - 1) || !apron.Contains(c + w) || !apron.Contains(c - w);
+        var tent = free.Where(c => !Rim(c)).OrderByDescending(c => Center(c).DistanceTo(gate) + Center(c).DistanceTo(store) * 0.6f).FirstOrDefault(-1);
+        if (tent >= 0)
+        {
+            var t = Center(tent);
+            Place("physician_tent_2x2_idle", t.X, t.Y);
+            Animate("duo_chat_se", t.X + 1.6f, t.Y + 0.9f, 3f);
+            free.RemoveAll(c => Center(c).DistanceTo(t) < 2.4f);
+        }
+        Animate("contremaitre_order_se", gate.X + (dump.X > store.X ? 1.6f : -1.6f) * 0.8f, gate.Y - 1.9f, 3f);
+        foreach (int c in free)
+        {
+            uint h = Hash(c % w, c / w);
+            int v = 1 + (int)(h / 4096 % 3);
+            var p = Center(c) + new Vector2(h % 50 / 100f - 0.25f, h / 64 % 50 / 100f - 0.25f);
+            uint roll = h / 7 % 100;
+            string? name = Rim(c)
+                ? roll < 16 ? v == 1 ? "rock_large" : v == 2 ? "rock_medium" : "rock_small" : roll < 27 ? $"scrub_f0{v}" : roll < 34 ? $"tamarisk_f0{v}" : roll < 39 ? $"acacia_f0{v}" : null
+                : roll < 3 ? "rock_small" : roll < 5 ? $"scrub_f0{v}" : null;
+            if (name != null) Place(name, p.X, p.Y, flip: (h & 1) == 0);
+        }
+    }
+
+    // ------------------------------------------------------------------ mobilier funéraire
+
+    /// <summary>Le trésor du roi, adossé aux parois du fond, loin des portes et du sarcophage.</summary>
+    private void Furnish()
+    {
+        var plan = _sim.Plan;
+        int sx = plan.SarcophagusCell % plan.Width, sy = plan.SarcophagusCell / plan.Width;
+        for (int r = 0; r < plan.RoomCells.Length; r++)
+        {
+            string type = _sim.Config.Tomb.Rooms[r].Type;
+            var (items, share) = type switch
+            {
+                "chambre_funeraire" => (new[] { "tresor_naos", "tresor_anubis", "tresor_coffres", "tresor_vase", "tresor_lit", "tresor_malle" }, 9),
+                "annexe" => (new[] { "tresor_coffrets", "tresor_vase", "tresor_malle", "tresor_lit", "tresor_jarre", "tresor_coffres", "stock_beer_1x1_lvl2" }, 4),
+                "salle" => (new[] { "tresor_malle", "tresor_vase", "tresor_coffres", "tresor_lit", "tresor_jarre" }, 9),
+                _ => (Array.Empty<string>(), 1),
+            };
+            if (items.Length == 0) continue;
+            var cells = plan.RoomCells[r].Select(k => plan.Cells[k]).ToList();
+            var doors = plan.Cells.Where(c => c.Gate && cells.Any(o => Math.Abs(o.X - c.X) + Math.Abs(o.Y - c.Y) <= 1)).ToList();
+            bool Rock(int x, int y) => plan.CellAt[y * plan.Width + x] < 0;
+            var spots = cells.Where(c => !c.Gate && (Rock(c.X - 1, c.Y) || Rock(c.X, c.Y - 1)) && !plan.Pillars.ContainsKey(c.Cell - 1) && !plan.Pillars.ContainsKey(c.Cell - plan.Width)
+                    && doors.All(d => Math.Abs(d.X - c.X) + Math.Abs(d.Y - c.Y) > 1) && Math.Max(Math.Abs(c.X - sx), Math.Abs(c.Y - sy)) > 1)
+                .OrderBy(c => c.X + c.Y).ToList();
+            int budget = Math.Clamp(cells.Count / share, 1, 6), n = r;
+            if (type == "chambre_funeraire") n = 0;
+            foreach (var c in spots)
+            {
+                if (budget == 0) break;
+                if (_taken.Any(t => Math.Max(Math.Abs(t.x - c.X), Math.Abs(t.y - c.Y)) < 2)) continue;
+                _taken.Add((c.X, c.Y));
+                string name = items[n++ % items.Length];
+                // Le lit et le coffre longent la paroi : dessinés le long de y, retournés contre l'autre paroi.
+                bool flip = Rock(c.X, c.Y - 1) && !Rock(c.X - 1, c.Y);
+                Place(name, c.X + 0.5f, c.Y + 0.5f, _sim.DepthAt(c.X + 0.5f, c.Y + 0.5f), flip);
+                budget--;
+            }
+        }
+        float d = _sim.DepthAt(sx + 0.5f, sy + 0.5f);
+        Animate("fx_sparkle", sx + 0.9f, sy + 0.9f, 7f, d, 46);
+    }
+
+    // ------------------------------------------------------------------ animation
+
+    public void Refresh(double delta, float alpha)
+    {
+        _time += (float)delta * Math.Min(_sim.Speed, 3);
+        for (int i = 0; i < _loops.Count; i++)
+        {
+            var (s, frames, fps, lift) = _loops[i];
+            SpriteBank.Show(s, frames[(int)(_time * fps + i * 1.7f) % frames.Length], false, lift);
+        }
+        int level = Math.Min(_heap.Count * 4, (_sim.DumpedBaskets + 11) / 12);
+        if (level != _heapLevel)
+        {
+            _heapLevel = level;
+            for (int k = 0; k < _heap.Count; k++)
+            {
+                int l = Math.Clamp(level - k * 4, 0, 4);
+                _heap[k].Visible = l > 0;
+                if (l > 0) SpriteBank.Show(_heap[k], SpriteBank.Get($"stock_rubble_1x1_lvl{l}"));
+            }
+        }
+        if (_sim.IsComplete && !_furnished) { _furnished = true; Furnish(); }
+        Coffin(alpha);
+    }
+
+    private void Coffin(float alpha)
+    {
+        _coffin.Visible = _sim.ProcessionActive || _sim.IsComplete;
+        if (!_coffin.Visible) return;
+        float pos = Mathf.Lerp(_sim.PrevProcessionPos, _sim.ProcessionPos, alpha);
+        var (x, y) = _sim.ProcessionPoint(pos);
+        var (nx, ny) = _sim.ProcessionPoint(pos - 0.5f);
+        if (Mathf.Abs(x - nx) + Mathf.Abs(y - ny) > 0.05f) _coffinFlip = Mathf.Abs(y - ny) > Mathf.Abs(x - nx);
+        Pose(_coffin, "tresor_sarcophage", x, y, _sim.DepthAt(x, y), _coffinFlip);
+    }
+}

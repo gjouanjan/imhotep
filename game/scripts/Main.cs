@@ -22,6 +22,7 @@ public partial class Main : Node2D, IMonumentScene
     public BlockRenderer Blocks { get; private set; } = null!;
     public WorkerRenderer Workers { get; private set; } = null!;
     public LogisticsRenderer Logistics { get; private set; } = null!;
+    public Scenery Scenery { get; private set; } = null!;
 
     /// <summary>Durée de la dernière image côté C# : simulation et mise à jour des sprites, hors rendu du moteur.</summary>
     public double LogicMs { get; private set; }
@@ -104,6 +105,8 @@ public partial class Main : Node2D, IMonumentScene
                 "ensemble" => Iso.ToScreen(Sim.Config.MapWidth / 2f, Sim.Config.MapHeight / 2f),
                 "monument" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW / 2f, Sim.Plan.TileY0 + Sim.Plan.TileD / 2f),
                 "rampe" => Iso.ToScreen(Sim.Site.CorridorTiles.X0 + 2f, Sim.Site.BandCenterY),
+                "village" => Iso.ToScreen(Sim.Site.EntryX - 3f, Sim.Site.YardTiles.Y1 + 17f),
+                "entrepot" => Iso.ToScreen(Sim.Site.YardTiles.X1 - 3f, Sim.Site.YardTiles.Y0 + 3f),
                 "quai" => Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.EntryY),
                 _ => Camera.Position,
             };
@@ -148,6 +151,7 @@ public partial class Main : Node2D, IMonumentScene
         Blocks?.QueueFree();
         Workers?.QueueFree();
         Logistics?.QueueFree();
+        Scenery?.QueueFree();
 
         Sim = sim;
         _ground = new GroundRenderer { Name = "Sol", ZIndex = -10 };
@@ -161,19 +165,22 @@ public partial class Main : Node2D, IMonumentScene
         Blocks.Init(sim.Blocks, sim.Site, sim.Plan, _entities);
         Workers = new WorkerRenderer { Name = "Personnages" };
         AddChild(Workers);
-        var atlas = EntityAtlas.Build();
-        Workers.Init(sim.Workers, atlas, _entities);
+        Workers.Init(sim.Workers, _entities, sim.Sledges, elevated: sim.IsWorkerOnMonument);
+        Workers.Slope = sim.Site.RampSlope;
         Logistics = new LogisticsRenderer { Name = "Logistique" };
         AddChild(Logistics);
-        Logistics.Init(sim, Workers, atlas, _entities);
+        Logistics.Init(sim, Workers, _entities);
+        Scenery = new Scenery { Name = "Decor" };
+        AddChild(Scenery);
+        Scenery.Init(sim, _entities);
         SetUnderground(_underground);
     }
 
     public void SetUnderground(bool on)
     {
         _underground = on;
-        _ground.SurfaceLayer.Visible = !on;
-        _ground.UndergroundLayer.Visible = on;
+        _ground.Underground = on;
+        Scenery.Underground = on;
         Blocks.SetVisible(!on);
         Workers.Underground = on;
         Logistics.Underground = on;
@@ -184,8 +191,14 @@ public partial class Main : Node2D, IMonumentScene
         long start = Stopwatch.GetTimestamp();
         _alpha = Sim.Advance(delta);
         Blocks.Refresh();
-        Workers.UpdateSprites(_alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X);
-        Logistics.UpdateSprites(_alpha, Camera.VisibleWorldRect(), Camera.Zoom.X);
+        var view = Camera.VisibleWorldRect();
+        float zoom = Camera.Zoom.X;
+        _entities.TextureFilter = SpriteBank.FilterFor(zoom);
+        Workers.Celebrate = Sim.IsComplete;
+        Workers.UpdateSprites(_alpha, delta, view, zoom, Sim.Speed);
+        Logistics.UpdateSprites(_alpha, view, zoom);
+        Scenery.Refresh(delta, view, Sim.Speed);
+        _ground.Refresh(delta, view, zoom, Sim.Speed);
         LogicMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
         _autosaveTimer -= delta;
@@ -268,7 +281,7 @@ public partial class Main : Node2D, IMonumentScene
             if (d < bestD) { bestD = d; best = b; }
         }
         if (best >= 0) return best;
-        for (int layer = Sim.Plan.Courses.Count - 1; layer >= 0; layer--)
+        for (int layer = Sim.Plan.Layers - 1; layer >= 0; layer--)
         {
             // Le dessus d'un bloc de l'assise « layer » est décalé de (layer + 1) × 24 px vers le haut.
             var g = Iso.ToGrid(world + new Vector2(0, (layer + 1) * Iso.BlockLayerH));

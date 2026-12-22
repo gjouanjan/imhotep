@@ -36,7 +36,7 @@ public sealed class FlowField
         Name = name;
     }
 
-    /// <summary>Distance (×10 par case) de la case (x, y) à la cible la plus proche.</summary>
+    /// <summary>Distance (×10 par case de sable, moins sur la piste) de la case (x, y) à la cible la plus proche.</summary>
     public int Distance(int x, int y)
     {
         EnsureBuilt();
@@ -89,7 +89,8 @@ public sealed class FlowField
                 if (!_grid.Walkable(nx, ny, _level)) continue;
                 if (dx != 0 && dy != 0 && (!_grid.Walkable(cx + dx, cy, _level) || !_grid.Walkable(cx, cy + dy, _level)))
                     continue;
-                int ni = ny * w + nx, nd = d + cost;
+                // Le champ part de l'arrivée : on paie la case que l'agent quitte pour entrer dans « cur ».
+                int ni = ny * w + nx, nd = d + cost * _grid.Get(nx, ny, _level).Effort() / 100;
                 if (nd < _dist[ni]) { _dist[ni] = nd; open.Enqueue(ni, nd); }
             }
         }

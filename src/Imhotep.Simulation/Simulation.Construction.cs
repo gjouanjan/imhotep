@@ -38,7 +38,7 @@ public sealed partial class Simulation
 
     public bool IsComplete => Site.AllPlaced && !Site.RampHasFill() && LooseBlocks.Count == 0 && !AnyFinishingPending();
 
-    private int LookAhead => Math.Min(24, Site.YardSlots.Count / 2);
+    private int LookAhead => Math.Min(36, Site.YardSlots.Count * 3 / 5);
 
     private bool IsBoatMaterial(int b) => Plan.Material(Blocks.Material[b]).Origin == "bateau";
 
@@ -54,6 +54,13 @@ public sealed partial class Simulation
             if (w.State[i] == WorkerState.Idle && w.PendingRole[i] == NoPendingRole && w.Task[i] < 0 && w.Level[i] == Grid.Surface)
                 _idle[(int)w.Role[i]].Add(i);
 
+        // Rampe du projet précédent entièrement démontée : celle du projet suivant peut commencer.
+        if (Site.RampRemoval && !Site.AllPlaced && !Site.RampHasFill() && !AnyoneStillUp())
+        {
+            Site.SetRampStage(Site.CurrentStage);
+            _dismantleStarted = false;
+        }
+
         DispatchQuarry();
         DispatchTeams();
         DispatchSledgeJobs();
@@ -63,15 +70,15 @@ public sealed partial class Simulation
     /// <summary>Le bloc peut-il être produit maintenant ? (on ne fait pas d'avance au-delà de l'assise suivante)</summary>
     private bool ProductionAllowed(int b, ref int future)
     {
-        if (Blocks.Layer[b] <= Site.CurrentCourse) return true;
+        if (Blocks.Course[b] <= Site.CurrentCourse) return true;
         return future < LookAhead;
     }
 
     private int CountFutureProduced()
     {
         int n = 0;
-        foreach (int b in LooseBlocks) if (Blocks.Layer[b] > Site.CurrentCourse) n++;
-        foreach (int b in Site.BoatCargo) if (Blocks.Layer[b] > Site.CurrentCourse) n++;
+        foreach (int b in LooseBlocks) if (Blocks.Course[b] > Site.CurrentCourse) n++;
+        foreach (int b in Site.BoatCargo) if (Blocks.Course[b] > Site.CurrentCourse) n++;
         return n;
     }
 
@@ -127,7 +134,7 @@ public sealed partial class Simulation
             Blocks.Holder[b] = i;
             Blocks.Progress[b] = 0;
             LooseBlocks.Add(b);
-            if (Blocks.Layer[b] > Site.CurrentCourse) future++;
+            if (Blocks.Course[b] > Site.CurrentCourse) future++;
             _nextQuarryBlock = b + 1;
             Workers.Task[i] = b;
             Workers.State[i] = WorkerState.ToQuarryFace;
@@ -189,13 +196,13 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// Monument posé : les ouvriers libres redescendent par la rampe avant son démontage.
+    /// Monument ou projet terminé : les ouvriers libres redescendent par la rampe avant son démontage.
     /// Retourne true si l'ouvrier est en train de redescendre.
     /// </summary>
     private bool UpdateDescent(int i, float dt)
     {
         var w = Workers;
-        if (!Site.AllPlaced || w.Role[i] is Role.Digger or Role.RampBuilder or Role.Reserve) return false;
+        if (!Site.RampRemoval || w.Role[i] is Role.Digger or Role.RampBuilder or Role.Reserve) return false;
         if (w.State[i] == WorkerState.Walking)
         {
             if (Move(w, i, w.Speed[i], dt)) BecomeIdle(i);
@@ -223,17 +230,17 @@ public sealed partial class Simulation
         bool anyReadyTeam = false;
         for (int s = 0; s < sl.Count; s++)
             if (sl.State[s] == SledgeState.Idle && sl.Job[s] == SledgeJob.None && TeamReady(s)) anyReadyTeam = true;
-            else if (Site.AllPlaced && sl.State[s] == SledgeState.Idle && CrewPresent(s)) SendDown(s); // même une équipe réduite redescend
+            else if (Site.RampRemoval && sl.State[s] == SledgeState.Idle && CrewPresent(s)) SendDown(s); // même une équipe réduite redescend
         if (!anyReadyTeam) return;
 
         int course = Site.CurrentCourse;
-        bool rampOk = !Site.AllPlaced && Site.RampReaches(course);
+        bool rampOk = Site.CurrentCourseServed;
         _readyForSite.Clear();
         _waitingCut.Clear();
         foreach (int b in LooseBlocks)
         {
             if (Blocks.Holder[b] != -1) continue;
-            if (Blocks.State[b] == BlockState.Stored && rampOk && Blocks.Layer[b] == course) _readyForSite.Add(b);
+            if (Blocks.State[b] == BlockState.Stored && rampOk && Blocks.Course[b] == course) _readyForSite.Add(b);
             else if (Blocks.State[b] == BlockState.Cut) _waitingCut.Add(b);
         }
         int toSite = 0, toYard = 0;
@@ -301,7 +308,7 @@ public sealed partial class Simulation
     private Station StationNear(float x, float y)
     {
         var yd = Site.YardTiles;
-        if (x >= yd.X0 - 2 && x <= yd.X1 + 3 && y >= yd.Y0 - 2 && y <= yd.Y1 + 4) return Station.Yard;
+        if (x >= yd.X0 - 2 && x <= yd.X1 + 3 && y >= yd.Y0 - 2 && y <= yd.Y1 + 1.5f + ParkRows) return Station.Yard;
         if (x < 21) return Station.Quarry;
         var q = Site.QuayTiles;
         if (x >= q.X0 - 1 && y >= q.Y0 - 1 && y <= q.Y1 + 1) return Station.Quay;
@@ -323,7 +330,9 @@ public sealed partial class Simulation
             Blocks.Holder[b] = i;
             Workers.Task[i] = b;
             Workers.State[i] = WorkerState.ToBlock;
-            GoTo(Workers, i, bx - 0.32f, by + 0.05f, Station.None);
+            // Côté ouest du bloc, ou côté est s'il est adossé à la paroi du projet précédent.
+            bool wall = Plan.Courses[Blocks.Course[b]].InHole((int)MathF.Floor((bx - 0.32f) * 2f), Blocks.BY[b]);
+            GoTo(Workers, i, bx + (wall ? 0.32f : -0.32f), by + 0.05f, Station.None);
         }
     }
 
@@ -334,9 +343,48 @@ public sealed partial class Simulation
     {
         var sl = Sledges;
         float dx = sl.DirX[s], dy = sl.DirY[s];
-        float along = 0.6f + 0.3f * (k / 2);
-        float side = (k % 2 == 0 ? 0.14f : -0.14f) * (sl.CrewSize == 1 ? 0 : 1);
+        float along = 0.95f + 0.45f * (k / 2);
+        float side = (k % 2 == 0 ? 0.21f : -0.21f) * (sl.CrewSize == 1 ? 0 : 1);
         return (sl.X[s] + dx * along - dy * side, sl.Y[s] + dy * along + dx * side);
+    }
+
+    private const float SledgeGap = 1.75f;
+
+    /// <summary>L'équipe longe la paroi du projet existant au lieu d'y grimper quand la bande libre est étroite.</summary>
+    private (float x, float y) OutOfCore(float sx, float sy, (float x, float y) p)
+    {
+        if (Site.AllPlaced) return p;
+        var c = Plan.Courses[Site.CurrentCourse];
+        if (!c.HasHole || !c.InHole((int)MathF.Floor(p.x * 2f), (int)MathF.Floor(p.y * 2f))) return p;
+        const float gap = 0.03f;
+        if (sy * 2f <= c.HY0) return (p.x, c.HY0 / 2f - gap);
+        if (sy * 2f >= c.HY1) return (p.x, c.HY1 / 2f + gap);
+        if (sx * 2f <= c.HX0) return (c.HX0 / 2f - gap, p.y);
+        if (sx * 2f >= c.HX1) return (c.HX1 / 2f + gap, p.y);
+        return p;
+    }
+
+    /// <summary>
+    /// File indienne : un traîneau attend si un autre, en route dans le même sens, est juste devant lui.
+    /// Dans un carrefour encombré, chacun force le passage à son tour (2 s toutes les 6 s) : la file ne se bloque jamais.
+    /// </summary>
+    private bool Queued(int s)
+    {
+        var sl = Sledges;
+        if ((Tick / Config.TickRate + s * 7) % 6 >= 4) return false;
+        for (int o = 0; o < sl.Count; o++)
+        {
+            if (o == s || sl.State[o] is not (SledgeState.ToPickup or SledgeState.ToDrop)) continue;
+            float dx = sl.X[o] - sl.X[s], dy = sl.Y[o] - sl.Y[s];
+            if (dx * dx + dy * dy > SledgeGap * SledgeGap) continue;
+            if (sl.DirX[s] * sl.DirX[o] + sl.DirY[s] * sl.DirY[o] < 0.8f) continue;
+            float ahead = dx * sl.DirX[s] + dy * sl.DirY[s], side = MathF.Abs(dx * sl.DirY[s] - dy * sl.DirX[s]);
+            if (side > 0.45f || ahead < -0.01f) continue;
+            // L'autre doit nous voir derrière lui : sinon (directions un peu différentes, ex æquo) le plus petit numéro passe.
+            float behind = dx * sl.DirX[o] + dy * sl.DirY[o];
+            if (ahead > 0.01f && behind > 0.01f || o < s) return true;
+        }
+        return false;
     }
 
     private void UpdateSledges(float dt)
@@ -348,6 +396,7 @@ public sealed partial class Simulation
             switch (sl.State[s])
             {
                 case SledgeState.ToPickup:
+                    if (Queued(s)) break;
                     if (Move(sl, s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Loading; sl.Timer[s] = LoadTime; }
                     break;
                 case SledgeState.Loading:
@@ -356,6 +405,7 @@ public sealed partial class Simulation
                 case SledgeState.ToDrop:
                 {
                     int b = sl.Block[s];
+                    if (Queued(s)) break;
                     if (b < 0) // retour à vide
                     {
                         if (Move(sl, s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Idle; sl.Job[s] = SledgeJob.None; }
@@ -379,7 +429,7 @@ public sealed partial class Simulation
             {
                 int i = sl.CrewOf(s, k);
                 if (i < 0 || Workers.State[i] != WorkerState.InTeam) continue;
-                var (fx, fy) = CrewSpot(s, k);
+                var (fx, fy) = OutOfCore(sl.X[s], sl.Y[s], CrewSpot(s, k));
                 Workers.X[i] = fx; Workers.Y[i] = fy;
                 Workers.Facing[i] = sl.Facing[s];
                 UpdateHeight(Workers, i, dt);
@@ -529,7 +579,7 @@ public sealed partial class Simulation
                 {
                     w.State[i] = WorkerState.Adjusting;
                     w.Timer[i] = 2f + Blocks.WeightTons[b] * 0.6f;
-                    w.Facing[i] = 1;
+                    w.Facing[i] = (sbyte)(w.X[i] < BlockTarget(Blocks, b).x ? 1 : -1);
                 }
                 break;
             case WorkerState.Adjusting:
@@ -561,7 +611,7 @@ public sealed partial class Simulation
     private void PlaceBlock(int b)
     {
         Blocks.Place(b);
-        Site.OnPlaced(Blocks.BX[b], Blocks.BY[b], Blocks.Layer[b]);
+        Site.OnPlaced(Blocks.BX[b], Blocks.BY[b], Blocks.Layer[b], Blocks.Course[b]);
         LooseBlocks.Remove(b);
         _recentPlacements.Enqueue(Tick);
     }
@@ -644,6 +694,13 @@ public sealed partial class Simulation
 
     private (float x, float y) ColumnSpot(int c) => ((Site.RampMinX + c + 0.5f) / 2f, Site.BandCenterY);
 
+    /// <summary>Place d'un remblayeur au pied du tas de gravats : en arc, chacun la sienne.</summary>
+    private (float x, float y) HeapSpot(int i)
+    {
+        var hp = Site.HeapTiles;
+        return (hp.X1 + 1.3f - i % 3 * 0.65f, hp.Y0 + 0.2f + i % 8 * 0.62f + i % 3 * 0.2f);
+    }
+
     private int ChooseRampColumn(bool dismantle)
     {
         int loads = Config.Monument.Ramp.LoadsPerCourse;
@@ -683,14 +740,21 @@ public sealed partial class Simulation
                 if (w.PendingRole[i] != NoPendingRole) { ApplyRole(i, (Role)w.PendingRole[i]); break; }
                 if ((w.Timer[i] -= dt) > 0) break;
                 w.Timer[i] = 0.5f;
-                bool dismantle = Site.AllPlaced;
+                bool dismantle = Site.RampRemoval;
                 if (dismantle && !_dismantleStarted)
                 {
                     _dismantleStarted = true;
                     Array.Clear(Site.RampProgress);
                 }
                 int col = ChooseRampColumn(dismantle);
-                if (col < 0) break;
+                if (col < 0)
+                {
+                    // Rampe à hauteur : on dégage le passage des traîneaux et on attend près du tas de gravats.
+                    if (!IsWorkerOnMonument(i)) break;
+                    w.State[i] = WorkerState.Walking;
+                    GoTo(w, i, HeapSpot(i).x, HeapSpot(i).y, Station.Heap);
+                    break;
+                }
                 w.Task[i] = col;
                 Site.RampAssigned[col]++;
                 var (cx, cy) = ColumnSpot(col);
@@ -707,11 +771,13 @@ public sealed partial class Simulation
                 else
                 {
                     w.State[i] = WorkerState.ToHeap;
-                    var hp = Site.HeapTiles;
-                    GoTo(w, i, hp.X1 + 0.3f - (i % 3) * 0.6f, (hp.Y0 + hp.Y1) / 2f + 0.5f + (i % 5) * 0.4f - 0.8f, Station.Heap);
+                    GoTo(w, i, HeapSpot(i).x, HeapSpot(i).y, Station.Heap);
                 }
                 break;
             }
+            case WorkerState.Walking:
+                if (Move(w, i, speed, dt)) w.State[i] = WorkerState.Idle;
+                break;
             case WorkerState.ToHeap:
                 if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Filling; w.Timer[i] = FillTime; }
                 break;
@@ -733,7 +799,7 @@ public sealed partial class Simulation
                 if ((w.Timer[i] -= dt) <= 0)
                 {
                     int x = Site.RampMinX + c;
-                    if (!Site.AllPlaced && Site.RampTop[c] < Site.RampProfile(Site.RampTarget, x))
+                    if (!Site.RampRemoval && Site.RampTop[c] < Site.RampProfile(Site.RampTarget, x))
                     {
                         w.Carry[i] = -1;
                         if (++Site.RampProgress[c] >= loads)
@@ -764,8 +830,7 @@ public sealed partial class Simulation
                     }
                     w.Carry[i] = -2;
                     w.State[i] = WorkerState.ToHeapReturn;
-                    var hp = Site.HeapTiles;
-                    GoTo(w, i, hp.X1 + 0.3f - (i % 3) * 0.6f, (hp.Y0 + hp.Y1) / 2f + 0.5f, Station.Heap);
+                    GoTo(w, i, HeapSpot(i).x, HeapSpot(i).y, Station.Heap);
                 }
                 break;
             case WorkerState.ToHeapReturn:
@@ -802,7 +867,7 @@ public sealed partial class Simulation
                     if (b < 0) break;
                     Blocks.Holder[b] = -2; // à bord
                     site.BoatCargo.Add(b);
-                    if (Blocks.Layer[b] > site.CurrentCourse) future++;
+                    if (Blocks.Course[b] > site.CurrentCourse) future++;
                     _nextBoatBlock = b + 1;
                 }
                 if (site.BoatCargo.Count == 0) { site.BoatTimer = 5f; break; }
@@ -920,8 +985,9 @@ public sealed partial class Simulation
             return;
         }
         int course = Site.CurrentCourse;
-        if (course > 0 && !Site.RampReaches(course))
-            d.Add($"La rampe n'atteint pas encore l'assise {course + 1} : les remblayeurs l'élèvent.");
+        if (Site.RampRemoval) d.Add("Nouveau projet : la rampe est démontée avant d'être rebâtie.");
+        else if (!Site.CurrentCourseServed)
+            d.Add($"La rampe n'atteint pas encore l'assise {Plan.Courses[course].Layer + 1} : les remblayeurs l'élèvent.");
         if (builders == 0 && course < Plan.Courses.Count - 1) d.Add("Aucun remblayeur : la rampe ne montera plus.");
         if (waitingRubble > 0) d.Add($"Tas de gravats vide : {waitingRubble} remblayeurs attendent (la carrière et les galeries en fournissent).");
 

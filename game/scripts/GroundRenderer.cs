@@ -1,86 +1,225 @@
 using Godot;
-using Imhotep.Simulation;
+using Imhotep.Simulation.Construction;
 using Imhotep.Simulation.World;
 
 namespace Imhotep.Game;
 
 /// <summary>
-/// Sol en TileMapLayer isométrique (tuile 128 × 64) : un calque par niveau (surface, souterrain).
-/// Le calque souterrain est mis à jour quand la galerie avance.
+/// Sol du chantier, dessiné par un seul rectangle et le shader sol.gdshader : la carte des terrains (une valeur par case)
+/// choisit les tuiles, le shader mêle leurs lisières, pose la piste, anime le Nil et porte l'ombre du monument.
+/// Le désert et le fleuve se prolongent au-delà de la carte. Une seconde carte sert au souterrain.
 /// </summary>
 public partial class GroundRenderer : Node2D
 {
-    public TileMapLayer SurfaceLayer { get; private set; } = null!;
-    public TileMapLayer UndergroundLayer { get; private set; } = null!;
+    // Rangées de sols.png ; les deux dernières valeurs n'existent que pour le shader (souterrain).
+    private enum Tile { Sand = 0, Ripple = 1, Site = 2, Bedrock = 3, Gravel = 4, Silt = 5, Field = 6, Mud = 7, Water = 8, Shallow = 9, Paving = 10, Rock = 11, Gallery = 12 }
+
     private Simulation.Simulation _sim = null!;
-    private int _undergroundVersion = -1;
+    private ShaderMaterial _material = null!;
+    private ImageTexture _surface = null!, _underground = null!, _shadow = null!;
+    private Image _shadowImage = null!;
+    private int _undergroundVersion = -1, _shadowPlaced = -1, _shadowRamp = -1;
+    private double _shadowTimer;
+    private float _time;
+    private Rect2 _rect;
+    private bool _isUnderground;
+    private static Texture2DArray? _tiles;
+    private static ImageTexture? _noise;
+
+    public bool Underground
+    {
+        set { _isUnderground = value; _material.SetShaderParameter("souterrain", value); _material.SetShaderParameter("carte", value ? _underground : _surface); }
+    }
 
     public void Init(Simulation.Simulation sim)
     {
         _sim = sim;
-        var tileSet = new TileSet
-        {
-            TileShape = TileSet.TileShapeEnum.Isometric,
-            TileLayout = TileSet.TileLayoutEnum.DiamondDown,
-            TileSize = new Vector2I(Iso.TileW, Iso.TileH),
-        };
-        var source = new TileSetAtlasSource
-        {
-            Texture = ArtFactory.GroundAtlas(),
-            TextureRegionSize = new Vector2I(Iso.TileW, Iso.TileH),
-        };
-        for (int i = 0; i < ArtFactory.GroundTileCount; i++) source.CreateTile(new Vector2I(i, 0));
-        tileSet.AddSource(source, 0);
-
-        SurfaceLayer = new TileMapLayer { TileSet = tileSet, Name = "Surface" };
-        UndergroundLayer = new TileMapLayer { TileSet = tileSet, Name = "Souterrain", Visible = false };
-        AddChild(SurfaceLayer);
-        AddChild(UndergroundLayer);
-
-        // Aligne la TileMapLayer sur notre projection (centre de la case (0,0) = Iso.ToScreen(0.5, 0.5)).
-        Vector2 offset = Iso.ToScreen(0.5f, 0.5f) - SurfaceLayer.MapToLocal(Vector2I.Zero);
-        SurfaceLayer.Position = offset;
-        UndergroundLayer.Position = offset;
-        Vector2 ax = SurfaceLayer.MapToLocal(new Vector2I(1, 0)) - SurfaceLayer.MapToLocal(Vector2I.Zero);
-        Vector2 ay = SurfaceLayer.MapToLocal(new Vector2I(0, 1)) - SurfaceLayer.MapToLocal(Vector2I.Zero);
-        if (!ax.IsEqualApprox(new Vector2(64, 32)) || !ay.IsEqualApprox(new Vector2(-64, 32)))
-            GD.PushWarning($"Axes de la TileMapLayer inattendus : x={ax}, y={ay}. Vérifier TileLayout.");
-
         var g = sim.Grid;
-        for (int y = 0; y < g.Height; y++)
-            for (int x = 0; x < g.Width; x++)
-            {
-                SurfaceLayer.SetCell(new Vector2I(x, y), 0, new Vector2I((int)TileFor(g.Get(x, y, Grid.Surface)), 0));
-                UndergroundLayer.SetCell(new Vector2I(x, y), 0, new Vector2I((int)TileFor(g.Get(x, y, Grid.Underground)), 0));
-            }
+        _surface = ImageTexture.CreateFromImage(SurfaceMap());
+        _underground = ImageTexture.CreateFromImage(UndergroundMap());
         _undergroundVersion = g.LevelVersion[Grid.Underground];
+        _shadowImage = Image.CreateEmpty(g.Width * 2, g.Height * 2, false, Image.Format.R8);
+        _shadow = ImageTexture.CreateFromImage(_shadowImage);
+        _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sol.gdshader") };
+        _material.SetShaderParameter("sols", _tiles ??= LoadTiles());
+        _material.SetShaderParameter("pistes", SpriteBank.Mipmapped("pistes"));
+        _material.SetShaderParameter("bruit", _noise ??= MakeNoise());
+        _material.SetShaderParameter("carte", _surface);
+        _material.SetShaderParameter("ombres", _shadow);
+        _material.SetShaderParameter("taille", new Vector2(g.Width, g.Height));
+        _material.SetShaderParameter("nil", new Vector2(sim.Site.NileX0, sim.Site.NileX0 + 10));
+        Material = _material;
+        Underground = false;
     }
 
-    public override void _Process(double delta)
+    /// <summary>À appeler à chaque image : suit la caméra, fait couler le Nil, met à jour l'ombre et la galerie.</summary>
+    public void Refresh(double delta, Rect2 view, float zoom, int gameSpeed)
     {
-        var g = _sim.Grid;
-        if (g.LevelVersion[Grid.Underground] == _undergroundVersion) return;
-        _undergroundVersion = g.LevelVersion[Grid.Underground];
-        foreach (int cell in _sim.DigPlan)
+        if (gameSpeed > 0) _time += (float)delta;
+        _material.SetShaderParameter("temps", _time);
+        _material.SetShaderParameter("zoom", zoom);
+        var need = view.Grow(64);
+        if (!_rect.Encloses(need)) { _rect = need.Grow(400 / Math.Max(zoom, 0.1f)); QueueRedraw(); }
+
+        var grid = _sim.Grid;
+        if (grid.LevelVersion[Grid.Underground] != _undergroundVersion)
         {
-            var (x, y, l) = g.Coords(cell);
-            UndergroundLayer.SetCell(new Vector2I(x, y), 0, new Vector2I((int)TileFor(g.Get(x, y, l)), 0));
+            _undergroundVersion = grid.LevelVersion[Grid.Underground];
+            _underground.Update(UndergroundMap());
+        }
+        _shadowTimer -= delta;
+        if (_shadowTimer <= 0 && !_isUnderground && (_sim.Blocks.PlacedCount != _shadowPlaced || _sim.Site.RampVersion != _shadowRamp))
+        {
+            _shadowTimer = 0.4;
+            UpdateShadow();
         }
     }
 
-    private static ArtFactory.GroundTile TileFor(Terrain t) => t switch
+    public override void _Draw() => DrawRect(_rect, Colors.White);
+
+    // ------------------------------------------------------------------ cartes lues par le shader
+
+    private static uint Hash(int x, int y) => (uint)(x * 374761393 + y * 668265263) * 2654435761u >> 8;
+
+    /// <summary>Bruit doux entre 0 et 1, à l'échelle de quelques cases.</summary>
+    private static float Smooth(float x, float y)
     {
-        Terrain.Sand => ArtFactory.GroundTile.Sand,
-        Terrain.Water => ArtFactory.GroundTile.Water,
-        Terrain.Quarry => ArtFactory.GroundTile.Quarry,
-        Terrain.Rock => ArtFactory.GroundTile.Rock,
-        Terrain.Gallery => ArtFactory.GroundTile.Gallery,
-        Terrain.Dump => ArtFactory.GroundTile.Dump,
-        Terrain.Monument => ArtFactory.GroundTile.Monument,
-        Terrain.Shaft => ArtFactory.GroundTile.Shaft,
-        Terrain.Yard => ArtFactory.GroundTile.Yard,
-        Terrain.Quay => ArtFactory.GroundTile.Quay,
-        Terrain.RampZone => ArtFactory.GroundTile.RampZone,
-        _ => ArtFactory.GroundTile.Sand,
-    };
+        int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y);
+        float fx = Mathf.SmoothStep(0, 1, x - x0), fy = Mathf.SmoothStep(0, 1, y - y0);
+        float V(int i, int j) => (Hash(i, j) & 1023) / 1023f;
+        return Mathf.Lerp(Mathf.Lerp(V(x0, y0), V(x0 + 1, y0), fx), Mathf.Lerp(V(x0, y0 + 1), V(x0 + 1, y0 + 1), fx), fy);
+    }
+
+    private Image SurfaceMap()
+    {
+        var g = _sim.Grid;
+        var img = Image.CreateEmpty(g.Width, g.Height, false, Image.Format.Rgb8);
+        for (int y = 0; y < g.Height; y++)
+            for (int x = 0; x < g.Width; x++)
+            {
+                var t = g.Get(x, y, Grid.Surface);
+                var (tile, variant) = Ground(t, x, y);
+                int road = t == Terrain.Road ? 1 + RoadMask(x, y) : 0;
+                img.SetPixel(x, y, Color.Color8((byte)tile, (byte)variant, (byte)road));
+            }
+        return img;
+    }
+
+    private (Tile tile, int variant) Ground(Terrain t, int x, int y)
+    {
+        uint h = Hash(x, y);
+        int any = (int)(h % 4);
+        // Sable : surtout lisse, quelques cailloux ; les bords de la carte se prolongent à l'infini, ils restent donc unis.
+        bool rim = x == 0 || y == 0 || x == _sim.Grid.Width - 1 || y == _sim.Grid.Height - 1;
+        int sand = rim ? 0 : (h % 100) switch { < 80 => 0, < 93 => 1, < 95 => 3, _ => 0 };
+        switch (t)
+        {
+            case Terrain.Water: return (Tile.Water, 0);
+            case Terrain.Quarry: return (Tile.Bedrock, any);
+            case Terrain.Dump: return (Tile.Gravel, any);
+            case Terrain.Yard: case Terrain.RampZone: case Terrain.Monument: case Terrain.Shaft: return (Tile.Site, h % 9 == 0 ? 1 : any == 3 ? 0 : any & 2);
+            case Terrain.Building: return (Tile.Site, 0);
+            case Terrain.Quay: return (Tile.Paving, any);
+        }
+        var site = _sim.Site;
+        // Les deux rives du Nil : limon au bord de l'eau, puis champs irrigués en parcelles séparées par des chemins.
+        int fromNile = x < site.NileX0 ? site.NileX0 - 1 - x : x - site.NileX0 - 10;
+        bool west = x < site.NileX0;
+        bool busy = west && Math.Abs(y - site.EntryY) < 11;
+        int depth = west ? 5 : 9 + (int)(Smooth(y / 7f, 3.7f) * 5);
+        if (fromNile == 0) return (Tile.Silt, any);
+        if (!busy && fromNile < depth)
+        {
+            bool path = Mathf.PosMod(y, 7) == 3 || (!west && fromNile == 5);
+            return path ? (Tile.Mud, 0) : (Tile.Field, (int)(Hash(x / 5 + 9, Mathf.FloorToInt((y - 3) / 7f)) % 4));
+        }
+        if (fromNile <= depth && !busy) return (Tile.Mud, any);
+        if (t == Terrain.Road) return (Tile.Sand, 0);
+        // Dunes ridées, loin des allées et venues ; sol tassé autour du chantier.
+        if (NearWork(x, y)) return Trampled(x, y) ? (Tile.Site, h % 7 == 0 ? 1 : 0) : (Tile.Sand, sand);
+        if (!rim && Smooth(x / 9f + 20, y / 6f) > 0.6f) return (Tile.Ripple, (int)(Smooth(x / 4f, y / 4f) * 3.99f));
+        return (Tile.Sand, sand);
+    }
+
+    private bool NearWork(int x, int y)
+    {
+        var s = _sim.Site;
+        return x > 18 && x < s.NileX0 - 5 && y > s.EntryY - 11 && y < s.YardTiles.Y1 + 11;
+    }
+
+    /// <summary>Sable tassé par les allées et venues : le long de la piste et autour des ouvrages.</summary>
+    private bool Trampled(int x, int y)
+    {
+        for (int j = -1; j <= 1; j++)
+            for (int i = -1; i <= 1; i++)
+                if (_sim.Grid.InBounds(x + i, y + j) && _sim.Grid.Get(x + i, y + j, Grid.Surface) is Terrain.Road or Terrain.Yard or Terrain.RampZone or Terrain.Monument or Terrain.Dump)
+                    return (i == 0 || j == 0) && Hash(x, y) % 5 != 0;
+        return false;
+    }
+
+    /// <summary>Raccords de la piste : bits N, E, S, O (haut-droit, bas-droit, bas-gauche, haut-gauche à l'écran).</summary>
+    private int RoadMask(int x, int y)
+    {
+        bool Joins(int i, int j) => _sim.Grid.InBounds(i, j) && _sim.Grid.Get(i, j, Grid.Surface) is Terrain.Road or Terrain.Quay or Terrain.Yard or Terrain.Dump;
+        return (Joins(x, y - 1) ? 8 : 0) | (Joins(x + 1, y) ? 4 : 0) | (Joins(x, y + 1) ? 2 : 0) | (Joins(x - 1, y) ? 1 : 0);
+    }
+
+    private Image UndergroundMap()
+    {
+        var g = _sim.Grid;
+        var img = Image.CreateEmpty(g.Width, g.Height, false, Image.Format.Rgb8);
+        for (int y = 0; y < g.Height; y++)
+            for (int x = 0; x < g.Width; x++)
+                img.SetPixel(x, y, Color.Color8((byte)(g.Get(x, y, Grid.Underground) is Terrain.Gallery or Terrain.Shaft ? Tile.Gallery : Tile.Rock), (byte)(Hash(x, y) % 4), 0));
+        return img;
+    }
+
+    /// <summary>Ombre portée au sol : le soleil est à gauche, chaque colonne de blocs ombre les cases à sa droite (axe x).</summary>
+    private void UpdateShadow()
+    {
+        var site = _sim.Site;
+        var plan = _sim.Plan;
+        _shadowPlaced = _sim.Blocks.PlacedCount;
+        _shadowRamp = site.RampVersion;
+        _shadowImage.Fill(Colors.Black);
+        int w = _shadowImage.GetWidth(), hgt = _shadowImage.GetHeight();
+        void Cast(int bx, int by, int h)
+        {
+            for (int k = 0; k <= Mathf.CeilToInt(h * 1.1f) && h > 0; k++)
+                if (bx + k < w && by + k / 3 < hgt) _shadowImage.SetPixel(bx + k, by + k / 3, Colors.White);
+        }
+        for (int by = plan.OriginBY; by < plan.OriginBY + plan.Definition.Base.Depth; by++)
+            for (int bx = plan.OriginBX; bx < plan.OriginBX + plan.Definition.Base.Width; bx++) Cast(bx, by, site.HeightAt(bx, by));
+        for (int c = 0; c < site.RampColumns; c++)
+            for (int by = site.BandY0; by < site.BandY0 + site.BandWidth; by++) if (site.RampTop[c] > site.RampBase[c]) Cast(site.RampMinX + c, by, site.RampTop[c]);
+        _shadow.Update(_shadowImage);
+    }
+
+    // ------------------------------------------------------------------ textures
+
+    /// <summary>Une couche par tuile : chacune se répète et se réduit sans déborder sur sa voisine.</summary>
+    private static Texture2DArray LoadTiles()
+    {
+        var sheet = GD.Load<Texture2D>("res://assets/sprites/sols.png").GetImage();
+        sheet.Convert(Image.Format.Rgb8);
+        var layers = new Godot.Collections.Array<Image>();
+        for (int row = 0; row < sheet.GetHeight() / Iso.TileH; row++)
+            for (int col = 0; col < 4; col++)
+            {
+                var tile = sheet.GetRegion(new Rect2I(col * Iso.TileW, row * Iso.TileH, Iso.TileW, Iso.TileH));
+                tile.GenerateMipmaps();
+                layers.Add(tile);
+            }
+        var array = new Texture2DArray();
+        array.CreateFromImages(layers);
+        return array;
+    }
+
+    private static ImageTexture MakeNoise()
+    {
+        var noise = new FastNoiseLite { Seed = 5, Frequency = 0.03f, FractalOctaves = 3 };
+        var img = noise.GetSeamlessImage(256, 256);
+        img.Convert(Image.Format.R8);
+        return ImageTexture.CreateFromImage(img);
+    }
 }

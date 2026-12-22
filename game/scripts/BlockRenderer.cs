@@ -19,15 +19,14 @@ public partial class BlockRenderer : Node
     private MonumentPlan _plan = null!;
     private Node2D _ySortParent = null!;
     private readonly Dictionary<int, MultiMeshInstance2D> _slices = new();
-    private readonly Dictionary<int, List<(Vector2 pos, Color color)>> _ramp = new();
+    private readonly Dictionary<int, List<(Vector2 pos, Color color, int cell, bool shade)>> _ramp = new();
     private readonly List<int> _dirty = new();
     private readonly HashSet<int> _toRebuild = new();
-    private readonly List<(Vector2 pos, Color color)> _voxels = new();
-    private int _rampVersion = -1;
+    private readonly List<(Vector2 pos, Color color, int cell, bool shade)> _voxels = new();
+    private int _rampVersion = -1, _coursesPerStep = 1;
     private ArrayMesh _quad = null!;
     private Texture2D _texture = null!;
-    private Color[] _materialTint = Array.Empty<Color>();
-    private static readonly Color RampColor = new("b39467");
+    private ShaderMaterial _material = null!;
 
     public int SliceCount => _slices.Count;
     public int LastRebuiltSlices { get; private set; }
@@ -40,9 +39,10 @@ public partial class BlockRenderer : Node
         _site = site;
         _plan = plan;
         _ySortParent = ySortParent;
-        _texture = ArtFactory.Block();
+        _coursesPerStep = plan.Definition.Steps.Max(s => s.Courses);
+        _texture = SpriteBank.Mipmapped("blocs");
+        _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/blocs.gdshader") };
         _quad = MakeQuad(Iso.BlockW, Iso.BlockSpriteH);
-        _materialTint = plan.MaterialKeys.Select(k => Color.FromHtml(plan.Definition.Materials[k].Color)).ToArray();
         blocks.MarkAllDirty();
         Refresh();
     }
@@ -59,9 +59,9 @@ public partial class BlockRenderer : Node
             _dirty.AddRange(_ramp.Keys);
         }
         if (_dirty.Count == 0) return;
-        // Un bloc posé peut en enfouir d'autres, toujours dans la tranche juste derrière la sienne.
+        // Un bloc posé enfouit des blocs de la tranche juste derrière la sienne et change l'ombre de ceux qu'il surmonte.
         _toRebuild.Clear();
-        foreach (int key in _dirty) { _toRebuild.Add(key); _toRebuild.Add(key - 1); }
+        foreach (int key in _dirty) for (int d = 0; d <= Math.Max(1, _coursesPerStep - 1); d++) _toRebuild.Add(key - d);
         foreach (int key in _toRebuild) Rebuild(key);
     }
 
@@ -70,7 +70,6 @@ public partial class BlockRenderer : Node
         int c = bx - _site.RampMinX;
         if (c >= 0 && c < _site.RampColumns && by >= _site.BandY0 && by < _site.BandY0 + _site.BandWidth
             && layer >= _site.RampBase[c] && layer < _site.RampTop[c]) return true;
-        if (layer >= _plan.Courses.Count) return false;
         int id = _plan.BlockIdAt(bx, by, layer);
         return id >= 0 && _blocks.IsInMonument(id);
     }
@@ -78,6 +77,14 @@ public partial class BlockRenderer : Node
     /// <summary>Vrai si le dessus et les deux faces tournées vers la caméra sont couverts.</summary>
     private bool IsBuried(int bx, int by, int layer) =>
         IsSolid(bx + 1, by, layer) && IsSolid(bx, by + 1, layer) && IsSolid(bx, by, layer + 1);
+
+    /// <summary>Vrai si le gradin de gauche domine cette pile ; toutes les assises d'un même gradin partagent la même ombre.</summary>
+    private bool InShade(int bx, int by, int layer)
+    {
+        int top = layer;
+        for (int k = 1; k < _coursesPerStep && IsSolid(bx, by, top + 1); k++) top++;
+        return IsSolid(bx - 1, by, top + 1) || IsSolid(bx - 2, by, top + 2);
+    }
 
     private void RebuildRamp()
     {
@@ -91,8 +98,9 @@ public partial class BlockRenderer : Node
                     int key = BlockStore.SliceKey(bx, by, layer);
                     if (!_ramp.TryGetValue(key, out var list)) _ramp[key] = list = new();
                     if (IsBuried(bx, by, layer)) continue;
-                    float n = ((bx * 73 + by * 151 + layer * 31) % 17) / 17f;
-                    list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), RampColor.Darkened(n * 0.12f)));
+                    int wedge = layer == _site.RampTop[c] - 1 && _site.RampWedge(bx, out int w) ? w : -1;
+                    int piece = BlockArt.RampPiece(c, by - _site.BandY0, _site.BandWidth, wedge, _plan.Definition.Ramp.Run);
+                    list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, piece, false));
                 }
         }
     }
@@ -102,8 +110,9 @@ public partial class BlockRenderer : Node
         if (_slices.TryGetValue(key, out var node)) return node;
         node = new MultiMeshInstance2D
         {
-            Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform2D, UseColors = true, Mesh = _quad },
+            Multimesh = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform2D, UseColors = true, UseCustomData = true, Mesh = _quad },
             Texture = _texture,
+            Material = _material,
             // Même clé de tri que les personnages : (x + y + hauteur) × 16 px, au centre du bloc.
             Position = new Vector2(0, (key + 1) * Iso.BlockTopH / 2f),
             Name = $"Tranche_{key}",
@@ -121,10 +130,10 @@ public partial class BlockRenderer : Node
         {
             if (!_blocks.IsInMonument(id) || IsBuried(_blocks.BX[id], _blocks.BY[id], _blocks.Layer[id])) continue;
             float q = _blocks.Quality[id] / 255f;
-            var tint = _materialTint[_blocks.Material[id]].Darkened((1f - q) * 0.25f);
-            // Parement encore brut : légèrement plus sombre tant qu'il n'est pas dressé.
-            if (_blocks.Casing[id] && _blocks.State[id] != BlockState.Finished) tint = tint.Darkened(0.12f);
-            _voxels.Add((Iso.BlockSpriteTopLeft(_blocks.BX[id], _blocks.BY[id], _blocks.Layer[id]), tint));
+            int bx = _blocks.BX[id], by = _blocks.BY[id], layer = _blocks.Layer[id];
+            var tint = Colors.White.Darkened((1f - q) * 0.16f);
+            // Le parement garde une taille grossière tant qu'il n'est pas dressé.
+            _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, BlockArt.Stone(bx, by, layer, _blocks.Casing[id], _blocks.State[id] == BlockState.Finished), InShade(bx, by, layer)));
         }
         if (_ramp.TryGetValue(key, out var ramp)) _voxels.AddRange(ramp);
         if (_voxels.Count == 0 && !_slices.ContainsKey(key)) return;
@@ -136,6 +145,7 @@ public partial class BlockRenderer : Node
         {
             mm.SetInstanceTransform2D(n, new Transform2D(0f, _voxels[n].pos - node.Position));
             mm.SetInstanceColor(n, _voxels[n].color);
+            mm.SetInstanceCustomData(n, new Color(_voxels[n].cell, _voxels[n].shade ? 1 : 0, 0));
         }
         mm.VisibleInstanceCount = _voxels.Count;
         node.Visible = _visible && _voxels.Count > 0;

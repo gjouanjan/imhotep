@@ -64,4 +64,21 @@ public class PathfindingTests
         Assert.True(field.Distance(1, 17) > 0);
         Assert.Equal(2, field.RebuildCount);
     }
+
+    [Fact]
+    public void FlowField_prefere_la_piste_sans_faire_de_grand_detour()
+    {
+        var g = OpenGrid();
+        g.Fill(0, 12, 19, 12, Grid.Surface, Terrain.Road);
+        int OnRoad(int row)
+        {
+            var field = new FlowField(g, 0, new[] { row * 20 + 18 }, "test");
+            int x = 1, y = row, n = 0;
+            while (field.Next(x, y, out int nx, out int ny)) { x = nx; y = ny; if (y == 12) n++; }
+            Assert.Equal((18, row), (x, y));
+            return n;
+        }
+        Assert.True(OnRoad(10) > 8, "deux cases plus loin, la piste vaut le détour");
+        Assert.Equal(0, OnRoad(1)); // trop loin : on coupe par le sable
+    }
 }

@@ -15,38 +15,45 @@ public partial class LogisticsRenderer : Node
     private Simulation.Simulation _sim = null!;
     private WorkerRenderer _workers = null!;
     private Node2D _ySort = null!;
-    private Texture2D _atlas = null!;
     private Color[] _materialTint = Array.Empty<Color>();
     private readonly List<Sprite2D> _blockPool = new();
     private Sprite2D[] _sledges = Array.Empty<Sprite2D>();
     private Sprite2D[][] _ropes = Array.Empty<Sprite2D[]>();
     private Sprite2D _boat = null!;
-    private readonly List<Sprite2D> _boatCargo = new();
+    private SpriteCell _sledgeEmpty, _sledgeLoaded;
+    private SpriteCell[] _rough = Array.Empty<SpriteCell>(), _dressed = Array.Empty<SpriteCell>();
+    private Sprite2D[] _pits = Array.Empty<Sprite2D>();
     private Sprite2D _selection = null!;
     private static readonly Vector2 BlockOffset = new(-Iso.BlockW / 2f, -(Iso.BlockTopH / 2f + Iso.BlockLayerH));
 
     public int SelectedBlock { get; set; } = -1;
     public bool Underground { get; set; }
 
-    public void Init(Simulation.Simulation sim, WorkerRenderer workers, Texture2D atlas, Node2D ySortParent)
+    public void Init(Simulation.Simulation sim, WorkerRenderer workers, Node2D ySortParent)
     {
         _sim = sim;
         _workers = workers;
         _ySort = ySortParent;
-        _atlas = atlas;
-        _materialTint = sim.Plan.MaterialKeys.Select(k => Color.FromHtml(sim.Plan.Definition.Materials[k].Color)).ToArray();
+        // La pierre dessinée est déjà ocre : on réchauffe le calcaire local et on éclaircit celui de Tourah.
+        _materialTint = sim.Plan.MaterialKeys.Select(k => sim.Plan.Definition.Materials[k].Origin == "bateau" ? new Color(1.07f, 1.07f, 1.06f) : new Color(0.97f, 0.91f, 0.82f)).ToArray();
+        _sledgeEmpty = SpriteBank.Get("sledge_empty");
+        _sledgeLoaded = SpriteBank.Get("sledge_block");
+        _rough = SpriteBank.Frames("block_rough");
+        _dressed = SpriteBank.Frames("block_dressed");
 
         var sl = sim.Sledges;
         _sledges = new Sprite2D[sl.Count];
         _ropes = new Sprite2D[sl.Count][];
         for (int s = 0; s < sl.Count; s++)
         {
-            var sp = new Sprite2D { Texture = _atlas, RegionEnabled = true, RegionRect = EntityAtlas.SledgeRegion, Centered = false, Offset = new Vector2(-32, -28) };
+            var sp = SpriteBank.NewSprite();
             _ropes[s] = new Sprite2D[sl.CrewSize];
             for (int k = 0; k < sl.CrewSize; k++)
             {
-                var rope = new Sprite2D { Texture = _atlas, RegionEnabled = true, RegionRect = EntityAtlas.PixelRegion,
-                    Centered = false, SelfModulate = new Color("6e5532"), Visible = false };
+                var rope = SpriteBank.NewSprite();
+                rope.RegionRect = new Rect2(SpriteBank.Get("pixel").Region.Position + new Vector2(3, 3), Vector2.One);
+                rope.SelfModulate = new Color("8a6236");
+                rope.Visible = false;
                 sp.AddChild(rope);
                 _ropes[s][k] = rope;
             }
@@ -54,17 +61,19 @@ public partial class LogisticsRenderer : Node
             _ySort.AddChild(sp);
         }
 
-        _boat = new Sprite2D { Texture = ArtFactory.Boat(), Centered = false, Offset = new Vector2(-80, -92), Visible = false };
-        for (int k = 0; k < 6; k++)
-        {
-            var c = new Sprite2D { Texture = _atlas, RegionEnabled = true, RegionRect = EntityAtlas.BlockRegion, Centered = false, Scale = new Vector2(0.45f, 0.45f), Visible = false,
-                Position = new Vector2(-44 + (k % 3) * 30, -36 + (k / 3) * 8), Modulate = new Color("f4ecd8") };
-            _boat.AddChild(c);
-            _boatCargo.Add(c);
-        }
+        _boat = SpriteBank.NewSprite();
+        _boat.Visible = false;
         _ySort.AddChild(_boat);
 
-        _selection = new Sprite2D { Texture = ArtFactory.BlockOutline(), Centered = false, ZIndex = 100, Visible = false };
+        // Fronts de carrière : le tracé, les tranchées, les coins de bois puis le trou laissé par le bloc.
+        _pits = sim.Site.QuarrySlots.Select(q => SpriteBank.NewSprite("quarry_1x1_extract01", Iso.ToScreen(q.X, q.Y))).ToArray();
+        foreach (var p in _pits) { p.ZIndex = -5; AddChild(p); }
+
+        _selection = new Sprite2D
+        {
+            Texture = SpriteBank.Mipmapped("blocs"), Centered = false, ZIndex = 100, Visible = false, RegionEnabled = true,
+            RegionRect = new Rect2(BlockArt.Selection % BlockArt.Columns * BlockArt.Pitch + 1, BlockArt.Selection / BlockArt.Columns * BlockArt.Pitch + 1, Iso.BlockW, Iso.BlockSpriteH),
+        };
         AddChild(_selection);
     }
 
@@ -81,14 +90,18 @@ public partial class LogisticsRenderer : Node
         for (int s = 0; s < sl.Count; s++)
         {
             var sp = _sledges[s];
-            var ground = Lerp(sl.PrevX[s], sl.PrevY[s], sl.X[s], sl.Y[s], alpha);
-            float z = Mathf.Lerp(sl.PrevZ[s], sl.Z[s], alpha);
+            var (ground, z) = SledgeAt(s, alpha);
             bool vis = surface && cull.HasPoint(ground);
             sp.Visible = vis;
             if (!vis) continue;
             sp.Position = ground + new Vector2(0, z * WorkerRenderer.SortPerLayer);
-            sp.Offset = new Vector2(-32, -28) - new Vector2(0, z * (Iso.BlockLayerH + WorkerRenderer.SortPerLayer));
-            var front = ground - new Vector2(0, z * Iso.BlockLayerH + 8) - sp.Position;
+            // Le traîneau n'est dessiné que dans l'axe x de la grille : l'axe y est son miroir.
+            bool flip = Mathf.Abs(sl.DirY[s]) > Mathf.Abs(sl.DirX[s]);
+            int b = sl.Block[s];
+            bool loaded = b >= 0 && _sim.Blocks.State[b] == BlockState.Hauling;
+            SpriteBank.Show(sp, loaded ? _sledgeLoaded : _sledgeEmpty, flip, z * (Iso.BlockLayerH + WorkerRenderer.SortPerLayer));
+            sp.SelfModulate = loaded ? _materialTint[_sim.Blocks.Material[b]] : Colors.White;
+            var front = ground + Iso.ToScreen(sl.DirX[s], sl.DirY[s]) * 0.5f - new Vector2(0, z * Iso.BlockLayerH + 10) - sp.Position;
             for (int k = 0; k < sl.CrewSize; k++)
             {
                 int i = sl.CrewOf(s, k);
@@ -97,11 +110,11 @@ public partial class LogisticsRenderer : Node
                 rope.Visible = show;
                 if (!show) continue;
                 var (cg, cz) = _workers.Interpolated(i, alpha);
-                var hands = cg - new Vector2(0, cz * Iso.BlockLayerH + 24) - sp.Position;
+                var hands = cg - new Vector2(0, cz * Iso.BlockLayerH + 36) - sp.Position;
                 var d = hands - front;
                 rope.Position = front;
                 rope.Rotation = d.Angle();
-                rope.Scale = new Vector2(d.Length(), 1.5f);
+                rope.Scale = new Vector2(d.Length(), 2f);
             }
         }
 
@@ -110,22 +123,22 @@ public partial class LogisticsRenderer : Node
         if (surface)
             foreach (int b in _sim.LooseBlocks)
             {
-                var (ground, z, onSledge) = BlockScreen(b, alpha);
+                // Sur un traîneau ou sous le ciseau du carrier, le bloc fait partie de l'image du traîneau ou de l'ouvrier.
+                if (_sim.Blocks.State[b] is BlockState.Hauling or BlockState.Quarrying) continue;
+                var (ground, z, _) = BlockScreen(b, alpha);
                 if (!cull.HasPoint(ground)) continue;
                 if (n == _blockPool.Count)
                 {
-                    var spr = new Sprite2D { Texture = _atlas, RegionEnabled = true, RegionRect = EntityAtlas.BlockRegion, Centered = false };
+                    var spr = SpriteBank.NewSprite();
                     _blockPool.Add(spr);
                     _ySort.AddChild(spr);
                 }
                 var p = _blockPool[n++];
                 p.Visible = true;
-                float sortZ = z + (onSledge ? 0.2f : 0f);
-                p.Position = ground + new Vector2(0, sortZ * WorkerRenderer.SortPerLayer);
-                float raise = onSledge ? 9f : 0f;
-                p.Offset = BlockOffset - new Vector2(0, z * Iso.BlockLayerH + raise) - (p.Position - ground);
+                p.Position = ground + new Vector2(0, z * WorkerRenderer.SortPerLayer);
+                var looks = _sim.Blocks.Where[b] == BlockSite.Quarry ? _rough : _dressed;
+                SpriteBank.Show(p, looks[b % looks.Length], false, z * (Iso.BlockLayerH + WorkerRenderer.SortPerLayer));
                 p.Modulate = BlockTint(b);
-                p.Scale = Vector2.One;
             }
         for (int k = n; k < _blockPool.Count; k++) if (_blockPool[k].Visible) _blockPool[k].Visible = false;
 
@@ -136,8 +149,17 @@ public partial class LogisticsRenderer : Node
         if (boatVis)
         {
             _boat.Position = Lerp(site.PrevBoatX, site.PrevBoatY, site.BoatX, site.BoatY, alpha);
-            int cargo = site.BoatCargo.Count;
-            for (int k = 0; k < _boatCargo.Count; k++) _boatCargo[k].Visible = k < (cargo + 1) / 2;
+            // Le bateau descend le fleuve (axe y) : c'est l'image sud-est en miroir. À vide, il repart à la voile.
+            _boat.Position += new Vector2(0, 2f * Mathf.Sin(Time.GetTicksMsec() / 700f));
+            SpriteBank.Show(_boat, SpriteBank.Get(site.BoatCargo.Count > 0 ? "boat_barge_stone_se" : "boat_cargo_sail_se"), true);
+        }
+
+        for (int k = 0; k < _pits.Length; k++)
+        {
+            _pits[k].Visible = surface;
+            int b = site.QuarrySlotBlock[k];
+            int step = b < 0 ? 1 : _sim.Blocks.State[b] != BlockState.Quarrying ? 4 : _sim.Blocks.Progress[b] < 0.3f ? 2 : 3;
+            if (surface) SpriteBank.Show(_pits[k], SpriteBank.Get($"quarry_1x1_extract0{step}"));
         }
 
         // Bloc sélectionné.
@@ -149,6 +171,15 @@ public partial class LogisticsRenderer : Node
         }
     }
 
+    /// <summary>Traîneau à l'écran : écarté de ses voisins, et posé sur la pente de la rampe.</summary>
+    private (Vector2 ground, float z) SledgeAt(int s, float alpha)
+    {
+        var sl = _sim.Sledges;
+        var o = _workers.Crowd.SledgeOffset(s);
+        float x = Mathf.Lerp(sl.PrevX[s], sl.X[s], alpha) + o.X, y = Mathf.Lerp(sl.PrevY[s], sl.Y[s], alpha) + o.Y;
+        return (Iso.ToScreen(x, y), _sim.Site.RampSlope(x, y) ?? Mathf.Lerp(sl.PrevZ[s], sl.Z[s], alpha));
+    }
+
     /// <summary>Point au sol (écran), hauteur et présence sur un traîneau d'un bloc.</summary>
     public (Vector2 ground, float z, bool onSledge) BlockScreen(int b, float alpha)
     {
@@ -156,8 +187,7 @@ public partial class LogisticsRenderer : Node
         if (blocks.State[b] == BlockState.Hauling)
         {
             int s = blocks.Holder[b];
-            var sl = _sim.Sledges;
-            return (Lerp(sl.PrevX[s], sl.PrevY[s], sl.X[s], sl.Y[s], alpha), Mathf.Lerp(sl.PrevZ[s], sl.Z[s], alpha), true);
+            return (SledgeAt(s, alpha).ground, SledgeAt(s, alpha).z, true);
         }
         var (x, y, z) = _sim.BlockPosition(b);
         return (Iso.ToScreen(x, y), z, false);
@@ -167,8 +197,6 @@ public partial class LogisticsRenderer : Node
     {
         var blocks = _sim.Blocks;
         var c = _materialTint[blocks.Material[b]];
-        if (blocks.State[b] == BlockState.Quarrying)
-            return c.Darkened(0.35f - 0.25f * blocks.Progress[b]) with { A = 0.55f + 0.45f * blocks.Progress[b] };
         if (blocks.State[b] == BlockState.Positioning) return c.Lightened(0.08f * Mathf.Sin(Time.GetTicksMsec() / 200f));
         return c.Darkened((1f - blocks.Quality[b] / 255f) * 0.25f);
     }

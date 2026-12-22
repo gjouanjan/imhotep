@@ -87,7 +87,8 @@ public partial class TombScene : Node2D, IMonumentScene
         View.Init(sim, _entities);
         _workers = new WorkerRenderer { Name = "Personnages" };
         AddChild(_workers);
-        _workers.Init(sim.Workers, EntityAtlas.Build(), _entities);
+        _workers.LayerPx = TombRenderer.DepthPx;
+        _workers.Init(sim.Workers, _entities, spread: 0.3f);
         _hud = new TombHud { Name = "Panneau" };
         _hud.Init(this);
         AddChild(_hud);
@@ -113,7 +114,9 @@ public partial class TombScene : Node2D, IMonumentScene
     {
         float alpha = Sim.Advance(delta);
         View.Refresh(delta, alpha);
-        _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X);
+        _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X, Sim.Speed);
+        _workers.Celebrate = Sim.IsComplete;
+        View.TextureFilter = _entities.TextureFilter = SpriteBank.FilterFor(Camera.Zoom.X);
     }
 
     public override void _UnhandledInput(InputEvent e)

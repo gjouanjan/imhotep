@@ -23,7 +23,7 @@ public class SimulationTests
         {
             if (!b.IsInMonument(i)) continue;
             // Un bloc posé repose sur l'assise inférieure complète (pas de bloc en l'air).
-            Assert.True(b.Layer[i] == 0 || site.PlacedPerCourse[b.Layer[i] - 1] == sim.Plan.Courses[b.Layer[i] - 1].Count,
+            Assert.True(b.Course[i] == 0 || site.PlacedPerCourse[b.Course[i] - 1] == sim.Plan.Courses[b.Course[i] - 1].Count,
                 $"bloc {i} posé à l'assise {b.Layer[i]} avant la fin de l'assise inférieure");
         }
         // Aucun emplacement n'est attribué à deux blocs.
@@ -39,9 +39,10 @@ public class SimulationTests
     {
         var sim = new Simulation(Small);
         var seen = new HashSet<BlockState>();
-        int maxRamp = 0, servedWhenCourse3 = -1;
+        int maxRamp = 0, servedWhenCourse3 = -1, rampStage = 0;
+        bool hadFill = false;
         long t = 0;
-        const long limit = 20L * 60 * 60; // une heure de jeu au maximum
+        const long limit = 20L * 60 * 120; // deux heures de jeu au maximum, avec une équipe réduite
         while (!sim.IsComplete && t < limit)
         {
             sim.Step();
@@ -49,7 +50,16 @@ public class SimulationTests
             if (t % 20 == 0)
                 foreach (int bl in sim.LooseBlocks) seen.Add(sim.Blocks.State[bl]);
             maxRamp = Math.Max(maxRamp, sim.Site.RampFillUnits());
-            if (sim.Site.CurrentCourse == 3 && servedWhenCourse3 < 0) servedWhenCourse3 = sim.Site.RampServedCourse();
+            // Quatrième assise du deuxième projet.
+            if (sim.Site.CurrentCourse == 5 && servedWhenCourse3 < 0) servedWhenCourse3 = sim.Site.RampServedCourse();
+            if (sim.Site.RampStage != rampStage)
+            {
+                // La rampe suivante ne commence qu'une fois la précédente entièrement démontée.
+                Assert.Equal(rampStage + 1, sim.Site.RampStage);
+                Assert.False(hadFill);
+                rampStage++;
+            }
+            hadFill = sim.Site.RampHasFill();
             if (t % (20 * 60) == 0)
             {
                 CheckInvariants(sim);
@@ -68,6 +78,7 @@ public class SimulationTests
         Assert.DoesNotContain(Enumerable.Range(0, sim.Sledges.Count), s => sim.Site.InElevatedZone(sim.Sledges.X[s], sim.Sledges.Y[s]));
         Assert.Equal("acheve", sim.CurrentPhase().phase.Id);
         Assert.True(maxRamp > 10, "la rampe doit avoir été élevée");
+        Assert.Equal(2, rampStage);
         Assert.True(servedWhenCourse3 >= 3, "l'assise 4 n'a pu commencer qu'avec une rampe assez haute");
         // Les blocs sont réellement passés par toutes les étapes logistiques.
         foreach (var st in new[] { BlockState.Quarrying, BlockState.Cut, BlockState.Hauling, BlockState.Stored, BlockState.Positioning })
@@ -174,6 +185,40 @@ public class SimulationTests
     }
 
     [Fact]
+    public void Une_partie_sauvee_pendant_un_changement_de_projet_continue_a_l_identique()
+    {
+        var original = new Simulation(new SimConfig { Monument = TestData.Djeser, DiggerShare = 0f });
+        for (int t = 0; t < 20 * 1200 && !(original.Site.RampRemoval && original.Site.RampHasFill()); t++) original.Step();
+        Assert.True(original.Site.RampRemoval);
+        var copy = SaveSystem.Deserialize(SaveSystem.Serialize(original));
+        for (int t = 0; t < 4000; t++) { original.Step(); copy.Step(); }
+        Assert.Equal(1, copy.Site.RampStage);
+        Assert.Equal(SaveSystem.StateHash(original), SaveSystem.StateHash(copy));
+    }
+
+    [Fact]
+    public void Les_ouvriers_contournent_la_pyramide_existante_au_lieu_de_l_escalader()
+    {
+        var sim = new Simulation(new SimConfig { Monument = TestData.Djeser });
+        for (int t = 0; t < 20 * 1200 && (sim.Site.RampStage < 1 || sim.Site.RampRemoval); t++) sim.Step();
+        int climbing = 0, seen = 0;
+        for (int t = 0; t < 20 * 120; t++)
+        {
+            sim.Step();
+            var c = sim.Plan.Courses[sim.Site.CurrentCourse];
+            if (!c.HasHole) break;
+            for (int i = 0; i < sim.Workers.Count; i++)
+            {
+                if (!sim.IsWorkerOnMonument(i)) continue;
+                seen++;
+                if (c.InHole((int)MathF.Floor(sim.Workers.X[i] * 2), (int)MathF.Floor(sim.Workers.Y[i] * 2))) climbing++;
+            }
+        }
+        Assert.True(seen > 1000);
+        Assert.InRange(climbing, 0, seen / 50);
+    }
+
+    [Fact]
     public void Une_sauvegarde_corrompue_est_refusee()
     {
         var bytes = SaveSystem.Serialize(new Simulation(Small));
@@ -212,5 +257,20 @@ public class SimulationTests
         double loadMs = sw.Elapsed.TotalMilliseconds;
         _out.WriteLine($"Tick moyen : {avg:F3} ms, max : {sim.Stats.MaxTickMs:F2} ms, blocs en circulation : {sim.LooseBlocks.Count}, sauvegarde : {bytes.Length / 1024} Ko, chargement : {loadMs:F1} ms");
         Assert.True(avg < 5.0, $"tick moyen trop lent : {avg:F2} ms");
+    }
+
+    /// <summary>Les traîneaux se suivent en file sur la piste : aucun tirage ne doit finir en embouteillage définitif.</summary>
+    [Theory]
+    [InlineData(1u)]
+    [InlineData(7u)]
+    [InlineData(1234u)]
+    [InlineData(2026u)]
+    public void Les_files_de_traineaux_ne_se_bloquent_jamais(uint seed)
+    {
+        var sim = new Simulation(new SimConfig { Monument = TestData.Djeser, Seed = seed });
+        int limit = 4500 * sim.Config.TickRate; // 75 min de jeu, pour un chantier de 60 min
+        for (int t = 0; t < limit && !sim.IsComplete; t++) sim.Step();
+        _out.WriteLine($"graine {seed} : achevé en {sim.GameSeconds:F0} s");
+        Assert.True(sim.IsComplete, $"{sim.Blocks.PlacedCount}/{sim.Blocks.Count} blocs posés");
     }
 }
