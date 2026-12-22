@@ -1,0 +1,56 @@
+# Les décisions du bâtisseur
+
+Validé par Guillaume le 22 décembre 2026, sur maquette : quatre décisions sur le chantier de Djéser, la rampe d'abord, une PR chacune.
+
+**But** : le joueur dirige vraiment le chantier, dans un jeu exigeant et réaliste. À éviter : une bonne réponse évidente, des interruptions continuelles, une punition que rien n'annonçait.
+
+## Règles communes
+
+- Devant une décision, le jeu repasse à ×1.
+- La rampe attend le joueur. Un incident a un délai, puis le contremaître tranche.
+- L'écran donne les faits et l'avis du contremaître. Il ne désigne jamais la bonne option.
+- Toute conséquence a une cause que le joueur peut retrouver : registre du scribe, vue en coupe, fatigue affichée.
+- Les choix et leurs suites sont sauvegardés. Une ancienne partie reprend avec les réglages du fichier du monument.
+- Les réglages vivent dans le JSON du monument.
+
+## 1. La rampe
+
+À chaque projet du roi, avant la première assise qui en a besoin : pente, largeur, face.
+
+| Pente | Blocs par assise | Traîneau lâché, sable mouillé |
+|---|---|---|
+| 32 % | 2 | dévale |
+| 21 % | 3 (aujourd'hui) | dévale |
+| 16 % | 4 | s'arrête |
+| 13 % | 5 | s'arrête |
+
+- Plus douce que 13 %, la rampe grossit sans épargner un haleur pour la pierre la plus lourde (2,7 t, 14 hommes) : ce choix n'est pas offert.
+- Effectif : `Hauling.TeamSize`. Remblai et danger : `RampDesign`.
+- Largeur : 2 blocs (une voie, les attelages s'attendent) ou 4 (deux voies).
+- Une rupture de corde sur une pente où le traîneau dévale blesse des haleurs. Des poteaux de retenue, comme à Hatnoub, réduisent ce risque et coûtent du bois et du temps.
+- Aujourd'hui seule la face ouest existe : la face vient dans un second temps, après pente et largeur.
+- Prévisualisation sur le terrain avant validation.
+
+## 2. Les équipes
+
+Cinq équipes ; zéro, une ou deux au repos par décade. Sans repos, la fatigue monte, l'allure baisse, puis viennent les accidents et les malfaçons. Un sprint reste payant s'il est court.
+
+## 3. La malfaçon
+
+Un défaut naît à la pose, plus souvent si l'équipe est fatiguée. Un contrôle du scribe peut le révéler. Trois ordres : démonter et refaire, caler au mortier, continuer. La suite dépend du poids posé au-dessus et se voit en coupe.
+
+## 4. La crue
+
+Une fois l'an : nombre de bateaux pour Tourah, équipages pris sur les haleurs. Trop peu, le parement s'arrête avant la crue suivante ; trop, la pierre dort dans la cour. Dépend du calendrier et du ravitaillement.
+
+## Ce qui est attesté
+
+- Rampe de Hatnoub, temps de Khéops : 20 % ou plus, escaliers et trous de poteaux ([Live Science](https://www.livescience.com/63978-great-pyramid-ramp-discovered.html)). Le tracé des rampes de Djéser est inconnu.
+- Journal de Merer, temps de Khéops, juillet à novembre : une quarantaine de bateliers, deux ou trois voyages en dix jours, environ 200 blocs par mois ([Wikipédia](https://en.wikipedia.org/wiki/Diary_of_Merer)).
+- Équipes divisées en cinq groupes, fractures soignées ([PBS](https://www.pbs.org/wgbh/nova/article/who-built-the-pyramids/)). Le tour de repos est supposé.
+- Meïdoum : parement extérieur fondé sur du sable, effondrement de date discutée ([Wikipédia](https://en.wikipedia.org/wiki/Meidum)). L'incident de Djéser est inventé.
+
+## Approches écartées
+
+- Des cartes d'événements tirées au hasard : simples, mais sans lien avec ce que le joueur a fait.
+- Une gestion continue de tous les réglages : riche, mais incompatible avec un chantier que l'on accélère.
