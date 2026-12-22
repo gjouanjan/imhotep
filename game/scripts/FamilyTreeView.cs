@@ -9,7 +9,7 @@ namespace Imhotep.Game;
 /// </summary>
 public partial class FamilyTreeView : Control
 {
-    private const float CardW = 172, CardH = 62, StepX = 208, StepY = 124, Pad = 24;
+    private const float CardW = 142, CardH = 62, StepX = 164, StepY = 118, Pad = 12;
 
     public Action<string>? PersonPicked;
     public string Selected = "";
@@ -66,7 +66,10 @@ public partial class FamilyTreeView : Control
         foreach (var (id, cell) in _family.Cells) DrawCard(_kb.Person(id)!, Card(cell));
     }
 
-    /// <summary>Un couple côte à côte donne un seul trait qui descend entre les deux ; sinon un trait par parent.</summary>
+    /// <summary>
+    /// Un couple côte à côte donne un seul trait qui descend entre les deux. Sinon, ou si l'un des liens est
+    /// moins sûr que l'autre, un trait par parent : la certitude se lit toujours lien par lien.
+    /// </summary>
     private void DrawParents(Person p, int[] cell)
     {
         var child = Card(cell);
@@ -74,19 +77,18 @@ public partial class FamilyTreeView : Control
         if (p.Father != null) _family!.Cells.TryGetValue(p.Father.Id, out f);
         if (p.Mother != null) _family!.Cells.TryGetValue(p.Mother.Id, out m);
         var top = new Vector2(child.GetCenter().X, child.Position.Y);
-        bool couple = f != null && m != null && f[1] == m[1] && Math.Abs(f[0] - m[0]) == 1
+        bool couple = f != null && m != null && p.Father!.Certainty == p.Mother!.Certainty && f[1] == m[1] && Math.Abs(f[0] - m[0]) == 1
             && (_kb.Person(p.Father!.Id)!.Spouses.Any(s => s.Id == p.Mother!.Id) || _kb.Person(p.Mother!.Id)!.Spouses.Any(s => s.Id == p.Father.Id));
         if (couple)
         {
             float x = (Card(f!).GetCenter().X + Card(m!).GetCenter().X) / 2;
-            Elbow(new Vector2(x, Card(f!).GetCenter().Y + 3), top, Worst(p.Father!.Certainty, p.Mother!.Certainty), Card(f!).End.Y + 24);
+            Elbow(new Vector2(x, Card(f!).GetCenter().Y + 3), top, p.Father!.Certainty, Card(f!).End.Y + 24);
             return;
         }
-        if (f != null) Elbow(new Vector2(Card(f).GetCenter().X, Card(f).End.Y), top, p.Father!.Certainty, Card(f).End.Y + 34);
-        if (m != null) Elbow(new Vector2(Card(m).GetCenter().X, Card(m).End.Y), top, p.Mother!.Certainty, Card(m).End.Y + (f != null ? 44 : 34));
+        // Le lien le plus sûr est tracé en dernier, donc au-dessus.
+        foreach (var (link, cellOf, dy) in new[] { (p.Father, f, 32f), (p.Mother, m, 42f) }.Where(l => l.Item2 != null).OrderBy(l => l.Item1!.Certainty == "atteste"))
+            Elbow(new Vector2(Card(cellOf!).GetCenter().X, Card(cellOf!).End.Y), top, link!.Certainty, Card(cellOf!).End.Y + dy);
     }
-
-    private static string Worst(string a, string b) => a == "discute" || b == "discute" ? "discute" : a == "hypothese" || b == "hypothese" ? "hypothese" : "atteste";
 
     private void Elbow(Vector2 from, Vector2 to, string certainty, float midY)
     {
@@ -114,8 +116,14 @@ public partial class FamilyTreeView : Control
         }
         DrawRect(new Rect2(r.Position + new Vector2(2, 2), new Vector2(6, CardH - 4)), KnowledgeTheme.RoleColor(p.Role));
         int size = 17;
-        while (size > 12 && KnowledgeTheme.BoldFont.GetStringSize(p.Name, fontSize: size).X > CardW - 22) size--;
-        DrawString(KnowledgeTheme.BoldFont, r.Position + new Vector2(15, 26), p.Name, HorizontalAlignment.Left, CardW - 18, size, KnowledgeTheme.Ink);
-        DrawString(KnowledgeTheme.BodyFont, r.Position + new Vector2(15, 47), p.DisplayDates, HorizontalAlignment.Left, CardW - 18, 15, KnowledgeTheme.InkSoft);
+        while (size > 14 && KnowledgeTheme.BoldFont.GetStringSize(p.Name, fontSize: size).X > CardW - 20) size--;
+        if (KnowledgeTheme.BoldFont.GetStringSize(p.Name, fontSize: size).X > CardW - 20)
+        {
+            // Nom long : jusqu'à trois lignes, les dates restent dans le panneau de droite.
+            DrawMultilineString(KnowledgeTheme.BoldFont, r.Position + new Vector2(14, 19), p.Name, HorizontalAlignment.Left, CardW - 18, 14, 3, KnowledgeTheme.Ink);
+            return;
+        }
+        DrawString(KnowledgeTheme.BoldFont, r.Position + new Vector2(14, 26), p.Name, HorizontalAlignment.Left, CardW - 16, size, KnowledgeTheme.Ink);
+        DrawString(KnowledgeTheme.BodyFont, r.Position + new Vector2(14, 47), p.DisplayDates, HorizontalAlignment.Left, CardW - 16, 14, KnowledgeTheme.InkSoft);
     }
 }

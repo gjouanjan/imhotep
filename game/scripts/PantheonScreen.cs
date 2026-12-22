@@ -24,8 +24,8 @@ public partial class PantheonScreen : Control
     private FamilyTreeView _tree = null!;
     private Label _familyNote = null!;
     private VBoxContainer _familyList = null!, _monumentList = null!, _gallery = null!;
-    private RichTextLabel _detail = null!, _sheet = null!;
-    private ScrollContainer _sheetScroll = null!, _treeScroll = null!;
+    private RichTextLabel _detail = null!, _sheet = null!, _legend = null!;
+    private ScrollContainer _sheetScroll = null!, _listScroll = null!, _treeScroll = null!;
     private PanelContainer _detailPanel = null!;
     private bool _focused;
 
@@ -157,7 +157,7 @@ public partial class PantheonScreen : Control
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 14);
-        _familyList = new VBoxContainer { CustomMinimumSize = new Vector2(230, 0) };
+        _familyList = new VBoxContainer { CustomMinimumSize = new Vector2(200, 0) };
         _familyList.AddThemeConstantOverride("separation", 6);
         row.AddChild(_familyList);
         var box = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
@@ -170,7 +170,7 @@ public partial class PantheonScreen : Control
         _tree.PersonPicked = ShowPersonDetail;
         _treeScroll.AddChild(_tree);
         box.AddChild(_treeScroll);
-        var legend = KnowledgeTheme.RichText(16);
+        var legend = _legend = KnowledgeTheme.RichText(16);
         legend.Text = $"[color=#{KnowledgeTheme.Border.ToHtml(false)}]━━[/color] attesté     [color=#{KnowledgeTheme.Border.ToHtml(false)}]╸╸╸[/color] admis, non prouvé     [color=#{KnowledgeTheme.Alert.ToHtml(false)}]·····[/color] discuté     [color=#{KnowledgeTheme.GoldDark.ToHtml(false)}]══[/color] mariage";
         box.AddChild(legend);
         row.AddChild(box);
@@ -181,11 +181,11 @@ public partial class PantheonScreen : Control
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 14);
-        var listScroll = new ScrollContainer { CustomMinimumSize = new Vector2(330, 0), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        _listScroll = new ScrollContainer { CustomMinimumSize = new Vector2(330, 0), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         _monumentList = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _monumentList.AddThemeConstantOverride("separation", 4);
-        listScroll.AddChild(_monumentList);
-        row.AddChild(listScroll);
+        _listScroll.AddChild(_monumentList);
+        row.AddChild(_listScroll);
         var panel = KnowledgeTheme.Panel(KnowledgeTheme.PapyrusLight, 26);
         panel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _sheetScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
@@ -266,12 +266,14 @@ public partial class PantheonScreen : Control
         var current = _kb.Families.First(f => f.Id == _family);
         _familyNote.Text = current.Note;
         _tree.Show(current);
+        _legend.Visible = current.Cells.Keys.Any(id => _kb.Person(id)!.Links().Any());
     }
 
     private void RefreshMonuments()
     {
         Clear(_monumentList);
         Period? shown = null;
+        Button? selected = null;
         foreach (var m in _kb.Catalogue)
         {
             var period = _kb.Periods.Last(p => m.Start >= p.Start);
@@ -291,7 +293,10 @@ public partial class PantheonScreen : Control
             }
             b.Pressed += () => { _monument = m.Id; _sheetScroll.ScrollVertical = 0; RefreshMonuments(); };
             _monumentList.AddChild(b);
+            if (m.Id == _monument) selected = b;
         }
+        // La liste a pu être reconstruite entre-temps : l'ancien bouton n'existe alors plus.
+        Callable.From(() => { if (IsInstanceValid(selected) && selected!.IsInsideTree()) _listScroll.EnsureControlVisible(selected); }).CallDeferred();
         ShowSheet(_kb.Entry(_monument)!);
     }
 

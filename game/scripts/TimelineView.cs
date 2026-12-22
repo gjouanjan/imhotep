@@ -9,7 +9,7 @@ namespace Imhotep.Game;
 /// </summary>
 public partial class TimelineView : Control
 {
-    private const float BandH = 46, AxisY = 74, TagW = 208, TagH = 46, LaneGap = 8, PersonH = 22;
+    private const float BandH = 46, AxisY = 74, TagW = 252, TagH = 46, LaneGap = 8, PersonH = 22;
     private const float MinYear = -3200, MaxYear = 450;
 
     public Action<string>? MonumentPicked;
@@ -20,6 +20,7 @@ public partial class TimelineView : Control
     private Func<string, bool> _unlocked = null!, _revealed = null!;
     private float _scale = 1.6f, _origin = -2750;
     private bool _drag, _moved;
+    private Vector2 _last;
     private readonly List<(Rect2 Box, string Id, bool Person)> _hits = new();
 
     public void Init(KnowledgeBase kb, Func<string, bool> unlocked, Func<string, bool> revealed)
@@ -66,17 +67,19 @@ public partial class TimelineView : Control
             }
             else if (mb.ButtonIndex == MouseButton.Left)
             {
-                if (mb.Pressed) { _drag = true; _moved = false; }
+                if (mb.Pressed) { _drag = true; _moved = false; _last = mb.Position; }
                 else { if (_drag && !_moved) Click(mb.Position); _drag = false; }
                 AcceptEvent();
             }
         }
         else if (e is InputEventMouseMotion mm)
         {
-            if (_drag && (_moved || mm.Relative.Length() > 2))
+            // Écart mesuré depuis le clic : un petit tremblement de la main reste un clic, pas un déplacement.
+            if (_drag && (_moved || mm.Position.DistanceTo(_last) > 5))
             {
                 _moved = true;
-                _origin -= mm.Relative.X / _scale;
+                _origin -= (mm.Position.X - _last.X) / _scale;
+                _last = mm.Position;
                 Clamp();
                 QueueRedraw();
             }
@@ -89,8 +92,9 @@ public partial class TimelineView : Control
         for (int i = _hits.Count - 1; i >= 0; i--)
         {
             if (!_hits[i].Box.HasPoint(p)) continue;
-            Selected = _hits[i].Id;
-            if (_hits[i].Person) PersonPicked?.Invoke(Selected); else MonumentPicked?.Invoke(Selected);
+            // Djéser est à la fois un roi et un monument : le préfixe évite de surligner les deux.
+            Selected = (_hits[i].Person ? "p:" : "m:") + _hits[i].Id;
+            if (_hits[i].Person) PersonPicked?.Invoke(_hits[i].Id); else MonumentPicked?.Invoke(_hits[i].Id);
             QueueRedraw();
             return;
         }
@@ -167,7 +171,7 @@ public partial class TimelineView : Control
         {
             var box = new Rect2(x, LaneY(lane), TagW, TagH);
             if (box.End.X < 0 || x > Size.X) continue;
-            DrawStyleBox(KnowledgeTheme.Box(Selected == m.Id ? KnowledgeTheme.Gold.Lightened(0.3f) : KnowledgeTheme.Papyrus, KnowledgeTheme.Border, Selected == m.Id ? 2 : 1), box);
+            DrawStyleBox(KnowledgeTheme.Box(Selected == "m:" + m.Id ? KnowledgeTheme.Gold.Lightened(0.3f) : KnowledgeTheme.Papyrus, KnowledgeTheme.Border, Selected == "m:" + m.Id ? 2 : 1), box);
             MonumentIcon.Draw(this, m.Silhouette, box.Position + new Vector2(4, 3), 40, new Color("c99a55"), new Color("8a6236"));
             Text(KnowledgeTheme.BoldFont, box.Position + new Vector2(50, 19), m.Name, 15, KnowledgeTheme.Ink, TagW - 56);
             Text(KnowledgeTheme.BodyFont, box.Position + new Vector2(50, 37), $"{m.Place} · {(m.Start < 0 ? $"−{-m.Start}" : m.Start)}", 14, KnowledgeTheme.InkSoft, TagW - 56);
@@ -179,16 +183,18 @@ public partial class TimelineView : Control
 
     private void DrawPeople(out float top)
     {
-        var lanes = new List<float>();
+        var lanes = new List<List<(float A, float B)>>();
         var bars = new List<(Person P, float X, float W, int Lane)>();
-        foreach (var p in _kb.People.Where(p => p.Role != "explorateur" && _revealed(p.Id)).OrderBy(p => p.Start))
+        foreach (var p in _kb.People.Where(p => p.Role != "explorateur" && _revealed(p.Id)).OrderBy(p => p.Role != "pharaon").ThenBy(p => p.Start))
         {
             float x = X(p.Start), w = Math.Max(4, (p.End!.Value - p.Start) * _scale);
             float label = KnowledgeTheme.BodyFont.GetStringSize(p.Name, fontSize: 15).X + 14;
-            int lane = lanes.FindIndex(end => end < x);
-            if (lane < 0 && lanes.Count < 7) { lane = lanes.Count; lanes.Add(0); }
+            float end = x + Math.Max(w, 6) + (label > w ? label : 0) + 6;
+            // Les pharaons sont placés d'abord : s'il manque de la place, un règne passe avant un autre personnage.
+            int lane = lanes.FindIndex(l => l.All(o => o.B < x || o.A > end));
+            if (lane < 0 && lanes.Count < 7) { lane = lanes.Count; lanes.Add(new()); }
             if (lane < 0) continue;
-            lanes[lane] = x + Math.Max(w, 6) + (label > w ? label : 0) + 6;
+            lanes[lane].Add((x, end));
             bars.Add((p, x, w, lane));
         }
         top = Size.Y - 34 - Math.Max(lanes.Count, 1) * PersonH;
@@ -201,7 +207,7 @@ public partial class TimelineView : Control
             float label = KnowledgeTheme.BodyFont.GetStringSize(p.Name, fontSize: 15).X + 14;
             bool inside = label <= w;
             DrawRect(bar, KnowledgeTheme.RoleColor(p.Role));
-            if (Selected == p.Id) DrawRect(bar.Grow(1), KnowledgeTheme.Ink, false, 2);
+            if (Selected == "p:" + p.Id) DrawRect(bar.Grow(1), KnowledgeTheme.Ink, false, 2);
             Text(KnowledgeTheme.BodyFont, new Vector2(inside ? Math.Max(x, 0) + 6 : x + w + 5, bar.Position.Y + 14), p.Name, 15, inside ? new Color("fffaf0") : KnowledgeTheme.Ink, 260);
             _hits.Add((new Rect2(bar.Position, new Vector2(inside ? w : w + label, bar.Size.Y)), p.Id, true));
         }
