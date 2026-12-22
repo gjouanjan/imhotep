@@ -211,6 +211,11 @@ public sealed class MonumentDefinition
 
     public sealed class TechniquesDef
     {
+        /// <summary>
+        /// Équipes calculées d'après le poids de la pierre, la pente et l'état du sol (voir Construction.Hauling), au lieu
+        /// d'un effectif et d'une charge fixes.
+        /// </summary>
+        [JsonPropertyName("equipes_selon_poids")] public bool TeamsByWeight { get; set; }
         /// <summary>Haleurs par traîneau.</summary>
         [JsonPropertyName("equipage_traineau")] public int SledgeCrew { get; set; } = 3;
         /// <summary>Tonnes tirées à pleine vitesse par haleur ; au-delà, le traîneau ralentit.</summary>
@@ -298,7 +303,7 @@ public sealed class MonumentDefinition
         foreach (var s in Stones.Special ?? new())
             if (!Materials.ContainsKey(s.Material)) e.Add($"« pierres.particulieres » : matériau « {s.Material} » absent du catalogue.");
         if (Ramp.Wrap == null && Ramp.Width > Base.Depth - 2 * off) e.Add("« rampe.largeur » : la rampe doit tenir dans la largeur du gradin sommital.");
-        if (Techniques.SledgeCrew < 1 || Techniques.SledgeCrew > 6) e.Add("« techniques.equipage_traineau » : entre 1 et 6.");
+        if (Techniques.SledgeCrew < 1 || Techniques.SledgeCrew > 60) e.Add("« techniques.equipage_traineau » : entre 1 et 60.");
         if (Reign is { } r && (r.FirstYear < 1 || r.Years <= 0 || r.SiteSeconds <= 0)) e.Add("« regne » : première année à partir de 1, durées positives.");
         if (Techniques.TonsPerHauler <= 0) e.Add("« techniques.tonnes_par_haleur » : doit être positif.");
         if (Techniques.UphillFactor <= 0 || Techniques.UphillFactor > 1) e.Add("« techniques.vitesse_en_montee » : entre 0 et 1.");

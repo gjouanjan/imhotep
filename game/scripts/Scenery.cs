@@ -72,7 +72,7 @@ public partial class Scenery : Node
         Plants();
         Animals();
         People();
-        Refresh(0, new Rect2(), 1);
+        Refresh(0, new Rect2(), 1, 1f);
     }
 
     // ------------------------------------------------------------------ pose
@@ -235,14 +235,14 @@ public partial class Scenery : Node
     {
         var site = _sim.Site;
         var yd = site.YardTiles; var q = site.QuayTiles; var hp = site.HeapTiles;
-        // Autour de l'entrepôt : bois, cordages, outils.
-        Place("stock_cedar_1x1_lvl4", yd.X0 - 1.6f, yd.Y0 - 0.6f); Place("stock_rope_1x1_lvl3", yd.X0 + 0.4f, yd.Y0 - 1.4f);
-        Place("beams_lashed", yd.X0 + 2.6f, yd.Y0 - 1.6f); Place("wedges", yd.X0 + 5f, yd.Y0 - 1.3f);
-        Place("packing_stones", yd.X0 - 2.4f, yd.Y0 + 1.2f); Place("rope_coils", yd.X1 + 3f, yd.Y1 + 2.4f);
+        // Au nord de l'entrepôt, hors des allées des traîneaux (Simulation.Traffic.cs) : bois, cordages, outils.
+        Place("stock_cedar_1x1_lvl4", yd.X0 - 0.8f, yd.Y0 - 4f); Place("stock_rope_1x1_lvl3", yd.X0 + 7.4f, yd.Y0 - 4f);
+        Place("beams_lashed", yd.X0 + 2f, yd.Y0 - 4.4f); Place("wedges", yd.X0 + 5f, yd.Y0 - 4.1f);
+        Place("packing_stones", yd.X0 + 0.6f, yd.Y0 - 5.6f); Place("rope_coils", yd.X1 + 7f, yd.Y0 + 0.4f);
         // Quai : marchandises du Nil, palan et appontement.
         Place("balance_idle", q.X1 - 0.6f, q.Y0 + 0.4f);
-        Place("stock_grain_1x1_lvl3", q.X0 + 0.7f, q.Y0 + 0.5f); Place("stock_beer_1x1_lvl3", q.X0 + 1.9f, q.Y0 + 0.4f);
-        Place("stock_cedar_1x1_lvl3", q.X0 + 0.7f, q.Y1 + 0.5f); Place("stock_rope_1x1_lvl2", q.X0 + 2.1f, q.Y1 + 0.6f);
+        Place("stock_grain_1x1_lvl3", q.X0 + 0.5f, q.Y0 + 2.2f); Place("stock_beer_1x1_lvl3", q.X0 + 1.7f, q.Y0 + 2f);
+        Place("stock_cedar_1x1_lvl3", q.X0 + 0.5f, q.Y1 - 1.9f); Place("stock_rope_1x1_lvl2", q.X0 + 1.8f, q.Y1 - 1.8f);
         // Tas de gravats : il grandit et diminue avec le stock.
         float hx = (hp.X0 + hp.X1 + 1) / 2f, hy = (hp.Y0 + hp.Y1 + 1) / 2f;
         foreach (var (dx, dy) in new[] { (0f, 0f), (-1.1f, 0.5f), (0.6f, -1.1f), (-0.5f, -1f), (0.4f, 1.1f), (-1.4f, -0.8f), (1.3f, -0.2f) }) _heap.Add(Place("stock_rubble_1x1_lvl1", hx + dx - 0.6f, hy + dy));
@@ -359,21 +359,21 @@ public partial class Scenery : Node
         int ex = site.EntryX, ey = site.EntryY;
         var yd = site.YardTiles; var q = site.QuayTiles;
         int quayY = Math.Max(ey + 6, _sim.Plan.TileY0 + _sim.Plan.TileD + 2);
-        Walker("contremaitre_stand", "contremaitre_order", 0f, 0f, 1, (ex - 0.8f, ey + 1.9f));
+        Walker("contremaitre_stand", "contremaitre_order", 0f, 0f, 1, (ex + 1.6f, ey + 2.6f));
         Walker("contremaitre_stand", "contremaitre_order", 0f, 0f, 7, (17.2f, _sim.Config.MapHeight / 2f - 5));
-        Walker("scribe_stand", "scribe_count", 0f, 0f, 1, (yd.X1 + 1.2f, yd.Y0 - 1.3f));
-        Walker("scribe_stand", "scribe_write", 0f, 0f, 7, (q.X0 + 1.4f, q.Y0 + 1.6f));
-        Walker("architecte_walk", "architecte_plan", 1.0f, 9f, 1, (_sim.Plan.TileX0 - 0.5f, quayY - 0.9f), (_sim.Plan.TileX0 + 5.5f, quayY - 0.9f), (_sim.Plan.TileX0 + 2.5f, quayY - 0.8f));
+        Walker("scribe_stand", "scribe_count", 0f, 0f, 1, (yd.X1 + 5.6f, yd.Y0 + 0.9f));
+        Walker("scribe_stand", "scribe_write", 0f, 0f, 7, (q.X0 + 1.2f, q.Y0 + 4.1f));
+        Walker("architecte_walk", "architecte_plan", 1.0f, 9f, 1, (_sim.Plan.TileX0 - 0.5f, quayY - 1.8f), (_sim.Plan.TileX0 + 5.5f, quayY - 1.8f), (_sim.Plan.TileX0 + 2.5f, quayY - 1.7f));
         Walker("pretre_stand", "pretre_stand", 0f, 0f, 0, (_sim.Plan.TileX0 + _sim.Plan.TileW / 2f + 1.6f, _sim.Plan.TileY0 + _sim.Plan.TileD + 5.7f));
-        // Porteurs d'eau : ils mouillent la piste devant les traîneaux, une fois la technique comprise.
-        Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (22f, ey + 7.6f), (26f, ey + 7.6f), (ex - 13.5f, ey + 7.6f));
-        Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (ex + 1.3f, ey + 6.6f), (ex + 1.3f, ey + 2.6f));
-        Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (q.X0 - 3f, quayY + 1.4f), (ex + 9f, quayY + 1.4f), (ex + 4f, quayY + 1.4f));
+        // Porteurs d'eau : ils longent les pistes sans gêner les traîneaux, une fois la technique comprise.
+        Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (ex + 16f, quayY + 3.6f), (ex + 8f, quayY + 3.6f), (ex + 12f, quayY + 3.6f));
+        Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (ex + 9f, ey + 4.2f), (ex + 13f, ey + 4.2f));
+        Walker("porteur_eau_walk", "porteur_eau_pour", 1.5f, 3.6f, -1, (q.X0 - 3f, quayY + 3f), (ex + 19f, quayY + 3f), (ex + 24f, quayY + 3f));
         _water.AddRange(_strollers.TakeLast(3).Select(w => w.Sprite));
         // Ânes de bât entre le quai et le village, et le chien du camp.
         int vy = yd.Y1 + 11;
-        Walker("ane_pack_walk", "ane_pack_walk", 1.3f, 0f, -1, (q.X0 - 1f, quayY + 2.4f), (ex + 8f, vy + 1f), (ex - 10f, vy + 1f), (ex + 8f, vy + 1.6f));
-        Walker("ane_pack_walk", "ane_pack_walk", 1.3f, 0f, -1, (ex + 6f, vy + 1.2f), (ex - 10f, vy + 1f), (ex + 8f, vy + 1.6f), (q.X0 - 1f, quayY + 2.4f));
+        Walker("ane_pack_walk", "ane_pack_walk", 1.3f, 0f, -1, (q.X0 - 1f, quayY + 2.8f), (ex + 8f, vy + 1f), (ex - 10f, vy + 1f), (ex + 8f, vy + 1.6f));
+        Walker("ane_pack_walk", "ane_pack_walk", 1.3f, 0f, -1, (ex + 6f, vy + 1.2f), (ex - 10f, vy + 1f), (ex + 8f, vy + 1.6f), (q.X0 - 1f, quayY + 2.8f));
         Walker("chien_trot", "chien_sit", 2.4f, 4f, 1, (ex - 9f, vy + 0.6f), (ex + 2f, vy + 0.4f), (ex - 3f, ey + 10.6f + 7));
     }
 
@@ -391,7 +391,7 @@ public partial class Scenery : Node
 
     // ------------------------------------------------------------------ animation
 
-    public void Refresh(double delta, Rect2 view, int gameSpeed)
+    public void Refresh(double delta, Rect2 view, int gameSpeed, float pace)
     {
         float dt = (float)delta * Math.Min(gameSpeed, 3);
         _time += dt;
@@ -405,7 +405,8 @@ public partial class Scenery : Node
             l.Shown = f;
             SpriteBank.Show(l.Sprite, l.Frames[f], l.Flip);
         }
-        foreach (var w in _strollers) Stroll(w, dt);
+        float moved = (float)delta * Math.Min(pace, 3f);
+        foreach (var w in _strollers) Stroll(w, moved);
         foreach (var b in _birds)
         {
             b.At += b.Velocity * dt;
@@ -415,7 +416,7 @@ public partial class Scenery : Node
         }
         foreach (var b in _boats)
         {
-            b.Y = Mathf.PosMod(b.Y + b.Speed * dt + 8, _sim.Config.MapHeight + 16) - 8;
+            b.Y = Mathf.PosMod(b.Y + b.Speed * moved + 8, _sim.Config.MapHeight + 16) - 8;
             b.Sprite.Position = Iso.ToScreen(b.X, b.Y) + new Vector2(0, 2f * Mathf.Sin(_time * 1.4f + b.X));
             SpriteBank.Show(b.Sprite, SpriteBank.Get(b.Name), b.Flip);
         }

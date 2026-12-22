@@ -39,6 +39,8 @@ public enum WorkerState : byte
     ToStore = 24, TakingSupplies = 25, ToWall = 26, WallWork = 27,
     // Essais : ouvriers de la réserve qui mettent au point une technique
     ToTrial = 28, Trial = 29,
+    // Maçons : attendre le bloc en haut de la rampe, puis le pousser jusqu'à sa place
+    Receiving = 30, Pushing = 31,
     // Boulangers et brasseurs
     ToBakery = 32, Baking = 33,
 }
@@ -84,7 +86,8 @@ public sealed class WorkerStore : Movers
     public bool IsMoving(int i) => State[i] is WorkerState.ToFace or WorkerState.ToDump or WorkerState.ToQuarryFace
         or WorkerState.ToSledge or WorkerState.ToBlock or WorkerState.ToHeap or WorkerState.ToRampColumn
         or WorkerState.ToRampDig or WorkerState.ToHeapReturn or WorkerState.Walking
-        or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall or WorkerState.ToTrial or WorkerState.ToBakery;
+        or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall or WorkerState.ToTrial or WorkerState.ToBakery
+        || State[i] == WorkerState.Receiving && HasRoute(i);
 
     public bool IsWorking(int i) => State[i] is WorkerState.Digging or WorkerState.Dumping or WorkerState.Extracting
         or WorkerState.Dressing or WorkerState.Adjusting or WorkerState.Finishing or WorkerState.Filling
@@ -121,6 +124,8 @@ public sealed class WorkerStore : Movers
         WorkerState.InTeam => "tire le traîneau",
         WorkerState.ToBlock => "va au bloc à poser",
         WorkerState.Adjusting => "ajuste et pose le bloc",
+        WorkerState.Receiving => "attend le bloc en haut de la rampe",
+        WorkerState.Pushing => "pousse le bloc vers sa place",
         WorkerState.Finishing => "dresse le parement",
         WorkerState.ToHeap => "va au tas de gravats",
         WorkerState.Filling => "remplit son panier",

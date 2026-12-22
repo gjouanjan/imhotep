@@ -21,8 +21,8 @@ public sealed partial class Simulation
         bool toHigh = Site.InElevatedZone(tx, ty);
         if (Plan.Wrap != null && GoAroundWrap(m, i, tx, ty, station, fromHigh, toHigh)) return;
         float edge = Site.PlatformEdgeX();
-        // Deux voies sur la rampe : on monte d'un côté, on redescend de l'autre.
-        float up = Site.BandCenterY - Site.LaneOffset, down = Site.BandCenterY + Site.LaneOffset;
+        // Deux voies sur la rampe : on monte du côté de l'entrepôt, on redescend de l'autre, sans se couper au pied.
+        float up = Site.BandCenterY + Site.LaneOffset, down = Site.BandCenterY - Site.LaneOffset;
 
         if (fromHigh)
         {
@@ -30,7 +30,7 @@ public sealed partial class Simulation
             // Redescendre : rejoindre l'axe de la rampe puis son pied.
             WalkAround(legs, m.X[i], m.Y[i], MathF.Min(m.X[i], edge), down);
             legs.Add(Leg.To(Site.EntryCenterX + 0.8f, down));
-            legs.Add(Leg.To(Site.EntryCenterX, Site.EntryCenterY));
+            legs.Add(Leg.To(Site.EntryCenterX - 1.5f, down));
         }
         if (toHigh)
         {
@@ -133,7 +133,6 @@ public sealed partial class Simulation
         // Orientation écran : l'axe x de la grille va vers la droite-bas, l'axe y vers la gauche-bas.
         float screenDx = dx - dy;
         if (MathF.Abs(screenDx) > 0.01f) m.Facing[i] = (sbyte)(screenDx > 0 ? 1 : -1);
-        if (m is SledgeStore s && dist > 0.001f) { s.DirX[i] = dx / dist; s.DirY[i] = dy / dist; }
         if (dist <= step)
         {
             m.X[i] = gx; m.Y[i] = gy;

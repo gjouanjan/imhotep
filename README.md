@@ -18,7 +18,7 @@ de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, en
   `outils/habillage/rendu_menu_principal.jpeg`. Les styles sont dans `WoodStyle.cs`.
   Les icônes et les vignettes viennent de `python3 outils/habillage/icones.py`, à lancer ensuite. La plaque « Imhotep » est en Marcellus (licence OFL).
 - Un onglet de plus : `SideTabs.Of(scene).Add(ordre, icône, texte, aide, action)`. Un bouton près de la mini-carte : `MiniMap.Of(scene).AddTool(...)` ou `AddView(...)`.
-  Une entrée du menu : `SiteMenu.Of(scene).Add(ordre, texte, action)`. Les vitesses d'un chantier : `Main.Speeds`.
+  Une entrée du menu : `SiteMenu.Of(scene).Add(ordre, texte, action)`. Les vitesses d'un chantier : `Simulation.SpeedLevels` (×1 est le temps réel à l'échelle réelle).
 - Les sauvegardes restent dans le dossier du premier prototype (`custom_user_dir_name` de `project.godot`) : le changer les ferait disparaître du jeu.
 - Police : Roboto Condensed, licence SIL OFL (`game/fonts`).
 
@@ -238,7 +238,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | C | Ouvrir ou refermer la pyramide |
 | K | Connaissances du chantier |
 | T | Atelier du tailleur (mini-jeu) |
-| Espace, 1, 2, 3, 4 | Pause et vitesses ×1, ×2, ×3, ×5 |
+| Espace, 1 à 7 | Pause et vitesses : ×1 à ×20, ou ×1 (temps réel) à ×280 à l'échelle réelle |
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
