@@ -87,7 +87,7 @@ public partial class TombScene : Node2D, IMonumentScene
         View.Init(sim, _entities);
         _workers = new WorkerRenderer { Name = "Personnages" };
         AddChild(_workers);
-        _workers.Init(sim.Workers, _entities);
+        _workers.Init(sim.Workers, EntityAtlas.Build(), _entities);
         _hud = new TombHud { Name = "Panneau" };
         _hud.Init(this);
         AddChild(_hud);

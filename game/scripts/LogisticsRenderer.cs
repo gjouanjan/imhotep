@@ -15,11 +15,11 @@ public partial class LogisticsRenderer : Node
     private Simulation.Simulation _sim = null!;
     private WorkerRenderer _workers = null!;
     private Node2D _ySort = null!;
-    private Texture2D _blockTex = null!;
+    private Texture2D _atlas = null!;
     private Color[] _materialTint = Array.Empty<Color>();
     private readonly List<Sprite2D> _blockPool = new();
     private Sprite2D[] _sledges = Array.Empty<Sprite2D>();
-    private Line2D[][] _ropes = Array.Empty<Line2D[]>();
+    private Sprite2D[][] _ropes = Array.Empty<Sprite2D[]>();
     private Sprite2D _boat = null!;
     private readonly List<Sprite2D> _boatCargo = new();
     private Sprite2D _selection = null!;
@@ -28,27 +28,25 @@ public partial class LogisticsRenderer : Node
     public int SelectedBlock { get; set; } = -1;
     public bool Underground { get; set; }
 
-    public void Init(Simulation.Simulation sim, WorkerRenderer workers, Node2D ySortParent)
+    public void Init(Simulation.Simulation sim, WorkerRenderer workers, Texture2D atlas, Node2D ySortParent)
     {
         _sim = sim;
         _workers = workers;
         _ySort = ySortParent;
-        _blockTex = ArtFactory.Block();
+        _atlas = atlas;
         _materialTint = sim.Plan.MaterialKeys.Select(k => Color.FromHtml(sim.Plan.Definition.Materials[k].Color)).ToArray();
 
-        var sledgeTex = ArtFactory.Sledge();
         var sl = sim.Sledges;
         _sledges = new Sprite2D[sl.Count];
-        _ropes = new Line2D[sl.Count][];
+        _ropes = new Sprite2D[sl.Count][];
         for (int s = 0; s < sl.Count; s++)
         {
-            var sp = new Sprite2D { Texture = sledgeTex, Centered = false, Offset = new Vector2(-32, -28) };
-            _ropes[s] = new Line2D[sl.CrewSize];
+            var sp = new Sprite2D { Texture = _atlas, RegionEnabled = true, RegionRect = EntityAtlas.SledgeRegion, Centered = false, Offset = new Vector2(-32, -28) };
+            _ropes[s] = new Sprite2D[sl.CrewSize];
             for (int k = 0; k < sl.CrewSize; k++)
             {
-                var rope = new Line2D { Width = 1.5f, DefaultColor = new Color("6e5532"), Visible = false };
-                rope.AddPoint(Vector2.Zero);
-                rope.AddPoint(Vector2.Zero);
+                var rope = new Sprite2D { Texture = _atlas, RegionEnabled = true, RegionRect = EntityAtlas.PixelRegion,
+                    Centered = false, SelfModulate = new Color("6e5532"), Visible = false };
                 sp.AddChild(rope);
                 _ropes[s][k] = rope;
             }
@@ -59,7 +57,7 @@ public partial class LogisticsRenderer : Node
         _boat = new Sprite2D { Texture = ArtFactory.Boat(), Centered = false, Offset = new Vector2(-80, -92), Visible = false };
         for (int k = 0; k < 6; k++)
         {
-            var c = new Sprite2D { Texture = _blockTex, Centered = false, Scale = new Vector2(0.45f, 0.45f), Visible = false,
+            var c = new Sprite2D { Texture = _atlas, RegionEnabled = true, RegionRect = EntityAtlas.BlockRegion, Centered = false, Scale = new Vector2(0.45f, 0.45f), Visible = false,
                 Position = new Vector2(-44 + (k % 3) * 30, -36 + (k / 3) * 8), Modulate = new Color("f4ecd8") };
             _boat.AddChild(c);
             _boatCargo.Add(c);
@@ -72,11 +70,12 @@ public partial class LogisticsRenderer : Node
 
     private static Vector2 Lerp(float px, float py, float x, float y, float a) => Iso.ToScreen(Mathf.Lerp(px, x, a), Mathf.Lerp(py, y, a));
 
-    public void UpdateSprites(float alpha, Rect2 visibleWorldRect)
+    public void UpdateSprites(float alpha, Rect2 visibleWorldRect, float zoom)
     {
         var cull = visibleWorldRect.Grow(96);
         var sl = _sim.Sledges;
         bool surface = !Underground;
+        bool showRopes = zoom >= 0.35f; // en vue éloignée, une corde fait moins d'un pixel
 
         // Traîneaux et cordes.
         for (int s = 0; s < sl.Count; s++)
@@ -94,13 +93,15 @@ public partial class LogisticsRenderer : Node
             {
                 int i = sl.CrewOf(s, k);
                 var rope = _ropes[s][k];
-                bool show = i >= 0 && _sim.Workers.State[i] == WorkerState.InTeam;
+                bool show = showRopes && i >= 0 && _sim.Workers.State[i] == WorkerState.InTeam;
                 rope.Visible = show;
                 if (!show) continue;
                 var (cg, cz) = _workers.Interpolated(i, alpha);
                 var hands = cg - new Vector2(0, cz * Iso.BlockLayerH + 24) - sp.Position;
-                rope.SetPointPosition(0, front);
-                rope.SetPointPosition(1, hands);
+                var d = hands - front;
+                rope.Position = front;
+                rope.Rotation = d.Angle();
+                rope.Scale = new Vector2(d.Length(), 1.5f);
             }
         }
 
@@ -113,7 +114,7 @@ public partial class LogisticsRenderer : Node
                 if (!cull.HasPoint(ground)) continue;
                 if (n == _blockPool.Count)
                 {
-                    var spr = new Sprite2D { Texture = _blockTex, Centered = false };
+                    var spr = new Sprite2D { Texture = _atlas, RegionEnabled = true, RegionRect = EntityAtlas.BlockRegion, Centered = false };
                     _blockPool.Add(spr);
                     _ySort.AddChild(spr);
                 }

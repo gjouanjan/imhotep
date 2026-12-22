@@ -21,6 +21,7 @@ public partial class ConstructionHud : CanvasLayer
     private PanelContainer _banner = null!;
     private readonly Dictionary<Role, Label> _roleCounts = new();
     private double _refresh;
+    private bool _whyAlert = true;
     private Simulation.Simulation? _doneSim;
     private float _doneAt;
 
@@ -201,7 +202,12 @@ public partial class ConstructionHud : CanvasLayer
         if (sel >= 0) _inspectorText.Text = sim.DescribeBlock(sel);
 
         bool complete = sim.IsComplete;
-        _why.AddThemeColorOverride("font_color", sim.Diagnostics.Count == 0 ? InkColor : Alert);
+        bool alert = sim.Diagnostics.Count > 0;
+        if (alert != _whyAlert) // changer un thème relance la mise en page : seulement si nécessaire
+        {
+            _whyAlert = alert;
+            _why.AddThemeColorOverride("font_color", alert ? Alert : InkColor);
+        }
         _banner.Visible = complete;
         if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = sim.GameSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
