@@ -32,6 +32,8 @@ public partial class Main : Node2D, IMonumentScene
     public double LogicMs { get; private set; }
     /// <summary>Détail de cette durée, en ms : pas de simulation, pierres, personnages, traîneaux et cordes.</summary>
     internal (double Steps, double Blocks, double Workers, double Loads) Costs { get; private set; }
+    /// <summary>Temps de calcul du chantier par image : au-delà, le retard s'étale sur les images suivantes.</summary>
+    private const double StepBudgetMs = 5;
     private bool _measuring;
     private SimConfig _config = null!;
 
@@ -347,7 +349,7 @@ public partial class Main : Node2D, IMonumentScene
     {
         if (_workshop != null) return; // mini-jeu ouvert : rien ne bouge sur le chantier
         long start = Stopwatch.GetTimestamp();
-        _alpha = Sim.Advance(delta);
+        _alpha = Sim.Advance(delta, StepBudgetMs);
         double steps = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         UpdateOpening((float)delta);
         Blocks.Refresh();

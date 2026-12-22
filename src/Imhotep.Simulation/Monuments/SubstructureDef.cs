@@ -8,6 +8,9 @@ namespace Imhotep.Simulation.Monuments;
 /// </summary>
 public sealed class SubstructureDef
 {
+    /// <summary>Temps de creusement d'une case, en secondes de simulation.</summary>
+    [JsonPropertyName("secondes_par_case")] public float DigSeconds { get; set; } = 2.5f;
+
     public static readonly string[] Kinds = { "puits", "couloir", "faience", "steles", "vases", "magasin" };
 
     [JsonPropertyName("entree")] public EntranceDef Entrance { get; set; } = new();

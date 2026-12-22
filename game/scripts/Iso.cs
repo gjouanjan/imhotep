@@ -13,12 +13,12 @@ public static class Iso
     public const int TileH = 64;
     public const int BlockW = 64;
     public const int BlockTopH = 32;
-    /// <summary>Hauteur d'une assise à l'écran : 28 px, ou 25 px pour une pyramide lisse (deux assises par bloc de retrait, soit 51,8°).</summary>
+    /// <summary>Hauteur d'une assise à l'écran : 28 px, ou 25 px (3,19 m) à l'échelle réelle et pour une pyramide lisse.</summary>
     public static int BlockLayerH { get; private set; } = 28;
     /// <summary>À régler avant de construire la scène d'un monument.</summary>
     public static void UseMonument(bool smooth, float? blockMeters = null)
     {
-        BlockLayerH = smooth ? 25 : 28;
+        BlockLayerH = smooth || blockMeters != null ? 25 : 28;
         UseScale(blockMeters is { } m ? BlockW * 0.7071f * 0.866f / m : null);
     }
 
@@ -30,6 +30,17 @@ public static class Iso
     {
         PxPerMeter = pxPerMeter;
         Figure = pxPerMeter is { } px ? ManMeters * px / ManPx : 1f;
+    }
+
+    /// <summary>
+    /// Exécute une action avec des personnages au pixel près. Les appartements souterrains sont dessinés ainsi, puis
+    /// leur nœud entier est réduit : une case y mesure un peu moins de 2 m, et non 10 comme sur le chantier.
+    /// </summary>
+    public static void DrawnToPixel(Action draw)
+    {
+        var (px, figure) = (PxPerMeter, Figure);
+        (PxPerMeter, Figure) = (null, 1f);
+        try { draw(); } finally { (PxPerMeter, Figure) = (px, figure); }
     }
 
     private const float ManMeters = 1.7f, ManPx = 71f;

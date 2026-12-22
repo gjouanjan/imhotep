@@ -1,7 +1,7 @@
 # IMHOTEP : prototypes Djéser et Khéops
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
-de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, environ 60 min de jeu à vitesse ×1). Moteur : **Godot 4.7 + C#**.
+de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 110 h en temps réel à ×1, moins d'une demi-heure à ×280). Moteur : **Godot 4.7 + C#**.
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
@@ -280,6 +280,9 @@ désactive la synchro verticale pour mesurer la marge réelle, puis écrit un ra
 Les autres écrans (carte, Vallée des Rois, coupe, appartements, atelier) se mesurent avec
 `-- --mesures 5 --prebuilt 0.6 --advance 20 --dig 1 --learn` (5 secondes par écran).
 
+Un vrai monument se mesure à plusieurs avancements, de près et de loin, à ×1 et aux vitesses élevées, avec
+`-- --monument kheops --bench-avancements 0.02,0.45,0.7,0.95 --bench-duree 2.5`.
+
 Options : `--monument djeser_benchmark --workers 500 --sledges 60 --prebuilt 0.8 --seed 1234`.
 
 **Important :** lancé depuis l'éditeur, le jeu tourne en build *debug*, plus lent. Pour la mesure de référence,
@@ -339,6 +342,15 @@ Carte, vallée et nouveaux écrans (`--mesures 5`, 22 décembre 2026, build rele
 L'atelier a été allégé après cette mesure (le chantier n'est plus dessiné derrière lui) : 11 puis 39 FPS sur la machine de développement sans carte graphique. Pas encore remesuré sur ce PC.
 
 Ne pas lancer deux versions différentes du jeu en même temps : un plantage au démarrage a été vu dans ce cas, sans doute parce qu'elles partagent le même dossier .NET.
+
+Khéops à l'échelle réelle (32 908 blocs, 22 décembre 2026, build release, 1600 × 900, un seul passage, fiche d'introduction sans doute affichée) :
+
+| Personnages | FPS moyen selon la vue et la vitesse | Pire 1 % bas |
+| --- | --- | --- |
+| 650 | 77 à 277 | 47 (vue d'ensemble, ×280, 70 % bâti) ; plus de 60 ailleurs |
+| 1 600 | 89 à 271 | 30 (vue d'ensemble, ×280, 45 % bâti) ; plus de 60 ailleurs |
+
+Depuis cette mesure, le calcul du chantier est plafonné à 5 ms par image (`Simulation.Advance`). Pas encore remesuré.
 
 ## Premières mesures (machine de développement cloud, sans carte graphique)
 

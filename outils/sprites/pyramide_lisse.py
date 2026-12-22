@@ -312,7 +312,8 @@ def main():
                     cells[128 + (face * 4 + step) * 4 + outer * 2 + parity] = ramp(face, step, outer, parity)
     atlas = Image.new("RGBA", (16 * 66 * K, 15 * 66 * K))
     for n, c in cells.items():
-        atlas.paste(Image.fromarray(c, "RGBA"), (n % 16 * 66 * K + K, n // 16 * 66 * K + K))
+        # La marge répète les bords : sans elle, les réductions y mêlent du vide et chaque bloc se cerne d'un trait vertical vu de loin.
+        atlas.paste(Image.fromarray(np.pad(c, ((K, K), (K, K), (0, 0)), "edge"), "RGBA"), (n % 16 * 66 * K, n // 16 * 66 * K))
     atlas.save(DIR / "blocs_lisse.png")
     print(f"blocs_lisse.png : {atlas.size}, {len(cells)} cellules")
     queens(cells)

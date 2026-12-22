@@ -368,20 +368,25 @@ public sealed partial class Simulation
     /// Avance la simulation selon le temps réel écoulé et la vitesse de jeu.
     /// Retourne le facteur d'interpolation (0–1) pour le rendu.
     /// </summary>
-    public float Advance(double realDeltaSeconds)
+    public float Advance(double realDeltaSeconds, double budgetMs = double.PositiveInfinity)
     {
         if (Speed <= 0) return 1f;
         _accumulator += realDeltaSeconds * Pace;
         int steps = 0;
         int maxSteps = GamePace.MaxSteps(Pace);
+        long start = Stopwatch.GetTimestamp();
+        bool late = false;
         while (_accumulator >= TickSeconds && steps < maxSteps)
         {
+            // Budget dépassé : le reste passe aux images suivantes, au lieu d'en figer une.
+            if (steps > 0 && Stopwatch.GetElapsedTime(start).TotalMilliseconds >= budgetMs) { late = true; break; }
             Step();
             _accumulator -= TickSeconds;
             steps++;
         }
-        if (_accumulator > TickSeconds * 4) _accumulator = 0; // machine trop lente : on lâche du retard
-        return (float)(_accumulator / TickSeconds);
+        if (late) _accumulator = Math.Min(_accumulator, TickSeconds * maxSteps); // un quart de seconde de retard au plus
+        else if (_accumulator > TickSeconds * 4) _accumulator = 0; // machine trop lente : on lâche du retard
+        return (float)Math.Min(1, _accumulator / TickSeconds);
     }
 
     /// <summary>Un tick logique.</summary>
