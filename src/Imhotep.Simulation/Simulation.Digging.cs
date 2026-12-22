@@ -52,7 +52,7 @@ public sealed partial class Simulation
                 {
                     if (w.State[i] == WorkerState.ToDump) { w.State[i] = WorkerState.Dumping; w.Timer[i] = 0.8f; }
                     else if (w.Task[i] >= DigPlan.Count && IsNextTo(i, FinishPlan[w.Task[i] - DigPlan.Count])) { w.State[i] = WorkerState.WallWork; w.Timer[i] = AdornTime; }
-                    else if (w.Task[i] < DigPlan.Count && IsNextTo(i, DigPlan[w.Task[i]])) { w.State[i] = WorkerState.Digging; w.Timer[i] = 2.5f / Boost("creusement"); }
+                    else if (w.Task[i] < DigPlan.Count && IsNextTo(i, DigPlan[w.Task[i]])) { w.State[i] = WorkerState.Digging; w.Timer[i] = (Config.Monument.Profile?.Dig.Seconds ?? 2.5f) / Boost("creusement"); }
                     else { w.State[i] = WorkerState.Idle; w.Timer[i] = 1f; } // front pas encore accessible : attente au puits
                 }
                 break;

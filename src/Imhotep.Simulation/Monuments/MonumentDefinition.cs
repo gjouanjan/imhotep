@@ -35,7 +35,21 @@ public sealed class MonumentDefinition
     /// <summary>Emprise au sol en blocs : largeur selon l'axe est-ouest (x), profondeur selon l'axe nord-sud (y).</summary>
     [JsonPropertyName("base")] public BaseDef Base { get; set; } = new();
 
-    /// <summary>Gradins, du bas vers le haut.</summary>
+    /// <summary>« lisse » : pyramide à faces planes, dont le parement est taillé en biais une fois le sommet posé. Absent : à gradins.</summary>
+    [JsonPropertyName("forme"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Shape { get; set; }
+    [JsonIgnore] public bool Smooth => Shape == "lisse";
+    /// <summary>Massif de roche naturelle laissé en place au centre, assise par assise à partir du sol.</summary>
+    [JsonPropertyName("rocher"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<BaseDef>? Bedrock { get; set; }
+    /// <summary>Effectifs au début du chantier ; absents : ceux du prototype.</summary>
+    [JsonPropertyName("effectifs"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CrewDef? Crew { get; set; }
+    /// <summary>Distance du monument au Nil, en tuiles.</summary>
+    [JsonPropertyName("distance_nil")] public int RiverGap { get; set; } = 14;
+    /// <summary>Constructions voisines ; absentes : les annexes de Djéser.</summary>
+    [JsonPropertyName("annexes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<AnnexDef>? Annexes { get; set; }
+    /// <summary>Couloirs et chambres bâtis dans la maçonnerie, vus de profil quand la pyramide est ouverte.</summary>
+    [JsonPropertyName("profil"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ProfileDef? Profile { get; set; }
+
+    /// <summary>Gradins, du bas vers le haut. Une pyramide lisse peut les omettre : ils se déduisent de sa base.</summary>
     [JsonPropertyName("gradins")] public List<StepDef> Steps { get; set; } = new();
 
     /// <summary>
@@ -72,6 +86,23 @@ public sealed class MonumentDefinition
         [JsonPropertyName("retrait")] public int Setback { get; set; }
     }
 
+    public sealed class CrewDef
+    {
+        [JsonPropertyName("ouvriers")] public int Workers { get; set; } = 220;
+        [JsonPropertyName("traineaux")] public int Sledges { get; set; } = 44;
+    }
+
+    public sealed class AnnexDef
+    {
+        /// <summary>« pyramide » (petite pyramide lisse), ou le nom d'une annexe dessinée.</summary>
+        [JsonPropertyName("genre")] public string Kind { get; set; } = "";
+        /// <summary>Position, en tuiles, par rapport au coin nord-ouest du monument.</summary>
+        [JsonPropertyName("x")] public int X { get; set; }
+        [JsonPropertyName("y")] public int Y { get; set; }
+        [JsonPropertyName("largeur")] public int Width { get; set; } = 1;
+        [JsonPropertyName("profondeur")] public int Depth { get; set; } = 1;
+    }
+
     public class ProjectNameDef
     {
         [JsonPropertyName("nom")] public string Name { get; set; } = "";
@@ -98,6 +129,8 @@ public sealed class MonumentDefinition
         [JsonPropertyName("poids_max")] public float WeightMax { get; set; } = 1.5f;
         /// <summary>Le parement de ce matériau doit être dressé (finition) après la pose.</summary>
         [JsonPropertyName("finition")] public bool NeedsFinish { get; set; }
+        /// <summary>Haleurs venus en renfort : multiplie ce qu'une équipe peut tirer (poutres de granit).</summary>
+        [JsonPropertyName("renfort")] public float Helpers { get; set; } = 1f;
         /// <summary>Couleur de teinte provisoire (#rrggbb), en attendant les sprites de la bible graphique.</summary>
         [JsonPropertyName("couleur")] public string Color { get; set; } = "#e8dcc0";
     }
@@ -106,6 +139,21 @@ public sealed class MonumentDefinition
     {
         [JsonPropertyName("coeur")] public string Core { get; set; } = "";
         [JsonPropertyName("parement")] public string Casing { get; set; } = "";
+        /// <summary>Volumes bâtis dans une autre pierre (chambre de granit).</summary>
+        [JsonPropertyName("particulieres"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<SpecialStoneDef>? Special { get; set; }
+    }
+
+    public sealed class SpecialStoneDef
+    {
+        [JsonPropertyName("materiau")] public string Material { get; set; } = "";
+        /// <summary>Premier bloc, compté depuis le centre du monument.</summary>
+        [JsonPropertyName("x")] public int X { get; set; }
+        [JsonPropertyName("y")] public int Y { get; set; }
+        [JsonPropertyName("largeur")] public int Width { get; set; } = 1;
+        [JsonPropertyName("profondeur")] public int Depth { get; set; } = 1;
+        /// <summary>Première et dernière assise, comptées à partir de 0.</summary>
+        [JsonPropertyName("de_assise")] public int FromCourse { get; set; }
+        [JsonPropertyName("a_assise")] public int ToCourse { get; set; }
     }
 
     public sealed class RampDef
@@ -118,6 +166,19 @@ public sealed class MonumentDefinition
         [JsonPropertyName("pente")] public int Run { get; set; } = 3;
         /// <summary>Paniers de gravats pour élever une colonne de rampe d'une assise.</summary>
         [JsonPropertyName("paniers_par_assise")] public int LoadsPerCourse { get; set; } = 2;
+        /// <summary>Rampe qui s'enroule autour du monument à partir du sommet de la rampe frontale ; absente : la rampe frontale monte jusqu'en haut.</summary>
+        [JsonPropertyName("enveloppante"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public WrapDef? Wrap { get; set; }
+    }
+
+    public sealed class WrapDef
+    {
+        /// <summary>Hauteur, en assises, où la rampe frontale s'arrête et où l'autre commence.</summary>
+        [JsonPropertyName("depart_assise")] public int StartCourse { get; set; }
+        /// <summary>Hauteur visée ; les assises au-dessus se montent au levier.</summary>
+        [JsonPropertyName("jusqu_a_assise")] public int UntilCourse { get; set; }
+        [JsonPropertyName("largeur")] public int Width { get; set; } = 3;
+        /// <summary>Longueur, en blocs, pour monter d'une assise.</summary>
+        [JsonPropertyName("pente")] public int Run { get; set; } = 3;
     }
 
     public sealed class TechniquesDef
@@ -162,6 +223,8 @@ public sealed class MonumentDefinition
         try { def = JsonSerializer.Deserialize<MonumentDefinition>(json, Options); }
         catch (JsonException e) { throw new MonumentDefinitionException(new[] { $"JSON illisible : {e.Message}" }); }
         if (def is null) throw new MonumentDefinitionException(new[] { "Fichier vide." });
+        if (def.Smooth && def.Steps.Count == 0)
+            for (int s = 0; s < def.Base.Width / 2; s++) def.Steps.Add(new StepDef { Courses = 2, Setback = s == 0 ? 0 : 1 });
         var errors = def.Validate();
         if (errors.Count > 0) throw new MonumentDefinitionException(errors);
         return def;
@@ -191,6 +254,7 @@ public sealed class MonumentDefinition
             if (Base.Width - 2 * off < 2 || Base.Depth - 2 * off < 2) e.Add($"gradin {s + 1} : les retraits cumulés font disparaître l'emprise.");
         }
         ValidateProjects(e);
+        ValidateSmooth(e);
         foreach (var (key, m) in Materials)
         {
             if (m.Origin is not ("carriere" or "bateau")) e.Add($"matériau « {key} » : origine « {m.Origin} » inconnue (carriere ou bateau).");
@@ -203,12 +267,15 @@ public sealed class MonumentDefinition
         if (Ramp.Width < 2 || Ramp.Width % 2 != 0) e.Add("« rampe.largeur » : nombre pair d'au moins 2 blocs.");
         if (Ramp.Run < 1) e.Add("« rampe.pente » : au moins 1.");
         if (Ramp.LoadsPerCourse < 1) e.Add("« rampe.paniers_par_assise » : au moins 1.");
-        if (Ramp.Width > Base.Depth - 2 * off) e.Add("« rampe.largeur » : la rampe doit tenir dans la largeur du gradin sommital.");
+        foreach (var s in Stones.Special ?? new())
+            if (!Materials.ContainsKey(s.Material)) e.Add($"« pierres.particulieres » : matériau « {s.Material} » absent du catalogue.");
+        if (Ramp.Wrap == null && Ramp.Width > Base.Depth - 2 * off) e.Add("« rampe.largeur » : la rampe doit tenir dans la largeur du gradin sommital.");
         if (Techniques.SledgeCrew < 1 || Techniques.SledgeCrew > 6) e.Add("« techniques.equipage_traineau » : entre 1 et 6.");
         if (Techniques.TonsPerHauler <= 0) e.Add("« techniques.tonnes_par_haleur » : doit être positif.");
         if (Techniques.UphillFactor <= 0 || Techniques.UphillFactor > 1) e.Add("« techniques.vitesse_en_montee » : entre 0 et 1.");
         if (Techniques.BoatCapacity < 1) e.Add("« techniques.bateau_capacite » : au moins 1.");
         Substructure?.Validate(e);
+        Profile?.Validate(e, Steps.Sum(s => s.Courses));
         if (Phases.Count == 0) e.Add("« phases » : au moins une phase.");
         int courses = CourseCount;
         int last = -1;
@@ -267,6 +334,27 @@ public sealed class MonumentDefinition
                 if (a.X0 <= b.X0 || a.Y0 < b.Y0 || a.X1 > b.X1 || a.Y1 > b.Y1) e.Add($"{who}, assise {k + 1} : déborde du projet suivant (il faut au moins un bloc de marge à l'ouest).");
             }
         }
+    }
+
+    /// <summary>Pyramide lisse, rocher et rampe enveloppante : la géométrie doit laisser la rampe reposer sur le monument.</summary>
+    private void ValidateSmooth(List<string> e)
+    {
+        if (Shape is not (null or "gradins" or "lisse")) e.Add($"« forme » : « {Shape} » inconnue (gradins ou lisse).");
+        if (Smooth && (Base.Width != Base.Depth || Steps.Count != Base.Width / 2 || Steps.Where((s, k) => s.Courses != 2 || s.Setback != (k == 0 ? 0 : 1)).Any()))
+            e.Add("« forme » lisse : base carrée, et un recul d'un bloc toutes les deux assises jusqu'à la pointe.");
+        if (Smooth && Projects != null) e.Add("« forme » lisse : les projets successifs ne sont pas gérés.");
+        for (int k = 0; k < Bedrock?.Count; k++)
+        {
+            var (b, under) = (Bedrock[k], k == 0 ? Base : Bedrock[k - 1]);
+            if (Projects != null) e.Add("« rocher » : incompatible avec des projets successifs.");
+            if (b.Width < 2 || b.Depth < 2 || b.Width % 2 != 0 || b.Depth % 2 != 0 || b.Width > under.Width - 2 || b.Depth > under.Depth - 2)
+                e.Add($"« rocher », assise {k + 1} : dimensions paires, plus petites que ce qui l'entoure.");
+        }
+        if (Ramp.Wrap is not { } w) return;
+        if (!Smooth) e.Add("« rampe.enveloppante » : réservée aux pyramides lisses.");
+        else if (w.Width < 2 || w.Run < w.Width || Ramp.Run < w.Width) e.Add("« rampe.enveloppante » : largeur d'au moins 2 blocs, sans dépasser la pente.");
+        else if (w.StartCourse / 2 < w.Width || w.UntilCourse <= w.StartCourse || w.UntilCourse >= Base.Width) e.Add("« rampe.enveloppante » : elle doit commencer assez haut pour reposer sur la pyramide, et finir avant le sommet.");
+        else if (Ramp.Width > Base.Depth - 2 * (w.StartCourse / 2) - 2 * w.Run) e.Add("« rampe.largeur » : la rampe frontale est trop large là où l'autre commence.");
     }
 
     public static bool TryParseColor(string s, out float r, out float g, out float b)

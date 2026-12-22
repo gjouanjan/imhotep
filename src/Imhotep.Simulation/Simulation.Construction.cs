@@ -36,7 +36,7 @@ public sealed partial class Simulation
     /// <summary>Raisons pour lesquelles le chantier ralentit ou bloque (§8.5), rafraîchies chaque seconde.</summary>
     public readonly List<string> Diagnostics = new();
 
-    public bool IsComplete => Site.AllPlaced && !Site.RampHasFill() && LooseBlocks.Count == 0 && !AnyFinishingPending();
+    public bool IsComplete => Site.AllPlaced && !Polishing && !Site.RampHasFill() && LooseBlocks.Count == 0 && !AnyFinishingPending();
 
     private int LookAhead => Math.Min(36, Site.YardSlots.Count * 3 / 5);
 
@@ -202,7 +202,7 @@ public sealed partial class Simulation
     private bool UpdateDescent(int i, float dt)
     {
         var w = Workers;
-        if (!Site.RampRemoval || w.Role[i] is Role.Digger or Role.RampBuilder or Role.Reserve) return false;
+        if (!Site.RampRemoval || w.Role[i] is Role.Digger or Role.RampBuilder or Role.Reserve || Polishing && w.Role[i] == Role.Mason) return false;
         if (w.State[i] == WorkerState.Walking)
         {
             if (Move(w, i, w.Speed[i], dt)) BecomeIdle(i);
@@ -217,7 +217,7 @@ public sealed partial class Simulation
     private bool AnyoneStillUp()
     {
         for (int i = 0; i < Workers.Count; i++)
-            if (Workers.Role[i] != Role.RampBuilder && IsWorkerOnMonument(i)) return true;
+            if (Workers.Role[i] != Role.RampBuilder && !(Polishing && Workers.Role[i] == Role.Mason) && IsWorkerOnMonument(i)) return true;
         return false;
     }
 
@@ -321,6 +321,7 @@ public sealed partial class Simulation
     {
         var pool = _idle[(int)Role.Mason];
         if (pool.Count == 0) return;
+        if (Polishing) { DispatchPolishers(pool); return; }
         foreach (int b in LooseBlocks)
         {
             if (pool.Count == 0) return;
@@ -331,7 +332,7 @@ public sealed partial class Simulation
             Workers.Task[i] = b;
             Workers.State[i] = WorkerState.ToBlock;
             // Côté ouest du bloc, ou côté est s'il est adossé à la paroi du projet précédent.
-            bool wall = Plan.Courses[Blocks.Course[b]].InHole((int)MathF.Floor((bx - 0.32f) * 2f), Blocks.BY[b]);
+            bool wall = Config.Monument.Smooth && bx < Plan.TileX0 + Plan.TileW / 2f || Plan.Courses[Blocks.Course[b]].InHole((int)MathF.Floor((bx - 0.32f) * 2f), Blocks.BY[b]);
             GoTo(Workers, i, bx + (wall ? 0.32f : -0.32f), by + 0.05f, Station.None);
         }
     }
@@ -411,7 +412,7 @@ public sealed partial class Simulation
                         if (Move(sl, s, SledgeBaseSpeed, dt)) { sl.State[s] = SledgeState.Idle; sl.Job[s] = SledgeJob.None; }
                         break;
                     }
-                    float load = MathF.Min(1f, sl.CrewSize * tech.TonsPerHauler / MathF.Max(0.1f, Blocks.WeightTons[b]));
+                    float load = MathF.Min(1f, sl.CrewSize * tech.TonsPerHauler * Plan.Material(Blocks.Material[b]).Helpers / MathF.Max(0.1f, Blocks.WeightTons[b]));
                     float ahead = Site.SurfaceHeight(sl.X[s] + sl.DirX[s] * 0.5f, sl.Y[s] + sl.DirY[s] * 0.5f);
                     float slope = ahead > sl.Z[s] + 0.05f ? tech.UphillFactor : 1f;
                     if (Move(sl, s, SledgeBaseSpeed * load * slope * Boost("traineau") * (slope < 1f ? Boost("montee") : 1f), dt)) { sl.State[s] = SledgeState.Unloading; sl.Timer[s] = UnloadTime; }
@@ -579,6 +580,7 @@ public sealed partial class Simulation
             case WorkerState.ToBlock:
                 if (Move(w, i, w.Speed[i], dt))
                 {
+                    if (Blocks.IsInMonument(b)) { w.State[i] = WorkerState.Finishing; w.Timer[i] = PolishTime / Boost("dressage"); break; }
                     w.State[i] = WorkerState.Adjusting;
                     w.Timer[i] = (2f + Blocks.WeightTons[b] * 0.6f) / Boost("pose");
                     w.Facing[i] = (sbyte)(w.X[i] < BlockTarget(Blocks, b).x ? 1 : -1);
@@ -589,7 +591,7 @@ public sealed partial class Simulation
                 if ((w.Timer[i] -= dt) <= 0)
                 {
                     PlaceBlock(b);
-                    if (Blocks.Casing[b] && Plan.Material(Blocks.Material[b]).NeedsFinish)
+                    if (!Config.Monument.Smooth && Blocks.Casing[b] && Plan.Material(Blocks.Material[b]).NeedsFinish)
                     {
                         w.State[i] = WorkerState.Finishing;
                         w.Timer[i] = FinishTime / Boost("dressage");
@@ -697,7 +699,7 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ rampe
 
-    private (float x, float y) ColumnSpot(int c) => ((Site.RampMinX + c + 0.5f) / 2f, Site.BandCenterY);
+    private (float x, float y) ColumnSpot(int c) => c >= Site.RampColumns ? WrapSpot(c - Site.RampColumns) : ((Site.RampMinX + c + 0.5f) / 2f, Site.BandCenterY);
 
     /// <summary>Place d'un remblayeur au pied du tas de gravats : en arc, chacun la sienne.</summary>
     private (float x, float y) HeapSpot(int i)
@@ -712,8 +714,10 @@ public sealed partial class Simulation
         if (dismantle)
         {
             if (AnyoneStillUp()) return -1; // tout le monde redescend d'abord
+            if (Site.WrapLoad.Any(l => l > 0)) return ChooseWrapRemoval();
             for (int c = Site.RampColumns - 1; c >= 0; c--)
             {
+                if (Polishing && Site.RampTop[c] > Site.RampBase[c] && !PolishedFrom(Site.RampTop[c])) return -1; // le parement voisin d'abord
                 int left = (Site.RampTop[c] - Site.RampBase[c]) * loads - Site.RampProgress[c];
                 if (left > 0 && Site.RampAssigned[c] < Math.Min(left, 3)) return c;
             }
@@ -732,7 +736,7 @@ public sealed partial class Simulation
             int deficit = (Site.RampProfile(t, x) - Site.RampTop[c]) * loads - Site.RampProgress[c];
             if (deficit > 0 && Site.RampAssigned[c] < Math.Min(deficit, 3)) return c;
         }
-        return -1;
+        return ChooseWrapColumn(course);
     }
 
     private void UpdateRampBuilder(int i, float dt)
@@ -807,6 +811,7 @@ public sealed partial class Simulation
             case WorkerState.Tipping:
                 if ((w.Timer[i] -= dt) <= 0)
                 {
+                    if (c >= Site.RampColumns) { TipOnWrap(i, c - Site.RampColumns); break; }
                     int x = Site.RampMinX + c;
                     if (!Site.RampRemoval && Site.RampTop[c] < Site.RampProfile(Site.RampTarget, x))
                     {
@@ -829,6 +834,7 @@ public sealed partial class Simulation
             case WorkerState.Excavating:
                 if ((w.Timer[i] -= dt) <= 0)
                 {
+                    if (c >= Site.RampColumns) { DigFromWrap(i, c - Site.RampColumns); break; }
                     Site.RampAssigned[c]--;
                     w.Task[i] = -1;
                     if (Site.RampTop[c] <= Site.RampBase[c]) { BecomeIdle(i); break; }
@@ -991,6 +997,7 @@ public sealed partial class Simulation
 
         if (Site.AllPlaced)
         {
+            if (Polishing && !Enumerable.Range(0, w.Count).Any(i => w.Role[i] == Role.Mason)) d.Add("Aucun maçon : le parement ne peut pas être taillé.");
             if (builders == 0 && Site.RampHasFill()) d.Add("Aucun remblayeur : la rampe ne peut pas être démontée.");
             return;
         }
@@ -1013,6 +1020,8 @@ public sealed partial class Simulation
         foreach (int b in LooseBlocks) if (Blocks.State[b] == BlockState.Positioning && Blocks.Holder[b] == -1) positioning++;
         if (boatBlocks > 0 && Site.Boat == BoatState.Away && Site.BoatCargo.Count == 0)
             d.Add($"{boatBlocks} blocs de parement de cette assise attendent le prochain bateau de Tourah.");
+        if (Config.Monument.Profile != null && DigPlanNext >= DigPlan.Count && CountRole(Role.Digger) > 0)
+            d.Add("Chambre souterraine terminée : les terrassiers peuvent rejoindre un autre métier.");
         if (quarrymen == 0) d.Add("Aucun carrier : plus aucun bloc n'est extrait.");
         if (Array.IndexOf(Site.QuarrySlotBlock, -1) < 0) d.Add("Front de carrière encombré : les traîneaux n'enlèvent pas les blocs assez vite.");
         if (Array.IndexOf(Site.YardSlotBlock, -1) < 0) d.Add("Entrepôt plein : les blocs s'accumulent en carrière.");
@@ -1067,7 +1076,7 @@ public sealed partial class Simulation
             _ => Blocks.State[b] == BlockState.Hauling ? "sur un traîneau" : Blocks.IsInMonument(b) ? "dans le monument" : Blocks.Holder[b] == -2 ? "à bord du bateau" : "pas encore extrait",
         };
         string finish = !Blocks.Casing[b] ? "bloc de cœur, non visible" : !m.NeedsFinish ? "parement brut" :
-            Blocks.State[b] == BlockState.Finished ? "parement dressé" : "parement à dresser";
+            Blocks.State[b] == BlockState.Finished ? "parement dressé" : Config.Monument.Smooth ? "brut, à tailler en biais à la fin" : "parement à dresser";
         return $"Bloc n° {b + 1} / {Blocks.Count}\n" +
                $"Pierre : {m.Name} ({(Blocks.Casing[b] ? "parement" : "cœur")})\n" +
                $"Dimensions : {m.Dimensions}   poids : {Blocks.WeightTons[b]:F1} t\n" +

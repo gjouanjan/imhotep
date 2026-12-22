@@ -1,0 +1,255 @@
+using Imhotep.Simulation.Agents;
+using Imhotep.Simulation.World;
+
+namespace Imhotep.Simulation;
+
+/// <summary>
+/// Pyramides à faces lisses : la rampe qui s'enroule autour du monument, et le ravalement. Une fois le sommet posé, les maçons
+/// taillent le parement en biais en descendant, debout sur le gradin d'en dessous, pendant que la rampe disparaît sous eux.
+/// </summary>
+public sealed partial class Simulation
+{
+    private const float PolishTime = 5f;
+    /// <summary>Assises ravalées en même temps.</summary>
+    private const int PolishDepth = 3;
+
+    // ------------------------------------------------------------------ itinéraires
+
+    /// <summary>Assise en cours (sa hauteur), ou la dernière.</summary>
+    private int WorkLayer => Plan.Courses[Math.Min(Site.CurrentCourse, Plan.Courses.Count - 1)].Layer;
+
+    /// <summary>Tronçon de la rampe enveloppante sous un point ; sur le monument, celui par où l'on y accède ; -1 = rampe frontale.</summary>
+    private int WrapIndex(float x, float y)
+    {
+        var wrap = Plan.Wrap!;
+        int bx = (int)MathF.Floor(x * 2f), by = (int)MathF.Floor(y * 2f), c = wrap.ColumnAt(bx, by);
+        if (c >= 0 && wrap.Columns[c].Reach <= WorkLayer + 1) return c;
+        return Plan.Courses[Math.Min(Site.CurrentCourse, Plan.Courses.Count - 1)].Covers(bx, by) || Site.AllPlaced && !OnFrontal(bx, by) ? wrap.LastFor(WorkLayer) : -1;
+    }
+
+    private bool OnFrontal(int bx, int by) => bx < Plan.OriginBX + Plan.FrontalTop(0) / 2 && by >= Site.BandY0 && by < Site.BandY0 + Site.BandWidth;
+
+    private (float x, float y) WrapPoint(int c, int lane)
+    {
+        var wrap = Plan.Wrap!;
+        var col = wrap.Columns[c];
+        return (col.X + col.InX * wrap.LaneOffset * lane, col.Y + col.InY * wrap.LaneOffset * lane);
+    }
+
+    /// <summary>Suit la rampe du tronçon p au tronçon q (-1 = palier de départ). On monte côté pyramide, on descend côté vide.</summary>
+    private void FollowWrap(List<Leg> legs, int p, int q)
+    {
+        var wrap = Plan.Wrap!;
+        void Landing(int lane) => legs.Add(Leg.To(wrap.LandingX + wrap.LaneOffset * lane, wrap.LandingY - wrap.LaneOffset * lane));
+        void Point(int c, int lane) { var (x, y) = WrapPoint(c, lane); legs.Add(Leg.To(x, y)); }
+        if (q > p)
+        {
+            if (p < 0) Landing(1);
+            for (int c = p + 1; c <= q; c++) if (wrap.Columns[c].Waypoint || c == q) Point(c, 1);
+        }
+        else
+        {
+            for (int c = p; c > q; c--) if (wrap.Columns[c].Waypoint || c == p) Point(c, -1);
+            if (q < 0) Landing(-1);
+        }
+    }
+
+    /// <summary>Itinéraire qui emprunte la rampe enveloppante ; faux s'il n'en a pas besoin.</summary>
+    private bool GoAroundWrap(Movers m, int i, float tx, float ty, Station station, bool fromHigh, bool toHigh)
+    {
+        int p = fromHigh ? WrapIndex(m.X[i], m.Y[i]) : -1, q = toHigh ? WrapIndex(tx, ty) : -1;
+        if (p < 0 && q < 0) return false;
+        var legs = m.Legs[i];
+        float up = Site.BandCenterY - Site.LaneOffset, down = Site.BandCenterY + Site.LaneOffset;
+        if (!fromHigh)
+        {
+            legs.Add(Leg.Via(Station.RampFoot));
+            legs.Add(Leg.To(Site.EntryCenterX + 0.8f, up));
+        }
+        if (p != q) FollowWrap(legs, p, q);
+        if (!toHigh)
+        {
+            legs.Add(Leg.To(Site.EntryCenterX + 0.8f, down));
+            legs.Add(Leg.To(Site.EntryCenterX, Site.EntryCenterY));
+            if (station != Station.None) legs.Add(Leg.Via(station));
+        }
+        legs.Add(Leg.To(tx, ty));
+        return true;
+    }
+
+    // ------------------------------------------------------------------ remblai
+
+    /// <summary>Un remblayeur travaille depuis le tronçon précédent, déjà solide.</summary>
+    private (float x, float y) WrapSpot(int c)
+    {
+        var wrap = Plan.Wrap!;
+        return c == 0 ? (wrap.LandingX, wrap.LandingY) : (wrap.Columns[c - 1].X, wrap.Columns[c - 1].Y);
+    }
+
+    /// <summary>Prochain tronçon à élever, une assise en avance ; -1 si la rampe est à hauteur.</summary>
+    private int ChooseWrapColumn(int course)
+    {
+        if (Plan.Wrap is not { } wrap || course >= Plan.Courses.Count) return -1;
+        int layer = Plan.Courses[course].Layer;
+        for (int c = 0; c < wrap.Columns.Count && wrap.Columns[c].Reach <= layer + 1; c++)
+        {
+            if (course + 1 < Plan.Courses.Count && wrap.Columns[c].Reach > layer && MissingSkillFor(course + 1) >= 0) return -1;
+            int deficit = wrap.Columns[c].Need - Site.WrapLoad[c];
+            if (deficit > Site.RampAssigned[Site.RampColumns + c]) return Site.RampColumns + c;
+        }
+        return -1;
+    }
+
+    /// <summary>Tronçon à démonter : le plus haut, une fois le parement voisin taillé.</summary>
+    private int ChooseWrapRemoval()
+    {
+        var wrap = Plan.Wrap!;
+        for (int c = wrap.Columns.Count - 1; c >= 0; c--)
+        {
+            if (Site.WrapLoad[c] == 0) continue;
+            if (Polishing && !PolishedFrom(wrap.Columns[c].Top)) return -1;
+            if (Site.WrapLoad[c] > Site.RampAssigned[Site.RampColumns + c]) return Site.RampColumns + c;
+        }
+        return -1;
+    }
+
+    private void TipOnWrap(int i, int c)
+    {
+        if (c > 0 && !Site.WrapDone(c - 1) && !Site.RampRemoval) { Workers.Timer[i] = 0.5f; return; } // le tronçon d'avant n'est pas fini
+        if (!Site.RampRemoval && !Site.WrapDone(c))
+        {
+            Workers.Carry[i] = -1;
+            Skills?.Observe("panier_verse");
+            Site.WrapLoad[c]++;
+            Site.RampVersion++;
+        }
+        Site.RampAssigned[Site.RampColumns + c]--;
+        BecomeIdle(i);
+    }
+
+    private void DigFromWrap(int i, int c)
+    {
+        if (c + 1 < Site.WrapLoad.Length && Site.WrapLoad[c + 1] > 0) { Workers.Timer[i] = 0.5f; return; }
+        Site.RampAssigned[Site.RampColumns + c]--;
+        Workers.Task[i] = -1;
+        if (Site.WrapLoad[c] == 0) { BecomeIdle(i); return; }
+        Site.WrapLoad[c]--;
+        Site.RampVersion++;
+        Workers.Carry[i] = -2;
+        Workers.State[i] = WorkerState.ToHeapReturn;
+        GoTo(Workers, i, HeapSpot(i).x, HeapSpot(i).y, Station.Heap);
+    }
+
+    // ------------------------------------------------------------------ ravalement
+
+    private List<int>[]? _casing;
+    private int _polishLayer;
+
+    private List<int>[] Casing
+    {
+        get
+        {
+            if (_casing != null) return _casing;
+            _casing = Enumerable.Range(0, Plan.Layers).Select(_ => new List<int>()).ToArray();
+            for (int b = 0; b < Blocks.Count; b++) if (Blocks.Casing[b]) _casing[Blocks.Layer[b]].Add(b);
+            _polishLayer = Plan.Layers - 1;
+            return _casing;
+        }
+    }
+
+    /// <summary>Plus haute assise dont le parement n'est pas entièrement taillé ; -1 quand tout est lisse.</summary>
+    public int PolishLayer
+    {
+        get
+        {
+            var casing = Casing;
+            while (_polishLayer >= 0 && casing[_polishLayer].All(b => Blocks.State[b] == BlockState.Finished)) _polishLayer--;
+            return _polishLayer;
+        }
+    }
+
+    /// <summary>Toutes les pierres sont posées et le parement reste à tailler, du sommet vers la base.</summary>
+    public bool Polishing => Config.Monument.Smooth && Site.AllPlaced && PolishLayer >= 0;
+
+    private bool PolishedFrom(int layer) => PolishLayer < layer;
+
+    /// <summary>Direction de l'extérieur pour un bloc de parement ; dans un angle, l'une ou l'autre face.</summary>
+    private (int x, int y) Outward(int b)
+    {
+        var c = Plan.Courses[Blocks.Course[b]];
+        int bx = Blocks.BX[b], by = Blocks.BY[b];
+        int x = bx == c.X0 ? -1 : bx == c.X1 - 1 ? 1 : 0, y = by == c.Y0 ? -1 : by == c.Y1 - 1 ? 1 : 0;
+        return x != 0 && y != 0 ? b % 2 == 0 ? (x, 0) : (0, y) : (x, y);
+    }
+
+    private bool Reachable(int b)
+    {
+        int bx = Blocks.BX[b], by = Blocks.BY[b], layer = Blocks.Layer[b];
+        var (ox, oy) = Outward(b);
+        return !Site.RampCovers(bx, by, layer + 1) && !Site.RampCovers(bx + ox, by + oy, layer);
+    }
+
+    private void DispatchPolishers(List<int> pool)
+    {
+        int top = PolishLayer;
+        for (int layer = top; layer >= 0 && layer > top - PolishDepth; layer--)
+            foreach (int b in Casing[layer])
+            {
+                if (pool.Count == 0) return;
+                if (Blocks.State[b] != BlockState.Placed || Blocks.Holder[b] != -1 || !Reachable(b)) continue;
+                var (x, y) = BlockTarget(Blocks, b);
+                var (ox, oy) = Outward(b);
+                int i = TakeNearest(pool, x, y);
+                Blocks.Holder[b] = i;
+                Workers.Task[i] = b;
+                Workers.State[i] = WorkerState.ToBlock;
+                GoToLedge(i, Plan.Courses[Blocks.Course[b]], x + ox * LedgeGap, y + oy * LedgeGap);
+            }
+    }
+
+    /// <summary>Distance entre le milieu d'un bloc de parement et l'homme qui le taille, en tuiles.</summary>
+    private const float LedgeGap = 0.42f;
+
+    /// <summary>Rejoint le gradin au pied d'une assise, en longeant la pyramide au lieu de la traverser.</summary>
+    private void GoToLedge(int i, Monuments.Course c, float tx, float ty)
+    {
+        var w = Workers;
+        w.ClearRoute(i);
+        var legs = w.Legs[i];
+        float x = w.X[i], y = w.Y[i];
+        const float gap = LedgeGap - 0.25f;
+        float x0 = c.X0 / 2f - gap, y0 = c.Y0 / 2f - gap, x1 = c.X1 / 2f + gap, y1 = c.Y1 / 2f + gap;
+        bool near = x > x0 - 4 && x < x1 + 4 && y > y0 - 4 && y < y1 + 4;
+        if (!near)
+        {
+            legs.Add(Leg.Via(Station.RampFoot));
+            (x, y) = (Site.EntryCenterX, Site.EntryCenterY);
+        }
+        // Contour du gradin, parcouru dans le sens le plus court entre les deux points ramenés sur ce contour.
+        float width = x1 - x0, depth = y1 - y0, around = 2 * (width + depth);
+        float Along(float px, float py)
+        {
+            float cx = Math.Clamp(px, x0, x1), cy = Math.Clamp(py, y0, y1);
+            float n = cy - y0, s = y1 - cy, o = cx - x0, e = x1 - cx, min = MathF.Min(MathF.Min(n, s), MathF.Min(o, e));
+            return min == n ? cx - x0 : min == e ? width + cy - y0 : min == s ? width + depth + x1 - cx : 2 * width + depth + y1 - cy;
+        }
+        (float x, float y) At(float s)
+        {
+            s = (s % around + around) % around;
+            if (s < width) return (x0 + s, y0);
+            if ((s -= width) < depth) return (x1, y0 + s);
+            if ((s -= depth) < width) return (x1 - s, y1);
+            return (x0, y1 - (s - width));
+        }
+        float from = Along(x, y), to = Along(tx, ty), d = ((to - from) % around + around) % around;
+        bool forward = d <= around / 2;
+        if (!forward) d = around - d;
+        var start = At(from);
+        legs.Add(Leg.To(start.x, start.y));
+        // Les angles rencontrés en chemin.
+        var corners = new[] { 0f, width, width + depth, 2 * width + depth };
+        foreach (var (cs, dist) in corners.Select(s => (s, dist: (((forward ? s - from : from - s) % around) + around) % around)).Where(k => k.dist > 0 && k.dist < d).OrderBy(k => k.dist))
+            legs.Add(Leg.To(At(cs).x, At(cs).y));
+        legs.Add(Leg.To(tx, ty));
+    }
+}

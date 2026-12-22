@@ -177,6 +177,7 @@ public static class SaveSystem
         w.Write(site.RampColumns);
         if (sim.Plan.Stages.Count > 1) w.Write(site.RampStage); // les parties d'un seul projet gardent leur format
         for (int k = 0; k < site.RampColumns; k++) { w.Write(site.RampTop[k]); w.Write(site.RampProgress[k]); }
+        foreach (short l in site.WrapLoad) w.Write(l); // vide sans rampe enveloppante : le format des autres parties ne change pas
         foreach (var arr in new[] { site.QuarrySlotBlock, site.YardSlotBlock, site.QuaySlotBlock })
         {
             w.Write(arr.Length);
@@ -271,6 +272,7 @@ public static class SaveSystem
             site.SetRampStage(stage);
         }
         for (int k = 0; k < site.RampColumns; k++) { site.RampTop[k] = r.ReadInt16(); site.RampProgress[k] = r.ReadByte(); }
+        for (int k = 0; k < site.WrapLoad.Length; k++) site.WrapLoad[k] = r.ReadInt16();
         foreach (var arr in new[] { site.QuarrySlotBlock, site.YardSlotBlock, site.QuaySlotBlock })
         {
             if (r.ReadInt32() != arr.Length) throw new SaveCorruptedException("Emplacements incohérents.");

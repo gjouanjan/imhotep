@@ -46,6 +46,10 @@ public sealed class MonumentPlan
     public int CoreMaterial { get; }
     public int CasingMaterial { get; }
     public int TotalBlocks => CourseStart[^1];
+    /// <summary>Rampe enroulée autour du monument, ou null.</summary>
+    public WrapRamp? Wrap { get; }
+    /// <summary>Hauteur, en assises, où finit la rampe frontale.</summary>
+    public int FrontalTop(int stage) => Math.Min(Stages[stage].Count - 1, Definition.Ramp.Wrap?.StartCourse ?? int.MaxValue);
 
     public MonumentPlan(MonumentDefinition def, int originBX, int originBY)
     {
@@ -67,6 +71,8 @@ public sealed class MonumentPlan
             {
                 var (step, x0, y0, x1, y1) = outlines[g][k];
                 var h = g > 0 && k < outlines[g - 1].Count ? outlines[g - 1][k] : (0, 0, 0, 0, 0);
+                if (def.Bedrock is { } rock && k < rock.Count)
+                    h = (0, (def.Base.Width - rock[k].Width) / 2, (def.Base.Depth - rock[k].Depth) / 2, (def.Base.Width + rock[k].Width) / 2, (def.Base.Depth + rock[k].Depth) / 2);
                 stage.Add(new Course(courses.Count + k, g, k, step, originBX + x0, originBY + y0, originBX + x1, originBY + y1,
                     originBX + h.Item2, originBY + h.Item3, originBX + h.Item4, originBY + h.Item5));
             }
@@ -75,6 +81,7 @@ public sealed class MonumentPlan
         }
         Courses = courses;
         Stages = stages;
+        if (def.Ramp.Wrap != null) Wrap = new WrapRamp(this);
 
         _ids = new int[def.Base.Width * def.Base.Depth * Layers];
         Array.Fill(_ids, -1);
@@ -101,7 +108,9 @@ public sealed class MonumentPlan
         var cells = new List<(int x, int y)>(c.Count);
         for (int x = c.X1 - 1; x >= c.X0; x--)
             for (int y = c.Y0; y < c.Y1; y++) if (!c.InHole(x, y)) cells.Add((x, y));
-        if (!c.HasHole) return cells;
+        if (!c.HasHole)
+            // La face par laquelle on arrive se ferme en dernier.
+            return (Wrap?.EntryFace(c.Layer) ?? 0) switch { 1 => cells.OrderBy(p => p.y), 2 => cells.OrderBy(p => p.x), 3 => cells.OrderByDescending(p => p.y), _ => cells };
         float midY = OriginBY + Definition.Base.Depth / 2f - 0.5f;
         float Way((int x, int y) p) => p.x >= c.HX1 && p.y >= c.HY0 && p.y < c.HY1
             ? p.x - c.X0 + MathF.Min(midY - c.HY0 + p.y - c.HY0, c.HY1 - midY + c.HY1 - p.y) // face est : par le côté le plus court
@@ -136,7 +145,7 @@ public sealed class MonumentPlan
             var (x, y, course) = _cells[i];
             var c = Courses[course];
             bool ring = c.IsRing(x, y);
-            int mat = ring ? CasingMaterial : CoreMaterial;
+            int mat = ring ? CasingMaterial : SpecialAt(x - OriginBX, y - OriginBY, c.Layer) ?? CoreMaterial;
             var m = Material(mat);
             store.BX[i] = x;
             store.BY[i] = y;
@@ -151,6 +160,22 @@ public sealed class MonumentPlan
         }
         store.BuildIndex();
         return store;
+    }
+
+    private int? SpecialAt(int x, int y, int layer)
+    {
+        x -= Definition.Base.Width / 2; y -= Definition.Base.Depth / 2;
+        foreach (var s in Definition.Stones.Special ?? new())
+            if (layer >= s.FromCourse && layer <= s.ToCourse && x >= s.X && x < s.X + s.Width && y >= s.Y && y < s.Y + s.Depth) return IndexOfMaterial(s.Material);
+        return null;
+    }
+
+    /// <summary>Hauteur de roche naturelle à une case, en assises.</summary>
+    public int BedrockAt(int bx, int by)
+    {
+        int h = 0;
+        for (int k = 0; k < Definition.Bedrock?.Count; k++) if (Stages[0][k].InHole(bx, by)) h = k + 1;
+        return h;
     }
 
     /// <summary>Index du bloc prévu à (bx, by) à la hauteur <paramref name="layer"/>, -1 s'il n'y en a pas.</summary>
