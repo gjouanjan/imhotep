@@ -203,7 +203,7 @@ public sealed class MonumentDefinition
         /// <summary>Hauteur, en largeurs de rampe, au-delà de laquelle le remblai peut s'affaisser.</summary>
         [JsonPropertyName("elancement_sur")] public float SafeSlenderness { get; set; } = 3.1f;
         /// <summary>Chance d'affaissement par assise gagnée, pour chaque largeur de trop.</summary>
-        [JsonPropertyName("affaissement")] public float Slump { get; set; } = 0.18f;
+        [JsonPropertyName("affaissement")] public float Slump { get; set; } = 0.3f;
     }
 
     public sealed class WrapDef

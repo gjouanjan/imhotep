@@ -7,7 +7,7 @@ namespace Imhotep.Simulation;
 
 public enum SiteEventKind : byte { RampDesigned = 0, RopeBroken = 1, RampSlumped = 2 }
 
-/// <summary>Ligne du registre du scribe. A et B dépendent du genre : bloc et blessés, ou assise et paniers perdus.</summary>
+/// <summary>Ligne du registre du scribe. A et B dépendent du genre : bloc et blessés, ou assise et blessés.</summary>
 public readonly record struct SiteEvent(SiteEventKind Kind, long Tick, int A, int B);
 
 /// <summary>
@@ -108,24 +108,29 @@ public sealed partial class Simulation
         if (Fate(b, 1) >= RopeBreakChance(new RampDesign(Site.RampRun, Site.BandWidth, layer, 1f), Site.Design.Posts)) return;
         sl.Timer[s] = SiteTime(HeldSiteSeconds);
         Blocks.Quality[b] = (byte)(Blocks.Quality[b] / 2);
-        int hurt = 1 + (int)(Fate(b, 3) * 3f), sent = 0;
-        while (sent < hurt && RequestRoleChange(Role.Hauler, Role.Reserve)) sent++;
-        for (int k = 0; k < sent; k++) _healing.Add(Tick + (long)(SiteTime(HealingSiteSeconds) * Config.TickRate));
-        Register.Add(new SiteEvent(SiteEventKind.RopeBroken, Tick, b, sent));
+        Register.Add(new SiteEvent(SiteEventKind.RopeBroken, Tick, b, Hurt(Role.Hauler, 1 + (int)(Fate(b, 3) * 3f))));
+    }
+
+    /// <summary>Des ouvriers blessés quittent leur métier pour la réserve, le temps de guérir. Rend leur nombre.</summary>
+    private int Hurt(Role role, int count)
+    {
+        int n = 0;
+        while (n < count && RequestRoleChange(role, Role.Reserve)) n++;
+        for (int k = 0; k < n; k++) _healing.Add(Tick + (long)(SiteTime(HealingSiteSeconds) * Config.TickRate));
+        return n;
     }
 
     /// <summary>Guérisons, et tenue du remblai chaque fois que la rampe gagne une assise.</summary>
-    private void UpdateRampFate(float dt)
+    private void UpdateRampFate()
     {
         if (Config.Monument.Ramp.Choices == null) return;
         while (_healing.Count > 0 && _healing[0] <= Tick) _healing.RemoveAt(0);
         if (Site.SlumpPending)
         {
             for (int s = 0; s < Sledges.Count; s++) if (Site.InElevatedZone(Sledges.LeadX[s], Sledges.LeadY[s]) || Site.InElevatedZone(Sledges.X[s], Sledges.Y[s])) return;
-            int lost = Site.Slump(Math.Max(0, Site.SlumpChecked - SlumpDepth));
-            Site.Rubble += lost;
+            Site.Rubble += Site.Slump(Math.Max(0, Site.SlumpChecked - SlumpDepth));
             Site.SlumpPending = false;
-            Register.Add(new SiteEvent(SiteEventKind.RampSlumped, Tick, Site.SlumpChecked, lost));
+            Register.Add(new SiteEvent(SiteEventKind.RampSlumped, Tick, Site.SlumpChecked, Hurt(Role.RampBuilder, 2 + (int)(Fate(Site.SlumpChecked, 5) * 5f))));
             return;
         }
         int h = Site.RampTarget;

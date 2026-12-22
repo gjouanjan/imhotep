@@ -408,7 +408,7 @@ public sealed partial class Simulation
         Site.PrevBoatX = Site.BoatX; Site.PrevBoatY = Site.BoatY;
 
         Site.CourseDelivered = CourseDelivered();
-        UpdateRampFate(dt);
+        UpdateRampFate();
         Dispatch();
         UpdateSledges(dt);
         for (int i = 0; i < w.Count; i++)
