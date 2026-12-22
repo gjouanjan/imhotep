@@ -16,6 +16,12 @@ public sealed class TombDecor
     private readonly List<(int x, int y)> _taken = new();
     private readonly Sprite2D _coffin;
     private int _heapLevel = -1;
+    private readonly List<Sprite2D> _donkeys = new();
+    private readonly Clip _walk = SpriteBank.Clip("ane_pack_walk");
+    private Sprite2D? _grain;
+    private Vector2 _from, _to;
+    private int _deliveries, _grainLevel = -1;
+    private float _caravan = float.PositiveInfinity;
     private bool _furnished, _coffinFlip;
     private float _time;
 
@@ -25,15 +31,32 @@ public sealed class TombDecor
         _entities = entities;
         Apron();
         _coffin = SpriteBank.NewSprite();
+        _coffin.Scale *= Size("tresor_sarcophage");
         _coffin.Visible = false;
         entities.AddChild(_coffin);
     }
 
     private static uint Hash(int x, int y) => (uint)(x * 668265263 + y * 374761393) * 2246822519u >> 7;
 
+    /// <summary>Correction de taille des objets dessinés trop grands à côté d'un homme de 1,70 m (cotes du mobilier de KV62).</summary>
+    private static float Size(string name) => name switch
+    {
+        "tresor_naos" => 1.1f,    // chapelle canope : environ 2 m
+        "tresor_anubis" => 0.62f, // coffre au chacal : 1,18 m
+        "tresor_vase" => 0.62f,   // vase d'albâtre : environ 0,65 m
+        "tresor_coffres" or "tresor_coffrets" => 0.78f,
+        "tresor_malle" => 0.85f,
+        "tresor_jarre" => 0.9f,
+        "tresor_lit" => 0.82f,    // lit : environ 1,80 m de long
+        "rock_large" => 0.6f, "rock_medium" => 0.5f, "rock_small" => 0.4f,
+        "tresor_sarcophage" => 1.1f,
+        _ => name.StartsWith("scrub") ? 0.55f : name.StartsWith("stock_beer") || name.StartsWith("stock_grain") || name.StartsWith("stock_rope") ? 0.75f : 1f,
+    };
+
     private Sprite2D Place(string name, float x, float y, float depth = 0, bool flip = false)
     {
         var s = SpriteBank.NewSprite();
+        s.Scale *= Size(name);
         Pose(s, name, x, y, depth, flip);
         _entities.AddChild(s);
         return s;
@@ -65,14 +88,19 @@ public sealed class TombDecor
 
         // Dépôt : l'abri derrière, les réserves d'huile, de plâtre et de pigments autour.
         Place("rest_shelter_2x2_idle", store.X - 1.5f, store.Y - 1.5f);
-        Place("stock_beer_1x1_lvl3", store.X + 0.6f, store.Y - 1.2f); Place("stock_grain_1x1_lvl3", store.X - 1.3f, store.Y + 0.7f);
+        Place("stock_beer_1x1_lvl3", store.X + 0.6f, store.Y - 1.2f); _grain = Place("stock_grain_1x1_lvl3", store.X - 1.3f, store.Y + 0.7f);
         Place("stock_rope_1x1_lvl2", store.X + 1.5f, store.Y - 0.6f); Place("tool_basket", store.X - 0.4f, store.Y + 1.2f);
         Animate("scribe_count_se", store.X + 1.1f, store.Y + 0.9f, 3f);
+
+        // La caravane du grain vient du bord du parvis le plus proche du dépôt, sans croiser l'entrée ni les déblais.
+        var rim = plan.Apron.Select(Center).Where(p => p.DistanceTo(store) > 3f).OrderByDescending(p => p.DistanceTo(gate) + p.DistanceTo(dump) - p.DistanceTo(store)).ToList();
+        (_from, _to) = (rim.Count > 0 ? rim[0] : store, store + new Vector2(0.4f, 0.2f));
+        for (int k = 0; k < 3; k++) { var a = Place("ane_pack_walk_e_0", _from.X, _from.Y); a.Visible = false; _donkeys.Add(a); }
 
         // Le reste du parvis, hors des chemins qui relient l'entrée, le dépôt et les déblais.
         float Path(Vector2 p, Vector2 a, Vector2 b) => p.DistanceTo(Geometry2D.GetClosestPointToSegment(p, a, b));
         var apron = new HashSet<int>(plan.Apron);
-        var free = plan.Apron.Where(c => Center(c) is var p && p.DistanceTo(dump) > 3.6f && p.DistanceTo(store) > 3.4f && Path(p, gate, dump) > 1.7f && Path(p, gate, store) > 1.7f).ToList();
+        var free = plan.Apron.Where(c => Center(c) is var p && p.DistanceTo(dump) > 3.6f && p.DistanceTo(store) > 3.4f && Path(p, gate, dump) > 1.7f && Path(p, gate, store) > 1.7f && Path(p, _from, _to) > 1.5f).ToList();
         bool Rim(int c) => !apron.Contains(c + 1) || !apron.Contains(c - 1) || !apron.Contains(c + w) || !apron.Contains(c - w);
         var tent = free.Where(c => !Rim(c)).OrderByDescending(c => Center(c).DistanceTo(gate) + Center(c).DistanceTo(store) * 0.6f).FirstOrDefault(-1);
         if (tent >= 0)
@@ -148,6 +176,7 @@ public sealed class TombDecor
             var (s, frames, fps, lift) = _loops[i];
             SpriteBank.Show(s, frames[(int)(_time * fps + i * 1.7f) % frames.Length], false, lift);
         }
+        Caravan((float)delta * Math.Min(_sim.Speed, 3));
         int level = Math.Min(_heap.Count * 4, (_sim.DumpedBaskets + 11) / 12);
         if (level != _heapLevel)
         {
@@ -161,6 +190,39 @@ public sealed class TombDecor
         }
         if (_sim.IsComplete && !_furnished) { _furnished = true; Furnish(); }
         Coffin(alpha);
+    }
+
+    /// <summary>À chaque salaire, trois ânes montent le grain au dépôt puis repartent. Aux grandes vitesses, une caravane à la fois.</summary>
+    private void Caravan(float dt)
+    {
+        if (_sim.Supply is not { } s) return;
+        int level = Math.Clamp((int)MathF.Ceiling(s.MonthsLeft(_sim.Workers.Count) / Simulation.Supply.SupplyState.GranaryMonths * 4), 0, 4);
+        if (level != _grainLevel && _grain != null)
+        {
+            _grainLevel = level;
+            _grain.Visible = level > 0;
+            if (level > 0) SpriteBank.Show(_grain, SpriteBank.Get($"stock_grain_1x1_lvl{level}"));
+        }
+        const float speed = 1.3f, unload = 2.5f, gap = 1.3f;
+        float way = _from.DistanceTo(_to), trip = 2 * way / speed + unload;
+        if (s.Deliveries != _deliveries && _caravan > trip + 3 * gap) _caravan = 0;
+        _deliveries = s.Deliveries;
+        if (_caravan > trip + 3 * gap) return;
+        _caravan += dt;
+        for (int k = 0; k < _donkeys.Count; k++)
+        {
+            float t = _caravan - k * gap;
+            _donkeys[k].Visible = t > 0 && t < trip;
+            if (!_donkeys[k].Visible) continue;
+            float there = way / speed, share = t < there ? t / there : t < there + unload ? 1 : 1 - (t - there - unload) / there;
+            // De front au dépôt, chacun à sa place.
+            var side = new Vector2(_from.Y - _to.Y, _to.X - _from.X).Normalized() * (k - 1) * 0.7f;
+            var p = _from.Lerp(_to, share) + side;
+            var d = (t < there + unload ? 1 : -1) * (_to - _from);
+            int dir = Clip.Direction(d.X, d.Y), frame = t > there && t < there + unload ? 0 : (int)(t * 8) % _walk.Length;
+            _donkeys[k].Position = Iso.ToScreen(p.X, p.Y);
+            SpriteBank.Show(_donkeys[k], _walk.Frame(dir, frame), Clip.Mirrored(dir));
+        }
     }
 
     private void Coffin(float alpha)

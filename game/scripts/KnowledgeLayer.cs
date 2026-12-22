@@ -9,6 +9,8 @@ public interface IMonumentScene
     /// <summary>Identifiant du monument, le même que dans data/monuments et data/savoir.</summary>
     string MonumentId { get; }
     bool MonumentComplete { get; }
+    /// <summary>Vrai si le chantier est repris là où on l'avait laissé.</summary>
+    bool MonumentResumed { get; }
     /// <summary>Vitesse de la simulation, 0 = pause.</summary>
     int GameSpeed { get; set; }
     /// <summary>Faux tant qu'un écran du savoir couvre le chantier.</summary>
@@ -23,6 +25,7 @@ public sealed class KnowledgeBrowser : IMonumentScene
     public KnowledgeBrowser(Action<bool> control) => _control = control;
     public string MonumentId => "";
     public bool MonumentComplete => false;
+    public bool MonumentResumed => false;
     public int GameSpeed { get; set; }
     public bool CameraControl { set => _control(value); }
 }
@@ -42,7 +45,6 @@ public partial class KnowledgeLayer : CanvasLayer
     private PantheonProgress _progress = null!;
     private PantheonScreen _pantheon = null!;
     private BriefingScreen? _briefing;
-    private Button _open = null!;
     private PanelContainer? _toast;
     private bool _demo;
     private string _handled = "";
@@ -68,10 +70,8 @@ public partial class KnowledgeLayer : CanvasLayer
             if (_progress.Completed.Count > before) _progress.SaveToFile(ProgressPath);
         }
 
-        _open = KnowledgeTheme.Button("Panthéon du savoir (P)", size: 16);
-        _open.Position = new Vector2(8, 8);
-        _open.Pressed += () => OpenPantheon();
-        AddChild(_open);
+        // La carte, la vallée et l'accueil ont leur propre bouton.
+        if (_main is not KnowledgeBrowser) SideTabs.Of(GetParent()).Add(30, "savoir", "Savoir\nhistorique", "Panthéon du savoir (P)", () => OpenPantheon());
 
         _pantheon = new PantheonScreen { Visible = false };
         _pantheon.Init(_kb, _progress);
@@ -86,11 +86,11 @@ public partial class KnowledgeLayer : CanvasLayer
             if (parts[0] == "contexte") ShowBriefing(parts.Length > 1 ? parts[1] : monument);
             else { OpenPantheon(); _pantheon.CallDeferred(PantheonScreen.MethodName.Go, parts[0], parts.Length > 1 ? parts[1] : ""); }
         }
-        else if (!automated) ShowBriefing(monument);
+        else if (!automated && !_main.MonumentResumed) ShowBriefing(monument);
     }
 
-    /// <summary>Captures sans interface : ni bouton, ni annonce.</summary>
-    public void HideHud() { _open.Visible = false; _quiet = true; }
+    /// <summary>Captures sans interface : pas d'annonce.</summary>
+    public void HideHud() => _quiet = true;
     private bool _quiet;
 
     private void ShowBriefing(string monumentId)
@@ -121,6 +121,13 @@ public partial class KnowledgeLayer : CanvasLayer
         if (monumentId.Length > 0) _pantheon.Go("monuments", monumentId);
     }
 
+    /// <summary>Ouvre le panthéon sur la frise du temps.</summary>
+    public void OpenTimeline()
+    {
+        OpenPantheon();
+        _pantheon.Go("frise", "");
+    }
+
     private void ClosePantheon()
     {
         _pantheon.Visible = false;
@@ -147,7 +154,7 @@ public partial class KnowledgeLayer : CanvasLayer
         _toast.AnchorTop = _toast.AnchorBottom = 1;
         _toast.GrowHorizontal = Control.GrowDirection.Both;
         _toast.GrowVertical = Control.GrowDirection.Begin;
-        _toast.OffsetBottom = -24;
+        _toast.OffsetTop = _toast.OffsetBottom = -(SiteDock.Tall + 20) * HudFrame.Factor(GetViewport().GetVisibleRect().Size);
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 8);
         box.AddChild(KnowledgeTheme.Label("Le panthéon du savoir s'enrichit", 24, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));

@@ -15,6 +15,9 @@ public sealed record SimConfig
     /// <summary>Connaissances à acquérir pendant le chantier ; null = chantier sans connaissances.</summary>
     public Skills.SkillCatalogue? Skills { get; init; }
 
+    /// <summary>Chantier avec vivres et calendrier de règne, si le monument donne ses dates.</summary>
+    public bool Supplied { get; init; }
+
     /// <summary>Nombre total de personnages simulés.</summary>
     public int Workers { get; init; } = 220;
     /// <summary>Répartition de départ des métiers (le reste va en réserve).</summary>

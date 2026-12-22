@@ -10,6 +10,10 @@
   "contexte": "Premier grand monument entièrement en pierre taillée. Six mastabas de taille décroissante empilés, en petits blocs de calcaire local, parés de calcaire fin de Tourah apporté par le Nil.",
   "echelle": "Un bloc du jeu mesure 5 m de côté et 3,2 m de haut, et regroupe plus d'une centaine de vraies pierres. Base de 24 × 22 blocs pour 121 × 109 m, 20 assises pour 62 m : la même échelle que Khéops, avec des ouvriers de 1,70 m.",
 
+  // Le chantier occupe une bonne part du règne (19 ans d'après le papyrus de Turin, 28 d'après les annales royales).
+  // Son début et sa durée exacts ne sont pas connus : l'an 2 et 17 ans sont une hypothèse. « duree_simulee_s » est mesurée.
+  "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 9000 },
+
   // Emprise au sol en blocs (4 blocs par tuile). Djéser est plus large d'est en ouest (121 m) que du nord au sud (109 m).
   "base": { "largeur": 24, "profondeur": 22 },
   "bloc_m": 5.007,

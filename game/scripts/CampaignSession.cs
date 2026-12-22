@@ -43,6 +43,22 @@ public static class CampaignSession
         }
     }
 
+    /// <summary>Parties rangées et partie en cours (écran d'accueil).</summary>
+    public static GameSlots Slots => new(SaveDir, ProjectSettings.GlobalizePath("user://pantheon.json"));
+
+    /// <summary>À appeler quand les fichiers de la partie ont changé : tout sera relu.</summary>
+    public static void Forget() => (_progress, CurrentMonument, JustCompleted, ProgressWasDamaged) = (null, null, null, false);
+
+    public static string NameOf(string id) => Definition.Has(id) ? Definition.Monument(id).Name : id;
+
+    /// <summary>Nombre de monuments achevés dans une partie rangée.</summary>
+    public static int CompletedIn(GameSlots.Slot slot)
+    {
+        var p = new CampaignProgress(Definition, IsPlayable);
+        string path = Path.Combine(slot.Folder, GameSlots.ProgressFile);
+        return File.Exists(path) && p.LoadFromFile(path) ? p.Completed.Count : 0;
+    }
+
     private static string SaveDir => ProjectSettings.GlobalizePath("user://saves");
     private static string ProgressPath => Path.Combine(SaveDir, "campagne.json");
     /// <summary>Fichier du chantier interrompu de ce monument.</summary>
@@ -98,6 +114,12 @@ public static class CampaignSession
         if (Progress.StateOf(id) == MonumentState.Locked || !Progress.Complete(id)) return; // essayé hors campagne : rien à enregistrer
         JustCompleted = id;
         Progress.SaveToFile(ProgressPath);
+    }
+
+    public static void ReturnHome(SceneTree tree)
+    {
+        CurrentMonument = null;
+        tree.ChangeSceneToFile(HomeScreen.ScenePath);
     }
 
     public static void ReturnToMap(SceneTree tree)

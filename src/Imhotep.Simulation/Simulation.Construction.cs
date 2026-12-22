@@ -50,7 +50,7 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ répartition des tâches
 
-    private readonly List<int>[] _idle = { new(), new(), new(), new(), new(), new() };
+    private readonly List<int>[] _idle = Enum.GetValues<Role>().Select(_ => new List<int>()).ToArray();
 
     private void Dispatch()
     {
@@ -1104,9 +1104,14 @@ public sealed partial class Simulation
     /// <summary>Explique au joueur pourquoi un bloc n'arrive pas ou pourquoi une phase est bloquée (§8.5).</summary>
     private void RefreshDiagnostics()
     {
-        var d = Diagnostics;
-        d.Clear();
+        Diagnostics.Clear();
         if (IsComplete) return;
+        DiagnoseSite(Diagnostics);
+        DiagnoseSupply(Diagnostics);
+    }
+
+    private void DiagnoseSite(List<string> d)
+    {
         var w = Workers;
         int idleHaulers = 0, idleMasons = 0, builders = 0, waitingRubble = 0, quarrymen = 0;
         for (int i = 0; i < w.Count; i++)

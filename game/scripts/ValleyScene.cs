@@ -110,6 +110,7 @@ public partial class ValleyScene : Node2D
         menu.AddThemeConstantOverride("separation", 4);
         tools.AddChild(menu);
         Button(menu, "Carte d'Égypte (M)", () => CampaignSession.ReturnToMap(GetTree()));
+        Button(menu, "Menu principal", () => CampaignSession.ReturnHome(GetTree()));
         Button(menu, "Panthéon du savoir (P)", () => _knowledge.OpenPantheon());
         Button(menu, "Toute la vallée", Overview);
         Button(menu, "Plans souterrains (T)", () => _plans.Visible = !_plans.Visible);
@@ -118,10 +119,10 @@ public partial class ValleyScene : Node2D
 
         var credits = new Label { Text = string.Join("\n", _map.Sources) + "\nStrates, ravines et sentiers dessinés pour le jeu.", Theme = MapStyle.Theme, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = Control.MouseFilterEnum.Ignore };
         credits.AnchorLeft = credits.AnchorRight = 1;
-        credits.OffsetLeft = -262; credits.OffsetRight = -14; credits.OffsetTop = 330;
+        credits.OffsetLeft = -262; credits.OffsetRight = -14; credits.OffsetTop = 370;
         credits.AddThemeFontSizeOverride("font_size", 14);
         credits.AddThemeColorOverride("font_color", new Color("f3e3c2"));
-        credits.AddThemeColorOverride("font_outline_color", TombUi.Ink);
+        credits.AddThemeColorOverride("font_outline_color", MapStyle.Text);
         credits.AddThemeConstantOverride("outline_size", 5);
         layer.AddChild(credits);
         Select(-1, false);
@@ -317,13 +318,13 @@ public partial class ValleyScene : Node2D
             // Flèche du nord : la vue est tournée, le nord n'est pas en haut.
             var (nx, ny) = v._map.Project(1, 0, 0);
             var north = new Vector2(nx, ny).Normalized();
-            var foot = new Vector2(Size.X - 110, 280);
+            var foot = new Vector2(Size.X - 110, 322);
             var tip = foot + north * 26;
             var side0 = north.Orthogonal() * 8;
-            DrawCircle(foot, 34, new Color(TombUi.Ink, 0.75f));
+            DrawCircle(foot, 34, new Color(MapStyle.Text, 0.75f));
             DrawLine(foot - north * 22, tip, new Color("f3e3c2"), 3);
             DrawColoredPolygon(new[] { tip, tip - north * 14 + side0, tip - north * 14 - side0 }, new Color("f2c230"));
-            DrawStringOutline(font, foot + new Vector2(38, 5), "Nord", HorizontalAlignment.Left, -1, 18, 6, TombUi.Ink);
+            DrawStringOutline(font, foot + new Vector2(38, 5), "Nord", HorizontalAlignment.Left, -1, 18, 6, MapStyle.Text);
             DrawString(font, foot + new Vector2(38, 5), "Nord", HorizontalAlignment.Left, -1, 18, new Color("f3e3c2"));
             // Une étiquette ne recouvre jamais une porte.
             foreach (var t in v._map.Tombs)
@@ -343,7 +344,7 @@ public partial class ValleyScene : Node2D
                 var color = done ? new Color("35b7b0") : t.Buildable ? new Color("f2c230") : new Color("f3e3c2");
                 float r = t.Buildable ? 6 : 3.5f;
                 // De près, la porte dessinée suffit ; de loin, une pastille la remplace.
-                if (zoom < 0.8f) { DrawCircle(p, r + 2, TombUi.Ink); DrawCircle(p, r, color); }
+                if (zoom < 0.8f) { DrawCircle(p, r + 2, MapStyle.Text); DrawCircle(p, r, color); }
                 if (rank == 0) DrawArc(p, 13, 0, Mathf.Tau, 24, new Color("fff3d6"), 3);
                 if (rank == 3 && zoom < 1.6f) continue;
                 string text = rank < 2 ? $"{t.Number}  {t.Occupant}" : t.Buildable && zoom >= 0.9f ? $"{t.Number} {King(t)}" : t.Number;
@@ -359,7 +360,7 @@ public partial class ValleyScene : Node2D
                     spot = 0; // de près, une tombe à construire garde toujours son nom
                 }
                 taken.Add(Box(spots[spot]));
-                DrawStringOutline(font, p + spots[spot], text, HorizontalAlignment.Left, -1, size, 6, TombUi.Ink);
+                DrawStringOutline(font, p + spots[spot], text, HorizontalAlignment.Left, -1, size, 6, MapStyle.Text);
                 DrawString(font, p + spots[spot], text, HorizontalAlignment.Left, -1, size, color);
             }
         }

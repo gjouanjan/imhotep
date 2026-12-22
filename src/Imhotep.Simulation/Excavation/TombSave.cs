@@ -3,13 +3,14 @@ using Imhotep.Simulation.Agents;
 using Imhotep.Simulation.Core;
 using Imhotep.Simulation.Monuments;
 using Imhotep.Simulation.Save;
+using Imhotep.Simulation.Supply;
 
 namespace Imhotep.Simulation.Excavation;
 
 /// <summary>Sauvegarde d'un chantier de tombe, dans la même enveloppe vérifiée que <see cref="SaveSystem"/>.</summary>
 public static class TombSave
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
     private static readonly byte[] Magic = "IMHV"u8.ToArray();
 
     public static void SaveToFile(TombSimulation sim, string path) => SaveSystem.WriteAtomic(Serialize(sim), path);
@@ -23,6 +24,10 @@ public static class TombSave
         using (var w = new BinaryWriter(ms)) Write(sim, w);
         return Convert.ToHexString(SHA256.HashData(ms.ToArray()));
     }
+
+    /// <summary>Les premières sauvegardes faisaient marcher les ouvriers à 8 km/h : ils reprennent un pas normal.</summary>
+    private static float Pace(float saved) =>
+        saved < 1.6f ? saved : TombSimulation.WalkMin + (saved - 2f) / 0.6f * TombSimulation.WalkSpread;
 
     private static void Write(TombSimulation s, BinaryWriter w)
     {
@@ -45,6 +50,11 @@ public static class TombSave
             w.Write(left);
             for (int p = a.PathPos[i]; p < a.Path[i].Count; p++) w.Write(a.Path[i][p]);
         }
+        // Version 2 : vivres et calendrier.
+        w.Write(s.Supply != null);
+        if (s.Supply == null) return;
+        w.Write(s.OnStrike); w.Write(s.Supply.ShortageYear);
+        s.Supply.Write(w);
     }
 
     private static TombSimulation Read(BinaryReader r, int version)
@@ -71,11 +81,17 @@ public static class TombSave
         for (int i = 0; i < a.Count; i++)
         {
             a.X[i] = a.PrevX[i] = r.ReadSingle(); a.Y[i] = a.PrevY[i] = r.ReadSingle(); a.Z[i] = a.PrevZ[i] = r.ReadSingle();
-            a.Speed[i] = r.ReadSingle(); a.Facing[i] = r.ReadSByte();
+            a.Speed[i] = Pace(r.ReadSingle()); a.Facing[i] = r.ReadSByte();
             a.Role[i] = (Role)r.ReadByte(); a.State[i] = (WorkerState)r.ReadByte(); a.Timer[i] = r.ReadSingle(); a.Carry[i] = r.ReadInt32(); a.Task[i] = r.ReadInt32();
             a.PendingRole[i] = r.ReadByte(); s.Supplies[i] = r.ReadByte();
             int left = r.ReadInt32();
             for (int p = 0; p < left; p++) a.Path[i].Add(r.ReadInt32());
+        }
+        if (version >= 2 && r.ReadBoolean())
+        {
+            s.OnStrike = r.ReadBoolean();
+            int shortage = r.ReadInt32();
+            s.Supply = SupplyState.Read(r, Diet.Village, shortage);
         }
         return s;
     }

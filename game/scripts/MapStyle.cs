@@ -8,8 +8,7 @@ public static class MapStyle
     public static readonly Color Papyrus = new("e6d5b8"), PapyrusLight = new("f3e7cd"), Ink = new("4a3728"), Text = new("2b1f16");
     public static readonly Color Gold = new("e5b54d"), Green = new("3f7a3b"), Red = new("b83227"), Lapis = new("1f3f6d"), Faded = new("6b543c");
 
-    /// <summary>Police des titres ; ses chiffres se lisent mal, le reste de l'interface utilise Jersey 15.</summary>
-    public static Font TitleFont => GD.Load<Font>("res://assets/polices/PixelifySans.ttf");
+    public static Font TitleFont => WoodStyle.Plain("Titre");
 
     public static readonly Color GoldLight = new("f7d88a"), Sand = new("d9c08d"), Dim = new("a89780");
     private const string Frames = "res://assets/carte/habillage/";
@@ -61,7 +60,7 @@ public static class MapStyle
 
     private static Theme Create()
     {
-        var t = new Theme { DefaultFont = GD.Load<Font>("res://assets/polices/Jersey15.ttf"), DefaultFontSize = 20 };
+        var t = new Theme { DefaultFont = WoodStyle.Plain("Titre"), DefaultFontSize = 18 };
         t.SetColor("font_color", "Label", Text);
         t.SetStylebox("panel", "PanelContainer", Box(new Color(Papyrus, 0.95f), Ink, 2, 12));
         t.SetStylebox("normal", "Button", Box(PapyrusLight, Ink, 2, 6));

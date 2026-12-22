@@ -1,26 +1,36 @@
-using System.Text;
 using Godot;
 using Imhotep.Simulation.Agents;
 using Imhotep.Simulation.Construction;
+using Imhotep.Simulation.Monuments;
+using Imhotep.Simulation.Supply;
+using Imhotep.Simulation.World;
 
 namespace Imhotep.Game;
 
 /// <summary>
-/// Panneau du chantier (§12) : phase en cours, avancement par assise, rampe, stocks, transport,
-/// « pourquoi ça bloque » (§8.5) et répartition des ouvriers par métier (le joueur organise son chantier).
-/// En bas à gauche, la fiche du bloc sélectionné (clic gauche sur un bloc).
+/// Interface du chantier (§12), d'après le rendu de Guillaume : stocks et temps en haut, onglets à gauche, panneau du bas
+/// à trois pages (construction, logistique, ouvriers) et « pourquoi ça bloque » (§8.5). La fiche du bloc choisi se pose à droite.
 /// </summary>
 public partial class ConstructionHud : CanvasLayer
 {
     private Main _main = null!;
-    private Label _title = null!, _place = null!, _phase = null!, _phaseDesc = null!, _course = null!, _details = null!, _why = null!, _speed = null!;
-    private ProgressBar _progress = null!;
+    private Label _bannerText = null!;
+    private TopBar _top = null!;
+    private HudFrame _frame = null!;
+    private SiteDock _dock = null!;
+    private (ProgressBar Bar, Label Value) _whole, _courseGauge, _rampGauge;
+    private readonly List<Label> _stones = new();
+    private Label _ramp = null!, _quarry = null!, _boat = null!, _quay = null!, _crews = null!, _reserve = null!, _granary = null!;
+    private Label? _rubble;
+    private RationChoice? _rations;
+    private readonly List<Label> _paces = new();
     private PanelContainer _inspector = null!;
     private Label _inspectorText = null!;
     private PanelContainer _banner = null!;
-    private readonly Dictionary<Role, Label> _roleCounts = new();
+    private readonly List<(Role Role, SiteDock.Crew Row)> _roles = new();
+    private int[] _materialTotal = Array.Empty<int>();
+    private MonumentPlan? _counted;
     private double _refresh;
-    private bool _whyAlert = true;
     private Simulation.Simulation? _doneSim;
     private const double AnnounceSeconds = 14;
     private Simulation.Simulation? _stageSim;
@@ -32,102 +42,130 @@ public partial class ConstructionHud : CanvasLayer
 
     public void Init(Main main) => _main = main;
 
+    /// <summary>Haut du panneau du bas, dans le cadre de l'interface : les fiches se posent au-dessus.</summary>
+    public float DockTop => _dock.Visible ? _dock.Position.Y : _frame.Size.Y;
+
+    /// <summary>Montre ou cache toute l'interface du chantier : bandeau, onglets, mini-carte et panneaux.</summary>
+    public void SetShown(bool on) => Visible = _top.Visible = SideTabs.Of(_main).Visible = MiniMap.Of(_main).Visible = on;
+
+    public void ShowPage(string name) => _dock.Show(name);
+    public void ToggleDock() => _dock.ToggleLast();
+
+    private static int Used(int[] slots) => slots.Count(v => v >= 0);
+
+    private static string StoneIcon(string key) => key.Contains("granit") ? "granit" : key.Contains("tourah") ? "calcaire_fin" : "calcaire";
+
+    /// <summary>Nom court d'une pierre, d'après sa carrière : Saqqara, Gizeh, Tourah ; le granit garde le sien.</summary>
+    private static string StoneName(string name) => name.Contains("ranit") ? "Granit" : name[(name.LastIndexOf(' ') + 1)..];
+
+    /// <summary>Blocs d'un matériau qui attendent à la carrière, au quai ou à l'entrepôt.</summary>
+    private int InStock(int material)
+    {
+        var site = _main.Sim.Site;
+        int n = 0;
+        foreach (var slots in new[] { site.QuarrySlotBlock, site.QuaySlotBlock, site.YardSlotBlock })
+            foreach (int b in slots) if (b >= 0 && _main.Sim.Blocks.Material[b] == material) n++;
+        return n;
+    }
+
     public override void _Ready()
     {
-        var panel = TombUi.Scroll();
-        panel.AnchorLeft = panel.AnchorRight = 1;
-        panel.GrowHorizontal = Control.GrowDirection.Begin;
-        panel.OffsetLeft = panel.OffsetRight = -8;
-        panel.OffsetTop = 8;
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 2);
-        panel.AddChild(box);
-        AddChild(panel);
+        var plan = _main.Sim.Plan;
+        _top = new TopBar { Timeline = () => _main.OpenTimeline(), Menu = SiteMenu.Of(_main).Toggle };
+        AddChild(_top);
+        _top.SetReign(TopBar.Reign(plan.Definition.Id));
+        if (_main.Sim.Supply != null)
+        {
+            string per = "Une ration ordinaire : dix pains et deux cruches de bière par jour.";
+            _top.AddStock("grain", "Sacs de grain au grenier, d'environ 48 litres.\nIl en arrive au début de chaque mois, plus ou moins selon la dernière récolte.", () => TopBar.Count(_main.Sim.Supply!.Grain));
+            _top.AddStock("pain", $"Pains cuits. {per}", () => TopBar.Count(_main.Sim.Supply!.Bread));
+            _top.AddStock("tool_water_jar", $"Cruches de bière. {per}", () => TopBar.Count(_main.Sim.Supply!.Beer));
+        }
+        for (int m = 0; m < plan.MaterialKeys.Count; m++)
+        {
+            int material = m;
+            _top.AddStock(StoneIcon(plan.MaterialKeys[m]), $"{plan.Material(m).Name} : blocs en attente à la carrière, au quai ou à l'entrepôt", () => InStock(material).ToString());
+        }
+        if (_main.Sim.Supply == null) _top.AddStock("stock_rubble_1x1_lvl3", "Paniers de gravats pour la rampe", () => _main.Sim.Site.Rubble.ToString());
+        if (_main.Sim.Supply == null) _top.AddStock("sledge_empty", "Traîneaux en mission", () => $"{Enumerable.Range(0, _main.Sim.Sledges.Count).Count(k => _main.Sim.Sledges.Job[k] != SledgeJob.None)} / {_main.Sim.Sledges.Count}");
+        _top.AddStock("ouvriers", "Ouvriers affectés à un métier, sur l'ensemble du chantier", () => $"{_main.Sim.Workers.Count - _main.Sim.CountRole(Role.Reserve)} / {_main.Sim.Workers.Count}");
+        _top.SetClock(() => _main.Sim.Date?.MonthText ?? TopBar.Duration(_main.Sim.SiteSeconds), _main.Sim.SpeedLevels, () => _main.Sim.Speed, v => _main.Sim.Speed = v);
 
-        _title = TombUi.Title(box, "");
-        _place = TombUi.Label(box, 17, wrap: true);
-        _phase = TombUi.Label(box, 20, wrap: true);
-        _phaseDesc = TombUi.Label(box, 17, wrap: true);
-        _progress = TombUi.Progress(box);
-        _course = TombUi.Label(box, 18, wrap: true);
-        _details = TombUi.Label(box, 18, wrap: true);
-        var whyTitle = TombUi.Label(box, 18);
-        whyTitle.Text = "Pourquoi ça ralentit ?";
-        _why = TombUi.Label(box, 17, wrap: true);
-        _why.AddThemeColorOverride("font_color", TombUi.Alert);
+        _top.ClockTip = () => $"{(_main.Sim.Date is { } d ? $"{d.SeasonName} : {d.SeasonText}. Jour {d.Day}.\n" : "")}Durée du chantier : {TopBar.Duration(_main.Sim.SiteSeconds)}";
 
-        box.AddChild(new HSeparator());
-        var orgTitle = TombUi.Label(box, 19);
-        orgTitle.Text = "Organisation du chantier";
-        var grid = new GridContainer { Columns = 5 };
-        grid.AddThemeConstantOverride("h_separation", 8);
-        box.AddChild(grid);
-        AddRoleRow(grid, Role.Reserve, false);
-        foreach (var r in Assignable) AddRoleRow(grid, r, true);
-        var hint = TombUi.Label(box, 16, wrap: true);
-        hint.Text = "− / + : renvoyer un ouvrier en réserve ou en recruter un. Clic gauche sur un bloc : sa fiche.";
+        _frame = HudFrame.On(this);
+        _dock = new SiteDock();
+        _frame.AddChild(_dock);
+        _dock.SetPicture(plan.Definition.Id);
 
-        _speed = new Label { Theme = MapStyle.Theme, Position = new Vector2(0, 8), HorizontalAlignment = HorizontalAlignment.Center };
-        _speed.AnchorLeft = 0.5f; _speed.AnchorRight = 0.5f;
-        _speed.OffsetLeft = -120; _speed.OffsetRight = 120;
-        _speed.AddThemeFontSizeOverride("font_size", 24);
-        _speed.AddThemeColorOverride("font_color", new Color("fff3d6"));
-        _speed.AddThemeColorOverride("font_outline_color", TombUi.Ink);
-        _speed.AddThemeConstantOverride("outline_size", 6);
-        AddChild(_speed);
+        var build = _dock.Page("construction");
+        var progress = SiteDock.Column(build, "Suivi des progrès", 200);
+        _whole = SiteDock.Gauge(progress, "echafaudage", "or", "Ensemble du monument");
+        _courseGauge = SiteDock.Gauge(progress, "ciseau", "verte", "Assise en cours : blocs posés");
+        _rampGauge = SiteDock.Gauge(progress, "stock_rubble_1x1_lvl3", "bleue", "Rampe : assise desservie, sur l'assise à atteindre");
+        var teams = SiteDock.Column(build, "Affectation des ouvriers", 214);
+        foreach (var r in new[] { Role.Quarryman, Role.Hauler, Role.Mason }) AddCrew(teams, r, false);
+        var stones = SiteDock.Column(build, "Blocs posés", 208);
+        for (int m = 0; m < Math.Min(3, plan.MaterialKeys.Count); m++)
+            _stones.Add(SiteDock.Entry(stones, StoneIcon(plan.MaterialKeys[m]), StoneName(plan.Material(m).Name), plan.TotalBlocks > 9999 ? 112 : 84));
+        if (plan.MaterialKeys.Count < 3) _paces.Add(SiteDock.Entry(stones, "construction", "Par minute", 84));
+
+        var logistics = _dock.Page("logistique");
+        bool fed = _main.Sim.Supply != null;
+        int wide = fed ? 204 : 325, value = fed ? 104 : 130;
+        var supply = SiteDock.Column(logistics, "Approvisionnement", wide);
+        _quarry = SiteDock.Entry(supply, "logistique", fed ? "Carrière" : "Fronts de carrière", value);
+        _boat = SiteDock.Entry(supply, "boat_cargo_sail_e", fed ? "Bateau" : plan.Wrap != null ? "Bateau (Tourah, Assouan)" : "Bateau de Tourah", value);
+        _quay = SiteDock.Entry(supply, "calcaire", fed ? "Quai" : "Places au quai", value);
+        var haul = SiteDock.Column(logistics, "Transport", wide);
+        _crews = SiteDock.Entry(haul, "corde", fed ? "Attelages" : "Équipages complets", value);
+        _ramp = SiteDock.Entry(haul, "stock_rubble_1x1_lvl3", "Rampe", value);
+        if (fed) _rubble = SiteDock.Entry(haul, "tool_basket", "Gravats", value);
+        else _paces.Add(SiteDock.Entry(haul, "construction", "Pose par minute", value));
+        if (fed)
+        {
+            var food = SiteDock.Column(logistics, "Vivres", 236);
+            AddCrew(food, Role.Baker, false);
+            _granary = SiteDock.Entry(food, "grain", "Au grenier", 118);
+            _rations = new RationChoice(food, _main.Sim.Supply!, () => _refresh = 0);
+        }
+
+        var people = _dock.Page("ouvriers");
+        var left = SiteDock.Column(people, "Carrière et transport", 325);
+        foreach (var r in new[] { Role.Quarryman, Role.Hauler, Role.RampBuilder }) AddCrew(left, r, true);
+        var right = SiteDock.Column(people, "Pose et creusement", 325);
+        foreach (var r in new[] { Role.Mason, Role.Digger }) AddCrew(right, r, true);
+        _reserve = SiteDock.Entry(right, "ouvriers", "Réserve, au camp", 130);
+
+        SideTabs.Of(_main).AddPages(_dock,
+            (0, "construction", "Construction", "Avancement, équipes et blocs", "construction"),
+            (1, "logistique", "Logistique", "Carrière, bateau, quai, traîneaux et rampe", "logistique"),
+            (2, "buste_ouvrier", "Ouvriers", "Répartir les ouvriers entre les métiers", "ouvriers"));
 
         _inspector = TombUi.Panel();
-        _inspector.AnchorTop = _inspector.AnchorBottom = 1;
-        _inspector.GrowVertical = Control.GrowDirection.Begin;
-        _inspector.OffsetTop = _inspector.OffsetBottom = -8; _inspector.OffsetLeft = 8;
         _inspector.CustomMinimumSize = new Vector2(360, 0);
-        _inspectorText = TombUi.Label(_inspector, 18);
+        _inspectorText = TombUi.Label(_inspector, 17);
         _inspector.Visible = false;
-        AddChild(_inspector);
-
-        _banner = TombUi.Panel();
-        _banner.AnchorLeft = _banner.AnchorRight = 0.5f;
-        _banner.OffsetTop = _banner.OffsetBottom = 48;
-        _banner.GrowHorizontal = Control.GrowDirection.Both;
-        var bannerText = TombUi.Label(_banner, 27);
-        bannerText.HorizontalAlignment = HorizontalAlignment.Center;
-        bannerText.CustomMinimumSize = new Vector2(620, 0);
-        bannerText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        bannerText.Name = "Texte";
-        _banner.Visible = false;
-        AddChild(_banner);
+        _frame.AddChild(_inspector);
+        _banner = TombUi.Banner(_frame, out _bannerText);
     }
 
-    private void AddRoleRow(GridContainer grid, Role role, bool buttons)
-    {
-        TombUi.Face(grid, role);
-        var name = TombUi.Label(grid, 18);
-        name.Text = WorkerStore.RoleLabel(role);
-        name.CustomMinimumSize = new Vector2(100, 0);
-        var count = TombUi.Label(grid, 18);
-        count.CustomMinimumSize = new Vector2(66, 0);
-        _roleCounts[role] = count;
-        if (!buttons)
-        {
-            grid.AddChild(new Control());
-            grid.AddChild(new Control());
-            return;
-        }
-        TombUi.Button(grid, " − ", () => { _main.Sim.RequestRoleChange(role, Role.Reserve); _refresh = 0; }).TooltipText = "Renvoyer un ouvrier en réserve";
-        TombUi.Button(grid, " + ", () => { _main.Sim.RequestRoleChange(Role.Reserve, role); _refresh = 0; }).TooltipText = "Affecter un ouvrier de la réserve";
-    }
+    private void AddCrew(Control parent, Role role, bool named) =>
+        _roles.Add((role, new SiteDock.Crew(parent, role, WorkerStore.RoleLabel(role), named, wanted => Assign(role, wanted))));
 
-    /// <summary>Durée du chantier, comptée telle quelle : « 2 h 05 min », ou « 4 min 12 s » la première heure.</summary>
-    public static string Duration(double seconds)
+    /// <summary>Prend ou rend des ouvriers à la réserve ; ceux qui sont occupés changent de poste dès qu'ils ont fini.</summary>
+    private void Assign(Role role, int wanted)
     {
-        int t = (int)seconds;
-        return t >= 3600 ? $"{t / 3600} h {t / 60 % 60:00} min" : $"{t / 60} min {t % 60:00} s";
+        var sim = _main.Sim;
+        int now = sim.CountRole(role) - sim.PendingFor(role);
+        for (; now < wanted && sim.RequestRoleChange(Role.Reserve, role); now++) { }
+        for (; now > Math.Max(0, wanted) && sim.RequestRoleChange(role, Role.Reserve); now--) { }
+        _refresh = 0;
     }
 
     public override void _Process(double delta)
     {
         var sim = _main.Sim;
-        _speed.Text = sim.Speed == 0 ? "⏸ Pause" : $"Vitesse ×{sim.Speed} (touches 1 à {sim.SpeedLevels.Length})   ·   {Duration(sim.SiteSeconds)}";
         _refresh -= delta;
         if (_refresh > 0) return;
         _refresh = 0.25;
@@ -135,75 +173,87 @@ public partial class ConstructionHud : CanvasLayer
         var site = sim.Site;
         var plan = sim.Plan;
         var def = plan.Definition;
-        _title.Text = def.Name;
-        _place.Text = $"{def.Location} · {def.Period} · architecte : {def.Architect}";
         var (pi, phase) = sim.CurrentPhase();
-        _phase.Text = $"Phase {pi + 1}/{def.Phases.Count} : {phase.Name}";
-        _phaseDesc.Text = phase.Description;
-        _progress.Value = (double)sim.Blocks.PlacedCount / sim.Blocks.Count;
         int k = Math.Min(site.CurrentCourse, plan.Courses.Count - 1);
-        _course.Text = site.AllPlaced
-            ? sim.Polishing ? $"Parement taillé en biais : {plan.Layers - 1 - sim.PolishLayer}/{plan.Layers} assises, du sommet vers la base."
-                : $"Toutes les assises sont posées ({sim.Blocks.Count} blocs)."
-            : $"Assise {plan.Courses[k].Layer + 1}/{plan.Stages[site.CurrentStage].Count}{(def.Smooth ? "" : $" (gradin {plan.Courses[k].Step + 1})")} : {site.PlacedPerCourse[k]}/{plan.Courses[k].Count} blocs posés";
+        _dock.SetTitle($"Chantier : {def.Name} (phase {pi + 1}/{def.Phases.Count} : {phase.Name})");
+        _whole.Bar.Value = (double)sim.Blocks.PlacedCount / sim.Blocks.Count;
+        _whole.Value.Text = $"{Math.Floor(_whole.Bar.Value * 100):0} %";
+        _courseGauge.Bar.Value = site.AllPlaced ? 1 : (double)site.PlacedPerCourse[k] / plan.Courses[k].Count;
+        _courseGauge.Value.Text = site.AllPlaced ? "Posé" : $"{site.PlacedPerCourse[k]} / {plan.Courses[k].Count}";
+        _courseGauge.Value.TooltipText = _courseGauge.Bar.GetParent<Control>().TooltipText = site.AllPlaced
+            ? sim.Polishing ? $"Parement taillé en biais : {plan.Layers - 1 - sim.PolishLayer}/{plan.Layers} assises, du sommet vers la base" : "Toutes les assises sont posées"
+            : $"Assise {plan.Courses[k].Layer + 1} sur {plan.Stages[site.CurrentStage].Count}{(def.Smooth ? "" : $", gradin {plan.Courses[k].Step + 1}")} : blocs posés";
 
-        int busySledges = 0, crewed = 0;
-        for (int s = 0; s < sim.Sledges.Count; s++)
+        if (_counted != plan)
         {
-            if (sim.Sledges.Job[s] != SledgeJob.None) busySledges++;
-            if (sim.Sledges.CrewCount(s) == sim.Sledges.Size[s]) crewed++;
+            _counted = plan;
+            _materialTotal = new int[plan.MaterialKeys.Count];
+            foreach (byte m in sim.Blocks.Material) _materialTotal[m]++;
         }
-        int Used(int[] a) => a.Count(v => v >= 0);
+        var placed = new int[_materialTotal.Length];
+        for (int b = 0; b < sim.Blocks.Count; b++) if (sim.Blocks.State[b] is BlockState.Placed or BlockState.Finished) placed[sim.Blocks.Material[b]]++;
+        for (int m = 0; m < _stones.Count; m++) _stones[m].Text = $"{placed[m]:# ##0} / {_materialTotal[m]:# ##0}".Trim();
+
+        int crewed = 0;
+        for (int s = 0; s < sim.Sledges.Count; s++)
+            if (sim.Sledges.CrewCount(s) == sim.Sledges.Size[s]) crewed++;
         string boat = site.Boat switch
         {
-            BoatState.Away => site.BoatCargo.Count > 0 ? "en route" : $"prochain départ dans {Math.Max(0, site.BoatTimer):F0} s",
-            BoatState.Arriving => $"arrive ({site.BoatCargo.Count} blocs à bord)",
-            BoatState.Docked => $"à quai, déchargement ({site.BoatCargo.Count} à bord)",
+            BoatState.Away => site.BoatCargo.Count > 0 ? "en route" : $"départ dans {TopBar.Duration(Math.Max(0, site.BoatTimer) * sim.RealTimeRatio)}",
+            BoatState.Arriving => $"arrive ({site.BoatCargo.Count} blocs)",
+            BoatState.Docked => $"à quai ({site.BoatCargo.Count} à bord)",
             _ => "repart à vide",
         };
         int served = site.RampServedCourse();
-        string ramp = site.RampColumns == 0 ? "aucune (une seule assise)"
-            : site.AllPlaced ? (site.RampHasFill() ? $"démontage en cours ({site.RampFillUnits()} unités de gravats restantes)" : "démontée")
-            : site.RampRemoval ? $"démontage ({site.RampFillUnits()} unités restantes)"
-            : $"dessert l'assise {served + 1}, objectif {Math.Max(site.RampTarget, plan.Wrap != null ? plan.Courses[k].Layer + (site.CourseDelivered ? 1 : 0) : 0) + 1}";
-        _details.Text =
-            $"Rampe : {ramp}\n" +
-            $"Gravats au tas : {site.Rubble} paniers\n" +
-            $"Carrière : {Used(site.QuarrySlotBlock)}/{site.QuarrySlots.Count} fronts occupés · Entrepôt : {Used(site.YardSlotBlock)}/{site.YardSlots.Count}\n" +
-            $"{(plan.Wrap != null ? "Bateau de Tourah et d'Assouan" : "Bateau de Tourah")} : {boat} · Quai : {Used(site.QuaySlotBlock)}/{site.QuaySlots.Count}\n" +
-            $"Traîneaux : {busySledges} en mission, {crewed}/{sim.Sledges.Count} avec équipage\n" +
-            $"Rythme : {sim.PlacementsLastMinute} blocs posés par minute de jeu";
-        _why.Text = sim.Diagnostics.Count == 0 ? (sim.IsComplete ? "Chantier terminé." : "Rien à signaler : le chantier tourne.") : "• " + string.Join("\n• ", sim.Diagnostics);
-
-        foreach (var (role, label) in _roleCounts)
+        int goal = Math.Max(site.RampTarget, plan.Wrap != null ? plan.Courses[k].Layer + (site.CourseDelivered ? 1 : 0) : 0) + 1;
+        bool noRamp = site.RampColumns == 0, removal = site.AllPlaced || site.RampRemoval;
+        _ramp.Text = noRamp ? "aucune" : removal ? site.RampHasFill() ? $"démontage ({site.RampFillUnits()})" : "démontée" : $"assise {served + 1} sur {goal}";
+        _rampGauge.Bar.Value = noRamp || removal ? 0 : Math.Min(1, (served + 1.0) / goal);
+        _rampGauge.Value.Text = noRamp ? "Aucune" : removal ? site.RampHasFill() ? "Retrait" : "Retirée" : $"{served + 1} / {goal}";
+        if (sim.Supply is { } food)
         {
-            int n = sim.CountRole(role), pending = sim.PendingFor(role);
-            label.Text = pending > 0 ? $"{n} (−{pending})" : n.ToString();
+            var date = food.Date;
+            _top.SetReign(TopBar.Reign(def.Id, date.Year), $"{def.Period}\nLes années se comptaient par règne. \nSous l'Ancien Empire, on les nommait souvent d'après le recensement du bétail,\ntenu tous les deux ans : {date.CountText}.\nLa place du chantier dans le règne est une hypothèse.");
+            _granary.Text = $"{food.MonthsLeft(sim.Workers.Count):0.0} mois".Replace('.', ',');
+            _granary.TooltipText = $"Dernière livraison : {food.LastDelivery:0} sacs. Le grenier contient au plus {SupplyState.GranaryMonths:0} mois de grain.\nAllure du travail : {food.Vigor * 100:0} %.";
+            _rations?.Mark(food.Ration);
+        }
+        _quarry.Text = $"{Used(site.QuarrySlotBlock)} / {site.QuarrySlots.Count}";
+        _boat.Text = sim.Supply == null ? boat : boat.Replace(" à bord", "").Replace(" blocs", "").Replace("départ dans", "dans");
+        _boat.TooltipText = "Bateau : " + boat;
+        _quay.Text = $"{Used(site.QuaySlotBlock)} / {site.QuaySlots.Count}";
+        _crews.Text = $"{crewed} / {sim.Sledges.Count}";
+        if (_rubble != null) (_rubble.Text, _rubble.TooltipText) = ($"{site.Rubble} paniers", "Paniers de gravats au tas, pour élever la rampe et mener des essais");
+        _whole.Value.TooltipText = $"{sim.PlacementsLastMinute} blocs posés dans la dernière minute";
+        foreach (var p in _paces) p.Text = sim.PlacementsLastMinute.ToString();
+        _dock.SetChallenge(sim.Diagnostics, phase.Name, phase.Description);
+
+        int reserve = sim.CountRole(Role.Reserve);
+        _reserve.Text = reserve.ToString();
+        foreach (var (role, row) in _roles)
+        {
+            int pending = sim.PendingFor(role), n = sim.CountRole(role) - pending;
+            row.Update(n, role == Role.Baker ? Math.Max(n, sim.Workers.Count / 8) : sim.Workers.Count, role == Role.Baker && sim.Supply != null ? $"Boulangers et brasseurs : il en faut {sim.Supply.BakersNeeded(sim.Workers.Count)} pour ces rations" : pending > 0 ? $"{pending} en train de changer de poste" : WorkerStore.RoleLabel(role));
         }
 
         int sel = _main.Logistics.SelectedBlock;
         _inspector.Visible = sel >= 0;
+        TombUi.AboveDock(_inspector, DockTop);
         if (sel >= 0) _inspectorText.Text = sim.DescribeBlock(sel);
 
         bool complete = sim.IsComplete;
-        bool alert = sim.Diagnostics.Count > 0;
-        if (alert != _whyAlert) // changer un thème relance la mise en page : seulement si nécessaire
-        {
-            _whyAlert = alert;
-            _why.AddThemeColorOverride("font_color", alert ? TombUi.Alert : TombUi.Ink);
-        }
         // Le roi voit plus grand : le nouveau projet est annoncé quelques secondes.
         if (_stageSim != sim) { _stageSim = sim; _stage = site.CurrentStage; _announce = 0; }
         else if (site.CurrentStage != _stage)
         {
             _stage = site.CurrentStage;
             _announce = AnnounceSeconds;
-            _banner.GetNode<Label>("Texte").Text = $"Nouveau projet : {plan.StageName(_stage)}\n{plan.StageAnnouncement(_stage)}";
+            _bannerText.Text = $"Nouveau projet : {plan.StageName(_stage)}\n{plan.StageAnnouncement(_stage)}";
         }
         _announce -= 0.25;
         _banner.Visible = (complete || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
         if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = (float)sim.SiteSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
-            _banner.GetNode<Label>("Texte").Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {Duration(_doneAt)} de chantier.";
+            _bannerText.Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {TopBar.Duration(_doneAt)} de chantier.";
     }
 }
