@@ -22,14 +22,24 @@ Validé par Guillaume le 22 décembre 2026, sur maquette : quatre décisions sur
 | 32 % | 2 | dévale |
 | 21 % | 3 (aujourd'hui) | dévale |
 | 16 % | 4 | s'arrête |
-| 13 % | 5 | s'arrête |
 
-- Plus douce que 13 %, la rampe grossit sans épargner un haleur pour la pierre la plus lourde (2,7 t, 14 hommes) : ce choix n'est pas offert.
+- Plus douce que 16 %, la rampe grossit beaucoup pour deux haleurs de moins, et ne tient plus sur la carte : ce choix n'est pas offert.
 - Effectif : `Hauling.TeamSize`. Remblai et danger : `RampDesign`.
-- Largeur : 2 blocs (une voie, les attelages s'attendent) ou 4 (deux voies).
+- Largeur : 10 m (2 blocs, moitié moins de remblai) ou 20 m. À 10 m les attelages se croisent encore, mais une rampe haute et étroite peut s'ébouler : le haut est à remonter, des remblayeurs sont blessés.
+- Sur sable sec, aucun traîneau ne dévale à ces pentes. Mouiller le sable épargne des bras et rend la rampe dangereuse.
 - Une rupture de corde sur une pente où le traîneau dévale blesse des haleurs. Des poteaux de retenue, comme à Hatnoub, réduisent ce risque et coûtent du bois et du temps.
+- Le sort de chaque corde et de chaque assise est fixé par la graine de la partie : recharger n'y change rien.
 - Aujourd'hui seule la face ouest existe : la face vient dans un second temps, après pente et largeur.
-- Prévisualisation sur le terrain avant validation.
+- Prévisualisation sur le terrain avant validation (touche R).
+
+Chantiers complets de Djéser, même projet aux trois agrandissements, une seule partie chacun (graine 1234) :
+
+| Projet | Durée | Cordes rompues | Blessés par les cordes | Éboulements |
+|---|---|---|---|---|
+| 32 %, 10 m, poteaux | 177 h | 3 | 6 | 3 |
+| 21 %, 10 m | 177 h | 9 | 16 | 3 |
+| 21 %, 20 m | 199 h | 9 | 16 | 0 |
+| 16 %, 20 m | 208 h | 0 | 0 | 0 |
 
 ## 2. Les équipes
 

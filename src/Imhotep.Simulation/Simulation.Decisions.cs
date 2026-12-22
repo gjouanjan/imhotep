@@ -47,6 +47,16 @@ public sealed partial class Simulation
     /// <summary>Ce que donnerait ce projet pour la rampe d'un agrandissement.</summary>
     public RampDesign Preview(int stage, int run, int width) => new(run, width, Plan.FrontalTop(stage), Config.Monument.BlockMeters ?? 1f);
 
+    /// <summary>Paniers à monter pour ce projet, puis à redescendre.</summary>
+    public int RampBaskets(RampDesign ramp, bool posts) => ramp.Run * ramp.Courses * (ramp.Courses + 1) / 2 * Site.LoadsFor(ramp.Width, posts);
+
+    /// <summary>Première hauteur où ce remblai risque de s'ébouler, ou -1 s'il tient jusqu'en haut.</summary>
+    public int SlumpFrom(RampDesign ramp)
+    {
+        for (int h = 1; h <= ramp.Courses; h++) if (SlumpChance(h, ramp.Width) > 0f) return h;
+        return -1;
+    }
+
     public bool DesignRamp(int stage, int run, int width, bool posts)
     {
         if (Config.Monument.Ramp.Choices is not { } ch || !ch.Runs.Contains(run) || !ch.Widths.Contains(width)) return false;

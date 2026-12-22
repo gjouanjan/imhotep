@@ -14,10 +14,6 @@ public readonly record struct RampDesign(int Run, int Width, int Courses, float 
 {
     /// <summary>Hauteur d'une assise pour un bloc de côté 1.</summary>
     public const float CourseRatio = 0.6365f;
-    /// <summary>Choix offerts au joueur, de la plus raide à la plus douce : 32, 21, 16 et 13 %. Plus douce encore, la rampe grossit sans épargner un seul haleur.</summary>
-    public static readonly int[] Runs = { 2, 3, 4, 5 };
-    /// <summary>Une voie ou deux.</summary>
-    public static readonly int[] Widths = { 2, 4 };
 
     /// <summary>Mètres montés par mètre parcouru.</summary>
     public float Slope => CourseRatio / Run;
@@ -25,8 +21,8 @@ public readonly record struct RampDesign(int Run, int Width, int Courses, float 
     /// <summary>Cases de rampe à remblayer, puis à démonter : la colonne qui sert l'assise h en compte h de haut.</summary>
     public int FillCells => Run * Width * Courses * (Courses + 1) / 2;
     public float FillCubicMeters => FillCells * CourseRatio * BlockMeters * BlockMeters * BlockMeters;
-    /// <summary>Montants et descendants se croisent sans s'attendre.</summary>
-    public bool TwoLanes => Width >= 4;
+    /// <summary>Assez large pour porter un remblai haut.</summary>
+    public bool Wide => Width >= 4;
 
     /// <summary>Haleurs pour monter une pierre de ce poids.</summary>
     public int Haulers(float tons, bool wet) => Hauling.TeamSize(tons, Slope, wet);

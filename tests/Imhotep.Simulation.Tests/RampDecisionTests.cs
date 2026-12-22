@@ -1,3 +1,4 @@
+using Imhotep.Simulation.Agents;
 using Imhotep.Simulation.Save;
 
 namespace Imhotep.Simulation.Tests;
@@ -120,5 +121,27 @@ public class RampDecisionTests
         Assert.True(broken[2] < broken[0]);
         Assert.Equal(0, slumps[0] + slumps[1] + slumps[2]);
         Assert.True(slumps[3] > 0);
+    }
+
+    /// <summary>Quand le sable mouillé allège les équipes, les haleurs en trop redescendent au lieu de rester plantés sur la rampe.</summary>
+    [Fact]
+    public void Aucun_haleur_libre_ne_reste_sur_la_rampe()
+    {
+        var sim = new Simulation(TestData.DjeserSite(7) with { PrebuiltFraction = 0.6f });
+        var w = sim.Workers;
+        var still = new int[w.Count];
+        int worst = 0;
+        for (int second = 0; second < 1500; second++)
+        {
+            if (second == 300 && sim.Skills is { } skills) skills.Learn(skills.Catalogue.IndexOf("sable_mouille"), 1f, "");
+            for (int t = 0; t < sim.Config.TickRate; t++) sim.Step();
+            for (int i = 0; i < w.Count; i++)
+            {
+                still[i] = w.Role[i] == Role.Hauler && w.State[i] == WorkerState.Idle && sim.IsWorkerOnMonument(i) ? still[i] + 1 : 0;
+                worst = Math.Max(worst, still[i]);
+            }
+        }
+        Assert.True(sim.WetTrack);
+        Assert.True(worst <= 2, $"un haleur libre est resté {worst} s sur la rampe");
     }
 }

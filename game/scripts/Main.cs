@@ -94,6 +94,8 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         var saved = campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null;
         saved?.AttachSkills(LoadSkills(monumentId)); // chantier commencé avant l'arrivée des connaissances
         saved?.AttachSupply();
+        // Mesures et avances rapides : personne pour répondre, le projet du fichier s'applique.
+        _playerDecides = !bench && !args.ContainsKey("bench-avancements") && (!args.ContainsKey("advance") || args.ContainsKey("rampe"));
         Build(saved ?? new Simulation.Simulation(config));
         GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
 
@@ -117,6 +119,12 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             back.Init(campaignId, () => Sim.IsComplete, () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
             AddChild(back);
         }
+        if (Sim.Config.Monument.Ramp.Choices != null)
+        {
+            _ramp = new RampScreen { Name = "Rampe" };
+            _ramp.Init(this);
+            AddChild(_ramp);
+        }
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(this, args);
         AddChild(_knowledge);
@@ -129,7 +137,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
                 "ensemble" => Iso.ToScreen(Sim.Config.MapWidth / 2f, Sim.Config.MapHeight / 2f),
                 "monument" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW / 2f, Sim.Plan.TileY0 + Sim.Plan.TileD / 2f),
                 "arete" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW - 1f, Sim.Plan.TileY0 + Sim.Plan.TileD - 1f),
-                "rampe" => Iso.ToScreen(Sim.Site.CorridorTiles.X0 + 2f, Sim.Site.BandCenterY),
+                "rampe" => Iso.ToScreen(Sim.Plan.TileX0 - 4f, Sim.Site.BandCenterY),
                 "village" => Iso.ToScreen(Sim.Site.EntryX - 3f, Sim.Site.YardTiles.Y1 + 17f),
                 "entrepot" => Iso.ToScreen(Sim.Site.YardTiles.X1 - 3f, Sim.Site.YardTiles.Y0 + 3f),
                 "quai" => Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.EntryY),
@@ -139,6 +147,8 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.SetShown(false); _tools.HideHud(); _knowledge.HideHud(); }
         if (args.ContainsKey("perf")) _hud.Visible = true;
         if (args.TryGetValue("speed", out var speedArg)) Sim.Speed = int.Parse(speedArg, CultureInfo.InvariantCulture);
+        if (args.TryGetValue("projet-rampe", out var plan) && plan.Split(':') is { Length: 3 } r) // pente:largeur:poteaux, pour les captures
+            for (int g = 0; g < Sim.Plan.Stages.Count; g++) Sim.DesignRamp(g, int.Parse(r[0]), int.Parse(r[1]), r[2] == "1");
         if (args.TryGetValue("advance", out var adv))
         {
             // Avance rapide sans rendu (captures, démonstrations) : N secondes de jeu.
@@ -171,6 +181,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (args.TryGetValue("page", out var page)) _construction.ShowPage(page);
         if (args.ContainsKey("menu")) SiteMenu.Of(this).Toggle();
         if (args.ContainsKey("connaissances")) _tools.ToggleSkills();
+        if (args.TryGetValue("rampe", out var how) && how != "attend") _ramp?.Open(); // « attend » : l'écran s'ouvre quand le chantier en a besoin
         if (args.TryGetValue("screenshot", out var shotPath)) CaptureLater(shotPath, GetFloat(args, "shot-delay", 3f), GetFloat(args, "zoom", 0.5f), args.ContainsKey("underground"));
 
         _config = config;
@@ -221,6 +232,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         Cutaway = null;
 
         Sim = sim;
+        if (_playerDecides) sim.LetPlayerDecide();
         Iso.UseMonument(sim.Plan.Definition.Smooth, sim.Plan.Definition.BlockMeters);
         _ground = new GroundRenderer { Name = "Sol", ZIndex = -10 };
         AddChild(_ground);
@@ -319,10 +331,11 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     internal bool Underground => _underground;
 
     /// <summary>Déplace la caméra vers un lieu du chantier, vu du dehors.</summary>
-    internal void Look(MainPlace place)
+    internal void Look(MainPlace place) => Look(place == MainPlace.Quay ? Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.EntryY) : MonumentCenter);
+
+    internal void Look(Vector2 target)
     {
         if (Cutaway is { View: not SiteView.Outside } || _underground) Show(SiteView.Outside);
-        var target = place == MainPlace.Quay ? Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.EntryY) : MonumentCenter;
         if (Cutaway is { Moving: true } cut) cut.ReturnTo(target);
         else CreateTween().TweenProperty(Camera, "position", target, 0.6).SetTrans(Tween.TransitionType.Sine);
     }
@@ -380,6 +393,12 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     }
 
     internal float DockTop => _construction.DockTop;
+
+    private RampScreen? _ramp;
+    private bool _playerDecides;
+    internal bool HudShown => _construction.Visible;
+    /// <summary>Un autre écran retient déjà le joueur.</summary>
+    internal bool Occupied => _workshop != null || _tools.SkillsOpen || _knowledge.Reading;
 
     private WorkshopScreen? _workshop;
     private bool _hudShown = true;
@@ -483,7 +502,9 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             case Key.C: ToggleOpened(); break;
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
             case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < Sim.SpeedLevels.Length: Sim.Speed = Sim.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
+            case Key.R: _ramp?.Toggle(); break;
             case Key.Escape:
+                if (_ramp is { Shown: true }) { _ramp.Close(); break; }
                 if (Logistics.SelectedBlock < 0 && Cutaway is not { SelectedRoom: >= 0 }) SiteMenu.Of(this).Toggle();
                 Logistics.SelectedBlock = -1;
                 if (Cutaway != null) Cutaway.SelectedRoom = -1;
@@ -565,8 +586,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Capture d'écran automatique (documentation, comparaison visuelle) puis fermeture.</summary>
     private async void CaptureLater(string path, float delay, float zoom, bool underground)
     {
-        Camera.TargetZoom = zoom;
-        Camera.Zoom = new Vector2(zoom, zoom);
+        if (_ramp is not { Shown: true }) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
         if (underground) SetUnderground(true);
         if (Main.ParseArgs(OS.GetCmdlineUserArgs()).TryGetValue("view", out var view))
         {

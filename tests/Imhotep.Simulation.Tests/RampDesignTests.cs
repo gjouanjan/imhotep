@@ -5,14 +5,15 @@ namespace Imhotep.Simulation.Tests;
 public class RampDesignTests
 {
     private const float Block = 5.007f;
+    private static readonly int[] Runs = { 2, 3, 4 };
     private static RampDesign Ramp(int run, int width = 4, int courses = 19) => new(run, width, courses, Block);
 
     [Fact]
     public void Une_rampe_douce_demande_moins_de_haleurs_mais_plus_de_remblai()
     {
-        for (int i = 1; i < RampDesign.Runs.Length; i++)
+        for (int i = 1; i < Runs.Length; i++)
         {
-            RampDesign steep = Ramp(RampDesign.Runs[i - 1]), gentle = Ramp(RampDesign.Runs[i]);
+            RampDesign steep = Ramp(Runs[i - 1]), gentle = Ramp(Runs[i]);
             Assert.True(gentle.Haulers(2.7f, true) < steep.Haulers(2.7f, true));
             Assert.True(gentle.FillCells > steep.FillCells);
             Assert.True(gentle.LengthMeters > steep.LengthMeters);
@@ -42,7 +43,7 @@ public class RampDesignTests
     [Fact]
     public void Deux_voies_seulement_sur_la_rampe_large()
     {
-        Assert.False(Ramp(3, 2).TwoLanes);
-        Assert.True(Ramp(3, 4).TwoLanes);
+        Assert.False(Ramp(3, 2).Wide);
+        Assert.True(Ramp(3, 4).Wide);
     }
 }

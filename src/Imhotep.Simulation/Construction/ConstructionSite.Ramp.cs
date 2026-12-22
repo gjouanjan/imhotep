@@ -12,13 +12,12 @@ public sealed partial class ConstructionSite
     public RampChoice DesignOf(int stage) => _designs[stage];
 
     /// <summary>Paniers pour élever une colonne d'une assise : une rampe étroite en demande moins, des poteaux un quart de plus.</summary>
-    public int RampLoads
+    public int RampLoads => LoadsFor(Design.Width, Design.Posts);
+
+    public int LoadsFor(int width, bool posts)
     {
-        get
-        {
-            int n = Math.Max(1, Plan.Definition.Ramp.LoadsPerCourse * Design.Width / Plan.Definition.Ramp.Width);
-            return Design.Posts ? n + Math.Max(1, n / 4) : n;
-        }
+        int n = Math.Max(1, Plan.Definition.Ramp.LoadsPerCourse * width / Plan.Definition.Ramp.Width);
+        return posts ? n + Math.Max(1, n / 4) : n;
     }
 
     /// <summary>Plus haute assise dont la tenue du remblai a déjà été éprouvée.</summary>

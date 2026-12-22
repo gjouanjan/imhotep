@@ -229,7 +229,7 @@ public partial class ConstructionHud : CanvasLayer
         _dock.SetChallenge(sim.Diagnostics, phase.Name, phase.Description);
 
         int reserve = sim.CountRole(Role.Reserve);
-        _reserve.Text = reserve.ToString();
+        _reserve.Text = sim.Wounded > 0 ? $"{reserve} ({sim.Wounded} blessés)" : reserve.ToString();
         foreach (var (role, row) in _roles)
         {
             int pending = sim.PendingFor(role), n = sim.CountRole(role) - pending;

@@ -215,13 +215,16 @@ public sealed partial class Simulation
     }
 
     /// <summary>
-    /// Monument ou projet terminé : les ouvriers libres redescendent par la rampe avant son démontage.
+    /// Monument ou projet terminé : les ouvriers libres redescendent par la rampe avant son démontage. Les haleurs
+    /// libérés d'une équipe allégée redescendent aussi pendant le chantier.
     /// Retourne true si l'ouvrier est en train de redescendre.
     /// </summary>
     private bool UpdateDescent(int i, float dt)
     {
         var w = Workers;
-        if (!Site.RampRemoval || w.Role[i] is Role.Digger or Role.RampBuilder or Role.Reserve || Polishing && w.Role[i] == Role.Mason) return false;
+        // Un haleur que son équipe n'emploie plus ne reste pas planté sur la rampe.
+        bool spare = ByWeight && w.Role[i] == Role.Hauler;
+        if (!(Site.RampRemoval || spare) || w.Role[i] is Role.Digger or Role.RampBuilder or Role.Reserve || Polishing && w.Role[i] == Role.Mason) return false;
         if (w.State[i] == WorkerState.Walking)
         {
             if (Move(w, i, w.Speed[i], dt)) BecomeIdle(i);
@@ -229,7 +232,9 @@ public sealed partial class Simulation
         }
         if (w.State[i] != WorkerState.Idle || !IsWorkerOnMonument(i)) return false;
         w.State[i] = WorkerState.Walking;
-        GoTo(w, i, Site.EntryCenterX - 2f - i % 8, Site.EntryCenterY - 2f + i % 4, Station.RampFoot);
+        // À l'échelle réelle, ils sont nombreux : quatre rangs à l'écart de la piste, chacun sa place.
+        if (spare) GoTo(w, i, Site.EntryCenterX - 2f - i % 20 * 0.5f, Site.EntryCenterY - 3.4f + i / 20 % 4 * 0.4f, Station.RampFoot);
+        else GoTo(w, i, Site.EntryCenterX - 2f - i % 8, Site.EntryCenterY - 2f + i % 4, Station.RampFoot);
         return true;
     }
 

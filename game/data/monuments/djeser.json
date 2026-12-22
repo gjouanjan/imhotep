@@ -12,12 +12,12 @@
 
   // Le chantier occupe une bonne part du règne (19 ans d'après le papyrus de Turin, 28 d'après les annales royales).
   // Son début et sa durée exacts ne sont pas connus : l'an 2 et 17 ans sont une hypothèse. « duree_simulee_s » est mesurée.
-  "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 9000 },
+  "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 52000 },
 
   // Emprise au sol en blocs (4 blocs par tuile). Djéser est plus large d'est en ouest (121 m) que du nord au sud (109 m).
   "base": { "largeur": 24, "profondeur": 22 },
   "bloc_m": 5.007,
-  "effectifs": { "ouvriers": 830, "traineaux": 24, "haleurs": 530, "carriers": 80, "macons": 64, "remblayeurs": 112, "terrassiers": 24 },
+  "effectifs": { "ouvriers": 876, "traineaux": 24, "haleurs": 530, "carriers": 80, "macons": 64, "remblayeurs": 112, "terrassiers": 24 },
 
   // Projets successifs d'Imhotep (J.-Ph. Lauer) : le mastaba M1 (63 m de côté, 8,4 m de haut), la pyramide P1 à quatre
   // gradins (85,5 × 77 m, 42 m), puis la forme finale P2 décrite plus bas. Simplifications : les agrandissements
