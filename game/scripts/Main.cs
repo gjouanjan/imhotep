@@ -22,6 +22,7 @@ public partial class Main : Node2D, IMonumentScene
     public BlockRenderer Blocks { get; private set; } = null!;
     public WorkerRenderer Workers { get; private set; } = null!;
     public LogisticsRenderer Logistics { get; private set; } = null!;
+    private WaterBearers _water = null!;
     public Scenery Scenery { get; private set; } = null!;
 
     /// <summary>Monument et part déjà bâtie imposés par les mesures ; null en jeu.</summary>
@@ -183,6 +184,7 @@ public partial class Main : Node2D, IMonumentScene
         Blocks?.QueueFree();
         Workers?.QueueFree();
         Logistics?.QueueFree();
+        _water?.QueueFree();
         Scenery?.QueueFree();
         Cutaway?.QueueFree();
         Cutaway = null;
@@ -205,6 +207,9 @@ public partial class Main : Node2D, IMonumentScene
         Logistics = new LogisticsRenderer { Name = "Logistique" };
         AddChild(Logistics);
         Logistics.Init(sim, Workers, _entities);
+        _water = new WaterBearers { Name = "Verseurs" };
+        AddChild(_water);
+        _water.Init(sim, Workers, _entities);
         Scenery = new Scenery { Name = "Decor" };
         AddChild(Scenery);
         Scenery.Init(sim, _entities);
@@ -328,6 +333,7 @@ public partial class Main : Node2D, IMonumentScene
         Workers.Celebrate = Sim.IsComplete;
         Workers.UpdateSprites(_alpha, delta, view, zoom, Sim.Speed);
         Logistics.UpdateSprites(_alpha, view, zoom);
+        _water.UpdateSprites(_alpha, delta, view, !_underground, Sim.Speed);
         Scenery.Refresh(delta, view, Sim.Speed);
         _ground.Refresh(delta, view, zoom, Sim.Speed);
         Cutaway?.Refresh(delta, _alpha, Sim.Speed);
