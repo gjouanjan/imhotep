@@ -9,7 +9,7 @@ public class TombPlanTests
     private readonly ITestOutputHelper _out;
     public TombPlanTests(ITestOutputHelper output) => _out = output;
 
-    public static readonly string[] Ids = { "kv20", "kv34", "kv35", "wv22", "kv62", "kv57", "kv17", "kv7", "kv11", "kv9", "abou_simbel" };
+    public static readonly string[] Ids = { "kv20", "kv34", "kv35", "wv22", "kv62", "kv57", "kv17", "kv7", "kv11", "kv9", "abou_simbel", "sphinx" };
     public static IEnumerable<object[]> AllTombs => Ids.Select(i => new object[] { i });
 
     [Theory, MemberData(nameof(AllTombs))]

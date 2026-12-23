@@ -102,6 +102,24 @@
       { "id": "fin", "titre": "Au travail !", "bouton": "Je prends le chantier",
         "texte": "Trois fois, on te demandera **où viser**. Le soleil dira à la fin si le temple est droit. Tout ceci se relit avec la touche **H**, dans le guide du bâtisseur." }
     ],
+    "statue": [
+      { "id": "but", "titre": "Une colline à sculpter", "image": "statue", "bouton": "Suis-moi",
+        "texte": "Ton but : **tirer un lion à tête de roi de cette butte**, puis bâtir un temple devant ses pattes avec les pierres du fossé. La statue ne se construit pas, elle se dégage. Le temps est arrêté, prenons une minute." },
+      { "id": "vue", "titre": "Regarde autour de toi",
+        "texte": "Déplace la vue avec **Z Q S D**, les flèches ou le clic du milieu. Approche et recule avec la **molette**. **C** montre tout le chantier. **Tab** recule jusqu'aux pyramides de Khéops et de Khéphren, déjà debout.",
+        "taches": [ { "id": "deplacer", "texte": "Déplacer la vue" }, { "id": "zoomer", "texte": "Approcher ou reculer" } ] },
+      { "id": "defi", "titre": "Que faire ? Regarde ici", "cible": "defi", "ouvre": "construction",
+        "texte": "**Quand le travail ralentit, cette case dit pourquoi** : éclats qui s'entassent au pied, déblais du temple, métier sans tâche… En cas de doute, commence toujours par là." },
+      { "id": "salles", "titre": "Le Sphinx et son temple", "cible": "panneau", "ouvre": "salles",
+        "texte": "Cet onglet donne l'état du Sphinx et de chaque partie du temple. Clique sur l'une d'elles pour y aller." },
+      { "id": "metiers", "titre": "Qui fait quoi", "metiers": ["creuseur", "porteur", "tailleur", "peintre", "haleur"],
+        "texte": "Les terrassiers abattent la roche, les tailleurs dégagent le lion derrière eux, les peintres suivent. Les porteurs ramassent les éclats. **Quatre équipes de vingt haleurs** tirent les blocs : elles ne changent pas de métier." },
+      { "id": "temps", "titre": "Lance le temps", "cible": "vitesses", "ouvre": "construction",
+        "texte": "×1 est le **temps réel**. Remets en marche, puis accélère : touches **1 à 4**, **Espace** pour la pause.",
+        "taches": [ { "id": "vite", "texte": "Passer à ×14 ou plus" } ] },
+      { "id": "fin", "titre": "Au travail !", "bouton": "Je prends le chantier",
+        "texte": "Quatre fois, on te demandera **à quoi le Sphinx doit ressembler**, ou ce que tu risques. Tes choix restent dans la pierre. Tout ceci se relit avec la touche **H**, dans le guide du bâtisseur." }
+    ],
     "tombe": [
       { "id": "but", "titre": "Une tombe se creuse", "image": "tombe", "bouton": "Suis-moi",
         "texte": "Ton but : **creuser chaque salle, la décorer, puis y conduire le roi**. Les terrassiers taillent, les porteurs sortent les déblais, puis viennent les dresseurs, les plâtriers et les peintres. Le temps est arrêté, prenons une minute." },
@@ -168,6 +186,18 @@
         "texte": "Le roi, ou celui qui lui a succédé, reçoit le temple. En bas, **ce que ton renom y gagne ou y perd**. Ce bilan reste sur la carte. La touche **J** le rouvre." },
       { "id": "acheve", "si": "acheve", "titre": "Temple achevé !", "cible": "outil:carte", "bouton": "Merci",
         "texte": "Les colosses regardent le fleuve. Retourne à la carte pour ouvrir le chantier suivant." }
+    ],
+    "statue": [
+      { "id": "aspect", "si": "roche_ouverte", "titre": "La pierre ne se recolle pas", "cible": "roche", "bouton": "Compris",
+        "texte": "De ce côté, **plus personne ne taille avant ton ordre** ; ailleurs, le travail continue. Chaque ordre se paie en temps, en plâtre ou en danger, et change ce que l'on verra. Si tu tardes, le contremaître tranche." },
+      { "id": "temple", "si": "temple_ouvert", "titre": "Le fossé devient un temple", "cible": "outil:salles", "bouton": "Compris",
+        "texte": "Assez de roche est sortie : les terrassiers entament la cour du temple. **Les blocs partent au rythme de la taille.** Si la butte n'avance plus, les traîneaux s'arrêtent aussi." },
+      { "id": "repos", "si": "serment_avance", "titre": "Gagner sur le calendrier", "cible": "onglet:ouvriers", "bouton": "Compris",
+        "texte": "Tu as juré de devancer le roi. Dans cet onglet, l'équipe peut travailler **aussi les jours de repos**. Le gain est net au début, puis la **fatigue** le mange et rend la roche plus dangereuse." },
+      { "id": "jugement", "si": "jugement_rendu", "titre": "Le jugement du roi", "cible": "jugement", "bouton": "Compris",
+        "texte": "Le roi, ou celui qui lui a succédé, vient voir son visage. En bas, **ce que ton renom y gagne ou y perd**. Ce bilan reste sur la carte. La touche **J** le rouvre." },
+      { "id": "acheve", "si": "acheve", "titre": "Il est debout, couché", "cible": "outil:carte", "bouton": "Merci",
+        "texte": "Il regardera le soleil se lever longtemps après nous. Retourne à la carte pour ouvrir le chantier suivant." }
     ],
     "tombe": [
       { "id": "roche", "si": "roche_ouverte", "titre": "La roche trahit", "cible": "roche", "bouton": "Compris",
@@ -255,7 +285,7 @@
     { "id": "titre", "titre": "Ton renom et ton titre", "image": "role",
       "texte": "Chaque monument de la campagne compte sur trois points, de **−1 à +1** chacun :\n**Le temps** : +1 dans l'année promise, 0 en retard, −1 si le roi meurt avant.\n**Les hommes** : +1 jusqu'à un blessé pour cent hommes, −1 au-delà de cinq.\n**L'ouvrage** : +1 sans défaut, 0 pour un défaut, −1 pour plusieurs ou pour un défaut grave : malfaçons ouvertes, pierres abîmées ou sous 80 %, salle en dessin, défaut sur un mur.\n\nLa somme est ton **renom** ; il donne ton **titre**, écrit en bas de la carte. Un monument refait remplace son ancien bilan : ton titre peut monter, ou redescendre. Un défaut tu ne coûte rien, tant qu'il ne s'ouvre pas." },
     { "id": "fin", "titre": "La fin du chantier", "image": "fin",
-      "texte": "Le dernier jour, le jeu te rend ton ouvrage avant de le juger. Au pied d'une **pyramide**, le soir tombe et les équipes se retrouvent autour des feux. Dans une **tombe**, les lampes s'éteignent de la chambre funéraire à l'entrée. Le jugement du roi vient ensuite.\n\n**Échap** ou un clic passe la scène. Elle se revoit depuis le jugement, touche **J**.\n\n**Attesté** : les portes scellées. **Imaginé** : la fête du dernier soir et l'équipe réunie devant la porte." },
+      "texte": "Le dernier jour, le jeu te rend ton ouvrage avant de le juger. Au pied d'une **pyramide**, le soir tombe et les équipes se retrouvent autour des feux. Dans une **tombe**, les lampes s'éteignent de la chambre funéraire à l'entrée. Au **Sphinx**, le soleil se couche derrière lui et la vue recule jusqu'aux pyramides. Le jugement du roi vient ensuite.\n\n**Échap** ou un clic passe la scène. Elle se revoit depuis le jugement, touche **J**.\n\n**Attesté** : les portes scellées. **Imaginé** : la fête du dernier soir et l'équipe réunie devant la porte." },
     { "id": "savoirs", "titre": "Apprendre et essayer", "image": "savoirs",
       "texte": "Touche **K**. Le chantier apprend en travaillant, ou en menant un **essai** avec des hommes de la réserve. Certaines étapes demandent un savoir-faire : sans essai, les équipes tâtonnent et perdent du temps.\n\nTouche **T** : l'atelier du tailleur, un mini-jeu facultatif. Touche **P** : le panthéon du savoir, l'histoire vraie des monuments." },
     { "id": "tombe", "titre": "Creuser une tombe", "image": "tombe",
@@ -264,6 +294,8 @@
       "texte": "Touche **M** quand une salle attend ton ordre : une fente, du schiste, un banc de silex, une autre tombe. **Étayer** arrête le front, **le petit ciseau** le ralentit, **le plâtre** manquera aux peintres, et **continuer** laisse le plafond décider. Un plafond tombé blesse des hommes et se dégage au panier. Si tu tardes, le contremaître tranche.\n\n**Le décor** pose aussi une question, une fois par tombe peinte : un nom à regraver, un enduit humide, un trait faux. Le roi verra ce que tu laisses passer.\n\nClique sur une salle décorée pour **laisser son décor en dessin**. Plusieurs tombes de la vallée ont été laissées ainsi. Tu gagnes du temps, et le jugement du roi en tient compte." },
     { "id": "temple", "titre": "Sculpter une montagne", "image": "temple",
       "texte": "À Abou Simbel, on part du sommet. Les **terrassiers** abattent la falaise rang par rang, les **tailleurs** dégagent les colosses au-dessus d'eux, les **peintres** finissent. Personne ne travaille sous personne. Les éclats tombent au pied : sans **porteurs**, la taille s'arrête.\n\nQuand la terrasse touche le sol, le temple s'ouvre. **Tab** coupe la montagne pour voir les salles.\n\n**L'axe** : trois visées décident de la route du soleil. Leurs écarts s'ajoutent et ne se corrigent plus. À la fin, le soleil levant éclaire trois dieux au mieux ; Ptah, dieu des profondeurs, reste dans l'ombre.\n\n**Attesté** : la façade, les colosses, les deux matins de l'année. **Supposé** : la taille du haut vers le bas, le sentier, les échafaudages." },
+    { "id": "statue", "titre": "Dégager une statue", "image": "statue",
+      "texte": "Au **Sphinx**, tout vient de la même butte : le lion, et les pierres du temple devant lui. On part du sommet. Les **terrassiers** abattent la roche, les **tailleurs** et les **peintres** suivent au-dessus d'eux. Quatre équipes de haleurs tirent les blocs jusqu'au temple ; un bloc tiré en vaut plusieurs.\n\nTouche **M**, quatre fois : le visage, la faille des reins, la peau du corps, les murs du temple. Tes choix se voient sur la statue. **Tab** recule jusqu'aux pyramides.\n\n**Attesté** : la butte laissée par les carriers, le fossé, les blocs du temple tirés de la même roche, la faille. **Discuté** : le bâtisseur, la barbe, la date des couleurs. **Supposé** : la forme de la butte, la rampe du chantier. **Imaginé** : tes ordres et leurs prix." },
     { "id": "equipe_tombe", "titre": "Le repos et les gestes appris", "image": "tombe",
       "texte": "L'équipe se repose **deux jours sur dix**. Onglet **Ouvriers** : elle peut travailler aussi ces jours-là. L'ouvrage prend alors de l'avance sur le calendrier, jusqu'à un cinquième. Mais la fatigue monte en trois ans, le gain fond avec elle, et chaque plafond devient plus dangereux. Un an de repos ordinaire suffit presque à la remettre.\n\nChaque ordre donné devant une roche ou un mur peut apprendre **un geste** : étayer, creuser au petit ciseau, plâtrer, reprendre un décor, tailler un relief. Dans les tombes suivantes de la campagne, ce geste coûte moins cher.\n\n**Attesté** : huit jours de travail, puis deux de repos. **Imaginé** : ce que l'on gagne à s'en passer, et ce que l'on y perd." },
     { "id": "metiers_tombe", "titre": "Les métiers de la tombe", "metiers": ["creuseur", "porteur", "tailleur", "platrier", "peintre", "contremaitre"] },

@@ -51,7 +51,7 @@ public partial class TombHud : CanvasLayer
             _top.AddStock("pain", $"Pains cuits au village. {per}", () => TopBar.Count(Sim.Supply!.Bread));
             _top.AddStock("tool_water_jar", $"Cruches de bière. {per}", () => TopBar.Count(Sim.Supply!.Beer));
         }
-        _top.AddStock("fx_lamp_niche_0", "Huile pour les lampes", () => $"{Sim.Oil:F0}");
+        if (!Sim.IsStatue) _top.AddStock("fx_lamp_niche_0", "Huile pour les lampes", () => $"{Sim.Oil:F0}");
         _top.AddStock("tool_mortar_trough", "Plâtre", () => $"{Sim.Plaster:F0}");
         _top.AddStock("tresor_vase", "Pigments", () => $"{Sim.Pigments:F0}");
         if (Sim.Supply == null) _top.AddStock("tool_basket", "Paniers de déblais sortis", () => Sim.DumpedBaskets.ToString());
@@ -66,26 +66,26 @@ public partial class TombHud : CanvasLayer
 
         var build = _dock.Page("construction");
         var progress = SiteDock.Column(build, "Suivi des progrès", 200);
-        bool temple = Sim.IsTemple;
-        _whole = SiteDock.Gauge(progress, "echafaudage", "or", temple ? "Ensemble du temple" : "Ensemble de la tombe");
-        _rock = SiteDock.Gauge(progress, "ciseau", "verte", temple ? "Façade abattue, sculptée et peinte" : "Roche creusée, en mètres carrés");
-        _decor = SiteDock.Gauge(progress, "tresor_vase", "bleue", "Salles achevées");
+        bool temple = Sim.IsRockTemple, statue = Sim.IsStatue;
+        _whole = SiteDock.Gauge(progress, "echafaudage", "or", statue ? "Ensemble du chantier" : temple ? "Ensemble du temple" : "Ensemble de la tombe");
+        _rock = SiteDock.Gauge(progress, "ciseau", "verte", statue ? "Butte abattue, sculptée et peinte" : temple ? "Façade abattue, sculptée et peinte" : "Roche creusée, en mètres carrés");
+        _decor = SiteDock.Gauge(progress, "tresor_vase", "bleue", statue ? "Pierres posées au temple" : "Salles achevées");
         var teams = SiteDock.Column(build, "Affectation des ouvriers", 214);
         foreach (var r in new[] { Role.Digger, Role.RubblePorter, Role.WallDresser }) AddCrew(teams, r, false);
         var work = SiteDock.Column(build, "Avancement", 208);
-        _dug = SiteDock.Entry(work, "construction", temple ? "Salles creusées" : "Roche ôtée", 70);
+        _dug = SiteDock.Entry(work, "construction", statue ? "Temple creusé" : temple ? "Salles creusées" : "Roche ôtée", 70);
         _baskets = SiteDock.Entry(work, "tool_basket", "Paniers sortis", 70);
         _delivery = SiteDock.Entry(work, "ane_pack_walk_e_0", "Livraison", 70);
 
         var places = _dock.Page("salles");
-        var list = SiteDock.Column(places, "Salles", 680);
+        var list = SiteDock.Column(places, statue ? "Le Sphinx et son temple" : "Salles", 680);
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         list.AddChild(scroll);
         var grid = new GridContainer { Columns = 2, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         grid.AddThemeConstantOverride("h_separation", 6);
         grid.AddThemeConstantOverride("v_separation", 3);
         scroll.AddChild(grid);
-        if (temple)
+        if (temple || statue)
         {
             _front = TombUi.Button(grid, "", () => _scene.FocusRoom(-1), 15);
             (_front.Alignment, _front.ClipText, _front.SizeFlagsHorizontal, _front.CustomMinimumSize) = (HorizontalAlignment.Left, true, Control.SizeFlags.ExpandFill, new Vector2(0, 27));
@@ -108,8 +108,8 @@ public partial class TombHud : CanvasLayer
             _granary = SiteDock.Entry(food, "grain", "Grain au grenier", 118);
             _paid = SiteDock.Entry(food, "ane_pack_walk_e_0", "Dernier salaire", 118);
             _rations = new RationChoice(food, Sim.Supply, () => _refresh = 0);
-            var depot = SiteDock.Column(stores, temple ? "Dépôt du chantier" : "Dépôt de la tombe", 330);
-            _oil = SiteDock.Entry(depot, "fx_lamp_niche_0", "Huile des lampes", 118);
+            var depot = SiteDock.Column(stores, temple || statue ? "Dépôt du chantier" : "Dépôt de la tombe", 330);
+            if (!statue) _oil = SiteDock.Entry(depot, "fx_lamp_niche_0", "Huile des lampes", 118);
             _plaster = SiteDock.Entry(depot, "tool_mortar_trough", "Plâtre", 118);
             _pigments = SiteDock.Entry(depot, "tresor_vase", "Pigments", 118);
         }
@@ -137,7 +137,7 @@ public partial class TombHud : CanvasLayer
 
         SideTabs.Of(_scene).AddPages(_dock,
             (0, "construction", "Construction", "Avancement et équipes", "construction"),
-            (1, "tresor_malle", "Salles", temple ? "La façade et toutes les salles du temple" : "Toutes les salles de la tombe", "salles"),
+            (1, "tresor_malle", statue ? "Ouvrage" : "Salles", statue ? "Le Sphinx et toutes les parties de son temple" : temple ? "La façade et toutes les salles du temple" : "Toutes les salles de la tombe", "salles"),
             (2, "buste_ouvrier", "Ouvriers", "Répartir les ouvriers entre les métiers", "ouvriers"));
         if (Sim.Supply != null) SideTabs.Of(_scene).AddPages(_dock, (3, "grain", "Vivres", "Salaire de grain, rations et réserves", "vivres"));
         _toasts = Toasts.On(_frame);
@@ -207,10 +207,12 @@ public partial class TombHud : CanvasLayer
             float cut = Sim.FaceShare(FaceWork.Cut), carved = Sim.FaceShare(FaceWork.Carve), painted = Sim.FaceShare(FaceWork.Paint);
             _rock.Bar.Value = (cut + carved + painted) / 3;
             _rock.Value.Text = $"{Math.Floor(_rock.Bar.Value * 100):0} %";
-            _front!.Text = Sim.FacadeDone ? "Façade : achevée" : $"Façade : sculptée {Math.Floor(carved * 100):0} %, peinte {Math.Floor(painted * 100):0} %";
+            string what = Sim.IsStatue ? "Sphinx" : "Façade";
+            _front!.Text = Sim.FacadeDone ? $"{what} : {(Sim.IsStatue ? "achevé" : "achevée")}" : $"{what} : sculpté{(Sim.IsStatue ? "" : "e")} {Math.Floor(carved * 100):0} %, peint{(Sim.IsStatue ? "" : "e")} {Math.Floor(painted * 100):0} %";
         }
         _decor.Bar.Value = (double)done / def.Rooms.Count;
         _decor.Value.Text = $"{done} / {def.Rooms.Count}";
+        if (Sim.IsStatue) (_decor.Bar.Value, _decor.Value.Text) = ((double)Sim.StonesLaid / Sim.Stones.Count, $"{Sim.StonesLaid} / {Sim.Stones.Count}");
         if (Sim.Supply is { } food && _granary != null)
         {
             var date = food.Date;
@@ -225,7 +227,8 @@ public partial class TombHud : CanvasLayer
             _tired!.Text = f >= TombSimulation.Weary ? "Équipe épuisée" : f >= 0.35f ? "Équipe fatiguée" : f > 0.05f ? "Équipe un peu lasse" : "Équipe en forme";
             _tired.Text += Sim.NoRest ? $" ; {Math.Round((1 - Sim.DayCost) * 100):0} % de temps gagné" : f > 0.05f ? ", elle se remet" : "";
             _tired.AddThemeColorOverride("font_color", f >= TombSimulation.Weary ? TombUi.Alert : TombUi.Soft);
-            (_oil!.Text, _plaster!.Text, _pigments!.Text) = ($"{Sim.Oil:F0}", $"{Sim.Plaster:F0}", $"{Sim.Pigments:F0}");
+            if (_oil != null) _oil.Text = $"{Sim.Oil:F0}";
+            (_plaster!.Text, _pigments!.Text) = ($"{Sim.Plaster:F0}", $"{Sim.Pigments:F0}");
             if (Visible) while (food.News.TryDequeue(out var word))
                 {
                     _toasts!.Show(word);
@@ -243,7 +246,7 @@ public partial class TombHud : CanvasLayer
         if (!over) _bannerUntil = Time.GetTicksMsec() + 14000; // puis la vue est rendue à l'ouvrage
         _banner.Visible = over && Time.GetTicksMsec() < _bannerUntil;
         if (Sim.IsComplete)
-            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{(Sim.IsTemple ? "Une falaise de 33 mètres sculptée et " : "")}{Sim.Stage.Length} m² creusés en {TopBar.Duration(_doneAt)}." : "") + (Sim.Supply != null ? "\nLe jugement du roi : touche J." : "");
+            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{(Sim.IsStatue ? "Un lion de 72 mètres et son temple" : (Sim.IsRockTemple ? "Une falaise de 33 mètres sculptée et " : "") + $"{Sim.Stage.Length} m² creusés")} en {TopBar.Duration(_doneAt)}." : "") + (Sim.Supply != null ? "\nLe jugement du roi : touche J." : "");
         foreach (var (r, row) in _roles) row.Update(Sim.CountRole(r), TombSimulation.Crew.Sum(Sim.CountRole), Sim.OpenTasks(r) is var n and > 0 ? $"{RoleName(r)} : {n} tâches à faire" : RoleName(r));
         for (int i = 0; i < _rooms.Count; i++)
         {
@@ -258,7 +261,7 @@ public partial class TombHud : CanvasLayer
             var r = def.Rooms[s];
             string dims = string.Create(System.Globalization.CultureInfo.GetCultureInfo("fr-FR"), $"{r.Width:0.##} × {r.Length:0.##} m, hauteur {r.Height:0.##} m") + (r.Dimensions == "estime" ? " (estimé)" : " (relevé)");
             bool left = Sim.LeftAsSketch(s);
-            _room.Text = $"{r.Name}\n{dims}\n{(r.Decorated ? r.Decoration : "Salle sans décor : parois simplement dressées")}." + (left ? "\nLes peintres n'y toucheront pas : elle gardera son dessin rouge." : "");
+            _room.Text = $"{r.Name}\n{dims}\n{(r.Decorated ? r.Decoration : Sim.IsStatue ? "À ciel ouvert, creusé dans le roc" : "Salle sans décor : parois simplement dressées")}." + (left ? "\nLes peintres n'y toucheront pas : elle gardera son dessin rouge." : "");
             _sketch.Visible = Sim.CanSketch(s);
             _sketch.Text = left ? "Y mettre finalement les couleurs" : "Laisser le décor en dessin";
             _sketch.TooltipText = left ? "Les peintres reviendront dans cette salle." : "Les dessinateurs tracent les figures en rouge, puis l'équipe passe à la suite. Le roi le verra.";

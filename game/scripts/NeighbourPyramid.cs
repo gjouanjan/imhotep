@@ -12,21 +12,25 @@ public partial class NeighbourPyramid : Node2D
     private Surroundings.Neighbour _shape = null!;
 
     private static float PxPerMeter => Iso.PxPerMeter ?? 7.84f;
+    /// <summary>Mètres par case : 10 sur le chantier d'une pyramide, 1 là où une case vaut un mètre.</summary>
+    private static float Cell => Iso.PxPerMeter is > 40 ? 1 : 10;
 
-    public static void Add(Surroundings.Neighbour n, Vector2 centre, Node2D entities, Node2D ground)
+    /// <param name="rise">Hauteur du plateau sous la pyramide, en mètres.</param>
+    public static void Add(Surroundings.Neighbour n, Vector2 centre, Node2D entities, Node2D ground, float rise = 0)
     {
-        entities.AddChild(new NeighbourPyramid { Name = n.Name, Position = Iso.ToScreen(centre.X, centre.Y), _shape = n, UseParentMaterial = true });
+        var up = new Vector2(0, -rise * PxPerMeter);
+        entities.AddChild(new NeighbourPyramid { Name = n.Name, Position = Iso.ToScreen(centre.X, centre.Y) + up, _shape = n, UseParentMaterial = true });
         // Ombre vers l'est, comme celle du monument en chantier.
-        float half = n.BaseMeters / 20f, reach = n.HeightMeters / 10f * 0.9f;
+        float half = n.BaseMeters / 2f / Cell, reach = n.HeightMeters / Cell * 0.9f;
         ground.AddChild(new Polygon2D
         {
-            ZIndex = -6, Color = new Color(0.24f, 0.13f, 0.16f, 0.36f), UseParentMaterial = true,
+            ZIndex = -6, Position = up, Color = new Color(0.24f, 0.13f, 0.16f, 0.36f), UseParentMaterial = true,
             Polygon = new[] { Iso.ToScreen(centre.X + half, centre.Y - half), Iso.ToScreen(centre.X + reach, centre.Y + reach / 3), Iso.ToScreen(centre.X + half, centre.Y + half), Iso.ToScreen(centre.X, centre.Y) },
         });
     }
 
     /// <summary>Point de la pyramide, depuis le centre de sa base : dx et dy valent -1 ou 1 selon l'arête suivie.</summary>
-    private static Vector2 Edge((float Half, float Height) level, int dx, int dy) => Iso.ToScreen(dx * level.Half / 10f, dy * level.Half / 10f) - new Vector2(0, level.Height * PxPerMeter);
+    private static Vector2 Edge((float Half, float Height) level, int dx, int dy) => Iso.ToScreen(dx * level.Half / Cell, dy * level.Half / Cell) - new Vector2(0, level.Height * PxPerMeter);
 
     /// <summary>Contours des deux faces visibles, l'une au soleil, l'autre à l'ombre.</summary>
     public static (Vector2[] Light, Vector2[] Shade) Faces(Surroundings.Neighbour n, Func<Vector2, Vector2> place)
@@ -55,7 +59,7 @@ public partial class NeighbourPyramid : Node2D
             bool tip = high.Half == 0;
             DrawPolygon(tip ? new[] { west, south, southUp } : new[] { west, south, southUp, westUp }, tip ? new[] { l0, l0, l1 } : new[] { l0, l0, l1, l1 });
             DrawPolygon(tip ? new[] { south, east, southUp } : new[] { south, east, eastUp, southUp }, tip ? new[] { d0, d0, d1 } : new[] { d0, d0, d1, d1 });
-            int courses = Mathf.RoundToInt((high.Height - low.Height) * PxPerMeter / Iso.BlockLayerH);
+            int courses = Mathf.RoundToInt((high.Height - low.Height) * (Cell > 1 ? PxPerMeter / Iso.BlockLayerH : 0.313f));
             for (int c = k == 0 ? 1 : 0; c < courses; c++)
             {
                 float t = c / (float)courses;
@@ -72,11 +76,11 @@ public partial class NeighbourPyramid : Node2D
             DrawColoredPolygon(new[] { Edge(low, -1, 1), Edge(low, 1, 1), Edge(top, 1, 1), Edge(top, -1, 1) }, new Color("cf9c8c"));
             DrawColoredPolygon(new[] { Edge(low, 1, 1), Edge(low, 1, -1), Edge(top, 1, -1), Edge(top, 1, 1) }, new Color("8f675a"));
         }
-        DrawMultiline(joints.ToArray(), new Color("b99c66", 0.5f), 2);
-        DrawMultiline(shaded.ToArray(), new Color("7d6442", 0.5f), 2);
+        DrawMultiline(joints.ToArray(), new Color("b99c66", 0.5f), 20 / Cell);
+        DrawMultiline(shaded.ToArray(), new Color("7d6442", 0.5f), 20 / Cell);
         Vector2[] Line(int dx, int dy) => levels.Select(l => Edge(l, dx, dy)).ToArray();
-        DrawPolyline(Line(-1, 1), new Color("6b4a2a", 0.6f), 2, true);
-        DrawPolyline(Line(1, -1), new Color("6b4a2a", 0.6f), 2, true);
-        DrawPolyline(Line(1, 1), new Color("fff6dc", 0.7f), 3, true);
+        DrawPolyline(Line(-1, 1), new Color("6b4a2a", 0.6f), 20 / Cell, true);
+        DrawPolyline(Line(1, -1), new Color("6b4a2a", 0.6f), 20 / Cell, true);
+        DrawPolyline(Line(1, 1), new Color("fff6dc", 0.7f), 30 / Cell, true);
     }
 }

@@ -37,6 +37,8 @@ public partial class TombRenderer : Node2D
 
     /// <summary>La falaise d'un temple ; null pour une tombe.</summary>
     public FacadeView? Facade { get; private set; }
+    /// <summary>La statue dégagée d'une butte, avec son temple à ciel ouvert ; null ailleurs.</summary>
+    public SphinxView? Statue { get; private set; }
     /// <summary>On voit l'intérieur : toujours dans une tombe, en coupe seulement dans un temple.</summary>
     public bool Inside => Facade is not { } f || f.Slice > 0.6f;
     private Node2D _inside = null!;
@@ -53,10 +55,15 @@ public partial class TombRenderer : Node2D
         var frame = new[] { bounds.Position, new Vector2(bounds.End.X, bounds.Position.Y), bounds.End, new Vector2(bounds.Position.X, bounds.End.Y) };
         // Ce qui se dresse dans les salles : trié avec les ouvriers, mais caché tant que l'on regarde un temple du dehors.
         entities.AddChild(_inside = new Node2D { Name = "Dedans", YSortEnabled = true });
-        if (sim.IsTemple)
+        if (sim.IsRockTemple)
         {
             AddChild(Facade = new FacadeView { Name = "Falaise" });
             Facade.Init(sim, entities);
+        }
+        else if (sim.IsStatue)
+        {
+            AddChild(Statue = new SphinxView { Name = "Sphinx" });
+            Statue.Init(sim, entities);
         }
         else AddChild(new Polygon2D { Texture = _rock, ZIndex = -30, Color = new Color(0.36f, 0.28f, 0.24f), Polygon = frame });
         if (!sim.IsTemple) AddChild(new Polygon2D { Texture = TombArt.Clouds(), ZIndex = -29, TextureScale = new Vector2(0.08f, 0.14f), Polygon = frame, TextureFilter = TextureFilterEnum.Linear });
@@ -72,6 +79,7 @@ public partial class TombRenderer : Node2D
         }
         foreach (var (cell, room) in plan.Pillars)
         {
+            if (sim.IsStatue) break; // SphinxView dresse ceux de la cour
             if (sim.Config.Tomb.Rooms[room].PillarCells == 2)
             {
                 // Un seul dessin pour les quatre cases d'un pilier osiriaque : on le pose quand on rencontre la plus proche du spectateur.
@@ -90,7 +98,7 @@ public partial class TombRenderer : Node2D
             _inside.AddChild(p);
             _rooms[room].Pillars.Add(p);
         }
-        if (sim.IsTemple)
+        if (sim.IsRockTemple)
         {
             // Les quatre dieux sont taillés dans le mur du fond du sanctuaire.
             var back = plan.RoomCells[plan.BurialRoom].Select(k => plan.Cells[k]).Where(c => !c.Gate).ToList();
@@ -230,6 +238,7 @@ public partial class TombRenderer : Node2D
             foreach (var (x, y, z) in new[] { (-21f, 4f, 36f), (21f, 4f, 36f), (-21f, 20f, 0f), (24f, 20f, 0f), (32f, 6f, 0f) }) seen = seen.Expand(front.At(x, y, z));
             return seen;
         }
+        if (Statue is { } statue) return statue.Site();
         var r = new Rect2(CellCenter(_sim.Plan.Apron[0]), Vector2.Zero);
         if (Facade is { } cliff) r = new Rect2(CellCenter(_sim.Plan.Cells[0].Cell), Vector2.Zero).Expand(cliff.At(0, 15, 0)).Expand(cliff.At(0, -20, 9)); // les salles d'abord ; le parvis se voit du dehors
         else foreach (int c in _sim.Plan.Apron) r = r.Expand(CellCenter(c));
@@ -299,7 +308,8 @@ public partial class TombRenderer : Node2D
         {
             _redraw = 0.12; // plusieurs cases changent par seconde : on regroupe
             bool changed = _sim.TakeDirtyRooms(_dirty);
-            if (changed && _sim.IsTemple) ShowStatues();
+            if (changed && _sim.IsRockTemple) ShowStatues();
+            if (changed) Statue?.RoomChanged();
             if (changed)
                 foreach (int r in _dirty)
                 {
@@ -316,6 +326,7 @@ public partial class TombRenderer : Node2D
             _inside.Modulate = new Color(1, 1, 1, seen);
             foreach (var r in _rooms) { r.Visible = seen > 0; r.Modulate = _inside.Modulate; }
         }
+        Statue?.Refresh(delta);
         float strength = _sim.Oil > 0 ? 1f : 0.25f;
         for (int i = 0; i < _lamps.Count; i++)
         {
@@ -336,6 +347,7 @@ public partial class TombRenderer : Node2D
     private bool Open(int x, int y)
     {
         int c = y * _sim.Plan.Width + x;
+        if (_sim.IsStatue && _sim.Plan.Pillars.ContainsKey(c)) return true; // SphinxView dresse ces piliers
         return _sim.Plan.CellAt[c] is var k and >= 0 ? _sim.Stage[k] != CellStage.Rock : _sim.Grid.Cells[c] != 0;
     }
 

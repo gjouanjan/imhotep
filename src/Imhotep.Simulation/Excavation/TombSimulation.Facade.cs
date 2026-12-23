@@ -47,6 +47,7 @@ public sealed partial class TombSimulation
         (FaceRows, FaceDone, FaceMen) = (new byte[Bands * 3], new float[Bands * 3], new int[Bands * 3]);
         (Chips, ChipsClaimed) = (new int[Bands], new int[Bands]);
         (Way, WayZ, GoingDown) = (new float[Workers.Count], new float[Workers.Count], new bool[Workers.Count]);
+        SetUpStatue();
     }
 
     /// <summary>Milieu d'une colonne, en mètres depuis l'axe du temple.</summary>
@@ -59,11 +60,14 @@ public sealed partial class TombSimulation
         if (Front is not { } f) return 1;
         int done = 0;
         for (int b = 0; b < Bands; b++) done += FaceRows[b * 3 + (int)kind];
-        return done / (float)(Bands * f.Height);
+        // Les rangs vides d'une statue ne sont pas un ouvrage fait.
+        int before = _emptyByKind[(int)kind];
+        return (done - before) / (float)(Bands * f.Height - before);
     }
+    private readonly int[] _emptyByKind = new int[3];
     public bool FacadeDone => Front == null || FaceRows.All(r => r >= Front.Height) && Chips.All(c => c == 0);
     /// <summary>La taille a touché le sol devant la porte : on peut creuser l'intérieur.</summary>
-    public bool TempleOpen => Front is not { } f || Enumerable.Range(0, Bands).All(b => Math.Abs(BandX(b)) > Config.Tomb.Rooms[0].Width / 2 + 1 || FaceRows[b * 3] >= f.Height);
+    public bool TempleOpen => Front is not { } f || f.Statue is { } s && FaceShare(FaceWork.Cut) >= s.TempleAt || !IsStatue && Enumerable.Range(0, Bands).All(b => Math.Abs(BandX(b)) > Config.Tomb.Rooms[0].Width / 2 + 1 || FaceRows[b * 3] >= f.Height);
 
     /// <summary>Altitude, en mètres, au-dessus de laquelle ce travail est fait dans une colonne ; au-dessus du sommet tant que rien n'est commencé.</summary>
     public float LineAt(int band, FaceWork kind)
@@ -72,16 +76,19 @@ public sealed partial class TombSimulation
         float rows = FaceRows[j];
         if (rows >= Front!.Height) return 0;
         rows += Math.Clamp(FaceDone[j] / RowSeconds(band, kind), 0, 1);
-        return rows < 1 ? 41 - (41 - Front.Height + 1) * rows : Front.Height - rows;
+        return rows < 1 && !IsStatue ? 41 - (41 - Front.Height + 1) * rows : Front.Height - rows;
     }
 
     // Profil de la falaise et des colosses : les mêmes cotes que outils/abou_simbel/volumes.py.
     private static float Cliff(float z) => 11.6f - 0.26f * z;
+    /// <summary>Bord de la roche en place à cette hauteur : la falaise, ou le flanc de la butte.</summary>
+    private float Edge(float x, float z) => IsStatue ? HillHalf(x, z) : Cliff(z);
     private static float Wall(float z) => -0.062f * z;
 
     /// <summary>Jusqu'où avance ce qui reste de roche à cette hauteur : le mur, ou le colosse assis devant lui.</summary>
     public float MassFront(float x, float z)
     {
+        if (IsStatue) return StatueHalf(x, z) is var half and > 0 ? half : 1.5f;
         bool colossus = Front!.Colossi.Any(c => Math.Abs(x - c) < 4.6f);
         if (z < 3.2f) return colossus ? 11.7f : 2.5f;
         if (!colossus) return 2f;
@@ -94,6 +101,15 @@ public sealed partial class TombSimulation
         var f = Front!;
         float x = BandX(band), z = Math.Max(0.5f, f.Height - FaceRows[band * 3 + (int)kind] - 0.5f);
         float slow = FaceSlowness(x);
+        if (IsStatue)
+        {
+            float whole = 2 * HillHalf(x, z - 0.4f), kept = 2 * StatueHalf(x, z);
+            if (kind == FaceWork.Cut) return f.CutSeconds * BandWidth * Math.Max(1.5f, whole - kept) * slow / Led("creusement");
+            if (kept <= 0 || kind == FaceWork.Paint && Looks("nu") && z < 12) return 0.5f;
+            // La tête demande bien plus de soin qu'un flanc.
+            float care = z > 12.8f && x is > 5 and < 21 ? 2.6f : z > 11 ? 1f : 1.3f;
+            return kind == FaceWork.Carve ? f.CarveSeconds * care * slow : f.PaintSeconds * (Looks("habille") && z < 12 ? 0.6f : 1);
+        }
         return kind switch
         {
             FaceWork.Cut => f.CutSeconds * BandWidth * Math.Max(2f, Cliff(z) - Wall(z) - (MassFront(x, z) > 2.5f ? MassFront(x, z) * 0.7f : 0)) * slow / Led("creusement"),
@@ -150,9 +166,9 @@ public sealed partial class TombSimulation
 
     // ------------------------------------------------------------------ se déplacer sur la falaise
 
-    private float PathY(float z) => Cliff(z + 0.5f) - 6.1f;
+    private float PathY(float z) => IsStatue ? StairFoot - 0.9f : Cliff(z + 0.5f) - 6.1f;
     /// <summary>Case du parvis au pied du sentier.</summary>
-    private int PathFoot => Grid.Index((int)(Plan.FacadeAt.X + PathNear), (int)(Plan.FacadeAt.Y + Config.Tomb.Rooms[0].Length + 0.6f), 0);
+    private int PathFoot => IsStatue ? Grid.Index((int)(Plan.FacadeAt.X + StairX), (int)(Plan.FacadeAt.Y + StairFoot), 0) : Grid.Index((int)(Plan.FacadeAt.X + PathNear), (int)(Plan.FacadeAt.Y + Config.Tomb.Rooms[0].Length + 0.6f), 0);
     public bool OnCliff(int i) => Workers.State[i] is WorkerState.Climbing or WorkerState.OnCliff or WorkerState.CliffWork;
 
     /// <summary>Où se tient un homme de cette tâche : sur la terrasse pour abattre, sur un échafaudage pour sculpter ou peindre.</summary>
@@ -163,7 +179,7 @@ public sealed partial class TombSimulation
         float x = BandX(band) + (worker % 3 - 1) * 0.55f, ground = LineAt(band, FaceWork.Cut), z = kind == FaceWork.Cut ? ground : Math.Max(ground, LineAt(band, kind) - 1.3f);
         float from = MassFront(x, z) + 0.8f;
         if (kind != FaceWork.Cut) return (x, from + (worker & 1) * 0.35f, z);
-        float deep = Math.Max(0.5f, Cliff(z) - 0.9f - from);
+        float deep = Math.Max(0.5f, Edge(x, z) - 0.9f - from);
         return (x, from + deep * (worker % 5) / 4f, z);
     }
 
@@ -175,9 +191,13 @@ public sealed partial class TombSimulation
     {
         Span<(float X, float Y, float Z)> p = stackalloc (float, float, float)[8];
         int n = 0, landing = LandingFor(z);
-        p[n++] = (PathNear, Config.Tomb.Rooms[0].Length + 0.6f, 0);
-        p[n++] = (PathNear, PathY(0), 0);
-        for (int k = 0; k < landing; k++)
+        if (IsStatue) p[n++] = (StairX, StairFoot, 0);
+        else
+        {
+            p[n++] = (PathNear, Config.Tomb.Rooms[0].Length + 0.6f, 0);
+            p[n++] = (PathNear, PathY(0), 0);
+        }
+        for (int k = 0; k < landing && !IsStatue; k++)
         {
             p[n++] = (PathFar, PathY((2 * k + 1) * Flight), (2 * k + 1) * Flight);
             p[n++] = (PathNear, PathY((2 * k + 2) * Flight), (2 * k + 2) * Flight);
@@ -204,11 +224,12 @@ public sealed partial class TombSimulation
     /// <summary>L'échelle qui relie le sentier à une terrasse de cette hauteur : ses deux bouts, en mètres depuis le pied du mur.</summary>
     public ((float X, float Y, float Z) Foot, (float X, float Y, float Z) Top) LadderFor(float z)
     {
+        if (IsStatue) return ((StairX, StairFoot - 0.6f, 0), LadderTop(z));
         float landing = LandingFor(z) * 2 * Flight;
         return ((PathNear, PathY(landing), landing), LadderTop(z));
     }
 
-    private (float X, float Y, float Z) LadderTop(float z) => (18.4f, Math.Max(MassFront(18.4f, z) + 0.9f, Cliff(z) - 1.4f), z);
+    private (float X, float Y, float Z) LadderTop(float z) => IsStatue ? (StairX, Math.Max(StatueHalf(StairX, z) + 1.2f, HillHalf(StairX, z) - 0.8f), z) : (18.4f, Math.Max(MassFront(18.4f, z) + 0.9f, Cliff(z) - 1.4f), z);
 
     private void PutOnCliff(int i, float x, float y, float z)
     {
@@ -291,7 +312,7 @@ public sealed partial class TombSimulation
         if (kind == FaceWork.Cut)
         {
             Chips[band] += ChipBaskets;
-            if (TempleOpen && Stage[Plan.RoomCells[0][0]] == CellStage.Rock) OpenPassage();
+            if (!IsStatue && TempleOpen && Stage[Plan.RoomCells[0][0]] == CellStage.Rock) OpenPassage();
             CheckFace();
         }
         if (kind == FaceWork.Paint && Supplies[i] > 0) Supplies[i]--;
@@ -338,7 +359,7 @@ public sealed partial class TombSimulation
     }
 
     /// <summary>Case du parvis où tombent les éclats d'une colonne.</summary>
-    public int ChipCell(int band) => Grid.Index((int)(Plan.FacadeAt.X + BandX(band)), (int)(Plan.FacadeAt.Y + Config.Tomb.Rooms[0].Length + 1.2f), 0);
+    public int ChipCell(int band) => IsStatue ? Grid.Index((int)(Plan.FacadeAt.X + BandX(band)), (int)(Plan.FacadeAt.Y + 21.2f), 0) : Grid.Index((int)(Plan.FacadeAt.X + BandX(band)), (int)(Plan.FacadeAt.Y + Config.Tomb.Rooms[0].Length + 1.2f), 0);
 
     // ------------------------------------------------------------------ décisions sur la façade
 
@@ -388,7 +409,8 @@ public sealed partial class TombSimulation
         Register.Add(new TombEvent(TombEventKind.RockFell, Tick, i, hurt.Count));
         FacadeChanged = true;
         string men = hurt.Count == 0 ? "Personne n'était dessous." : hurt.Count == 1 ? "Un homme est blessé." : $"{hurt.Count} hommes sont blessés.";
-        Supply?.News.Enqueue(new SupplyNews("Le colosse se brise", $"Le buste s'est détaché et gît au pied de la façade. {men} On ne recolle pas une montagne : il restera ainsi.", true, Icon: "ciseau"));
+        if (IsStatue) Supply?.News.Enqueue(new SupplyNews("La hanche se détache", $"La roche a glissé le long de la faille et gît au pied du Sphinx. {men} La plaie restera, à moins qu'un jour on ne la rebouche.", true, Icon: "ciseau"));
+        else Supply?.News.Enqueue(new SupplyNews("Le colosse se brise", $"Le buste s'est détaché et gît au pied de la façade. {men} On ne recolle pas une montagne : il restera ainsi.", true, Icon: "ciseau"));
     }
 
     /// <summary>Un colosse a perdu son buste pendant le chantier.</summary>
