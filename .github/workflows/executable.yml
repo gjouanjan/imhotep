@@ -1,11 +1,10 @@
-# Fabrique l'exécutable Windows à chaque fusion dans main et le publie à une adresse fixe :
+# Fabrique l'exécutable Windows, seulement à la demande, et le publie à une adresse fixe :
 # https://github.com/gjouanjan/imhotep/releases/download/derniere-version/Imhotep.exe
-# Sur une pull request, il est fabriqué et essayé, mais pas publié (gratuit : dépôt public).
+# Lancer : onglet Actions, « Exécutable Windows », « Run workflow », ou
+#   gh api -X POST repos/gjouanjan/imhotep/actions/workflows/executable.yml/dispatches -f ref=main
+# Sur une autre branche que main, il est fabriqué et essayé, mais pas publié.
 name: Exécutable Windows
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 concurrency:
   group: executable-${{ github.ref }}
@@ -87,7 +86,7 @@ jobs:
 
   publier:
     needs: essayer
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
