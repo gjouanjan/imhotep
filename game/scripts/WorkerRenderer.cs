@@ -119,9 +119,10 @@ public partial class WorkerRenderer : Node
             case WorkerState.Dressing: return (_chisel, 8f, 1);
             case WorkerState.Adjusting: return (_mortar, 6f, 1);
             case WorkerState.Finishing: return (_trowel, 6f, 1);
-            case WorkerState.Digging: case WorkerState.Excavating: return (_dig, 7f, -1);
+            case WorkerState.Digging: case WorkerState.Excavating: case WorkerState.Clearing: return (_dig, 7f, -1);
             case WorkerState.Filling: case WorkerState.LoadingRubble: return (role == Role.Digger ? _scoop : _load, 4f, -1);
             case WorkerState.Baking: return i % 4 == 0 ? (_load, 4f, -1) : (_knead, 5f, 1 + i % 2 * 6);
+            case WorkerState.Leveling: return i % 3 == 0 ? (_chisel, 7f, 1) : (_pound, 6f, i % 3 == 1 ? 1 : 7);
             case WorkerState.TakingSupplies: return (_load, 4f, -1);
             case WorkerState.Tipping: case WorkerState.Unloading: case WorkerState.Dumping: return (_unload, 5f, -1);
             // Un essai : on soulève, on frappe, on tire, on attend le verdict.

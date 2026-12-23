@@ -34,8 +34,18 @@ public sealed class TombDefinition
     [JsonPropertyName("longueur_reelle_m")] public float? RealLength { get; set; }
     /// <summary>Calendrier du chantier, comme pour les monuments construits.</summary>
     [JsonPropertyName("regne"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MonumentDefinition.ReignDef? Reign { get; set; }
+    /// <summary>Dépôts de fondation enfouis devant l'entrée avant le premier coup de pic ; null = aucun n'est connu.</summary>
+    [JsonPropertyName("depots_de_fondation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DepositDef? Deposits { get; set; }
     [JsonPropertyName("palette")] public PaletteDef Palette { get; set; } = new();
     [JsonPropertyName("salles")] public List<RoomDef> Rooms { get; set; } = new();
+
+    public sealed class DepositDef
+    {
+        [JsonPropertyName("nombre")] public int Count { get; set; } = 5;
+        /// <summary>Durée du rite pour chaque dépôt, en secondes de simulation.</summary>
+        [JsonPropertyName("secondes")] public float Seconds { get; set; } = 12f;
+        [JsonPropertyName("texte")] public string Text { get; set; } = "";
+    }
 
     public sealed class PaletteDef
     {
@@ -119,6 +129,7 @@ public sealed class TombDefinition
         if (!MonumentDefinition.TryParseColor(Palette.Background, out _, out _, out _)) e.Add($"palette : couleur « {Palette.Background} » invalide (#rrggbb).");
         if (Palette.Style is not ("papyrus" or "ocre" or "bleu" or "ramesside")) e.Add($"palette : style « {Palette.Style} » inconnu.");
         if (Reign is { } g && (g.FirstYear < 1 || g.Years <= 0 || g.SiteSeconds <= 0 || g.ShortageYear < 0)) e.Add("« regne » : première année à partir de 1, durées positives.");
+        if (Deposits is { } f && (f.Count is < 1 or > 12 || f.Seconds <= 0)) e.Add("« depots_de_fondation » : 1 à 12 dépôts, durée positive.");
         if (Rooms.Count == 0) { e.Add("« salles » : au moins une salle."); return e; }
         var known = new HashSet<string>();
         for (int i = 0; i < Rooms.Count; i++)

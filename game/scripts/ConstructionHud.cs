@@ -195,6 +195,19 @@ public partial class ConstructionHud : CanvasLayer
             ? sim.Polishing ? $"Parement taillé en biais : {plan.Layers - 1 - sim.PolishLayer}/{plan.Layers} assises, du sommet vers la base" : "Toutes les assises sont posées"
             : $"Assise {plan.Courses[k].Layer + 1} sur {plan.Stages[site.CurrentStage].Count}{(def.Smooth ? "" : $", gradin {plan.Courses[k].Step + 1}")} : blocs posés";
 
+        // Avant la première pierre d'un projet, la jauge suit le terrain, puis le puits.
+        if (!site.AllPlaced && !sim.FoundationsReady)
+        {
+            int stage = site.CurrentStage;
+            float ground = sim.GroundProgress(stage), shafts = sim.ShaftProgress(stage);
+            (string what, float done, string tip) = ground < 1 ? ("Sol", ground, def.Groundwork?.Pavement != null ? "Roche nivelée, puis socle de calcaire fin posé, avant la première assise" : "Terrain dégagé et nivelé avant la première pierre")
+                : shafts < 1 ? ("Puits", shafts, "Puits de l'est creusés avant d'être recouverts")
+                : ("Puits", sim.PitProgress, "Grand puits creusé et caveau de granit bâti avant la première pierre");
+            _courseGauge.Bar.Value = done;
+            _courseGauge.Value.Text = $"{what} {Math.Floor(done * 100):0} %";
+            _courseGauge.Value.TooltipText = _courseGauge.Bar.GetParent<Control>().TooltipText = tip;
+        }
+
         if (_counted != plan)
         {
             _counted = plan;

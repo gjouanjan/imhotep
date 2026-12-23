@@ -23,7 +23,8 @@
   "certitudes": [
     { "certitude": "atteste", "texte": "Hatchepsout et Thoutmosis Ier y avaient chacun un sarcophage." },
     { "certitude": "discute", "texte": "Le premier commanditaire : Thoutmosis Ier est le plus souvent proposé. Ce serait alors la plus ancienne tombe royale de la Vallée." },
-    { "certitude": "hypothese", "texte": "Le couloir devait rejoindre l'arrière du temple de Deir el-Bahari, mais la mauvaise roche aurait forcé les tailleurs à dévier." }
+    { "certitude": "hypothese", "texte": "Le couloir devait rejoindre l'arrière du temple de Deir el-Bahari, mais la mauvaise roche aurait forcé les tailleurs à dévier." },
+    { "certitude": "atteste", "texte": "Des dépôts de fondation ont été retrouvés devant l'entrée : de petites fosses garnies d'offrandes et d'outils en modèle réduit." }
   ],
   "sources": [ "H. Carter et T. Davis, « The Tomb of Hâtshopsîtû », 1906", "Theban Mapping Project, KV 20", "Wikipedia (en), « KV20 »" ],
   "images": ["plans_lepsius"]

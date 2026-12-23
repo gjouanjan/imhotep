@@ -40,5 +40,14 @@ public static class TestData
     /// <summary>Le Djéser du jeu, à l'échelle réelle, avec ses effectifs.</summary>
     public static SimConfig DjeserSite(uint seed, float prebuilt = 0) => new SimConfig { Monument = Djeser, Skills = Skills, Seed = seed, PrebuiltFraction = prebuilt }.WithMonumentCrew();
 
+    /// <summary>Le même chantier dont le sol est déjà prêt : la première pierre part tout de suite, pour les essais de halage.</summary>
+    public static SimConfig DjeserOnReadyGround(uint seed)
+    {
+        var def = Djeser;
+        def.Groundwork = null;
+        def.Substructure!.PitFirst = false;
+        return DjeserSite(seed) with { Monument = def };
+    }
+
     public static SimConfig Small => new() { Monument = Model, Skills = Skills, Workers = 120, Seed = 42 };
 }

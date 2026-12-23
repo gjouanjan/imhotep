@@ -217,10 +217,16 @@ public sealed partial class TombSimulation
 
     public float GameSeconds => Tick * TickSeconds;
 
+    /// <summary>Dépôts de fondation déjà enfouis : le rite ouvre le chantier, il se déduit donc de l'heure.</summary>
+    public int DepositsBuried => Config.Tomb.Deposits is { } d ? Math.Min(d.Count, (int)(GameSeconds / d.Seconds)) : 0;
+    /// <summary>Le rite est en cours : on ne creuse pas encore.</summary>
+    public bool Founding => Config.Tomb.Deposits is { } d && DepositsBuried < d.Count;
+
     /// <summary>Phase en cours, comme sur les chantiers de pierre : numéro (à partir de 1), nom et explication.</summary>
     public (int Number, string Name, string Description) Phase =>
         IsComplete ? (PhaseCount, "Tombe achevée", "Le roi repose dans sa chambre funéraire.") :
         OnStrike ? (DugCells < Stage.Length ? 1 : 2, "Grève", "Les ouvriers ont posé leurs outils. Ils reprendront quand le grain sera livré.") :
+        Founding ? (1, "Dépôts de fondation", Config.Tomb.Deposits!.Text) :
         ProcessionActive ? (3, "Cortège funéraire", "Le sarcophage descend vers la chambre funéraire.") :
         DugCells < Stage.Length ? (1, "Creusement de la roche", "Les terrassiers avancent salle après salle ; les porteurs sortent les déblais au panier.") :
         (2, "Finitions et décor", "Les parois sont dressées, enduites, dessinées en rouge puis peintes.");
@@ -229,6 +235,7 @@ public sealed partial class TombSimulation
     public string PhaseLabel =>
         IsComplete ? "Tombe achevée" :
         ProcessionActive ? "Le sarcophage descend vers la chambre funéraire" :
+        Founding ? "Dépôts de fondation" :
         DugCells < Stage.Length ? "Creusement" : "Finitions et décor";
 
     /// <summary>Le rendu récupère les salles modifiées depuis le dernier appel.</summary>
@@ -371,6 +378,7 @@ public sealed partial class TombSimulation
 
     private int FindRock()
     {
+        if (Founding) return -1;
         int best = -1;
         for (int k = 0; k < Stage.Length; k++)
             if ((best < 0 || Order[k] < Order[best]) && CanDig(k)) best = k;

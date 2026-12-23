@@ -17,8 +17,8 @@ public partial class GroundRenderer : Node2D
     private Simulation.Simulation _sim = null!;
     private ShaderMaterial _material = null!;
     private ImageTexture _surface = null!, _underground = null!, _shadow = null!;
-    private Image _shadowImage = null!;
-    private int _undergroundVersion = -1, _shadowPlaced = -1, _shadowRamp = -1;
+    private Image _shadowImage = null!, _surfaceImage = null!;
+    private int _undergroundVersion = -1, _shadowPlaced = -1, _shadowRamp = -1, _groundVersion;
     private double _shadowTimer;
     private int _shadowCut = int.MaxValue;
     /// <summary>Rangée où le monument est ouvert : la partie retirée ne porte plus d'ombre.</summary>
@@ -49,7 +49,9 @@ public partial class GroundRenderer : Node2D
     {
         _sim = sim;
         var g = sim.Grid;
-        _surface = ImageTexture.CreateFromImage(SurfaceMap());
+        _surfaceImage = SurfaceMap();
+        PaintWorks();
+        _surface = ImageTexture.CreateFromImage(_surfaceImage);
         _underground = ImageTexture.CreateFromImage(UndergroundMap());
         _undergroundVersion = g.LevelVersion[Grid.Underground];
         _shadowImage = Image.CreateEmpty(g.Width * 2, g.Height * 2, false, Image.Format.R8);
@@ -82,6 +84,7 @@ public partial class GroundRenderer : Node2D
             _undergroundVersion = grid.LevelVersion[Grid.Underground];
             _underground.Update(UndergroundMap());
         }
+        if (_groundVersion != _sim.GroundVersion) { PaintWorks(); _surface.Update(_surfaceImage); }
         _shadowTimer -= delta;
         if (_shadowTimer <= 0 && !_isUnderground && (_sim.Blocks.PlacedCount != _shadowPlaced || CutRow != _shadowCut || CutColumn != _shadowColumn || _sim.Site.RampVersion != _shadowRamp))
         {
@@ -120,6 +123,22 @@ public partial class GroundRenderer : Node2D
         return img;
     }
 
+    /// <summary>Emprise du monument en préparation : sable intact, sable entamé, roche mise au jour, puis roche nivelée.</summary>
+    private void PaintWorks()
+    {
+        _groundVersion = _sim.GroundVersion;
+        for (int g = 0; g < _sim.GroundSpots.Count; g++)
+        {
+            var s = _sim.GroundSpots[g];
+            if (s.Shaft) continue;
+            uint h = Hash(s.TileX, s.TileY);
+            var (tile, variant) = _sim.GroundPaved[g] ? (Tile.Paving, (int)(h % 4)) : _sim.GroundLevel[g] ? (Tile.Bedrock, 0)
+                : _sim.GroundBaskets[g] >= s.Baskets ? (Tile.Bedrock, 1 + (int)(h % 2))
+                : _sim.GroundBaskets[g] > 0 ? (Tile.Site, 1) : (Tile.Sand, h % 100 < 85 ? 0 : 1);
+            _surfaceImage.SetPixel(s.TileX, s.TileY, Color.Color8((byte)tile, (byte)variant, 0));
+        }
+    }
+
     private (Tile tile, int variant) Ground(Terrain t, int x, int y)
     {
         uint h = Hash(x, y);
@@ -132,6 +151,7 @@ public partial class GroundRenderer : Node2D
             case Terrain.Water: return (Tile.Water, 0);
             case Terrain.Quarry: return (Tile.Bedrock, any);
             case Terrain.Dump: return (Tile.Gravel, any);
+            case Terrain.Monument when _sim.GroundSpots.Count > 0: return (Tile.Bedrock, 1 + any % 2); // rocher gardé en place
             case Terrain.Yard: case Terrain.RampZone: case Terrain.Monument: case Terrain.Shaft: return (Tile.Site, h % 9 == 0 ? 1 : any == 3 ? 0 : any & 2);
             case Terrain.Building: return (Tile.Site, 0);
             case Terrain.Quay: return (Tile.Paving, any);

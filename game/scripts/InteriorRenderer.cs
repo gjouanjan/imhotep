@@ -217,12 +217,15 @@ public partial class InteriorRenderer : Node2D
         {
             var sim = Of._sim;
             var (dug, adorned) = sim.RoomState(0);
-            bool built = dug >= 1f && adorned > 0.3f;
+            // Le caveau monte pierre après pierre ; sur les chantiers plus anciens, il apparaît quand le puits est paré.
+            float raised = sim.VaultStones > 0 ? sim.VaultBuilt / (float)sim.VaultStones : dug >= 1f && adorned > 0.3f ? 1 : 0;
+            if (sim.VaultStones > 0 && raised == 0 && sim.PitDug) return; // le massif est enlevé, rien n'est encore posé
+            bool built = raised > 0;
             const float w = 0.86f;
-            float h = built ? 74 : 108;
+            float h = built ? 74 * raised : 108;
             Vector2 left = new(-128 * w, 0), right = new(128 * w, 0), front = new(0, 64 * w), back = new(0, -64 * w), up = new(0, -h);
             var art = Of._art[built ? "granit" : "roche_1"];
-            float v = built ? 0.77f : 1f;
+            float v = built ? 0.77f * raised : 1f;
             Vector2[] Uv(float u0) => new[] { new Vector2(u0, 0), new Vector2(u0 + 2, 0), new Vector2(u0 + 2, v), new Vector2(u0, v) };
             Color l = new(0.98f, 0.98f, 0.98f), r = new(0.68f, 0.66f, 0.68f), t = built ? new Color("c78a78") : new Color("9a7a55");
             TextureRepeat = TextureRepeatEnum.Enabled;
@@ -233,6 +236,23 @@ public partial class InteriorRenderer : Node2D
             DrawPolyline(new[] { left + up, front + up, right + up }, new Color("f0c3b0", built ? 0.8f : 0.3f), 2);
             DrawLine(front + up, front, new Color("f0c3b0", built ? 0.45f : 0.2f), 2);
             if (!built) return;
+            if (raised < 1)
+            {
+                // Chambre encore ouverte : on en voit l'intérieur, dans l'ombre.
+                Vector2 In(Vector2 p) => p * 0.72f + up;
+                Vector2[] rim = { In(left), In(back), In(right), In(front) };
+                void Inside(Color c, params Vector2[] shape)
+                {
+                    foreach (var part in Geometry2D.IntersectPolygons(shape, rim))
+                        if (part.Length >= 3 && Geometry2D.TriangulatePolygon(part).Length > 0) DrawColoredPolygon(part, c);
+                }
+                var deep = new Vector2(0, h);
+                DrawColoredPolygon(rim, new Color("4a2f2a"));
+                Inside(new Color("a56a5c"), In(left), In(back), In(back) + deep, In(left) + deep);
+                Inside(new Color("83524a"), In(back), In(right), In(right) + deep, In(back) + deep);
+                DrawPolyline(new[] { In(left), In(back), In(right), In(front), In(left) }, new Color("6d4138"), 2);
+                return;
+            }
             // Dalles du plafond et ouverture ronde, au nord.
             for (int k = 1; k < 4; k++) DrawLine(left.Lerp(back, k / 4f) + up, front.Lerp(right, k / 4f) + up, new Color("6d4138", 0.6f), 2);
             var hole = new Vector2[25];
@@ -323,7 +343,7 @@ public partial class InteriorRenderer : Node2D
                 Flame("fx_torch_stand", at, 34 + (ramp ? RiseAt(y + 0.5f) : 0), !north, c);
             }
             // Un brasero au milieu des grandes salles.
-            if (kind is "faience" or "vases" or "magasin" && !ramp)
+            if (kind is "puits" or "faience" or "vases" or "magasin" && !ramp)
             {
                 var d = _def.Rooms[r];
                 var (x0, y0, _) = g.Coords(_sim.RoomCells[r][0]);

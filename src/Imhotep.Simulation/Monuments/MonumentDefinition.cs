@@ -75,6 +75,8 @@ public sealed class MonumentDefinition
 
     [JsonPropertyName("rampe")] public RampDef Ramp { get; set; } = new();
     [JsonPropertyName("techniques")] public TechniquesDef Techniques { get; set; } = new();
+    /// <summary>Dégagement et nivellement du terrain ; null = le monument se pose directement sur le sol.</summary>
+    [JsonPropertyName("terrain"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public GroundworkDef? Groundwork { get; set; }
     /// <summary>Appartements souterrains ; null = une simple galerie d'essai près du tas de gravats.</summary>
     [JsonPropertyName("souterrain")] public SubstructureDef? Substructure { get; set; }
     /// <summary>Place du chantier dans le règne ; sans elle, ni calendrier ni ravitaillement.</summary>
@@ -313,10 +315,12 @@ public sealed class MonumentDefinition
         [JsonPropertyName("id")] public string Id { get; set; } = "";
         [JsonPropertyName("nom")] public string Name { get; set; } = "";
         [JsonPropertyName("description")] public string Description { get; set; } = "";
-        /// <summary>« assises » (jusqu'à l'assise indiquée), « demontage_rampe » ou « acheve ».</summary>
+        /// <summary>« assises » (jusqu'à l'assise indiquée), « terrain » (préparation d'un projet), « souterrain » (puits et caveau), « demontage_rampe » ou « acheve ».</summary>
         [JsonPropertyName("type")] public string Type { get; set; } = "assises";
         /// <summary>Pour le type « assises » : dernière assise (comptée à partir de 0) de la phase.</summary>
         [JsonPropertyName("jusqu_a_assise")] public int UntilCourse { get; set; }
+        /// <summary>Pour le type « terrain » : projet préparé, compté à partir de 0.</summary>
+        [JsonPropertyName("projet"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Stage { get; set; }
         /// <summary>Connaissances à maîtriser pour bâtir cette phase (identifiants de data/connaissances.json).</summary>
         [JsonPropertyName("exige")] public List<string> Requires { get; set; } = new();
     }
@@ -406,13 +410,14 @@ public sealed class MonumentDefinition
         if (Techniques.UphillFactor <= 0 || Techniques.UphillFactor > 1) e.Add("« techniques.vitesse_en_montee » : entre 0 et 1.");
         if (Techniques.BoatCapacity < 1) e.Add("« techniques.bateau_capacite » : au moins 1.");
         Substructure?.Validate(e);
+        Groundwork?.Validate(e, this);
         Profile?.Validate(e, Steps.Sum(s => s.Courses));
         if (Phases.Count == 0) e.Add("« phases » : au moins une phase.");
         int courses = CourseCount;
         int last = -1;
         foreach (var p in Phases)
         {
-            if (p.Type is not ("assises" or "demontage_rampe" or "acheve")) e.Add($"phase « {p.Id} » : type « {p.Type} » inconnu.");
+            if (p.Type is not ("assises" or "terrain" or "souterrain" or "demontage_rampe" or "acheve")) e.Add($"phase « {p.Id} » : type « {p.Type} » inconnu.");
             if (p.Type == "assises")
             {
                 if (p.UntilCourse <= last) e.Add($"phase « {p.Id} » : les assises doivent être croissantes d'une phase à l'autre.");
