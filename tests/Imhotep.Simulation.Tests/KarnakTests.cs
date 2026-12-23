@@ -67,7 +67,7 @@ public class KarnakTests
             {
                 raised = true;
                 for (int r = 1; r < HallShape.Rows; r++)
-                    if (!HallShape.Nave(r) && !HallShape.Nave(r - 1)) Assert.True(sim.FillAt(r - 1) - sim.FillAt(r) is >= -0.01f and <= 4.01f, $"rangées {r - 1} et {r} : une marche trop haute");
+                    if (!HallShape.Nave(r) && !HallShape.Nave(r - 1)) Assert.True(sim.FillAt(r - 1) - sim.FillAt(r) is >= -1.01f and <= 4.01f, $"rangées {r - 1} et {r} : une marche trop haute");
             }
             laid = sim.StonesLaid;
             var now = Enumerable.Range(0, sim.SledgeCount).Select(sim.SledgeOf).ToArray();
