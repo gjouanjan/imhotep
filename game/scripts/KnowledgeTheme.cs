@@ -13,21 +13,14 @@ public static class KnowledgeTheme
     public static readonly Color Border = new("4a3728");
     public static readonly Color Gold = new("e5b54d");
     public static readonly Color GoldDark = new("8a5f14");
-    public static readonly Color Night = new("16243a");
-    public static readonly Color NightLight = new("24395a");
+    public static readonly Color Night = new("0f3a40");
+    public static readonly Color NightLight = new("1d5a60");
     public static readonly Color Alert = new("a63322");
 
-    private static FontFile? _title, _body, _italic;
-    public static FontFile TitleFont => _title ??= GD.Load<FontFile>("res://fonts/Marcellus-Regular.ttf");
-    public static FontFile BodyFont => _body ??= GD.Load<FontFile>("res://fonts/Alegreya.ttf");
-    public static FontFile ItalicFont => _italic ??= GD.Load<FontFile>("res://fonts/Alegreya-Italic.ttf");
-    private static FontVariation? _bold;
-    /// <summary>Alegreya est une police variable : le gras est un réglage, pas un fichier de plus.</summary>
-    public static FontVariation BoldFont => _bold ??= new FontVariation
-    {
-        BaseFont = BodyFont,
-        VariationOpentype = new Godot.Collections.Dictionary { { TextServerManager.GetPrimaryInterface().NameToTag("wght"), 700 } },
-    };
+    public static Font TitleFont => WoodStyle.Plain("Titre");
+    public static Font BodyFont => WoodStyle.Plain("Texte");
+    public static Font BoldFont => WoodStyle.Plain("Gras");
+    public static Font ItalicFont => GD.Load<Font>("res://fonts/Italique.tres");
 
     public static Color CertaintyColor(string certainty) => certainty switch
     {
@@ -83,12 +76,13 @@ public static class KnowledgeTheme
     public static Button Button(string text, bool primary = false, int size = 18)
     {
         var b = new Button { Text = text, FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
-        b.AddThemeFontOverride("font", BodyFont);
+        b.AddThemeFontOverride("font", TitleFont);
         b.AddThemeFontSizeOverride("font_size", size);
-        var bg = primary ? Gold : PapyrusLight;
+        if (primary) return WoodStyle.Carve(b, true, 14, 8);
+        var bg = PapyrusLight;
         b.AddThemeStyleboxOverride("normal", Box(bg, Border, 2, 8));
         b.AddThemeStyleboxOverride("hover", Box(bg.Lightened(0.25f), Border, 2, 8));
-        b.AddThemeStyleboxOverride("pressed", Box(primary ? bg.Darkened(0.12f) : Gold, Border, 2, 8));
+        b.AddThemeStyleboxOverride("pressed", Box(Gold, Border, 2, 8));
         b.AddThemeStyleboxOverride("hover_pressed", Box(Gold.Lightened(0.15f), Border, 2, 8));
         b.AddThemeStyleboxOverride("disabled", Box(PapyrusDark, InkSoft, 1, 8));
         foreach (var st in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled" })
@@ -114,10 +108,10 @@ public static class KnowledgeTheme
     }
 
     public static string Esc(string s) => s.Replace("[", "[lb]");
-    public static string Heading(string s) => $"[font=res://fonts/Marcellus-Regular.ttf][font_size=26][color=#{GoldDark.ToHtml(false)}]{Esc(s)}[/color][/font_size][/font]";
+    public static string Heading(string s) => $"[font=res://fonts/Titre.tres][font_size=26][color=#{GoldDark.ToHtml(false)}]{Esc(s)}[/color][/font_size][/font]";
 }
 
-/// <summary>Bandeau bleu nuit semé d'étoiles à cinq branches, comme les plafonds des tombes royales.</summary>
+/// <summary>Bandeau turquoise sombre semé d'étoiles à cinq branches, comme les plafonds des tombes royales.</summary>
 public partial class StarryPanel : Control
 {
     public override void _Ready()

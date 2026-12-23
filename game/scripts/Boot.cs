@@ -3,7 +3,7 @@ using Godot;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Scène de démarrage : ouvre la carte de campagne. Les options du chantier (« --bench 40 », « --monument djeser »,
+/// Scène de démarrage : ouvre l'écran d'accueil. Les options du chantier (« --bench 40 », « --monument djeser »,
 /// « --screenshot … ») ouvrent directement le chantier ; celles de la carte commencent toutes par « --carte ».
 /// </summary>
 public partial class Boot : Node
@@ -16,7 +16,10 @@ public partial class Boot : Node
             GetTree().Root.CallDeferred(Node.MethodName.AddChild, new SceneBench(float.TryParse(seconds, System.Globalization.CultureInfo.InvariantCulture, out float s) ? s : 5));
             return;
         }
-        bool site = OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--") && !a.StartsWith("--carte"));
-        GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, site ? CampaignSession.SiteScene : CampaignSession.MapScene);
+        // Mesures et captures choisissent leur fenêtre : les réglages du joueur ne valent que pour le jeu lancé normalement.
+        if (args.Count == 0) GameSettings.Load();
+        string scene = args.Count == 0 || args.Keys.All(k => k.StartsWith("accueil")) ? HomeScreen.ScenePath
+            : args.Keys.All(k => k.StartsWith("carte")) ? CampaignSession.MapScene : CampaignSession.SiteScene;
+        GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, scene);
     }
 }

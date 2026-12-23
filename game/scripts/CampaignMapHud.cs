@@ -149,6 +149,7 @@ public partial class CampaignMapHud : CanvasLayer
         MapStyle.Carve(AddButton(box, "Panthéon du savoir (P)", () => _map.OpenPantheon()));
         _colorButton = AddButton(box, "", _map.ToggleColor);
         MapStyle.Carve(_colorButton);
+        MapStyle.Carve(AddButton(box, "Menu principal", () => CampaignSession.ReturnHome(GetTree())));
         RefreshColorButton();
     }
 

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using Godot;
+using Imhotep.Simulation.Construction;
 using Imhotep.Simulation.Core;
 using Imhotep.Simulation.Monuments;
 using Imhotep.Simulation.Save;
@@ -15,7 +16,7 @@ namespace Imhotep.Game;
 ///
 /// Arguments (après « -- ») : --monument djeser --workers 220 --sledges 44 --prebuilt 0 --seed 1234 --bench 40
 /// </summary>
-public partial class Main : Node2D, IMonumentScene
+public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 {
     public Simulation.Simulation Sim { get; private set; } = null!;
     public IsoCamera Camera { get; private set; } = null!;
@@ -42,7 +43,9 @@ public partial class Main : Node2D, IMonumentScene
     public SectionView? Cutaway { get; private set; }
 
     string IMonumentScene.MonumentId => Sim.Plan.Definition.Id;
+
     bool IMonumentScene.MonumentComplete => Sim.IsComplete;
+    bool IMonumentScene.MonumentResumed => Sim.Tick > 0;
     int IMonumentScene.GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
     bool IMonumentScene.CameraControl { set => Camera.UserControl = value; }
 
@@ -99,7 +102,7 @@ public partial class Main : Node2D, IMonumentScene
         _construction.Init(this);
         AddChild(_construction);
         _tools = new SiteTools { Name = "Outils" };
-        _tools.Init(this, campaignId != null);
+        _tools.Init(this);
         AddChild(_tools);
         if (campaignId != null)
         {
@@ -126,7 +129,7 @@ public partial class Main : Node2D, IMonumentScene
                 _ => Camera.Position,
             };
 
-        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.Visible = false; _tools.HideHud(); _knowledge.HideHud(); }
+        if (args.ContainsKey("nohud")) { _hud.Visible = false; _construction.SetShown(false); _tools.HideHud(); _knowledge.HideHud(); }
         if (args.ContainsKey("perf")) _hud.Visible = true;
         if (args.TryGetValue("speed", out var speedArg)) Sim.Speed = int.Parse(speedArg, CultureInfo.InvariantCulture);
         if (args.TryGetValue("advance", out var adv))
@@ -158,6 +161,8 @@ public partial class Main : Node2D, IMonumentScene
         }
         if (args.TryGetValue("essai", out var trial)) { Sim.StartTrial(Sim.Skills!.Catalogue.IndexOf(trial)); for (int t = 0; t < 25 * Sim.Config.TickRate; t++) Sim.Step(); Camera.Position = Iso.ToScreen(Sim.TrialGround.X, Sim.TrialGround.Y); }
         if (args.TryGetValue("atelier", out var stone)) DemoWorkshop(stone);
+        if (args.TryGetValue("page", out var page)) _construction.ShowPage(page);
+        if (args.ContainsKey("menu")) SiteMenu.Of(this).Toggle();
         if (args.ContainsKey("connaissances")) _tools.ToggleSkills();
         if (args.TryGetValue("screenshot", out var shotPath)) CaptureLater(shotPath, GetFloat(args, "shot-delay", 3f), GetFloat(args, "zoom", 0.5f), args.ContainsKey("underground"));
 
@@ -230,6 +235,7 @@ public partial class Main : Node2D, IMonumentScene
             Cutaway.Init(this);
         }
         SetUnderground(_underground);
+        MiniMap.Of(this).Init(this);
     }
 
     /// <summary>Pyramide ouverte en son milieu, pour voir les projets emboîtés.</summary>
@@ -290,6 +296,73 @@ public partial class Main : Node2D, IMonumentScene
         Scenery.Sky = 1 - cut;
     }
 
+    internal void ToggleDock() => _construction.ToggleDock();
+    internal void OpenTimeline() => _knowledge.OpenTimeline();
+    internal bool Underground => _underground;
+
+    /// <summary>Déplace la caméra vers un lieu du chantier, vu du dehors.</summary>
+    internal void Look(MainPlace place)
+    {
+        if (Cutaway is { View: not SiteView.Outside } || _underground) Show(SiteView.Outside);
+        var target = place == MainPlace.Quay ? Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.EntryY) : MonumentCenter;
+        if (Cutaway is { Moving: true } cut) cut.ReturnTo(target);
+        else CreateTween().TweenProperty(Camera, "position", target, 0.6).SetTrans(Tween.TransitionType.Sine);
+    }
+
+    private Vector2 MonumentCenter => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW / 2f, Sim.Plan.TileY0 + Sim.Plan.TileD / 2f);
+
+    // ------------------------------------------------------------------ mini-carte
+
+    IsoCamera IMiniMapScene.MiniMapCamera => Camera;
+
+    Rect2 IMiniMapScene.MiniMapBounds
+    {
+        get
+        {
+            // Du front de carrière à la rive opposée du Nil, le monument au milieu de la hauteur.
+            float left = Iso.ToScreen(Sim.Site.YardTiles.X0, Sim.Site.YardTiles.Y1).X, right = Iso.ToScreen(Sim.Site.NileX0 + 10, Sim.Site.EntryY - 12).X;
+            var c = MonumentCenter;
+            float w = Math.Clamp(right - left, Sim.Plan.TileW * Iso.TileW * 1.6f, Sim.Plan.TileW * Iso.TileW * 4.2f);
+            return new Rect2(c.X - w * 0.52f, c.Y - w * 0.45f, w, w * 0.9f);
+        }
+    }
+
+    Node2D IMiniMapScene.MiniMapGround(Rect2 shown)
+    {
+        var ground = new GroundRenderer();
+        ground.Init(Sim);
+        ground.Refresh(0, shown, 0.1f, 0);
+        return ground;
+    }
+
+    void IMiniMapScene.DrawMiniMap(CanvasItem canvas, Func<Vector2, Vector2> at, float scale)
+    {
+        var plan = Sim.Plan;
+        Color top = new("f0e2bf"), west = new("cbb283"), east = new("a5895c");
+        var bottom = Iso.ToScreen(plan.TileX0, plan.TileY0);
+        canvas.DrawPolyline(new[] { bottom, Iso.ToScreen(plan.TileX0 + plan.TileW, plan.TileY0), Iso.ToScreen(plan.TileX0 + plan.TileW, plan.TileY0 + plan.TileD), Iso.ToScreen(plan.TileX0, plan.TileY0 + plan.TileD), bottom }.Select(at).ToArray(), new Color("6b4a2a", 0.7f), 1);
+        for (int k = 0; k < plan.Courses.Count; k++)
+        {
+            var c = plan.Courses[k];
+            if (Sim.Site.PlacedPerCourse[k] * 3 < c.Count) continue;
+            Vector2 P(int x, int y, int up) => at(Iso.ToScreen(x / 2f, y / 2f) - new Vector2(0, (c.Layer + up) * Iso.BlockLayerH));
+            canvas.DrawColoredPolygon(new[] { P(c.X0, c.Y1, 0), P(c.X1, c.Y1, 0), P(c.X1, c.Y1, 1), P(c.X0, c.Y1, 1) }, west);
+            canvas.DrawColoredPolygon(new[] { P(c.X1, c.Y1, 0), P(c.X1, c.Y0, 0), P(c.X1, c.Y0, 1), P(c.X1, c.Y1, 1) }, east);
+            canvas.DrawColoredPolygon(new[] { P(c.X0, c.Y0, 1), P(c.X1, c.Y0, 1), P(c.X1, c.Y1, 1), P(c.X0, c.Y1, 1) }, top);
+        }
+        var w = Sim.Workers;
+        for (int i = 0; i < w.Count; i += Math.Max(1, w.Count / 90))
+            if (w.Level[i] == 0) canvas.DrawRect(new Rect2(at(Iso.ToScreen(w.X[i], w.Y[i]) - new Vector2(0, Sim.Site.SurfaceHeight(w.X[i], w.Y[i]) * Iso.BlockLayerH)) - Vector2.One, new Vector2(2, 2)), new Color("7a3f1d"));
+        if (Sim.Site.Boat != BoatState.Away)
+        {
+            var b = at(Iso.ToScreen(Sim.Site.BoatX, Sim.Site.BoatY));
+            canvas.DrawColoredPolygon(new[] { b + new Vector2(-5, 0), b + new Vector2(5, 0), b + new Vector2(3, 3), b + new Vector2(-3, 3) }, new Color("6a3d1c"));
+            canvas.DrawColoredPolygon(new[] { b + new Vector2(0, -7), b + new Vector2(0, -1), b + new Vector2(-4, -1) }, new Color("fff3d6"));
+        }
+    }
+
+    internal float DockTop => _construction.DockTop;
+
     private WorkshopScreen? _workshop;
     private bool _hudShown = true;
     internal WorkshopScreen? Workshop => _workshop;
@@ -300,7 +373,8 @@ public partial class Main : Node2D, IMonumentScene
         bool leaving = _workshop != null;
         Camera.UserControl = leaving;
         Visible = leaving; // l'atelier couvre tout l'écran : inutile de dessiner le chantier derrière
-        if (leaving) _construction.Visible = _hudShown; else (_hudShown, _construction.Visible) = (_construction.Visible, false);
+        if (leaving) _construction.SetShown(_hudShown); else { _hudShown = _construction.Visible; _construction.SetShown(false); }
+        _tools.Visible = _hudShown && leaving;
         if (_workshop != null) { _workshop.QueueFree(); _workshop = null; return; }
         _workshop = new WorkshopScreen { Name = "Atelier" };
         _workshop.Init(ToggleWorkshop);
@@ -385,7 +459,11 @@ public partial class Main : Node2D, IMonumentScene
             case Key.C: ToggleOpened(); break;
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
             case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < Sim.SpeedLevels.Length: Sim.Speed = Sim.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
-            case Key.Escape: Logistics.SelectedBlock = -1; if (Cutaway != null) Cutaway.SelectedRoom = -1; break;
+            case Key.Escape:
+                if (Logistics.SelectedBlock < 0 && Cutaway is not { SelectedRoom: >= 0 }) SiteMenu.Of(this).Toggle();
+                Logistics.SelectedBlock = -1;
+                if (Cutaway != null) Cutaway.SelectedRoom = -1;
+                break;
             case Key.T: ToggleWorkshop(); break;
             case Key.K: _tools.ToggleSkills(); break;
             case Key.F3: _hud.Visible = !_hud.Visible; break;
@@ -394,7 +472,7 @@ public partial class Main : Node2D, IMonumentScene
         }
     }
 
-    private void QuickSave()
+    internal void QuickSave()
     {
         var sw = Stopwatch.StartNew();
         string path = Path.Combine(SaveDir, "quicksave.imhsave");
