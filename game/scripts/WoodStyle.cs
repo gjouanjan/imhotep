@@ -87,6 +87,7 @@ public static class WoodStyle
     /// <summary>Icône de assets/habillage/icones, ou à défaut sprite du jeu.</summary>
     public static TextureRect Picture(string name, Vector2 size)
     {
+        Loading.Pulse(); // les panneaux se remplissent d'icônes et de titres à l'ouverture d'un chantier
         string path = $"res://assets/habillage/icones/{name}.png";
         if (!ResourceLoader.Exists(path)) return Icon(name, size);
         return new TextureRect
@@ -170,6 +171,7 @@ public static class WoodStyle
 
     public static Label Caption(Control parent, string text, int size = 20)
     {
+        Loading.Pulse();
         var l = new Label { Text = Caps(text) };
         l.AddThemeFontOverride("font", Heading);
         l.AddThemeFontSizeOverride("font_size", size);

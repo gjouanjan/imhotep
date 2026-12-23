@@ -109,7 +109,7 @@ public partial class CampaignMapHud : CanvasLayer
         _restart.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         _restart.TooltipText = "Ouvre un chantier neuf. L'ancien est mis de côté dans le dossier des sauvegardes.";
         MapStyle.Carve(_restart);
-        _enter = AddButton(site, "Entrer sur le site", () => { if (_scene.Length > 0) GetTree().ChangeSceneToFile(_scene); });
+        _enter = AddButton(site, "Entrer sur le site", () => { if (_scene == ValleyScene.ScenePath) CampaignSession.OpenValley(GetTree()); else if (_scene.Length > 0) Loading.Open(GetTree(), _scene, "En route"); });
         MapStyle.Carve(_enter);
     }
 

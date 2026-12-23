@@ -90,7 +90,11 @@ public static class SpriteBank
     public static Clip Clip(string name) => Clips.TryGetValue(name, out var c) ? c : Clips[name] = new Clip(name);
 
     /// <summary>Sprite à l'échelle des personnages (voir <see cref="Iso.Figure"/>).</summary>
-    public static Sprite2D NewSprite() => new() { Scale = Vector2.One * Iso.Figure, Texture = Atlas, RegionEnabled = true, Centered = false, UseParentMaterial = true };
+    public static Sprite2D NewSprite()
+    {
+        Loading.Pulse(); // les décors se posent par centaines à l'ouverture d'un chantier
+        return new() { Scale = Vector2.One * Iso.Figure, Texture = Atlas, RegionEnabled = true, Centered = false, UseParentMaterial = true };
+    }
 
     public static Sprite2D NewSprite(string name, Vector2 position, bool flip = false)
     {

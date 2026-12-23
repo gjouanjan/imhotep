@@ -70,7 +70,7 @@ public partial class BlockRenderer : Node
         // Un bloc posé enfouit des blocs de la tranche juste derrière la sienne et change l'ombre de ceux qu'il surmonte.
         _toRebuild.Clear();
         foreach (int key in _dirty) for (int d = 0; d <= Math.Max(1, _coursesPerStep - 1); d++) _toRebuild.Add(key - d);
-        foreach (int key in _toRebuild) Rebuild(key);
+        foreach (int key in _toRebuild) { Rebuild(key); Loading.Pulse(); }
     }
 
     /// <summary>Teinte de chaque projet sur la tranche ouverte : mastaba, quatre gradins, six gradins.</summary>

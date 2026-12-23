@@ -94,16 +94,19 @@ public partial class CampaignMap : Node2D
         _clearColor = RenderingServer.GetDefaultClearColor();
         RenderingServer.SetDefaultClearColor(new Color("241a14"));
         BuildMap();
+        Loading.At(0.5f);
         Camera = new MapCamera { Name = "Camera", MapSize = _size };
         AddChild(Camera);
         Camera.MakeCurrent();
         _hud = new CampaignMapHud { Name = "Hud" };
         _hud.Init(this);
         AddChild(_hud);
+        Loading.At(0.75f);
 
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(new KnowledgeBrowser(on => { Camera.ProcessMode = on ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled; SetProcessUnhandledInput(on); }), args);
         AddChild(_knowledge);
+        Loading.At(1);
         _knowledge.HideHud(); // la carte a son propre bouton
 
         string? justCompleted = CampaignSession.JustCompleted;

@@ -93,12 +93,13 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         var sw = Stopwatch.StartNew();
         // Ouvert depuis la carte : le chantier interrompu reprend là où il en était.
         // « --partie fichier » : une sauvegarde précise, pour les captures.
-        var saved = args.TryGetValue("partie", out var file) ? SaveSystem.LoadFromFile(file) : campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null;
+        var saved = args.TryGetValue("partie", out var file) ? SaveSystem.LoadFromFile(file) : campaignId != null ? Loading.Compute(() => CampaignSession.LoadSavedSite(campaignId)) : null;
         saved?.AttachSkills(LoadSkills(monumentId)); // chantier commencé avant l'arrivée des connaissances
         saved?.AttachSupply();
         // Mesures et avances rapides : personne pour répondre, le projet du fichier s'applique.
         _playerDecides = !bench && !args.ContainsKey("bench-avancements") && (!args.ContainsKey("advance") || args.ContainsKey("rampe"));
-        Build(saved ?? new Simulation.Simulation(config));
+        Build(saved ?? Loading.Compute(() => new Simulation.Simulation(config)));
+        Loading.At(0.8f);
         GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
 
         Camera = new IsoCamera { Name = "Camera" };
@@ -115,6 +116,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         _tools = new SiteTools { Name = "Outils" };
         _tools.Init(this);
         AddChild(_tools);
+        Loading.At(0.9f);
         if (campaignId != null)
         {
             var back = new CampaignReturn { Name = "RetourCarte" };
@@ -142,6 +144,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(this, args);
         AddChild(_knowledge);
+        Loading.At(1);
 
         if (args.TryGetValue("focus", out var focus))
             Camera.Position = focus switch
@@ -249,12 +252,14 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         Cutaway?.QueueFree();
         Cutaway = null;
 
+        Loading.At(0.2f);
         Sim = sim;
         if (_playerDecides) sim.LetPlayerDecide();
         Iso.UseMonument(sim.Plan.Definition.Smooth, sim.Plan.Definition.BlockMeters);
         _ground = new GroundRenderer { Name = "Sol", ZIndex = -10 };
         AddChild(_ground);
         _ground.Init(sim);
+        Loading.At(0.35f);
 
         _entities = new Node2D { Name = "Entites", YSortEnabled = true };
         AddChild(_entities);
@@ -262,16 +267,19 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         AddChild(Blocks);
         Blocks.ScaffoldLayers = () => sim.Scaffolding;
         Blocks.Init(sim.Blocks, sim.Site, sim.Plan, _entities);
+        Loading.At(0.5f);
         Workers = new WorkerRenderer { Name = "Personnages" };
         AddChild(Workers);
         Workers.Init(sim.Workers, _entities, sim.Sledges, elevated: sim.IsWorkerOnMonument);
         Workers.Slope = sim.Site.RampSlope;
+        Loading.At(0.55f);
         Logistics = new LogisticsRenderer { Name = "Logistique" };
         AddChild(Logistics);
         Logistics.Init(sim, Workers, _entities);
         _water = new WaterBearers { Name = "Verseurs" };
         AddChild(_water);
         _water.Init(sim, Workers, _entities);
+        Loading.At(0.6f);
         Scenery = new Scenery { Name = "Decor" };
         AddChild(Scenery);
         Scenery.Init(sim, _entities);
@@ -281,6 +289,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             AddChild(_works);
             _works.Init(sim, _entities);
         }
+        Loading.At(0.7f);
         if (sim.Config.Monument is { Substructure: not null } or { Profile: not null })
         {
             _underground = false;
@@ -289,6 +298,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             AddChild(Cutaway);
             Cutaway.Init(this);
         }
+        Loading.At(0.75f);
         SetUnderground(_underground);
         MiniMap.Of(this).Init(this);
     }
@@ -549,7 +559,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             case Key.K: _tools.ToggleSkills(); break;
             case Key.F3: _hud.Visible = !_hud.Visible; break;
             case Key.F5: QuickSave(); break;
-            case Key.F9: QuickLoad(); break;
+            case Key.F9: Loading.During(GetTree(), "Le chantier revient à sa sauvegarde", QuickLoad); break;
         }
     }
 
