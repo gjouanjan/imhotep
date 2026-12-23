@@ -145,6 +145,7 @@ public partial class FloodScreen : CanvasLayer
         {
             _asked = sim.Site.CurrentStage;
             if (sim.Speed > 1) sim.Speed = 1;
+            Sounds.Announce("decision");
             Open();
         }
         _refresh -= delta;

@@ -17,6 +17,7 @@ public partial class Toasts : VBoxContainer
 
     public void Show(Control picture, string title, string text, bool good)
     {
+        Sounds.Announce(good ? "bonne_nouvelle" : "mauvaise_nouvelle");
         var card = KnowledgeTheme.Panel(KnowledgeTheme.PapyrusLight, 14);
         card.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         card.MouseFilter = MouseFilterEnum.Ignore;

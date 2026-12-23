@@ -233,7 +233,7 @@ public partial class RampScreen : CanvasLayer
         if (sim.RampAwaitsOrders && _asked != sim.Site.CurrentStage)
         {
             if (sim.Speed > 1) sim.Speed = 1;
-            if (!_main.Occupied && _main.HudShown) { _asked = sim.Site.CurrentStage; Open(); }
+            if (!_main.Occupied && _main.HudShown) { _asked = sim.Site.CurrentStage; Sounds.Announce("decision"); Open(); }
         }
         for (; _told < sim.Register.Count; _told++)
         {

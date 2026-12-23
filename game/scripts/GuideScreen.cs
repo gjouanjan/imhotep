@@ -21,6 +21,7 @@ public partial class GuideScreen : CanvasLayer
     public static void Open(SceneTree tree, string page = "")
     {
         if (tree.Root.HasNode(NodeName)) return;
+        Sounds.Interface("ouvrir");
         tree.Root.AddChild(new GuideScreen { Name = NodeName, Layer = 70, ProcessMode = ProcessModeEnum.Always, _shown = Math.Max(0, Tutorial.Book.Pages.FindIndex(p => p.Id == page)) });
     }
 
@@ -171,6 +172,7 @@ public partial class GuideScreen : CanvasLayer
     private void Close()
     {
         GetTree().Paused = _wasPaused;
+        Sounds.Interface("fermer");
         QueueFree();
         Name = "GuideFermé"; // la place est libre tout de suite
     }
