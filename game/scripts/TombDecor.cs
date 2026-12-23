@@ -28,8 +28,12 @@ public sealed partial class TombDecor
     private bool _furnished, _coffinFlip;
     private float _time;
 
-    public TombDecor(TombSimulation sim, Node2D entities, Node2D inside)
+    private readonly Func<bool>? _hallSeen;
+
+    /// <param name="hallSeen">Vrai quand l'intérieur d'une salle à colonnes est visible.</param>
+    public TombDecor(TombSimulation sim, Node2D entities, Node2D inside, Func<bool>? hallSeen = null)
     {
+        _hallSeen = hallSeen;
         _inside = inside;
         _sim = sim;
         _entities = entities;
@@ -98,6 +102,8 @@ public sealed partial class TombDecor
 
         foreach (var (dx, dy) in new[] { (-0.9f, -0.9f), (0.5f, -1.3f), (-1.4f, 0.4f), (-0.3f, -2f), (-2.1f, -0.6f), (1.5f, -1.1f), (-1.2f, 1.5f) }) _heap.Add(Place("stock_rubble_1x1_lvl1", dump.X + dx, dump.Y + dy));
 
+        if (_sim.IsHall) _heap.ForEach(s => s.QueueFree()); // KarnakDecor dresse une vraie butte de terre
+        if (_sim.IsHall) _heap.Clear();
         // Dépôt : l'abri derrière, les réserves d'huile, de plâtre et de pigments autour.
         Place("rest_shelter_2x2_idle", store.X - 1.5f, store.Y - 1.5f);
         Place("stock_beer_1x1_lvl3", store.X + 0.6f, store.Y - 1.2f); _grain = Place("stock_grain_1x1_lvl3", store.X - 1.3f, store.Y + 0.7f);
@@ -109,6 +115,7 @@ public sealed partial class TombDecor
         (_from, _to) = (rim.Count > 0 ? rim[0] : store, store + new Vector2(0.4f, 0.2f));
         if (_sim.IsRockTemple) _from = new Vector2(store.X - 4, plan.FacadeAt.Y + 43); // les vivres arrivent par le fleuve
         if (_sim.IsStatue) _from = new Vector2(plan.FacadeAt.X - 42, plan.FacadeAt.Y + 32.8f); // la piste du sud, hors de la voie des traîneaux
+        if (_sim.IsHall) _from = new Vector2(plan.FacadeAt.X + 30, plan.FacadeAt.Y + 49); // du port, au bord du fleuve
         for (int k = 0; k < 3; k++) { var a = Place("ane_pack_walk_e_0", _from.X, _from.Y); a.Visible = false; _donkeys.Add(a); }
 
         // Le reste du parvis, hors des chemins qui relient l'entrée, le dépôt et les déblais.
@@ -116,6 +123,7 @@ public sealed partial class TombDecor
         var apron = new HashSet<int>(plan.Apron);
         var free = plan.Apron.Where(c => Center(c) is var p && p.DistanceTo(dump) > 3.6f && p.DistanceTo(store) > 3.4f && Path(p, gate, dump) > 1.7f && Path(p, gate, store) > 1.7f && Path(p, _from, _to) > 1.5f).ToList();
         if (_sim.IsStatue) free.RemoveAll(c => Center(c).Y < plan.FacadeAt.Y + 31.2f); // traîneaux et tailleurs passent là
+        if (_sim.IsHall) free.RemoveAll(c => Center(c) is var p && (p.X > plan.FacadeAt.X + 34 || p.Y < plan.FacadeAt.Y + 15 || Math.Abs(p.X - plan.FacadeAt.X) < 7)); // blocs, traîneaux, butte et avenue
         bool Rim(int c) => !apron.Contains(c + 1) || !apron.Contains(c - 1) || !apron.Contains(c + w) || !apron.Contains(c - w);
         var tent = free.Where(c => !Rim(c)).OrderByDescending(c => Center(c).DistanceTo(gate) + Center(c).DistanceTo(store) * 0.6f).FirstOrDefault(-1);
         if (tent >= 0)
@@ -129,7 +137,7 @@ public sealed partial class TombDecor
         foreach (float side in new[] { -1f, 1f })
             if (plan.Apron.Select(Center).Where(p => p.DistanceTo(gate) is > 1.6f and < 3.2f && (p.X - gate.X) * side > 0.4f && Path(p, gate, dump) > 0.7f && Path(p, gate, store) > 0.7f).OrderBy(p => p.DistanceTo(gate)).Cast<Vector2?>().FirstOrDefault() is { } post)
                 Place("garde_stand_s_0", post.X, post.Y);
-        Animate("contremaitre_order_se", gate.X + (dump.X > store.X ? 1.6f : -1.6f) * 0.8f, gate.Y + (_sim.IsRockTemple ? 3.2f : _sim.IsStatue ? 5.6f : -1.9f), 3f);
+        Animate("contremaitre_order_se", gate.X + (dump.X > store.X ? 1.6f : -1.6f) * 0.8f, gate.Y + (_sim.IsRockTemple ? 3.2f : _sim.IsStatue ? 5.6f : _sim.IsHall ? 3.4f : -1.9f), 3f);
         Deposits(gate, free, c => Center(c));
         foreach (int c in free)
         {
@@ -319,6 +327,14 @@ public sealed partial class TombDecor
             float deep = _sim.DepthAt(x, y);
             _coffin.Position = Iso.ToScreen(x, y) - new Vector2(0, deep * WorkerRenderer.SortPerLayer);
             SphinxView.ShowKing(_coffin, _coffinFlip, Lift(deep));
+            return;
+        }
+        if (_sim.IsHall)
+        {
+            // La barque d'Amon entre par la porte de l'ouest et suit la nef.
+            _coffin.Position = Iso.ToScreen(x, y);
+            _coffin.Visible = _hallSeen?.Invoke() ?? true;
+            FacadeView.Show(_coffin, _coffinFlip ? "barque_y" : "barque_x");
             return;
         }
         if (!_sim.IsRockTemple) { Pose(_coffin, "tresor_sarcophage", x, y, _sim.DepthAt(x, y), _coffinFlip); return; }

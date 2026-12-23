@@ -50,6 +50,8 @@ public partial class WorkerRenderer : Node
     public Func<float, float, float?>? Slope { get; set; }
     /// <summary>Ce qui se tient sur la partie retirée du monument ouvert n'est pas dessiné (x, y, hauteur).</summary>
     public Func<float, float, float, bool>? Hidden { get; set; }
+    /// <summary>Hauteur du sol sous un ouvrier perché : il se trie avec ce qui l'entoure au lieu de passer devant tout (salle à colonnes).</summary>
+    public Func<int, float>? Perch { get; set; }
     /// <summary>Écarte les personnages qui se superposent.</summary>
     public Crowd Crowd { get; private set; } = null!;
     /// <summary>Chantier achevé : les ouvriers libres font la fête.</summary>
@@ -200,9 +202,11 @@ public partial class WorkerRenderer : Node
             }
             if (!_shown[i]) { _shown[i] = true; s.Visible = true; }
             bool high = w.State[i] is WorkerState.Climbing or WorkerState.OnCliff or WorkerState.CliffWork; // sur la falaise : devant les colosses, que l'on trie avec les hommes
+            float sort = high && Perch != null ? Perch(i) : z;
+            high &= Perch == null;
             if (_high.Contains(i) != high) { if (high) _high.Add(i); else _high.Remove(i); s.ZIndex = high ? 1 : 0; }
-            float lift = z * (LayerPx + SortPerLayer);
-            s.Position = ground + new Vector2(0, z * SortPerLayer);
+            float lift = z * LayerPx + sort * SortPerLayer;
+            s.Position = ground + new Vector2(0, sort * SortPerLayer);
             visible++;
 
             if (!farView || (_frameIndex + i) % 3 == 0)

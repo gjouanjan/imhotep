@@ -122,7 +122,7 @@ public sealed partial class TombSimulation
         for (int k = 0; k < n; k++) Hardness[k] = (byte)(flint.Range(0, 100) < 6 ? 3 : 1);
         _roomBelow = new int[config.Tomb.Rooms.Count * 6];
         _roomRubble = new int[config.Tomb.Rooms.Count];
-        Workers = new WorkerStore(config.Workers > 0 ? config.Workers : Math.Clamp(24 + n / 8 + (IsTemple ? 70 : 0), 36, 170) + (Carved is { } st ? st.Teams * st.Men : 0));
+        Workers = new WorkerStore(config.Workers > 0 ? config.Workers : Math.Clamp(24 + n / 8 + (IsTemple ? 70 : 0), 36, 170) + (Yard is { } st ? st.Teams * st.Men : 0));
         Supplies = new byte[Workers.Count];
         _incidentRoom = Incidents.Select(i => config.Tomb.Rooms.FindIndex(r => r.Id == i.Room)).ToArray();
         _rocks = Incidents.Select(_ => new Rock()).ToArray();
@@ -194,6 +194,7 @@ public sealed partial class TombSimulation
     public string RoomStatus(int room)
     {
         var cells = Plan.RoomCells[room].Count;
+        if (IsHall) return HallRoomStatus(room);
         if (_roomBelow[room * 6 + 1] == cells) return "roche intacte";
         if (!RoomReached(room, CellStage.Cut)) return "en cours de creusement";
         if (_roomRubble[room] > 0) return "déblais à évacuer";
@@ -215,7 +216,7 @@ public sealed partial class TombSimulation
                 for (int s = 1; s <= target; s++) left += _roomBelow[r * 6 + s];
             }
             if (Front is { } f) { total += FaceRows.Length * f.Height - EmptyRows; left += FaceRows.Length * f.Height - FaceRows.Sum(r => r); }
-            if (IsStatue) { total += _stones.Count * 6L; left += (_stones.Count - StonesLaid) * 6L; }
+            if (Yard != null) { total += StonesInAll * 6L; left += (StonesInAll - StonesLaid) * 6L; }
             return 1f - left / (float)total;
         }
     }
@@ -231,14 +232,14 @@ public sealed partial class TombSimulation
 
     /// <summary>Phase en cours, comme sur les chantiers de pierre : numéro (à partir de 1), nom et explication.</summary>
     public (int Number, string Name, string Description) Phase =>
-        IsStatue ? StatuePhase : IsTemple ? TemplePhase :
+        IsHall ? HallPhase : IsStatue ? StatuePhase : IsTemple ? TemplePhase :
         IsComplete ? (PhaseCount, "Tombe achevée", "Le roi repose dans sa chambre funéraire.") :
         OnStrike ? (DugCells < Stage.Length ? 1 : 2, "Grève", "Les ouvriers ont posé leurs outils. Ils reprendront quand le grain sera livré.") :
         Founding ? (1, "Dépôts de fondation", Config.Tomb.Deposits!.Text) :
         ProcessionActive ? (3, "Cortège funéraire", "Le sarcophage descend vers la chambre funéraire.") :
         DugCells < Stage.Length ? (1, "Creusement de la roche", "Les terrassiers avancent salle après salle ; les porteurs sortent les déblais au panier.") :
         (2, "Finitions et décor", "Les parois sont dressées, enduites, dessinées en rouge puis peintes.");
-    public int PhaseCount => IsTemple ? 4 : 3;
+    public int PhaseCount => IsHall ? 5 : IsTemple ? 4 : 3;
 
     private (int, string, string) TemplePhase =>
         IsComplete ? (4, "Temple achevé", "La barque du dieu repose devant les quatre statues.") :
@@ -250,7 +251,7 @@ public sealed partial class TombSimulation
         (3, "Finitions et décor", "Les parois et les piliers sont dressés, sculptés puis peints.");
 
     public string PhaseLabel =>
-        IsStatue ? StatuePhase.Item2 : IsTemple ? TemplePhase.Item2 :
+        IsHall ? HallPhase.Item2 : IsStatue ? StatuePhase.Item2 : IsTemple ? TemplePhase.Item2 :
         IsComplete ? "Tombe achevée" :
         ProcessionActive ? "Le sarcophage descend vers la chambre funéraire" :
         Founding ? "Dépôts de fondation" :
@@ -342,6 +343,7 @@ public sealed partial class TombSimulation
             if (IsTemple ? !OnCliff(i) && Plan.CellAt[CellOf(i)] is var k and >= 0 && !Config.Tomb.Rooms[Plan.Cells[k].Room].OpenAir : Workers.Z[i] < -1f) below++;
         }
         UpdateTeams(dt);
+        UpdateHall(dt);
         Oil = Math.Max(0, Oil - below * 0.0045f * dt);
         if (AutoAssign && !OnStrike && Tick % (Config.TickRate * 2) == 0) Dispatch();
         if (!ProcessionActive && !IsComplete && Tick % Config.TickRate == 0 && AllDone()) StartProcession();
@@ -391,6 +393,7 @@ public sealed partial class TombSimulation
         {
             if (!Grid.Cells[m].IsWalkable()) continue;
             int j = Plan.CellAt[m];
+            if (IsHall && j < 0 && InHallFloor(m) && m % Grid.Width < Plan.FacadeAt.X) continue; // la tranchée coupe encore le nord de la salle du parvis
             int order = j >= 0 ? Order[j] : 0;
             if (j >= 0 && Rubble[j] >= RubbleLimit) continue;
             if (order < bestOrder) { best = m; bestOrder = order; }
@@ -424,6 +427,7 @@ public sealed partial class TombSimulation
     /// <summary>Paroi à travailler pour amener une case à l'étape <paramref name="to"/>, salle par salle.</summary>
     private int FindWall(CellStage to)
     {
+        if (IsHall && !HallEmptied) return -1; // le dallage vient quand la terre est partie
         int best = -1;
         for (int k = 0; k < Stage.Length; k++)
         {
@@ -457,7 +461,7 @@ public sealed partial class TombSimulation
             if (ReservedBy[k] >= 0) continue;
             if (Stage[k] == CellStage.Rock) { if (open && CanDig(k)) _open[(int)Role.Digger]++; continue; }
             var next = Stage[k] + 1;
-            if (next > TargetOf(room) || !RoomReached(room, Stage[k]) || _roomRubble[room] > 0 || next == CellStage.Painted && RoomHeld(room, true)) continue;
+            if (IsHall && !HallEmptied || next > TargetOf(room) || !RoomReached(room, Stage[k]) || _roomRubble[room] > 0 || next == CellStage.Painted && RoomHeld(room, true)) continue;
             _open[(int)(next == CellStage.Dressed ? Role.WallDresser : next == CellStage.Plastered ? Role.Plasterer : Role.Painter)]++;
         }
     }
@@ -510,7 +514,9 @@ public sealed partial class TombSimulation
     private void Release(int i)
     {
         int k = Workers.Task[i];
-        if (k >= ChipTask) ChipsClaimed[k - ChipTask]--;
+        if (k >= YardTask) _yardMen[k - YardTask]--;
+        else if (k >= EarthTask) _earthClaimed--;
+        else if (k >= ChipTask) ChipsClaimed[k - ChipTask]--;
         else if (k >= FaceTask) FaceMen[k - FaceTask]--;
         else if (k >= 0)
         {
@@ -555,6 +561,7 @@ public sealed partial class TombSimulation
                 if ((w.Timer[i] -= dt) > 0) break;
                 {
                     int k = w.Task[i];
+                    if (k >= EarthTask) { CarryEarthUp(i); break; }
                     if (k >= ChipTask) { ChipsClaimed[k - ChipTask]--; Chips[k - ChipTask]--; FacadeChanged = true; }
                     else
                     {
@@ -572,7 +579,7 @@ public sealed partial class TombSimulation
                 if (Follow(i, dt)) { w.State[i] = WorkerState.Dumping; w.Timer[i] = 0.5f; }
                 break;
             case WorkerState.Dumping:
-                if ((w.Timer[i] -= dt) <= 0) { w.Carry[i] = -1; DumpedBaskets++; Rest(i, 0); }
+                if ((w.Timer[i] -= dt) <= 0) { w.Carry[i] = -1; if (!EarthLaid(i)) DumpedBaskets++; Rest(i, 0); }
                 break;
 
             case WorkerState.ToCliff: case WorkerState.Climbing: case WorkerState.OnCliff: case WorkerState.CliffWork:
@@ -586,7 +593,10 @@ public sealed partial class TombSimulation
                 if ((w.Timer[i] -= dt) <= 0) TakeSupplies(i);
                 break;
             case WorkerState.ToWall:
-                if (Follow(i, dt)) { w.State[i] = WorkerState.WallWork; w.Timer[i] = WallSeconds(w.Task[i]) * PaintSlowness(w.Task[i]); }
+                if (Follow(i, dt)) { w.State[i] = WorkerState.WallWork; w.Timer[i] = w.Task[i] >= YardTask ? DressingSpell : WallSeconds(w.Task[i]) * PaintSlowness(w.Task[i]); }
+                break;
+            case WorkerState.WallWork when w.Task[i] >= YardTask:
+                DressBlock(i, dt);
                 break;
             case WorkerState.WallWork:
                 if ((w.Timer[i] -= Vigorous(dt) * WorkRate(w.Task[i])) <= 0) FinishWall(i);
@@ -619,6 +629,7 @@ public sealed partial class TombSimulation
             if (!GoTo(i, ChipCell(chips), WorkerState.ToRubble)) { Release(i); Rest(i, 1f); }
             return;
         }
+        if (IsHall && TakeHallTask(i, role)) return;
         int face = FindFace(i, role), k = face >= 0 ? face : FindFor(role);
         if (k < 0) { LeaveTomb(i); return; }
 
@@ -630,7 +641,7 @@ public sealed partial class TombSimulation
         if (face >= 0)
         {
             TakeFace(i, face);
-            if (!GoTo(i, PathFoot, WorkerState.ToCliff)) { Release(i); Rest(i, 1f); }
+            if (!GoTo(i, IsHall ? HallFoot(i, face) : PathFoot, WorkerState.ToCliff)) { Release(i); Rest(i, 1f); }
             return;
         }
         w.Task[i] = k;
@@ -647,7 +658,7 @@ public sealed partial class TombSimulation
         Rest(i, 0.8f + Rng.NextFloat());
         // Un terrassier attend son tour près du front : remonter à chaque pause coûterait des minutes dans les longues tombes.
         if (!OnStrike && Workers.Role[i] == Role.Digger && DugCells < Stage.Length) return;
-        if (Plan.CellAt[CellOf(i)] >= 0 || OnStrike && CellOf(i) == Plan.StoreCell) GoTo(i, Plan.Apron[Rng.Range(0, Plan.Apron.Count)], WorkerState.Walking);
+        if (Plan.CellAt[CellOf(i)] >= 0 || InHall(i) || OnStrike && CellOf(i) == Plan.StoreCell) GoTo(i, Plan.Apron[Rng.Range(0, Plan.Apron.Count)], WorkerState.Walking);
     }
 
     private void CutCell(int i)
@@ -656,6 +667,7 @@ public sealed partial class TombSimulation
         var c = Plan.Cells[k];
         Grid.Set(c.X, c.Y, 0, Terrain.Gallery);
         int baskets = Math.Max(1, (int)Math.Round(c.Height / 2.2f, MidpointRounding.AwayFromZero));
+        if (IsHall) baskets = 0; // la terre des tranchées reste au bord : elle servira la première
         Rubble[k] = (byte)baskets;
         _roomRubble[c.Room] += baskets;
         SetStage(k, CellStage.Cut);
@@ -717,6 +729,7 @@ public sealed partial class TombSimulation
     /// <summary>Profondeur du sol en mètres à un point quelconque (0 sur le parvis).</summary>
     public float DepthAt(float x, float y)
     {
+        if (IsHall) return -HallGround(x - Plan.FacadeAt.X, y - Plan.FacadeAt.Y);
         // Interpolation entre les centres des cases creusables voisines, pour descendre sans à-coups.
         int cx = (int)x, cy = (int)y;
         int k = Plan.CellAt[cy * Grid.Width + cx];
@@ -789,11 +802,13 @@ public sealed partial class TombSimulation
         if (IsComplete || ProcessionActive) return list;
         DiagnoseFood(list);
         DiagnoseRocks(list);
-        if (Oil <= 0) list.Add("Plus d'huile : sans lampes, le travail tourne au tiers de son rythme.");
+        DiagnoseHall(list);
+        if (IsHall) { }
+        else if (Oil <= 0) list.Add("Plus d'huile : sans lampes, le travail tourne au tiers de son rythme.");
         else if (Oil < 12) list.Add("L'huile des lampes baisse : moins d'hommes sous terre en consommeraient moins.");
         int clogged = 0;
         for (int k = 0; k < Rubble.Length; k++) if (Rubble[k] >= 2) clogged++;
-        if (IsTemple && Enumerable.Range(0, Bands).Count(b => Chips[b] >= ChipLimit) is var buried and > 0) list.Add($"Les éclats s'entassent au pied de {(IsStatue ? "la butte" : "la façade")} : on ne taille plus au-dessus de {buried} colonne{(buried > 1 ? "s" : "")}.");
+        if (IsTemple && Enumerable.Range(0, Bands).Count(b => Chips[b] >= ChipLimit) is var buried and > 0) list.Add($"Les éclats s'entassent {(IsHall ? "entre" : "au pied de")} {(IsHall ? "les colonnes" : IsStatue ? "la butte" : "la façade")} : on ne taille plus au-dessus de {buried} colonne{(buried > 1 ? "s" : "")}.");
         if (_open[(int)Role.RubblePorter] > CountRole(Role.RubblePorter) || clogged > 12) list.Add("Les déblais s'accumulent : il manque des porteurs.");
         if (TempleOpen && DugCells < Stage.Length && _open[(int)Role.Digger] == 0 && CountRole(Role.Digger) > 4) list.Add("Front de taille étroit : tous les terrassiers ne peuvent pas creuser à la fois.");
         foreach (var r in Crew) if (CountRole(r) == 0 && _open[(int)r] > 0) list.Add($"Personne au poste « {WorkerStore.RoleLabel(r)} », alors que {_open[(int)r]} tâches attendent.");

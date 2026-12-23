@@ -51,10 +51,10 @@ public static class Renown
         if (j.EdgeMiss > Judgement.VisibleMiss) faults.Add((false, $"une pointe tordue de {j.EdgeMiss} cm"));
         if (j.GraniteFace == Monuments.GraniteFace.Rough) faults.Add((false, "granit laissé brut"));
         if (j.LitStatues is < 2) faults.Add((j.LitStatues == 0, j.LitStatues == 0 ? "le soleil n'atteint aucun dieu" : "le soleil n'éclaire qu'un dieu"));
-        if (j.ColossusBroken) faults.Add((false, j.Sphinx != null ? "une hanche brisée" : "un colosse brisé"));
+        if (j.ColossusBroken) faults.Add((false, j.Hall != null ? "une colonne cerclée" : j.Sphinx != null ? "une hanche brisée" : "un colosse brisé"));
         if (j.Sketched > 0) faults.Add((j.Sketched > 2, $"{j.Sketched} salle{S(j.Sketched)} en dessin"));
         if (j.WallFaults.Length > 0) faults.Add((false, j.WallFaults));
-        if (faults.Count == 0) return new("L'ouvrage", 1, j.Quality >= 0 ? $"pierres à {j.Quality} %, sans fissure" : j.Sphinx != null ? "un Sphinx entier" : "murs achevés, sans défaut");
+        if (faults.Count == 0) return new("L'ouvrage", 1, j.Quality >= 0 ? $"pierres à {j.Quality} %, sans fissure" : j.Sphinx != null ? "un Sphinx entier" : j.Hall != null ? "cent trente-quatre colonnes droites" : "murs achevés, sans défaut");
         return new("L'ouvrage", faults.Count > 1 || faults[0].Grave ? -1 : 0, string.Join(", ", faults.OrderByDescending(f => f.Grave).Take(2).Select(f => f.Why)));
     }
 

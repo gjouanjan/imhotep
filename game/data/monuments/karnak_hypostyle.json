@@ -1,0 +1,96 @@
+{
+  // La grande salle hypostyle de Karnak. Une tombe « excavation » dont la façade est une salle à colonnes (bloc « salle »).
+  // Sources, choix et mesures : docs/conception/karnak.md. Plan : Excavation/HallShape.cs. Images : outils/karnak.
+  "format": 1,
+  "genre": "excavation",
+  "id": "karnak_hypostyle",
+  "numero": "Thèbes",
+  "nom": "Grande salle hypostyle de Karnak",
+  "occupant": "Séthi Ier",
+  "periode": "XIXe dynastie, vers 1290 av. J.-C.",
+  "lieu": "Karnak",
+  "contexte": "Entre le deuxième et le troisième pylône du temple d'Amon s'ouvre une cour vide. Séthi Ier veut y dresser une forêt de pierre : cent trente-quatre colonnes, dont douze hautes comme six maisons.",
+  "precision": "Emprise, nombre et hauteur des colonnes, matériau, ordre des travaux : publiés. Entraxes ramenés à un pas régulier. Rampe unique au sud, brèche du mur et cadence du chantier : supposées.",
+  "sources": [
+    "Université de Memphis, « The Great Hypostyle Hall Project »",
+    "P. J. Brand, R. E. Feleg et W. J. Murnane, « The Great Hypostyle Hall in the Temple of Amun at Karnak », 2018",
+    "UCLA, « Digital Karnak »",
+    "Centre franco-égyptien d'étude des temples de Karnak"
+  ],
+  "cap_depart": 270,
+  "angles_reels": false,
+
+  // Seize rangées de deux « colonnes » de façade chacune, vingt-quatre rangs d'un mètre. Durées : réglages de jeu, mesurés sur des chantiers complets.
+  "facade": { "largeur": 32, "hauteur": 24, "parvis": 14, "demi_parvis": 60, "abattre_s": 44, "sculpter_s": 190, "peindre_s": 75,
+    "salle": {
+      "esplanade": [[-30, 14, 128, 36], [56, -46, 128, 14]],
+      "rampe": [0, 14], "deblais": [112, -38], "depot": [30, 24],
+      "equipes": 8, "tireurs": 20, "pierres_par_trajet": 9, "premiere_pierre": 0, "temple_a": 0,
+      "paniers_par_metre": 30, "equarrir_s": 240
+    } },
+  "regne": { "souverain": "Séthi Ier", "premiere_annee": 2, "annees": 8, "duree_simulee_s": 6000,
+    "jugement": { "attendu": 10, "dernier_an": 11, "successeurs": [{ "nom": "Ramsès II", "ans": 66 }, { "nom": "Mérenptah", "ans": 10 }], "sait": [
+      { "certitude": "atteste", "texte": "Séthi Ier a bâti toute la salle et décoré sa moitié nord. Son fils Ramsès II a achevé le décor du sud et de la nef." },
+      { "certitude": "discute", "texte": "On a longtemps donné la salle à Aménophis III, à Horemheb ou à Ramsès Ier. Les inscriptions désignent aujourd'hui Séthi Ier." },
+      { "certitude": "hypothese", "texte": "La plus haute date connue de Séthi Ier est l'an 11. Les années du chantier choisies par le jeu en découlent." }
+    ] } },
+  "depots_de_fondation": { "nombre": 4, "secondes": 12, "texte": "Le roi tend le cordeau et verse le sable propre dans l'angle de la salle. Le rite est gravé sur les murs de nombreux temples ; ici, on le suppose." },
+  "incidents": [
+    { "salle": "facade", "part": 0.01, "delai_s": 120, "cede": "colonne", "cede_a": 0.62, "degager_s": 120, "titre": "Sur quoi poser cent trente-quatre colonnes ?",
+      "texte": "Les tranchées sont ouvertes. Près d'ici, les temples abandonnés d'Akhénaton offrent des milliers de petits blocs déjà taillés, qu'un homme porte seul. Le grès neuf est plus lourd, et il vient de loin.",
+      "avis": "Tant que la terre tient les fûts, tout est droit. C'est quand elle s'en va que l'on apprend ce qu'il y a dessous.",
+      "ordres": [
+        { "nom": "Remployer les petits blocs", "texte": "On les serre dans la tranchée, lit sur lit. Les fondations sont prêtes avant la prochaine lune.", "arret_s": 0, "risque": 0.45, "contremaitre": true },
+        { "nom": "Petits blocs, sable et mortier", "aspect": "sable", "texte": "On creuse un peu plus, on tasse un lit de sable, on noie les petits blocs dans le mortier.", "arret_s": 130, "platre": 25, "risque": 0.12 },
+        { "nom": "De grandes dalles de grès neuf", "aspect": "dalles", "texte": "Une semelle de grosses dalles sous chaque rangée. Il faut les faire descendre de Gebel Silsila avant de poser le premier tambour.", "arret_s": 520 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Les colonnes reposent sur des milliers de petits blocs de grès pris aux monuments d'Akhénaton." },
+        { "certitude": "atteste", "texte": "Le 3 octobre 1899, onze colonnes du nord se sont abattues, l'une entraînant l'autre. L'eau du sol avait rongé ces fondations." },
+        { "certitude": "hypothese", "texte": "Les autres fondations proposées, leur coût et la colonne qui penche pendant le chantier sont imaginés." }
+      ] },
+    { "salle": "facade", "part": 0.2, "delai_s": 120, "cede": "rampe", "cede_a": 0.24, "degager_s": 150, "titre": "La rampe s'ouvre",
+      "texte": "À mi-hauteur, une fente court le long de la rampe. La terre du fleuve est lourde, et les traîneaux la tassent toujours aux mêmes endroits.",
+      "avis": "La brique coûte des jours. La terre seule coûte moins, tant qu'elle reste en place.",
+      "ordres": [
+        { "nom": "Des caissons de brique crue", "aspect": "caissons", "texte": "On quadrille la rampe de murs de brique et l'on remplit les cases de terre et de sable.", "arret_s": 190 },
+        { "nom": "Des lits de roseaux", "texte": "Tous les deux pieds, une couche de roseaux retient la terre. On ne s'arrête que pour les poser.", "arret_s": 75, "risque": 0.2, "contremaitre": true },
+        { "nom": "Reboucher et continuer", "texte": "On jette des paniers dans la fente, on dame, et l'on hale.", "arret_s": 0, "risque": 0.6 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "À Karnak, une rampe de construction est restée contre le premier pylône : des murs de brique crue, et de la terre entre eux." },
+        { "certitude": "hypothese", "texte": "Pour la salle, les fouilleurs supposent des rampes au nord et au sud. Le jeu n'en montre qu'une." }
+      ] },
+    { "salle": "facade", "part": 0.52, "delai_s": 120, "titre": "Quand sculpter ?",
+      "texte": "Le toit est posé, la salle est pleine de terre. Les sculpteurs demandent à descendre avec elle : ils auraient toujours le sol sous les pieds. Les peintres, eux, n'aiment pas la poussière.",
+      "avis": "En descendant, on épargne le bois. Mais la terre vole, et la peinture fraîche la retient.",
+      "ordres": [
+        { "nom": "Vider d'abord, sculpter ensuite", "texte": "La terre sort vite. Puis on dresse des échafaudages devant chaque colonne, du chapiteau à la base.", "arret_s": 0, "contremaitre": true },
+        { "nom": "Sculpter et peindre en descendant", "aspect": "ensemble", "texte": "Les couleurs suivent la terre, à cinq ou six pas au-dessus d'elle. On gagne une saison et du bois ; la poussière, elle, se pose sur la peinture fraîche.", "arret_s": 0, "defaut": "des couleurs ternies par la poussière" }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Les tailleurs ont lissé les pierres à mesure que le remblai descendait : seuls leurs lits étaient dressés à la pose." },
+        { "certitude": "discute", "texte": "On a longtemps cru que le décor descendait avec la terre. L'équipe de l'université de Memphis pense aujourd'hui qu'il est venu après, sur échafaudage, sauf autour des fenêtres hautes." },
+        { "certitude": "hypothese", "texte": "Ce que chaque méthode coûte en temps est un réglage du jeu." }
+      ] },
+    { "salle": "facade", "part": 0.78, "de": 8, "a": 52, "delai_s": 120, "titre": "Quel relief pour le sud ?",
+      "texte": "Au nord, les figures se détachent de la pierre, fines comme sur un bijou. La moitié sud est encore nue. Le prince Ramsès est pressé et veut que l'on lise son nom de loin.",
+      "avis": "Le creux va deux fois plus vite, et personne ne l'efface. Le relief levé demande des mains que je n'ai pas toutes.",
+      "ordres": [
+        { "nom": "Le relief dans le creux", "aspect": "creux", "texte": "Les figures sont enfoncées dans la pierre. L'ombre les dessine, même en plein soleil.", "arret_s": 0, "contremaitre": true },
+        { "nom": "Le relief levé, comme au nord", "aspect": "leve", "apprend": "relief", "texte": "On abaisse tout le fond autour des figures. Les deux moitiés de la salle se répondront.", "arret_s": 20, "lenteur": 2.2 },
+        { "nom": "De grands cartouches seuls", "aspect": "cartouches", "texte": "Le nom du roi, haut comme un homme, répété sur chaque fût. Pas de dieux, pas de scènes.", "arret_s": 0, "lenteur": 1, "defaut": "des colonnes sans dieux au sud" }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Séthi Ier a fait sculpter le nord en relief levé. Ramsès II a commencé ainsi au sud, puis il est passé au relief dans le creux, et il a fait retailler une partie du décor." },
+        { "certitude": "atteste", "texte": "Les cartouches de Ramsès II, puis de Ramsès IV, couvrent les grandes colonnes de la nef." },
+        { "certitude": "hypothese", "texte": "Les raisons de ce choix sont discutées : la vitesse, la lumière, ou l'envie de n'être effacé par personne." }
+      ] }
+  ],
+  "palette": { "fond": "#efe2c2", "style": "ramesside" },
+  "salles": [
+    {"id": "A", "nom": "Passage du deuxième pylône", "type": "entree", "depuis": "", "cote": "avant", "largeur": 6, "longueur": 14, "hauteur": 1.2, "descente": 0},
+    {"id": "C", "nom": "Allée de la nef", "type": "salle", "ciel_ouvert": true, "depuis": "A", "cote": "avant", "largeur": 8, "longueur": 43, "hauteur": 1.2, "descente": 0, "porte_largeur": 6, "porte_hauteur": 1.2, "cotes": "estime"},
+    {"id": "S", "nom": "Porche du troisième pylône", "type": "sanctuaire", "ciel_ouvert": true, "depuis": "C", "cote": "avant", "largeur": 4, "longueur": 8, "hauteur": 1.2, "descente": 0, "porte_largeur": 4, "porte_hauteur": 1.2, "cotes": "estime"}
+  ]
+}

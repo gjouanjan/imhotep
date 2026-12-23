@@ -22,8 +22,9 @@
   ],
   "certitudes": [
     { "certitude": "atteste", "texte": "Séthi Ier a bâti la salle et commencé le décor ; Ramsès II l'a terminé." },
-    { "certitude": "hypothese", "texte": "Les colonnes ont été montées en remplissant la salle de terre, retirée ensuite pendant la décoration, du haut vers le bas." },
-    { "certitude": "discute", "texte": "La date de l'allée centrale : on l'a parfois attribuée à Amenhotep III ou à Horemheb." }
+    { "certitude": "hypothese", "texte": "Les colonnes ont été montées en remplissant la salle de terre, retirée ensuite du haut vers le bas pendant qu'on lissait les pierres." },
+    { "certitude": "discute", "texte": "Le moment du décor : on l'a longtemps cru sculpté en descendant avec la terre ; l'équipe de Memphis le place aujourd'hui après, sur échafaudage." },
+    { "certitude": "discute", "texte": "La date de l'allée centrale : on l'a parfois attribuée à Aménophis III, à Horemheb ou à Ramsès Ier." }
   ],
   "sources": [ "Karnak Great Hypostyle Hall Project (University of Memphis)", "Digital Karnak (UCSC / UCLA)", "Wikipedia (en), « Great Hypostyle Hall » et « Georges Legrain »" ],
   "images": ["karnak_braun", "karnak_good"]

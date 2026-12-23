@@ -1,4 +1,4 @@
-# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge, Khéops, Khéphren, Mykérinos, Abou Simbel et le Sphinx
+# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge, Khéops, Khéphren, Mykérinos, Abou Simbel, le Sphinx et la salle hypostyle de Karnak
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
 de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 270 h en temps réel à ×1 avec les réglages de départ, un peu moins d'une heure à ×280). Moteur : **Godot 4.7 + C#**.
@@ -506,6 +506,24 @@ Une butte de calcaire, un lion de 72 m à tête de roi à en tirer, et un temple
 ![Le soleil se couche derrière lui](docs/captures/sphinx_couchant.jpg)
 
 Sources, choix et mesures : [docs/conception/sphinx.md](docs/conception/sphinx.md).
+
+## La grande salle hypostyle de Karnak
+
+![Une assise de pierre, une hauteur de terre : la rampe grandit avec la salle](docs/captures/karnak_montee.jpg)
+
+Cent trente-quatre colonnes, dont douze de vingt et un mètres, sans machine pour les lever : on hausse le sol. Huit équipes de vingt hommes tirent les tambours sur la rampe, les porteurs enterrent chaque assise, puis la salle se vide du haut vers le bas pendant que les tailleurs lissent les fûts. Lancement direct : `res://scenes/Tombe.tscn -- --monument karnak_hypostyle`.
+
+**Tab** change de regard : salle ouverte, nef, murs et toit. **C** recentre la vue. **M** rouvre la question en cours : fondations, rampe, moment de sculpter, relief du sud.
+
+![La terre descend, les fûts sortent bruts](docs/captures/karnak_descente.jpg)
+
+![L'allée centrale, peinte](docs/captures/karnak_nef.jpg)
+
+![Couverte et close, comme les Égyptiens l'ont connue](docs/captures/karnak_dehors.jpg)
+
+![La barque d'Amon entre pour la première fois](docs/captures/karnak_barque.jpg)
+
+Sources, choix et mesures : [docs/conception/karnak.md](docs/conception/karnak.md).
 
 ## Ajouter un monument
 

@@ -313,7 +313,7 @@ public partial class Sounds : Node
         if (_sim != tomb.Sim) (_sim, _complete) = (tomb.Sim, tomb.Sim.IsComplete);
         var view = tomb.Camera.VisibleWorldRect();
         // Un temple vu du dehors, ou une statue : le plein air, la rumeur du parvis et le fleuve.
-        bool outside = !tomb.View.Inside || tomb.Sim.IsStatue;
+        bool outside = !tomb.View.Inside || tomb.Sim.IsStatue || tomb.Sim.IsHall;
         if (outside)
         {
             float near = Near(tomb.Camera.Zoom.X);
@@ -336,6 +336,16 @@ public partial class Sounds : Node
             else Sort(w.State[i], at, stone, rubble, pit);
         }
         float far = Mathf.Lerp(-12, 0, Near(tomb.Camera.Zoom.X));
+        // Karnak : huit équipes sur la rampe, les mêmes bruits de halage que sur les pyramides.
+        if (tomb.Sim.IsHall)
+        {
+            var hauled = new Pick(_rng);
+            for (int k = 0; k < tomb.Sim.SledgeCount; k++)
+                if (tomb.Sim.SledgeOf(k) is { Moving: true, Loaded: true } s && Iso.ToScreen(s.X, s.Y) + new Vector2(0, tomb.Sim.DepthAt(s.X, s.Y) * TombRenderer.DepthPx) is var on && view.HasPoint(on)) hauled.Offer(on);
+            if (hauled.Count > 0) Bed("traineau", -6 + far * 1.6f + Math.Min(4, hauled.Count - 1));
+            Work("chantier/effort", 4, hauled, 0.09f, 0.35f, -11 + far, view);
+            Work("chantier/eau", 2, hauled, 0.05f, 0.15f, -10 + far, view);
+        }
         Work("tombe/pic", 5, pit, 0.25f, 1.3f, -9 + far, view);
         Work("chantier/burin", 5, stone, 0.2f, 1.2f, -13 + far, view);
         Work("chantier/gravats", 3, rubble, 0.08f, 0.3f, -12 + far, view);

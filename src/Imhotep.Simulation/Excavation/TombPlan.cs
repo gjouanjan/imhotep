@@ -29,6 +29,8 @@ public sealed class TombPlan
     /// <summary>Salle dont fait partie un pilier, par case de grille.</summary>
     public IReadOnlyDictionary<int, int> Pillars => _pillars;
     public IReadOnlyList<int> Apron => _apron;
+    /// <summary>Sol d'une salle à colonnes et sa rampe : on y marche, mais ce n'est pas le parvis.</summary>
+    public IReadOnlyList<int> HallFloor => _floor;
     /// <summary>Cases de chaque salle (index dans <see cref="Cells"/>).</summary>
     public List<int>[] RoomCells { get; }
     public int[] ParentRoom { get; }
@@ -43,6 +45,7 @@ public sealed class TombPlan
     private readonly List<RockCell> _cells = new();
     private readonly Dictionary<int, int> _pillars = new();
     private readonly List<int> _apron = new();
+    private readonly List<int> _floor = new();
     private readonly List<string> _errors = new();
 
     /// <summary>Repère d'une salle : origine au milieu de sa paroi d'entrée, direction (Dx, Dy), profondeurs.</summary>
@@ -212,7 +215,8 @@ public sealed class TombPlan
                 if (u < 0.01 && u >= -ApronLength && Math.Abs(v) <= ApronHalfWidth && !raw.ContainsKey((x, y))) apron.Add((x, y));
             }
 
-        if (Definition.Facade?.Statue is { } statue)
+        var floor = new HashSet<(int x, int y)>();
+        if (Definition.Facade?.Yard is { } statue)
         {
             // Autour d'une statue, l'esplanade est donnée en rectangles depuis son pied.
             apron.Clear();
@@ -221,10 +225,18 @@ public sealed class TombPlan
                 for (int y = g[1]; y < g[3]; y++)
                     for (int x = g[0]; x < g[2]; x++)
                         if (!raw.ContainsKey((ox + x, oy + y)) && !pillars.ContainsKey((ox + x, oy + y))) apron.Add((ox + x, oy + y));
+            if (Definition.Facade.Hall != null)
+            {
+                apron.RemoveWhere(c => HallShape.Ramp(c.x - ox + 0.5f, c.y - oy + 0.5f) || HallShape.Barred(c.x - ox + 0.5f, c.y - oy + 0.5f));
+                for (int y = -(int)HallShape.Deep; y < 0; y++)
+                    for (int x = -(int)HallShape.HalfWidth; x < HallShape.RampFoot; x++)
+                        if ((HallShape.Floor(x + 0.5f, y + 0.5f) || HallShape.Ramp(x + 0.5f, y + 0.5f)) && !raw.ContainsKey((ox + x, oy + y))) floor.Add((ox + x, oy + y));
+            }
         }
 
-        int minX = Math.Min(raw.Keys.Min(k => k.x), apron.Min(k => k.x)) - Margin, minY = Math.Min(raw.Keys.Min(k => k.y), apron.Min(k => k.y)) - Margin;
-        int maxX = Math.Max(raw.Keys.Max(k => k.x), apron.Max(k => k.x)) + Margin, maxY = Math.Max(raw.Keys.Max(k => k.y), apron.Max(k => k.y)) + Margin;
+        var paced = apron.Concat(floor).ToList();
+        int minX = Math.Min(raw.Keys.Min(k => k.x), paced.Min(k => k.x)) - Margin, minY = Math.Min(raw.Keys.Min(k => k.y), paced.Min(k => k.y)) - Margin;
+        int maxX = Math.Max(raw.Keys.Max(k => k.x), paced.Max(k => k.x)) + Margin, maxY = Math.Max(raw.Keys.Max(k => k.y), paced.Max(k => k.y)) + Margin;
         Width = maxX - minX + 1;
         Height = maxY - minY + 1;
         int Index(int x, int y) => (y - minY) * Width + (x - minX);
@@ -238,7 +250,7 @@ public sealed class TombPlan
             bool edge = false;
             foreach (var (dx, dy) in sides)
             {
-                if (!raw.TryGetValue((x + dx, y + dy), out var n)) { edge |= !apron.Contains((x + dx, y + dy)); continue; }
+                if (!raw.TryGetValue((x + dx, y + dy), out var n)) { edge |= !apron.Contains((x + dx, y + dy)) && !floor.Contains((x + dx, y + dy)); continue; }
                 // Deux salles ne se touchent que par une porte.
                 if (!Definition.TrueAngles && n.Room != c.Room && !n.Gate && !c.Gate && n.Room > c.Room)
                     _errors.Add($"les salles « {Name(c.Room)} » et « {Name(n.Room)} » se touchent sans porte.");
@@ -251,6 +263,7 @@ public sealed class TombPlan
         }
         foreach (var ((x, y), room) in pillars) if (!raw.ContainsKey((x, y))) _pillars[Index(x, y)] = room;
         foreach (var (x, y) in apron) _apron.Add(Index(x, y));
+        foreach (var (x, y) in floor.OrderBy(c => c.y).ThenBy(c => c.x)) _floor.Add(Index(x, y));
 
         int ApronAt(double u, double v)
         {
@@ -262,7 +275,7 @@ public sealed class TombPlan
             var (fx, fy) = e.At(e.L, 0);
             FacadeAt = ((float)fx - minX, (float)fy - minY);
         }
-        if (Definition.Facade?.Statue is { } s)
+        if (Definition.Facade?.Yard is { } s)
         {
             var (ox, oy) = StatueFoot(e, s);
             FacadeAt = (ox - minX, oy - minY);
@@ -311,6 +324,7 @@ public sealed class TombPlan
     {
         var g = new Grid(Width, Height, 1);
         foreach (int c in _apron) g.Cells[c] = Terrain.Sand;
+        foreach (int c in _floor) g.Cells[c] = Terrain.Sand;
         g.Cells[DumpCell] = Terrain.Dump;
         return g;
     }

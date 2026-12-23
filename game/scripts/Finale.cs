@@ -78,7 +78,7 @@ public partial class Finale : Node2D
         _stage.Camera.UserControl = false;
         _from = (_stage.Camera.Position, _stage.Camera.Zoom.X);
         AddChild(_scene = new Node2D());
-        _play = _stage.Kind switch { SiteMoments.Tomb => LampsOut(), SiteMoments.Temple => Sunrise(), SiteMoments.Statue => Sunset(), _ => Evening() };
+        _play = _stage.Kind switch { SiteMoments.Tomb => LampsOut(), SiteMoments.Temple => Sunrise(), SiteMoments.Statue => Sunset(), SiteMoments.Hall => Procession(), _ => Evening() };
         Write();
         Show(age);
     }
@@ -373,6 +373,73 @@ public partial class Finale : Node2D
             dusk.SetShaderParameter("soir", soir);
             glow.SetShaderParameter("force", 0.75f * Mathf.Exp(-Mathf.Pow((soir - 0.6f) / 0.28f, 2)) * shown);
             for (int k = 0; k < groups.Count; k++) groups[k](shown * Smooth(age - 0.4f, 1.5f), 1 + 1.4f * Smooth(age - 12, 6));
+        };
+    }
+
+    // ------------------------------------------------------------------ une salle à colonnes
+
+    /// <summary>La barque d'Amon suit la nef dans la lumière des fenêtres hautes ; puis le temple entier, au soir, devant ses pylônes.</summary>
+    private Action<float, float> Procession()
+    {
+        var (veil, dusk) = Veil("couchant");
+        var hall = _tomb.View.Hall!;
+        var foot = new Vector2(_tomb.Sim.Plan.FacadeAt.X, _tomb.Sim.Plan.FacadeAt.Y);
+        var before = hall.Look;
+        _tomb.ShowHall(HallLook.Nave);
+        Gone = () => { _tomb.HideBarque = false; _tomb.ShowHall(before); };
+        _tomb.HideBarque = true;
+        var god = Prop(new Sprite2D { TextureFilter = TextureFilterEnum.LinearWithMipmaps });
+        FacadeView.Show(god, "barque_y");
+        var men = Enumerable.Range(0, 8).Select(_ => Prop(SpriteBank.NewSprite())).ToArray();
+        var walk = SpriteBank.Clip("tireur_pull");
+        var add = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
+        float shine = 0;
+        var light = Prop(new Beam { Material = add, ZIndex = 3 });
+        light.Paint = d =>
+        {
+            // Une lame de jour par fenêtre, de la claustra du nord au dallage de la nef.
+            for (int k = 0; k < 7; k++)
+            {
+                float y = -3.6f - 5.6f * k, force = shine * (0.10f + 0.03f * Mathf.Sin(_time * 0.7f + k * 1.7f));
+                Vector2 A(float x, float dy, float z) => hall.At(x, y + dy, z);
+                Color high = new(1, 0.9f, 0.62f, force * 1.7f), low = new(1, 0.82f, 0.5f, force * 0.4f);
+                d.DrawPolygon(new[] { A(-11.6f, 1.2f, 22), A(-11.6f, -1.2f, 22), A(2.6f, -2.6f, 0), A(2.6f, 0.4f, 0) }, new[] { high, high, low, low });
+                d.DrawPolygon(new[] { A(-2.2f, 0.5f, 0), A(-2.2f, -2.5f, 0), A(3.4f, -3.0f, 0), A(3.4f, 0.6f, 0) }, new[] { low, low, new Color(1, 0.86f, 0.55f, force * 2.2f), new Color(1, 0.86f, 0.55f, force * 2.2f) });
+            }
+        };
+        var fires = new[] { (-26f, 26f), (-15f, 28f), (-9f, 42f), (9f, 42f), (15f, 28f), (26f, 27f), (37f, 29f), (48f, 27f), (-37f, 28f), (-20f, 40f), (21f, 41f) };
+        var groups = fires.Select((f, k) => Gathering(foot + new Vector2(f.Item1, f.Item2), 9, 1.7f, k, p => (Iso.ToScreen(p.X, p.Y), 0))).ToList();
+        float total = _end.Seconds, reveal = total - TitleSeconds - 3;
+        var whole = _stage.Whole();
+        float near = Math.Max(whole.Zoom * 2.1f, _stage.Camera.Fitted(0.24f));
+        return (age, shown) =>
+        {
+            bool outside = age >= reveal;
+            if (Playing && (hall.Look == HallLook.Outside) != outside) _tomb.ShowHall(outside ? HallLook.Outside : HallLook.Nave);
+            shine = Smooth(age - 3, 4) * (1 - Smooth(age - reveal + 0.8f, 0.8f)) * shown;
+            light.QueueRedraw();
+            float y = Mathf.Lerp(9, -41, Mathf.Clamp((age - 2) / (reveal - 1), 0, 1));
+            god.Visible = !outside;
+            god.Position = Iso.ToScreen(foot.X, foot.Y + y);
+            for (int k = 0; k < men.Length; k++)
+            {
+                float back = -3.6f - k / 2 * 1.2f, x = k % 2 == 0 ? -0.6f : 0.6f;
+                men[k].Visible = !outside;
+                men[k].Position = Iso.ToScreen(foot.X + x, foot.Y + y + back);
+                int dir = Clip.Direction(0, -1);
+                SpriteBank.Show(men[k], walk.Frame(dir, (int)(age * 7 + k) % walk.Length), Clip.Mirrored(dir));
+            }
+            if (Playing)
+            {
+                var gate = (At: hall.At(0, -6, 6), Zoom: near);
+                var god2 = (At: hall.At(0, y - 6, 6), Zoom: near);
+                if (age < 4) Look(_from, gate, Smooth(age, 4));
+                else if (!outside) Look(gate, god2, Smooth(age - 4, 4));
+                else Look((hall.At(0, 6, 12), near * 0.8f), whole, Smooth(age - reveal, 6));
+            }
+            Cover(veil);
+            dusk.SetShaderParameter("soir", (outside ? 0.62f * Smooth(age - reveal + 1, 5) + 0.12f : 0.12f * Smooth(age, 3)) * shown);
+            for (int k = 0; k < groups.Count; k++) groups[k](shown * (outside ? Smooth(age - reveal, 1.5f) : 0), 1 + 1.4f * Smooth(age - reveal - 1, 5));
         };
     }
 

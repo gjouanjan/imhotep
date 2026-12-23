@@ -11,9 +11,9 @@ namespace Imhotep.Simulation.World;
 /// </summary>
 public sealed class SiteMoments
 {
-    public static readonly string[] PyramidSights = { "vent", "nuit", "anes", "barques", "ibis" }, TombSights = { "chauves_souris", "souffle", "orage", "scribe", "porteurs_eau", "garde" }, TempleSights = { "vent", "ibis", "scribe", "garde" }, StatueSights = { "vent", "ibis", "scribe", "garde", "porteurs_eau" };
+    public static readonly string[] PyramidSights = { "vent", "nuit", "anes", "barques", "ibis" }, TombSights = { "chauves_souris", "souffle", "orage", "scribe", "porteurs_eau", "garde" }, TempleSights = { "vent", "ibis", "scribe", "garde" }, HallSights = { "vent", "ibis", "scribe", "garde", "porteurs_eau" }, StatueSights = { "vent", "ibis", "scribe", "garde", "porteurs_eau" };
     /// <summary>Genres de chantier : chacun a ses événements et sa fin.</summary>
-    public const string Pyramid = "pyramide", Tomb = "tombe", Temple = "temple", Statue = "statue";
+    public const string Pyramid = "pyramide", Tomb = "tombe", Temple = "temple", Statue = "statue", Hall = "salle";
 
     /// <summary>Silence entre deux événements, en secondes du joueur : à grande vitesse, les années passent vite.</summary>
     [JsonPropertyName("ecart_min_s")] public float Gap { get; set; }
@@ -72,13 +72,13 @@ public sealed class SiteMoments
         if (Moments.Select(m => m.Id).Distinct().Count() != Moments.Count) e.Add("deux événements ont le même identifiant.");
         foreach (var m in Moments)
         {
-            if (!(m.For switch { Pyramid => PyramidSights, Tomb => TombSights, Temple => TempleSights, Statue => StatueSights, _ => Array.Empty<string>() }).Contains(m.Sight)) e.Add($"« {m.Id} » : visuel « {m.Sight} » inconnu pour « {m.For} ».");
+            if (!(m.For switch { Pyramid => PyramidSights, Tomb => TombSights, Temple => TempleSights, Statue => StatueSights, Hall => HallSights, _ => Array.Empty<string>() }).Contains(m.Sight)) e.Add($"« {m.Id} » : visuel « {m.Sight} » inconnu pour « {m.For} ».");
             if (m.Season == Season.Epagomenal ? m.Months.Count > 0 : m.Months.Count == 0 || m.Months.Any(x => x is < 1 or > 4)) e.Add($"« {m.Id} » : mois de 1 à 4, et aucun pour les jours épagomènes.");
             if (m.Chance is <= 0 or > 1 || m.Seconds is < 5 or > 180) e.Add($"« {m.Id} » : chance de 0 à 1, durée de 5 à 180 s.");
             if (m.Text.Length is 0 or > 110) e.Add($"« {m.Id} » : une seule ligne, 110 signes au plus.");
             if (m.Certainty is not ("atteste" or "discute" or "hypothese") || m.Known.Length == 0) e.Add($"« {m.Id} » : dire ce que l'on sait, et avec quelle certitude.");
         }
-        if (!Endings.Select(f => f.For).Order().SequenceEqual(new[] { Pyramid, Statue, Temple, Tomb })) e.Add("« fins » : une fin pour « pyramide », une pour « tombe », une pour « temple », une pour « statue ».");
+        if (!Endings.Select(f => f.For).Order().SequenceEqual(new[] { Pyramid, Hall, Statue, Temple, Tomb })) e.Add("« fins » : une fin pour « pyramide », une pour « tombe », une pour « temple », une pour « statue », une pour « salle ».");
         foreach (var f in Endings)
         {
             if (f.Seconds is < 18 or > 60) e.Add($"fin « {f.For} » : durée de 18 à 60 s.");

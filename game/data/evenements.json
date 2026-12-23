@@ -1,7 +1,7 @@
 {
   // Courts événements du décor. Ils ne changent rien au chantier : ni gêne, ni bonus, ni choix. Une ligne s'affiche en bas, puis s'efface.
   // Leur date est fixée par la graine de la partie : recharger ne change pas le calendrier.
-  // « visuel » : vent, nuit, anes, barques, ibis (pyramides) ; chauves_souris, souffle, orage, scribe, porteurs_eau, garde (tombes) ; vent, ibis, scribe, garde (temples et statues) ; porteurs_eau (statues).
+  // « visuel » : vent, nuit, anes, barques, ibis (pyramides) ; chauves_souris, souffle, orage, scribe, porteurs_eau, garde (tombes) ; vent, ibis, scribe, garde (temples, statues, salle à colonnes) ; porteurs_eau (statues, salle à colonnes).
   // « saison » : Akhet, Peret, Shemu ou Epagomenal ; « mois » de 1 à 4. « chance » par mois cité. « recensement » : une année sur deux.
   "ecart_min_s": 150,
   "evenements": [
@@ -64,7 +64,22 @@
       "certitude": "hypothese", "sait": "Il fallait boire, mouiller les pistes et gâcher le plâtre ; le bassin du port était à deux pas. La scène est imaginée." },
     { "id": "statue_garde", "visuel": "garde", "pour": "statue", "saison": "Shemu", "mois": [1, 2, 3, 4], "chance": 0.12, "duree_s": 30,
       "texte": "Un garde fait sa ronde avec son chien. Le chien regarde longtemps la grosse tête.",
-      "certitude": "hypothese", "sait": "Les plateaux royaux étaient gardés. Le chien, lui, est imaginé." }
+      "certitude": "hypothese", "sait": "Les plateaux royaux étaient gardés. Le chien, lui, est imaginé." },
+    { "id": "salle_vent", "visuel": "vent", "pour": "salle", "saison": "Shemu", "mois": [1, 2], "chance": 0.3, "duree_s": 34,
+      "texte": "Le vent du sud soulève la terre de la rampe. On ne voit plus le haut des pylônes.",
+      "certitude": "hypothese", "sait": "Au printemps, des vents chargés de sable soufflent encore plusieurs jours de suite en Haute-Égypte. Cette journée-là est imaginée." },
+    { "id": "salle_ibis", "visuel": "ibis", "pour": "salle", "saison": "Peret", "mois": [1, 2], "chance": 0.3, "duree_s": 26,
+      "texte": "Des ibis quittent les champs et passent au-dessus de la salle. Les porteurs lèvent la tête, pas les scribes.",
+      "certitude": "hypothese", "sait": "L'ibis sacré vivait alors dans la vallée du Nil. Ce vol est imaginé." },
+    { "id": "salle_scribe", "visuel": "scribe", "pour": "salle", "saison": "Akhet", "mois": [1, 2, 3, 4], "chance": 0.16, "duree_s": 26,
+      "texte": "Un scribe du domaine d'Amon compte les paniers de terre. Il recommence deux fois.",
+      "certitude": "hypothese", "sait": "Le temple d'Amon tenait ses comptes par écrit, avec ses propres scribes. Cette visite est imaginée." },
+    { "id": "salle_eau", "visuel": "porteurs_eau", "pour": "salle", "saison": "Shemu", "mois": [3, 4], "chance": 0.25, "duree_s": 34,
+      "texte": "Les porteurs d'eau montent du fleuve. Une part pour les hommes, une part pour mouiller la rampe.",
+      "certitude": "hypothese", "sait": "Une scène du Moyen Empire montre un homme versant de l'eau devant un traîneau. Les porteurs de Karnak, eux, sont imaginés." },
+    { "id": "salle_garde", "visuel": "garde", "pour": "salle", "saison": "Shemu", "mois": [1, 2, 3, 4], "chance": 0.12, "duree_s": 30,
+      "texte": "Un garde du temple fait sa ronde avec son chien, qui préfère l'ombre des béliers.",
+      "certitude": "hypothese", "sait": "Les temples avaient leurs portiers et leurs gardes. Le chien est imaginé." }
   ],
   // La fin d'un chantier, avant le jugement du roi. Les lignes se partagent la durée, moins les huit dernières secondes où s'affiche le nom de l'ouvrage.
   "fins": [
@@ -77,6 +92,9 @@
     { "pour": "statue", "duree_s": 32,
       "lignes": ["Le dernier traîneau est vide. On allume les feux devant les pattes.", "Le soleil se couche derrière lui, du côté des rois.", "Khéops, Khéphren, et maintenant leur gardien. Le plateau a un regard."],
       "certitude": "discute", "sait": "Vu de Gizeh, le soleil d'été se couche entre les deux grandes pyramides, et le Sphinx regarde le lever. Une intention des bâtisseurs est débattue. La fête du dernier soir est imaginée." },
+    { "pour": "salle", "duree_s": 34,
+      "lignes": ["La dernière terre est sortie. Pour la première fois, la barque d'Amon entre dans la salle.", "Par les fenêtres hautes, le jour tombe en lames entre les colonnes.", "Cent trente-quatre papyrus de pierre. Dehors, personne ne devine leur ombre."],
+      "certitude": "atteste", "sait": "Les murs de la salle montrent la barque d'Amon portée par les prêtres, et sa nef est sur le chemin des grandes processions. Les fenêtres à claustras éclairaient seules le milieu de la salle. Cette première entrée est imaginée." },
     // {0} : les matins choisis par le joueur ; {1} : ce que le soleil touche dans le sanctuaire, d'après l'axe creusé (voir Finale.cs).
     { "pour": "temple", "duree_s": 34,
       "lignes": ["{0} : avant l'aube, les prêtres attendent dans le noir.", "Le soleil se lève sur l'autre rive et franchit la porte.", "{1}"],

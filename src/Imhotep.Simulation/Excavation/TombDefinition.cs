@@ -61,10 +61,23 @@ public sealed class TombDefinition
         [JsonPropertyName("colosses")] public List<float> Colossi { get; set; } = new();
         /// <summary>L'ouvrage n'est pas une façade mais une statue dégagée de tous côtés, avec son temple bâti devant elle ; null pour un temple rupestre.</summary>
         [JsonPropertyName("statue"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public StatueDef? Statue { get; set; }
+        /// <summary>L'ouvrage est une salle à colonnes montée dans la terre, puis vidée et décorée ; null ailleurs.</summary>
+        [JsonPropertyName("salle"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public HallDef? Hall { get; set; }
+        /// <summary>Le chantier et ses traîneaux, autour d'une statue ou d'une salle à colonnes.</summary>
+        [JsonIgnore] public StatueDef? Yard => Statue ?? Hall;
+    }
+
+    /// <summary>Une salle hypostyle : mêmes traîneaux qu'autour d'une statue, plus la terre qui monte avec les pierres. Le plan est dans <see cref="HallShape"/>.</summary>
+    public sealed class HallDef : StatueDef
+    {
+        /// <summary>Paniers portés pour hausser d'un mètre la terre de toute la salle.</summary>
+        [JsonPropertyName("paniers_par_metre")] public int BasketsPerMetre { get; set; } = 40;
+        /// <summary>Secondes de travail d'un homme pour dresser les lits d'une charge de pierres.</summary>
+        [JsonPropertyName("equarrir_s")] public float DressSeconds { get; set; } = 240;
     }
 
     /// <summary>Le chantier autour d'une statue : esplanade, place du temple, traîneaux. Mètres depuis le pied de la statue, x vers l'est, y vers le sud.</summary>
-    public sealed class StatueDef
+    public class StatueDef
     {
         /// <summary>Rectangles de sol plat où l'on circule : [x0, y0, x1, y1].</summary>
         [JsonPropertyName("esplanade")] public List<int[]> Ground { get; set; } = new();
@@ -112,6 +125,9 @@ public sealed class TombDefinition
         [JsonPropertyName("a"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? To { get; set; }
         /// <summary>Le nom de l'homme qui conseille n'est plus celui du front : on parle ici de l'axe du temple, non de la roche.</summary>
         [JsonPropertyName("visee"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Aim { get; set; }
+        /// <summary>Salle à colonnes : ce qui cède si l'ordre était dangereux (« colonne » ou « rampe »), et l'avancement à partir duquel il l'est.</summary>
+        [JsonPropertyName("cede"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Yields { get; set; }
+        [JsonPropertyName("cede_a"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? YieldsAt { get; set; }
         [JsonIgnore] public bool OnFacade => Room == FacadeRoom;
         [JsonPropertyName("sait")] public List<Knowledge.MonumentSheet.KnowledgePoint> Known { get; set; } = new();
     }
@@ -152,7 +168,7 @@ public sealed class TombDefinition
             if (!i.OnFacade && Incidents!.Count(o => o.Room == i.Room && o.Decor == i.Decor) > 1) yield return $"{who} : un seul incident par salle pour le creusement, et un pour le décor.";
             if (i.Step is not ("creusement" or "decor")) yield return $"{who} : « etape » vaut creusement ou decor.";
             if (i.Decor && (Rooms.Find(r => r.Id == i.Room) is { Decorated: false } or { SketchOnly: true } || i.Orders.Any(o => o.Risk > 0 || o.Props))) yield return $"{who} : un incident de décor va dans une salle peinte, sans danger ni étais.";
-            if (!i.Decor && Facade?.Statue == null && i.Orders.Any(o => o.Fault != null)) yield return $"{who} : « defaut » ne concerne que le décor.";
+            if (!i.Decor && Facade?.Yard == null && i.Orders.Any(o => o.Fault != null)) yield return $"{who} : « defaut » ne concerne que le décor.";
             if (i.Part is not (> 0 and < 1) || i.DelaySeconds <= 0 || i.ClearSeconds < 0) yield return $"{who} : « part » entre 0 et 1, délais positifs.";
             if (i.Title.Length == 0 || i.Text.Length == 0) yield return $"{who} : titre et texte.";
             if (i.Orders.Count is < 2 or > 4 || i.Orders.Any(o => o.Name.Length == 0 || o.HaltSeconds < 0 || o.Slowness < 1 || o.Plaster is < 0 or > (int)TombSimulation.StockMax || o.Risk is not (>= 0 and <= 1)))
@@ -273,9 +289,11 @@ public sealed class TombDefinition
         }
         string last = Facade == null ? "chambre_funeraire" : "sanctuaire";
         if (Rooms.Count(r => r.Type is "chambre_funeraire" or "sanctuaire") != 1 || Rooms.All(r => r.Type != last)) e.Add(Facade == null ? "il faut exactement une chambre funéraire." : "un temple a exactement un sanctuaire.");
-        if (Facade is { } h && (h.Width is < 6 or > 80 || h.Width % 2 != 0 || h.Height is < 4 or > 60 || h.Statue == null && h.ApronHalfWidth * 2 < h.Width || h.ApronLength < 10 || h.CutSeconds <= 0 || h.CarveSeconds <= 0 || h.PaintSeconds <= 0)) e.Add("« facade » : largeur paire, parvis au moins aussi large, durées positives.");
-        if (Facade?.Statue is { } st && (st.Ground.Count == 0 || st.Ground.Any(g => g.Length != 4 || g[2] <= g[0] || g[3] <= g[1]) || st.Ramp.Length != 2 || st.Dump.Length != 2 || st.Store.Length != 2 || st.Teams is < 1 or > 4 || st.Men is < 4 or > 40 || st.StonesPerTrip < 1 || st.FirstStoneAt is < 0 or > 0.9f || st.TempleAt is < 0 or > 1))
-            e.Add("« statue » : esplanade en rectangles [x0, y0, x1, y1], points à deux nombres, 1 à 4 équipes de 4 à 40 hommes.");
+        if (Facade is { } h && (h.Width is < 6 or > 80 || h.Width % 2 != 0 || h.Height is < 4 or > 60 || h.Yard == null && h.ApronHalfWidth * 2 < h.Width || h.ApronLength < 10 || h.CutSeconds <= 0 || h.CarveSeconds <= 0 || h.PaintSeconds <= 0)) e.Add("« facade » : largeur paire, parvis au moins aussi large, durées positives.");
+        if (Facade?.Yard is { } st && (st.Ground.Count == 0 || st.Ground.Any(g => g.Length != 4 || g[2] <= g[0] || g[3] <= g[1]) || st.Ramp.Length != 2 || st.Dump.Length != 2 || st.Store.Length != 2 || st.Teams is < 1 or > 8 || st.Men is < 4 or > 40 || st.StonesPerTrip < 1 || st.FirstStoneAt is < 0 or > 0.9f || st.TempleAt is < 0 or > 1))
+            e.Add("« statue » : esplanade en rectangles [x0, y0, x1, y1], points à deux nombres, 1 à 8 équipes de 4 à 40 hommes.");
+        if (Facade?.Hall is { } hall && (Facade.Width != HallShape.Rows * 2 || Facade.Height != HallShape.NaveTop || hall.BasketsPerMetre < 1 || hall.DressSeconds <= 0))
+            e.Add($"« salle » : largeur de {HallShape.Rows * 2} (deux par rangée), hauteur de {HallShape.NaveTop}, paniers et équarrissage positifs.");
         if (Facade != null && (StartHeading != 270 || TrueAngles)) e.Add("« facade » : la falaise regarde le spectateur, « cap_depart » vaut 270.");
         e.AddRange(IncidentErrors());
         if (e.Count == 0) e.AddRange(new TombPlan(this).Errors);

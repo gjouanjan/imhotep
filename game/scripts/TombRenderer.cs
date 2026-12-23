@@ -31,6 +31,7 @@ public partial class TombRenderer : Node2D
     private Surface _surface = null!;
     private TombDecor _decor = null!;
     private double _redraw;
+    private (bool, bool, HallLook) _floors;
     private float _time;
 
     public int SelectedRoom { get; private set; } = -1;
@@ -39,8 +40,11 @@ public partial class TombRenderer : Node2D
     public FacadeView? Facade { get; private set; }
     /// <summary>La statue dégagée d'une butte, avec son temple à ciel ouvert ; null ailleurs.</summary>
     public SphinxView? Statue { get; private set; }
+    /// <summary>La salle à colonnes, sa terre et sa rampe ; null ailleurs.</summary>
+    public HallView? Hall { get; private set; }
     /// <summary>On voit l'intérieur : toujours dans une tombe, en coupe seulement dans un temple.</summary>
-    public bool Inside => Facade is not { } f || f.Slice > 0.6f;
+    public bool Inside => Hall is { Look: HallLook.Outside } ? false : Facade is not { } f || f.Slice > 0.6f;
+    internal bool HideBarque;
     private Node2D _inside = null!;
 
     public void Init(TombSimulation sim, Node2D entities)
@@ -65,6 +69,11 @@ public partial class TombRenderer : Node2D
             AddChild(Statue = new SphinxView { Name = "Sphinx" });
             Statue.Init(sim, entities);
         }
+        else if (sim.IsHall)
+        {
+            AddChild(Hall = new HallView { Name = "Salle" });
+            Hall.Init(sim, entities);
+        }
         else AddChild(new Polygon2D { Texture = _rock, ZIndex = -30, Color = new Color(0.36f, 0.28f, 0.24f), Polygon = frame });
         if (!sim.IsTemple) AddChild(new Polygon2D { Texture = TombArt.Clouds(), ZIndex = -29, TextureScale = new Vector2(0.08f, 0.14f), Polygon = frame, TextureFilter = TextureFilterEnum.Linear });
         _surface = new Surface { Owner2 = this, ZIndex = -20 };
@@ -79,7 +88,7 @@ public partial class TombRenderer : Node2D
         }
         foreach (var (cell, room) in plan.Pillars)
         {
-            if (sim.IsStatue) break; // SphinxView dresse ceux de la cour
+            if (sim.IsStatue || sim.IsHall) break; // SphinxView dresse ceux de la cour
             if (sim.Config.Tomb.Rooms[room].PillarCells == 2)
             {
                 // Un seul dessin pour les quatre cases d'un pilier osiriaque : on le pose quand on rencontre la plus proche du spectateur.
@@ -109,7 +118,7 @@ public partial class TombRenderer : Node2D
         }
         FindHidden();
         PlaceLamps(_inside);
-        _decor = new TombDecor(sim, entities, _inside);
+        _decor = new TombDecor(sim, entities, _inside, () => !HideBarque && Hall is not { Look: HallLook.Outside });
     }
 
     /// <summary>Paroi à une étape, dessinée à la hauteur de la salle (arrondie à 8 px) la première fois qu'on la voit.</summary>
@@ -239,6 +248,7 @@ public partial class TombRenderer : Node2D
             return seen;
         }
         if (Statue is { } statue) return statue.Site();
+        if (Hall is { } hall) return hall.Site();
         var r = new Rect2(CellCenter(_sim.Plan.Apron[0]), Vector2.Zero);
         if (Facade is { } cliff) r = new Rect2(CellCenter(_sim.Plan.Cells[0].Cell), Vector2.Zero).Expand(cliff.At(0, 15, 0)).Expand(cliff.At(0, -20, 9)); // les salles d'abord ; le parvis se voit du dehors
         else foreach (int c in _sim.Plan.Apron) r = r.Expand(CellCenter(c));
@@ -257,6 +267,9 @@ public partial class TombRenderer : Node2D
         }
         return best;
     }
+
+    /// <summary>Redessine les sols : la vue de la salle a changé, ou la terre l'a découverte.</summary>
+    public void FloorsChanged() { foreach (var r in _rooms) r.QueueRedraw(); }
 
     public void Select(int room)
     {
@@ -310,6 +323,7 @@ public partial class TombRenderer : Node2D
             bool changed = _sim.TakeDirtyRooms(_dirty);
             if (changed && _sim.IsRockTemple) ShowStatues();
             if (changed) Statue?.RoomChanged();
+            if (Hall != null && _floors != (_sim.StonesLaid > 0, _sim.HallEmptied, Hall.Look)) { _floors = (_sim.StonesLaid > 0, _sim.HallEmptied, Hall.Look); FloorsChanged(); }
             if (changed)
                 foreach (int r in _dirty)
                 {
@@ -327,6 +341,7 @@ public partial class TombRenderer : Node2D
             foreach (var r in _rooms) { r.Visible = seen > 0; r.Modulate = _inside.Modulate; }
         }
         Statue?.Refresh(delta);
+        Hall?.Refresh(delta);
         float strength = _sim.Oil > 0 ? 1f : 0.25f;
         for (int i = 0; i < _lamps.Count; i++)
         {
@@ -358,8 +373,38 @@ public partial class TombRenderer : Node2D
         return new Color(c.R + n, c.G + n, c.B + n);
     }
 
+    /// <summary>L'allée de la nef : le tracé des fondations, la tranchée, puis plus rien sous la terre, et le dallage à la fin.</summary>
+    private void DrawHallRoom(Room node)
+    {
+        var plan = _sim.Plan;
+        bool buried = _sim.StonesLaid > 0 && !_sim.HallEmptied, selected = node.Index == SelectedRoom;
+        if (buried || Hall!.Look == HallLook.Outside) return;
+        foreach (int k in plan.RoomCells[node.Index].OrderBy(k => plan.Cells[k].X + plan.Cells[k].Y))
+        {
+            var c = plan.Cells[k];
+            float deep = _sim.HallEmptied ? 0 : _sim.DepthAt(c.X + 0.5f, c.Y + 0.5f);
+            Vector2 a = Iso.ToScreen(c.X, c.Y), b = Iso.ToScreen(c.X + 1, c.Y), d = Iso.ToScreen(c.X + 1, c.Y + 1), e = Iso.ToScreen(c.X, c.Y + 1), down = new(0, deep * DepthPx);
+            if (_sim.Stage[k] == CellStage.Rock)
+            {
+                if (Outside(c, -1, 0)) node.DrawLine(a, e, PlanLine, 3);
+                if (Outside(c, 0, -1)) node.DrawLine(a, b, PlanLine, 3);
+                if (Outside(c, 1, 0)) node.DrawLine(b, d, PlanLine, 3);
+                if (Outside(c, 0, 1)) node.DrawLine(e, d, PlanLine, 3);
+                if (selected) node.DrawColoredPolygon(new[] { a, b, d, e }, new Color("d9694a", 0.18f));
+                continue;
+            }
+            var floor = _sim.HallEmptied ? new Color("f1ddb0").Darkened(0.05f * ((c.X / 2 + c.Y / 2) % 2)) : new Color("8f693f");
+            if (selected) floor = floor.Lerp(new Color("ffd84a"), 0.22f);
+            node.DrawColoredPolygon(new[] { a + down, b + down, d + down, e + down }, floor);
+            if (deep < 0.2f) { if (_sim.HallEmptied && _sim.Stage[k] >= CellStage.Dressed) node.DrawPolyline(new[] { a, b, d }, new Color("9a7c50", 0.45f), 3); continue; }
+            if (!Open(c.X - 1, c.Y)) node.DrawColoredPolygon(new[] { a, e, e + down, a + down }, new Color("6f4f30"));
+            if (!Open(c.X, c.Y - 1)) node.DrawColoredPolygon(new[] { a, b, b + down, a + down }, new Color("7d5a37"));
+        }
+    }
+
     private void DrawRoom(Room node)
     {
+        if (_sim.IsHall) { DrawHallRoom(node); return; }
         var plan = _sim.Plan;
         var def = _sim.Config.Tomb.Rooms[node.Index];
         bool selected = node.Index == SelectedRoom, propped = _sim.Propped(node.Index);
