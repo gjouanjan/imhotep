@@ -77,8 +77,8 @@ public partial class Finale : Node2D
 
     private void Finish()
     {
+        Show(_end.Seconds); // passée en route, la scène laisse la même vue qu'à son terme
         Playing = false;
-        Show(_end.Seconds);
         _words?.GetParent().QueueFree();
         _words = null;
         _stage.Camera.UserControl = true;
