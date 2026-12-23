@@ -113,7 +113,7 @@ public partial class TopBar : CanvasLayer
     {
         if (!CampaignSession.Definition.Has(monumentId)) return "";
         var m = CampaignSession.Definition.Monument(monumentId);
-        return m.Pharaoh.Length == 0 ? m.DateText : $"{m.DateText} - {ReignOf(m.Pharaoh)}";
+        return m.Pharaoh.Length == 0 ? CampaignSession.DateOf(m) : $"{CampaignSession.DateOf(m)} - {ReignOf(m.Pharaoh)}";
     }
 
     public void AddStock(string icon, string tip, Func<string> value)

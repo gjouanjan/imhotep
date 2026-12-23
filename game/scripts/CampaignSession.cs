@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Godot;
 using Imhotep.Simulation.Campaign;
+using Imhotep.Simulation.Knowledge;
 using Imhotep.Simulation.Save;
 
 namespace Imhotep.Game;
@@ -42,6 +43,25 @@ public static class CampaignSession
             return _progress;
         }
     }
+
+    private static Dictionary<string, (int Start, int End)>? _dates;
+
+    /// <summary>Dates d'un monument, celles du panthéon : la carte, le chantier et les fiches disent la même chose.</summary>
+    private static (int Start, int End) DatesOf(CampaignMonument m)
+    {
+        if (_dates == null)
+        {
+            using var doc = JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://data/savoir/catalogue.json"), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            _dates = doc.RootElement.EnumerateArray().ToDictionary(e => e.GetProperty("id").GetString()!, e => (e.GetProperty("debut").GetInt32(), e.GetProperty("fin").GetInt32()));
+        }
+        return _dates.TryGetValue(m.Id, out var d) ? d : (m.Year, m.Year);
+    }
+
+    /// <summary>« 2667 à 2648 av. J.-C. »</summary>
+    public static string SpanOf(CampaignMonument m) => DatesOf(m) is var (start, end) ? KnowledgeBase.FormatSpan(start, end) : "";
+
+    /// <summary>« vers 2667 av. J.-C. »</summary>
+    public static string DateOf(CampaignMonument m) => $"vers {KnowledgeBase.FormatYear(DatesOf(m).Start)}";
 
     /// <summary>Parties rangées et partie en cours (écran d'accueil).</summary>
     public static GameSlots Slots => new(SaveDir, ProjectSettings.GlobalizePath("user://pantheon.json"));
