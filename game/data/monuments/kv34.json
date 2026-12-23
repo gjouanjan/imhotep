@@ -15,6 +15,7 @@
   "cap_depart": 90,
   "angles_reels": false,
   "aire_reelle_m2": 310.92,
+  "regne": { "premiere_annee": 23, "annees": 10, "duree_simulee_s": 1450 },
   "palette": {
     "fond": "#e6d3a3",
     "style": "papyrus"

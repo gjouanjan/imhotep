@@ -43,7 +43,7 @@ internal static class TombUi
     /// <summary>Visage du métier, repris de la planche des personnages.</summary>
     public static TextureRect Face(Control parent, Role role, int wide = 40, int high = 32)
     {
-        var c = SpriteBank.Get("buste_" + role switch
+        var c = SpriteBank.Get(role == Role.Baker ? "boulanger_knead_s_0" : "buste_" + role switch
         {
             Role.Quarryman or Role.WallDresser => "tailleur", Role.Hauler => "tireur", Role.Mason => "sculpteur", Role.RampBuilder or Role.RubblePorter => "porteur",
             Role.Digger => "excavateur", Role.Plasterer => "artisan_deir", Role.Painter => "peintre", _ => "ouvrier",

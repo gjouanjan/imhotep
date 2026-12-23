@@ -18,7 +18,7 @@ public partial class SiteTools : CanvasLayer
     private Label _roomTitle = null!, _roomText = null!, _roomState = null!;
     private ProgressBar _roomDug = null!;
     private SkillsScreen? _screen;
-    private VBoxContainer _toasts = null!;
+    private Toasts _toasts = null!;
     private double _refresh;
 
     public void Init(Main main) => _main = main;
@@ -88,8 +88,7 @@ public partial class SiteTools : CanvasLayer
         _room.Visible = false;
         frame.AddChild(_room);
 
-        _toasts = new VBoxContainer { AnchorLeft = 0.5f, AnchorRight = 0.5f, OffsetTop = 100, GrowHorizontal = Control.GrowDirection.Both, MouseFilter = Control.MouseFilterEnum.Ignore };
-        frame.AddChild(_toasts);
+        _toasts = Toasts.On(frame);
     }
 
     /// <summary>Captures sans interface.</summary>
@@ -127,6 +126,8 @@ public partial class SiteTools : CanvasLayer
         var sim = _main.Sim;
         if (sim.Skills != null)
             while (sim.Skills.News.TryDequeue(out var news)) Announce(sim.Skills, news);
+        if (sim.Supply != null)
+            while (sim.Supply.News.TryDequeue(out var word)) { if (!_quiet) _toasts.Show(word); }
         _refresh -= delta;
         if (_refresh > 0) return;
         _refresh = 0.15;
@@ -162,25 +163,7 @@ public partial class SiteTools : CanvasLayer
 
     private void Announce(SkillState skills, SkillNews news)
     {
-        if (_quiet) return;
         var s = skills.Catalogue.Skills[news.Skill];
-        var card = KnowledgeTheme.Panel(KnowledgeTheme.PapyrusLight, 14);
-        card.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-        card.MouseFilter = Control.MouseFilterEnum.Ignore;
-        var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 14);
-        card.AddChild(row);
-        row.AddChild(new SkillEmblem { Skill = s.Id, CustomMinimumSize = new Vector2(72, 72) });
-        var box = new VBoxContainer { CustomMinimumSize = new Vector2(440, 0) };
-        row.AddChild(box);
-        box.AddChild(KnowledgeTheme.Label(news.Acquired ? $"Le chantier a compris : {s.Name}" : $"Essai manqué : {s.Name}", 22, news.Acquired ? KnowledgeTheme.GoldDark : KnowledgeTheme.Alert, KnowledgeTheme.TitleFont));
-        box.AddChild(KnowledgeTheme.Label(news.Text, 18, KnowledgeTheme.Ink, wrap: true));
-        _toasts.AddChild(card);
-        var t = card.CreateTween();
-        card.Modulate = Colors.Transparent;
-        t.TweenProperty(card, "modulate", Colors.White, 0.4);
-        t.TweenInterval(8);
-        t.TweenProperty(card, "modulate", Colors.Transparent, 0.8);
-        t.TweenCallback(Callable.From(card.QueueFree));
+        if (!_quiet) _toasts.Show(new SkillEmblem { Skill = s.Id, CustomMinimumSize = new Vector2(72, 72) }, news.Acquired ? $"Le chantier a compris : {s.Name}" : $"Essai manqué : {s.Name}", news.Text, news.Acquired);
     }
 }

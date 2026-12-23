@@ -16,12 +16,13 @@ CREME, SOMBRE = "#f3dcae", "#3a2110"
 
 # Nom : rectangle dans le rendu (x0, y0, x1, y1).
 DECOUPES = {
+    "grain": (10, 9, 29, 27), "pain": (63, 10, 83, 26),
     "calcaire": (168, 9, 188, 26), "granit": (221, 9, 241, 26), "brique": (274, 9, 293, 26), "corde": (327, 9, 346, 27),
     "ouvriers": (382, 9, 401, 26),
     "construction": (22, 176, 64, 214), "logistique": (22, 241, 64, 279), "connaissances": (21, 371, 65, 405), "savoir": (26, 432, 62, 466),
     "jeux": (23, 507, 64, 540), "echafaudage": (356, 689, 373, 706), "ciseau": (356, 709, 374, 727),
 }
-PASTILLES = {"calcaire", "granit", "brique", "corde", "ouvriers"}  # posées sur un fond plus sombre
+PASTILLES = {"grain", "pain", "calcaire", "granit", "brique", "corde", "ouvriers"}  # posées sur un fond plus sombre
 SEUILS = {"logistique": 15}
 AGRANDI = 3
 

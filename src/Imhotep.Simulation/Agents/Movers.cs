@@ -1,7 +1,7 @@
 namespace Imhotep.Simulation.Agents;
 
 /// <summary>Lieux desservis par un champ de flux partagé (§17 : un seul calcul pour tous les agents).</summary>
-public enum Station : byte { None = 0, Quarry = 1, Yard = 2, RampFoot = 3, Heap = 4, Quay = 5 }
+public enum Station : byte { None = 0, Quarry = 1, Yard = 2, RampFoot = 3, Heap = 4, Quay = 5, Village = 6 }
 
 /// <summary>
 /// Étape d'un itinéraire : soit descendre un champ de flux jusqu'à une station,

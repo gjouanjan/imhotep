@@ -79,7 +79,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             Sledges = bench ? 60  : Simulation.Simulation.MaxTeams,
             PrebuiltFraction = GetFloat(args, "prebuilt", Forced?.Prebuilt ?? (bench ? 0.8f : 0f)),
             Seed = (uint)GetInt(args, "seed", 1234),
-            Skills = bench ? null : LoadSkills(monumentId),
+            Skills = bench ? null : LoadSkills(monumentId), Supplied = !bench,
         }.WithMonumentCrew();
         config = config with { Workers = GetInt(args, "workers", config.Workers), Sledges = GetInt(args, "sledges", config.Sledges) };
         GD.Print($"Imhotep : {config.Monument.Name}, {config.Workers} personnages, {config.Sledges} traîneaux, graine {config.Seed}");
@@ -87,6 +87,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         // Ouvert depuis la carte : le chantier interrompu reprend là où il en était.
         var saved = campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null;
         saved?.AttachSkills(LoadSkills(monumentId)); // chantier commencé avant l'arrivée des connaissances
+        saved?.AttachSupply();
         Build(saved ?? new Simulation.Simulation(config));
         GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
 
@@ -489,6 +490,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         {
             var loaded = SaveSystem.LoadFromFile(path);
             loaded.AttachSkills(LoadSkills(loaded.Plan.Definition.Id));
+            loaded.AttachSupply();
             double loadMs = sw.Elapsed.TotalMilliseconds;
             Build(loaded);
             _lastSaveInfo = $"Chargé en {loadMs:F1} ms (+ {sw.Elapsed.TotalMilliseconds - loadMs:F0} ms de reconstruction de la scène)";

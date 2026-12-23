@@ -16,7 +16,8 @@ namespace Imhotep.Simulation;
 /// - Simulation.cs : carte, temps, boucle principale ;
 /// - Simulation.Navigation.cs : itinéraires (champs de flux, rampe, plateforme) et hauteur des personnages ;
 /// - Simulation.Construction.cs : construction pierre par pierre (carrière, bateau, traîneaux, maçons, rampe) ;
-/// - Simulation.Digging.cs : creusement des galeries souterraines.
+/// - Simulation.Digging.cs : creusement des galeries souterraines ;
+/// - Simulation.Supply.cs : pain, bière et calendrier de règne.
 /// </summary>
 public sealed partial class Simulation
 {
@@ -83,6 +84,7 @@ public sealed partial class Simulation
         Prebuild(config.PrebuiltFraction);
         if (config.Skills != null) AttachSkills(config.Skills);
         SpawnWorkers();
+        if (config.Supplied) AttachSupply();
         SpawnSledges();
         RefreshDiagnostics();
     }
@@ -211,6 +213,7 @@ public sealed partial class Simulation
         _flows[Station.Heap] = new FlowField(Grid, Grid.Surface, heap, "gravats");
         _flows[Station.Quay] = new FlowField(Grid, Grid.Surface, quay, "quai");
         _flows[Station.RampFoot] = new FlowField(Grid, Grid.Surface, new[] { Site.EntryY * w + Site.EntryX }, "pied de rampe");
+        MapSupply();
     }
 
     /// <summary>Piste de traverses : front de carrière → entrepôt → pied de rampe, gravats et quai.</summary>
@@ -397,22 +400,25 @@ public sealed partial class Simulation
 
         Site.CourseDelivered = CourseDelivered();
         Dispatch();
-        UpdateSledges(dt);
+        float work = Vigorous(dt);
+        UpdateSledges(work);
         for (int i = 0; i < w.Count; i++)
         {
-            if (UpdateDescent(i, dt)) continue;
+            if (UpdateDescent(i, work)) continue;
             switch (w.Role[i])
             {
-                case Role.Digger: UpdateDigger(i, dt); break;
-                case Role.Quarryman: UpdateQuarryman(i, dt); break;
-                case Role.Hauler: UpdateHauler(i, dt); break;
-                case Role.Mason: UpdateMason(i, dt); break;
-                case Role.RampBuilder: UpdateRampBuilder(i, dt); break;
-                default: UpdateReserve(i, dt); break;
+                case Role.Digger: UpdateDigger(i, work); break;
+                case Role.Quarryman: UpdateQuarryman(i, work); break;
+                case Role.Hauler: UpdateHauler(i, work); break;
+                case Role.Mason: UpdateMason(i, work); break;
+                case Role.RampBuilder: UpdateRampBuilder(i, work); break;
+                case Role.Baker: UpdateBaker(i, work); break;
+                default: UpdateReserve(i, work); break;
             }
         }
         UpdateBoat(dt);
         UpdateSkills(dt);
+        UpdateSupply(dt);
 
         ProcessPathRequests(PathBudgetPerTick);
         Tick++;

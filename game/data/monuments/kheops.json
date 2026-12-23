@@ -10,6 +10,10 @@
   "contexte": "Environ 2,3 millions de blocs, 146,6 m de haut, quatre faces lisses en calcaire de Tourah. Au cœur, une chambre de granit apporté d'Assouan sur près de 900 km.",
   "echelle": "Un bloc du jeu en représente environ 70 vrais. Base de 46 blocs pour 230,3 m, 46 assises pour 146,6 m, pente réelle de 51,8°.",
 
+  // Le journal de Merer, qui livre le calcaire de Tourah, date de l'an 26 (« l'année après le 13e recensement ») : le chantier
+  // s'achève alors. Son début, l'an 2, est une hypothèse. « duree_simulee_s » est mesurée.
+  "regne": { "premiere_annee": 2, "annees": 24, "duree_simulee_s": 261500 },
+
   "forme": "lisse",
   "base": { "largeur": 46, "profondeur": 46 },
 

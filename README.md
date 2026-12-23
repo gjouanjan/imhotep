@@ -13,7 +13,6 @@ de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, en
 - Sur un chantier, l'écran suit le rendu de référence `outils/habillage/rendu_chantier.jpeg` : stocks, plaque du règne, vitesses et frise du temps
   en haut ; onglets à gauche ; mini-carte en haut à droite, avec les vues et les outils ; en bas, un panneau à trois pages
   (progrès, équipes et blocs ; logistique ; ouvriers) et le défi du moment. La roue dentée ou Échap ouvre le menu et met le chantier en pause.
-- La nourriture (grain, pain, bière) et le calendrier par années de règne du rendu n'existent pas encore dans la simulation : l'écran montre les vraies valeurs du chantier.
   L'interface suit la taille de la fenêtre (`HudFrame.cs`) ; le chantier garde la sienne.
 - Logo, panneaux de bois, boutons et icône sont fabriqués par `python3 outils/habillage/generer.py` à partir de
   `outils/habillage/rendu_menu_principal.jpeg`. Les styles sont dans `WoodStyle.cs`.
@@ -24,6 +23,39 @@ de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, en
 - Police : Roboto Condensed, licence SIL OFL (`game/fonts`).
 
 Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reglages`.
+
+## Le ravitaillement et le calendrier
+
+![Vivres, rations et calendrier](docs/captures/ravitaillement.png)
+![Boulangers et brasseurs au village](docs/captures/village.png)
+
+Tout le chantier mange : une ration ordinaire vaut dix pains et deux cruches de bière par jour. Le grain arrive au début de chaque mois,
+les boulangers et brasseurs du village le transforment. L'onglet « Logistique » règle leur nombre et la taille des rations (maigres, ordinaires, larges).
+La crue de l'année, annoncée au troisième mois d'Akhet, décide des moissons, donc des livraisons de l'année suivante. Des ouvriers mal nourris travaillent moins vite.
+
+La plaque du haut donne l'année de règne, la pastille des vitesses le mois : trois saisons de quatre mois de trente jours, puis cinq jours en plus.
+Dans le fichier d'un monument, `regne` donne la première année, le nombre d'années et la durée mesurée du chantier, **à remesurer quand le rythme de la construction change**.
+
+- Attesté : dix pains et deux cruches par jour (conte du Paysan éloquent, Moyen Empire) ; quarante sacs de pain par mois pour les quarante hommes de Merer
+  ([P. Tallet, papyrus du Ouadi el-Jarf](https://www.orient-mediterranee.com/wp-content/uploads/2022/04/1705_tallet.pdf)) ; hauteur des crues notée chaque année sur la pierre de Palerme.
+- Hypothèse : la place du chantier dans le règne de [Djéser](https://en.wikipedia.org/wiki/Djoser) (19 ou 28 ans selon les sources) et de Khéops (an 26 au plus tôt pour la fin, d'après Merer).
+- Choix de jeu : le grain de la bière, un boulanger pour vingt-cinq rations, l'effet de la crue et de la faim. La mouture est faite par les familles du village, qu'on ne compte pas.
+- Code : `Supply/` et `Simulation.Supply.cs`, à part du reste de la simulation.
+
+### Dans la Vallée des Rois
+
+![La grève de l'an 29](docs/captures/greve.png)
+
+Les dix tombes ont aussi leur calendrier et leurs vivres (onglet « Vivres »). Ici, pas de boulangers sur le chantier : le grain est un salaire,
+versé au village le 28 du mois, qui nourrit les familles et sert de monnaie. Trois ânes l'apportent au dépôt.
+Dans la tombe de Ramsès III, les livraisons s'effondrent en l'an 29. Si le grenier n'a pas été rempli à temps, l'équipe a faim et pose ses outils jusqu'au retour du grain.
+
+- Attesté : cinq sacs et demi par mois pour un ouvrier (papyrus de la grève, Turin 1880, et ostracon Varille 39,
+  [textes](https://scholarlypublications.universiteitleiden.nl/access/item%3A2976998/download)) ; paie le 28 et [grève de l'an 29](https://en.wikipedia.org/wiki/Deir_el-Medina_strikes) ;
+  huit jours de travail puis [deux de repos](https://en.wikipedia.org/wiki/Deir_el-Medina) ; sac de [76,88 litres](https://encyclopedia.com/history/news-wires-white-papers-and-books/prices-commodities).
+- Hypothèse : la place de chaque chantier dans son règne. Pour KV20, on compte les années d'Hatchepsout ; pour KV9, celles de Ramsès VI.
+- Choix de jeu : la part de grain livrée pendant la disette, sa durée et la faim qui déclenche la grève. Le salaire plus élevé du chef d'équipe n'est pas compté.
+- `regne` accepte ici deux clés de plus : `souverain` (roi dont on compte les années) et `disette` (année sans grain). Code : `Excavation/TombSimulation.Food.cs`.
 
 ## La carte de campagne
 
