@@ -32,6 +32,7 @@ public partial class BlockRenderer : Node
     private bool _smooth;
     private bool _bonded; // à l'échelle réelle : blocs en vraies pierres, quatre fois plus finement dessinés
     private int _granite = -1;
+    private Color[] _stoneTints = Array.Empty<Color>(); // par matériau : un calcaire local peut tirer sur le rouge
 
     public int SliceCount => _slices.Count;
     public int LastRebuiltSlices { get; private set; }
@@ -48,6 +49,7 @@ public partial class BlockRenderer : Node
         _smooth = plan.Definition.Smooth;
         _bonded = _smooth || plan.Definition.BlockMeters != null;
         _texture = SpriteBank.Mipmapped(_bonded ? "blocs_lisse" : "blocs");
+        _stoneTints = plan.MaterialKeys.Select(k => plan.Definition.Materials[k].Tint is { } t ? new Color(t) : Colors.White).ToArray();
         _granite = plan.MaterialKeys.ToList().FindIndex(k => k.StartsWith("granit"));
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/blocs.gdshader") };
         _material.SetShaderParameter("atlas", new Vector2(BlockArt.Columns, _bonded ? BlockArt.RowsSmooth : BlockArt.RowsPlain) * BlockArt.Pitch);
@@ -283,6 +285,7 @@ public partial class BlockRenderer : Node
         }
         var tint = Colors.White.Darkened((1f - quality) * (cut ? 0.22f : 0.12f));
         if (cut && _plan.Stages.Count > 1) tint *= StageTint(course.Stage, _plan.Stages.Count);
+        tint *= _stoneTints[_blocks.Material[id]];
         int cell = _blocks.Material[id] == _granite ? BlockArt.GraniteBeam(bx, by, layer) : BlockArt.BondedStone(bx, by, layer, _blocks.Casing[id], false, cut ? 0 : dx, dy);
         _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, cut ? 2 : InShade(bx, by, layer) ? 1 : 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
     }
@@ -304,7 +307,7 @@ public partial class BlockRenderer : Node
             return at == to - 2 && cut(to - 1) ? 2 : at == from + 1 && cut(from) ? 4 : 0;
         }
         int x = bx == _cutColumn - 1 ? 0 : Side(bx, c.X0, c.X1, k => Cut(k, by)), y = Side(by, c.Y0, c.Y1, k => Cut(bx, k));
-        return x + y == 0 ? 0 : x + 5 * y + 25 * phase + (slope == faces.Soft ? 225 : 0);
+        return x + y == 0 ? 0 : x + 5 * y + 25 * phase + 225 * (slope - 1);
     }
 
     /// <summary>Le plan a changé en cours de chantier : tout se redessine.</summary>

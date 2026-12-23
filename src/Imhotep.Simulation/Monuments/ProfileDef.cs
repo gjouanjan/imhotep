@@ -15,8 +15,8 @@ public sealed class ProfileDef
     [JsonPropertyName("assise_m")] public float CourseMeters { get; set; }
     /// <summary>Profondeur de roche montrée sous le monument, en mètres.</summary>
     [JsonPropertyName("sous_sol_m")] public float Below { get; set; } = 36;
-    /// <summary>Couloir creusé dans la roche par les terrassiers.</summary>
-    [JsonPropertyName("creusement")] public DigDef Dig { get; set; } = new();
+    /// <summary>Couloir creusé dans la roche par les terrassiers ; « null » quand tout est bâti dans la maçonnerie.</summary>
+    [JsonPropertyName("creusement")] public DigDef? Dig { get; set; } = new();
     [JsonPropertyName("salles")] public List<RoomDef> Rooms { get; set; } = new();
 
     public sealed class DigDef
@@ -58,7 +58,7 @@ public sealed class ProfileDef
     internal void Validate(List<string> e, int courses)
     {
         if (BlockMeters <= 0 || CourseMeters <= 0) { e.Add("« profil » : « bloc_m » et « assise_m » doivent être positifs."); return; }
-        if (Dig.Length < 1 || Dig.RoomWidth < 1 || Dig.RoomDepth < 1 || Dig.North < 1 || Dig.Seconds <= 0) e.Add("« profil.creusement » : dimensions ou durée nulles.");
+        if (Dig is { } g && (g.Length < 1 || g.RoomWidth < 1 || g.RoomDepth < 1 || g.North < 1 || g.Seconds <= 0)) e.Add("« profil.creusement » : dimensions ou durée nulles.");
         var seen = new HashSet<string>();
         foreach (var r in Rooms)
         {
@@ -66,6 +66,7 @@ public sealed class ProfileDef
             if (!Kinds.Contains(r.Kind)) e.Add($"« profil.{r.Id} » : genre « {r.Kind} » inconnu.");
             if (r.Height <= 0 || r.Y0 == r.Y1 && r.Z0 == r.Z1) e.Add($"« profil.{r.Id} » : dimensions nulles.");
             if (r.High > courses * CourseMeters || r.Low < -Below) e.Add($"« profil.{r.Id} » : sort du monument.");
+            if (r.Dug && Dig == null) e.Add($"« profil.{r.Id} » : creusée dans la roche, mais « creusement » est vide.");
         }
     }
 }

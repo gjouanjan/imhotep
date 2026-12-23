@@ -12,7 +12,7 @@ varying vec2 local;
 varying flat vec4 tint;
 varying flat float dominated;
 varying flat float stone;
-// Parement à deux pentes : le bloc est taillé par les plans des faces. x et y : côté du bloc où passe la face (0 aucune, 1 et 2 vers l'est
+// Parement en biais, à une ou deux pentes : le bloc est taillé par les plans des faces. x et y : côté du bloc où passe la face (0 aucune, 1 et 2 vers l'est
 // ou le sud, 3 et 4 vers l'ouest ou le nord ; 2 et 4 pour le rang juste derrière), z : recul de la face au bas du bloc, w : recul par assise.
 varying flat vec4 faces;
 varying flat vec2 slope_cell;
@@ -26,7 +26,7 @@ void vertex() {
 	dominated = step(0.5, INSTANCE_CUSTOM.y) * step(INSTANCE_CUSTOM.y, 1.5);
 	stone = max(step(INSTANCE_CUSTOM.x, 11.5), step(191.5, INSTANCE_CUSTOM.x) * step(INSTANCE_CUSTOM.x, 239.5)) * step(INSTANCE_CUSTOM.y, 1.5);
 	float code = INSTANCE_CUSTOM.z;
-	faces = vec4(mod(code, 5.0), mod(floor(code / 5.0), 5.0), mod(floor(code / 25.0), 9.0) / 9.0, (code < 225.0 ? 4.0 : 6.0) / 9.0);
+	faces = vec4(mod(code, 5.0), mod(floor(code / 5.0), 5.0), mod(floor(code / 25.0), 9.0) / 9.0, (floor(code / 225.0) + 1.0) / 9.0);
 	slope_cell = vec2(INSTANCE_CUSTOM.w, 0.0);
 	UV = (cell * 66.0 + 1.0 + UV * 64.0) / atlas;
 }

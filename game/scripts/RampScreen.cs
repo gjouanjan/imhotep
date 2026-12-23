@@ -209,7 +209,7 @@ public partial class RampScreen : CanvasLayer
     }
 
     /// <summary>Ce que le joueur a décidé lui-même, ou qu'un autre écran lui montre déjà, ne s'annonce pas.</summary>
-    private static bool Quiet(SiteEvent e) => e.Kind is SiteEventKind.RampDesigned or SiteEventKind.FlawFound or SiteEventKind.SlopeOrdered || e.Kind == SiteEventKind.FlawOrdered && e.B < Simulation.Simulation.ByForeman;
+    private static bool Quiet(SiteEvent e) => e.Kind is SiteEventKind.RampDesigned or SiteEventKind.FlawFound or SiteEventKind.SlopeOrdered or SiteEventKind.DemandAnswered || e.Kind == SiteEventKind.FlawOrdered && e.B < Simulation.Simulation.ByForeman;
 
     private static (string Title, string Text) Line(SiteEvent e)
     {

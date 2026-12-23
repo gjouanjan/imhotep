@@ -33,7 +33,7 @@ public sealed class Surroundings
         [JsonPropertyName("densite")] public float Density { get; set; } = 0.85f;
     }
 
-    /// <summary>Pyramide lisse déjà achevée, à sa vraie taille et à sa vraie distance : Khéops vue du chantier de Khéphren, par exemple.</summary>
+    /// <summary>Pyramide lisse déjà achevée, à sa vraie taille : Khéops vue du chantier de Khéphren, par exemple. Deux pentes si elle a un coude.</summary>
     public sealed class Neighbour
     {
         [JsonPropertyName("nom")] public string Name { get; set; } = "";
@@ -42,6 +42,25 @@ public sealed class Surroundings
         [JsonPropertyName("y")] public float Y { get; set; }
         [JsonPropertyName("base_m")] public float BaseMeters { get; set; }
         [JsonPropertyName("hauteur_m")] public float HeightMeters { get; set; }
+        /// <summary>Hauteur du changement de pente, et côté de la pyramide à cet endroit ; 0 : une seule pente.</summary>
+        [JsonPropertyName("coude_m")] public float BendMeters { get; set; }
+        [JsonPropertyName("coude_largeur_m")] public float BendWidth { get; set; }
+        /// <summary>Monument de la campagne : s'il a déjà été bâti par le joueur, il prend la forme que celui-ci lui a donnée.</summary>
+        [JsonPropertyName("monument")] public string Monument { get; set; } = "";
+
+        /// <summary>Demi-côté et hauteur, en mètres, de la base à la pointe.</summary>
+        [JsonIgnore] public IReadOnlyList<(float Half, float Height)> Outline => BendMeters > 0
+            ? new[] { (BaseMeters / 2, 0f), (BendWidth / 2, BendMeters), (0f, HeightMeters) } : new[] { (BaseMeters / 2, 0f), (0f, HeightMeters) };
+
+        /// <summary>Prend la hauteur et la pente choisies par le joueur sur ce monument.</summary>
+        public void Take(Monuments.MonumentDefinition def, Judgement built)
+        {
+            if (built.Height == 0 || def is not { Faces: { } f, Profile: { } p, BlockMeters: { } block }) return;
+            int bend = built.Bent ? f.Checks.FirstOrDefault(c => (int)Math.Round(f.HeightFor(def.Base.Width, c) * p.CourseMeters) == built.Height) : 0;
+            if (built.Bent && bend == 0) return; // bilan d'une version antérieure : on garde la vraie forme
+            (HeightMeters, BendMeters) = (built.Height, bend * p.CourseMeters);
+            BendWidth = (def.Base.Width - 2f * f.Steep * bend / Monuments.FacesDef.Unit) * block;
+        }
     }
 
     public sealed class Fields

@@ -18,6 +18,7 @@ namespace Imhotep.Simulation;
 /// - Simulation.Construction.cs : construction pierre par pierre (carrière, bateau, traîneaux, maçons, rampe) ;
 /// - Simulation.Digging.cs : creusement des galeries souterraines ;
 /// - Simulation.Groundwork.cs : terrain dégagé et nivelé, puis puits et caveau, avant la première pierre ;
+/// - Simulation.Demands.cs : demandes du roi, hommes prêtés et temple ;
 /// - Simulation.Supply.cs : pain, bière et calendrier de règne.
 /// </summary>
 public sealed partial class Simulation
@@ -50,6 +51,8 @@ public sealed partial class Simulation
     // Lieux du souterrain.
     public int ShaftX { get; private set; }
     public int ShaftY { get; private set; }
+    /// <summary>Le chantier a quelque chose à creuser sous terre.</summary>
+    public bool HasShaft { get; private set; }
     public int DumpCell { get; private set; }
     public readonly List<int> DigPlan = new();
     public int DigPlanNext;
@@ -90,6 +93,7 @@ public sealed partial class Simulation
         if (config.Supplied) AttachSupply();
         StartPhyles();
         StartFlood();
+        StartDemands();
         SpawnSledges();
         RefreshDiagnostics();
     }
@@ -110,6 +114,7 @@ public sealed partial class Simulation
         Body = BodyFor(config.Monument);
         _astar = new AStar(Grid);
         _pathQueued = new bool[config.Workers];
+        StartDemands();
     }
 
     /// <summary>Fin du chargement : reconstruit tout ce qui se déduit de l'état sauvegardé.</summary>
@@ -172,9 +177,14 @@ public sealed partial class Simulation
         if (below != null) (ShaftX, ShaftY) = (Plan.TileX0 + Plan.TileW / 2 + below.Entrance.X, Plan.TileY0 - below.Entrance.North);
         var dig = Config.Monument.Profile?.Dig;
         if (dig != null) (ShaftX, ShaftY) = (Plan.TileX0 + Plan.TileW / 2 + dig.X, Plan.TileY0 - dig.North);
-        Grid.Set(ShaftX, ShaftY, Grid.Surface, Terrain.Shaft);
-        Grid.Set(ShaftX, ShaftY, Grid.Underground, Terrain.Shaft);
-        Grid.AddLink(Grid.Index(ShaftX, ShaftY, Grid.Surface), Grid.Index(ShaftX, ShaftY, Grid.Underground));
+        // Une pyramide dont toutes les salles sont bâties dans la maçonnerie n'a pas de puits.
+        HasShaft = below != null || dig != null || Config.Monument.Profile == null;
+        if (HasShaft)
+        {
+            Grid.Set(ShaftX, ShaftY, Grid.Surface, Terrain.Shaft);
+            Grid.Set(ShaftX, ShaftY, Grid.Underground, Terrain.Shaft);
+            Grid.AddLink(Grid.Index(ShaftX, ShaftY, Grid.Surface), Grid.Index(ShaftX, ShaftY, Grid.Underground));
+        }
         DigPlan.Clear();
         if (below != null) PlanSubstructure(below);
         if (dig != null)
@@ -186,7 +196,7 @@ public sealed partial class Simulation
                     DigPlan.Add(Grid.Index(ShaftX - (j % 2 == 1 ? k : dig.RoomWidth - 1 - k), ShaftY + dig.Length + j, Grid.Underground));
             if (dig.First) PitCells = DigPlan.Count;
         }
-        bool gallery = below == null && dig == null;
+        bool gallery = HasShaft && below == null && dig == null;
         for (int x = ShaftX + 1; x <= ShaftX + 16 && gallery; x++) DigPlan.Add(Grid.Index(x, ShaftY, Grid.Underground));
         int cx0 = ShaftX + 17;
         for (int row = 0; row < 7 && gallery; row++)
@@ -424,6 +434,7 @@ public sealed partial class Simulation
         UpdatePhyles(dt);
         UpdateFlaws();
         UpdateSlope();
+        UpdateDemands();
         Dispatch();
         float work = Vigorous(dt);
         UpdateSledges(work);
@@ -440,6 +451,7 @@ public sealed partial class Simulation
                 case Role.RampBuilder: UpdateRampBuilder(i, own); break;
                 case Role.Baker: UpdateBaker(i, work); break;
                 case Role.Boatman: UpdateBoatman(i, work); break;
+                case Role.Envoy: UpdateEnvoy(i, work); break;
                 default: UpdateReserve(i, work); break;
             }
         }

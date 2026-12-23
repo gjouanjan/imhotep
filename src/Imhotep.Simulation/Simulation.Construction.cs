@@ -42,7 +42,7 @@ public sealed partial class Simulation
     /// <summary>Raisons pour lesquelles le chantier ralentit ou bloque (§8.5), rafraîchies chaque seconde.</summary>
     public readonly List<string> Diagnostics = new();
 
-    public bool IsComplete => Site.AllPlaced && !Polishing && !Site.RampHasFill() && LooseBlocks.Count == 0 && !AnyFinishingPending();
+    public bool IsComplete => Site.AllPlaced && !Polishing && !Site.RampHasFill() && LooseBlocks.Count == 0 && !AnyFinishingPending() && !TemplePending;
 
     private int LookAhead => Math.Min(36, Site.YardSlots.Count * 3 / 5);
 
@@ -824,7 +824,7 @@ public sealed partial class Simulation
         {
             // Rejoindre le puits avant de descendre.
             w.State[i] = WorkerState.Walking;
-            GoTo(w, i, ShaftX + 0.5f, ShaftY + 1.5f, Station.Heap);
+            GoTo(w, i, ShaftX + 0.5f, ShaftY + 1.5f, Station.Heap); // sans rien à creuser, il attend près du tas
         }
         else if (role == Role.Reserve && IsWorkerOnMonument(i))
         {
@@ -1172,6 +1172,8 @@ public sealed partial class Simulation
         }
         else if (!IsComplete)
         {
+            // Pierres taillées et rampe disparue : il ne reste que le temple.
+            for (int k = 0; k < phases.Count; k++) if (phases[k].Type == "temple" && !Polishing && !Site.RampHasFill()) return (k, phases[k]);
             for (int k = 0; k < phases.Count; k++) if (phases[k].Type == "demontage_rampe") return (k, phases[k]);
         }
         for (int k = 0; k < phases.Count; k++) if (phases[k].Type == "acheve") return (k, phases[k]);
@@ -1187,6 +1189,7 @@ public sealed partial class Simulation
         DiagnosePhyles(Diagnostics);
         DiagnoseFlood(Diagnostics);
         DiagnoseFlaws(Diagnostics);
+        DiagnoseDemands(Diagnostics);
         DiagnoseSupply(Diagnostics);
     }
 
@@ -1231,7 +1234,7 @@ public sealed partial class Simulation
         foreach (int b in LooseBlocks) if (Blocks.State[b] == BlockState.Positioning && Blocks.Holder[b] == -1) positioning++;
         if (!HasFlood && boatBlocks > 0 && Site.Boat == BoatState.Away && Site.BoatCargo.Count == 0)
             d.Add($"{boatBlocks} blocs de parement de cette assise attendent le prochain bateau de Tourah.");
-        if (Config.Monument.Profile != null && DigPlanNext >= DigPlan.Count && CountRole(Role.Digger) > 0)
+        if (Config.Monument.Profile != null && HasShaft && DigPlanNext >= DigPlan.Count && CountRole(Role.Digger) > 0)
             d.Add("Chambre souterraine terminée : les terrassiers peuvent rejoindre un autre métier.");
         if (quarrymen == 0) d.Add("Aucun carrier : plus aucun bloc n'est extrait.");
         if (Array.IndexOf(Site.QuarrySlotBlock, -1) < 0) d.Add("Front de carrière encombré : les traîneaux n'enlèvent pas les blocs assez vite.");

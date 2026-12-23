@@ -17,6 +17,7 @@ public enum Role : byte
     // Tous les chantiers à ciel ouvert
     Baker = 10,       // boulangers et brasseurs : préparent les rations au village
     Boatman = 11,     // haleurs embarqués pour Tourah le temps de la crue
+    Envoy = 12,       // hommes prêtés à un autre ouvrage du roi, ou bâtisseurs du temple
 }
 
 public enum WorkerState : byte
@@ -92,7 +93,7 @@ public sealed class WorkerStore : Movers
         or WorkerState.ToSledge or WorkerState.ToBlock or WorkerState.ToHeap or WorkerState.ToRampColumn
         or WorkerState.ToRampDig or WorkerState.ToHeapReturn or WorkerState.Walking
         or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall or WorkerState.ToTrial or WorkerState.ToBakery
-        or WorkerState.ToGround or WorkerState.ToLevel
+        or WorkerState.ToGround or WorkerState.ToLevel or WorkerState.ToBoat
         || State[i] == WorkerState.Receiving && HasRoute(i);
 
     public bool IsWorking(int i) => State[i] is WorkerState.Digging or WorkerState.Dumping or WorkerState.Extracting
@@ -115,6 +116,7 @@ public sealed class WorkerStore : Movers
         Agents.Role.Painter => "Dessinateurs et peintres",
         Agents.Role.Baker => "Boulangers et brasseurs",
         Agents.Role.Boatman => "Bateliers",
+        Agents.Role.Envoy => "Hommes prêtés",
         _ => r.ToString(),
     };
 
@@ -157,6 +159,7 @@ public sealed class WorkerStore : Movers
         WorkerState.Clearing => "remplit un panier de déblais",
         WorkerState.ToLevel => "va niveler la roche",
         WorkerState.Leveling => "nivelle la roche",
+        WorkerState.ToBoat => "quitte le chantier",
         WorkerState.Baking => "prépare le pain et la bière",
         _ => s.ToString(),
     };

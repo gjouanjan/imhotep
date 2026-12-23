@@ -98,7 +98,7 @@ public sealed partial class ConstructionSite
                 int top = stage[h - 1].X0 - 1, first = top;
                 // La place réservée ne dépend pas de la pente que le joueur choisira en route.
                 if (def.Faces is { } faces && stage == plan.Stages[^1])
-                    (first, top) = (plan.OriginBX + faces.RecessAt(h - 1, 0) / FacesDef.Unit - 1, plan.OriginBX + faces.RecessAt(h - 1, faces.Checks[0]) / FacesDef.Unit - 1);
+                    (first, top) = (plan.OriginBX + faces.RecessAt(h - 1, 0) / FacesDef.Unit - 1, plan.OriginBX + faces.RecessAt(h - 1, faces.Checks.FirstOrDefault()) / FacesDef.Unit - 1);
                 RampMaxX = Math.Max(RampMaxX, top);
                 RampMinX = Math.Min(RampMinX, first - def.Ramp.LongestRun * h + 1);
             }

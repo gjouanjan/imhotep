@@ -37,7 +37,7 @@ public partial class LogisticsRenderer : Node
         _workers = workers;
         _ySort = ySortParent;
         // La pierre dessinée est déjà ocre : on réchauffe le calcaire local et on éclaircit celui de Tourah.
-        _materialTint = sim.Plan.MaterialKeys.Select(k => k.StartsWith("granit") ? new Color(1f, 0.74f, 0.66f) : sim.Plan.Definition.Materials[k].Origin == "bateau" ? new Color(1.07f, 1.07f, 1.06f) : new Color(0.97f, 0.91f, 0.82f)).ToArray();
+        _materialTint = sim.Plan.MaterialKeys.Select(k => k.StartsWith("granit") ? new Color(1f, 0.74f, 0.66f) : sim.Plan.Definition.Materials[k].Tint is { } t ? new Color(t) : sim.Plan.Definition.Materials[k].Origin == "bateau" ? new Color(1.07f, 1.07f, 1.06f) : new Color(0.97f, 0.91f, 0.82f)).ToArray();
         _sledgeEmpty = SpriteBank.Get("sledge_empty");
         _sledgeLoaded = SpriteBank.Get("sledge_block");
         _rope = SpriteBank.Get("corde").Region;

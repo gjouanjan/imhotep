@@ -14,7 +14,7 @@
   // Une marque d'ouvrier sur une pierre de fondation date de l'année du 15e recensement ; la pyramide rouge est alors déjà en chantier.
   // Début et durée sont des hypothèses. « duree_simulee_s » est mesurée sur des chantiers complets.
   "regne": { "premiere_annee": 12, "annees": 17, "duree_simulee_s": 255000,
-    "jugement": { "attendu": 30, "dernier_an": 34, "successeurs": [{ "nom": "Khéops", "ans": 28 }, { "nom": "Djédefrê", "ans": 8 }], "sait": [
+    "jugement": { "attendu": 30, "dernier_an": 46, "successeurs": [{ "nom": "Khéops", "ans": 28 }, { "nom": "Djédefrê", "ans": 8 }], "sait": [
       { "certitude": "discute", "texte": "Le papyrus de Turin donne 24 ans de règne à Snéfrou. Les marques des carriers obligent à compter bien davantage, sans doute plus de 30 ans." },
       { "certitude": "atteste", "texte": "Khéops, son fils, lui succède et bâtit la Grande Pyramide à Gizeh." },
       { "certitude": "hypothese", "texte": "Les années de début et de fin de ce chantier ne sont écrites nulle part : celles du jeu sont supposées." }
