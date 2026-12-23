@@ -1,0 +1,134 @@
+{
+  // Pyramide rhomboïdale de Snéfrou, à Dahchour : la pyramide qui change de pente. Mêmes clés que kheops.json, plus « faces » (deux
+  // pentes, et le changement laissé au joueur), « rampe.jusqu_a_assise » et « largeur_carte ». Sources et choix : docs/conception/rhomboidale.md.
+  "format": 1,
+  "id": "rhomboidale",
+  "nom": "Pyramide rhomboïdale de Snéfrou",
+  "periode": "IVe dynastie, vers 2600 av. J.-C.",
+  "lieu": "Dahchour",
+  "architecte": "inconnu",
+  "contexte": "« Snéfrou apparaît au Sud ». La première pyramide pensée dès le départ avec des faces lisses. Le sol cède, les chambres se fissurent, et la pente change à 47 m de haut.",
+  "echelle": "Un bloc du jeu mesure 5 m de côté et 3,2 m de haut. Base de 38 blocs pour 189,4 m, coude à la 15e assise pour 47 m, 34 assises pour 105 m.",
+  "largeur_carte": 160,
+
+  // Une marque d'ouvrier sur une pierre de fondation date de l'année du 15e recensement ; la pyramide rouge est alors déjà en chantier.
+  // Début et durée sont des hypothèses. « duree_simulee_s » est mesurée sur des chantiers complets.
+  "regne": { "premiere_annee": 12, "annees": 17, "duree_simulee_s": 255000,
+    "jugement": { "attendu": 30, "dernier_an": 34, "successeurs": [{ "nom": "Khéops", "ans": 28 }, { "nom": "Djédefrê", "ans": 8 }], "sait": [
+      { "certitude": "discute", "texte": "Le papyrus de Turin donne 24 ans de règne à Snéfrou. Les marques des carriers obligent à compter bien davantage, sans doute plus de 30 ans." },
+      { "certitude": "atteste", "texte": "Khéops, son fils, lui succède et bâtit la Grande Pyramide à Gizeh." },
+      { "certitude": "hypothese", "texte": "Les années de début et de fin de ce chantier ne sont écrites nulle part : celles du jeu sont supposées." }
+    ] } },
+
+  "forme": "lisse",
+  "base": { "largeur": 38, "profondeur": 38 },
+  "bloc_m": 5.007,
+
+  // Reculs en neuvièmes de bloc par assise : 4 pour la pente du bas (55°), 6 pour celle du haut (43,7°). Vrais angles : 54°28' et 43°22'.
+  // Le vrai coude est à 47 m : quinze assises. Les deux contrôles suivants, les risques et les travaux sont des réglages de jeu.
+  "faces": {
+    "recul": 4, "recul_adouci": 6, "coude_assise": 15, "controles": [15, 21, 27],
+    "tassement": 0.3, "tassement_etaye": 0.35, "redresser": [0.35, 240], "etayer": [0.5, 360],
+    "sait": [
+      { "certitude": "atteste", "texte": "À 47 m de haut, la pente passe de 54 à 43 degrés. Dans les chambres, des fissures ont été rebouchées au plâtre et des poutres de cèdre sont toujours en place." },
+      { "certitude": "hypothese", "texte": "Le sol de graviers et d'argile aurait cédé sous une masse trop lourde : adoucir la pente l'allégeait. C'est l'explication la plus courante." },
+      { "certitude": "discute", "texte": "On a aussi proposé l'effondrement de Meïdoum au même moment, le manque de place pour les rampes, ou un dessin voulu dès le départ." }
+    ]
+  },
+
+  "effectifs": { "ouvriers": 876, "traineaux": 24, "haleurs": 530, "carriers": 80, "macons": 72, "remblayeurs": 112, "terrassiers": 16 },
+  "distance_nil": 24,
+
+  "equipes": { "au_repos": 1, "corde_et_fatigue": 4 },
+  "malfacons": { "chance": 0.1, "chance_fatigue": 0.6, "porte_sans_rien": [16, 10, 5], "porte_cale": [50, 22, 11] },
+  "crue": { "bateaux": 4, "bateaux_max": 8, "equipage": 40, "pierres_par_bateau": 80, "basses_eaux_par_mois": 5 },
+
+  // Le premier projet : une base de 157 m et une pente proche de 60°. Les joints des deux couloirs prouvent son existence. Sa hauteur au
+  // moment de l'agrandissement est discutée, de quelques assises à près de 50 m : le jeu l'arrête à neuf assises, 29 m.
+  "projets": [
+    { "nom": "la pyramide aiguë", "annonce": "",
+      "decalage_x": 3, "decalage_y": 3, "base": { "largeur": 32, "profondeur": 32 },
+      "gradins": [ { "assises": 3, "retrait": 0 }, { "assises": 3, "retrait": 1 }, { "assises": 2, "retrait": 1 }, { "assises": 1, "retrait": 1 } ] }
+  ],
+  "projet_final": { "nom": "la grande enveloppe",
+    "annonce": "Les couloirs se déboîtent et le sol s'enfonce. Une enveloppe de quinze mètres va serrer la première pyramide. La rampe doit être démontée et rebâtie plus à l'ouest." },
+
+  "materiaux": {
+    "calcaire_local": {
+      "nom": "Calcaire de Dahchour", "origine": "carriere", "dimensions": "0,8 × 0,8 × 0,5 m",
+      "poids_min": 1.2, "poids_max": 2.2, "finition": false, "couleur": "#d9c294"
+    },
+    "calcaire_tourah": {
+      "nom": "Calcaire fin de Tourah", "origine": "bateau", "dimensions": "1,5 × 0,8 × 0,6 m",
+      "poids_min": 1.8, "poids_max": 3.4, "finition": true, "couleur": "#f4ecd8"
+    }
+  },
+  "pierres": { "coeur": "calcaire_local", "parement": "calcaire_tourah" },
+
+  // Aucune rampe n'est attestée jusqu'en haut. Choix du jeu : une rampe droite jusqu'à 76 m, puis le levier, de gradin en gradin.
+  "rampe": {
+    "cote": "ouest", "largeur": 4, "pente": 3, "jusqu_a_assise": 24, "paniers_par_assise": 24, "gravats_par_bloc": 6,
+    "choix": { "pentes": [2, 3, 4], "largeurs": [2, 4, 6] }
+  },
+
+  "techniques": { "equipes_selon_poids": true, "equipage_traineau": 26, "tonnes_par_haleur": 1.0, "vitesse_en_montee": 0.55, "ravalement_h": 1.3, "bateau_periode_s": 4, "bateau_capacite": 24 },
+
+  // Le sol est attesté : sable, graviers et argile. La grande enveloppe repose sur une assise de fondation, plus épaisse aux angles.
+  "terrain": {
+    "marge": 0, "paniers_par_case": 8, "secondes_par_panier": 60, "secondes_de_nivellement": 240,
+    "socle": { "largeur": 3, "secondes_par_case": 420, "travail": "Les pierres de fondation se posent sur le gravier tassé" }
+  },
+
+  // Coupe nord-sud, en mètres : y vers le sud depuis le centre, z vers le haut depuis la base. Cotes d'après V. Maragioglio et C. Rinaldi,
+  // et F. Monnier et A. Puchkov (ENiM 9, 2016), arrondies.
+  "profil": {
+    "bloc_m": 5.007, "assise_m": 3.187, "sous_sol_m": 32,
+    "creusement": { "x": 0, "distance_nord": 2, "longueur": 10, "chambre_largeur": 3, "chambre_profondeur": 3, "secondes_par_case": 170, "avant_la_pierre": true, "nom": "la fosse de la chambre basse" },
+    "salles": [
+      { "id": "entree", "nom": "Entrée nord", "genre": "couloir", "y0": -86.3, "z0": 11.8, "y1": -75.2, "z1": 5.8, "hauteur": 1.1,
+        "texte": "Elle s'ouvre à près de 12 m du sol, dans la face nord. À 12,60 m de l'entrée, un joint a glissé de 23 cm : c'est là que l'enveloppe rejoint la première pyramide." },
+      { "id": "descenderie", "nom": "Descenderie", "genre": "couloir", "y0": -75.2, "z0": 5.8, "y1": -16, "z1": -22.9, "hauteur": 1.1,
+        "texte": "Soixante-six mètres en pente, à peine plus d'un mètre de haut. On y descend courbé, à reculons." },
+      { "id": "antichambre", "nom": "Antichambre", "genre": "encorbellement", "y0": -16, "z0": -22.9, "y1": -10.6, "z1": -22.9, "hauteur": 12.6, "dans_la_roche": true,
+        "texte": "Un couloir étroit et très haut, à 22 m sous la base. La porte de la chambre s'ouvre six mètres et demi plus haut, dans le mur." },
+      { "id": "chambre_basse", "nom": "Chambre basse", "genre": "encorbellement", "y0": -10.6, "z0": -16.2, "y1": -4.3, "z1": -16.2, "hauteur": 17.3, "dans_la_roche": true,
+        "texte": "Quatre murs qui se rapprochent rang après rang, sur plus de 17 m. Elle a sans doute été bâtie à ciel ouvert, dans une fosse, avant la pyramide." },
+      { "id": "cheminee", "nom": "Cheminée", "genre": "puits", "y0": -2.6, "z0": -12, "y1": -2.6, "z1": 5.5, "hauteur": 1.3,
+        "texte": "Un puits de maçonnerie dans l'axe même de la pyramide. Il servait peut-être aux visées des bâtisseurs ; personne n'en est sûr." },
+      { "id": "tunnel", "nom": "Tunnel percé", "genre": "couloir", "y0": -6.4, "z0": -3.6, "y1": -0.9, "z1": 3.2, "hauteur": 0.9,
+        "texte": "Il relie les deux appartements. On l'a taillé après coup, à travers la maçonnerie déjà posée, avec une précision étonnante." },
+      { "id": "couloir_ouest", "nom": "Couloir de l'ouest", "genre": "couloir", "y0": -0.9, "z0": 3.2, "y1": 0.5, "z1": 3.2, "hauteur": 1.1,
+        "texte": "Vu par le bout : il arrive de la face ouest, à 33 m du sol, après 68 m de descente. Deux herses y glissaient de côté. L'une est fermée ; l'autre est restée calée par une pièce de bois." },
+      { "id": "chambre_haute", "nom": "Chambre haute", "genre": "encorbellement", "y0": 0.5, "z0": 3.2, "y1": 5.8, "z1": 3.2, "hauteur": 16.5, "poutres": true,
+        "texte": "Des poutres de cèdre du Liban la traversent encore. Étais posés en hâte contre les fissures, ou support d'un aménagement funéraire : on en discute." }
+    ]
+  },
+
+  // Au sud, la petite pyramide satellite (52,8 m de côté, à 55 m de la grande) ; à l'est, une chapelle à deux stèles.
+  "annexes": [
+    { "genre": "temple_north", "x": 20, "y": 8, "largeur": 2, "profondeur": 2 },
+    { "genre": "pyramide", "x": 7, "y": 25, "largeur": 5, "profondeur": 5 }
+  ],
+
+  // Assises comptées dans l'ordre de pose : 9 pour la pyramide aiguë, 9 autour d'elle, puis celles qui les coiffent. Les phases du
+  // changement de pente et du sommet suivent le choix du joueur.
+  "phases": [
+    { "id": "terrain", "nom": "Préparer le terrain", "type": "terrain", "projet": 0,
+      "description": "Le sable est dégagé, le gravier tassé et nivelé. Ici, pas de roche solide sous la pyramide : c'est tout le problème." },
+    { "id": "fosse", "nom": "La fosse de la chambre basse", "type": "souterrain",
+      "description": "Une fosse et une tranchée en pente, creusées avant la première pierre. L'antichambre et la chambre basse s'y bâtissent, à plus de 20 m sous la base." },
+    { "id": "aigue", "nom": "Projet 1, la pyramide aiguë", "type": "assises", "jusqu_a_assise": 8, "exige": ["encorbellement"],
+      "description": "Une base de 157 m et des faces à près de 60° : elle aurait dépassé 125 m. Les pierres sont inclinées vers le cœur, comme à Saqqarah." },
+    { "id": "fondations", "nom": "Fonder l'enveloppe", "type": "terrain", "projet": 1,
+      "description": "La bande neuve reçoit des pierres de fondation, plus épaisses aux angles. L'une d'elles porte une marque d'ouvrier qui parle de l'enfoncement du coin sud-ouest." },
+    { "id": "enveloppe", "nom": "Projet 2, la grande enveloppe", "type": "assises", "jusqu_a_assise": 17, "exige": ["rampe_gravats"],
+      "description": "Quinze mètres de maçonnerie serrent la première pyramide. La base passe à 189 m et la pente à 54°." },
+    { "id": "pente_raide", "nom": "La pente raide", "type": "assises", "jusqu_a_assise": 23, "au_coude": true, "exige": ["face_en_biais"],
+      "description": "Au-dessus de l'ancienne pyramide, les assises vont d'un bord à l'autre. Les chambres craquent : il faudra bientôt choisir." },
+    { "id": "sommet", "nom": "Vers la pointe", "type": "assises", "jusqu_a_assise": 42, "exige": ["assises_plates", "leviers"],
+      "description": "Pour le haut, les pierres se posent à plat. La rampe s'arrête à 76 m ; les dernières assises montent au levier." },
+    { "id": "ravalement", "nom": "Le ravalement, du sommet vers la base", "type": "demontage_rampe",
+      "description": "Les maçons taillent le parement en descendant, et la rampe disparaît sous eux. Ce parement est encore le mieux conservé d'Égypte." },
+    { "id": "acheve", "nom": "Pyramide achevée", "type": "acheve", "description": "Le monument est terminé." }
+  ]
+}

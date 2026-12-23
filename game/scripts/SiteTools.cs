@@ -58,7 +58,7 @@ public partial class SiteTools : CanvasLayer
         var lines = new VBoxContainer();
         lines.AddThemeConstantOverride("separation", 4);
         _legend.AddChild(lines);
-        lines.AddChild(KnowledgeTheme.Label("Trois projets, une pyramide", 18, WoodStyle.Title, KnowledgeTheme.TitleFont));
+        lines.AddChild(KnowledgeTheme.Label(_main.Sim.Plan.Stages.Count == 2 ? "Deux projets, une pyramide" : "Trois projets, une pyramide", 18, WoodStyle.Title, KnowledgeTheme.TitleFont));
         var plan = _main.Sim.Plan;
         for (int s = plan.Stages.Count - 1; s >= 0; s--)
         {

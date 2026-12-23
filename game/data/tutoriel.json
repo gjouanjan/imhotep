@@ -114,6 +114,8 @@
         "texte": "**Raide**, elle est vite bâtie, mais il faut plus d'hommes par pierre et un traîneau peut dévaler. **Douce**, elle est sûre, mais demande bien plus de gravats. Compare les projets : le tracé apparaît sur le terrain." },
       { "id": "malfacon", "si": "malfacon_ouverte", "titre": "Un défaut dans le mur", "cible": "malfacon", "bouton": "Compris",
         "texte": "Un coin s'enfonce. **Refaire** coûte du temps, **caler** en coûte moins, **se taire** ne coûte rien tout de suite. Regarde combien d'assises doivent encore peser dessus avant de choisir." },
+      { "id": "pente", "si": "pente_ouverte", "titre": "Une pente trop raide ?", "cible": "pente", "bouton": "Compris",
+        "texte": "Rien ne monte avant ton ordre. **Adoucir** donne une pyramide plus basse et plus légère, pour toujours. **Garder** vise plus haut, mais demande plus de pierres, et le sol peut céder à chaque assise. **Étayer** prend du temps et réduit ce risque. Les deux sommets possibles se dessinent sur le chantier." },
       { "id": "essai", "si": "savoir_manque", "titre": "Il manque un savoir-faire", "cible": "onglet:connaissances", "bouton": "Compris",
         "texte": "La suite demande une technique que tes équipes ne maîtrisent pas. Ouvre **Connaissances** (K) et lance un **essai**. Il peut échouer, mais on y apprend toujours quelque chose." },
       { "id": "projet", "si": "nouveau_projet", "titre": "Le roi voit plus grand", "cible": "panneau", "bouton": "Compris",
@@ -186,6 +188,8 @@
       ] },
     { "id": "malfacon", "titre": "Les malfaçons", "image": "malfacon",
       "texte": "Touche **M** quand une assise s'enfonce. **Démonter et refaire** est sûr et lent. **Caler au mortier** va plus vite, le défaut reste. **Se taire** ne coûte rien, jusqu'au jour où le poids fend le mur.\n\nSi tu tardes, le contremaître décide à ta place." },
+    { "id": "pente", "titre": "La pente qui change", "image": "rampe",
+      "texte": "À **Dahchour**, touche **M** quand la pyramide atteint 48 mètres. Le sol y est fait de gravier et d'argile, et il plie. Adoucis la pente, garde-la, ou étaye les chambres avant de la garder : la même question revient deux fois plus haut tant que tu n'as pas adouci.\n\nUn tassement fend des pierres de la base, fait pencher le sommet et peut blesser des maçons.\n\n**Attesté** : les deux pentes, les fissures, les poutres de cèdre. **Hypothèse** la plus courante : un sol trop faible. **Imaginé** : ce qui serait arrivé si la pente n'avait pas changé." },
     { "id": "contremaitres", "titre": "Les maisons de contremaîtres", "image": "equipes",
       "texte": "Au début d'un chantier de la campagne, choisis **la maison qui le mènera**. Chacune a son talent : la qualité, les cordes, la prudence ou les soins. Le métier y passe de père en fils : c'est une maison qui te suit, pas un homme.\n\nChaque monument achevé ensemble fait grandir son rang, et ses talents avec. Les **savoir-faire** appris passent aussi en partie d'un chantier au suivant. Ton titre de bâtisseur, lui, dépend des monuments rendus dans l'année promise." },
     { "id": "serments", "titre": "Les serments", "image": "role",
@@ -212,6 +216,6 @@
         { "x": 0.103, "y": 0.92, "texte": "Avancement par époque" }
       ] },
     { "id": "touches", "titre": "Toutes les touches", "image": "travail",
-      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon, roche ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran" }
+      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon, pente, roche ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran" }
   ]
 }
