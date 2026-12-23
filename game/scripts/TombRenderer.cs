@@ -218,6 +218,11 @@ public partial class TombRenderer : Node2D
         }
     }
 
+    /// <summary>Part de lumière d'une salle, de 0 à 1 ; null hors de la scène de fin.</summary>
+    public Func<int, float>? Lit;
+    /// <summary>Les lampes allumées : place à l'écran et salle.</summary>
+    public IEnumerable<(Vector2 At, int Room)> Lamps => _lamps.Where(l => _sim.Stage[l.cell] != CellStage.Rock).Select(l => (l.glow.Position, _sim.Plan.Cells[l.cell].Room));
+
     public void Refresh(double delta, float alpha)
     {
         _time += (float)delta;
@@ -237,10 +242,11 @@ public partial class TombRenderer : Node2D
         for (int i = 0; i < _lamps.Count; i++)
         {
             var (s, flame, frames, lift, flip, k) = _lamps[i];
-            s.Visible = flame.Visible = _sim.Stage[k] != CellStage.Rock;
+            float lit = Lit?.Invoke(_sim.Plan.Cells[k].Room) ?? 1;
+            s.Visible = flame.Visible = _sim.Stage[k] != CellStage.Rock && lit > 0.05f;
             if (!s.Visible) continue;
             SpriteBank.Show(flame, frames[(int)(_time * 8f + i * 2) % frames.Length], flip, lift);
-            s.Modulate = new Color(1, 1, 1, strength * (0.86f + 0.14f * Mathf.Sin(_time * 7f + i * 2.1f) * Mathf.Sin(_time * 3.1f + i)));
+            s.Modulate = new Color(1, 1, 1, lit * strength * (0.86f + 0.14f * Mathf.Sin(_time * 7f + i * 2.1f) * Mathf.Sin(_time * 3.1f + i)));
         }
         _decor.Refresh(delta, alpha);
     }

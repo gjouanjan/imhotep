@@ -17,6 +17,20 @@ public sealed class SiteMoments
     [JsonPropertyName("ecart_min_s")] public float Gap { get; set; }
     [JsonPropertyName("evenements")] public List<Moment> Moments { get; set; } = new();
 
+    /// <summary>La scène qui clôt un chantier, avant le jugement du roi : une pour les pyramides, une pour les tombes.</summary>
+    [JsonPropertyName("fins")] public List<Ending> Endings { get; set; } = new();
+
+    public Ending EndingFor(bool tomb) => Endings.Find(f => f.For == (tomb ? "tombe" : "pyramide"))!;
+
+    public sealed class Ending
+    {
+        [JsonPropertyName("pour")] public string For { get; set; } = "";
+        [JsonPropertyName("duree_s")] public float Seconds { get; set; }
+        [JsonPropertyName("lignes")] public List<string> Lines { get; set; } = new();
+        [JsonPropertyName("certitude")] public string Certainty { get; set; } = "";
+        [JsonPropertyName("sait")] public string Known { get; set; } = "";
+    }
+
     public sealed class Moment
     {
         [JsonPropertyName("id")] public string Id { get; set; } = "";
@@ -61,6 +75,13 @@ public sealed class SiteMoments
             if (m.Chance is <= 0 or > 1 || m.Seconds is < 5 or > 180) e.Add($"« {m.Id} » : chance de 0 à 1, durée de 5 à 180 s.");
             if (m.Text.Length is 0 or > 110) e.Add($"« {m.Id} » : une seule ligne, 110 signes au plus.");
             if (m.Certainty is not ("atteste" or "discute" or "hypothese") || m.Known.Length == 0) e.Add($"« {m.Id} » : dire ce que l'on sait, et avec quelle certitude.");
+        }
+        if (!Endings.Select(f => f.For).Order().SequenceEqual(new[] { "pyramide", "tombe" })) e.Add("« fins » : une fin pour « pyramide », une pour « tombe ».");
+        foreach (var f in Endings)
+        {
+            if (f.Seconds is < 18 or > 60) e.Add($"fin « {f.For} » : durée de 18 à 60 s.");
+            if (f.Lines.Count is 0 or > 4 || f.Lines.Any(l => l.Length is 0 or > 110)) e.Add($"fin « {f.For} » : une à quatre lignes, 110 signes au plus chacune.");
+            if (f.Certainty is not ("atteste" or "discute" or "hypothese") || f.Known.Length == 0) e.Add($"fin « {f.For} » : dire ce que l'on sait, et avec quelle certitude.");
         }
         return e;
     }

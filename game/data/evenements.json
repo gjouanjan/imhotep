@@ -29,5 +29,14 @@
     { "id": "orage", "visuel": "orage", "pour": "tombe", "saison": "Shemu", "mois": [1, 2, 3, 4], "chance": 0.1, "duree_s": 24,
       "texte": "Il pleut sur la Vallée. Le scribe lève les yeux : cela n'arrive pas tous les ans.",
       "certitude": "atteste", "sait": "De rares orages inondent la Vallée. Vers la fin de la XVIIIe dynastie, une crue y a recouvert des tombes sous les débris. La saison choisie ici est supposée." }
+  ],
+  // La fin d'un chantier, avant le jugement du roi. Les lignes se partagent la durée, moins les huit dernières secondes où s'affiche le nom de l'ouvrage.
+  "fins": [
+    { "pour": "pyramide", "duree_s": 27,
+      "lignes": ["Les outils sont posés. Ce soir, personne ne tire de traîneau.", "Le soleil descend sur l'ouvrage. Demain, le roi viendra le voir."],
+      "certitude": "hypothese", "sait": "Des équipes ont laissé leurs noms sur les pierres de Gizeh, et leurs villages ont livré quantité de pain, de bière et de viande. Cette fête du dernier soir est imaginée." },
+    { "pour": "tombe", "duree_s": 30,
+      "lignes": ["Tout est en place. On remonte, et les lampes s'éteignent une à une.", "Derrière l'équipe, chaque salle retourne au noir.", "La porte est close et scellée. Personne ne doit plus voir ces murs."],
+      "certitude": "atteste", "sait": "Les entrées étaient fermées et marquées du sceau de la nécropole, comme chez Toutânkhamon. L'équipe réunie devant la porte est imaginée." }
   ]
 }

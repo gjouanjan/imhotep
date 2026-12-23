@@ -216,6 +216,19 @@ n'arrêtent pas le temps et ne demandent rien : une ligne en bas de l'écran, pu
 - `certitude` et `sait` disent ce que l'on sait vraiment ; la page « Ce qui passe » du guide le résume.
 - Dessin : `Moments.cs`. Capture : `--evenement sothis --evenement-t 14` (et `res://scenes/Tombe.tscn` pour les tombes).
 
+### La fin d'un chantier
+
+![La fin d'une pyramide](docs/captures/fin-pyramide.png)
+
+À l'achèvement, une scène d'une demi-minute passe avant le jugement du roi, sans rien changer au chantier. Une pyramide : le soir tombe,
+les équipes se retrouvent autour des feux, puis la vue recule sur l'ouvrage entier. Une tombe : les lampes s'éteignent de la chambre
+funéraire à l'entrée. La lumière du soir reste jusqu'au jugement refermé.
+
+- Échap, Entrée, Espace ou un clic passe la scène ; le bouton « Revoir la fin du chantier » du jugement (touche J) la rejoue.
+- Textes, durée et ce que l'on sait vraiment : `fins` dans `game/data/evenements.json`. Dessin : `Finale.cs`, `couchant.gdshader`, `lueur.gdshader`.
+- Un nouveau monument n'a rien à régler : la caméra se cale sur ses mesures, et l'ordre des lampes suit le chemin du cortège.
+- Capture : `--finale 25` (instant, en secondes), sur un chantier achevé.
+
 ## Avant la première pierre
 
 Un monument ne se pose plus sur le sable. L'ordre des travaux est le suivant :

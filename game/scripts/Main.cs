@@ -149,7 +149,8 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         }
         _judgement = new JudgementScreen { Name = "Jugement" };
         _judgement.Oaths = () => Sim.Foreman;
-        _judgement.Init(monumentId, Sim.Plan.Definition.Name, () => Sim.Config.Monument.Reign, () => Simulation.Judgement.Of(Sim), () => Occupied || !HudShown);
+        _judgement.Init(monumentId, Sim.Plan.Definition.Name, () => Sim.Config.Monument.Reign, () => Simulation.Judgement.Of(Sim), () => Occupied || !HudShown || _finale is { Holding: true });
+        AddFinale(args);
         if (Sim.IsComplete && !args.ContainsKey("jugement")) _judgement.Skip(); // « --jugement » : pour les captures
         AddChild(_judgement);
         var oaths = new OathWatch { Name = "Serments" };
@@ -226,6 +227,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (args.ContainsKey("connaissances")) _tools.ToggleSkills();
         if (args.TryGetValue("rampe", out var how) && how != "attend") _ramp?.Open(); // « attend » : l'écran s'ouvre quand le chantier en a besoin
         if (args.TryGetValue("evenement", out var seen)) _moments!.Show(seen, GetFloat(args, "evenement-t", 8));
+        if (args.ContainsKey("finale")) _finale!.Play(GetFloat(args, "finale", 0));
         if (args.TryGetValue("screenshot", out var shotPath)) CaptureLater(shotPath, GetFloat(args, "shot-delay", 3f), GetFloat(args, "zoom", 0.5f), args.ContainsKey("underground"));
 
         _config = config;
@@ -501,8 +503,8 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 
     private RampScreen? _ramp;
     private JudgementScreen? _judgement;
-    /// <summary>Vrai de l'achèvement à la fermeture du jugement.</summary>
-    public bool Judging => Sim.IsComplete && _judgement is { Pending: true };
+    /// <summary>Vrai de l'achèvement à la fermeture du jugement, scène de fin comprise.</summary>
+    public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true });
     internal bool JudgementShown => _judgement is { Shown: true };
     private FlawScreen? _flaw;
     private FloodScreen? _flood;
@@ -522,13 +524,56 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         AddChild(_moments);
     }
 
+    private Finale? _finale;
+
+    /// <summary>La fin du chantier passe avant le jugement ; un chantier rouvert achevé ne la rejoue pas.</summary>
+    private void AddFinale(Dictionary<string, string> args)
+    {
+        _finale = new Finale { Name = "Fin" };
+        string king = Sim.Config.Monument.Reign?.Ruler is { Length: > 0 } r ? r : CampaignSession.Definition.Has(Sim.Plan.Definition.Id) ? CampaignSession.Definition.Monument(Sim.Plan.Definition.Id).Pharaoh : "le roi";
+        _finale.Init(new Finale.Stage(false, Sim.Plan.Definition.Name, king, Camera, () => _entities, () => Sim.IsComplete && !_measuring, () => Occupied || !HudShown || Cutaway is { Moving: true },
+            () => Judging, FinaleHud, CalmForFinale, () => Simulation.Judgement.Of(Sim), () => $"{French(Sim.Blocks.Count)} pierres, {French(Sim.Workers.Count)} hommes", WholeMonument, () => new Rect2(Sim.Plan.TileX0, Sim.Plan.TileY0, Sim.Plan.TileW, Sim.Plan.TileD)));
+        _judgement!.Replay = () => _finale.Play();
+        if (Sim.IsComplete) _finale.Skip();
+        AddChild(_finale);
+    }
+
+    /// <summary>« 4 800 », avec l'espace qui ne se coupe pas.</summary>
+    private static string French(int n) => n.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '\u00A0');
+
+    private void FinaleHud(bool on)
+    {
+        _construction.SetShown(on);
+        _tools.Visible = on;
+    }
+
+    /// <summary>Dehors, au pas réel, monument refermé.</summary>
+    private void CalmForFinale()
+    {
+        if (Cutaway is { View: not SiteView.Outside }) Cutaway.Go(SiteView.Outside, true);
+        else if (Cutaway == null && _underground) SetUnderground(false);
+        Opened = false;
+        Sim.Speed = 1;
+    }
+
+    /// <summary>Tout l'ouvrage à l'écran, avec le ciel de désert autour et la place du titre en bas.</summary>
+    private (Vector2, float) WholeMonument()
+    {
+        var p = Sim.Plan;
+        var r = new Rect2(Iso.ToScreen(p.TileX0, p.TileY0), Vector2.Zero).Expand(Iso.ToScreen(p.TileX0 + p.TileW, p.TileY0)).Expand(Iso.ToScreen(p.TileX0 + p.TileW, p.TileY0 + p.TileD)).Expand(Iso.ToScreen(p.TileX0, p.TileY0 + p.TileD))
+            .Expand(MonumentCenter - new Vector2(0, p.Layers * Iso.BlockLayerH));
+        var window = GetViewportRect().Size;
+        float zoom = Math.Min(window.X * 0.72f / r.Size.X, window.Y * 0.6f / r.Size.Y);
+        return (r.GetCenter() + new Vector2(0, window.Y * 0.09f / zoom), zoom);
+    }
+
     /// <summary>Force du vent de sable, de 0 à 1.</summary>
     internal float Wind => _moments?.Wind ?? 0;
     private ForemanScreen? _foreman;
     private bool ChoosingForeman => IsInstanceValid(_foreman);
     private IEnumerable<string> Learnt() => Sim.Skills is { } s ? s.Catalogue.Skills.Where((_, k) => s.Has(k)).Select(d => d.Id) : Array.Empty<string>();
     internal bool Occupied => ChoosingForeman || _tutorial.Touring || _workshop != null || _tools.SkillsOpen || _knowledge.Reading
-        || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true };
+        || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true } || _finale is { Playing: true };
 
     private WorkshopScreen? _workshop;
     private bool _hudShown = true;
@@ -725,7 +770,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Capture d'écran automatique (documentation, comparaison visuelle) puis fermeture.</summary>
     private async void CaptureLater(string path, float delay, float zoom, bool underground)
     {
-        if (_ramp is not { Shown: true } && _flaw is not { Shown: true }) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
+        if (_finale is not { Playing: true } && _ramp is not { Shown: true } && _flaw is not { Shown: true }) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
         if (underground) SetUnderground(true);
         if (Main.ParseArgs(OS.GetCmdlineUserArgs()).TryGetValue("view", out var view))
         {

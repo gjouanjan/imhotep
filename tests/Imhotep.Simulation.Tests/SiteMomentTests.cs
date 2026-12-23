@@ -43,6 +43,6 @@ public class SiteMomentTests
         }
     }
 
-    [Theory, InlineData("\"visuel\": \"vent\"", "\"visuel\": \"orage\""), InlineData("\"duree_s\": 34", "\"duree_s\": 900"), InlineData("\"atteste\"", "\"certain\"")]
+    [Theory, InlineData("\"visuel\": \"vent\"", "\"visuel\": \"orage\""), InlineData("\"duree_s\": 34", "\"duree_s\": 900"), InlineData("\"atteste\"", "\"certain\""), InlineData("\"duree_s\": 27", "\"duree_s\": 300"), InlineData("\"pour\": \"tombe\", \"duree_s\": 30", "\"pour\": \"temple\", \"duree_s\": 30")]
     public void Un_fichier_errone_est_refuse(string from, string to) => Assert.Throws<FormatException>(() => SiteMoments.FromJson(Text.Replace(from, to)));
 }

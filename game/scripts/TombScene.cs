@@ -71,7 +71,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         map.AddTool("liste", "Montrer ou cacher le panneau du bas", () => _hud.ToggleDock());
         _judgement = new JudgementScreen { Name = "Jugement" };
         _judgement.Oaths = () => Sim.Foreman;
-        _judgement.Init(id, Sim.Config.Tomb.Name, () => Sim.Config.Tomb.Reign, () => Simulation.Judgement.Of(Sim), () => _knowledge.Reading || !_hud.Visible);
+        _judgement.Init(id, Sim.Config.Tomb.Name, () => Sim.Config.Tomb.Reign, () => Simulation.Judgement.Of(Sim), () => _knowledge.Reading || !_hud.Visible || _finale is { Holding: true });
+        AddFinale();
         if (Sim.IsComplete && !args.ContainsKey("jugement")) _judgement.Skip(); // « --jugement » : pour les captures
         AddChild(_judgement);
         var oaths = new OathWatch { Name = "Serments" };
@@ -115,6 +116,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         if (args.ContainsKey("menu")) SiteMenu.Of(this).Toggle();
         if (args.ContainsKey("nohud")) { _hud.SetShown(false); tabs.Visible = false; knowledge.HideHud(); }
         if (args.TryGetValue("evenement", out var seen)) _moments!.Show(seen, args.TryGetValue("evenement-t", out var since) ? float.Parse(since, CultureInfo.InvariantCulture) : 8);
+        if (args.ContainsKey("finale")) _finale!.Play(Num("finale", 0));
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
     }
 
@@ -140,8 +142,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     }
 
     private JudgementScreen? _judgement;
-    /// <summary>Vrai de l'achèvement à la fermeture du jugement.</summary>
-    public bool Judging => Sim.IsComplete && _judgement is { Pending: true };
+    /// <summary>Vrai de l'achèvement à la fermeture du jugement, scène de fin comprise.</summary>
+    public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true });
     internal bool JudgementShown => _judgement is { Shown: true };
     private RockScreen? _rock;
     internal bool RockShown => _rock is { Shown: true };
@@ -159,9 +161,28 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         AddChild(_moments);
     }
 
+    private Finale? _finale;
+
+    /// <summary>La fin du chantier passe avant le jugement ; une tombe rouverte achevée ne la rejoue pas.</summary>
+    private void AddFinale()
+    {
+        _finale = new Finale { Name = "Fin" };
+        string king = Sim.Config.Tomb.Reign?.Ruler is { Length: > 0 } r ? r : CampaignSession.Definition.Has(MonumentId) ? CampaignSession.Definition.Monument(MonumentId).Pharaoh : "le roi";
+        _finale.Init(new Finale.Stage(true, Sim.Config.Tomb.Name, king, Camera, () => _entities, () => Sim.IsComplete, () => Occupied, () => Judging,
+            on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { View.Select(-1); Sim.Speed = 1; }, () => Simulation.Judgement.Of(Sim),
+            () => $"{Sim.Stage.Length} m² creusés, {Sim.Workers.Count} hommes", WholeTomb));
+        _finale.InTomb(this);
+        _judgement!.Replay = () => _finale.Play();
+        if (Sim.IsComplete) _finale.Skip();
+        AddChild(_finale);
+    }
+
+    /// <summary>Hommes que l'on ne dessine plus, pendant la scène de fin.</summary>
+    internal void HideFolk(Func<float, float, float, bool>? hidden) => _workers.Hidden = hidden;
+
     private ForemanScreen? _foreman;
     private bool ChoosingForeman => IsInstanceValid(_foreman);
-    internal bool Occupied => ChoosingForeman || _tutorial.Touring || _knowledge.Reading || !_hud.Visible || JudgementShown;
+    internal bool Occupied => ChoosingForeman || _tutorial.Touring || _knowledge.Reading || !_hud.Visible || JudgementShown || _finale is { Playing: true };
     private KnowledgeLayer _knowledge = null!;
     public void Tell(string story) => _knowledge.Tell(story);
     public void OpenTimeline() => _knowledge.OpenTimeline();
@@ -194,13 +215,18 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Cadre toute la tombe dans la partie de l'écran que l'interface laisse libre.</summary>
     public void FrameTomb()
     {
+        (Camera.Position, Camera.TargetZoom) = WholeTomb();
+    }
+
+    private (Vector2, float) WholeTomb()
+    {
         var b = View.WorldBounds().Grow(120);
         var window = GetViewportRect().Size;
         var free = HudFrame.Free(window);
         float fit = Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y);
         Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
-        Camera.TargetZoom = Math.Min(fit, Camera.Fitted(1));
-        Camera.Position = b.GetCenter() + (window / 2 - free.GetCenter()) / Camera.TargetZoom;
+        float zoom = Math.Min(fit, Camera.Fitted(1));
+        return (b.GetCenter() + (window / 2 - free.GetCenter()) / zoom, zoom);
     }
 
     /// <summary>Choisit une salle et l'amène au milieu de la vue laissée libre, à gauche d'un panneau large de « panel » pixels.</summary>
@@ -219,7 +245,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         float alpha = Sim.Advance(delta);
         View.Refresh(delta, alpha);
         _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X, Sim.Speed);
-        _workers.Celebrate = Sim.IsComplete;
+        _workers.Celebrate = Sim.IsComplete && _finale is not { Playing: true };
         View.TextureFilter = _entities.TextureFilter = SpriteBank.FilterFor(Camera.Zoom.X * Iso.Figure);
     }
 
@@ -263,7 +289,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
 
     private async void Capture(string path)
     {
-        await ToSignal(GetTree().CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
+        await ToSignal(GetTree().CreateTimer(float.Parse(Main.ParseArgs(OS.GetCmdlineUserArgs()).GetValueOrDefault("shot-delay", "1.2"), CultureInfo.InvariantCulture)), SceneTreeTimer.SignalName.Timeout);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(path);
         GD.Print($"Capture : {path} ({Sim.PhaseLabel}, {Sim.Progress:P0}, {Engine.GetFramesPerSecond()} images/s, tick {Sim.Stats.AvgTickMs:F3} ms)");

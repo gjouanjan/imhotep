@@ -13,6 +13,8 @@ public partial class JudgementScreen : CanvasLayer
     private const int Wide = 700;
     /// <summary>Contremaître devant qui les serments ont été prêtés, ou null.</summary>
     public Func<Simulation.Campaign.Foreman?> Oaths = () => null;
+    /// <summary>Rejoue la scène de fin du chantier ; null : pas de bouton.</summary>
+    public Action? Replay;
     private string _monument = "", _name = "";
     private Func<MonumentDefinition.ReignDef?> _reign = () => null;
     private Func<Judgement?> _judge = () => null;
@@ -109,9 +111,17 @@ public partial class JudgementScreen : CanvasLayer
             }
         }
         var close = KnowledgeTheme.Button("Contempler l'ouvrage", true, 19);
-        close.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
         close.Pressed += Close;
-        box.AddChild(close);
+        var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
+        buttons.AddThemeConstantOverride("separation", 12);
+        if (Replay != null)
+        {
+            var again = KnowledgeTheme.Button("Revoir la fin du chantier", false, 19);
+            again.Pressed += () => { Close(); _seen = false; Replay(); }; // le jugement revient après la scène
+            buttons.AddChild(again);
+        }
+        buttons.AddChild(close);
+        box.AddChild(buttons);
         _panel.Modulate = Colors.Transparent;
         _panel.CreateTween().TweenProperty(_panel, "modulate", Colors.White, 0.5);
     }
