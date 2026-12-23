@@ -55,7 +55,15 @@ public sealed partial class Simulation
     private (float x, float y) Doorstep(int c, int lane)
     {
         var col = Plan.Wrap!.Columns[c];
-        float t = IsCorner(c) ? 0f : lane == UpLane ? 0.35f : 0f;
+        float t = 0f;
+        if (!IsCorner(c))
+        {
+            // Près d'un angle, l'assise s'arrête juste après la rampe : les deux passages reculent, sans quoi l'on entrerait par le vide.
+            var k = Plan.Courses[Math.Min(Site.CurrentCourse, Plan.Courses.Count - 1)];
+            float edge = col.Face switch { 0 => k.Y1 / 2f - col.Y, 1 => k.X1 / 2f - col.X, 2 => col.Y - k.Y0 / 2f, _ => col.X - k.X0 / 2f };
+            t = MathF.Min(0.35f, edge - 0.3f);
+            if (lane != UpLane) t -= 0.4f;
+        }
         return (col.X + col.InX * 1.5f + Along[col.Face].x * t, col.Y + col.InY * 1.5f + Along[col.Face].y * t);
     }
 
@@ -70,7 +78,14 @@ public sealed partial class Simulation
         if (q > p)
         {
             if (p < 0) Landing(UpLane);
-            for (int c = p + 1; c <= q; c++) if (wrap.Columns[c].Waypoint || c == q) Point(c, UpLane);
+            for (int c = p + 1; c <= q; c++)
+            {
+                if (!wrap.Columns[c].Waypoint && c != q) continue;
+                if (c == q || wrap.Columns[c + 1].Face != wrap.Columns[c].Face) { Point(c, UpLane); continue; }
+                // Plus haut, la rampe se resserre vers le cœur : on se décale avant, sinon la file longerait le vide.
+                var ((x, y), (nx, ny)) = (WrapPoint(c, UpLane), WrapPoint(c + 1, UpLane));
+                legs.Add(wrap.Columns[c].Face % 2 == 0 ? Leg.To(nx, y) : Leg.To(x, ny));
+            }
         }
         else
         {

@@ -247,7 +247,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | C | Ouvrir ou refermer la pyramide |
 | K | Connaissances du chantier |
 | T | Atelier du tailleur (mini-jeu) |
-| Espace, 1 à 7 | Pause et vitesses : ×1 à ×20, ou ×1 (temps réel) à ×280 à l'échelle réelle |
+| Espace, 1 à 7 | Pause et vitesses : ×1 à ×20, ou ×1 (temps réel), ×5, ×14, ×30, ×70, ×140, ×280 à l’échelle réelle |
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
 | R | Dessiner la rampe du prochain agrandissement |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |

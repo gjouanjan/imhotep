@@ -84,6 +84,70 @@ public class KheopsTests
         Assert.DoesNotContain(report, l => l.Contains("COINCÉ"));
     }
 
+    /// <summary>Le haut de la pyramide, là où la rampe est étroite : plusieurs tirages, sans que le filet de sécurité serve.</summary>
+    [Fact]
+    public void Le_sommet_se_termine_quel_que_soit_le_tirage()
+    {
+        uint[] seeds = { 42, 7, 1234, 3, 4, 5, 6, 8 };
+        var report = new string[seeds.Length];
+        Parallel.For(0, seeds.Length, k =>
+        {
+            var sim = new Simulation(TestData.KheopsSite with { PrebuiltFraction = k % 2 == 0 ? 0.975f : 0.99f, Seed = seeds[k] });
+            for (int t = 0; t < 1200 * 400 && !sim.Site.AllPlaced; t++) sim.Step();
+            report[k] = sim.Site.AllPlaced && sim.Rescues == 0 ? "" : $"graine {seeds[k]} : {sim.Blocks.PlacedCount}/{sim.Blocks.Count}, {sim.Rescues} dégagements";
+        });
+        Assert.All(report, l => Assert.Equal("", l));
+    }
+
+    /// <summary>Les équipes ne se coupent pas la route sur l'assise : deux cordes ne se croisent presque jamais.</summary>
+    [Fact]
+    public void Les_equipes_ne_se_croisent_pas_sur_l_assise()
+    {
+        float[] starts = { 0.05f, 0.35f, 0.7f, 0.9f };
+        var share = new float[starts.Length];
+        Parallel.For(0, starts.Length, k =>
+        {
+            var sim = new Simulation(TestData.KheopsSite with { PrebuiltFraction = starts[k] });
+            var sl = sim.Sledges;
+            int seen = 0, crossed = 0;
+            for (int t = 0; t < 1200 * 25; t++)
+            {
+                sim.Step();
+                if (t < 4000 || t % 20 != 0) continue;
+                seen++;
+                for (int s = 0; s < sl.Count; s++)
+                    for (int o = s + 1; o < sl.Count; o++)
+                        if (sl.Z[s] > 0.5f && MathF.Abs(sl.Z[s] - sl.Z[o]) < 1.5f && sl.CrewCount(s) > 0 && sl.CrewCount(o) > 0
+                            && Simulation.SegmentGap((sl.X[s], sl.Y[s]), (sl.LeadX[s], sl.LeadY[s]), (sl.X[o], sl.Y[o]), (sl.LeadX[o], sl.LeadY[o])) == 0f) crossed++;
+            }
+            share[k] = crossed / (float)seen;
+        });
+        _out.WriteLine(string.Join(" ", share.Select(s => $"{s:P2}")));
+        Assert.All(share, s => Assert.InRange(s, 0f, 0.01f));
+    }
+
+    /// <summary>Un attelage jeté hors de la rampe finit par la rejoindre, et le chantier reprend.</summary>
+    [Fact]
+    public void Un_attelage_coince_se_degage_tout_seul()
+    {
+        var sim = new Simulation(TestData.KheopsSite with { PrebuiltFraction = 0.985f });
+        var sl = sim.Sledges;
+        int stuck = -1;
+        for (int t = 0; t < 1200 * 60 && stuck < 0; t++)
+        {
+            sim.Step();
+            stuck = Enumerable.Range(0, sl.Count).FirstOrDefault(s => sl.Z[s] > 28f && sl.State[s] == SledgeState.ToDrop && sl.Block[s] >= 0 && sim.Plan.Wrap!.ColumnAt((int)(sl.X[s] * 2), (int)(sl.Y[s] * 2)) is >= 0 and var c && sim.Plan.Wrap.Columns[c].Face == 0, -1);
+        }
+        Assert.True(stuck >= 0);
+        sl.X[stuck] -= 1.2f; sl.LeadX[stuck] -= 1.2f; // un demi-virage trop loin : sur le gradin d'en dessous
+        for (int t = 0; t < 1200 * 90 && !sim.Site.AllPlaced; t++) sim.Step();
+        _out.WriteLine($"{sim.Rescues} dégagement(s), {sim.Blocks.PlacedCount}/{sim.Blocks.Count}");
+        Assert.True(sim.Rescues > 0);
+        int before = sim.Blocks.PlacedCount;
+        for (int t = 0; t < 1200 * 120 && !sim.Site.AllPlaced; t++) sim.Step();
+        Assert.True(sim.Site.AllPlaced || sim.Blocks.PlacedCount > before + 20);
+    }
+
     [Fact]
     public void Kheops_finit_en_pointe_puis_est_lisse_du_sommet_vers_la_base()
     {

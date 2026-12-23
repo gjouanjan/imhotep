@@ -388,6 +388,7 @@ public sealed partial class Simulation
     private void UpdateSledges(float dt)
     {
         RerouteFromTop();
+        WatchProgress(dt);
         var sl = Sledges;
         for (int s = 0; s < sl.Count; s++)
         {
@@ -413,6 +414,7 @@ public sealed partial class Simulation
                     {
                         sl.State[s] = SledgeState.Unloading;
                         sl.Timer[s] = UnloadTime;
+                        sl.Pass[s] = Passage.None;
                         if (sl.Job[s] == SledgeJob.ToSite) { sl.Timer[s] = HandTime; SwapEnds(s); }
                     }
                     else RopeMayBreak(s, b);
