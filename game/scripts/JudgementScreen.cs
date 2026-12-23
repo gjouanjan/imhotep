@@ -72,7 +72,7 @@ public partial class JudgementScreen : CanvasLayer
         (_panel.AnchorLeft, _panel.AnchorRight, _panel.OffsetTop, _panel.GrowHorizontal) = (0.5f, 0.5f, TopBar.Height + 14, Control.GrowDirection.Both);
         frame.AddChild(Tutorial.Mark(_panel, "jugement"));
         var box = new VBoxContainer { CustomMinimumSize = new Vector2(Wide, 0) };
-        box.AddThemeConstantOverride("separation", 9);
+        box.AddThemeConstantOverride("separation", 6);
         _panel.AddChild(box);
 
         string king = j.Successor.Length > 0 ? j.Successor : _reign()?.Ruler is { Length: > 0 } r ? r : CampaignSession.Definition.Has(_monument) ? CampaignSession.Definition.Monument(_monument).Pharaoh : "Le roi";

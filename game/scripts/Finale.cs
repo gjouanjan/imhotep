@@ -17,8 +17,9 @@ public partial class Finale : Node2D
     /// <param name="ShowHud">Cache ou rend les panneaux.</param>
     /// <param name="Whole">Position et zoom qui montrent tout l'ouvrage.</param>
     /// <param name="Foot">Pied du monument, en cases du monde ; absent dans une tombe.</param>
+    /// <param name="Hidden">Ce point du sol est pris ou caché par une annexe : un feu y luirait au travers.</param>
     public sealed record Stage(bool Tomb, string Name, string King, IsoCamera Camera, Func<Node2D> Entities, Func<bool> Complete, Func<bool> Busy, Func<bool> Judging,
-        Action<bool> ShowHud, Action Calm, Func<Judgement?> Judge, Func<string> Work, Func<(Vector2 At, float Zoom)> Whole, Func<Rect2>? Foot = null);
+        Action<bool> ShowHud, Action Calm, Func<Judgement?> Judge, Func<string> Work, Func<(Vector2 At, float Zoom)> Whole, Func<Rect2>? Foot = null, Func<Vector2, bool>? Hidden = null);
 
     private const float TitleSeconds = 8, DawnAfter = 5, DawnSeconds = 5;
     private Stage _stage = null!;
@@ -35,8 +36,13 @@ public partial class Finale : Node2D
 
     /// <summary>Vrai du début de la scène à l'ouverture du jugement.</summary>
     public bool Playing { get; private set; }
+    /// <summary>La lumière du soir est encore là : on contemple, les annonces attendent.</summary>
+    public bool Lit => _lit;
     /// <summary>La scène doit encore passer : le jugement attend.</summary>
     public bool Holding => Playing || !_seen && _stage.Complete();
+
+    /// <summary>« , 24 ans de travaux », du premier jour du chantier à aujourd'hui.</summary>
+    public static string Span(Simulation.Supply.SupplyState? supply) => supply == null ? "" : (int)Math.Round(supply.Days / 365.0) is var years and > 1 ? $", {years} ans de travaux" : ", un an de travaux";
 
     public void Init(Stage stage) => (_stage, _end) = (stage, Moments.Book.EndingFor(stage.Tomb));
 
@@ -251,6 +257,8 @@ public partial class Finale : Node2D
         int along = Math.Clamp((int)(foot.Size.X / 1.6f), 5, 14);
         for (int k = 0; k < along; k++) fires.Add(new Vector2(foot.Position.X + foot.Size.X * (k + 0.5f) / along, foot.End.Y + 1.5f + 0.5f * Mathf.Sin(k * 2.3f)));
         for (int k = 0; k < along; k++) fires.Add(new Vector2(foot.End.X + 1.5f + 0.5f * Mathf.Sin(k * 1.9f + 1), foot.Position.Y + foot.Size.Y * (k + 0.5f) / along));
+        // La caméra suit la face sud ; seuls les feux de l'est peuvent disparaître derrière une annexe.
+        if (_stage.Hidden is { } hidden) for (int k = fires.Count - 1; k >= along; k--) if (hidden(fires[k])) fires.RemoveAt(k);
         var groups = fires.Select((f, k) => Gathering(f, 11, 0.6f * Iso.Figure * 1.6f, k, p => (Iso.ToScreen(p.X, p.Y), 0))).ToList();
         // On commence près des hommes, assez pour voir leurs gestes, et l'on suit la face sud jusqu'à l'arête.
         float near = Math.Min(_stage.Camera.Fitted(0.72f / Iso.Figure), IsoCamera.Nearest * 1.2f);

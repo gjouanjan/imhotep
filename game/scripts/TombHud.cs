@@ -21,6 +21,7 @@ public partial class TombHud : CanvasLayer
     private double _refresh;
     private Button _sketch = null!;
     private PanelContainer _banner = null!;
+    private ulong _bannerUntil = Time.GetTicksMsec() + 14000;
     private float _doneAt = -1;
     private bool _sawWork;
 
@@ -207,7 +208,9 @@ public partial class TombHud : CanvasLayer
         // La durée n'est connue que si l'on a vu le chantier s'achever, pas si l'on revisite une tombe finie.
         if (!Sim.IsComplete) _sawWork = true;
         else if (_doneAt < 0) _doneAt = Sim.GameSeconds;
-        _banner.Visible = Sim.IsComplete && !_scene.Judging && !_scene.JudgementShown;
+        bool over = Sim.IsComplete && !_scene.Judging && !_scene.JudgementShown;
+        if (!over) _bannerUntil = Time.GetTicksMsec() + 14000; // puis la vue est rendue à l'ouvrage
+        _banner.Visible = over && Time.GetTicksMsec() < _bannerUntil;
         if (Sim.IsComplete)
             _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{Sim.Stage.Length} m² creusés en {TopBar.Duration(_doneAt)}." : "") + (Sim.Supply != null ? "\nLe jugement du roi : touche J." : "");
         foreach (var (r, row) in _roles) row.Update(Sim.CountRole(r), TombSimulation.Crew.Sum(Sim.CountRole), Sim.OpenTasks(r) is var n and > 0 ? $"{RoleName(r)} : {n} tâches à faire" : RoleName(r));

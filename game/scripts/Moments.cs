@@ -25,6 +25,7 @@ public partial class Moments : Node2D
     private SiteMoments.Moment? _now;
     private Action<float, float> _play = (_, _) => { };
     private readonly List<Node> _props = new();
+    private string _last = "";
     private int _month = -1;
     private float _age, _time;
     private double _since;
@@ -62,12 +63,12 @@ public partial class Moments : Node2D
         if (month == _month) return;
         bool opening = _month < 0;
         _month = month;
-        if (!opening && _since >= Book.Gap && !_stage.Quiet() && Book.In(date, _stage.Seed, _stage.Tomb) is { } m) Begin(m);
+        if (!opening && _since >= Book.Gap && !_stage.Quiet() && Book.In(date, _stage.Seed, _stage.Tomb) is { } m && m.Id != _last) Begin(m); // jamais deux fois de suite le même
     }
 
     private void Begin(SiteMoments.Moment m)
     {
-        (_now, _age) = (m, 0);
+        (_now, _age, _last) = (m, 0, m.Id);
         _play = m.Sight switch { "vent" => Sand(), "nuit" => Night(), "ibis" => Ibis(), "barques" => Fleet(), "anes" => Donkeys(), "chauves_souris" => Bats(), "souffle" => Draught(), _ => Rain() };
         Caption(m.Text);
     }
