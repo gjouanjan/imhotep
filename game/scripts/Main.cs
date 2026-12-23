@@ -562,7 +562,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     {
         _moments?.QueueFree();
         _moments = new Moments { Name = "Événements" };
-        _moments.Init(new Moments.Stage(Sim.Config.Seed, false, () => Sim.IsComplete ? null : Sim.Supply?.Date, () => Sim.Speed, () => Sim.Pace, Camera.VisibleWorldRect,
+        _moments.Init(new Moments.Stage(Sim.Config.Seed, SiteMoments.Pyramid, () => Sim.IsComplete ? null : Sim.Supply?.Date, () => Sim.Speed, () => Sim.Pace, Camera.VisibleWorldRect,
             () => Occupied || _underground || Cutaway is { View: not SiteView.Outside }, _entities), Sim, _around);
         AddChild(_moments);
     }
@@ -574,7 +574,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     {
         _finale = new Finale { Name = "Fin" };
         string king = Sim.Config.Monument.Reign?.Ruler is { Length: > 0 } r ? r : CampaignSession.Definition.Has(Sim.Plan.Definition.Id) ? CampaignSession.Definition.Monument(Sim.Plan.Definition.Id).Pharaoh : "le roi";
-        _finale.Init(new Finale.Stage(false, Sim.Plan.Definition.Name, king, Camera, () => _entities, () => Sim.IsComplete && !_measuring, () => Occupied || !HudShown || Cutaway is { Moving: true },
+        _finale.Init(new Finale.Stage(SiteMoments.Pyramid, Sim.Plan.Definition.Name, king, Camera, () => _entities, () => Sim.IsComplete && !_measuring, () => Occupied || !HudShown || Cutaway is { Moving: true },
             () => _judgement is { Pending: true }, FinaleHud, CalmForFinale, () => Simulation.Judgement.Of(Sim), () => $"{French(Sim.Blocks.Count)} pierres{Finale.Span(Sim.Supply)}", WholeMonument, () => new Rect2(Sim.Plan.TileX0, Sim.Plan.TileY0, Sim.Plan.TileW, Sim.Plan.TileD), BehindAnnex));
         _judgement!.Replay = () => _finale.Play();
         if (Sim.IsComplete) _finale.Skip();

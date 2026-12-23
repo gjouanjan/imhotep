@@ -49,6 +49,8 @@ public enum WorkerState : byte
     ToBoat = 34, Aboard = 35,
     // Préparation du terrain : remblayeurs qui dégagent le sable, maçons qui nivellent la roche
     ToGround = 36, Clearing = 37, ToLevel = 38, Leveling = 39,
+    // Façade d'un temple rupestre : gagner le sentier, y monter ou en descendre, aller à son poste, y travailler
+    ToCliff = 40, Climbing = 41, OnCliff = 42, CliffWork = 43,
 }
 
 /// <summary>Personnages en structure de tableaux (voir <see cref="Movers"/>).</summary>
@@ -94,13 +96,14 @@ public sealed class WorkerStore : Movers
         or WorkerState.ToRampDig or WorkerState.ToHeapReturn or WorkerState.Walking
         or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall or WorkerState.ToTrial or WorkerState.ToBakery
         or WorkerState.ToGround or WorkerState.ToLevel or WorkerState.ToBoat
+        or WorkerState.ToCliff or WorkerState.Climbing or WorkerState.OnCliff && Task[i] >= 0
         || State[i] == WorkerState.Receiving && HasRoute(i);
 
     public bool IsWorking(int i) => State[i] is WorkerState.Digging or WorkerState.Dumping or WorkerState.Extracting
         or WorkerState.Dressing or WorkerState.Adjusting or WorkerState.Finishing or WorkerState.Filling
         or WorkerState.Tipping or WorkerState.Excavating or WorkerState.Unloading
         or WorkerState.LoadingRubble or WorkerState.TakingSupplies or WorkerState.WallWork or WorkerState.Trial or WorkerState.Baking
-        or WorkerState.Clearing or WorkerState.Leveling;
+        or WorkerState.Clearing or WorkerState.Leveling or WorkerState.CliffWork;
 
     public static string RoleLabel(Role r) => r switch
     {
@@ -124,6 +127,10 @@ public sealed class WorkerStore : Movers
     {
         WorkerState.Idle => "attend une tâche",
         WorkerState.ToFace => "descend au front de taille",
+        WorkerState.ToCliff => "gagne le sentier de la falaise",
+        WorkerState.Climbing => "est sur le sentier de la falaise",
+        WorkerState.OnCliff => "rejoint son poste sur la façade",
+        WorkerState.CliffWork => "travaille à la façade",
         WorkerState.Digging => "creuse la galerie",
         WorkerState.ToDump => "remonte les déblais",
         WorkerState.Dumping => "vide son panier",

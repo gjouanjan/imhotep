@@ -11,16 +11,18 @@ namespace Imhotep.Simulation.World;
 /// </summary>
 public sealed class SiteMoments
 {
-    public static readonly string[] PyramidSights = { "vent", "nuit", "anes", "barques", "ibis" }, TombSights = { "chauves_souris", "souffle", "orage", "scribe", "porteurs_eau", "garde" };
+    public static readonly string[] PyramidSights = { "vent", "nuit", "anes", "barques", "ibis" }, TombSights = { "chauves_souris", "souffle", "orage", "scribe", "porteurs_eau", "garde" }, TempleSights = { "vent", "ibis", "scribe", "garde" };
+    /// <summary>Genres de chantier : chacun a ses événements et sa fin.</summary>
+    public const string Pyramid = "pyramide", Tomb = "tombe", Temple = "temple";
 
     /// <summary>Silence entre deux événements, en secondes du joueur : à grande vitesse, les années passent vite.</summary>
     [JsonPropertyName("ecart_min_s")] public float Gap { get; set; }
     [JsonPropertyName("evenements")] public List<Moment> Moments { get; set; } = new();
 
-    /// <summary>La scène qui clôt un chantier, avant le jugement du roi : une pour les pyramides, une pour les tombes.</summary>
+    /// <summary>La scène qui clôt un chantier, avant le jugement du roi : une pour les pyramides, une pour les tombes, une pour les temples.</summary>
     [JsonPropertyName("fins")] public List<Ending> Endings { get; set; } = new();
 
-    public Ending EndingFor(bool tomb) => Endings.Find(f => f.For == (tomb ? "tombe" : "pyramide"))!;
+    public Ending EndingFor(string kind) => Endings.Find(f => f.For == kind)!;
 
     public sealed class Ending
     {
@@ -35,7 +37,7 @@ public sealed class SiteMoments
     {
         [JsonPropertyName("id")] public string Id { get; set; } = "";
         [JsonPropertyName("visuel")] public string Sight { get; set; } = "";
-        /// <summary>« pyramide » ou « tombe ».</summary>
+        /// <summary>« pyramide », « tombe » ou « temple ».</summary>
         [JsonPropertyName("pour")] public string For { get; set; } = "";
         [JsonPropertyName("saison"), JsonConverter(typeof(JsonStringEnumConverter))] public Season Season { get; set; }
         /// <summary>Mois de la saison ; vide pour les cinq jours ajoutés à l'année.</summary>
@@ -70,13 +72,13 @@ public sealed class SiteMoments
         if (Moments.Select(m => m.Id).Distinct().Count() != Moments.Count) e.Add("deux événements ont le même identifiant.");
         foreach (var m in Moments)
         {
-            if (!(m.For switch { "pyramide" => PyramidSights, "tombe" => TombSights, _ => Array.Empty<string>() }).Contains(m.Sight)) e.Add($"« {m.Id} » : visuel « {m.Sight} » inconnu pour « {m.For} ».");
+            if (!(m.For switch { Pyramid => PyramidSights, Tomb => TombSights, Temple => TempleSights, _ => Array.Empty<string>() }).Contains(m.Sight)) e.Add($"« {m.Id} » : visuel « {m.Sight} » inconnu pour « {m.For} ».");
             if (m.Season == Season.Epagomenal ? m.Months.Count > 0 : m.Months.Count == 0 || m.Months.Any(x => x is < 1 or > 4)) e.Add($"« {m.Id} » : mois de 1 à 4, et aucun pour les jours épagomènes.");
             if (m.Chance is <= 0 or > 1 || m.Seconds is < 5 or > 180) e.Add($"« {m.Id} » : chance de 0 à 1, durée de 5 à 180 s.");
             if (m.Text.Length is 0 or > 110) e.Add($"« {m.Id} » : une seule ligne, 110 signes au plus.");
             if (m.Certainty is not ("atteste" or "discute" or "hypothese") || m.Known.Length == 0) e.Add($"« {m.Id} » : dire ce que l'on sait, et avec quelle certitude.");
         }
-        if (!Endings.Select(f => f.For).Order().SequenceEqual(new[] { "pyramide", "tombe" })) e.Add("« fins » : une fin pour « pyramide », une pour « tombe ».");
+        if (!Endings.Select(f => f.For).Order().SequenceEqual(new[] { Pyramid, Temple, Tomb })) e.Add("« fins » : une fin pour « pyramide », une pour « tombe », une pour « temple ».");
         foreach (var f in Endings)
         {
             if (f.Seconds is < 18 or > 60) e.Add($"fin « {f.For} » : durée de 18 à 60 s.");
@@ -90,10 +92,10 @@ public sealed class SiteMoments
     public static int MonthOf(ReignDate d) => d.Year * 13 + (d.Season == Season.Epagomenal ? 12 : (int)d.Season * 4 + d.Month - 1);
 
     /// <summary>L'événement de ce mois, ou null.</summary>
-    public Moment? In(ReignDate date, uint seed, bool tomb)
+    public Moment? In(ReignDate date, uint seed, string kind)
     {
         for (int k = 0; k < Moments.Count; k++)
-            if (Moments[k].For == (tomb ? "tombe" : "pyramide") && Moments[k].Fits(date) && Fate.Of(seed, MonthOf(date) * 64 + k, 40) < Moments[k].Chance) return Moments[k];
+            if (Moments[k].For == kind && Moments[k].Fits(date) && Fate.Of(seed, MonthOf(date) * 64 + k, 40) < Moments[k].Chance) return Moments[k];
         return null;
     }
 }

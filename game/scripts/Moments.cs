@@ -12,7 +12,7 @@ namespace Imhotep.Game;
 public partial class Moments : Node2D
 {
     /// <summary>Ce que la scène prête aux événements.</summary>
-    public sealed record Stage(uint Seed, bool Tomb, Func<ReignDate?> Date, Func<int> Speed, Func<float> Pace, Func<Rect2> View, Func<bool> Quiet, Node2D Entities);
+    public sealed record Stage(uint Seed, string Kind, Func<ReignDate?> Date, Func<int> Speed, Func<float> Pace, Func<Rect2> View, Func<bool> Quiet, Node2D Entities);
 
     private static SiteMoments? _book;
     public static SiteMoments Book => _book ??= SiteMoments.FromJson(Godot.FileAccess.GetFileAsString("res://data/evenements.json"));
@@ -49,7 +49,7 @@ public partial class Moments : Node2D
     /// <summary>Montre un événement tout de suite, déjà commencé depuis tant de secondes (captures).</summary>
     public void Show(string id, float from)
     {
-        if (Book.Moments.Find(m => m.Id == id && m.For == (_stage.Tomb ? "tombe" : "pyramide")) is not { } m) return;
+        if (Book.Moments.Find(m => m.Id == id && m.For == _stage.Kind) is not { } m) return;
         Begin(m);
         for (float t = 0; t < from; t += 0.05f) Step(0.05f, 1);
     }
@@ -63,7 +63,7 @@ public partial class Moments : Node2D
         if (month == _month) return;
         bool opening = _month < 0;
         _month = month;
-        if (!opening && _since >= Book.Gap && !_stage.Quiet() && Book.In(date, _stage.Seed, _stage.Tomb) is { } m && m.Id != _last) Begin(m); // jamais deux fois de suite le même
+        if (!opening && _since >= Book.Gap && !_stage.Quiet() && Book.In(date, _stage.Seed, _stage.Kind) is { } m && m.Id != _last) Begin(m); // jamais deux fois de suite le même
     }
 
     private void Begin(SiteMoments.Moment m)

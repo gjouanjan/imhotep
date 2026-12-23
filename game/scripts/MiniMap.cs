@@ -68,7 +68,7 @@ public partial class MiniMap : CanvasLayer
     /// <summary>Bouton de la colonne de gauche (vues) ; le premier est en haut.</summary>
     public Button AddView(string icon, string tip, Action pressed)
     {
-        var b = WoodStyle.Sign(icon, tip, pressed, 28);
+        var b = Tutorial.Mark(WoodStyle.Sign(icon, tip, pressed, 28), "outil:" + icon);
         _views.AddChild(b);
         return b;
     }

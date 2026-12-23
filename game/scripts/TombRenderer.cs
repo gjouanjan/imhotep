@@ -35,6 +35,12 @@ public partial class TombRenderer : Node2D
 
     public int SelectedRoom { get; private set; } = -1;
 
+    /// <summary>La falaise d'un temple ; null pour une tombe.</summary>
+    public FacadeView? Facade { get; private set; }
+    /// <summary>On voit l'intérieur : toujours dans une tombe, en coupe seulement dans un temple.</summary>
+    public bool Inside => Facade is not { } f || f.Slice > 0.6f;
+    private Node2D _inside = null!;
+
     public void Init(TombSimulation sim, Node2D entities)
     {
         _sim = sim;
@@ -45,8 +51,15 @@ public partial class TombRenderer : Node2D
 
         var bounds = WorldBounds().Grow(24000);
         var frame = new[] { bounds.Position, new Vector2(bounds.End.X, bounds.Position.Y), bounds.End, new Vector2(bounds.Position.X, bounds.End.Y) };
-        AddChild(new Polygon2D { Texture = _rock, ZIndex = -30, Color = new Color(0.36f, 0.28f, 0.24f), Polygon = frame });
-        AddChild(new Polygon2D { Texture = TombArt.Clouds(), ZIndex = -29, TextureScale = new Vector2(0.08f, 0.14f), Polygon = frame, TextureFilter = TextureFilterEnum.Linear });
+        // Ce qui se dresse dans les salles : trié avec les ouvriers, mais caché tant que l'on regarde un temple du dehors.
+        entities.AddChild(_inside = new Node2D { Name = "Dedans", YSortEnabled = true });
+        if (sim.IsTemple)
+        {
+            AddChild(Facade = new FacadeView { Name = "Falaise" });
+            Facade.Init(sim, entities);
+        }
+        else AddChild(new Polygon2D { Texture = _rock, ZIndex = -30, Color = new Color(0.36f, 0.28f, 0.24f), Polygon = frame });
+        if (!sim.IsTemple) AddChild(new Polygon2D { Texture = TombArt.Clouds(), ZIndex = -29, TextureScale = new Vector2(0.08f, 0.14f), Polygon = frame, TextureFilter = TextureFilterEnum.Linear });
         _surface = new Surface { Owner2 = this, ZIndex = -20 };
         AddChild(_surface);
 
@@ -59,16 +72,36 @@ public partial class TombRenderer : Node2D
         }
         foreach (var (cell, room) in plan.Pillars)
         {
+            if (sim.Config.Tomb.Rooms[room].PillarCells == 2)
+            {
+                // Un seul dessin pour les quatre cases d'un pilier osiriaque : on le pose quand on rencontre la plus proche du spectateur.
+                if (plan.Pillars.ContainsKey(cell + 1) || plan.Pillars.ContainsKey(cell + plan.Width)) continue;
+                var king = new KingPillar { Sprite = SpriteBank.NewSprite(), Room = room, Cell = cell, East = cell % plan.Width < plan.FacadeAt.X };
+                king.Sprite.Position = Iso.ToScreen(cell % plan.Width, cell / plan.Width);
+                king.Sprite.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+                _inside.AddChild(king.Sprite);
+                _kings.Add(king);
+                continue;
+            }
             var p = new Pillar { Owner2 = this, RoomIndex = room, Cell = cell };
             float d = PillarDepth(cell, room);
             p.Position = Iso.ToScreen(cell % plan.Width + 0.5f, cell / plan.Width + 0.5f) - new Vector2(0, d * WorkerRenderer.SortPerLayer);
             p.DrawLift = d * (DepthPx + WorkerRenderer.SortPerLayer);
-            entities.AddChild(p);
+            _inside.AddChild(p);
             _rooms[room].Pillars.Add(p);
         }
+        if (sim.IsTemple)
+        {
+            // Les quatre dieux sont taillés dans le mur du fond du sanctuaire.
+            var back = plan.RoomCells[plan.BurialRoom].Select(k => plan.Cells[k]).Where(c => !c.Gate).ToList();
+            _gods = SpriteBank.NewSprite();
+            _gods.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+            _gods.Position = Iso.ToScreen(plan.FacadeAt.X, back.Min(c => c.Y) + 0.05f);
+            _inside.AddChild(_gods);
+        }
         FindHidden();
-        PlaceLamps(entities);
-        _decor = new TombDecor(sim, entities);
+        PlaceLamps(_inside);
+        _decor = new TombDecor(sim, entities, _inside);
     }
 
     /// <summary>Paroi à une étape, dessinée à la hauteur de la salle (arrondie à 8 px) la première fois qu'on la voit.</summary>
@@ -113,6 +146,32 @@ public partial class TombRenderer : Node2D
     }
 
     private bool Ghost(int k, int side) => _hides.TryGetValue((k, side), out var cells) && cells.Any(j => _sim.Stage[j] != CellStage.Rock);
+
+    private sealed class KingPillar { public Sprite2D Sprite = null!; public int Room, Cell; public bool East; public string Shown = ""; }
+    private readonly List<KingPillar> _kings = new();
+    private Sprite2D? _gods;
+    private string _godsShown = "";
+
+    /// <summary>Piliers et dieux suivent l'état des cases qui les entourent : dégagés, sculptés, peints.</summary>
+    private void ShowStatues()
+    {
+        var plan = _sim.Plan;
+        static string State(CellStage s) => s >= CellStage.Painted ? "peint" : s >= CellStage.Dressed ? "taille" : "brut";
+        foreach (var k in _kings)
+        {
+            var near = new[] { k.Cell + 1, k.Cell + plan.Width, k.Cell + 1 - plan.Width, k.Cell - 1 + plan.Width }.Select(c => plan.CellAt[c]).Where(c => c >= 0).Select(c => _sim.Stage[c]).ToList();
+            k.Sprite.Visible = near.Any(s => s != CellStage.Rock);
+            string name = $"pilier_{(k.East ? "vers" : "dos")}_{State(near.Min())}";
+            if (k.Sprite.Visible && k.Shown != name) FacadeView.Show(k.Sprite, k.Shown = name);
+        }
+        if (_gods == null) return;
+        var room = plan.RoomCells[plan.BurialRoom].Where(k => !plan.Cells[k].Gate).ToList();
+        int back = room.Min(k => plan.Cells[k].Y);
+        var last = room.Where(k => plan.Cells[k].Y <= back + 1).Select(k => _sim.Stage[k]).ToList();
+        _gods.Visible = last.All(s => s != CellStage.Rock);
+        string gods = "dieux_" + State(last.Min());
+        if (_gods.Visible && _godsShown != gods) FacadeView.Show(_gods, _godsShown = gods);
+    }
 
     private float PillarDepth(int cell, int room)
     {
@@ -164,8 +223,16 @@ public partial class TombRenderer : Node2D
 
     public Rect2 WorldBounds()
     {
+        // Du dehors, un temple tient dans sa façade et le parvis devant elle.
+        if (Facade is { } front && !front.Cut)
+        {
+            var seen = new Rect2(front.At(0, 0, 0), Vector2.Zero);
+            foreach (var (x, y, z) in new[] { (-21f, 4f, 36f), (21f, 4f, 36f), (-21f, 20f, 0f), (24f, 20f, 0f), (32f, 6f, 0f) }) seen = seen.Expand(front.At(x, y, z));
+            return seen;
+        }
         var r = new Rect2(CellCenter(_sim.Plan.Apron[0]), Vector2.Zero);
-        foreach (int c in _sim.Plan.Apron) r = r.Expand(CellCenter(c));
+        if (Facade is { } cliff) r = new Rect2(CellCenter(_sim.Plan.Cells[0].Cell), Vector2.Zero).Expand(cliff.At(0, 15, 0)).Expand(cliff.At(0, -20, 9)); // les salles d'abord ; le parvis se voit du dehors
+        else foreach (int c in _sim.Plan.Apron) r = r.Expand(CellCenter(c));
         foreach (var c in _sim.Plan.Cells) r = r.Expand(CellCenter(c.Cell));
         return r;
     }
@@ -173,6 +240,7 @@ public partial class TombRenderer : Node2D
     public int RoomAt(Vector2 world)
     {
         int best = -1; float bestD = 60f * 60f;
+        if (!Inside) return best;
         foreach (var c in _sim.Plan.Cells)
         {
             var d = (CellCenter(c.Cell) - world) * new Vector2(1, 2);
@@ -230,7 +298,9 @@ public partial class TombRenderer : Node2D
         if (_redraw <= 0)
         {
             _redraw = 0.12; // plusieurs cases changent par seconde : on regroupe
-            if (_sim.TakeDirtyRooms(_dirty))
+            bool changed = _sim.TakeDirtyRooms(_dirty);
+            if (changed && _sim.IsTemple) ShowStatues();
+            if (changed)
                 foreach (int r in _dirty)
                 {
                     _rooms[r].QueueRedraw();
@@ -238,12 +308,20 @@ public partial class TombRenderer : Node2D
                     if (_watchers.TryGetValue(r, out var front)) foreach (int f in front) _rooms[f].QueueRedraw();
                 }
         }
+        if (Facade is { } cliff)
+        {
+            cliff.Refresh(delta);
+            float seen = Mathf.Clamp((cliff.Slice - 0.6f) / 0.4f, 0, 1);
+            _inside.Visible = seen > 0;
+            _inside.Modulate = new Color(1, 1, 1, seen);
+            foreach (var r in _rooms) { r.Visible = seen > 0; r.Modulate = _inside.Modulate; }
+        }
         float strength = _sim.Oil > 0 ? 1f : 0.25f;
         for (int i = 0; i < _lamps.Count; i++)
         {
             var (s, flame, frames, lift, flip, k) = _lamps[i];
             float lit = Lit?.Invoke(_sim.Plan.Cells[k].Room) ?? 1;
-            s.Visible = flame.Visible = _sim.Stage[k] != CellStage.Rock && lit > 0.05f;
+            s.Visible = flame.Visible = Inside && _sim.Stage[k] != CellStage.Rock && lit > 0.05f;
             if (!s.Visible) continue;
             SpriteBank.Show(flame, frames[(int)(_time * 8f + i * 2) % frames.Length], flip, lift);
             s.Modulate = new Color(1, 1, 1, lit * strength * (0.86f + 0.14f * Mathf.Sin(_time * 7f + i * 2.1f) * Mathf.Sin(_time * 3.1f + i)));
@@ -442,6 +520,7 @@ public partial class TombRenderer : Node2D
         public override void _Draw()
         {
             var plan = Owner2._sim.Plan;
+            bool temple = Owner2._sim.IsTemple; // le parvis d'un temple continue jusqu'au Nil : ni bord ni tranche
             var apron = new HashSet<int>(plan.Apron);
             // Le sable cède peu à peu la place au gravier des déblais et à la terre battue du dépôt.
             Color Near(int cell, int x, int y, float radius) => new(1, 1, 1, Mathf.Clamp(1.35f - new Vector2(cell % plan.Width + 0.5f - x, cell / plan.Width + 0.5f - y).Length() / radius, 0, 1));
@@ -449,12 +528,13 @@ public partial class TombRenderer : Node2D
             {
                 int x = c % plan.Width, y = c / plan.Width;
                 Vector2 a = Owner2.Corner(x, y), b = Owner2.Corner(x + 1, y), d = Owner2.Corner(x + 1, y + 1), e = Owner2.Corner(x, y + 1);
-                Tile(this, Owner2._sand, x, y, a, b, d, e, Colors.White, Colors.White, Colors.White, Colors.White);
+                if (!temple) Tile(this, Owner2._sand, x, y, a, b, d, e, Colors.White, Colors.White, Colors.White, Colors.White);
                 foreach (var (ground, cell, radius) in new[] { (Owner2._earth, plan.StoreCell, 3f), (Owner2._gravel, plan.DumpCell, 3.4f) })
                 {
                     Color ca = Near(cell, x, y, radius), cb = Near(cell, x + 1, y, radius), cd = Near(cell, x + 1, y + 1, radius), ce = Near(cell, x, y + 1, radius);
                     if (ca.A + cb.A + cd.A + ce.A > 0) Tile(this, ground, x, y, a, b, d, e, ca, cb, cd, ce);
                 }
+                if (temple) continue;
                 // Tranche du terrain, côté spectateur : sable puis bancs de calcaire.
                 if (!apron.Contains(c + 1) && plan.CellAt[c + 1] < 0) Cliff(b, d, 0.62f);
                 if (!apron.Contains(c + plan.Width) && plan.CellAt[c + plan.Width] < 0) Cliff(e, d, 0.8f);

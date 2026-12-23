@@ -7,12 +7,14 @@ public partial class TombScene
 
     private void AddTutorial(Dictionary<string, string> args) => _tutorial = Tutorial.On(this, new TutorialScene
     {
-        Tour = "tombe", Monument = MonumentId, Camera = Camera, Open = page => _hud.ShowPage(page),
+        Tour = Kind, Monument = MonumentId, Camera = Camera, Open = page => _hud.ShowPage(page),
         Is = what => what switch
         {
             "vite" => Sim.Speed >= 14,
             "huile_basse" => Sim.Oil < 12 && !Sim.IsComplete,
-            "roche_ouverte" => RockShown && _rock is { AboutDecor: false },
+            "visee_ouverte" => _rock is { AboutAxis: true },
+            "temple_ouvert" => Sim.IsTemple && Sim.TempleOpen && !Sim.IsComplete,
+            "roche_ouverte" => RockShown && _rock is { AboutDecor: false, AboutAxis: false },
             "decor_ouvert" => _rock is { AboutDecor: true },
             "serment_avance" => Sim.Foreman?.Oaths.Contains("avance") == true && Sim.Progress > 0.08f && !Sim.IsComplete,
             "decor_choisi" => View.SelectedRoom >= 0 && !RockShown && Sim.CanSketch(View.SelectedRoom) && Sim.RoomReached(View.SelectedRoom, Simulation.Excavation.CellStage.Cut),

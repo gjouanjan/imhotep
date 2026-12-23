@@ -312,15 +312,25 @@ public partial class Sounds : Node
         var w = tomb.Sim.Workers;
         if (_sim != tomb.Sim) (_sim, _complete) = (tomb.Sim, tomb.Sim.IsComplete);
         var view = tomb.Camera.VisibleWorldRect();
-        Bed("tombe", 0);
+        // Un temple vu du dehors : le plein air, la rumeur du parvis et le fleuve.
+        bool outside = !tomb.View.Inside;
+        if (outside)
+        {
+            float near = Near(tomb.Camera.Zoom.X);
+            Bed("desert", Mathf.Lerp(-3, -13, near));
+            Bed("chantier", Mathf.Lerp(-14, -4, near) - (tomb.Sim.Speed == 0 || tomb.Sim.IsComplete ? 14 : 0));
+            Bed("nil", Mathf.Lerp(-14, -9, near));
+        }
+        else Bed("tombe", 0);
         if (tomb.Sim.Speed == 0 || GetTree().Paused) return;
         var stone = new Pick(_rng);
         var rubble = new Pick(_rng);
         var pit = new Pick(_rng);
         for (int i = 0; i < w.Count; i++)
         {
-            var at = Iso.ToScreen(w.X[i], w.Y[i]) + new Vector2(0, tomb.Sim.DepthAt(w.X[i], w.Y[i]) * TombRenderer.DepthPx);
-            if (!view.HasPoint(at)) continue;
+            var at = Iso.ToScreen(w.X[i], w.Y[i]) + new Vector2(0, (tomb.Sim.DepthAt(w.X[i], w.Y[i]) - w.Z[i]) * TombRenderer.DepthPx);
+            if (!view.HasPoint(at) || tomb.Hides(i)) continue;
+            if (w.State[i] == WorkerState.CliffWork) { if (w.Role[i] == Role.Digger) pit.Offer(at); else if (w.Role[i] == Role.WallDresser) stone.Offer(at); continue; }
             // Enduire et peindre ne fait pas de bruit ; dresser une paroi, si.
             if (w.State[i] == WorkerState.WallWork) { if (w.Role[i] == Role.WallDresser) stone.Offer(at); }
             else Sort(w.State[i], at, stone, rubble, pit);

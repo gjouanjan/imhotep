@@ -16,7 +16,7 @@ public class SiteMomentTests
     [Fact]
     public void Un_meme_calendrier_pour_une_meme_graine()
     {
-        List<string?> Plan(uint seed) => Months(19).Select(d => Book.In(d, seed, false)?.Id).ToList();
+        List<string?> Plan(uint seed) => Months(19).Select(d => Book.In(d, seed, SiteMoments.Pyramid)?.Id).ToList();
         Assert.Equal(Plan(1234), Plan(1234));
         Assert.NotEqual(Plan(1234), Plan(7));
     }
@@ -24,20 +24,20 @@ public class SiteMomentTests
     [Fact]
     public void Chaque_mois_a_son_numero() => Assert.Equal(19 * 13, Months(19).Select(SiteMoments.MonthOf).Distinct().Count());
 
-    [Theory, InlineData(false, 19), InlineData(true, 11)]
-    public void Un_chantier_en_voit_quelques_uns_sans_y_passer_sa_vie(bool tomb, int years)
+    [Theory, InlineData("pyramide", 19), InlineData("tombe", 11), InlineData("temple", 20)]
+    public void Un_chantier_en_voit_quelques_uns_sans_y_passer_sa_vie(string kind, int years)
     {
-        double perYear = Enumerable.Range(1, 60).Average(seed => Months(years).Count(d => Book.In(d, (uint)seed, tomb) != null)) / years;
+        double perYear = Enumerable.Range(1, 60).Average(seed => Months(years).Count(d => Book.In(d, (uint)seed, kind) != null)) / years;
         Assert.InRange(perYear, 0.8, 4);
     }
 
     [Fact]
     public void Chaque_evenement_arrive_un_jour_et_a_sa_saison()
     {
-        foreach (bool tomb in new[] { false, true })
+        foreach (string kind in new[] { "pyramide", "tombe", "temple" })
         {
-            var seen = Enumerable.Range(1, 20).SelectMany(seed => Months(27).Select(d => (Date: d, Moment: Book.In(d, (uint)seed, tomb)))).Where(p => p.Moment != null).ToList();
-            Assert.Equal(Book.Moments.Where(m => m.For == (tomb ? "tombe" : "pyramide")).Select(m => m.Id).Order(), seen.Select(p => p.Moment!.Id).Distinct().Order());
+            var seen = Enumerable.Range(1, 20).SelectMany(seed => Months(27).Select(d => (Date: d, Moment: Book.In(d, (uint)seed, kind)))).Where(p => p.Moment != null).ToList();
+            Assert.Equal(Book.Moments.Where(m => m.For == kind).Select(m => m.Id).Order(), seen.Select(p => p.Moment!.Id).Distinct().Order());
             Assert.All(seen, p => Assert.Equal(p.Moment!.Season, p.Date.Season));
             Assert.All(seen.Where(p => p.Moment!.CountYears), p => Assert.Contains("année du", p.Date.CountText));
         }

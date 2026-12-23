@@ -13,9 +13,12 @@ public readonly record struct RockCell(int Cell, int X, int Y, int Room, float D
 public sealed class TombPlan
 {
     /// <summary>Longueur du parvis devant l'entrée, en cases (dépôts, abris, tas de déblais).</summary>
-    public const int ApronLength = 14;
-    public const int ApronHalfWidth = 9;
-    private const int Margin = 3;
+    public int ApronLength { get; }
+    public int ApronHalfWidth { get; }
+    /// <summary>Roche gardée autour du plan ; un temple y ajoute la place du sentier qui monte au nord de la façade.</summary>
+    private int Margin { get; }
+    /// <summary>Point de la grille au pied du mur de façade, dans l'axe du temple.</summary>
+    public (float X, float Y) FacadeAt { get; private set; }
 
     public TombDefinition Definition { get; }
     public int Width { get; private set; }
@@ -55,11 +58,12 @@ public sealed class TombPlan
     public TombPlan(TombDefinition def)
     {
         Definition = def;
+        (ApronLength, ApronHalfWidth, Margin) = def.Facade is { } front ? (front.ApronLength, front.ApronHalfWidth, 14) : (14, 9, 3);
         var rooms = def.Rooms;
         RoomCells = new List<int>[rooms.Count];
         ParentRoom = new int[rooms.Count];
         for (int i = 0; i < rooms.Count; i++) RoomCells[i] = new List<int>();
-        BurialRoom = rooms.FindIndex(r => r.Type == "chambre_funeraire");
+        BurialRoom = rooms.FindIndex(r => r.Type is "chambre_funeraire" or "sanctuaire");
 
         var raw = new Dictionary<(int x, int y), Raw>();
         var pillars = new Dictionary<(int x, int y), int>();
@@ -105,13 +109,13 @@ public sealed class TombPlan
             z0 = pf.Z(u);
 
             // Porte : 1 m d'épaisseur de roche, de même parité que la salle pour rester dans l'axe.
-            int gateW = r.EnterBy == "flanc" ? 1 : w % 2 == 1 ? 1 : 2;
+            int gateW = r.GateWidth > 0 ? r.GateWidth : r.EnterBy == "flanc" ? 1 : w % 2 == 1 ? 1 : 2;
             if (def.TrueAngles) gateW = 2;
             else (dx, dy) = Align(dx, dy, gateAngle, gateW);
             var gate = MakeFrame(dx, dy, gateAngle, gateW, def.TrueAngles ? 2 : 1, z0, z0);
             // Le tracé à angles réels part un peu à l'intérieur du parent, pour ne jamais laisser de cloison.
             if (def.TrueAngles) gate = MakeFrame(dx - gate.Dx, dy - gate.Dy, gateAngle, 2, 3, z0, z0);
-            Fill(i, gate, raw, null, null, true, "");
+            Fill(i, gate, raw, null, null, true, "", 1);
             var (ex, ey) = def.TrueAngles ? gate.At(2, 0) : gate.At(1, 0);
 
             angle = gateAngle;
@@ -132,7 +136,7 @@ public sealed class TombPlan
         }
         var f = MakeFrame(ox, oy, angle, w, l, z0, z0 + r.Drop);
         frames[i] = f;
-        Fill(i, f, raw, pillars, r.Pillars, false, r.Shape);
+        Fill(i, f, raw, pillars, r.Pillars, false, r.Shape, Math.Max(1, r.PillarCells));
     }
 
     private static Frame MakeFrame(double x, double y, double angleDeg, int w, int l, double z0, double z1)
@@ -150,7 +154,7 @@ public sealed class TombPlan
         return alongX ? (Along(x), Across(y)) : (Across(x), Along(y));
     }
 
-    private void Fill(int room, Frame f, Dictionary<(int, int), Raw> raw, Dictionary<(int, int), int>? pillars, int[]? grid, bool gate, string shape)
+    private void Fill(int room, Frame f, Dictionary<(int, int), Raw> raw, Dictionary<(int, int), int>? pillars, int[]? grid, bool gate, string shape, int thick)
     {
         int reach = f.W + f.L + 2;
         int cx = (int)Math.Floor(f.Ox), cy = (int)Math.Floor(f.Oy);
@@ -159,6 +163,15 @@ public sealed class TombPlan
             for (int a = 1; a <= grid[0]; a++)
                 for (int b = 1; b <= grid[1]; b++)
                     pillarLocal.Add((Math.Floor(f.L * b / (grid[1] + 1.0)) + 0.5, Math.Floor(f.W * a / (grid[0] + 1.0)) + 0.5 - f.W / 2.0));
+
+        // Un pilier de deux cases se cale entre elles, à la même distance de l'axe de chaque côté.
+        if (thick == 2)
+            for (int p = 0; p < pillarLocal.Count; p++)
+            {
+                var (pu, pv) = pillarLocal[p];
+                pillarLocal[p] = (Math.Round(pu + 0.1), Math.Sign(pv) * (Math.Floor(Math.Abs(pv)) + (f.W % 2 == 1 ? 0.5 : 0)));
+            }
+        double half = thick / 2.0;
 
         for (int y = cy - reach; y <= cy + reach; y++)
             for (int x = cx - reach; x <= cx + reach; x++)
@@ -170,7 +183,7 @@ public sealed class TombPlan
                     double eu = Math.Min(u, f.L - u), ev = f.W / 2.0 - Math.Abs(v);
                     if (eu + ev < 2.2) continue; // angles arrondis
                 }
-                if (pillarLocal.Any(p => Math.Abs(p.u - u) < 0.5 && Math.Abs(p.v - v) < 0.5))
+                if (pillarLocal.Any(p => Math.Abs(p.u - u) < half && Math.Abs(p.v - v) < half))
                 {
                     pillars![(x, y)] = room;
                     continue;
@@ -221,7 +234,7 @@ public sealed class TombPlan
             }
             CellAt[Index(x, y)] = _cells.Count;
             RoomCells[c.Room].Add(_cells.Count);
-            float height = c.Gate ? Math.Min(r.Height, 2.2f) : r.Height;
+            float height = c.Gate ? Math.Min(r.Height, r.GateHeight > 0 ? r.GateHeight : 2.2f) : r.Height;
             _cells.Add(new RockCell(Index(x, y), x - minX, y - minY, c.Room, (float)c.Z, height, c.Gate, edge, r.Stepped && !c.Gate));
             MaxDepth = Math.Max(MaxDepth, (float)c.Z);
         }
@@ -233,13 +246,17 @@ public sealed class TombPlan
             var (x, y) = e.At(u, v);
             return _apron.OrderBy(c => Math.Pow(c % Width + minX + 0.5 - x, 2) + Math.Pow(c / Width + minY + 0.5 - y, 2)).ThenBy(c => c).First();
         }
-        DumpCell = ApronAt(-9, -5.5);
-        StoreCell = ApronAt(-5, 5.5);
+        if (Definition.Facade != null)
+        {
+            var (fx, fy) = e.At(e.L, 0);
+            FacadeAt = ((float)fx - minX, (float)fy - minY);
+        }
+        (DumpCell, StoreCell) = Definition.Facade == null ? (ApronAt(-9, -5.5), ApronAt(-5, 5.5)) : (ApronAt(-ApronLength * 0.55, -ApronHalfWidth * 0.62), ApronAt(-ApronLength * 0.4, ApronHalfWidth * 0.55));
 
         if (BurialRoom >= 0 && RoomCells[BurialRoom].Count > 0)
         {
             var b = frames[BurialRoom];
-            var (sx, sy) = b.At(b.L * 0.72, 0);
+            var (sx, sy) = b.At(b.L * (Definition.Facade == null ? 0.72 : 0.5), 0);
             SarcophagusCell = RoomCells[BurialRoom].Select(k => _cells[k]).Where(c => !c.Gate)
                 .OrderBy(c => Math.Pow(c.X + minX + 0.5 - sx, 2) + Math.Pow(c.Y + minY + 0.5 - sy, 2)).ThenBy(c => c.Cell).First().Cell;
         }

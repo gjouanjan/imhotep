@@ -37,7 +37,7 @@ public class GuideBookTests
         {
             var parts = target.Split(':');
             if (parts[0] == "onglet") Assert.Matches($"(?i)\"{Regex.Escape(parts[1])}\"", Code);
-            else if (parts[0] == "outil") Assert.Contains($"AddTool(\"{parts[1]}\"", Code);
+            else if (parts[0] == "outil") Assert.Matches($"Add(Tool|View)\\(\"{parts[1]}\"", Code);
             else Assert.Matches($@"Mark\(.*""{Regex.Escape(target)}""\)", Code);
         }
     }

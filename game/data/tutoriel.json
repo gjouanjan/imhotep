@@ -84,6 +84,24 @@
       { "id": "fin", "titre": "Au travail !", "bouton": "Je prends le chantier",
         "texte": "Bientôt, le chantier te demandera d'autres décisions : je serai là la première fois. D'ici là, surveille la case **Défi**. Tout ce que je t'ai montré se relit avec la touche **H**, dans le guide du bâtisseur." }
     ],
+    "temple": [
+      { "id": "but", "titre": "Une montagne à sculpter", "image": "temple", "bouton": "Suis-moi",
+        "texte": "Ton but : **tailler la falaise du haut vers le bas**, en dégager quatre colosses, puis creuser le temple jusqu'aux dieux du sanctuaire. Rien ne s'ajoute, on ne fait qu'ôter. Le temps est arrêté, prenons une minute." },
+      { "id": "vue", "titre": "Regarde autour de toi",
+        "texte": "Déplace la vue avec **Z Q S D**, les flèches ou le clic du milieu. Approche et recule avec la **molette**. **Tab** coupe la montagne pour montrer les salles, puis la referme. **C** recentre la vue.",
+        "taches": [ { "id": "deplacer", "texte": "Déplacer la vue" }, { "id": "zoomer", "texte": "Approcher ou reculer" } ] },
+      { "id": "defi", "titre": "Que faire ? Regarde ici", "cible": "defi", "ouvre": "construction",
+        "texte": "**Quand le travail ralentit, cette case dit pourquoi** : éclats qui s'entassent au pied, huile qui baisse, métier sans tâche… En cas de doute, commence toujours par là." },
+      { "id": "salles", "titre": "La façade et les salles", "cible": "panneau", "ouvre": "salles",
+        "texte": "L'onglet **Salles** donne l'état de la façade et de chaque pièce. Clique sur l'une d'elles pour y aller. Le temple s'ouvre quand la taille touche le sol." },
+      { "id": "metiers", "titre": "Qui fait quoi", "metiers": ["creuseur", "porteur", "tailleur", "platrier", "peintre"],
+        "texte": "Les terrassiers abattent la roche, les tailleurs dégagent les colosses derrière eux, les peintres suivent. Les porteurs ramassent les éclats au pied. **Clique sur un portrait**, dans l'onglet Ouvriers." },
+      { "id": "temps", "titre": "Lance le temps", "cible": "vitesses", "ouvre": "construction",
+        "texte": "×1 est le **temps réel**. Remets en marche, puis accélère : touches **1 à 4**, **Espace** pour la pause.",
+        "taches": [ { "id": "vite", "texte": "Passer à ×14 ou plus" } ] },
+      { "id": "fin", "titre": "Au travail !", "bouton": "Je prends le chantier",
+        "texte": "Trois fois, on te demandera **où viser**. Le soleil dira à la fin si le temple est droit. Tout ceci se relit avec la touche **H**, dans le guide du bâtisseur." }
+    ],
     "tombe": [
       { "id": "but", "titre": "Une tombe se creuse", "image": "tombe", "bouton": "Suis-moi",
         "texte": "Ton but : **creuser chaque salle, la décorer, puis y conduire le roi**. Les terrassiers taillent, les porteurs sortent les déblais, puis viennent les dresseurs, les plâtriers et les peintres. Le temps est arrêté, prenons une minute." },
@@ -130,6 +148,24 @@
         "texte": "En haut, **ce que le roi voit**. Au milieu, **ce que le scribe a noté** : les deux ne disent pas toujours la même chose. En bas, **ce que ton renom y gagne ou y perd**. Ce bilan reste sur la carte. La touche **J** le rouvre." },
       { "id": "acheve", "si": "acheve", "titre": "Monument achevé !", "cible": "outil:carte", "bouton": "Merci",
         "texte": "Ton nom restera. Retourne à la **carte d'Égypte** avec ce bouton pour ouvrir le chantier suivant. Son histoire t'attend dans l'onglet **Savoir historique**." }
+    ],
+    "temple": [
+      { "id": "visee", "si": "visee_ouverte", "titre": "L'axe du soleil", "cible": "roche", "bouton": "Compris",
+        "texte": "Un temple creusé ne se redresse pas. **Chaque visée laisse un petit écart**, et les écarts s'ajoutent d'une salle à l'autre. Le dernier jour, le soleil éclairera trois dieux, deux, un seul, ou aucun." },
+      { "id": "fissure", "si": "roche_ouverte", "titre": "La roche trahit", "cible": "roche", "bouton": "Compris",
+        "texte": "De ce côté, **plus personne ne taille avant ton ordre** ; ailleurs, le travail continue. Chaque ordre se paie en temps, en plâtre ou en danger. Un colosse brisé le reste pour toujours." },
+      { "id": "ouvert", "si": "temple_ouvert", "titre": "La montagne s'ouvre", "cible": "outil:salles", "bouton": "Compris",
+        "texte": "Les terrassiers entrent dans la falaise. **Tab**, ou ce bouton, coupe la montagne au ras du sol pour les suivre." },
+      { "id": "decor", "si": "decor_ouvert", "titre": "Le décor pose une question", "cible": "roche", "bouton": "Compris",
+        "texte": "**Les peintres s'arrêtent dans cette salle** ; ailleurs, le travail continue. Bien faire prend du temps ; aller vite laisse une trace que le roi verra." },
+      { "id": "repos", "si": "serment_avance", "titre": "Gagner sur le calendrier", "cible": "onglet:ouvriers", "bouton": "Compris",
+        "texte": "Tu as juré de devancer le roi. Dans cet onglet, l'équipe peut travailler **aussi les jours de repos**. Le gain est net au début, puis la **fatigue** le mange et rend la roche plus dangereuse." },
+      { "id": "huile", "si": "huile_basse", "titre": "L'huile baisse", "cible": "stocks", "bouton": "Compris",
+        "texte": "Moins d'hommes sous terre en brûlent moins. La prochaine **livraison** en apporte : son compte à rebours est dans l'onglet Construction." },
+      { "id": "jugement", "si": "jugement_rendu", "titre": "Le jugement du roi", "cible": "jugement", "bouton": "Compris",
+        "texte": "Le roi, ou celui qui lui a succédé, reçoit le temple. En bas, **ce que ton renom y gagne ou y perd**. Ce bilan reste sur la carte. La touche **J** le rouvre." },
+      { "id": "acheve", "si": "acheve", "titre": "Temple achevé !", "cible": "outil:carte", "bouton": "Merci",
+        "texte": "Les colosses regardent le fleuve. Retourne à la carte pour ouvrir le chantier suivant." }
     ],
     "tombe": [
       { "id": "roche", "si": "roche_ouverte", "titre": "La roche trahit", "cible": "roche", "bouton": "Compris",
@@ -222,6 +258,8 @@
       "texte": "Dans la Vallée des Rois, on creuse au lieu d'empiler. Les déblais sortent au panier, puis les parois sont dressées, plâtrées et peintes.\n\nVeille à l'**huile** des lampes et au **grain**, qui sert de salaire. Le contremaître peut répartir les hommes à ta place." },
     { "id": "roche", "titre": "La roche et le décor", "image": "roche",
       "texte": "Touche **M** quand une salle attend ton ordre : une fente, du schiste, un banc de silex, une autre tombe. **Étayer** arrête le front, **le petit ciseau** le ralentit, **le plâtre** manquera aux peintres, et **continuer** laisse le plafond décider. Un plafond tombé blesse des hommes et se dégage au panier. Si tu tardes, le contremaître tranche.\n\n**Le décor** pose aussi une question, une fois par tombe peinte : un nom à regraver, un enduit humide, un trait faux. Le roi verra ce que tu laisses passer.\n\nClique sur une salle décorée pour **laisser son décor en dessin**. Plusieurs tombes de la vallée ont été laissées ainsi. Tu gagnes du temps, et le jugement du roi en tient compte." },
+    { "id": "temple", "titre": "Sculpter une montagne", "image": "temple",
+      "texte": "À Abou Simbel, on part du sommet. Les **terrassiers** abattent la falaise rang par rang, les **tailleurs** dégagent les colosses au-dessus d'eux, les **peintres** finissent. Personne ne travaille sous personne. Les éclats tombent au pied : sans **porteurs**, la taille s'arrête.\n\nQuand la terrasse touche le sol, le temple s'ouvre. **Tab** coupe la montagne pour voir les salles.\n\n**L'axe** : trois visées décident de la route du soleil. Leurs écarts s'ajoutent et ne se corrigent plus. À la fin, le soleil levant éclaire trois dieux au mieux ; Ptah, dieu des profondeurs, reste dans l'ombre.\n\n**Attesté** : la façade, les colosses, les deux matins de l'année. **Supposé** : la taille du haut vers le bas, le sentier, les échafaudages." },
     { "id": "equipe_tombe", "titre": "Le repos et les gestes appris", "image": "tombe",
       "texte": "L'équipe se repose **deux jours sur dix**. Onglet **Ouvriers** : elle peut travailler aussi ces jours-là. L'ouvrage prend alors de l'avance sur le calendrier, jusqu'à un cinquième. Mais la fatigue monte en trois ans, le gain fond avec elle, et chaque plafond devient plus dangereux. Un an de repos ordinaire suffit presque à la remettre.\n\nChaque ordre donné devant une roche ou un mur peut apprendre **un geste** : étayer, creuser au petit ciseau, plâtrer, reprendre un décor, tailler un relief. Dans les tombes suivantes de la campagne, ce geste coûte moins cher.\n\n**Attesté** : huit jours de travail, puis deux de repos. **Imaginé** : ce que l'on gagne à s'en passer, et ce que l'on y perd." },
     { "id": "metiers_tombe", "titre": "Les métiers de la tombe", "metiers": ["creuseur", "porteur", "tailleur", "platrier", "peintre", "contremaitre"] },

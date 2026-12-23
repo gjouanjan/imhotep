@@ -49,6 +49,8 @@ public static class Renown
         if (j.Quality is >= 0 and < FineQuality) faults.Add((false, $"pierres à {j.Quality} %"));
         if (j.Settlings > 2) faults.Add((false, $"le sol a cédé {j.Settlings} fois"));
         if (j.EdgeMiss > Judgement.VisibleMiss) faults.Add((false, $"une pointe tordue de {j.EdgeMiss} cm"));
+        if (j.LitStatues is < 2) faults.Add((j.LitStatues == 0, j.LitStatues == 0 ? "le soleil n'atteint aucun dieu" : "le soleil n'éclaire qu'un dieu"));
+        if (j.ColossusBroken) faults.Add((false, "un colosse brisé"));
         if (j.Sketched > 0) faults.Add((j.Sketched > 2, $"{j.Sketched} salle{S(j.Sketched)} en dessin"));
         if (j.WallFaults.Length > 0) faults.Add((false, j.WallFaults));
         if (faults.Count == 0) return new("L'ouvrage", 1, j.Quality >= 0 ? $"pierres à {j.Quality} %, sans fissure" : "murs achevés, sans défaut");

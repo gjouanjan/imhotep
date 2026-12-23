@@ -1,0 +1,109 @@
+{
+  "format": 1,
+  "genre": "excavation",
+  "id": "abou_simbel",
+  "numero": "Nubie",
+  "nom": "Grand temple d'Abou Simbel",
+  "occupant": "Ramsès II",
+  "periode": "XIXe dynastie, vers 1264 à 1244 av. J.-C.",
+  "lieu": "Abou Simbel, Nubie",
+  "contexte": "Loin au sud, au bord du Nil, Ramsès II fait tailler une falaise entière : quatre colosses à son image, puis un temple creusé droit dans la montagne, vers les quatre dieux du sanctuaire.",
+  "precision": "Façade de 38 m sur 33, colosses d'environ 20 m, grande salle de 18 m sur 16,7 : dimensions publiées, ramenées au mètre. Autres salles et sentier de la falaise : estimés. Taille du haut vers le bas : supposée d'après la méthode connue dans les tombes et les temples creusés dans la roche.",
+  "sources": [
+    "J. A. Belmonte et M. Shaltout, « On the Orientation of Ancient Egyptian Temples », Journal for the History of Astronomy 36, 2005 : axe du temple",
+    "C. Desroches Noblecourt et C. Kuentz, « Le petit temple d'Abou Simbel », 1968 ; C. Desroches Noblecourt, « La Grande Nubiade », 1992",
+    "UNESCO, campagne internationale de Nubie, 1960 à 1968"
+  ],
+  "cap_depart": 270,
+  "angles_reels": false,
+  "aire_reelle_m2": null,
+  // La falaise d'abord. Durées : réglages de jeu, mesurés sur des chantiers complets (docs/conception/abou_simbel.md).
+  "facade": { "largeur": 38, "hauteur": 33, "parvis": 24, "demi_parvis": 24, "abattre_s": 2.4, "sculpter_s": 40, "peindre_s": 12, "colosses": [-13.9, -6.35, 6.35, 13.9] },
+  "regne": { "premiere_annee": 15, "annees": 20, "duree_simulee_s": 4300,
+    "jugement": { "attendu": 35, "dernier_an": 67, "successeurs": [{ "nom": "Mérenptah", "ans": 10 }, { "nom": "Séthi II", "ans": 6 }], "sait": [
+      { "certitude": "discute", "texte": "Le début des travaux est placé, selon les auteurs, entre les premières années du règne et l'an 24. Le jeu suit la fiche du panthéon : de l'an 15 à l'an 35." },
+      { "certitude": "atteste", "texte": "Ramsès II est mort dans la 67e année de son règne." }
+    ] } },
+  "depots_de_fondation": { "nombre": 4, "secondes": 14, "texte": "Avant le premier coup de pic, des offrandes sont enfouies devant la falaise. Le rite est connu pour les temples de l'époque ; ici, son déroulement est supposé." },
+  "incidents": [
+    // L'axe du temple : la question qui commande toutes les autres.
+    { "salle": "facade", "part": 0.004, "visee": true, "delai_s": 150, "titre": "Vers quel matin tourner le temple ?",
+      "texte": "La falaise regarde l'est. En tournant l'axe de quelques degrés, on choisit les deux matins de l'année où le soleil entrera jusqu'au sanctuaire.",
+      "avis": "Dis-moi seulement où planter le cordeau. Après, c'est la montagne qui commande, et elle ne tourne plus.",
+      "ordres": [
+        { "nom": "Le 22 octobre et le 22 février", "matins": "le 22 octobre et le 22 février", "texte": "Un axe à dix degrés au sud de l'est. Le soleil revient quatre mois après la fin de la crue et au milieu des moissons.", "arret_s": 0, "contremaitre": true },
+        { "nom": "Le solstice d'hiver", "matins": "au solstice d'hiver", "texte": "L'axe le plus au sud : un seul rendez-vous, au plus court de l'année. Il faut entailler la falaise de biais, plus profond au nord.", "arret_s": 40, "lenteur": 1.08 },
+        { "nom": "Les équinoxes", "matins": "aux deux équinoxes", "texte": "L'axe plein est, quand le jour égale la nuit. La falaise s'y prête moins : on taille un peu plus au sud.", "arret_s": 25, "lenteur": 1.05 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "L'axe mesuré du temple vise 100,5 degrés : le soleil entre vers le 22 février et le 22 octobre." },
+        { "certitude": "discute", "texte": "Le sens de ces dates : anniversaire et couronnement du roi, début d'une saison, ou simple effet de la falaise. Aucun texte ne le dit." },
+        { "certitude": "hypothese", "texte": "Que l'on ait hésité entre plusieurs matins : les deux autres choix sont imaginés, avec leurs durées." }
+      ] },
+    { "salle": "facade", "part": 0.6, "de": -10.4, "a": -2.4, "degager_s": 120, "titre": "Une fissure dans le deuxième colosse",
+      "texte": "En dégageant les épaules, les tailleurs ont trouvé une fente. Elle traverse le bloc de part en part, juste au-dessus de la ceinture.",
+      "avis": "Le roi tient debout tant que la montagne le veut bien. Celle-là, je l'entends craquer le soir, quand la pierre refroidit.",
+      "ordres": [
+        { "nom": "Sceller la fente au plâtre", "apprend": "enduit", "texte": "On vide la fente, on la bourre de plâtre et d'éclats, on la laisse prendre.", "arret_s": 90, "lenteur": 1.1, "platre": 60, "risque": 0.1 },
+        { "nom": "Tailler au petit ciseau", "apprend": "petit_ciseau", "texte": "Plus de pic près de la fente : seulement de petits éclats, et des mois de patience.", "arret_s": 10, "lenteur": 2, "risque": 0.2, "contremaitre": true },
+        { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes sur l'échafaudage, eux, parlent moins.", "arret_s": 0, "lenteur": 1, "risque": 0.7 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le haut du deuxième colosse est tombé dans l'Antiquité, sans doute lors d'un séisme, et gît toujours à ses pieds." },
+        { "certitude": "hypothese", "texte": "Qu'une fissure se soit montrée dès le chantier. Les ordres, les durées et les dangers sont des réglages du jeu." }
+      ] },
+    { "salle": "C", "part": 0.3, "visee": true, "titre": "L'axe de la grande salle",
+      "texte": "Les terrassiers sont à trente pas de la porte. Le cordeau a pu bouger, et une erreur d'un doigt ici fait un bras au fond de la montagne.",
+      "avis": "Le jour entre encore jusqu'ici. Plus loin, il faudra me croire sur parole.",
+      "ordres": [
+        { "nom": "Attendre l'aube et viser", "texte": "On dégage l'allée et on attend le lever du soleil pour retracer l'axe sur le plafond. La salle s'arrête.", "arret_s": 80, "derive": 0.1 },
+        { "nom": "Retendre le cordeau", "texte": "Une corde de lin tendue depuis la porte, un fil à plomb, et l'on reprend.", "arret_s": 25, "derive": 0.42, "contremaitre": true },
+        { "nom": "Suivre les murs déjà creusés", "texte": "On prolonge ce qui est fait, à l'œil.", "arret_s": 0, "derive": 0.95 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Les Égyptiens savaient tendre un axe au cordeau : le rite de fondation des temples porte ce nom." },
+        { "certitude": "hypothese", "texte": "Les moments où l'on a vérifié l'axe à Abou Simbel, et les écarts possibles." }
+      ] },
+    { "salle": "F", "part": 0.2, "visee": true, "titre": "Les derniers pas du soleil",
+      "texte": "On entame le sanctuaire. Les quatre dieux seront taillés dans le mur du fond : c'est maintenant que leur place se décide.",
+      "avis": "Une porte étroite, puis une autre, puis une autre. Le soleil est comme nous, il n'aime pas les détours.",
+      "ordres": [
+        { "nom": "Renvoyer la lumière par des miroirs", "texte": "Des plaques de cuivre poli, de salle en salle, portent un rayon jusqu'au fond pour marquer l'axe.", "arret_s": 60, "derive": 0.12 },
+        { "nom": "Aligner trois lampes", "texte": "Une lampe dans chaque porte : quand elles se cachent l'une l'autre, on est droit.", "arret_s": 20, "derive": 0.4, "contremaitre": true },
+        { "nom": "Tailler sans attendre", "texte": "Le mur est là, les sculpteurs aussi.", "arret_s": 0, "derive": 0.9 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le soleil éclaire Amon, Ramsès et Rê-Horakhty ; Ptah, dieu lié au monde souterrain, reste presque toujours dans l'ombre." },
+        { "certitude": "hypothese", "texte": "L'éclairage des chantiers souterrains par des miroirs est une idée souvent répétée, sans preuve. Les lampes sont attestées." }
+      ] },
+    { "salle": "C", "etape": "decor", "part": 0.3, "titre": "La bataille de Qadesh",
+      "texte": "Le mur nord attend le grand récit : le camp, le fleuve, les chars, et le roi seul contre tous. Le modèle venu de Thèbes compte plus de mille figures.",
+      "avis": "Mille figures, et chacune a deux mains. Je dis ça pour ceux qui tiennent le ciseau.",
+      "ordres": [
+        { "nom": "Tout graver, puis peindre", "apprend": "relief", "texte": "Les sculpteurs suivent le modèle figure par figure. Les peintres attendent leur tour.", "arret_s": 60, "lenteur": 1.6 },
+        { "nom": "Resserrer la scène", "texte": "On garde le camp, le fleuve et le char du roi. Le récit reste clair, le modèle est moins riche.", "arret_s": 25, "lenteur": 1.2, "contremaitre": true },
+        { "nom": "Peindre sans graver", "texte": "La couleur seule, à plat sur l'enduit. De près, on verra qu'il n'y a rien dessous.", "arret_s": 0, "lenteur": 1, "defaut": "une bataille peinte à plat, sans relief" }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le mur nord de la grande salle porte la bataille de Qadesh, gravée puis peinte, avec plus de mille figures." },
+        { "certitude": "hypothese", "texte": "Que l'on ait hésité. Les ordres et les durées sont des réglages du jeu." }
+      ] }
+  ],
+  "palette": { "fond": "#ead9b0", "style": "ramesside" },
+  "salles": [
+    {"id": "A", "nom": "Allée entre les colosses", "type": "entree", "depuis": "", "cote": "avant", "largeur": 5, "longueur": 12, "hauteur": 3, "descente": 0},
+    {"id": "B", "nom": "Porte du temple", "type": "couloir", "depuis": "A", "cote": "avant", "largeur": 3, "longueur": 3, "hauteur": 6.2, "descente": 0, "porte_largeur": 3, "porte_hauteur": 6.2, "decor": "Ramsès II offre Maât", "cotes": "estime"},
+    {"id": "C", "nom": "Grande salle aux piliers osiriaques", "type": "salle", "depuis": "B", "cote": "avant", "largeur": 16.7, "longueur": 18, "hauteur": 9, "descente": 0, "porte_largeur": 3, "porte_hauteur": 6.2, "piliers": [2, 4], "pilier_cases": 2, "decor": "Bataille de Qadesh, vautours et noms du roi au plafond"},
+    {"id": "D", "nom": "Deuxième salle", "type": "salle", "depuis": "C", "cote": "avant", "largeur": 11, "longueur": 7.7, "hauteur": 6, "descente": 0, "porte_largeur": 3, "porte_hauteur": 4.5, "piliers": [2, 2], "decor": "Ramsès II et Néfertari devant la barque sacrée"},
+    {"id": "E", "nom": "Vestibule", "type": "salle", "depuis": "D", "cote": "avant", "largeur": 11, "longueur": 3, "hauteur": 4.5, "descente": 0, "porte_largeur": 3, "porte_hauteur": 4, "decor": "Offrandes aux dieux", "cotes": "estime"},
+    {"id": "F", "nom": "Sanctuaire", "type": "sanctuaire", "depuis": "E", "cote": "avant", "largeur": 5, "longueur": 7, "hauteur": 4, "descente": 0, "porte_largeur": 3, "porte_hauteur": 3.2, "decor": "Culte de la barque sacrée", "cotes": "estime"},
+    {"id": "Ea", "nom": "Chapelle du sud", "type": "annexe", "depuis": "E", "cote": "avant", "largeur": 3, "longueur": 5, "hauteur": 2.8, "descente": 0, "porte_a": -4, "decalage": -1, "cotes": "estime"},
+    {"id": "Eb", "nom": "Chapelle du nord", "type": "annexe", "depuis": "E", "cote": "avant", "largeur": 3, "longueur": 5, "hauteur": 2.8, "descente": 0, "porte_a": 4, "decalage": 1, "cotes": "estime"},
+    {"id": "Ca", "nom": "Magasin du sud-est", "type": "annexe", "depuis": "C", "cote": "gauche", "largeur": 3, "longueur": 8, "hauteur": 2.8, "descente": 0, "position": 4.5, "decor": "Le roi présente vases et étoffes", "cotes": "estime"},
+    {"id": "Cb", "nom": "Magasin du sud", "type": "annexe", "depuis": "C", "cote": "gauche", "largeur": 3, "longueur": 8, "hauteur": 2.8, "descente": 0, "position": 13.5, "decor": "Le roi présente vases et étoffes", "cotes": "estime"},
+    {"id": "Cc", "nom": "Magasin du nord-est", "type": "annexe", "depuis": "C", "cote": "droite", "largeur": 3, "longueur": 8, "hauteur": 2.8, "descente": 0, "position": 4.5, "decor": "Le roi présente vases et étoffes", "cotes": "estime"},
+    {"id": "Cd", "nom": "Magasin du nord", "type": "annexe", "depuis": "C", "cote": "droite", "largeur": 3, "longueur": 8, "hauteur": 2.8, "descente": 0, "position": 13.5, "decor": "Le roi présente vases et étoffes", "cotes": "estime"},
+    {"id": "Ce", "nom": "Longue salle du sud-ouest", "type": "annexe", "depuis": "C", "cote": "avant", "largeur": 3, "longueur": 9, "hauteur": 2.8, "descente": 0, "porte_a": -8, "decalage": -1, "decor": "Scènes d'offrande", "cotes": "estime"},
+    {"id": "Cf", "nom": "Longue salle du nord-ouest", "type": "annexe", "depuis": "C", "cote": "avant", "largeur": 3, "longueur": 9, "hauteur": 2.8, "descente": 0, "porte_a": 8, "decalage": 1, "decor": "Scènes d'offrande", "cotes": "estime"}
+  ]
+}

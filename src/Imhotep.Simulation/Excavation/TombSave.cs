@@ -10,7 +10,7 @@ namespace Imhotep.Simulation.Excavation;
 /// <summary>Sauvegarde d'un chantier de tombe, dans la même enveloppe vérifiée que <see cref="SaveSystem"/>.</summary>
 public static class TombSave
 {
-    public const int CurrentVersion = 5;
+    public const int CurrentVersion = 6;
     private static readonly byte[] Magic = "IMHV"u8.ToArray();
 
     public static void SaveToFile(TombSimulation sim, string path) => SaveSystem.WriteAtomic(Serialize(sim), path);

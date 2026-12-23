@@ -6,7 +6,8 @@ namespace Imhotep.Game;
 
 /// <summary>
 /// La fin d'un chantier, avant le jugement du roi. Une pyramide : le soir tombe, les équipes fêtent l'ouvrage à son pied, puis la vue recule.
-/// Une tombe : les lampes s'éteignent de la chambre funéraire à l'entrée, et l'équipe se retrouve dehors. Tout dépend du seul temps écoulé :
+/// Une tombe : les lampes s'éteignent de la chambre funéraire à l'entrée, et l'équipe se retrouve dehors.
+/// Un temple : le soleil levant entre jusqu'où l'axe creusé le lui permet, puis éclaire la façade. Tout dépend du seul temps écoulé :
 /// rien n'agit sur la simulation. Un clic, Entrée, Espace ou Échap passe la scène. Capture : « --finale 12 » (instant, en secondes).
 /// </summary>
 public partial class Finale : Node2D
@@ -18,7 +19,7 @@ public partial class Finale : Node2D
     /// <param name="Whole">Position et zoom qui montrent tout l'ouvrage.</param>
     /// <param name="Foot">Pied du monument, en cases du monde ; absent dans une tombe.</param>
     /// <param name="Hidden">Ce point du sol est pris ou caché par une annexe : un feu y luirait au travers.</param>
-    public sealed record Stage(bool Tomb, string Name, string King, IsoCamera Camera, Func<Node2D> Entities, Func<bool> Complete, Func<bool> Busy, Func<bool> Judging,
+    public sealed record Stage(string Kind, string Name, string King, IsoCamera Camera, Func<Node2D> Entities, Func<bool> Complete, Func<bool> Busy, Func<bool> Judging,
         Action<bool> ShowHud, Action Calm, Func<Judgement?> Judge, Func<string> Work, Func<(Vector2 At, float Zoom)> Whole, Func<Rect2>? Foot = null, Func<Vector2, bool>? Hidden = null);
 
     private const float TitleSeconds = 8, DawnAfter = 5, DawnSeconds = 5;
@@ -44,7 +45,7 @@ public partial class Finale : Node2D
     /// <summary>« , 24 ans de travaux », du premier jour du chantier à aujourd'hui.</summary>
     public static string Span(Simulation.Supply.SupplyState? supply) => supply == null ? "" : (int)Math.Round(supply.Days / 365.0) is var years and > 1 ? $", {years} ans de travaux" : ", un an de travaux";
 
-    public void Init(Stage stage) => (_stage, _end) = (stage, Moments.Book.EndingFor(stage.Tomb));
+    public void Init(Stage stage) => (_stage, _end) = (stage, Moments.Book.EndingFor(stage.Kind));
 
     /// <summary>Un chantier rouvert déjà fini ne rejoue pas sa fin.</summary>
     public void Skip() => _seen = true;
@@ -76,7 +77,7 @@ public partial class Finale : Node2D
         _stage.Camera.UserControl = false;
         _from = (_stage.Camera.Position, _stage.Camera.Zoom.X);
         AddChild(_scene = new Node2D());
-        _play = _stage.Tomb ? LampsOut() : Evening();
+        _play = _stage.Kind switch { SiteMoments.Tomb => LampsOut(), SiteMoments.Temple => Sunrise(), _ => Evening() };
         Write();
         Show(age);
     }
@@ -131,7 +132,7 @@ public partial class Finale : Node2D
         float each = (_end.Seconds - TitleSeconds) / _end.Lines.Count;
         int k = Math.Min((int)(age / each), _end.Lines.Count - 1);
         float t = age - k * each;
-        _line.Text = _end.Lines[k];
+        _line.Text = _stage.Kind == SiteMoments.Temple ? string.Format(_end.Lines[k], Capital(_tomb.Sim.Mornings ?? "ce matin"), Sunlit(_tomb.Sim.LitStatues)) : _end.Lines[k];
         _line.Modulate = new Color(1, 1, 1, Math.Min(Smooth(t - 0.6f, 0.9f), 1 - Smooth(t - each + 1.1f, 0.9f)));
         _title.Modulate = new Color(1, 1, 1, Smooth(age - (_end.Seconds - TitleSeconds) - 0.4f, 1.4f));
     }
@@ -210,7 +211,7 @@ public partial class Finale : Node2D
     private Action<float, float> Gathering(Vector2 fire, int men, float ring, int seed, Func<Vector2, (Vector2 Ground, float Lift)> place)
     {
         // Devant une tombe que l'on vient de fermer, personne ne lève les bras.
-        string[] doing = _stage.Tomb ? new[] { "ouvrier_eat", "peintre_stand", "contremaitre_stand", "ouvrier_idle", "tailleur_stand", "ouvrier_eat", "sculpteur_stand" }
+        string[] doing = _stage.Kind == SiteMoments.Tomb ? new[] { "ouvrier_eat", "peintre_stand", "contremaitre_stand", "ouvrier_idle", "tailleur_stand", "ouvrier_eat", "sculpteur_stand" }
             : new[] { "ouvrier_celebrate", "ouvrier_eat", "ouvrier_idle", "ouvrier_celebrate", "ouvrier_eat", "contremaitre_stand", "ouvrier_celebrate", "porteur_stand" };
         var add = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
         var (ground, high) = place(fire);
@@ -339,6 +340,99 @@ public partial class Finale : Node2D
             night.SetShaderParameter("temps", _time);
             night.SetShaderParameter("penombre", Smooth(age, 2.5f) * shown);
             team(shown * Smooth(age - 1, 2), 1);
+        };
+    }
+
+    // ------------------------------------------------------------------ un temple
+
+    private static string Capital(string s) => char.ToUpper(s[0]) + s[1..];
+    private static string Sunlit(int statues) => statues switch
+    {
+        3 => "Amon, Ramsès et Rê s'éclairent. Ptah reste dans l'ombre, où est sa place.",
+        2 => "Deux dieux s'éclairent. Le rayon frôle le troisième et glisse sur le mur.",
+        1 => "Un seul dieu reçoit le jour. L'axe a dévié, quelque part sous la montagne.",
+        _ => "Le rayon se perd contre une porte. Dans le sanctuaire, il fait encore nuit.",
+    };
+
+    /// <summary>Bandes de lumière au sol, refaites à chaque image.</summary>
+    private sealed partial class Beam : Node2D
+    {
+        public Action<Beam> Paint = _ => { };
+        public override void _Draw() => Paint(this);
+    }
+
+    private Action<float, float> Sunrise()
+    {
+        const int most = 48; // MAX de lampes.gdshader
+        var (sim, view) = (_tomb.Sim, _tomb.View);
+        var plan = sim.Plan;
+        var front = view.Facade!;
+        _tomb.ShowInside(false);
+        var whole = _stage.Whole();
+        _tomb.ShowInside(true);
+        if (_age > 1) front.Jump(); // capture prise en cours de scène
+        bool outside = false;
+        _tomb.HideFolk((_, _, _) => !outside);
+        Gone = () => _tomb.HideFolk(null);
+
+        var (veil, night) = Veil("lampes");
+        var (sky, dawn) = Veil("couchant");
+        var add = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
+        // Le rayon suit l'axe, du parvis au mur du fond ; son bord se décale quand l'axe creusé dévie, et une porte finit par l'arrêter.
+        int lit = sim.LitStatues, side = sim.AxisDrift >= 0 ? 1 : -1;
+        float deep = plan.RoomCells[plan.BurialRoom].Min(k => plan.Cells[k].Y) + 0.9f, start = plan.FacadeAt.Y + 13, sill = plan.RoomCells[plan.BurialRoom].Max(k => plan.Cells[k].Y) + 1.4f;
+        float end = lit == 0 ? sill : deep, veer = lit switch { 3 => 0, 2 => 0.5f, 1 => 0.95f, _ => 1.3f } * side;
+        float axis = plan.FacadeAt.X;
+        float X(float y) => axis + veer * Mathf.Clamp((start - y) / (start - deep), 0, 1);
+        // Ptah est au sud, à gauche de qui entre ; puis Amon, le roi et Rê-Horakhty.
+        int[] gods = (lit, side) switch { (3, _) => new[] { 1, 2, 3 }, (2, 1) => new[] { 2, 3 }, (2, _) => new[] { 1, 2 }, (1, 1) => new[] { 3 }, (1, _) => new[] { 1 }, _ => Array.Empty<int>() };
+        var halos = gods.Select(g => Prop(new Sprite2D { Texture = TombArt.Glow(), Material = add, Position = Iso.ToScreen(axis + (g - 1.5f) * 1.15f, deep) - new Vector2(0, 1.2f * TombRenderer.DepthPx), Scale = new Vector2(0.85f, 1.35f) })).ToList();
+        float reach = start;
+        float shine = 0;
+        var beam = Prop(new Beam { Material = add });
+        beam.Paint = d =>
+        {
+            if (shine <= 0.01f || start - reach < 0.2f) return;
+            // Trois nappes, de la plus large à la plus vive : le bord du rayon reste doux.
+            foreach (var (half, force) in new[] { (1.5f, 0.10f), (1.1f, 0.14f), (0.65f, 0.18f) })
+            {
+                var far = new Color(1, 0.78f, 0.42f, force * shine);
+                var near = new Color(1, 0.86f, 0.55f, force * 1.5f * shine);
+                d.DrawPolygon(new[] { Iso.ToScreen(X(start) - half, start), Iso.ToScreen(X(start) + half, start), Iso.ToScreen(X(reach) + half, reach), Iso.ToScreen(X(reach) - half, reach) }, new[] { near, near, far, far });
+            }
+        };
+        float zoom = Math.Max(whole.Zoom, _stage.Camera.Fitted(0.5f)), total = _end.Seconds, reveal = total - TitleSeconds - 2, enter = 6, walk = reveal - enter - 6;
+        Vector2 On(float y) => Iso.ToScreen(axis, y);
+        var gate = plan.FacadeAt.Y + 2;
+        return (age, shown) =>
+        {
+            float gone = Smooth(age - enter, walk);
+            reach = Mathf.Lerp(start, end, gone);
+            outside = age >= reveal;
+            shine = Smooth(age - enter + 1, 2) * (1 - Smooth(age - reveal + 0.6f, 1.2f)) * shown;
+            beam.QueueRedraw();
+            if (front.Cut == outside && Playing) _tomb.ShowInside(!outside);
+            if (Playing)
+            {
+                var sanctuary = (At: On(deep + 2) - new Vector2(0, 60), Zoom: zoom * 1.35f);
+                var door = (At: On(gate), Zoom: zoom);
+                if (age < 3) Look(_from, sanctuary, Smooth(age, 3));
+                else if (age < enter + 0.5f) Look(sanctuary, door, Smooth(age - 3, enter - 2.5f));
+                else if (!outside) Look(door, sanctuary, Smooth(age - enter - 0.5f, walk + 1));
+                else Look(sanctuary, whole, Smooth(age - reveal, 6));
+            }
+            Cover(veil, sky);
+            for (int k = 0; k < halos.Count; k++) halos[k].Modulate = new Color(1, 0.82f, 0.5f, 0.8f * shine * Smooth(age - enter - walk + 0.4f - k * 0.9f, 1.6f));
+            // La lumière rend ses couleurs à ce qu'elle touche ; au fond, une seule lampe veille devant les dieux.
+            var lamps = new List<Vector3> { new(On(deep + 3).X, On(deep + 3).Y, 300) };
+            for (float y = start; y > reach && lamps.Count < most; y -= 1.6f) lamps.Add(new Vector3(Iso.ToScreen(X(y), y).X, Iso.ToScreen(X(y), y).Y, 330 * Mathf.Sqrt(shine)));
+            int count = lamps.Count;
+            while (lamps.Count < most) lamps.Add(Vector3.Zero);
+            night.SetShaderParameter("lampes", lamps.ToArray());
+            night.SetShaderParameter("nombre", count);
+            night.SetShaderParameter("temps", _time);
+            night.SetShaderParameter("penombre", Smooth(age, 2.5f) * (1 - Smooth(age - reveal, 3.5f)) * shown);
+            dawn.SetShaderParameter("soir", 0.5f * Smooth(age - reveal + 1, 1) * (1 - 0.6f * Smooth(age - reveal - 1, 7)) * shown);
         };
     }
 }

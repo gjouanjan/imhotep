@@ -38,6 +38,12 @@ public class TombDecisionTests
                 Assert.All(i.Orders, o => Assert.True(o.Fault != null || o.HaltSeconds > 0 || o.Slowness > 1f, $"{id}, {o.Name} : bien faire a un prix"));
                 continue;
             }
+            if (i.Aim)
+            {
+                // Un temple : la visée la plus droite coûte du temps, la plus rapide écarte l'axe.
+                if (i.Orders.Any(o => o.Drift > 0)) Assert.Equal(i.Orders.OrderBy(o => o.Drift), i.Orders.OrderByDescending(o => o.HaltSeconds));
+                continue;
+            }
             // Aucun ordre ne domine les autres : le plus sûr coûte toujours quelque chose.
             var safest = i.Orders.MinBy(o => o.Risk)!;
             Assert.True(safest.HaltSeconds > 0 || safest.Slowness > 1.5f || safest.Plaster > 0, i.Room);
