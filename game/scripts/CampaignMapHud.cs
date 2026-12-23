@@ -217,7 +217,7 @@ public partial class CampaignMapHud : CanvasLayer
             _eras[era.Id].Show(all.Count(m => progress.IsCompleted(m.Id)), all.Count, open, _map.EraFilter == era.Id);
         }
         int n = progress.Completed.Count, ready = _map.Definition.Monuments.Count(m => CampaignSession.IsPlayable(m.Id));
-        _progress.Text = $"{n} monument{(n > 1 ? "s" : "")} achevé{(n > 1 ? "s" : "")} sur {ready} jouables, {_map.Definition.Monuments.Count} à terme";
+        _progress.Text = $"{CampaignSession.Foremen.TitleOf(progress)}  ·  {n} monument{(n > 1 ? "s" : "")} achevé{(n > 1 ? "s" : "")} sur {ready} jouables, {_map.Definition.Monuments.Count} à terme";
     }
 
     public void Announce(string text)
@@ -274,6 +274,8 @@ public partial class CampaignMapHud : CanvasLayer
         ShowMonument(first);
     }
 
+    private string LedBy(string id) => CampaignSession.Foremen.Houses.Find(h => h.Id == _map.Progress.ForemanOf(id)) is { } house ? $" Avec la {char.ToLower(house.Name[0])}{house.Name[1..]}." : "";
+
     private void ShowMonument(CampaignMonument m)
     {
         _chosen = m.Id;
@@ -285,7 +287,7 @@ public partial class CampaignMapHud : CanvasLayer
         var state = _map.Progress.StateOf(m.Id) is var s && s == MonumentState.Locked && !playable ? MonumentState.ComingSoon : s;
         (_status.Text, var color) = state switch
         {
-            MonumentState.Completed => (_map.Progress.JudgementOf(m.Id)?.Summary ?? "Monument achevé.", MapStyle.Green),
+            MonumentState.Completed => ((_map.Progress.JudgementOf(m.Id)?.Summary ?? "Monument achevé.") + LedBy(m.Id), MapStyle.Green),
             MonumentState.Available => ("Chantier ouvert.", MapStyle.Green),
             MonumentState.ComingSoon => ("Ce chantier arrivera dans une prochaine version.", MapStyle.Faded),
             _ => ("À achever avant : " + string.Join(", ", _map.Progress.MissingFor(m.Id).Select(i => _map.Definition.Monument(i).Name)) + ".", MapStyle.Red),

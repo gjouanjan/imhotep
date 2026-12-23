@@ -109,7 +109,7 @@ public sealed partial class Simulation
         // La corde cède quelque part au-dessus du tiers de la montée ; plus bas, le traîneau n'a pas d'élan.
         float at = layer * (0.35f + 0.5f * Fate(b, 2));
         if (layer < 2 || sl.PrevZ[s] >= at || sl.Z[s] < at) return;
-        if (Fate(b, 1) >= RopeBreakChance(new RampDesign(Site.RampRun, Site.BandWidth, layer, 1f), Site.Design.Posts) * TiredRope(s)) return;
+        if (Fate(b, 1) >= RopeBreakChance(new RampDesign(Site.RampRun, Site.BandWidth, layer, 1f), Site.Design.Posts) * Led("cordes") * TiredRope(s)) return;
         sl.Timer[s] = SiteTime(HeldSiteSeconds);
         Blocks.Quality[b] = (byte)(Blocks.Quality[b] / 2);
         Register.Add(new SiteEvent(SiteEventKind.RopeBroken, Tick, b, Hurt(Role.Hauler, 1 + (int)(Fate(b, 3) * 3f))));
@@ -120,7 +120,7 @@ public sealed partial class Simulation
     {
         int n = 0;
         while (n < count && RequestRoleChange(role, Role.Reserve)) n++;
-        for (int k = 0; k < n; k++) _healing.Add((Tick + (long)(SiteTime(HealingSiteSeconds) * Config.TickRate), role));
+        for (int k = 0; k < n; k++) _healing.Add((Tick + (long)(SiteTime(HealingSiteSeconds) * Led("guerison") * Config.TickRate), role));
         return n;
     }
 

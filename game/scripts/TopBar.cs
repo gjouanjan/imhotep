@@ -10,6 +10,7 @@ public partial class TopBar : CanvasLayer
 {
     public const int Height = 46;
 
+    private readonly List<(Label Label, string Tip, Func<string> More)> _tips = new();
     private readonly List<(Label Label, Func<string> Value)> _stocks = new();
     private readonly HBoxContainer _left, _right;
     private readonly Label _reign, _time;
@@ -116,12 +117,14 @@ public partial class TopBar : CanvasLayer
         return m.Pharaoh.Length == 0 ? CampaignSession.DateOf(m) : $"{CampaignSession.DateOf(m)} - {ReignOf(m.Pharaoh)}";
     }
 
-    public void AddStock(string icon, string tip, Func<string> value)
+    /// <param name="more">Suite de l'info-bulle, relue pendant la partie.</param>
+    public void AddStock(string icon, string tip, Func<string> value, Func<string>? more = null)
     {
         var l = Value(_left, icon);
         l.TooltipText = tip;
         l.GetParent().GetParent<Control>().TooltipText = tip;
         _stocks.Add((l, value));
+        if (more != null) _tips.Add((l, tip, more));
     }
 
     /// <param name="speeds">Vitesses proposées, dans l'ordre des touches 1, 2, 3...</param>
@@ -185,6 +188,7 @@ public partial class TopBar : CanvasLayer
         _refresh = 0.2;
         Mark();
         foreach (var (l, v) in _stocks) l.Text = v();
+        foreach (var (l, tip, more) in _tips) l.TooltipText = l.GetParent().GetParent<Control>().TooltipText = tip + more();
     }
 
     /// <summary>Temps de jeu, « 12 min 40 s » ou « 1 h 05 min ».</summary>

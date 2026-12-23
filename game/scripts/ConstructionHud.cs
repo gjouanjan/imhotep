@@ -91,7 +91,7 @@ public partial class ConstructionHud : CanvasLayer
         }
         if (_main.Sim.Supply == null) _top.AddStock("stock_rubble_1x1_lvl3", "Paniers de gravats pour la rampe", () => _main.Sim.Site.Rubble.ToString());
         if (_main.Sim.Supply == null) _top.AddStock("sledge_empty", "Traîneaux en mission", () => $"{Enumerable.Range(0, _main.Sim.Sledges.Count).Count(k => _main.Sim.Sledges.Job[k] != SledgeJob.None)} / {_main.Sim.Sledges.Count}");
-        _top.AddStock("ouvriers", "Ouvriers affectés à un métier, sur l'ensemble du chantier", () => $"{_main.Sim.Workers.Count - _main.Sim.CountRole(Role.Reserve)} / {_main.Sim.Workers.Count}");
+        _top.AddStock("ouvriers", "Ouvriers affectés à un métier, sur l'ensemble du chantier", () => $"{_main.Sim.Workers.Count - _main.Sim.CountRole(Role.Reserve)} / {_main.Sim.Workers.Count}", () => ForemanScreen.Tip(_main.Sim.Foreman));
         _top.SetClock(() => _main.Sim.Date?.MonthText ?? TopBar.Duration(_main.Sim.SiteSeconds), _main.Sim.SpeedLevels, () => _main.Sim.Speed, v => _main.Sim.Speed = v);
 
         _top.ClockTip = () => $"{(_main.Sim.Date is { } d ? $"{d.SeasonName} : {d.SeasonText}. Jour {d.Day}.\n" : "")}Durée du chantier : {TopBar.Duration(_main.Sim.SiteSeconds)}";

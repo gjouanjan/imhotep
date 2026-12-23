@@ -126,7 +126,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (campaignId != null)
         {
             var back = new CampaignReturn { Name = "RetourCarte" };
-            back.Init(campaignId, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
+            back.Init(campaignId, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => (Sim.Foreman?.House, Learnt()), () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
             AddChild(back);
         }
         if (Sim.Config.Monument.Ramp.Choices != null)
@@ -154,7 +154,16 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(this, args);
         AddChild(_knowledge);
+        // Un chantier neuf de la campagne choisit d'abord son contremaître. « --contremaitre » : le même écran, pour les captures.
+        if (saved == null && (campaignId != null || args.ContainsKey("contremaitre")))
+        {
+            var helped = Sim.Skills?.Inherit(CampaignSession.Progress.Skills) ?? new();
+            string carried = helped.Count == 0 ? "" : "Tes hommes n'arrivent pas les mains vides. Déjà en partie appris : " + string.Join(", ", helped.Select(k => Sim.Skills!.Catalogue.Skills[k].Name.ToLower())) + ".";
+            _foreman = new ForemanScreen { Name = "Contremaître" };
+            _foreman.Init(false, carried, () => _knowledge.Reading, v => Sim.Speed = v, man => Sim.Lead(man));
+        }
         AddTutorial(args);
+        if (_foreman != null) AddChild(_foreman);
         Loading.At(1);
 
         if (args.TryGetValue("focus", out var focus))
@@ -495,7 +504,10 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     private bool _playerDecides;
     internal bool HudShown => _construction.Visible;
     /// <summary>Un autre écran retient déjà le joueur.</summary>
-    internal bool Occupied => _tutorial.Touring || _workshop != null || _tools.SkillsOpen || _knowledge.Reading
+    private ForemanScreen? _foreman;
+    private bool ChoosingForeman => IsInstanceValid(_foreman);
+    private IEnumerable<string> Learnt() => Sim.Skills is { } s ? s.Catalogue.Skills.Where((_, k) => s.Has(k)).Select(d => d.Id) : Array.Empty<string>();
+    internal bool Occupied => ChoosingForeman || _tutorial.Touring || _workshop != null || _tools.SkillsOpen || _knowledge.Reading
         || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true };
 
     private WorkshopScreen? _workshop;

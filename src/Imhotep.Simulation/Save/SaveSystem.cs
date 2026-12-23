@@ -31,7 +31,7 @@ public sealed class SaveCorruptedException : Exception
 /// </summary>
 public static class SaveSystem
 {
-    public const int CurrentVersion = 12;
+    public const int CurrentVersion = 13;
     private static readonly byte[] Magic = "IMHT"u8.ToArray();
 
     // ------------------------------------------------------------------ API fichier
@@ -231,6 +231,7 @@ public static class SaveSystem
         sim.Supply?.Write(w);
         sim.WriteTraffic(w); // version 10 : passages réservés et patience des attelages
         sim.WriteGroundwork(w); // version 12 : terrain, puits et caveau
+        w.Write(sim.Foreman?.ToJson() ?? ""); // version 13
     }
 
     private static Simulation ReadState(BinaryReader r, int version)
@@ -354,6 +355,7 @@ public static class SaveSystem
         if (version >= 6 && r.ReadBoolean()) sim.Supply = SupplyState.Read(r);
         if (version >= 10) sim.ReadTraffic(r);
         if (version >= 12) sim.ReadGroundwork(r); // le monument d'une partie plus ancienne ne prévoit pas ces travaux
+        if (version >= 13) sim.RestoreForeman(Campaign.Foreman.FromJson(r.ReadString()));
 
         sim.AfterLoad(pathsRestored: version >= 3, reroute: version < 4);
         return sim;

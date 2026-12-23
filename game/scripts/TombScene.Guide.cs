@@ -18,7 +18,7 @@ public partial class TombScene
             "acheve" => Sim.IsComplete && !Judging && CampaignSession.CurrentMonument != null,
             _ => false,
         },
-        Covered = () => _knowledge.Reading,
+        Covered = () => ChoosingForeman || _knowledge.Reading,
         Speed = () => Sim.Speed, SetSpeed = v => Sim.Speed = v,
     }, args);
 }

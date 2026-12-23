@@ -89,12 +89,12 @@ public partial class RockScreen : CanvasLayer
         row.AddChild(right);
         void Line(string text, Color color) => TombUi.Label(right, 16, text, color: color).HorizontalAlignment = HorizontalAlignment.Right;
         var price = new List<string>();
-        if (order.HaltSeconds > 0) price.Add($"arrêt de {Span(order.HaltSeconds)}");
+        if (order.HaltSeconds > 0) price.Add($"arrêt de {Span(_scene.Sim.HaltOf(order))}");
         if (order.Slowness >= 1.5f) price.Add("creuse bien plus lentement");
         else if (order.Slowness > 1.2f) price.Add("creuse plus lentement");
         if (order.Plaster > 0) price.Add($"{order.Plaster} de plâtre");
         foreach (string p in price.DefaultIfEmpty("aucun retard")) Line(p, TombUi.Soft);
-        var (danger, bad) = Danger(order.Risk);
+        var (danger, bad) = Danger(_scene.Sim.RiskOf(order));
         Line(danger, bad ? TombUi.Alert : TombUi.Soft);
         Text(_box, order.Text, TombUi.Soft, size: 15);
     }
