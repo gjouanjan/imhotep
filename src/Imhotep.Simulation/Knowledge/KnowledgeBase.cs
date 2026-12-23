@@ -29,6 +29,8 @@ public sealed class KnowledgeBase
     public List<Person> People { get; private set; } = new();
     public List<Family> Families { get; private set; } = new();
     public List<ArchiveImage> Images { get; private set; } = new();
+    /// <summary>Récits qui s'ouvrent quand le chantier rejoint un fait historique.</summary>
+    public List<Story> Stories { get; private set; } = new();
     public Dictionary<string, MonumentSheet> Sheets { get; } = new();
 
     private Dictionary<string, CatalogueEntry> _entries = new();
@@ -38,6 +40,7 @@ public sealed class KnowledgeBase
     public CatalogueEntry? Entry(string id) => _entries.GetValueOrDefault(id);
     public Person? Person(string id) => _people.GetValueOrDefault(id);
     public ArchiveImage? Image(string id) => _images.GetValueOrDefault(id);
+    public Story? Story(string id) => Stories.Find(s => s.Id == id);
     public MonumentSheet? Sheet(string id) => Sheets.GetValueOrDefault(id);
 
     /// <summary>Monuments dont l'achèvement révèle ce personnage, dans l'ordre chronologique.</summary>
@@ -61,6 +64,7 @@ public sealed class KnowledgeBase
             People = Parse<List<Person>>(read, "personnages.json"),
             Families = Parse<List<Family>>(read, "familles.json"),
             Images = Parse<List<ArchiveImage>>(read, "images.json"),
+            Stories = Parse<List<Story>>(read, "recits.json"),
         };
         foreach (var m in kb.Catalogue.Where(m => m.HasSheet))
             kb.Sheets[m.Id] = Parse<MonumentSheet>(read, $"monuments/{m.Id}.json");
@@ -136,6 +140,15 @@ public sealed class KnowledgeBase
             if (!AllowedLicences.Contains(i.Licence)) e.Add($"image « {i.Id} » : licence « {i.Licence} » non autorisée.");
             if (i.File.Length == 0 || i.Author.Length == 0 || i.Title.Length == 0 || !i.Source.StartsWith("https://"))
                 e.Add($"image « {i.Id} » : fichier, titre, auteur et adresse de la source sont obligatoires.");
+        }
+        Unique(Stories.Select(s => s.Id), "récits");
+        foreach (var s in Stories)
+        {
+            if (s.Title.Length == 0 || s.Hook.Length == 0 || s.Steps.Count == 0) e.Add($"récit « {s.Id} » : titre, accroche et étapes sont obligatoires.");
+            if (s.Knowledge.Count == 0 || s.Sources.Count == 0) e.Add($"récit « {s.Id} » : au moins un point de certitude et une source.");
+            foreach (var k in s.Knowledge) Certain(k.Certainty, $"récit « {s.Id} »");
+            if (!images.Contains(s.Image)) e.Add($"récit « {s.Id} » : image « {s.Image} » absente de images.json.");
+            foreach (var id in s.Monuments.Where(id => !Catalogue.Any(m => m.Id == id))) e.Add($"récit « {s.Id} » : monument « {id} » inconnu.");
         }
         foreach (var (id, s) in Sheets)
         {
@@ -240,6 +253,28 @@ public sealed class ArchiveImage
     [JsonPropertyName("date")] public string Date { get; set; } = "";
     [JsonPropertyName("source")] public string Source { get; set; } = "";
     [JsonPropertyName("licence")] public string Licence { get; set; } = "";
+}
+
+/// <summary>Un fait historique raconté au moment où le joueur le vit, puis relu dans la fiche des monuments liés.</summary>
+public sealed class Story
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("titre")] public string Title { get; set; } = "";
+    [JsonPropertyName("date")] public string Date { get; set; } = "";
+    [JsonPropertyName("accroche")] public string Hook { get; set; } = "";
+    [JsonPropertyName("etapes")] public List<Step> Steps { get; set; } = new();
+    [JsonPropertyName("certitudes")] public List<MonumentSheet.KnowledgePoint> Knowledge { get; set; } = new();
+    [JsonPropertyName("image")] public string Image { get; set; } = "";
+    /// <summary>Ce que l'image montre du récit ; son titre, son auteur et sa licence viennent de images.json.</summary>
+    [JsonPropertyName("legende")] public string Caption { get; set; } = "";
+    [JsonPropertyName("monuments")] public List<string> Monuments { get; set; } = new();
+    [JsonPropertyName("sources")] public List<string> Sources { get; set; } = new();
+
+    public sealed class Step
+    {
+        [JsonPropertyName("date")] public string Date { get; set; } = "";
+        [JsonPropertyName("texte")] public string Text { get; set; } = "";
+    }
 }
 
 public sealed class MonumentSheet

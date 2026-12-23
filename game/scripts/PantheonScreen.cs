@@ -11,6 +11,8 @@ namespace Imhotep.Game;
 public partial class PantheonScreen : Control
 {
     public Action? Closed;
+    /// <summary>Un récit est choisi dans une fiche.</summary>
+    public Action<string>? StoryChosen;
 
     private KnowledgeBase _kb = null!;
     private PantheonProgress _progress = null!;
@@ -304,6 +306,7 @@ public partial class PantheonScreen : Control
     private void OnLink(Variant meta)
     {
         var parts = meta.AsString().Split(':');
+        if (parts[0] == "recit") { StoryChosen?.Invoke(parts[1]); return; }
         if (parts[0] == "monument") { Go("monuments", parts[1]); _sheetScroll.ScrollVertical = 0; return; }
         Go("familles", _kb.Families.First(f => f.Cells.ContainsKey(parts[1])).Id);
         _tree.Selected = parts[1];
@@ -390,6 +393,8 @@ public partial class PantheonScreen : Control
         }
         Milestones("Sa découverte", s.Discovery);
         Milestones("Son histoire", s.History);
+        foreach (var story in _kb.Stories.Where(x => x.Monuments.Contains(m.Id)))
+            t.Append($"[url=recit:{story.Id}]{Color(KnowledgeTheme.GoldDark, $"[b]Lire le récit : {Esc(story.Title)}[/b]")}[/url]\n\n");
         t.Append(KnowledgeTheme.Heading("Ce que l'on sait vraiment")).Append('\n');
         foreach (var k in s.Knowledge) t.Append($"{Color(KnowledgeTheme.CertaintyColor(k.Certainty), $"[b]{KnowledgeTheme.CertaintyLabel(k.Certainty)}.[/b]")} {Esc(k.Text)}\n");
         t.Append('\n').Append(KnowledgeTheme.Heading("Personnages")).Append('\n').Append(string.Join(", ", m.People.Select(PersonLink))).Append("\n\n");

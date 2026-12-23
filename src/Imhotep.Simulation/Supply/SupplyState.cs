@@ -4,7 +4,8 @@ namespace Imhotep.Simulation.Supply;
 public enum RationLevel : byte { Lean = 0, Ordinary = 1, Generous = 2 }
 
 /// <summary>Annonce à montrer au joueur.</summary>
-public readonly record struct SupplyNews(string Title, string Text, bool Bad);
+/// <param name="Story">Récit historique à ouvrir avec l'annonce (data/savoir/recits.json), ou null.</param>
+public readonly record struct SupplyNews(string Title, string Text, bool Bad, string? Story = null);
 
 /// <summary>Ce que reçoit un homme et comment le grain lui arrive : ce n'est pas pareil sous Djéser et à Deir el-Médina.</summary>
 public sealed record Diet
