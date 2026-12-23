@@ -133,12 +133,19 @@ public static class CampaignSession
         }
     }
 
-    public static void MarkCompleted(string id, Simulation.Judgement? judgement)
+    private static ForemanBook? _foremen;
+    /// <summary>Maisons de contremaîtres et titres du bâtisseur.</summary>
+    public static ForemanBook Foremen => _foremen ??= ForemanBook.FromJson(Godot.FileAccess.GetFileAsString("res://data/contremaitres.json"));
+
+    /// <param name="house">Maison du contremaître qui a mené le chantier, ou null.</param>
+    /// <param name="skills">Savoir-faire acquis à la fin du chantier.</param>
+    public static void MarkCompleted(string id, Simulation.Judgement? judgement, string? house, IEnumerable<string> skills)
     {
         if (Progress.StateOf(id) == MonumentState.Locked) return; // essayé hors campagne : rien à enregistrer
         bool first = Progress.Complete(id), judged = judgement != null && Progress.Judge(id, judgement);
         if (first) JustCompleted = id;
-        if (first || judged) Progress.SaveToFile(ProgressPath);
+        bool learnt = Progress.Remember(id, house, skills);
+        if (first || judged || learnt) Progress.SaveToFile(ProgressPath);
     }
 
     /// <summary>La Vallée des Rois, d'où s'ouvrent les tombes.</summary>

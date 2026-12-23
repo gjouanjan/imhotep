@@ -42,7 +42,7 @@ public sealed partial class Simulation
     public int CoursesAbove(int course) => Plan.Stages[Plan.Courses[course].Stage].Count - 1 - Plan.Courses[course].Layer;
 
     /// <summary>Chance qu'une assise achevée maintenant ait un défaut.</summary>
-    public float FlawChance => Config.Monument.Flaws is { } def ? def.Chance + def.TiredChance * AverageFatigue : 0f;
+    public float FlawChance => Config.Monument.Flaws is { } def ? (def.Chance + def.TiredChance * AverageFatigue) * Led("malfacon") : 0f;
 
     /// <summary>Blocs à reprendre pour cet ordre, du coin qui s'enfonce vers le milieu de l'assise.</summary>
     public List<int> FlawZone(int course, FlawOrder order) => order == FlawOrder.Silence ? new() : Corner(course, course, Recipe(order)[0]);

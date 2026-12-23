@@ -17,7 +17,7 @@ public partial class Main
     {
         Tour = "pyramide", Monument = Sim.Plan.Definition.Id, Camera = Camera, Is = GuideIs, Open = GuideOpen,
         Look = (place, zoom) => { Camera.TargetZoom = Camera.Fitted(zoom); Look(PlaceOf(place)); },
-        Covered = () => _workshop != null || _tools.SkillsOpen || _knowledge.Reading,
+        Covered = () => ChoosingForeman || _workshop != null || _tools.SkillsOpen || _knowledge.Reading,
         Speed = () => Sim.Speed, SetSpeed = v => Sim.Speed = v,
     }, args);
 

@@ -14,8 +14,23 @@ public sealed partial class Simulation
     /// <summary>Durée d'un tâtonnement complet, en secondes : une phase verrouillée finit toujours par s'ouvrir.</summary>
     public const float GropingSeconds = 150f;
 
+    /// <summary>Contremaître choisi au début du chantier, ou null : le chantier se mène alors sans lui.</summary>
+    public Campaign.Foreman? Foreman { get; private set; }
+
+    /// <summary>Place un contremaître à la tête du chantier, une fois pour toutes, avant la première heure de travail.</summary>
+    public bool Lead(Campaign.Foreman foreman)
+    {
+        if (Foreman != null || Tick > 0) return false;
+        Foreman = foreman;
+        return true;
+    }
+
+    internal void RestoreForeman(Campaign.Foreman? foreman) => Foreman = foreman;
+
     private float Boost(string effect) => Skills?.Boost(effect) ?? 1f;
-    private int QualityBonus => Skills == null ? 0 : (int)Skills.Boost("qualite");
+    /// <summary>Talent de la maison qui mène le chantier ; 1 sans contremaître.</summary>
+    private float Led(string effect) => Foreman?.Factor(effect) ?? 1f;
+    private int QualityBonus => (int)((Skills?.Boost("qualite") ?? 0f) + 255f * (Led("qualite") - 1f));
 
     /// <summary>Centre de l'aire d'essai, entre l'atelier des tailleurs et l'entrepôt.</summary>
     public (float X, float Y) TrialGround => (Site.EntryX - 10f, Site.EntryY - 1.5f);

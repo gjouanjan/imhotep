@@ -36,6 +36,24 @@ public sealed partial class TombSimulation
     private List<TombDefinition.IncidentDef> Incidents => Config.Tomb.Incidents ?? NoIncidents;
     private static readonly List<TombDefinition.IncidentDef> NoIncidents = new();
 
+    /// <summary>Contremaître choisi au début du chantier, ou null.</summary>
+    public Campaign.Foreman? Foreman { get; private set; }
+
+    /// <summary>Place un contremaître à la tête du chantier, une fois pour toutes, avant la première heure de travail.</summary>
+    public bool Lead(Campaign.Foreman foreman)
+    {
+        if (Foreman != null || Tick > 0) return false;
+        Foreman = foreman;
+        return true;
+    }
+
+    private float Led(string effect) => Foreman?.Factor(effect) ?? 1f;
+    /// <summary>Chance que le plafond tombe après cet ordre, avec ce contremaître.</summary>
+    public float RiskOf(TombDefinition.RockOrderDef order) => order.Risk * Led("danger");
+
+    /// <summary>Arrêt du front que demande cet ordre, en secondes de simulation, avec ce contremaître.</summary>
+    public float HaltOf(TombDefinition.RockOrderDef order) => order.HaltSeconds * Led("arret");
+
     /// <summary>Incident qui attend un ordre, ou -1.</summary>
     public int RockWaiting => Array.FindIndex(_rocks, r => r.State == RockState.Waiting);
     public RockState RockOf(int incident) => _rocks[incident].State;
@@ -70,7 +88,7 @@ public sealed partial class TombSimulation
         var chosen = Incidents[i].Orders[order];
         if (!CanAfford(chosen)) return false;
         Plaster -= chosen.Plaster;
-        (_rocks[i].State, _rocks[i].Order, _rocks[i].Until) = (RockState.Ordered, order, Tick + Ticks(chosen.HaltSeconds));
+        (_rocks[i].State, _rocks[i].Order, _rocks[i].Until) = (RockState.Ordered, order, Tick + Ticks(HaltOf(chosen)));
         Register.Add(new TombEvent(TombEventKind.RockOrdered, Tick, i, order));
         if (foreman) Supply?.News.Enqueue(new SupplyNews("Le contremaître a tranché", $"{Config.Tomb.Rooms[_incidentRoom[i]].Name} : {char.ToLower(chosen.Name[0])}{chosen.Name[1..]}.", false, Icon: "ciseau"));
         return true;
@@ -95,14 +113,14 @@ public sealed partial class TombSimulation
             (rock.State, rock.Until) = (RockState.Waiting, Tick + Ticks(Incidents[i].DelaySeconds));
             Register.Add(new TombEvent(TombEventKind.RockFound, Tick, i, 0));
         }
-        else if (rock.State == RockState.Ordered && Fate(i, 1) < Incidents[i].Orders[rock.Order].Risk && dug >= from + (1f - from) * (0.35f + 0.6f * Fate(i, 2)))
+        else if (rock.State == RockState.Ordered && Fate(i, 1) < RiskOf(Incidents[i].Orders[rock.Order]) && dug >= from + (1f - from) * (0.35f + 0.6f * Fate(i, 2)))
             RockFalls(i, k);
     }
 
     private void RockFalls(int i, int at)
     {
         int room = Plan.Cells[at].Room;
-        (_rocks[i].State, _rocks[i].Until) = (RockState.Collapsed, Tick + Ticks(Incidents[i].ClearSeconds));
+        (_rocks[i].State, _rocks[i].Until) = (RockState.Collapsed, Tick + Ticks(Incidents[i].ClearSeconds * Led("arret")));
         foreach (int k in Plan.RoomCells[room])
         {
             if (Stage[k] == CellStage.Rock || Math.Abs(Plan.Cells[k].X - Plan.Cells[at].X) > FallRadius || Math.Abs(Plan.Cells[k].Y - Plan.Cells[at].Y) > FallRadius) continue;
@@ -115,7 +133,7 @@ public sealed partial class TombSimulation
         var hurt = Enumerable.Range(0, Workers.Count).Where(w => Workers.Role[w] == Role.Digger && HurtUntil[w] <= Tick).OrderBy(Away).Take(1 + (int)(Fate(i, 3) * 4f)).ToList();
         foreach (int w in hurt)
         {
-            HurtUntil[w] = Tick + Ticks(HealingSeconds);
+            HurtUntil[w] = Tick + Ticks(HealingSeconds * Led("guerison"));
             Release(w);
             GoToApron(w);
         }
@@ -177,14 +195,17 @@ public sealed partial class TombSimulation
         foreach (long t in HurtUntil) w.Write(t);
         foreach (bool s in _sketched) w.Write(s);
         w.Write(Register.Count);
+        w.Write(Foreman?.ToJson() ?? "");
         foreach (var e in Register) { w.Write((byte)e.Kind); w.Write(e.Tick); w.Write(e.Incident); w.Write(e.B); }
     }
 
-    internal void ReadDecisions(BinaryReader r)
+    internal void ReadDecisions(BinaryReader r, int version)
     {
         foreach (var k in _rocks) (k.State, k.Order, k.Until) = ((RockState)r.ReadByte(), r.ReadInt32(), r.ReadInt64());
         for (int i = 0; i < HurtUntil.Length; i++) HurtUntil[i] = r.ReadInt64();
         for (int i = 0; i < _sketched.Length; i++) _sketched[i] = r.ReadBoolean();
-        for (int n = r.ReadInt32(); n > 0; n--) Register.Add(new TombEvent((TombEventKind)r.ReadByte(), r.ReadInt64(), r.ReadInt32(), r.ReadInt32()));
+        int events = r.ReadInt32();
+        if (version >= 4) Foreman = Campaign.Foreman.FromJson(r.ReadString());
+        for (int n = events; n > 0; n--) Register.Add(new TombEvent((TombEventKind)r.ReadByte(), r.ReadInt64(), r.ReadInt32(), r.ReadInt32()));
     }
 }

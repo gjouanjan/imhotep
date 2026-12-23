@@ -52,6 +52,24 @@ public sealed class CampaignProgress
         return true;
     }
 
+    private readonly Dictionary<string, string> _foremen = new();
+    private readonly HashSet<string> _skills = new();
+
+    /// <summary>Maison du contremaître qui a mené ce monument à bien, ou null.</summary>
+    public string? ForemanOf(string id) => _foremen.GetValueOrDefault(id);
+    /// <summary>Savoir-faire acquis sur les chantiers achevés, tous monuments confondus.</summary>
+    public IReadOnlyCollection<string> Skills => _skills;
+
+    /// <summary>Ce que le joueur emporte d'un monument achevé : la maison qui l'a servi et les savoir-faire appris. Renvoie faux si rien ne change.</summary>
+    public bool Remember(string id, string? house, IEnumerable<string> skills)
+    {
+        if (!IsCompleted(id)) return false;
+        bool changed = house != null && ForemanOf(id) != house;
+        if (changed) _foremen[id] = house!;
+        foreach (string s in skills) changed |= _skills.Add(s);
+        return changed;
+    }
+
     public MonumentState StateOf(string id)
     {
         if (IsCompleted(id)) return MonumentState.Completed;
@@ -102,9 +120,11 @@ public sealed class CampaignProgress
         [JsonPropertyName("acheves")] public List<string> Completed { get; set; } = new();
         /// <summary>Absent des parties plus anciennes, ignoré par les versions plus anciennes du jeu : le format ne change pas.</summary>
         [JsonPropertyName("jugements")] public Dictionary<string, Judgement>? Judgements { get; set; }
+        [JsonPropertyName("contremaitres")] public Dictionary<string, string>? Foremen { get; set; }
+        [JsonPropertyName("savoirs")] public List<string>? Skills { get; set; }
     }
 
-    public string ToJson() => JsonSerializer.Serialize(new FileFormat { Format = CurrentFormat, Completed = _completed, Judgements = _judgements });
+    public string ToJson() => JsonSerializer.Serialize(new FileFormat { Format = CurrentFormat, Completed = _completed, Judgements = _judgements, Foremen = _foremen, Skills = _skills.ToList() });
 
     /// <summary>Recharge une progression. Les monuments inconnus (renommés ou retirés) sont ignorés.</summary>
     public void LoadJson(string json)
@@ -115,8 +135,12 @@ public sealed class CampaignProgress
         if (f.Format != CurrentFormat) throw new SaveCorruptedException($"Progression de campagne : format {f.Format} non géré.");
         _completed.Clear();
         _judgements.Clear();
+        _foremen.Clear();
+        _skills.Clear();
         foreach (var id in f.Completed) Complete(id);
         foreach (var (id, j) in f.Judgements ?? new()) if (j != null) Judge(id, j);
+        foreach (var (id, house) in f.Foremen ?? new()) Remember(id, house, Array.Empty<string>());
+        foreach (string s in f.Skills ?? new()) _skills.Add(s);
     }
 
     public void SaveToFile(string path) => SaveSystem.WriteAtomic(Encoding.UTF8.GetBytes(ToJson()), path);

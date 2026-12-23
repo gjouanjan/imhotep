@@ -1,0 +1,30 @@
+{
+  // Maisons de contremaîtres. Les chantiers sont séparés par des générations, parfois par un millénaire : ce n'est pas un homme
+  // qui te suit, c'est une maison où le métier passe de père en fils. Les effets sont des réglages de jeu, élevés à la puissance du rang.
+  // Des chantiers complets l'ont montré : poser, tailler ou peindre plus vite ne change presque rien à la date de fin, car les hommes
+  // passent surtout leur temps à tirer et à marcher. Les talents portent donc sur ce que le joueur décide : risques, accidents, malfaçons, qualité.
+  "rangs": [ { "nom": "débutante", "chantiers": 0 }, { "nom": "reconnue", "chantiers": 1 }, { "nom": "renommée", "chantiers": 3 }, { "nom": "illustre", "chantiers": 6 } ],
+  "maisons": [
+    { "id": "ciseau", "nom": "Maison du Ciseau", "metier": "tailleur", "noms": { "pyramide": "Kai", "tombe": "Nakht" },
+      "texte": "Des tailleurs de pierre. Ce qu'ils posent est droit du premier coup.",
+      "pyramide": { "qualite": 1.03 }, "tombe": { "arret": 0.85 } },
+    { "id": "corde", "nom": "Maison de la Corde", "metier": "haleur", "noms": { "pyramide": "Ihy", "tombe": "Houy" },
+      "texte": "Des meneurs d'hommes. Ils savent quand tirer, et quand souffler.",
+      "pyramide": { "cordes": 0.75 }, "tombe": { "creusement": 1.08 } },
+    { "id": "niveau", "nom": "Maison du Niveau", "metier": "macon", "noms": { "pyramide": "Méry", "tombe": "Bay" },
+      "texte": "Des prudents. Ils sondent tout deux fois, et cela se voit moins que cela ne sert.",
+      "pyramide": { "malfacon": 0.8 }, "tombe": { "danger": 0.8 } },
+    { "id": "lotus", "nom": "Maison du Lotus", "metier": "remblayeur", "noms": { "pyramide": "Nika", "tombe": "Penou" },
+      "texte": "Des soigneurs, qui savent aussi remettre un chantier debout. Chez eux, un blessé ne reste pas longtemps couché.",
+      "pyramide": { "accidents": 0.8, "guerison": 0.75 }, "tombe": { "danger": 0.93, "guerison": 0.75 } }
+  ],
+  // Titres du bâtisseur, d'après le nombre de monuments achevés à temps.
+  "titres": [
+    { "nom": "Scribe du chantier", "chantiers": 0 }, { "nom": "Chef des travaux", "chantiers": 1 },
+    { "nom": "Directeur de tous les travaux du roi", "chantiers": 4 }, { "nom": "Maître des secrets de la Demeure d'éternité", "chantiers": 9 }
+  ],
+  "sait": [
+    { "certitude": "atteste", "texte": "À Deir el-Médina, la charge de chef d'équipe est souvent passée de père en fils." },
+    { "certitude": "hypothese", "texte": "Ces maisons, leurs noms et leurs talents sont inventés, comme leur survie d'un règne à l'autre." }
+  ]
+}

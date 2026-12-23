@@ -46,6 +46,21 @@ public sealed class SkillState
         return true;
     }
 
+    /// <summary>Un nouveau chantier part de ce que les hommes ont appris ailleurs. À appeler avant le premier coup de ciseau. Rend les savoir-faire avancés.</summary>
+    public List<int> Inherit(IReadOnlyCollection<string> learnt)
+    {
+        var helped = new List<int>();
+        for (int k = 0; k < Progress.Length; k++)
+        {
+            float part = Has(k) ? 0 : (Catalogue.Skills[k].Inherits ?? new()).Where(p => learnt.Contains(p.Key)).Sum(p => p.Value);
+            if (part <= Progress[k]) continue;
+            Progress[k] = Math.Min(1f, part);
+            helped.Add(k);
+        }
+        RefreshBoosts();
+        return helped;
+    }
+
     /// <summary>Le chantier voit faire quelque chose : les connaissances qui s'observent progressent.</summary>
     public void Observe(string what)
     {

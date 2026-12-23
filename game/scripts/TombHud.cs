@@ -51,7 +51,7 @@ public partial class TombHud : CanvasLayer
         _top.AddStock("tool_mortar_trough", "Plâtre", () => $"{Sim.Plaster:F0}");
         _top.AddStock("tresor_vase", "Pigments", () => $"{Sim.Pigments:F0}");
         if (Sim.Supply == null) _top.AddStock("tool_basket", "Paniers de déblais sortis", () => Sim.DumpedBaskets.ToString());
-        _top.AddStock("ouvriers", "Personnes sur le chantier", () => Sim.Workers.Count.ToString());
+        _top.AddStock("ouvriers", "Personnes sur le chantier", () => Sim.Workers.Count.ToString(), () => ForemanScreen.Tip(Sim.Foreman));
         _top.ClockTip = () => $"{(Sim.Date is { } d ? $"{d.SeasonName} : {d.SeasonText}. Jour {d.Day}.\nL'équipe travaillait huit jours, puis se reposait deux jours.\n" : "")}Durée du chantier : {TopBar.Duration(Sim.GameSeconds)}";
         _top.SetClock(() => Sim.Date?.MonthText ?? TopBar.Duration(Sim.GameSeconds), TombSimulation.SpeedLevels, () => Sim.Speed, v => Sim.Speed = v);
 

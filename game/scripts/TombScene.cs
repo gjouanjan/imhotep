@@ -49,13 +49,14 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         TombSimulation? sim = null;
         if (CampaignSession.CurrentMonument != null && !TombSession.Fresh && CampaignSession.HasSavedSite(id)) sim = Loading.Compute(() => TryLoad(id));
         TombSession.Fresh = false;
+        bool fresh = sim == null;
         if (sim == null) { sim = new TombSimulation(new TombConfig { Tomb = LoadDefinition(id) }); sim.AttachSupply(); }
         Loading.At(0.1f);
         Build(sim);
         Loading.At(0.8f);
         Camera.MakeCurrent();
         var back = new CampaignReturn { Name = "RetourCarte" };
-        back.Init(id, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), Save);
+        back.Init(id, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => (Sim.Foreman?.House, Array.Empty<string>()), Save);
         AddChild(back);
         var tabs = SideTabs.Of(this);
         SiteMenu.Of(this).Add(20, "Vallée des Rois", ToValley);
@@ -79,7 +80,13 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         var knowledge = _knowledge;
         knowledge.Init(this, args);
         AddChild(knowledge);
+        if (fresh && (CampaignSession.CurrentMonument != null || args.ContainsKey("contremaitre")))
+        {
+            _foreman = new ForemanScreen { Name = "Contremaître" };
+            _foreman.Init(true, "", () => _knowledge.Reading, v => Sim.Speed = v, man => Sim.Lead(man));
+        }
         AddTutorial(args);
+        if (_foreman != null) AddChild(_foreman);
         Loading.At(1);
 
         float Num(string k, float d) => args.TryGetValue(k, out var v) ? float.Parse(v, CultureInfo.InvariantCulture) : d;
@@ -134,7 +141,9 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     internal bool RockShown => _rock is { Shown: true };
     internal bool RockWaiting => Sim.RockWaiting >= 0;
     /// <summary>Un autre écran occupe la vue, ou l'interface est cachée : une décision attend son tour.</summary>
-    internal bool Occupied => _tutorial.Touring || _knowledge.Reading || !_hud.Visible || JudgementShown;
+    private ForemanScreen? _foreman;
+    private bool ChoosingForeman => IsInstanceValid(_foreman);
+    internal bool Occupied => ChoosingForeman || _tutorial.Touring || _knowledge.Reading || !_hud.Visible || JudgementShown;
     private KnowledgeLayer _knowledge = null!;
     public void Tell(string story) => _knowledge.Tell(story);
     public void OpenTimeline() => _knowledge.OpenTimeline();

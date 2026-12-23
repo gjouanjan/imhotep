@@ -76,7 +76,7 @@ public sealed partial class Simulation
             _phylePace[p] = PaceAt(_fatigue[p]);
             if (!turned || IsResting(p)) continue;
             int thing = decade * PhyleCount + p;
-            if (Fate(thing, 6) < def.Accident * (_fatigue[p] - def.AccidentFrom) / (1f - def.AccidentFrom))
+            if (Fate(thing, 6) < def.Accident * Led("accidents") * (_fatigue[p] - def.AccidentFrom) / (1f - def.AccidentFrom))
                 Register.Add(new SiteEvent(SiteEventKind.Exhausted, Tick, p, Hurt(Role.Hauler, 1 + (int)(Fate(thing, 7) * 2f))));
         }
     }

@@ -171,3 +171,10 @@ Le troisième ordre (continuer, ou combler) a fait tomber au moins un plafond da
 
 - Des cartes d'événements tirées au hasard : simples, mais sans lien avec ce que le joueur a fait.
 - Une gestion continue de tous les réglages : riche, mais incompatible avec un chantier que l'on accélère.
+
+## Les maisons de contremaîtres
+
+Le joueur choisit une maison au début de chaque chantier de la campagne ; elle grandit avec lui. Premier essai : des hommes qui posent,
+taillent ou tirent plus vite. Mesuré sur des chantiers complets de Djéser, l'écart restait sous 2 %, même au rang le plus haut, car les
+hommes passent surtout leur temps à marcher et à attendre une place. Les talents portent donc sur ce que le joueur décide déjà : les
+cordes, les malfaçons, la qualité, les accidents, les plafonds. Réglages : `game/data/contremaitres.json`.

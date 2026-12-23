@@ -29,6 +29,8 @@ public sealed class SkillCatalogue
         [JsonPropertyName("certitude")] public string Certainty { get; set; } = "hypothese";
         /// <summary>Déjà connue au début du chantier.</summary>
         [JsonPropertyName("acquise")] public bool Known { get; set; }
+        /// <summary>Savoir-faire d'un chantier précédent, et la part de celui-ci qu'ils apprennent d'avance : on n'a jamais tout à refaire.</summary>
+        [JsonPropertyName("herite"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string, float>? Inherits { get; set; }
         [JsonPropertyName("prerequis")] public List<string> Requires { get; set; } = new();
         [JsonPropertyName("observation")] public ObservationDef? Observation { get; set; }
         [JsonPropertyName("essai")] public TrialDef? Trial { get; set; }
@@ -90,6 +92,7 @@ public sealed class SkillCatalogue
             if (!Families.Contains(s.Family)) e.Add($"{at} : famille « {s.Family} » inconnue.");
             if (!Levels.Contains(s.Level)) e.Add($"{at} : niveau « {s.Level} » inconnu.");
             foreach (var (k, v) in s.Effects) if (!EffectKeys.Contains(k) || v <= 0) e.Add($"{at} : effet « {k} » inconnu ou négatif.");
+            if (s.Inherits != null && s.Inherits.Values.Any(v => v is <= 0 or > 1)) e.Add($"{at} : un héritage apprend une part entre 0 et 1.");
             if (s.Known) continue;
             if (s.Trial == null) { e.Add($"{at} : aucun essai pour l'acquérir."); continue; }
             if (s.Trial.Workers is < 1 or > 12) e.Add($"{at} : un essai occupe de 1 à 12 ouvriers.");

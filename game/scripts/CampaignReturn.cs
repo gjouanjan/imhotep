@@ -12,12 +12,15 @@ public partial class CampaignReturn : CanvasLayer
     private Func<Simulation.Judgement?> _judgement = () => null;
     private Func<bool> _isComplete = () => false;
     private Action _save = () => { };
+    private Func<(string? House, IEnumerable<string> Skills)> _carried = () => (null, Array.Empty<string>());
     private Button _button = null!;
     private double _timer;
     private bool _done;
 
+    /// <param name="carried">Maison du contremaître et savoir-faire acquis, gardés pour les chantiers suivants.</param>
     /// <param name="save">Enregistre le chantier en cours (voir <see cref="CampaignSession.SitePath"/>) avant de quitter la scène.</param>
-    public void Init(string monument, Func<bool> isComplete, Func<Simulation.Judgement?> judgement, Action save) => (_monument, _isComplete, _judgement, _save) = (monument, isComplete, judgement, save);
+    public void Init(string monument, Func<bool> isComplete, Func<Simulation.Judgement?> judgement, Func<(string? House, IEnumerable<string> Skills)> carried, Action save) =>
+        (_monument, _isComplete, _judgement, _carried, _save) = (monument, isComplete, judgement, carried, save);
 
     public override void _Ready()
     {
@@ -35,7 +38,8 @@ public partial class CampaignReturn : CanvasLayer
         if (!_isComplete()) { _done = false; return; } // sauvegarde plus ancienne rechargée : une autre fin aura son propre bilan
         if (_done) return;
         _done = true;
-        CampaignSession.MarkCompleted(_monument, _judgement());
+        var (house, skills) = _carried();
+        CampaignSession.MarkCompleted(_monument, _judgement(), house, skills);
         _button.TooltipText = "Monument achevé : revenir à la carte (M)";
         _button.AddThemeStyleboxOverride("normal", WoodStyle.Plate("turquoise"));
     }

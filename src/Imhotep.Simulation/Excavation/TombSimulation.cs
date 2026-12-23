@@ -327,7 +327,7 @@ public sealed partial class TombSimulation
             if (Workers.Z[i] < -1f) below++;
         }
         Oil = Math.Max(0, Oil - below * 0.0045f * dt);
-        if (AutoAssign && !OnStrike && Tick % (Config.TickRate * 2) == 0) Foreman();
+        if (AutoAssign && !OnStrike && Tick % (Config.TickRate * 2) == 0) Dispatch();
         if (!ProcessionActive && !IsComplete && Tick % Config.TickRate == 0 && AllDone()) StartProcession();
         if (ProcessionActive) UpdateProcession(dt);
         Tick++;
@@ -447,7 +447,7 @@ public sealed partial class TombSimulation
     internal void SetOpenTasks(Role r, int n) => _open[(int)r] = n;
 
     /// <summary>Le contremaître retire un ouvrier désœuvré du métier le moins demandé pour le métier le plus en retard.</summary>
-    private void Foreman()
+    private void Dispatch()
     {
         Role from = Role.Reserve, to = Role.Reserve;
         int mostIdle = 1;
@@ -521,7 +521,7 @@ public sealed partial class TombSimulation
                 break;
 
             case WorkerState.ToFace:
-                if (Follow(i, dt)) { w.State[i] = WorkerState.Digging; w.Timer[i] = 1.1f * Plan.Cells[w.Task[i]].Height * Hardness[w.Task[i]] * DigSlowness(w.Task[i]); Face(i, w.Task[i]); }
+                if (Follow(i, dt)) { w.State[i] = WorkerState.Digging; w.Timer[i] = 1.1f * Plan.Cells[w.Task[i]].Height * Hardness[w.Task[i]] * DigSlowness(w.Task[i]) / Led("creusement"); Face(i, w.Task[i]); }
                 break;
             case WorkerState.Digging:
                 if ((w.Timer[i] -= Vigorous(dt) * WorkRate(w.Task[i])) <= 0) CutCell(i);

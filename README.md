@@ -303,6 +303,29 @@ Un clic sur une salle décorée permet aussi de **laisser son décor au dessin r
 Les incidents se règlent dans le fichier de la tombe, sous `incidents` : `salle`, `part` déjà creusée, `delai_s` laissé au joueur, `ordres` (`arret_s`, `lenteur`, `platre`, `risque`, `etais`, `contremaitre`) et `sait`, qui dit ce qui est attesté.
 Code : `TombSimulation.Decisions.cs`, `RockScreen.cs`. Une tombe commencée avant cette règle continue sans incident.
 
+### Les maisons de contremaîtres
+
+Au début de chaque chantier de la campagne, le joueur choisit la maison qui le mènera (`ForemanScreen.cs`, réglages dans
+`game/data/contremaitres.json`). Le temps attend son choix. Quatre maisons, quatre talents :
+
+| Maison | Pyramides | Tombes |
+| --- | --- | --- |
+| Ciseau | pierres mieux taillées | arrêts du front plus courts |
+| Corde | cordes plus sûres | creusement plus rapide |
+| Niveau | malfaçons plus rares | plafonds moins dangereux |
+| Lotus | moins d'accidents d'épuisement, blessés vite guéris | plafonds un peu moins dangereux, blessés vite guéris |
+
+- Une maison monte en rang avec les monuments achevés ensemble (`rangs`) : le talent est multiplié par lui-même à chaque rang.
+- Des savoir-faire passent d'un chantier à l'autre : `herite` dans `connaissances_kheops.json` donne la part déjà apprise.
+- Le titre du bâtisseur, montré sur la carte, compte les monuments rendus dans l'année promise (`titres`).
+- Les chantiers hors campagne et les anciennes sauvegardes n'ont pas de contremaître : rien n'y change.
+- Des chantiers complets ont montré que poser ou tailler plus vite ne déplace presque pas la date de fin. Les talents portent donc
+  sur les risques et la qualité. Au rang le plus haut, à Djéser : 23 équipes épuisées au lieu de 52 sans aucun repos (Lotus),
+  2 malfaçons au lieu de 5 (Niveau), qualité de 86,5 % au lieu de 80,1 % (Ciseau) ; dès le deuxième rang, 15 cordes rompues
+  au lieu de 29 (Corde).
+- Attesté : à Deir el-Médina, la charge de chef d'équipe passait souvent de père en fils. Inventé, et dit comme tel à l'écran : ces
+  maisons, leurs noms et leurs talents.
+
 ## Mini-jeu : l'atelier du tailleur
 
 Touche `T`, facultatif. Dresser une face de calcaire : pointerolle, ciseau plat, polissoir, règle enduite d'ocre rouge qui marque ce
