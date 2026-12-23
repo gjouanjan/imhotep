@@ -128,11 +128,9 @@ public sealed class CampaignMonument
     [JsonPropertyName("nom")] public string Name { get; set; } = "";
     [JsonPropertyName("site")] public string Site { get; set; } = "";
     [JsonPropertyName("ere")] public string Era { get; set; } = "";
-    /// <summary>Année approximative, négative avant J.-C.</summary>
+    /// <summary>Année approximative, négative avant J.-C. Elle ordonne la campagne ; les dates affichées sont celles du panthéon.</summary>
     [JsonPropertyName("annee")] public int Year { get; set; }
     [JsonPropertyName("pharaon")] public string Pharaoh { get; set; } = "";
     [JsonPropertyName("apres")] public List<string> After { get; set; } = new();
     [JsonPropertyName("contexte")] public string Context { get; set; } = "";
-
-    public string DateText => Year < 0 ? $"vers {-Year} av. J.-C." : $"vers {Year} apr. J.-C.";
 }

@@ -13,7 +13,7 @@ public partial class Toasts : VBoxContainer
     }
 
     public void Show(Imhotep.Simulation.Supply.SupplyNews word) =>
-        Show(WoodStyle.Picture(word.Bad ? "grain" : "stock_grain_1x1_lvl4", new Vector2(72, 72)), word.Title, word.Text, !word.Bad);
+        Show(WoodStyle.Picture(word.Icon ?? (word.Bad ? "grain" : "stock_grain_1x1_lvl4"), new Vector2(72, 72)), word.Title, word.Text, !word.Bad);
 
     public void Show(Control picture, string title, string text, bool good)
     {

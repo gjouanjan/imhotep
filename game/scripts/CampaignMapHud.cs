@@ -214,8 +214,8 @@ public partial class CampaignMapHud : CanvasLayer
             bool open = all.Any(m => progress.StateOf(m.Id) is MonumentState.Available or MonumentState.Completed);
             _eras[era.Id].Show(all.Count(m => progress.IsCompleted(m.Id)), all.Count, open, _map.EraFilter == era.Id);
         }
-        int n = progress.Completed.Count;
-        _progress.Text = $"{n} monument{(n > 1 ? "s" : "")} achevé{(n > 1 ? "s" : "")} sur {_map.Definition.Monuments.Count}";
+        int n = progress.Completed.Count, ready = _map.Definition.Monuments.Count(m => CampaignSession.IsPlayable(m.Id));
+        _progress.Text = $"{n} monument{(n > 1 ? "s" : "")} achevé{(n > 1 ? "s" : "")} sur {ready} jouables, {_map.Definition.Monuments.Count} à terme";
     }
 
     public void Announce(string text)
@@ -253,6 +253,11 @@ public partial class CampaignMapHud : CanvasLayer
             var b = AddButton(_list, mark + m.Name + (state == MonumentState.Completed ? " (achevé)" : ""), () => ShowMonument(m));
             if (state is MonumentState.Completed or MonumentState.Available)
                 foreach (var c in new[] { "font_color", "font_hover_color" }) b.AddThemeColorOverride(c, MapStyle.Green);
+            else if (!CampaignSession.IsPlayable(m.Id))
+            {
+                b.AddThemeColorOverride("font_color", MapStyle.Faded);
+                b.TooltipText = "À venir : ce chantier n'existe pas encore dans le jeu.";
+            }
             b.ToggleMode = true;
             b.ButtonGroup = group;
             b.Alignment = HorizontalAlignment.Left;
@@ -271,11 +276,11 @@ public partial class CampaignMapHud : CanvasLayer
     {
         _chosen = m.Id;
         _monument.Text = m.Name;
-        _facts.Text = $"{m.DateText} · {m.Pharaoh}";
+        _facts.Text = $"{CampaignSession.SpanOf(m)} · {m.Pharaoh}";
         _context.Text = m.Context;
         _image.Texture = MapStyle.MonumentPicture(m.Id) ?? _picture;   // à défaut, l'illustration du site
-        var state = _map.Progress.StateOf(m.Id);
         bool playable = CampaignSession.IsPlayable(m.Id);
+        var state = _map.Progress.StateOf(m.Id) is var s && s == MonumentState.Locked && !playable ? MonumentState.ComingSoon : s;
         (_status.Text, var color) = state switch
         {
             MonumentState.Completed => ("Monument achevé.", MapStyle.Green),
