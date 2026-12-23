@@ -158,7 +158,8 @@ pendant la partie et reprend dans l'état exact où on l'a laissé.
 
 ## La Grande Pyramide de Khéops
 
-Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 16 h de chantier à ×1.
+Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 1 135 h de chantier
+en temps réel à ×1, un peu plus de 4 h à ×280.
 Tout y est à l'échelle d'un ouvrier de 1,70 m : la pyramide mesure 86 hommes de haut, et la molette approche jusqu'à ×7,5 pour les voir
 travailler. Un bloc du jeu (5 × 5 × 3,2 m) représente environ 68 vraies pierres ; le traîneau n'en montre qu'une.
 Sur la carte, elle s'ouvre dans l'ordre de la campagne ; « Essayer hors campagne » permet de la bâtir tout de suite, sans compter
@@ -167,6 +168,9 @@ dans la progression. En ligne de commande : `-- --monument kheops`.
 - Une butte de roche naturelle reste au cœur de la première assise.
 - La rampe est droite jusqu'à la chambre du roi, puis s'enroule autour de la pyramide. Les dernières pierres montent au levier.
   La forme des vraies rampes est discutée : c'est un choix du jeu.
+- Son bord suit le fruit de la pyramide d'un seul trait, et deux pistes de traverses y mènent les traîneaux. Un rang de poutres la traverse
+  à chaque assise : on en connaît dans les rampes de brique de Licht (Moyen Empire) ; à Khéops, c'est une hypothèse.
+- Au sol, les équipes réservent les carrefours de l'entrepôt et de la carrière avant de s'y engager : elles ne se traversent plus.
 - Les poutres de granit d'Assouan forment la chambre du roi et les chambres de décharge.
 - Une fois le sommet posé, les maçons taillent le parement en biais en descendant, et la rampe disparaît sous eux.
 - « Coupe » tranche la pyramide du nord au sud ; « Intérieur » la présente de face, où les couloirs ont leur vraie pente.
@@ -368,7 +372,7 @@ gratuits) et lancer `build/windows/Imhotep.exe -- --bench 40`.
 dotnet test tests/Imhotep.Simulation.Tests
 ```
 
-94 tests, dont : connaissances et essais, règles du mini-jeu, construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
+161 tests, dont : connaissances et essais, règles du mini-jeu, construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
 des fichiers JSON, déterminisme, sauvegarde exacte et reprise identique, refus d'un fichier corrompu, budget de performance.
 Ils tournent aussi automatiquement sur GitHub à chaque push.
 

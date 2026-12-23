@@ -12,7 +12,7 @@
 
   // Le journal de Merer, qui livre le calcaire de Tourah, date de l'an 26 (« l'année après le 13e recensement ») : le chantier
   // s'achève alors. Son début, l'an 2, est une hypothèse. « duree_simulee_s » est mesurée.
-  "regne": { "premiere_annee": 2, "annees": 24, "duree_simulee_s": 261500 },
+  "regne": { "premiere_annee": 2, "annees": 24, "duree_simulee_s": 287000 },
 
   "forme": "lisse",
   "base": { "largeur": 46, "profondeur": 46 },

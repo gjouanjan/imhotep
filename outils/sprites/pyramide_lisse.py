@@ -13,7 +13,7 @@ Cases (16 par ligne, 66 px de pas, un pixel de marge, le tout × K) :
   12-44   rampe droite et contour de sélection de blocs.png, ramenés à 25 px
   48-51   rocher naturel          52-55  granit d'Assouan
   64-127  parement en biais : (position × 2 + demi-gradin) × 4 variantes
-  128-191 rampe enroulée : (face × 4 + place dans la pente, 3 = palier) × 4 (bord extérieur × 2 + parité)
+  128-191 rampe enroulée, suite en 304-400 (voir wrap_pieces) : piste continue et bord extérieur droit, en biais
   192-239 pierres appareillées (voir appareil.py) : 16 cases pour le cœur, le parement brut, le parement dressé ;
           0-7 en plein mur, 8-10 angle sud-est, 11-12 sud-ouest, 13-14 nord-est, 15 nord-ouest
   240-287 rampe droite plus raide (2 blocs par assise : 16 cases) et plus douce (4 blocs : 32 cases)
@@ -77,7 +77,7 @@ def tiled(v):
 def rgba(rgb, seen, spread=False):
     out = np.zeros((*xx.shape, 4), "uint8")
     out[..., :3], out[..., 3] = rgb.clip(0, 255), np.where(seen, 255, 0)
-    if spread:  # déborde d'un pixel : pas de liseré entre deux pierres en vue éloignée
+    for _ in range(spread):  # déborde d'un pixel : pas de liseré entre deux pierres en vue éloignée
         for dy, dx in ((1, 0), (0, 1), (0, -1), (-1, 0)):
             near = np.roll(out, (dy, dx), (0, 1))
             if dy > 0: near[0] = 0
@@ -90,6 +90,18 @@ def rgba(rgb, seen, spread=False):
 
 # ---------------------------------------------------------------- pierres pleines
 CUBE = [(0, 0, 1, 1), (0, 1, 0, 1), (1, 0, 0, 1), (0, 0, -1, 0), (-1, 0, 0, 0), (0, -1, 0, 0)]
+
+
+def bled(c):
+    """Donne aux pixels vides la couleur du bord le plus proche dans leur colonne. Invisibles de près, ils évitent un trait sombre
+    entre deux cases quand la carte graphique réduit l'image."""
+    c, full = c.copy(), c[..., 3] > 0
+    some = full.any(0)
+    first, last = full.argmax(0), c.shape[0] - 1 - full[::-1].argmax(0)
+    row, col = np.arange(c.shape[0])[:, None], np.arange(c.shape[1])
+    near = np.where(row < first, first, np.where(row > last, last, row))
+    c[..., :3] = np.where((~full & some)[..., None], c[near, col, :3], c[..., :3])
+    return c
 
 
 def lot(pieces, k):
@@ -262,24 +274,134 @@ def unwrap_side(n):
     return np.stack([c[np.clip(16 + int(px / 2) + 1 + np.arange(26), 0, 63), px, :3] for px in range(32)], 1)
 
 
-ROAD = {(b, p): unwrap_top(36 + (1 + b) * 2 + p) for b in (0, 1) for p in (0, 1)}
-CURB = [unwrap_top(36 + 6 + p) for p in (0, 1)]  # bord de brique du côté y = 1
 WALL = [unwrap_side(36 + 6 + p) for p in (0, 1)]
 
 
-def ramp(face, step, outer, parity):
-    # t : avancée dans le sens de la montée ; e : du cœur (0) vers le vide (1).
-    lo, hi = (1, 1) if step == 3 else (step / 3, (step + 1) / 3)
+LANE, LANE_HALF, CURB = .65, .37, .2      # écart d'une piste au milieu de la rampe, demi-largeur, bordure de brique (en blocs)
+BARS = 8                                  # traverses par bloc : une tous les 60 cm
+
+
+def soft(px, py, seed, scale):
+    """Bruit doux et sans couture, périodique sur 6 blocs."""
+    g = np.random.default_rng(seed).random((6 * scale, 6 * scale))
+    u, v = px * scale, py * scale
+    i, j = np.floor(u).astype(int), np.floor(v).astype(int)
+    fu, fv = u - i, v - j
+    fu, fv = fu * fu * (3 - 2 * fu), fv * fv * (3 - 2 * fv)
+    at = lambda a, b: g[(j + b) % (6 * scale), (i + a) % (6 * scale)]
+    return (at(0, 0) * (1 - fu) + at(1, 0) * fu) * (1 - fv) + (at(0, 1) * (1 - fu) + at(1, 1) * fu) * fv - .5
+
+
+def road(along, across, lanes, curbs):
+    """Dessus d'une rampe : terre tassée, pistes de traverses continues, bordures de brique.
+    along : avancée en blocs ; across : écart en travers ; lanes : distance au milieu de chaque piste ; curbs : distance à chaque bord."""
+    light = 1 + .10 * soft(along, across, 1, 2) + .08 * soft(along, across, 2, 9) + .05 * soft(along * 2, across * 2, 3, 16)
+    rgb = np.array([224, 184, 124.]) * light[..., None]
+    pebble = soft(along, across, 4, 14) > .43
+    rgb[pebble] *= .88
+    for k, off in enumerate(lanes):
+        n = np.floor(along * BARS).astype(int) % (6 * BARS)
+        rng = np.random.default_rng(50 + k)
+        tone, left, right, skew = rng.normal(1, .07, 6 * BARS), rng.uniform(-.035, .035, 6 * BARS), rng.uniform(-.035, .035, 6 * BARS), rng.uniform(-.05, .05, 6 * BARS)
+        # Terre creusée et assombrie par les patins, fondue sur les côtés.
+        worn = np.clip((LANE_HALF + .1 + .05 * soft(along, across, 6 + k, 8) - np.abs(off)) / .1, 0, 1)
+        rgb = rgb * (1 - worn[..., None] * np.array([.16, .22, .28]))
+        u = along * BARS % 1 - .5 + skew[n] * off * 2
+        wood = (np.abs(u) < .27) & (off > -LANE_HALF + left[n]) & (off < LANE_HALF + right[n])
+        shade = (u >= .27) & (u < .42) & (off > -LANE_HALF + left[n]) & (off < LANE_HALF + right[n])
+        rgb[shade] *= .72
+        grain = tone[n] * (1 - .35 * np.clip(u / .27, -1, 1) ** 3 * .6) * (1 + .12 * soft(along * 3, across, 9, 12))
+        rgb = np.where(wood[..., None], np.array([126, 84, 56.]) * grain[..., None], rgb)
+    for gap in curbs:
+        brick = (gap < CURB)
+        joint = (along * 5 % 1 < .07) | (gap > CURB - .02)
+        rgb = np.where(brick[..., None], np.array([204, 128, 90.]) * (light * np.where(joint, .8, 1))[..., None], rgb)
+        rgb = np.where(((gap >= CURB) & (gap < CURB + .06))[..., None], rgb * .86, rgb)
+    return rgb
+
+
+def beams(rgb, on, u, z, shade):
+    """Bouts des poutres posées en travers de la rampe pour la tenir : un rang par assise, deux par bloc, ombre portée dessous.
+    Attestées à Licht (rampes de brique d'Amenemhat I et de Sésostris I) ; supposées à Khéops."""
+    du = (u * 2 % 1 - .5) / 2                           # 2,5 m d'axe en axe
+    dz = (z - .42) * H / 32                             # en blocs, comme du
+    head = np.hypot(du, dz)
+    cast_ = on & (np.hypot(du - .03, (dz + .055) / 1.5) < .055)
+    rgb = np.where(cast_[..., None], rgb * .55, rgb)
+    ring = 1 - .30 * (head > .042) + .10 * (np.sin(head * 260) > .3)
+    return np.where((on & (head < .058))[..., None], np.array([178, 134, 88.]) * ring[..., None] * shade, rgb)
+
+
+def body(hit, x, y, z, parity=0, side=0, top=None):
+    """Flancs de brique crue. De loin, chaque case se mélange à ses voisines : le bord des flancs cachés prend donc leur teinte
+    (side : 1 si le flanc sud est le bord de la rampe, 2 si c'est l'est ; top : le dessus, qui continue sur la case d'à côté)."""
+    rgb = np.where((hit == 1)[..., None], wrapped(WALL[parity], tiled(x), tiled(1 - z)), 0.)
+    rgb = np.where((hit == 2)[..., None], wrapped(WALL[parity], tiled(1 - y), tiled(1 - z)) * SHADE, rgb)
+    rgb = beams(beams(rgb, hit == 1, x, z, 1), hit == 2, 1 - y, z, SHADE)
+    solid = np.where(hit > 0, xx, np.nan)
+    seam = np.nanmin(np.where(hit == 2, solid, np.nan)) if (hit == 2).any() else 32  # l'arête entre les deux flancs
+    rim = (abs(xx - seam) < 5) | (xx < 5) | (xx > 59)
+    if side == 1: rgb = np.where(((hit == 2) & rim)[..., None], wrapped(WALL[parity], tiled(x), tiled(1 - z)), rgb)
+    if side == 2: rgb = np.where(((hit == 1) & rim)[..., None], wrapped(WALL[parity], tiled(1 - y), tiled(1 - z)) * SHADE, rgb)
+    if top is not None:
+        above = np.roll(hit, 4 * K, 0) == 0  # 4 px sous le dessus
+        above[:4 * K] = False
+        hidden = (hit > 0) & (hit != side)
+        rgb = np.where((hidden & above)[..., None], np.roll(top, 4 * K, 0), rgb)
+    return rgb
+
+
+def wrap_piece(face, lane, v, climbs=True):
+    """Case de rampe enroulée. lane : 0 contre la pyramide, 3 l'épaulement extérieur. v : 0-5 place dans une montée de deux
+    assises, 6 palier avant la première, 7 palier entre les deux. En deux assises la pyramide recule d'un bloc : la rampe
+    dérive d'autant, sans à-coup, et son bord reste une seule droite."""
+    drift, turn = (v / 6, 1 / 6) if v < 6 else ((v - 6) / 2, 0)
+    lo, hi = (v % 3 / 3, v % 3 / 3 + 1 / 3) if v < 6 and climbs else (1, 1)
     g = hi - lo
     up = {0: (0, -g, 1, lo), 1: (-g, 0, 1, lo), 2: (0, g, 1, hi), 3: (g, 0, 1, hi)}[face]
-    hit, x, y, z = cast([up, (0, 1, 0, 1), (1, 0, 0, 1), (0, 0, -1, 0), (-1, 0, 0, 0), (0, -1, 0, 0)])
+    planes = [up, (0, 1, 0, 1), (1, 0, 0, 1), (0, 0, -1, 0), (-1, 0, 0, 0), (0, -1, 0, 0)]
+    if lane == 3:  # e + turn × t <= 1 - drift
+        q = 1 - drift
+        cut = {0: (-1, turn, 0, q - 1), 1: (turn, 1, 0, q), 2: (1, -turn, 0, q - turn), 3: (-turn, -1, 0, q - 1 - turn)}[face]
+        if face == 1: planes[1] = cut
+        elif face == 2: planes[2] = cut
+        else: planes.append(cut)
+    hit, x, y, z = cast(planes)
     t = {0: y, 1: x, 2: 1 - y, 3: 1 - x}[face]
     e = {0: 1 - x, 1: y, 2: x, 3: 1 - y}[face]
-    top = wrapped(CURB[parity] if outer else ROAD[(parity, parity)], tiled(t), e)
-    rgb = np.where((hit == 0)[..., None], top, 0)
-    rgb = np.where((hit == 1)[..., None], wrapped(WALL[parity], tiled(x), tiled(1 - z)), rgb)
-    rgb = np.where((hit == 2)[..., None], wrapped(WALL[parity], tiled(1 - y), tiled(1 - z)) * SHADE, rgb)
-    return rgba(rgb, hit >= 0)
+    d, shift = lane + e, drift + turn * t
+    along = t + (v if v < 6 else 0)
+    middle = d - (2 - shift)
+    lanes = [] if lane == 3 and v >= 6 else [middle - LANE, middle + LANE]  # l'épaulement borde aussi les virages, sans piste
+    top = road(along, middle, lanes, [4 - shift - d])
+    side = face if face in (1, 2) else 0
+    rgb = np.where((hit == 0)[..., None], top, body(hit, x, y, z, side=side, top=top if climbs else None))
+    return rgba(rgb, hit >= 0, 3)
+
+
+def wrap_corner(face, odd):
+    """Coin extérieur d'un virage, entre la face « face » et la suivante."""
+    q = .5 if odd else 1
+    sx, sy = {0: (-1, 1), 1: (1, 1), 2: (1, -1), 3: (-1, -1)}[face]
+    planes = [(0, 0, 1, 1), (0, 1, 0, q if sy > 0 else 1), (1, 0, 0, q if sx > 0 else 1), (0, 0, -1, 0), (-1, 0, 0, 0 if sx > 0 else q - 1), (0, -1, 0, 0 if sy > 0 else q - 1)]
+    hit, x, y, z = cast(planes)
+    ex, ey = x if sx > 0 else 1 - x, y if sy > 0 else 1 - y
+    rgb = np.where((hit == 0)[..., None], road(x, y, [], [q - ex, q - ey]), body(hit, x, y, z))
+    return rgba(rgb, hit >= 0, 3)
+
+
+def wrap_pieces():
+    """Même ordre dans BlockArt.WrapPiece : par face, 4 places en travers × 8 places dans la montée, puis 6 corps d'épaulement ;
+    ensuite les 8 coins de virage et le sol nu des virages."""
+    out = []
+    for face in range(4):
+        out += [wrap_piece(face, lane, v) for lane in range(4) for v in range(8)]
+        out += [wrap_piece(face, 3, v, climbs=False) for v in range(6)]
+    out += [wrap_corner(face, odd) for face in range(4) for odd in (0, 1)]
+    hit, x, y, z = cast(CUBE)
+    top = road(x, y, [], [])
+    out.append(rgba(np.where((hit == 0)[..., None], top, body(hit, x, y, z, top=top)), hit >= 0, 3))
+    return out
 
 
 def main():
@@ -311,15 +433,12 @@ def main():
         for half in (0, 1):
             for v in range(4):
                 cells[64 + (p * 2 + half) * 4 + v] = slope(dx, dy, half, v)
-    for face in range(4):
-        for step in range(4):
-            for outer in (0, 1):
-                for parity in (0, 1):
-                    cells[128 + (face * 4 + step) * 4 + outer * 2 + parity] = ramp(face, step, outer, parity)
-    atlas = Image.new("RGBA", (16 * 66 * K, 19 * 66 * K))
+    for n, piece in enumerate(wrap_pieces()):
+        cells[128 + n if n < 64 else 240 + n] = piece
+    atlas = Image.new("RGBA", (16 * 66 * K, 26 * 66 * K))
     for n, c in cells.items():
         # La marge répète les bords : sans elle, les réductions y mêlent du vide et chaque bloc se cerne d'un trait vertical vu de loin.
-        atlas.paste(Image.fromarray(np.pad(c, ((K, K), (K, K), (0, 0)), "edge"), "RGBA"), (n % 16 * 66 * K, n // 16 * 66 * K))
+        atlas.paste(Image.fromarray(np.pad(c if n == 44 else bled(c), ((K, K), (K, K), (0, 0)), "edge"), "RGBA"), (n % 16 * 66 * K, n // 16 * 66 * K))
     atlas.save(DIR / "blocs_lisse.png")
     print(f"blocs_lisse.png : {atlas.size}, {len(cells)} cellules")
     queens(cells)
@@ -358,10 +477,10 @@ def frontal(step, piece, run=3):
     band, parity = divmod(piece, 2)
     lo, hi = (1, 1) if step == run else (step / run, (step + 1) / run)
     hit, x, y, z = cast([(-(hi - lo), 0, 1, lo), (0, 1, 0, 1), (1, 0, 0, 1), (0, 0, -1, 0), (-1, 0, 0, 0), (0, -1, 0, 0)])
-    rgb = np.where((hit == 0)[..., None], wrapped(unwrap_top(36 + piece), tiled(x), y), 0)
-    rgb = np.where((hit == 1)[..., None], wrapped(WALL[parity], tiled(x), tiled(1 - z)), rgb)
-    rgb = np.where((hit == 2)[..., None], wrapped(WALL[parity], tiled(1 - y), tiled(1 - z)) * SHADE, rgb)
-    return rgba(rgb, hit >= 0)
+    # Une piste à cheval sur les bandes 0 et 1, une autre sur les bandes 2 et 3.
+    top = road(x + parity + 2 * (step % 3), y + band, [y - (1 if band % 2 == 0 else 0)], [y] if band == 0 else [1 - y] if band == 3 else [])
+    rgb = np.where((hit == 0)[..., None], top, body(hit, x, y, z, parity, side=1, top=top))
+    return rgba(rgb, hit >= 0, 3)
 
 
 def post(y):

@@ -43,7 +43,8 @@ public sealed partial class Simulation
     {
         var wrap = Plan.Wrap!;
         var col = wrap.Columns[c];
-        return (col.X + col.InX * wrap.LaneOffset * lane, col.Y + col.InY * wrap.LaneOffset * lane);
+        float inward = wrap.LaneOffset * lane + wrap.Drift(c);
+        return (col.X + col.InX * inward, col.Y + col.InY * inward);
     }
 
     private static readonly (float x, float y)[] Along = { (0f, 1f), (1f, 0f), (0f, -1f), (-1f, 0f) };
@@ -78,14 +79,7 @@ public sealed partial class Simulation
         if (q > p)
         {
             if (p < 0) Landing(UpLane);
-            for (int c = p + 1; c <= q; c++)
-            {
-                if (!wrap.Columns[c].Waypoint && c != q) continue;
-                if (c == q || wrap.Columns[c + 1].Face != wrap.Columns[c].Face) { Point(c, UpLane); continue; }
-                // Plus haut, la rampe se resserre vers le cœur : on se décale avant, sinon la file longerait le vide.
-                var ((x, y), (nx, ny)) = (WrapPoint(c, UpLane), WrapPoint(c + 1, UpLane));
-                legs.Add(wrap.Columns[c].Face % 2 == 0 ? Leg.To(nx, y) : Leg.To(x, ny));
-            }
+            for (int c = p + 1; c <= q; c++) if (wrap.Columns[c].Waypoint || c == q) Point(c, UpLane);
         }
         else
         {
