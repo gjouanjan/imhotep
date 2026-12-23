@@ -194,7 +194,7 @@ def accueil():
     modele[i0:i1, j0:j1] = ndimage.gaussian_filter1d(bord, 3, axis=0) * (.95 + .10 * bruit(i1 - i0, j1 - j0, 40, 2, .6))[..., None]
     for y in (491, 546, 600, 655, 709, 764): a[p(y - 6):p(y - 6) + H, x0:x1] = modele
     z = np.s_[p(874):p(895), p(240):p(726)]; a[z] = ndimage.gaussian_filter(a[z], (8, 26, 0))
-    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(SORTIE / "accueil.jpg", quality=93, subsampling=0)
+    stele = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
     # Bouton choisi : la même pierre, dorée, dans un halo (marge de 16 unités)
     m = p(16); o = Image.new("RGBA", (L - 2 * p(8) + 2 * m, H - 2 * p(6) + 2 * m + p(1)))
     halo = Image.new("L", o.size); ImageDraw.Draw(halo).rounded_rectangle((m - p(3), m - p(3), o.width - m + p(3), o.height - m + p(3)), p(9), fill=255)
@@ -203,7 +203,33 @@ def accueil():
     masque = Image.new("L", dore.shape[1::-1]); ImageDraw.Draw(masque).rounded_rectangle((0, 0, masque.width - 1, masque.height - 1), p(7), fill=255)
     o.paste(Image.fromarray(dore), (m, m), masque); ImageDraw.Draw(o).rounded_rectangle((m - 1, m - 1, m + masque.width, m + masque.height), p(7), outline=(236, 172, 48, 255), width=p(2.5))
     o.save(SORTIE / "accueil_choix.png")
-    return im
+    return im, stele
+
+
+def composer(rendu):
+    """Écran d'accueil : le paysage à l'échelle réelle de Guillaume, avec la stèle et le logo du premier rendu.
+
+    Tout est décrit sur une feuille de 1600 x 900. Le paysage glisse de DECALAGE vers la droite (la gauche est prolongée en
+    miroir) et la stèle de RECUL vers la gauche : la pyramide et sa rampe restent entières. HomeScreen.cs suit RECUL.
+    """
+    DECALAGE, RECUL = 140, 150
+    e = rendu.width / 1600; p = lambda v: int(round(v * e))
+    fond = Image.open(ICI / "rendu_accueil_echelle_reelle.jpeg").convert("RGB")
+    fond = fond.crop((16, 9, fond.width - 16, fond.height - 9)).resize(rendu.size, Image.LANCZOS)  # sans le bord du papier
+    im = Image.new("RGB", rendu.size); im.paste(fond, (p(DECALAGE), 0))
+    im.paste(fond.crop((0, 0, p(DECALAGE), fond.height)).transpose(Image.FLIP_LEFT_RIGHT), (0, 0))
+    im.crop((0, 0, p(160), im.height)).save(SORTIE / "accueil_bord.jpg", quality=90)  # reflet de gauche sur écran très large
+    # Contour de la stèle : corniche, corps, socle
+    contour = [(239, 418), (726, 418), (727, 430), (712, 452), (711, 822), (725, 836), (725, 867), (241, 867), (241, 836), (255, 822), (255, 452), (239, 430)]
+    masque = Image.new("L", rendu.size); ImageDraw.Draw(masque).polygon([(p(x), p(y)) for x, y in contour], fill=255)
+    masque = masque.filter(ImageFilter.GaussianBlur(1))
+    ombre = Image.new("L", rendu.size); ombre.paste(masque, (p(14 - RECUL), p(9)))
+    ombre = ombre.filter(ImageFilter.GaussianBlur(p(11))).point(lambda v: int(v * .5))
+    im.paste((66, 38, 20), (0, 0, *im.size), ombre)
+    im.paste(rendu, (-p(RECUL), 0), masque)
+    logo = Image.open(SORTIE / "logo.png"); l = p(590); logo = logo.resize((l, round(logo.height * l / logo.width)), Image.LANCZOS)
+    im.paste(logo, (p(483 - RECUL) - l // 2, p(56)), logo)
+    im.save(SORTIE / "accueil.jpg", quality=92, subsampling=0)
 
 
 def logo(im):
@@ -258,4 +284,4 @@ if __name__ == "__main__":
     case("case", False); case("case_cochee", True)
     bouton("bouton", "#80522f", "#5f3b20", CADRE); bouton("bouton_survol", "#96643c", "#74492a", OR); bouton("bouton_appuye", "#4c2e19", "#5f3b20", CADRE, enfonce=True); bouton("bouton_inactif", "#4d3422", "#42301f", "#6e5232", 0)
     bouton("turquoise", "#2f8f90", "#1d6468", "#d9a550"); bouton("turquoise_survol", "#3caaa9", "#25797c", "#f4cd74"); bouton("turquoise_appuye", "#1d6468", "#277f81", "#d9a550", enfonce=True)
-    logo(accueil())
+    rendu, stele = accueil(); logo(rendu); composer(stele)
