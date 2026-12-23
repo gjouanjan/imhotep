@@ -58,7 +58,7 @@ public sealed partial class Simulation
         foreach (var l in _idle) l.Clear();
         for (int i = 0; i < w.Count; i++)
             if (w.State[i] == WorkerState.Idle && w.PendingRole[i] == NoPendingRole && w.Task[i] < 0 && w.Level[i] == Grid.Surface)
-                _idle[(int)w.Role[i]].Add(i);
+                if (w.Role[i] == Role.Hauler || !OnBreak(i)) _idle[(int)w.Role[i]].Add(i);
 
         // Rampe du projet précédent entièrement démontée : celle du projet suivant peut commencer.
         if (Site.RampRemoval && !Site.AllPlaced && !Site.RampHasFill() && !AnyoneStillUp())
@@ -287,7 +287,7 @@ public sealed partial class Simulation
             // Trop d'attelages au même endroit se gêneraient : on passe au bloc suivant de l'autre provenance.
             while (cutK < _waitingCut.Count && (IsBoatMaterial(_waitingCut[cutK]) ? toQuay >= MaxToQuay : toYard - toQuay >= MaxToQuarry)) cutK++;
             bool canYard = cutK < _waitingCut.Count && freeSlot >= 0;
-            if (!canSite && !canYard)
+            if (!canSite && !canYard || IsResting(PhyleOfSledge(s)))
             {
                 Park(s);
                 continue;
@@ -385,13 +385,14 @@ public sealed partial class Simulation
         return p;
     }
 
-    private void UpdateSledges(float dt)
+    private void UpdateSledges(float full)
     {
         RerouteFromTop();
-        WatchProgress(dt);
+        WatchProgress(full);
         var sl = Sledges;
         for (int s = 0; s < sl.Count; s++)
         {
+            float dt = full * PhylePace(PhyleOfSledge(s));
             switch (sl.State[s])
             {
                 case SledgeState.ToPickup:
@@ -880,12 +881,12 @@ public sealed partial class Simulation
                 if ((w.Timer[i] -= dt) > 0) break;
                 w.Timer[i] = 0.5f;
                 bool dismantle = Site.RampRemoval;
-                if (dismantle && !_dismantleStarted)
+                if (dismantle && !_dismantleStarted && !OnBreak(i))
                 {
                     _dismantleStarted = true;
                     Array.Clear(Site.RampProgress);
                 }
-                int col = ChooseRampColumn(dismantle);
+                int col = OnBreak(i) ? -1 : ChooseRampColumn(dismantle);
                 if (col < 0)
                 {
                     // Rampe à hauteur : on dégage le passage des traîneaux et on attend près du tas de gravats.
@@ -1114,6 +1115,7 @@ public sealed partial class Simulation
         Diagnostics.Clear();
         if (IsComplete) return;
         DiagnoseSite(Diagnostics);
+        DiagnosePhyles(Diagnostics);
         DiagnoseSupply(Diagnostics);
     }
 

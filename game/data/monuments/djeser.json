@@ -17,6 +17,8 @@
   // Emprise au sol en blocs (4 blocs par tuile). Djéser est plus large d'est en ouest (121 m) que du nord au sud (109 m).
   "base": { "largeur": 24, "profondeur": 22 },
   "bloc_m": 5.007,
+  // Cinq équipes se relaient ; réglages de jeu, sauf le nombre (voir docs/conception/decisions-du-batisseur.md).
+  "equipes": { "au_repos": 1, "corde_et_fatigue": 4 },
   "effectifs": { "ouvriers": 876, "traineaux": 24, "haleurs": 530, "carriers": 80, "macons": 64, "remblayeurs": 112, "terrassiers": 24 },
 
   // Projets successifs d'Imhotep (J.-Ph. Lauer) : le mastaba M1 (63 m de côté, 8,4 m de haut), la pyramide P1 à quatre

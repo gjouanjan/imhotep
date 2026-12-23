@@ -23,6 +23,7 @@ public partial class ConstructionHud : CanvasLayer
     private Label _ramp = null!, _quarry = null!, _boat = null!, _quay = null!, _crews = null!, _reserve = null!, _granary = null!;
     private Label? _rubble;
     private RationChoice? _rations;
+    private RestChoice? _rest;
     private readonly List<Label> _paces = new();
     private PanelContainer _inspector = null!;
     private Label _inspectorText = null!;
@@ -131,11 +132,12 @@ public partial class ConstructionHud : CanvasLayer
         }
 
         var people = _dock.Page("ouvriers");
-        var left = SiteDock.Column(people, "Carrière et transport", 325);
+        var left = SiteDock.Column(people, "Carrière et transport", _main.Sim.HasPhyles ? 290 : 325);
         foreach (var r in new[] { Role.Quarryman, Role.Hauler, Role.RampBuilder }) AddCrew(left, r, true);
-        var right = SiteDock.Column(people, "Pose et creusement", 325);
+        var right = SiteDock.Column(people, "Pose et creusement", _main.Sim.HasPhyles ? 290 : 325);
         foreach (var r in new[] { Role.Mason, Role.Digger }) AddCrew(right, r, true);
         _reserve = SiteDock.Entry(right, "ouvriers", "Réserve, au camp", 130);
+        if (_main.Sim.HasPhyles) _rest = new RestChoice(SiteDock.Column(people, "Équipes au repos", 190), () => _main.Sim, () => _refresh = 0);
 
         SideTabs.Of(_main).AddPages(_dock,
             (0, "construction", "Construction", "Avancement, équipes et blocs", "construction"),
@@ -236,6 +238,7 @@ public partial class ConstructionHud : CanvasLayer
             row.Update(n, role == Role.Baker ? Math.Max(n, sim.Workers.Count / 8) : sim.Workers.Count, role == Role.Baker && sim.Supply != null ? $"Boulangers et brasseurs : il en faut {sim.Supply.BakersNeeded(sim.Workers.Count)} pour ces rations" : pending > 0 ? $"{pending} en train de changer de poste" : WorkerStore.RoleLabel(role));
         }
 
+        _rest?.Refresh();
         int sel = _main.Logistics.SelectedBlock;
         _inspector.Visible = sel >= 0;
         TombUi.AboveDock(_inspector, DockTop);

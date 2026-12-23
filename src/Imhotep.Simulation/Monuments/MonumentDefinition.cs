@@ -95,6 +95,29 @@ public sealed class MonumentDefinition
         [JsonPropertyName("retrait")] public int Setback { get; set; }
     }
 
+    /// <summary>Tour de repos des cinq équipes. Une absence, et le chantier se joue sans fatigue.</summary>
+    [JsonPropertyName("equipes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public PhylesDef? Phyles { get; set; }
+
+    public sealed class PhylesDef
+    {
+        /// <summary>Équipes au repos à chaque décade, au départ : 0, 1 ou 2.</summary>
+        [JsonPropertyName("au_repos")] public int Resting { get; set; } = 1;
+        /// <summary>Fatigue gagnée par décade de travail, et perdue par décade de repos.</summary>
+        [JsonPropertyName("fatigue_par_decade")] public float Tiring { get; set; } = 0.07f;
+        [JsonPropertyName("repos_par_decade")] public float Recovery { get; set; } = 0.3f;
+        /// <summary>Fatigue la plus haute : au-delà, les hommes s'arrêtent d'eux-mêmes.</summary>
+        [JsonPropertyName("fatigue_max")] public float Worst { get; set; } = 0.5f;
+        /// <summary>Fatigue que des hommes habitués portent sans ralentir : de quoi tenir quelques décades d'affilée.</summary>
+        [JsonPropertyName("fatigue_sans_effet")] public float Margin { get; set; } = 0.2f;
+        /// <summary>Allure perdue par point de fatigue au-delà de cette marge.</summary>
+        [JsonPropertyName("allure_perdue")] public float Slowing { get; set; } = 1f;
+        /// <summary>Danger de rupture de corde en plus à fatigue entière ; 0 : la fatigue n'y change rien.</summary>
+        [JsonPropertyName("corde_et_fatigue")] public float RopeRisk { get; set; } = 4f;
+        /// <summary>Accidents : fatigue à partir de laquelle ils arrivent, et chance par décade et par équipe pour chaque point de plus.</summary>
+        [JsonPropertyName("accident_des")] public float AccidentFrom { get; set; } = 0.3f;
+        [JsonPropertyName("accident")] public float Accident { get; set; } = 0.05f;
+    }
+
     public sealed class CrewDef
     {
         [JsonPropertyName("ouvriers")] public int Workers { get; set; } = 220;
@@ -328,6 +351,8 @@ public sealed class MonumentDefinition
             if (!ch.Runs.Contains(Ramp.Run) || ch.Runs.Any(r => r < 1)) e.Add("« rampe.choix.pentes » : au moins 1, « rampe.pente » comprise.");
             if (!ch.Widths.Contains(Ramp.Width) || ch.Widths.Any(l => l < 2 || l % 2 != 0 || l > Base.Depth - 2 * off)) e.Add("« rampe.choix.largeurs » : nombres pairs qui tiennent sur le gradin sommital, « rampe.largeur » comprise.");
         }
+        if (Phyles is { } ph && (ph.Resting is < 0 or > 2 || ph.Tiring < 0 || ph.Recovery <= 0 || ph.Worst is <= 0 or >= 1 || ph.Slowing is < 0 or > 1 || ph.RopeRisk < 0 || ph.Accident < 0))
+            e.Add("« equipes » : 0 à 2 équipes au repos, fatigue maximale entre 0 et 1, réglages positifs.");
         if (Ramp.LoadsPerCourse is < 1 or > 200) e.Add("« rampe.paniers_par_assise » : entre 1 et 200.");
         if (Ramp.RubblePerBlock < 1) e.Add("« rampe.gravats_par_bloc » : au moins 1.");
         foreach (var s in Stones.Special ?? new())
