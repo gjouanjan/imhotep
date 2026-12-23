@@ -18,10 +18,10 @@
       "texte": "Des soigneurs, qui savent aussi remettre un chantier debout. Chez eux, un blessé ne reste pas longtemps couché.",
       "pyramide": { "accidents": 0.8, "guerison": 0.75 }, "tombe": { "danger": 0.93, "guerison": 0.75 } }
   ],
-  // Titres du bâtisseur, d'après le nombre de monuments achevés à temps.
+  // Titres du bâtisseur, d'après son renom : chaque monument vaut de -3 à +3 (temps, hommes, ouvrage ; voir Renown.cs).
   "titres": [
-    { "nom": "Scribe du chantier", "chantiers": 0 }, { "nom": "Chef des travaux", "chantiers": 1 },
-    { "nom": "Directeur de tous les travaux du roi", "chantiers": 4 }, { "nom": "Maître des secrets de la Demeure d'éternité", "chantiers": 9 }
+    { "nom": "Scribe du chantier", "renom": 0 }, { "nom": "Chef des travaux", "renom": 2 },
+    { "nom": "Directeur de tous les travaux du roi", "renom": 10 }, { "nom": "Maître des secrets de la Demeure d'éternité", "renom": 24 }
   ],
   "sait": [
     { "certitude": "atteste", "texte": "À Deir el-Médina, la charge de chef d'équipe est souvent passée de père en fils." },

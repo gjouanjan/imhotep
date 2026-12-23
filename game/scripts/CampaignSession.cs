@@ -26,8 +26,8 @@ public static class CampaignSession
 
     /// <summary>Monument achevé depuis la dernière visite de la carte : elle joue alors l'animation d'éveil.</summary>
     public static string? JustCompleted { get; set; }
-    /// <summary>Titre reçu depuis la dernière visite de la carte, qui l'annonce.</summary>
-    public static string? JustPromoted { get; set; }
+    /// <summary>Titre gagné ou perdu depuis la dernière visite de la carte, qui l'annonce.</summary>
+    public static (string Title, bool Higher)? NewTitle { get; set; }
 
     /// <summary>Vrai si la progression était illisible (elle a été mise de côté, pas effacée).</summary>
     public static bool ProgressWasDamaged { get; private set; }
@@ -69,7 +69,7 @@ public static class CampaignSession
     public static GameSlots Slots => new(SaveDir, ProjectSettings.GlobalizePath("user://pantheon.json"));
 
     /// <summary>À appeler quand les fichiers de la partie ont changé : tout sera relu.</summary>
-    public static void Forget() => (_progress, CurrentMonument, JustCompleted, JustPromoted, ProgressWasDamaged) = (null, null, null, null, false);
+    public static void Forget() => (_progress, CurrentMonument, JustCompleted, NewTitle, ProgressWasDamaged) = (null, null, null, null, false);
 
     public static string NameOf(string id) => Definition.Has(id) ? Definition.Monument(id).Name : id;
 
@@ -150,13 +150,13 @@ public static class CampaignSession
     public static void MarkCompleted(string id, Simulation.Judgement? judgement, Foreman? foreman, IEnumerable<string> skills)
     {
         if (Progress.StateOf(id) == MonumentState.Locked) return; // essayé hors campagne : rien à enregistrer
-        string title = Foremen.TitleOf(Progress);
+        int title = Foremen.TitleAt(Renown.Of(Progress));
         bool first = Progress.Complete(id), judged = judgement != null && Progress.Judge(id, judgement);
         if (first) JustCompleted = id;
         bool learnt = Progress.Remember(id, foreman?.House, skills);
         learnt |= judgement != null && Progress.KeepOaths(id, Oaths.Kept(foreman, id, judgement));
         if (first || judged || learnt) Progress.SaveToFile(ProgressPath);
-        if (Foremen.TitleOf(Progress) != title) JustPromoted = Foremen.TitleOf(Progress);
+        if (Foremen.TitleAt(Renown.Of(Progress)) is var now && now != title) NewTitle = (Foremen.Titles[now].Name, now > title);
     }
 
     /// <summary>La Vallée des Rois, d'où s'ouvrent les tombes.</summary>
