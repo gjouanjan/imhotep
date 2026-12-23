@@ -1,15 +1,48 @@
-# Tests automatiques de la simulation à chaque push (GitHub Actions, gratuit dans le quota mensuel).
+# Tests automatiques de la simulation, une fois par pull request puis sur main (GitHub Actions, gratuit : dépôt public).
 name: Tests simulation
 on:
   push:
+    branches: [main]
   pull_request:
+# Un nouveau push sur une pull request remplace les tests du précédent.
+concurrency:
+  group: tests-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
 jobs:
+  # Les chantiers simulés en entier sont longs : chaque lot a sa propre machine.
+  # « reste » prend tout ce que les autres lots ne prennent pas, donc aussi les nouveaux tests.
   tests:
+    name: tests (${{ matrix.lot }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lot: equipes
+            filtre: FullyQualifiedName~.PhyleTests.
+          - lot: rampes
+            filtre: FullyQualifiedName~.RampDecisionTests.
+          - lot: kheops-assises
+            filtre: FullyQualifiedName~.KheopsTests.Le_chantier_de_Kheops_avance
+          - lot: kheops
+            filtre: FullyQualifiedName~.KheopsTests.&FullyQualifiedName!~.KheopsTests.Le_chantier_de_Kheops_avance
+          - lot: reste
+            filtre: FullyQualifiedName!~.PhyleTests.&FullyQualifiedName!~.RampDecisionTests.&FullyQualifiedName!~.KheopsTests.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
       - name: Tests (xUnit)
-        run: dotnet test tests/Imhotep.Simulation.Tests --logger "console;verbosity=normal"
+        run: dotnet test tests/Imhotep.Simulation.Tests -c Release --filter "${{ matrix.filtre }}" --logger "console;verbosity=normal"
+
+  # Compile le code Godot, puisque l'exécutable n'est plus fabriqué à chaque pull request.
+  compiler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Compiler le jeu
+        run: dotnet build game/Imhotep.csproj
