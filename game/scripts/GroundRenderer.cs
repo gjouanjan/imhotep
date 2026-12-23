@@ -1,5 +1,6 @@
 using Godot;
 using Imhotep.Simulation.Construction;
+using Imhotep.Simulation.Supply;
 using Imhotep.Simulation.World;
 
 namespace Imhotep.Game;
@@ -15,6 +16,7 @@ public partial class GroundRenderer : Node2D
     private enum Tile { Sand = 0, Ripple = 1, Site = 2, Bedrock = 3, Gravel = 4, Silt = 5, Field = 6, Mud = 7, Water = 8, Shallow = 9, Paving = 10, Rock = 11, Gallery = 12 }
 
     private Simulation.Simulation _sim = null!;
+    private Surroundings? _around;
     private ShaderMaterial _material = null!;
     private ImageTexture _surface = null!, _underground = null!, _shadow = null!;
     private Image _shadowImage = null!, _surfaceImage = null!;
@@ -27,6 +29,7 @@ public partial class GroundRenderer : Node2D
     public int CutColumn { get; set; } = int.MaxValue;
     private int _shadowColumn = int.MaxValue;
     private float _time;
+    private Vector2? _season;
     private Rect2 _rect;
     private bool _isUnderground;
     private static Texture2DArray? _tiles;
@@ -45,9 +48,10 @@ public partial class GroundRenderer : Node2D
         _material.SetShaderParameter("opacite", opacity);
     }
 
-    public void Init(Simulation.Simulation sim)
+    public void Init(Simulation.Simulation sim, Surroundings? around = null)
     {
         _sim = sim;
+        _around = around;
         var g = sim.Grid;
         _surfaceImage = SurfaceMap();
         PaintWorks();
@@ -75,6 +79,10 @@ public partial class GroundRenderer : Node2D
         if (gameSpeed > 0) _time += (float)delta;
         _material.SetShaderParameter("temps", _time);
         _material.SetShaderParameter("zoom", zoom);
+        // Les champs suivent le calendrier : inondés, verts, puis dorés. Le changement prend quelques secondes.
+        var season = _sim.Supply?.Date.Season switch { Season.Akhet => new Vector2(1, 0), Season.Shemu or Season.Epagomenal => new Vector2(0, 1), _ => Vector2.Zero };
+        _season = _season is { } from ? from.MoveToward(season, (float)delta * 0.25f) : season;
+        _material.SetShaderParameter("saison", _season.Value);
         var need = view.Grow(64);
         if (!_rect.Encloses(need)) { _rect = need.Grow(400 / Math.Max(zoom, 0.1f)); QueueRedraw(); }
 
@@ -157,11 +165,22 @@ public partial class GroundRenderer : Node2D
             case Terrain.Quay: return (Tile.Paving, any);
         }
         var site = _sim.Site;
+        if (_around?.At(x, y) is { } place)
+            switch (place.District.Kind)
+            {
+                case "enclos": return (Tile.Mud, any);
+                case "briqueterie": return h % 6 == 0 ? (Tile.Silt, any) : (Tile.Mud, any);
+                case "champs": return (Tile.Field, any);
+                case "palmeraie": return h % 5 < 2 ? (Tile.Mud, any) : (Tile.Field, (int)(Hash(x / 3, y / 3) % 4));
+                case "necropole": case "troupeau": return (Tile.Sand, sand);
+                default: return (Tile.Site, h % 9 == 0 ? 1 : any == 3 ? 0 : any & 2);
+            }
+        if (_around != null && t == Terrain.Sand && NearHouse(x, y)) return (Tile.Site, h % 9 == 0 ? 1 : any == 3 ? 0 : any & 2);
         // Les deux rives du Nil : limon au bord de l'eau, puis champs irrigués en parcelles séparées par des chemins.
         int fromNile = x < site.NileX0 ? site.NileX0 - 1 - x : x - site.NileX0 - 10;
         bool west = x < site.NileX0;
         bool busy = west && Math.Abs(y - site.EntryY) < 11;
-        int depth = west ? 5 : 9 + (int)(Smooth(y / 7f, 3.7f) * 5);
+        int depth = _around is { Cultivated: var c } ? (west ? c.West : c.East) - 2 + (int)(Smooth(y / 6f, west ? 9.1f : 3.7f) * 4) : west ? 5 : 9 + (int)(Smooth(y / 7f, 3.7f) * 5);
         if (fromNile == 0) return (Tile.Silt, any);
         if (!busy && fromNile < depth)
         {
@@ -189,6 +208,19 @@ public partial class GroundRenderer : Node2D
             for (int i = -1; i <= 1; i++)
                 if (_sim.Grid.InBounds(x + i, y + j) && _sim.Grid.Get(x + i, y + j, Grid.Surface) is Terrain.Road or Terrain.Yard or Terrain.RampZone or Terrain.Monument or Terrain.Dump)
                     return (i == 0 || j == 0) && Hash(x, y) % 5 != 0;
+        return false;
+    }
+
+    /// <summary>Terre battue entre les maisons du village : à moins de trois cases de deux bâtiments au moins.</summary>
+    private bool NearHouse(int x, int y)
+    {
+        int near = 0;
+        foreach (var b in _sim.Camp)
+            if (y > _sim.Site.YardTiles.Y1 && b.Y > _sim.Site.YardTiles.Y1 && b.X < _sim.Site.EntryX + 14)
+            {
+                float dx = b.X + b.Width / 2f - x - 0.5f, dy = b.Y + b.Depth / 2f - y - 0.5f;
+                if (dx * dx + dy * dy < 7 + Hash(x, y) % 5 && ++near == 2) return true;
+            }
         return false;
     }
 

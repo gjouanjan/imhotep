@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Godot;
+using Imhotep.Simulation.World;
 
 namespace Imhotep.Game;
 
@@ -76,6 +77,16 @@ public static class SpriteBank
         }
     }
 
+    private static Proportions? _proportions;
+    /// <summary>Vraie taille de chaque dessin (data/proportions.json).</summary>
+    public static Proportions Proportions => _proportions ??= Proportions.FromJson(Godot.FileAccess.GetFileAsString("res://data/proportions.json"));
+
+    /// <summary>
+    /// Échelle d'un dessin dans la scène, d'après sa vraie taille à côté d'un ouvrier de 1,70 m. Sans échelle réelle
+    /// (anciens bancs d'essai, appartements dessinés au pixel près), tout reste tel qu'il a été dessiné.
+    /// </summary>
+    public static float ScaleOf(string name) => Iso.PxPerMeter == null ? 1f : Iso.Figure * Proportions.RelativeToWorker(name);
+
     public static SpriteCell Get(string name) => Cells.TryGetValue(name, out var c) ? c : throw new KeyNotFoundException($"Sprite absent de l'atlas : {name}");
 
     /// <summary>Suite d'images « nom_0 », « nom_1 »… (vide si elle n'existe pas).</summary>
@@ -99,6 +110,7 @@ public static class SpriteBank
     public static Sprite2D NewSprite(string name, Vector2 position, bool flip = false)
     {
         var s = NewSprite();
+        s.Scale = Vector2.One * ScaleOf(name);
         s.Position = position;
         Show(s, Get(name), flip);
         return s;

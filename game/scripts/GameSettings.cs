@@ -11,6 +11,11 @@ public static class GameSettings
     public static int CameraSpeed { get; private set; } = 1;
     /// <summary>Imhotep guide le joueur : visites, conseils et premiers objectifs.</summary>
     public static bool Tips { get; private set; } = true;
+    /// <summary>Volumes, de 0 à 100.</summary>
+    public static int MusicVolume { get; private set; } = 60;
+    public static int SiteVolume { get; private set; } = 80;
+    public static int SignalVolume { get; private set; } = 80;
+    public static bool Muted { get; private set; }
     /// <summary>Multiplicateur du déplacement de la caméra au clavier.</summary>
     public static float CameraFactor => CameraSpeeds[CameraSpeed].Factor;
 
@@ -22,6 +27,10 @@ public static class GameSettings
         {
             CameraSpeed = Math.Clamp(f.GetValue("camera", "vitesse", 1).AsInt32(), 0, CameraSpeeds.Length - 1);
             Tips = f.GetValue("aide", "tutoriel", true).AsBool();
+            MusicVolume = Math.Clamp(f.GetValue("son", "musique", MusicVolume).AsInt32(), 0, 100);
+            SiteVolume = Math.Clamp(f.GetValue("son", "chantier", SiteVolume).AsInt32(), 0, 100);
+            SignalVolume = Math.Clamp(f.GetValue("son", "annonces", SignalVolume).AsInt32(), 0, 100);
+            Muted = f.GetValue("son", "muet", false).AsBool();
             full = f.GetValue("affichage", "plein_ecran", false).AsBool();
             maximized = f.GetValue("affichage", "agrandie", false).AsBool();
         }
@@ -39,6 +48,46 @@ public static class GameSettings
 
     public static void SetCameraSpeed(int k) { CameraSpeed = k; Save(); }
 
+    public static void SetMusicVolume(int v) { MusicVolume = v; Sounds.ApplyVolumes(); }
+    public static void SetSiteVolume(int v) { SiteVolume = v; Sounds.ApplyVolumes(); }
+    public static void SetSignalVolume(int v) { SignalVolume = v; Sounds.ApplyVolumes(); }
+
+    public static void SetMuted(bool on)
+    {
+        Muted = on;
+        Sounds.ApplyVolumes();
+        Save();
+        if (GodotObject.IsInstanceValid(_mute)) _mute!.SetPressedNoSignal(on); // F10 pendant que le panneau est ouvert
+    }
+
+    private static CheckBox? _mute;
+
+    /// <summary>Trois curseurs sur une ligne, et la case muet.</summary>
+    private static void FillSound(VBoxContainer box)
+    {
+        var line = new HBoxContainer();
+        line.AddThemeConstantOverride("separation", 8);
+        box.AddChild(line);
+        foreach (var (name, tip, value, set) in new (string, string, int, Action<int>)[]
+        {
+            ("Musique", "Volume de la musique", MusicVolume, SetMusicVolume),
+            ("Chantier", "Volume des bruits du chantier et des ambiances", SiteVolume, SetSiteVolume),
+            ("Annonces", "Volume des annonces et des boutons", SignalVolume, SetSignalVolume),
+        })
+        {
+            line.AddChild(new Label { Text = name });
+            var slider = new HSlider { MaxValue = 100, Step = 5, Value = value, TooltipText = tip, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(90, 30) };
+            slider.ValueChanged += v => set((int)v);
+            slider.DragEnded += _ => { Save(); if (name == "Annonces") Sounds.Interface("clic"); };
+            slider.FocusExited += Save; // réglé au clavier
+            line.AddChild(slider);
+        }
+        _mute = new CheckBox { Text = "Couper le son (F10)", ButtonPressed = Muted };
+        _mute.AddThemeFontSizeOverride("font_size", 21);
+        _mute.Toggled += SetMuted;
+        box.AddChild(_mute);
+    }
+
     private static void Save()
     {
         var f = new ConfigFile();
@@ -46,6 +95,10 @@ public static class GameSettings
         f.SetValue("affichage", "agrandie", GameWindow.Maximized);
         f.SetValue("camera", "vitesse", CameraSpeed);
         f.SetValue("aide", "tutoriel", Tips);
+        f.SetValue("son", "musique", MusicVolume);
+        f.SetValue("son", "chantier", SiteVolume);
+        f.SetValue("son", "annonces", SignalVolume);
+        f.SetValue("son", "muet", Muted);
         f.Save(FilePath);
     }
 
@@ -79,6 +132,7 @@ public static class GameSettings
             b.ButtonGroup = group;
             b.SetPressedNoSignal(k == CameraSpeed);
         }
+        FillSound(box);
         box.AddChild(new HSeparator());
         WoodStyle.Caption(box, "Commandes");
         var keys = new GridContainer { Columns = 2 };
@@ -89,7 +143,7 @@ public static class GameSettings
         {
             ("ZQSD ou flèches", "Déplacer la vue"), ("Molette", "Zoomer"), ("Clic milieu", "Faire glisser la vue du chantier"), ("Espace, 1, 2, 3…", "Pause et vitesses"),
             ("Tab et C", "Changer de vue, ouvrir la pyramide"), ("K, T, P", "Savoir-faire, atelier, panthéon"), ("M", "Carte d'Égypte"), ("F5 et F9", "Sauvegarde rapide, chargement"), ("Échap", "Menu du chantier"), ("H", "Guide du bâtisseur"),
-            ("F11", "Plein écran ou fenêtre"),
+            ("F10 et F11", "Couper le son, plein écran"),
         })
         {
             var l = new Label { Text = key };

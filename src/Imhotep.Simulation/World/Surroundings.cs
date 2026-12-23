@@ -1,0 +1,123 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Imhotep.Simulation.Construction;
+
+namespace Imhotep.Simulation.World;
+
+/// <summary>
+/// Ce qui entoure un chantier : quartiers, port, champs, nécropole et pyramides déjà bâties, lus dans data/abords/&lt;monument&gt;.json
+/// (ou defaut.json). Les positions partent d'un repère du chantier (« ancre »), jamais d'une case absolue : le même fichier
+/// convient à un autre plan. Rien ici n'agit sur la simulation ; ouvriers et traîneaux gardent leur couloir libre.
+/// </summary>
+public sealed class Surroundings
+{
+    public static readonly string[] Kinds =
+        { "maisons", "baraquements", "boulangeries", "ateliers", "enclos", "briqueterie", "necropole", "palmeraie", "troupeau", "halte", "port", "champs" };
+
+    public sealed class District
+    {
+        [JsonPropertyName("nom")] public string Name { get; set; } = "";
+        [JsonPropertyName("genre")] public string Kind { get; set; } = "";
+        /// <summary>Repère de départ : monument (coin nord), sud (sous la piste du quai), village, rive_ouest ou rive_est (à hauteur de l'entrée).</summary>
+        [JsonPropertyName("ancre")] public string Anchor { get; set; } = "";
+        [JsonPropertyName("x")] public int X { get; set; }
+        [JsonPropertyName("y")] public int Y { get; set; }
+        [JsonPropertyName("largeur")] public int Width { get; set; }
+        [JsonPropertyName("profondeur")] public int Depth { get; set; }
+        /// <summary>« attesté » par les fouilles, ou « supposé ».</summary>
+        [JsonPropertyName("certitude")] public string Certainty { get; set; } = "";
+        [JsonPropertyName("source")] public string Source { get; set; } = "";
+        /// <summary>Mastabas de pierre plutôt que de brique, grandes maisons plutôt que modestes…</summary>
+        [JsonPropertyName("variante")] public string Variant { get; set; } = "";
+        /// <summary>Part des emplacements occupés.</summary>
+        [JsonPropertyName("densite")] public float Density { get; set; } = 0.85f;
+    }
+
+    /// <summary>Pyramide lisse déjà achevée, à sa vraie taille et à sa vraie distance : Khéops vue du chantier de Khéphren, par exemple.</summary>
+    public sealed class Neighbour
+    {
+        [JsonPropertyName("nom")] public string Name { get; set; } = "";
+        /// <summary>Distance du centre à celui du monument en chantier, en cases de 10 m (x vers l'est, y vers le sud).</summary>
+        [JsonPropertyName("x")] public float X { get; set; }
+        [JsonPropertyName("y")] public float Y { get; set; }
+        [JsonPropertyName("base_m")] public float BaseMeters { get; set; }
+        [JsonPropertyName("hauteur_m")] public float HeightMeters { get; set; }
+    }
+
+    public sealed class Fields
+    {
+        [JsonPropertyName("ouest")] public int West { get; set; } = 7;
+        [JsonPropertyName("est")] public int East { get; set; } = 11;
+    }
+
+    [JsonPropertyName("cultures")] public Fields Cultivated { get; set; } = new();
+    [JsonPropertyName("quartiers")] public List<District> Districts { get; set; } = new();
+    [JsonPropertyName("voisins")] public List<Neighbour> Neighbours { get; set; } = new();
+
+    /// <summary>Quartier posé sur la carte ; bords compris.</summary>
+    public readonly record struct Placed(District District, int X0, int Y0, int X1, int Y1)
+    {
+        public bool Contains(int x, int y) => x >= X0 && x <= X1 && y >= Y0 && y <= Y1;
+        /// <summary>
+        /// Vrai si ce point est dans le quartier tel qu'il a poussé : coins arrondis et bords irréguliers, au lieu d'un rectangle de géomètre.
+        /// Les ouvrages tracés au cordeau (dortoirs, enclos, nécropole, port) gardent leurs angles.
+        /// </summary>
+        public bool Covers(float x, float y)
+        {
+            if (x < X0 || x > X1 + 1 || y < Y0 || y > Y1 + 1) return false;
+            if (District.Kind is "baraquements" or "enclos" or "necropole" or "port" or "champs") return true;
+            float u = (x - X0) / (X1 + 1 - X0) * 2 - 1, v = (y - Y0) / (Y1 + 1 - Y0) * 2 - 1, turn = MathF.Atan2(v, u) + X0 * 0.7f + Y0;
+            float edge = 1.02f + 0.13f * MathF.Sin(turn * 3) + 0.09f * MathF.Sin(turn * 7 + 1);
+            return u * u * u * u + v * v * v * v < edge;
+        }
+        public bool Overlaps(in Placed o) => X0 <= o.X1 && o.X0 <= X1 && Y0 <= o.Y1 && o.Y0 <= Y1;
+    }
+
+    [JsonIgnore] public IReadOnlyList<Placed> Places { get; private set; } = Array.Empty<Placed>();
+    private Simulation _sim = null!;
+
+    public static Surroundings FromJson(string json, Simulation sim)
+    {
+        var s = JsonSerializer.Deserialize<Surroundings>(json, new JsonSerializerOptions { ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true })
+            ?? throw new InvalidDataException("Abords : fichier vide.");
+        foreach (var d in s.Districts)
+        {
+            if (!Kinds.Contains(d.Kind)) throw new InvalidDataException($"Abords, « {d.Name} » : genre « {d.Kind} » inconnu.");
+            if (d.Certainty is not ("attesté" or "supposé")) throw new InvalidDataException($"Abords, « {d.Name} » : certitude attendue « attesté » ou « supposé ».");
+            if (d.Width <= 0 || d.Depth <= 0) throw new InvalidDataException($"Abords, « {d.Name} » : dimensions manquantes.");
+        }
+        s._sim = sim;
+        s.Places = s.Districts.Select(d => { var (x, y) = s.Origin(d.Anchor); return new Placed(d, x + d.X, y + d.Y, x + d.X + d.Width - 1, y + d.Y + d.Depth - 1); }).ToList();
+        return s;
+    }
+
+    private (int X, int Y) Origin(string anchor) => anchor switch
+    {
+        "monument" => (_sim.Plan.TileX0, _sim.Plan.TileY0),
+        "sud" => (_sim.Plan.TileX0, SouthLimit(_sim) + 1),
+        "village" => (_sim.Site.EntryX - 11, _sim.Site.YardTiles.Y1 + 13),
+        "rive_ouest" => (_sim.Site.NileX0, _sim.Site.EntryY),
+        "rive_est" => (_sim.Site.NileX0 + 10, _sim.Site.EntryY),
+        _ => throw new InvalidDataException($"Abords : ancre « {anchor} » inconnue."),
+    };
+
+    /// <summary>Dernière rangée où passent traîneaux et porteurs au sud du monument (piste du quai et son accotement).</summary>
+    public static int SouthLimit(Simulation sim) => Math.Max(sim.Site.EntryY + 9, sim.Plan.TileY0 + sim.Plan.TileD + 5);
+
+    /// <summary>Couloir de travail du chantier : aucun quartier n'y entre.</summary>
+    public static bool InWorkCorridor(Simulation sim, int x, int y)
+    {
+        var s = sim.Site;
+        if (x < 19 || x >= s.NileX0) return false;
+        return y >= s.EntryY - 11 && y <= (x <= s.EntryX + 9 ? s.YardTiles.Y1 + 10 : SouthLimit(sim));
+    }
+
+    /// <summary>Case où un quartier peut bâtir : du sable libre, hors du couloir et des bâtiments du chantier.</summary>
+    public bool CanBuild(int x, int y) => _sim.Grid.InBounds(x, y) && _sim.Grid.Get(x, y, Grid.Surface) == Terrain.Sand && !InWorkCorridor(_sim, x, y);
+
+    public Placed? At(int x, int y)
+    {
+        foreach (var p in Places) if (p.Covers(x + 0.5f, y + 0.5f)) return p;
+        return null;
+    }
+}

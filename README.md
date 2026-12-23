@@ -3,7 +3,7 @@
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
 de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 270 h en temps réel à ×1 avec les réglages de départ, un peu moins d'une heure à ×280). Moteur : **Godot 4.7 + C#**.
 
-![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
+![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.jpg)
 
 ## L'accueil et l'habillage
 
@@ -47,6 +47,15 @@ la pyramide se bâtit assise par assise et la frise turquoise se remplit selon l
 
 Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reglages`.
 
+### Le son et la musique
+
+- Trois volumes (musique, chantier, annonces) et une case « Couper le son » dans les réglages ; **F10** coupe ou remet le son partout. Le tout est gardé dans `user://reglages.cfg`.
+- `game/scripts/Sounds.cs` fait tout : la musique de chaque lieu, avec de longs silences entre deux morceaux, l'ambiance selon le zoom, et les bruits des ouvriers visibles à l'écran.
+- **Changer un son** : remplacer son fichier `.ogg` dans `game/assets/sons`, sous le même nom, puis laisser Godot le réimporter.
+- **Refaire les sons** : `python3 outils/sons/musique.py` (musique, composée pour le jeu) et `python3 outils/sons/bruitages.py DOSSIER_SOURCES` (bruitages). Sources et licences : `outils/sons/SOURCES.md`.
+- Aucune partition de l'Égypte ancienne n'existe : ces musiques sont des interprétations. Seuls les instruments suivent l'époque, par exemple pas de harpe à Djéser, attestée à partir de la IVe dynastie.
+- Lancé directement sur un chantier (mesures, captures), le jeu reste muet, sauf avec `--son`.
+
 ## Le tutoriel et le guide du bâtisseur
 
 ![Première visite du chantier](docs/captures/tutoriel.jpg)
@@ -69,8 +78,8 @@ Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reg
 
 ## Le ravitaillement et le calendrier
 
-![Vivres, rations et calendrier](docs/captures/ravitaillement.png)
-![Boulangers et brasseurs au village](docs/captures/village.png)
+![Vivres, rations et calendrier](docs/captures/ravitaillement.jpg)
+![Boulangers et brasseurs au village](docs/captures/village.jpg)
 
 Tout le chantier mange : une ration ordinaire vaut dix pains et deux cruches de bière par jour. Le grain arrive au début de chaque mois,
 les boulangers et brasseurs du village le transforment. L'onglet « Logistique » règle leur nombre et la taille des rations (maigres, ordinaires, larges).
@@ -169,7 +178,31 @@ Capture automatique : `-- --carte-capture image.png --carte-site karnak --carte-
 Le panneau du bas montre la phase, les stocks et **pourquoi ça ralentit**, et permet de répartir les ouvriers
 par métier. Un clic gauche sur un bloc ouvre sa fiche (pierre, poids, destination, état, qualité).
 
-![Rampe et fiche d'un bloc](docs/captures/rampe.png)
+![Rampe et fiche d'un bloc](docs/captures/rampe.jpg)
+
+## Les abords des chantiers
+
+![Heit el-Ghourab au sud de Khéops : dortoirs des équipes, boulangeries et ville](docs/captures/quartiers.jpg)
+
+Autour du monument vivent des quartiers, des champs, un port, une nécropole. `game/data/abords/<nom du monument>.json` les décrit ;
+sans fichier, `defaut.json` sert de décor, donc un nouveau monument n'est jamais entouré de vide.
+
+- Un quartier a un `genre` : `maisons` (`"variante": "ville"` pour des maisons plus hautes), `baraquements`, `boulangeries`, `ateliers`, `enclos`,
+  `briqueterie`, `necropole` (`"variante": "pierre"` pour Gizeh), `palmeraie`, `troupeau`, `halte`, `port`, `champs`.
+- Sa place se compte en cases de 10 m depuis une `ancre` : `monument` (coin nord), `sud` (sous la piste du quai), `village`, `rive_ouest`, `rive_est`.
+- `certitude` dit si le lieu est « attesté » ou « supposé », et `source` d'où il vient.
+- `voisins` montre des pyramides déjà achevées, à leur vraie taille et à leur vraie distance :
+  `{ "nom": "Khéops", "x": 34, "y": -36, "base_m": 230.3, "hauteur_m": 146.6 }` (de centre à centre, x vers l'est, y vers le sud).
+  Elles apparaissent aussi sur la mini-carte, et la caméra peut aller les voir. Le plan doit leur laisser du sable (`distance_nil`, taille de la carte).
+- Les champs suivent le calendrier : inondés pendant Akhet, verts pendant Péret, dorés pendant Chémou.
+- Le décor immobile est dessiné par bandes (`ScenicBatch.cs`) : des milliers de maisons et d'arbres pour quelques centaines de nœuds.
+- La caméra reste dans le cadre du chantier (`Main.SiteFrame`) et son recul s'arrête quand le monument tient à l'aise dans l'écran.
+  `--libre` lève cette limite pour une capture ; `--focus 78,92` vise une case.
+
+### La taille de chaque dessin
+
+`game/data/proportions.json` donne, pour chaque dessin, un repère mesuré sur l'image (une porte, un batelier, le garrot d'un bœuf) et sa vraie taille.
+Le jeu en déduit l'échelle, à côté d'un ouvrier de 1,70 m. Un dessin sans mesure, ou une maison trop petite, fait échouer `ProportionsTests`.
 
 ## Avant la première pierre
 
@@ -197,7 +230,7 @@ Comme sur le vrai chantier (étapes M1, P1 et P2 de J.-Ph. Lauer), Imhotep chang
 puis une pyramide à quatre gradins qui l'enveloppe, puis la pyramide à six gradins. À chaque changement, la rampe est
 démontée puis rebâtie. Elle reste à hauteur du travail : on ne la monte que lorsque l'assise en cours est entièrement livrée. Les étapes sont décrites par le bloc facultatif `projets` de `djeser.json`.
 
-![La pyramide à six gradins enveloppe celle à quatre gradins](docs/captures/projets.png)
+![La pyramide à six gradins enveloppe celle à quatre gradins](docs/captures/projets.jpg)
 
 ## Trois vues et une pyramide qui s'ouvre
 
@@ -209,8 +242,8 @@ démontée puis rebâtie. Elle reste à hauteur du travail : on ne la monte que 
 dans sa teinte, à l'intérieur des six gradins. Les terrassiers creusent les salles, puis les parent (calcaire, faïence bleue,
 stèles, caveau de granit). Le plan est simplifié : quelques salles représentent les kilomètres de galeries. Il est décrit par le bloc facultatif `souterrain` de `djeser.json`.
 
-![Coupe du monument et de ses appartements](docs/captures/coupe.png)
-![Appartements souterrains](docs/captures/interieur.png)
+![Coupe du monument et de ses appartements](docs/captures/coupe.jpg)
+![Appartements souterrains](docs/captures/interieur.jpg)
 
 ## Connaissances du chantier
 
@@ -287,7 +320,7 @@ dans la progression. En ligne de commande : `-- --monument kheops`.
 - « Coupe » tranche la pyramide du nord au sud ; « Intérieur » la présente de face, où les couloirs ont leur vraie pente.
 
 ![Une équipe de haleurs au pied de la rampe, à l'échelle](docs/captures/kheops_echelle.png)
-![La rampe s'enroule autour de la pyramide](docs/captures/kheops_chantier.png)
+![La rampe s'enroule autour de la pyramide](docs/captures/kheops_chantier.jpg)
 ![Le parement est taillé du sommet vers la base](docs/captures/kheops_ravalement.png)
 ![La pyramide achevée et celles des reines](docs/captures/kheops_acheve.png)
 ![Coupe nord-sud](docs/captures/kheops_coupe.png)
@@ -302,6 +335,7 @@ Copier `game/data/monuments/djeser.json` (gradins) ou `kheops.json` (`"forme": "
 `-- --monument <nom du fichier>`. Le fichier est validé au chargement, avec des messages en français.
 Un fichier `game/data/connaissances_<nom>.json` remplace les connaissances communes. `profil` décrit les salles de la coupe, en mètres.
 `bloc_m` (ou `profil.bloc_m`) donne le côté d'un bloc en mètres : les personnages, le décor et le zoom s'y adaptent (`Iso.UseScale`).
+Un fichier `game/data/abords/<nom>.json` décrit ses abords (voir plus haut), et `data/proportions.json` la taille de tout nouveau dessin.
 Limites actuelles : base carrée pour une pyramide lisse, rampe frontale côté ouest.
 
 ## Ce que le prototype contient
@@ -378,6 +412,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | N | Préparer la crue |
 | J | Revoir le jugement du roi, une fois le monument achevé |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
+| F10 | Couper ou remettre le son, partout dans le jeu |
 | F3 | Afficher ou masquer le panneau de mesures |
 
 ## Le panthéon du savoir

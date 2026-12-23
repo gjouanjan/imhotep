@@ -151,6 +151,7 @@ public partial class KnowledgeLayer : CanvasLayer
         _toast?.QueueFree();
         _toast = null;
         _main.CameraControl = false;
+        if (!_pantheon.Visible) Sounds.Interface("ouvrir");
         _pantheon.Visible = true;
         _pantheon.Refresh();
         if (monumentId.Length > 0) _pantheon.Go("monuments", monumentId);
@@ -166,6 +167,7 @@ public partial class KnowledgeLayer : CanvasLayer
     private void ClosePantheon()
     {
         _pantheon.Visible = false;
+        Sounds.Interface("fermer");
         _main.CameraControl = true;
     }
 

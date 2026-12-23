@@ -53,7 +53,7 @@
       { "id": "but", "titre": "Te voilà sur le chantier", "image": "pierre", "bouton": "Suis-moi", "regarde": "monument", "zoom": 0.4,
         "texte": "Ton but : **poser toutes les pierres du monument, assise après assise**. Les hommes travaillent seuls ; toi, tu les répartis, tu les nourris et tu tranches quand il faut décider. Le temps est arrêté, prenons deux minutes." },
       { "id": "vue", "titre": "Regarde autour de toi",
-        "texte": "Déplace la vue avec **Z Q S D**, les flèches ou le clic du milieu. Approche et recule avec la **molette**.",
+        "texte": "Déplace la vue avec **Z Q S D**, les flèches ou le clic du milieu. Approche et recule avec la **molette**. La vue ne quitte pas les abords du chantier : la mini-carte montre tout ce que tu peux atteindre.",
         "taches": [ { "id": "deplacer", "texte": "Déplacer la vue" }, { "id": "zoomer", "texte": "Approcher ou reculer" } ] },
       { "id": "carriere", "titre": "1. La carrière", "regarde": "carriere", "zoom": 0.9,
         "texte": "Tout part d'ici. Les **carriers** extraient les blocs du cœur, puis les **haleurs** les tirent en traîneau jusqu'à l'entrepôt. Les éclats de taille servent à bâtir la rampe." },
@@ -198,6 +198,6 @@
         { "x": 0.103, "y": 0.92, "texte": "Avancement par époque" }
       ] },
     { "id": "touches", "titre": "Toutes les touches", "image": "travail",
-      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F11** plein écran" }
+      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran" }
   ]
 }
