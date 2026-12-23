@@ -79,7 +79,7 @@ public partial class KnowledgeLayer : CanvasLayer
         AddChild(_pantheon);
 
         string monument = _main.MonumentId;
-        bool automated = _args.ContainsKey("bench") || _args.ContainsKey("screenshot") || _args.ContainsKey("advance");
+        bool automated = _args.Keys.Any(k => k.StartsWith("bench")) || _args.ContainsKey("screenshot") || _args.ContainsKey("advance");
         if (_args.TryGetValue("savoir", out var view))
         {
             var parts = view.Split(':');

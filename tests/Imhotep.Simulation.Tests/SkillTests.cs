@@ -24,7 +24,7 @@ public class SkillTests
     public void Les_phases_de_Djeser_exigent_des_connaissances_du_catalogue()
     {
         var known = TestData.Skills.Skills.Select(s => s.Id).ToHashSet();
-        var asked = TestData.Djeser.Phases.SelectMany(p => p.Requires).Concat(TestData.Djeser.Substructure!.Rooms.Select(r => r.Requires).Where(r => r.Length > 0)).ToList();
+        var asked = TestData.Model.Phases.SelectMany(p => p.Requires).Concat(TestData.Model.Substructure!.Rooms.Select(r => r.Requires).Where(r => r.Length > 0)).ToList();
         Assert.NotEmpty(asked);
         Assert.All(asked, id => Assert.Contains(id, known));
         // Les quatre familles sont représentées (§9.1).
@@ -78,7 +78,7 @@ public class SkillTests
         // Trois chantiers différents : sur un seul, le hasard des files d'attente pèse autant que le gain.
         int Placed(string? id) => new uint[] { 42, 1, 2 }.AsParallel().Sum(seed =>
         {
-            var sim = new Simulation(new SimConfig { Monument = TestData.Djeser, Skills = TestData.Skills, Workers = 120, Seed = seed });
+            var sim = new Simulation(new SimConfig { Monument = TestData.Model, Skills = TestData.Skills, Workers = 120, Seed = seed });
             if (id != null) sim.Skills!.Learn(K(sim, id), 1f, "");
             Run(sim, 720);
             return sim.Blocks.PlacedCount;
@@ -126,7 +126,7 @@ public class SkillTests
     [Fact]
     public void Un_souterrain_ou_un_catalogue_incoherent_est_refuse()
     {
-        var def = TestData.Djeser;
+        var def = TestData.Model;
         def.Substructure!.Rooms[2].X = 30;
         Assert.Contains(def.Validate(), e => e.Contains("ne touche aucune salle"));
         var c = TestData.Skills;

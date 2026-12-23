@@ -31,6 +31,12 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 
     /// <summary>Durée de la dernière image côté C# : simulation et mise à jour des sprites, hors rendu du moteur.</summary>
     public double LogicMs { get; private set; }
+    /// <summary>Détail de cette durée, en ms : pas de simulation, pierres, personnages, traîneaux et cordes.</summary>
+    internal (double Steps, double Blocks, double Workers, double Loads) Costs { get; private set; }
+    /// <summary>Temps de calcul du chantier par image : au-delà, le retard s'étale sur les images suivantes.</summary>
+    private const double StepBudgetMs = 5;
+    private bool _measuring;
+    private SimConfig _config = null!;
 
     private GroundRenderer _ground = null!;
     private Node2D _entities = null!;
@@ -167,6 +173,15 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (args.ContainsKey("connaissances")) _tools.ToggleSkills();
         if (args.TryGetValue("screenshot", out var shotPath)) CaptureLater(shotPath, GetFloat(args, "shot-delay", 3f), GetFloat(args, "zoom", 0.5f), args.ContainsKey("underground"));
 
+        _config = config;
+        if (args.TryGetValue("bench-avancements", out var fractions))
+        {
+            _measuring = true;
+            _construction.Visible = false;
+            var bm = new MonumentBench { Name = "Mesures" };
+            AddChild(bm);
+            bm.Init(this, fractions, GetFloat(args, "bench-duree", 4f));
+        }
         if (args.TryGetValue("bench", out var benchSeconds))
         {
             var benchmark = new Benchmark { Name = "Benchmark" };
@@ -191,6 +206,8 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     }
 
     /// <summary>(Re)construit les couches de rendu pour une simulation (au démarrage et au chargement).</summary>
+    internal void Rebuild(float prebuilt) => Build(new Simulation.Simulation(_config with { PrebuiltFraction = prebuilt }));
+
     private void Build(Simulation.Simulation sim)
     {
         _ground?.QueueFree();
@@ -407,21 +424,27 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     {
         if (_workshop != null) return; // mini-jeu ouvert : rien ne bouge sur le chantier
         long start = Stopwatch.GetTimestamp();
-        _alpha = Sim.Advance(delta);
+        _alpha = Sim.Advance(delta, StepBudgetMs);
+        double steps = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         UpdateOpening((float)delta);
         Blocks.Refresh();
+        double blocks = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         var view = Camera.VisibleWorldRect();
         float zoom = Camera.Zoom.X;
         _entities.TextureFilter = SpriteBank.FilterFor(zoom * Iso.Figure);
         Workers.Celebrate = Sim.IsComplete;
         Workers.UpdateSprites(_alpha, delta, view, zoom, Sim.Speed, Sim.Pace);
+        double workers = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         Logistics.UpdateSprites(_alpha, view, zoom);
+        double loads = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        Costs = (steps, blocks - steps, workers - blocks, loads - workers);
         _water.UpdateSprites(_alpha, delta, view, !_underground, Sim.Pace);
         Scenery.Refresh(delta, view, Sim.Speed, Sim.Pace);
         _ground.Refresh(delta, view, zoom, Sim.Speed);
         Cutaway?.Refresh(delta, _alpha, Sim.Speed);
         LogicMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
+        if (_measuring) return; // une mesure n'écrit rien dans les sauvegardes du joueur
         _autosaveTimer -= delta;
         if (_autosaveTimer <= 0 && (_autosaveTask == null || _autosaveTask.IsCompleted))
         {
