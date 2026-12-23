@@ -206,6 +206,26 @@ public sealed class MonumentPlan
         }
     }
 
+    /// <summary>Le granit s'arrête plus bas que prévu : ce bloc de parement, encore à tailler, sera en calcaire.</summary>
+    internal void Recase(BlockStore store, int b, Rng rng)
+    {
+        if (store.Material[b] == CasingMaterial || store.State[b] != BlockState.Planned) return;
+        var m = Material(CasingMaterial);
+        store.Material[b] = (byte)CasingMaterial;
+        store.WeightTons[b] = m.WeightMin + rng.NextFloat() * (m.WeightMax - m.WeightMin);
+    }
+
+    /// <summary>Granit laissé avec ses bosses par cet ordre : partout, ou partout sauf au milieu des faces nord (l'entrée) et est (le temple).</summary>
+    public bool LeavesRough(BlockStore store, int b, GraniteFace face)
+    {
+        if (Definition.Granite is not { } g || !store.Casing[b] || store.Layer[b] >= Definition.Stones.LowCasing!.Courses || face is not (GraniteFace.Zones or GraniteFace.Rough)) return false;
+        if (face == GraniteFace.Rough) return true;
+        var c = Courses[store.Course[b]];
+        float dx = store.BX[b] + 0.5f - (OriginBX + Definition.Base.Width / 2f), dy = store.BY[b] + 0.5f - (OriginBY + Definition.Base.Depth / 2f);
+        bool north = store.BY[b] == c.Y0 && MathF.Abs(dx) <= g.ZoneWidth / 2f, east = store.BX[b] == c.X1 - 1 && MathF.Abs(dy) <= g.ZoneWidth / 2f;
+        return !north && !east;
+    }
+
     /// <summary>Assises de la forme finale qui partagent le retrait de celle-ci, bornes comprises.</summary>
     public (int From, int To) StepAround(int layer)
     {

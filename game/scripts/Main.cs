@@ -98,7 +98,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         saved?.AttachSkills(LoadSkills(monumentId)); // chantier commencé avant l'arrivée des connaissances
         saved?.AttachSupply();
         // Mesures et avances rapides : personne pour répondre, le projet du fichier s'applique.
-        _playerDecides = !bench && !args.ContainsKey("bench-avancements") && (!args.ContainsKey("advance") || args.ContainsKey("rampe") || args.ContainsKey("pente") || args.ContainsKey("demande") || args.ContainsKey("aretes"));
+        _playerDecides = !bench && !args.ContainsKey("bench-avancements") && (!args.ContainsKey("advance") || args.ContainsKey("rampe") || args.ContainsKey("pente") || args.ContainsKey("demande") || args.ContainsKey("aretes") || args.ContainsKey("granit"));
         Build(saved ?? Loading.Compute(() => new Simulation.Simulation(config)));
         Loading.At(0.8f);
         GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
@@ -152,6 +152,12 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             _edge = new EdgeScreen { Name = "Arêtes" };
             _edge.Init(this);
             AddChild(_edge);
+        }
+        if (Sim.HasGranite)
+        {
+            _granite = new GraniteScreen { Name = "Granit" };
+            _granite.Init(this);
+            AddChild(_granite);
         }
         if (Sim.HasDemands)
         {
@@ -253,6 +259,11 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         {
             for (int t = 0; t < 600_000 && Sim.HasEdges && !Sim.EdgesAwaitOrders; t++) { if (Sim.FlawedCourse >= 0) Sim.OrderFlaw(Simulation.FlawOrder.Wedge); Sim.Step(); }
             if (aim == "ouvre") _edge?.Open(); else Sim.OrderEdges(Enum.Parse<Simulation.EdgeOrder>(aim));
+        }
+        if (args.TryGetValue("granit", out var stoneOrder)) // « ouvre » : avance jusqu'à la prochaine question et ouvre l'écran ; sinon l'ordre (une hauteur ou un état)
+        {
+            for (int t = 0; t < 600_000 && Sim.HasGranite && !Sim.GraniteAwaitsOrders; t++) { if (Sim.FlawedCourse >= 0) Sim.OrderFlaw(Simulation.FlawOrder.Wedge); Sim.Step(); }
+            if (stoneOrder == "ouvre") _granite?.Open(); else if (int.TryParse(stoneOrder, out int high)) Sim.OrderGraniteHeight(high); else Sim.OrderGraniteFace(Enum.Parse<Simulation.Monuments.GraniteFace>(stoneOrder));
         }
         if (args.TryGetValue("demande", out var wish)) // « ouvre » : l'écran ; sinon le numéro de l'ordre, puis « :secondes » de travail, pour les captures
         {
@@ -548,6 +559,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     private FlawScreen? _flaw;
     private SlopeScreen? _slope;
     private EdgeScreen? _edge;
+    private GraniteScreen? _granite;
     private DemandScreen? _demand;
     private FloodScreen? _flood;
     internal void PrepareFlood() => _flood?.Toggle();
@@ -585,7 +597,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     private bool BehindAnnex(Vector2 p) => Sim.Camp.Any(b =>
     {
         if (new Rect2(b.X, b.Y, b.Width, b.Depth).Grow(0.6f).HasPoint(p)) return true;
-        if (b.Kind != "pyramide" || p.X > b.X + b.Width || p.Y > b.Y + b.Depth) return false;
+        if (!b.Kind.StartsWith("pyramide") || p.X > b.X + b.Width || p.Y > b.Y + b.Depth) return false;
         const float margin = 0.8f; // la lueur déborde du feu
         Vector2 west = Iso.ToScreen(b.X - margin, b.Y + b.Depth + margin), east = Iso.ToScreen(b.X + b.Width + margin, b.Y - margin), middle = (west + east) / 2;
         return Geometry2D.IsPointInPolygon(Iso.ToScreen(p.X, p.Y), new[] { west, Iso.ToScreen(b.X + b.Width, b.Y + b.Depth), east, middle - new Vector2(0, (east.X - west.X) * 0.4f) });
@@ -626,7 +638,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     private bool ChoosingForeman => IsInstanceValid(_foreman);
     private IEnumerable<string> Learnt() => Sim.Skills is { } s ? s.Catalogue.Skills.Where((_, k) => s.Has(k)).Select(d => d.Id) : Array.Empty<string>();
     internal bool Occupied => ChoosingForeman || _tutorial.Touring || _workshop != null || _tools.SkillsOpen || _knowledge.Reading
-        || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true } || _slope is { Shown: true } || _edge is { Shown: true } || _demand is { Shown: true } || _finale is { Playing: true };
+        || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true } || _slope is { Shown: true } || _edge is { Shown: true } || _granite is { Shown: true } || _demand is { Shown: true } || _finale is { Playing: true };
 
     private WorkshopScreen? _workshop;
     private bool _hudShown = true;
@@ -741,9 +753,11 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
                 if (_demand is { Shown: true }) _demand.Close();
                 else if (_slope is { Shown: true }) _slope.Close();
                 else if (_edge is { Shown: true }) _edge.Close();
+                else if (_granite is { Shown: true }) _granite.Close();
                 else if (Sim.FlawedCourse >= 0) _flaw?.Toggle();
                 else if (_slope != null && Sim.SlopeAwaitsOrders) _slope.Open();
                 else if (_edge != null && Sim.EdgesAwaitOrders) _edge.Open();
+                else if (_granite != null && Sim.GraniteAwaitsOrders && Sim.PendingDemand < 0) _granite.Open();
                 else _demand?.Open();
                 break;
             case Key.N: _flood?.Toggle(); break;
@@ -753,6 +767,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
                 if (_flood is { Shown: true }) { _flood.Close(); break; }
                 if (_slope is { Shown: true }) { _slope.Close(); break; }
                 if (_edge is { Shown: true }) { _edge.Close(); break; }
+                if (_granite is { Shown: true }) { _granite.Close(); break; }
                 if (_demand is { Shown: true }) { _demand.Close(); break; }
                 if (Logistics.SelectedBlock < 0 && Workers.Selected < 0 && Cutaway is not { SelectedRoom: >= 0 }) SiteMenu.Of(this).Toggle();
                 Logistics.SelectedBlock = Workers.Selected = -1;
@@ -836,7 +851,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Capture d'écran automatique (documentation, comparaison visuelle) puis fermeture.</summary>
     private async void CaptureLater(string path, float delay, float zoom, bool underground)
     {
-        if (_finale is not { Playing: true } && _ramp is not { Shown: true } && _flaw is not { Shown: true } && _slope is not { Shown: true } && _edge is not { Shown: true } && _demand is not { Shown: true }) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
+        if (_finale is not { Playing: true } && _ramp is not { Shown: true } && _flaw is not { Shown: true } && _slope is not { Shown: true } && _edge is not { Shown: true } && _granite is not { Shown: true } && _demand is not { Shown: true }) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
         if (underground) SetUnderground(true);
         if (Main.ParseArgs(OS.GetCmdlineUserArgs()).TryGetValue("view", out var view))
         {

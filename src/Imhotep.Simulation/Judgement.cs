@@ -56,6 +56,12 @@ public sealed record Judgement
     /// <summary>Écart au-delà duquel la pointe se voit tordue d'en bas.</summary>
     public const int VisibleMiss = 8;
 
+    /// <summary>Mètres de granit au pied de la pyramide, et état de ses faces ; null pour les autres monuments.</summary>
+    [JsonPropertyName("granit_m"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? GraniteMeters { get; init; }
+    [JsonPropertyName("granit_face"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public GraniteFace GraniteFace { get; init; }
+    /// <summary>Hauteur de granit à partir de laquelle le roi trouve son compte.</summary>
+    public const int ProudGranite = 15;
+
     /// <summary>Réponses aux demandes du roi : une ligne par demande, « nom|résultat|1 si le roi s'en réjouit ». Puis ce qu'il en dit.</summary>
     [JsonPropertyName("demandes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Demands { get; init; }
     [JsonPropertyName("parole"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? KingOnDemands { get; init; }
@@ -89,6 +95,7 @@ public sealed record Judgement
             Height = sim.Config.Monument is { Faces: { CanBend: true } faces, Profile: { } profile } def ? (int)Math.Round(faces.HeightFor(def.Base.Width, faces.Bend) * profile.CourseMeters) : 0,
             Bent = sim.Config.Monument.Faces is { Bend: > 0 }, Settlings = sim.Settlings,
             EdgeMiss = sim.HasEdges ? (int)Math.Round(sim.EdgeMiss) : null,
+            GraniteMeters = sim.HasGranite ? (int)Math.Round(sim.GraniteCourses * (sim.Config.Monument.Profile?.CourseMeters ?? 3.187f)) : null, GraniteFace = sim.Config.Monument.Granite?.Face ?? GraniteFace.None,
             Demands = asked.Count == 0 ? null : string.Join('\n', asked.Select(a => $"{a.Def.Name}|{a.Order.Result}|{(a.Order.Good ? 1 : 0)}")),
             KingOnDemands = asked.Count == 0 ? null : string.Join(' ', asked.Select(a => a.Order.King)),
         };
@@ -135,6 +142,8 @@ public sealed record Judgement
         if (Height > 0) work += Bent ? $" Ses faces changent de pente en chemin : on la reconnaîtra entre toutes. Mais je la voulais plus haute que {Height} mètres." : $" Une seule pente du sol au ciel, et {Height} mètres : aucun roi n'est monté si haut.";
         if (Settlings > 2) work += " On me dit aussi que le sol a gémi sous elle.";
         if (EdgeMiss is { } miss) work += miss <= 3 ? " Les quatre arêtes se rejoignent en un seul point." : miss <= VisibleMiss ? " On me dit que les faces tournent d'un rien en montant : personne ne le verra d'en bas." : " Mais lève les yeux : près de la pointe, les arêtes se cherchent et ne se trouvent pas.";
+        if (GraniteMeters is { } red) work += (red >= ProudGranite ? $" Le granit d'Assouan monte à {red} mètres : aucun roi n'en a tant porté." : red > 8 ? $" Le granit d'Assouan monte à {red} mètres. J'en espérais davantage." : $" J'avais demandé une pyramide de granit. J'en vois {red} mètres, et puis du calcaire.")
+            + GraniteFace switch { GraniteFace.Polished => " Il est lisse sur les quatre faces, et le soleil s'y couche deux fois.", GraniteFace.Zones => " Il est lisse là où passent les prêtres. Ailleurs, la pierre garde ses bosses.", GraniteFace.Rough => " Mais il est resté tel que sorti du bateau : on dirait que tes hommes sont partis avant la fin.", _ => "" };
         if (ColossusBroken) work += " Quatre fois mon visage dans la montagne, et l'un d'eux gît dans le sable.";
         if (LitStatues is { } lit) work += lit switch { 3 => $" Le soleil est venu jusqu'au sanctuaire, {Mornings}, et il a trouvé les dieux.", 2 => $" Le soleil est entré, {Mornings}, mais l'un des dieux l'a attendu en vain.", 1 => $" Le soleil est entré, {Mornings}, et n'a salué qu'un seul dieu.", _ => $" J'ai attendu le soleil dans le sanctuaire, {Mornings}. Il n'est pas venu." };
         if (RockFalls > 0) work += " On me dit que la roche s'est abattue sur tes hommes.";
@@ -158,6 +167,8 @@ public sealed record Judgement
         if (Height > 0) yield return ("Hauteur", $"{Height} m, {(Bent ? "deux pentes" : "une seule pente")}", true);
         if (Height > 0) yield return ("Tassements du sol", Settlings == 0 ? "aucun" : Settlings.ToString(), Settlings == 0);
         if (EdgeMiss is { } miss) yield return ("Arêtes au sommet", miss <= 1 ? "elles se rejoignent" : $"à {miss} cm près", miss <= VisibleMiss);
+        if (GraniteMeters is { } red) yield return ("Granit d'Assouan", $"{red} m de haut", red >= ProudGranite);
+        if (GraniteFace != GraniteFace.None) yield return ("Faces de granit", GraniteFace switch { GraniteFace.Polished => "polies de tous côtés", GraniteFace.Zones => "polies à l'entrée et au temple", _ => "laissées brutes" }, GraniteFace != GraniteFace.Rough);
         if (LitStatues is { } lit) yield return ("Dieux éclairés par le soleil", lit == 0 ? "aucun" : $"{lit} sur 3", lit >= 2);
         if (LitStatues != null) yield return ("Colosses", ColossusBroken ? "trois debout, un brisé" : "quatre, entiers", !ColossusBroken);
         if (CountsHurt) yield return ("Blessés", Hurt == 0 ? "aucun" : $"{Hurt}, pour {Men} hommes", Hurt <= Men / 4);
@@ -178,6 +189,7 @@ public sealed record Judgement
         {
             var facts = new List<string>();
             if (Height > 0) facts.Add($"{Height} m de haut");
+            if (GraniteMeters is { } red) facts.Add($"{red} m de granit{(GraniteFace == GraniteFace.Polished ? " poli" : GraniteFace == GraniteFace.Rough ? " brut" : "")}");
             if (Quality >= 0) facts.Add($"pierres à {Quality} %");
             if (LitStatues is { } lit) facts.Add(lit == 0 ? "le soleil n'atteint pas le sanctuaire" : $"le soleil éclaire {lit} dieu{(lit > 1 ? "x" : "")} sur 3");
             if (ColossusBroken) facts.Add("un colosse brisé");

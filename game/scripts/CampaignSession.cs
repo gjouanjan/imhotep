@@ -121,7 +121,7 @@ public static class CampaignSession
         string scene = SceneOf(monumentId) ?? SiteScene;
         var art = new List<string> { "entites.png", "sols.png" };
         if (scene == SiteScene) art.AddRange(new[] { "blocs_lisse.png", "pistes.png" });
-        if (monumentId == "kheops") art.Add("pyramides_reines.png");
+        if (monumentId is "kheops" or "mykerinos") art.Add("pyramides_reines.png");
         Loading.Open(tree, scene, $"Ouverture du chantier : {NameOf(monumentId)}", art.Select(f => "res://assets/sprites/" + f).ToArray());
     }
 

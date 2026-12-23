@@ -160,10 +160,12 @@ public sealed partial class Simulation
         for (int b = Plan.CourseStart[course]; b < Plan.CourseStart[course + 1]; b++)
             if (Blocks.State[b] == BlockState.Planned && IsBoatMaterial(b)) waiting++;
         if (waiting == 0) return;
-        if (InFlood) { into.Add($"Calcaire de Tourah : {waiting} blocs de cette assise attendent le prochain bateau."); return; }
+        if (GraniteHeightAwaitsOrders && Plan.Courses[course].Layer >= Granite!.Check) return; // ce n'est pas le bateau qu'on attend
+        bool granite = Plan.Courses[course].Layer < GraniteCourses;
+        if (InFlood) { into.Add($"{(granite ? "Granit d'Assouan" : "Calcaire de Tourah")} : {waiting} blocs de cette assise attendent le prochain bateau."); return; }
         var d = Supply!.Date;
         int months = d.Season == Season.Epagomenal ? 1 : (3 - (int)d.Season) * 4 - d.Month + 1;
-        into.Insert(0, $"Plus de calcaire de Tourah : {waiting} blocs manquent à cette assise, et la crue revient dans {months} mois.");
+        into.Insert(0, $"Plus de {(granite ? "granit d'Assouan" : "calcaire de Tourah")} : {waiting} blocs manquent à cette assise, et la crue revient dans {months} mois.");
     }
 
     private void WriteFlood(BinaryWriter w)

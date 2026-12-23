@@ -1,4 +1,4 @@
-# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge, Khéops, Khéphren et Abou Simbel
+# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge, Khéops, Khéphren, Mykérinos et Abou Simbel
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
 de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 270 h en temps réel à ×1 avec les réglages de départ, un peu moins d'une heure à ×280). Moteur : **Godot 4.7 + C#**.
@@ -454,6 +454,24 @@ Le fils de Khéops, vers 2540 avant notre ère : base de 215,3 m, 143,5 m de hau
 ![Khéphren achevée](docs/captures/khephren_acheve.jpg)
 
 Sources, choix et mesures : [docs/conception/khephren.md](docs/conception/khephren.md).
+
+## La pyramide de Mykérinos
+
+![Le chantier de Mykérinos, avec Khéphren et Khéops achevées](docs/captures/mykerinos_site.jpg)
+
+La plus petite des trois de Gizeh, et la seule au pied de granit : base de 105,5 m, 65,5 m de haut, 3 564 blocs. Lancement direct : `--monument mykerinos`.
+
+- **Khéphren et Khéops sont achevées à côté**, à leur vraie taille et à leur vraie distance.
+- **Le chantier du granit** (touche M) : jusqu'où le monter, 16, 10 ou 6 m, puis faut-il le polir partout, à l'entrée et au temple seulement, ou nulle part. Le polissage prend des années.
+- **Trois petites pyramides au sud** : une lisse, deux à quatre degrés.
+- **Le roi demande** une tombe pour Debehen, puis son temple.
+- Captures : `--granit ouvre`, ou `--granit 5`, `3`, `2` (la hauteur), `Polished`, `Zones`, `Rough` (les faces).
+
+![Polir le granit ou le laisser brut](docs/captures/mykerinos_granit.jpg)
+
+![Mykérinos achevée, son granit poli derrière le temple](docs/captures/mykerinos_acheve.jpg)
+
+Sources, choix et mesures : [docs/conception/mykerinos.md](docs/conception/mykerinos.md).
 
 ## Le grand temple d'Abou Simbel
 

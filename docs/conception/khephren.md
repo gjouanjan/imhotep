@@ -69,4 +69,4 @@ Ces mesures ont révélé une lenteur commune à toutes les pyramides : pendant 
 - `pierres.soubassement` : un autre matériau pour les premières assises du parement. Mykérinos avait seize assises de granit.
 - `terrain.entaille` : la paroi laissée par la taille du plateau.
 - `aretes` : la visée des angles.
-- `voisins` des abords : Khéops, les pyramides des reines, et bientôt Khéphren.
+- `voisins` des abords : Khéops, les pyramides des reines. Khéphren s'y est ajoutée depuis, à Mykérinos (`mykerinos.md`).
