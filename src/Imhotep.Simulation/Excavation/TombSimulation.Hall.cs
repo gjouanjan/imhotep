@@ -339,7 +339,7 @@ public sealed partial class TombSimulation
         var kind = (FaceWork)(job % 3);
         int spots = (int)(-HallPostEnd(row) - 4) / 3;
         float y = -3.5f - 3f * ((worker * 5 + FaceRows[job] * 2) % spots), x = HallShape.AisleX[row] + ((worker & 1) == 0 ? -0.7f : 0.7f), ground = HallGround(x, y);
-        // Le taillandier monte tourné vers le fût : son échafaudage le touche presque.
+        // Le tailleur monte tourné vers le fût : son échafaudage le touche presque.
         if (kind != FaceWork.Cut) x = HallShape.RowX[row] + HallShape.RadiusOf(row) + 0.75f;
         if (kind != FaceWork.Cut) y = HallShape.ColumnsY(row).MinBy(c => MathF.Abs(c - y)) + ((worker & 1) == 0 ? -0.6f : 0.6f);
         ground = HallGround(x, y);

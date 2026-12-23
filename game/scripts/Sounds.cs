@@ -313,7 +313,7 @@ public partial class Sounds : Node
         if (_sim != tomb.Sim) (_sim, _complete) = (tomb.Sim, tomb.Sim.IsComplete);
         var view = tomb.Camera.VisibleWorldRect();
         // Un temple vu du dehors, ou une statue : le plein air, la rumeur du parvis et le fleuve.
-        bool outside = !tomb.View.Inside || tomb.Sim.IsStatue;
+        bool outside = !tomb.View.Inside || tomb.Sim.IsStatue || tomb.Sim.IsHall;
         if (outside)
         {
             float near = Near(tomb.Camera.Zoom.X);
