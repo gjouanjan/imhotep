@@ -14,6 +14,8 @@ public enum Role : byte
     WallDresser = 7,  // tailleurs : dressent parois, plafonds et piliers
     Plasterer = 8,    // plâtriers : posent l'enduit
     Painter = 9,      // dessinateurs et peintres
+    // Tous les chantiers à ciel ouvert
+    Baker = 10,       // boulangers et brasseurs : préparent les rations au village
 }
 
 public enum WorkerState : byte
@@ -39,6 +41,8 @@ public enum WorkerState : byte
     ToTrial = 28, Trial = 29,
     // Maçons : attendre le bloc en haut de la rampe, puis le pousser jusqu'à sa place
     Receiving = 30, Pushing = 31,
+    // Boulangers et brasseurs
+    ToBakery = 32, Baking = 33,
 }
 
 /// <summary>Personnages en structure de tableaux (voir <see cref="Movers"/>).</summary>
@@ -82,13 +86,13 @@ public sealed class WorkerStore : Movers
     public bool IsMoving(int i) => State[i] is WorkerState.ToFace or WorkerState.ToDump or WorkerState.ToQuarryFace
         or WorkerState.ToSledge or WorkerState.ToBlock or WorkerState.ToHeap or WorkerState.ToRampColumn
         or WorkerState.ToRampDig or WorkerState.ToHeapReturn or WorkerState.Walking
-        or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall or WorkerState.ToTrial
+        or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall or WorkerState.ToTrial or WorkerState.ToBakery
         || State[i] == WorkerState.Receiving && HasRoute(i);
 
     public bool IsWorking(int i) => State[i] is WorkerState.Digging or WorkerState.Dumping or WorkerState.Extracting
         or WorkerState.Dressing or WorkerState.Adjusting or WorkerState.Finishing or WorkerState.Filling
         or WorkerState.Tipping or WorkerState.Excavating or WorkerState.Unloading
-        or WorkerState.LoadingRubble or WorkerState.TakingSupplies or WorkerState.WallWork or WorkerState.Trial;
+        or WorkerState.LoadingRubble or WorkerState.TakingSupplies or WorkerState.WallWork or WorkerState.Trial or WorkerState.Baking;
 
     public static string RoleLabel(Role r) => r switch
     {
@@ -102,6 +106,7 @@ public sealed class WorkerStore : Movers
         Agents.Role.WallDresser => "Tailleurs de parois",
         Agents.Role.Plasterer => "Plâtriers",
         Agents.Role.Painter => "Dessinateurs et peintres",
+        Agents.Role.Baker => "Boulangers et brasseurs",
         _ => r.ToString(),
     };
 
@@ -139,6 +144,8 @@ public sealed class WorkerStore : Movers
         WorkerState.WallWork => "travaille la paroi",
         WorkerState.ToTrial => "rejoint l'aire d'essai",
         WorkerState.Trial => "mène un essai",
+        WorkerState.ToBakery => "va aux fours du village",
+        WorkerState.Baking => "prépare le pain et la bière",
         _ => s.ToString(),
     };
 }

@@ -1,4 +1,5 @@
 using Godot;
+using Imhotep.Simulation.Supply;
 using Imhotep.Simulation.Construction;
 using Imhotep.Simulation.World;
 
@@ -253,6 +254,11 @@ public partial class Scenery : Node
         {
             if (b.Kind == "house2_1") { Animate("fx_campfire", X(b, 3.4f), Y(b, 3.4f), 8f); Animate("ouvrier_eat_se", X(b, 2.7f), Y(b, 3.4f), 4f); Animate("ouvrier_eat_s", X(b, 3.2f), Y(b, 2.75f), 4f); }
             if (b.Kind == "bakery") { Animate("boulanger_knead_se", X(b, -0.5f), Y(b, 1.4f), 5f); Place("stock_grain_1x1_lvl2", X(b, -0.4f), Y(b, 2.2f)); }
+            if (b.Kind == "granary" && _sim.Supply != null) // le grain et la bière montrent ce que contient le grenier
+            {
+                foreach (var (dx, dy) in new[] { (-0.7f, 1.6f), (0.1f, 2.0f), (0.9f, 2.4f) }) _grain.Add(Place("stock_grain_1x1_lvl1", X(b, dx), Y(b, dy)));
+                _beer = Place("stock_beer_1x1_lvl1", X(b, 1.9f), Y(b, 1.7f));
+            }
             if (b.Kind == "rest_shelter") Animate("duo_chat_se", X(b, 0.6f), Y(b, 2.5f), 3f);
             if (b.Kind == "carpentry") { Animate("charpentier_saw_se", X(b, 1f), Y(b, 2.5f), 7f); Place("stock_cedar_1x1_lvl2", X(b, 2.6f), Y(b, 1.4f)); }
             if (b.Kind == "ropewalk") Animate("charpentier_lash_se", X(b, 1.4f), Y(b, 1.6f), 5f);
@@ -446,8 +452,33 @@ public partial class Scenery : Node
         SpriteBank.Show(w.Sprite, clip.Frame(dir, frame), Clip.Mirrored(dir));
     }
 
+    private readonly List<Sprite2D> _grain = new();
+    private Sprite2D? _beer;
+    private int _grainLevel = -1, _beerLevel = -1;
+
+    private void Stores()
+    {
+        if (_sim.Supply is not { } s || _grain.Count == 0) return;
+        int people = _sim.Workers.Count;
+        int level = (int)MathF.Ceiling(s.MonthsLeft(people) / SupplyState.GranaryMonths * _grain.Count * 4);
+        int beer = Math.Clamp((int)MathF.Ceiling(s.Beer / (people * SupplyState.JugsPerRation * SupplyState.FreshDays) * 4), 0, 4);
+        if (level != _grainLevel)
+        {
+            _grainLevel = level;
+            for (int k = 0; k < _grain.Count; k++) Pile(_grain[k], "stock_grain", Math.Clamp(level - k * 4, 0, 4));
+        }
+        if (beer != _beerLevel && _beer != null) Pile(_beer, "stock_beer", _beerLevel = beer);
+    }
+
+    private static void Pile(Sprite2D sprite, string stock, int level)
+    {
+        sprite.SelfModulate = level == 0 ? Colors.Transparent : Colors.White;
+        if (level > 0) SpriteBank.Show(sprite, SpriteBank.Get($"{stock}_1x1_lvl{level}"));
+    }
+
     private void Heap()
     {
+        Stores();
         int level = Math.Min(_heap.Count * 4, (_sim.Site.Rubble + 2) / 3);
         if (level == _heapLevel) return;
         _heapLevel = level;

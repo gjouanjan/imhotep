@@ -2,6 +2,7 @@ using Godot;
 using Imhotep.Simulation.Agents;
 using Imhotep.Simulation.Construction;
 using Imhotep.Simulation.Monuments;
+using Imhotep.Simulation.Supply;
 using Imhotep.Simulation.World;
 
 namespace Imhotep.Game;
@@ -19,7 +20,9 @@ public partial class ConstructionHud : CanvasLayer
     private SiteDock _dock = null!;
     private (ProgressBar Bar, Label Value) _whole, _courseGauge, _rampGauge;
     private readonly List<Label> _stones = new();
-    private Label _ramp = null!, _quarry = null!, _boat = null!, _quay = null!, _crews = null!, _reserve = null!;
+    private Label _ramp = null!, _quarry = null!, _boat = null!, _quay = null!, _crews = null!, _reserve = null!, _granary = null!;
+    private Label? _rubble;
+    private RationChoice? _rations;
     private readonly List<Label> _paces = new();
     private PanelContainer _inspector = null!;
     private Label _inspectorText = null!;
@@ -71,15 +74,24 @@ public partial class ConstructionHud : CanvasLayer
         _top = new TopBar { Timeline = () => _main.OpenTimeline(), Menu = SiteMenu.Of(_main).Toggle };
         AddChild(_top);
         _top.SetReign(TopBar.Reign(plan.Definition.Id));
+        if (_main.Sim.Supply != null)
+        {
+            string per = "Une ration ordinaire : dix pains et deux cruches de bière par jour.";
+            _top.AddStock("grain", "Sacs de grain au grenier, d'environ 48 litres.\nIl en arrive au début de chaque mois, plus ou moins selon la dernière récolte.", () => TopBar.Count(_main.Sim.Supply!.Grain));
+            _top.AddStock("pain", $"Pains cuits. {per}", () => TopBar.Count(_main.Sim.Supply!.Bread));
+            _top.AddStock("tool_water_jar", $"Cruches de bière. {per}", () => TopBar.Count(_main.Sim.Supply!.Beer));
+        }
         for (int m = 0; m < plan.MaterialKeys.Count; m++)
         {
             int material = m;
             _top.AddStock(StoneIcon(plan.MaterialKeys[m]), $"{plan.Material(m).Name} : blocs en attente à la carrière, au quai ou à l'entrepôt", () => InStock(material).ToString());
         }
-        _top.AddStock("stock_rubble_1x1_lvl3", "Paniers de gravats pour la rampe", () => _main.Sim.Site.Rubble.ToString());
-        _top.AddStock("sledge_empty", "Traîneaux en mission", () => $"{Enumerable.Range(0, _main.Sim.Sledges.Count).Count(k => _main.Sim.Sledges.Job[k] != SledgeJob.None)} / {_main.Sim.Sledges.Count}");
+        if (_main.Sim.Supply == null) _top.AddStock("stock_rubble_1x1_lvl3", "Paniers de gravats pour la rampe", () => _main.Sim.Site.Rubble.ToString());
+        if (_main.Sim.Supply == null) _top.AddStock("sledge_empty", "Traîneaux en mission", () => $"{Enumerable.Range(0, _main.Sim.Sledges.Count).Count(k => _main.Sim.Sledges.Job[k] != SledgeJob.None)} / {_main.Sim.Sledges.Count}");
         _top.AddStock("ouvriers", "Ouvriers affectés à un métier, sur l'ensemble du chantier", () => $"{_main.Sim.Workers.Count - _main.Sim.CountRole(Role.Reserve)} / {_main.Sim.Workers.Count}");
-        _top.SetClock(() => TopBar.Duration(_main.Sim.SiteSeconds), _main.Sim.SpeedLevels, () => _main.Sim.Speed, v => _main.Sim.Speed = v);
+        _top.SetClock(() => _main.Sim.Date?.MonthText ?? TopBar.Duration(_main.Sim.SiteSeconds), _main.Sim.SpeedLevels, () => _main.Sim.Speed, v => _main.Sim.Speed = v);
+
+        _top.ClockTip = () => $"{(_main.Sim.Date is { } d ? $"{d.SeasonName} : {d.SeasonText}. Jour {d.Day}.\n" : "")}Durée du chantier : {TopBar.Duration(_main.Sim.SiteSeconds)}";
 
         _frame = HudFrame.On(this);
         _dock = new SiteDock();
@@ -99,14 +111,24 @@ public partial class ConstructionHud : CanvasLayer
         if (plan.MaterialKeys.Count < 3) _paces.Add(SiteDock.Entry(stones, "construction", "Par minute", 84));
 
         var logistics = _dock.Page("logistique");
-        var supply = SiteDock.Column(logistics, "Approvisionnement", 325);
-        _quarry = SiteDock.Entry(supply, "logistique", "Fronts de carrière", 130);
-        _boat = SiteDock.Entry(supply, "boat_cargo_sail_e", plan.Wrap != null ? "Bateau (Tourah, Assouan)" : "Bateau de Tourah", 130);
-        _quay = SiteDock.Entry(supply, "calcaire", "Places au quai", 130);
-        var haul = SiteDock.Column(logistics, "Transport", 325);
-        _crews = SiteDock.Entry(haul, "corde", "Équipages complets", 130);
-        _ramp = SiteDock.Entry(haul, "stock_rubble_1x1_lvl3", "Rampe", 130);
-        _paces.Add(SiteDock.Entry(haul, "construction", "Pose par minute", 130));
+        bool fed = _main.Sim.Supply != null;
+        int wide = fed ? 204 : 325, value = fed ? 104 : 130;
+        var supply = SiteDock.Column(logistics, "Approvisionnement", wide);
+        _quarry = SiteDock.Entry(supply, "logistique", fed ? "Carrière" : "Fronts de carrière", value);
+        _boat = SiteDock.Entry(supply, "boat_cargo_sail_e", fed ? "Bateau" : plan.Wrap != null ? "Bateau (Tourah, Assouan)" : "Bateau de Tourah", value);
+        _quay = SiteDock.Entry(supply, "calcaire", fed ? "Quai" : "Places au quai", value);
+        var haul = SiteDock.Column(logistics, "Transport", wide);
+        _crews = SiteDock.Entry(haul, "corde", fed ? "Attelages" : "Équipages complets", value);
+        _ramp = SiteDock.Entry(haul, "stock_rubble_1x1_lvl3", "Rampe", value);
+        if (fed) _rubble = SiteDock.Entry(haul, "tool_basket", "Gravats", value);
+        else _paces.Add(SiteDock.Entry(haul, "construction", "Pose par minute", value));
+        if (fed)
+        {
+            var food = SiteDock.Column(logistics, "Vivres", 236);
+            AddCrew(food, Role.Baker, false);
+            _granary = SiteDock.Entry(food, "grain", "Au grenier", 118);
+            _rations = new RationChoice(food, _main.Sim.Supply!, () => _refresh = 0);
+        }
 
         var people = _dock.Page("ouvriers");
         var left = SiteDock.Column(people, "Carrière et transport", 325);
@@ -188,10 +210,21 @@ public partial class ConstructionHud : CanvasLayer
         _ramp.Text = noRamp ? "aucune" : removal ? site.RampHasFill() ? $"démontage ({site.RampFillUnits()})" : "démontée" : $"assise {served + 1} sur {goal}";
         _rampGauge.Bar.Value = noRamp || removal ? 0 : Math.Min(1, (served + 1.0) / goal);
         _rampGauge.Value.Text = noRamp ? "Aucune" : removal ? site.RampHasFill() ? "Retrait" : "Retirée" : $"{served + 1} / {goal}";
+        if (sim.Supply is { } food)
+        {
+            var date = food.Date;
+            _top.SetReign(TopBar.Reign(def.Id, date.Year), $"{def.Period}\nLes années se comptaient par règne. \nSous l'Ancien Empire, on les nommait souvent d'après le recensement du bétail,\ntenu tous les deux ans : {date.CountText}.\nLa place du chantier dans le règne est une hypothèse.");
+            _granary.Text = $"{food.MonthsLeft(sim.Workers.Count):0.0} mois".Replace('.', ',');
+            _granary.TooltipText = $"Dernière livraison : {food.LastDelivery:0} sacs. Le grenier contient au plus {SupplyState.GranaryMonths:0} mois de grain.\nAllure du travail : {food.Vigor * 100:0} %.";
+            _rations?.Mark(food.Ration);
+        }
         _quarry.Text = $"{Used(site.QuarrySlotBlock)} / {site.QuarrySlots.Count}";
-        _boat.Text = boat;
+        _boat.Text = sim.Supply == null ? boat : boat.Replace(" à bord", "").Replace(" blocs", "").Replace("départ dans", "dans");
+        _boat.TooltipText = "Bateau : " + boat;
         _quay.Text = $"{Used(site.QuaySlotBlock)} / {site.QuaySlots.Count}";
         _crews.Text = $"{crewed} / {sim.Sledges.Count}";
+        if (_rubble != null) (_rubble.Text, _rubble.TooltipText) = ($"{site.Rubble} paniers", "Paniers de gravats au tas, pour élever la rampe et mener des essais");
+        _whole.Value.TooltipText = $"{sim.PlacementsLastMinute} blocs posés dans la dernière minute";
         foreach (var p in _paces) p.Text = sim.PlacementsLastMinute.ToString();
         _dock.SetChallenge(sim.Diagnostics, phase.Name, phase.Description);
 
@@ -200,7 +233,7 @@ public partial class ConstructionHud : CanvasLayer
         foreach (var (role, row) in _roles)
         {
             int pending = sim.PendingFor(role), n = sim.CountRole(role) - pending;
-            row.Update(n, sim.Workers.Count, pending > 0 ? $"{pending} en train de changer de poste" : WorkerStore.RoleLabel(role));
+            row.Update(n, role == Role.Baker ? Math.Max(n, sim.Workers.Count / 8) : sim.Workers.Count, role == Role.Baker && sim.Supply != null ? $"Boulangers et brasseurs : il en faut {sim.Supply.BakersNeeded(sim.Workers.Count)} pour ces rations" : pending > 0 ? $"{pending} en train de changer de poste" : WorkerStore.RoleLabel(role));
         }
 
         int sel = _main.Logistics.SelectedBlock;

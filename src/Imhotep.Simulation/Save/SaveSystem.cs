@@ -5,6 +5,7 @@ using Imhotep.Simulation.Construction;
 using Imhotep.Simulation.Core;
 using Imhotep.Simulation.Monuments;
 using Imhotep.Simulation.Skills;
+using Imhotep.Simulation.Supply;
 using Imhotep.Simulation.World;
 
 namespace Imhotep.Simulation.Save;
@@ -30,7 +31,7 @@ public sealed class SaveCorruptedException : Exception
 /// </summary>
 public static class SaveSystem
 {
-    public const int CurrentVersion = 5;
+    public const int CurrentVersion = 6;
     private static readonly byte[] Magic = "IMHT"u8.ToArray();
 
     // ------------------------------------------------------------------ API fichier
@@ -217,10 +218,17 @@ public static class SaveSystem
         w.Write(sim.FinishNext);
         sim.WritePaths(w);
         w.Write(sim.Skills != null);
-        if (sim.Skills is not { } skills) return;
-        w.Write(skills.Catalogue.ToJson());
-        foreach (float p in skills.Progress) w.Write(p);
-        w.Write(skills.Trial); w.Write(skills.TrialLeft);
+        if (sim.Skills is { } skills)
+        {
+            w.Write(skills.Catalogue.ToJson());
+            foreach (float p in skills.Progress) w.Write(p);
+            w.Write(skills.Trial); w.Write(skills.TrialLeft);
+        }
+
+        // Version 6 : vivres et calendrier.
+        w.Write(sim.Supply != null);
+        if (sim.Supply is not { } supply) return;
+        supply.Write(w);
     }
 
     private static Simulation ReadState(BinaryReader r, int version)
@@ -339,6 +347,8 @@ public static class SaveSystem
                 sim.Skills.RefreshBoosts();
             }
         }
+
+        if (version >= 6 && r.ReadBoolean()) sim.Supply = SupplyState.Read(r);
 
         sim.AfterLoad(pathsRestored: version >= 3, reroute: version < 4);
         return sim;

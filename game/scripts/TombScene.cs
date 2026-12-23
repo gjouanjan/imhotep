@@ -49,7 +49,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         TombSimulation? sim = null;
         if (CampaignSession.CurrentMonument != null && !TombSession.Fresh && CampaignSession.HasSavedSite(id)) sim = TryLoad(id);
         TombSession.Fresh = false;
-        Build(sim ?? new TombSimulation(new TombConfig { Tomb = LoadDefinition(id) }));
+        if (sim == null) { sim = new TombSimulation(new TombConfig { Tomb = LoadDefinition(id) }); sim.AttachSupply(); }
+        Build(sim);
         Camera.MakeCurrent();
         var back = new CampaignReturn { Name = "RetourCarte" };
         back.Init(id, () => Sim.IsComplete, Save);
@@ -75,6 +76,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         {
             int ticks = (int)(Num("advance", 0) * Sim.Config.TickRate);
             for (int t = 0; t < ticks && !Sim.IsComplete; t++) Sim.Step();
+            while (Sim.Supply?.News.Count > 1) Sim.Supply.News.Dequeue(); // le passé n'a plus à être annoncé
         }
         if (args.ContainsKey("speed")) Sim.Speed = (int)Num("speed", 1);
         FrameTomb();
@@ -193,7 +195,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     private TombSimulation? TryLoad(string id)
     {
         if (!CampaignSession.HasSavedSite(id)) { Message = "Aucune sauvegarde de cette tombe."; return null; }
-        try { var s = TombSave.LoadFromFile(CampaignSession.SitePath(id)); Message = "Chantier repris."; return s; }
+        try { var s = TombSave.LoadFromFile(CampaignSession.SitePath(id)); s.AttachSupply(LoadDefinition(id).Reign); Message = "Chantier repris."; return s; }
         catch (Exception e) when (e is SaveCorruptedException or IOException) { Message = $"Sauvegarde refusée : {e.Message}"; return null; }
     }
 

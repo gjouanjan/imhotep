@@ -15,6 +15,7 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": null,
+  "regne": { "premiere_annee": 15, "annees": 17, "duree_simulee_s": 3170, "disette": 29 },
   "palette": {
     "fond": "#f0e7d2",
     "style": "ramesside"

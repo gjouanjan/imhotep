@@ -32,7 +32,7 @@ public sealed record TombConfig
 /// abattre, évacuer, dresser, enduire, dessiner, peindre. Les métiers avancent en même temps à des endroits
 /// différents : on décore l'entrée pendant que le front de taille progresse, comme dans la vallée.
 /// </summary>
-public sealed class TombSimulation
+public sealed partial class TombSimulation
 {
     public const int ProcessionCrew = 8;
     /// <summary>Marche d'un ouvrier, en mètres (donc en cases) par seconde : 5 km/h en moyenne, chacun à son pas.</summary>
@@ -220,6 +220,7 @@ public sealed class TombSimulation
     /// <summary>Phase en cours, comme sur les chantiers de pierre : numéro (à partir de 1), nom et explication.</summary>
     public (int Number, string Name, string Description) Phase =>
         IsComplete ? (PhaseCount, "Tombe achevée", "Le roi repose dans sa chambre funéraire.") :
+        OnStrike ? (DugCells < Stage.Length ? 1 : 2, "Grève", "Les ouvriers ont posé leurs outils. Ils reprendront quand le grain sera livré.") :
         ProcessionActive ? (3, "Cortège funéraire", "Le sarcophage descend vers la chambre funéraire.") :
         DugCells < Stage.Length ? (1, "Creusement de la roche", "Les terrassiers avancent salle après salle ; les porteurs sortent les déblais au panier.") :
         (2, "Finitions et décor", "Les parois sont dressées, enduites, dessinées en rouge puis peintes.");
@@ -303,6 +304,7 @@ public sealed class TombSimulation
         float dt = TickSeconds;
         PrevProcessionPos = ProcessionPos;
         UpdateSupplies(dt);
+        UpdateFood(dt);
         if (Tick % Config.TickRate == 0) CountOpenTasks();
         int below = 0;
         for (int i = 0; i < Workers.Count; i++)
@@ -313,7 +315,7 @@ public sealed class TombSimulation
             if (Workers.Z[i] < -1f) below++;
         }
         Oil = Math.Max(0, Oil - below * 0.0045f * dt);
-        if (AutoAssign && Tick % (Config.TickRate * 2) == 0) Foreman();
+        if (AutoAssign && !OnStrike && Tick % (Config.TickRate * 2) == 0) Foreman();
         if (!ProcessionActive && !IsComplete && Tick % Config.TickRate == 0 && AllDone()) StartProcession();
         if (ProcessionActive) UpdateProcession(dt);
         Tick++;
@@ -509,7 +511,7 @@ public sealed class TombSimulation
                 if (Follow(i, dt)) { w.State[i] = WorkerState.Digging; w.Timer[i] = 1.1f * Plan.Cells[w.Task[i]].Height * Hardness[w.Task[i]]; Face(i, w.Task[i]); }
                 break;
             case WorkerState.Digging:
-                if ((w.Timer[i] -= dt * WorkRate(w.Task[i])) <= 0) CutCell(i);
+                if ((w.Timer[i] -= Vigorous(dt) * WorkRate(w.Task[i])) <= 0) CutCell(i);
                 break;
 
             case WorkerState.ToRubble:
@@ -545,7 +547,7 @@ public sealed class TombSimulation
                 if (Follow(i, dt)) { w.State[i] = WorkerState.WallWork; w.Timer[i] = WallSeconds(w.Task[i]); }
                 break;
             case WorkerState.WallWork:
-                if ((w.Timer[i] -= dt * WorkRate(w.Task[i])) <= 0) FinishWall(i);
+                if ((w.Timer[i] -= Vigorous(dt) * WorkRate(w.Task[i])) <= 0) FinishWall(i);
                 break;
         }
     }
@@ -565,7 +567,7 @@ public sealed class TombSimulation
             w.PendingRole[i] = 255;
             Supplies[i] = 0;
         }
-        if (ProcessionActive || IsComplete) { LeaveTomb(i); return; }
+        if (ProcessionActive || IsComplete || OnStrike) { LeaveTomb(i); return; }
         var role = w.Role[i];
         int k = FindFor(role);
         if (k < 0) { LeaveTomb(i); return; }
@@ -588,8 +590,8 @@ public sealed class TombSimulation
     {
         Rest(i, 0.8f + Rng.NextFloat());
         // Un terrassier attend son tour près du front : remonter à chaque pause coûterait des minutes dans les longues tombes.
-        if (Workers.Role[i] == Role.Digger && DugCells < Stage.Length) return;
-        if (Plan.CellAt[CellOf(i)] >= 0) GoTo(i, Plan.Apron[Rng.Range(0, Plan.Apron.Count)], WorkerState.Walking);
+        if (!OnStrike && Workers.Role[i] == Role.Digger && DugCells < Stage.Length) return;
+        if (Plan.CellAt[CellOf(i)] >= 0 || OnStrike && CellOf(i) == Plan.StoreCell) GoTo(i, Plan.Apron[Rng.Range(0, Plan.Apron.Count)], WorkerState.Walking);
     }
 
     private void CutCell(int i)
@@ -610,6 +612,7 @@ public sealed class TombSimulation
         bool painter = Workers.Role[i] == Role.Painter;
         float stock = painter ? Pigments : Plaster;
         int take = (int)Math.Min(SuppliesPerTrip, stock);
+        if (take == 0 && OnStrike) { Rest(i, 0); return; }
         if (take == 0) { Workers.Timer[i] = 1.5f; return; } // attend la caravane au dépôt
         if (painter) Pigments -= take; else Plaster -= take;
         Supplies[i] = (byte)take;
@@ -726,6 +729,7 @@ public sealed class TombSimulation
     {
         var list = new List<string>();
         if (IsComplete || ProcessionActive) return list;
+        DiagnoseFood(list);
         if (Oil <= 0) list.Add("Plus d'huile : sans lampes, le travail tourne au tiers de son rythme.");
         else if (Oil < 12) list.Add("L'huile des lampes baisse : moins d'hommes sous terre en consommeraient moins.");
         int clogged = 0;

@@ -77,6 +77,8 @@ public sealed class MonumentDefinition
     [JsonPropertyName("techniques")] public TechniquesDef Techniques { get; set; } = new();
     /// <summary>Appartements souterrains ; null = une simple galerie d'essai près du tas de gravats.</summary>
     [JsonPropertyName("souterrain")] public SubstructureDef? Substructure { get; set; }
+    /// <summary>Place du chantier dans le règne ; sans elle, ni calendrier ni ravitaillement.</summary>
+    [JsonPropertyName("regne"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ReignDef? Reign { get; set; }
     [JsonPropertyName("phases")] public List<PhaseDef> Phases { get; set; } = new();
 
     public sealed class BaseDef
@@ -194,6 +196,19 @@ public sealed class MonumentDefinition
         [JsonPropertyName("pente")] public int Run { get; set; } = 3;
     }
 
+    /// <summary>Années de règne que dure le chantier. Le calendrier avance pour qu'elles tiennent dans la partie.</summary>
+    public sealed class ReignDef
+    {
+        [JsonPropertyName("premiere_annee")] public int FirstYear { get; set; } = 1;
+        [JsonPropertyName("annees")] public float Years { get; set; } = 18;
+        /// <summary>Durée mesurée du chantier, en secondes de simulation (à ×1 sans échelle réelle).</summary>
+        [JsonPropertyName("duree_simulee_s")] public float SiteSeconds { get; set; } = 9000;
+        /// <summary>Roi dont on compte les années, quand le monument en a servi plusieurs.</summary>
+        [JsonPropertyName("souverain")] public string Ruler { get; set; } = "";
+        /// <summary>Année où les livraisons de grain s'effondrent ; 0 = jamais.</summary>
+        [JsonPropertyName("disette")] public int ShortageYear { get; set; }
+    }
+
     public sealed class TechniquesDef
     {
         /// <summary>
@@ -289,6 +304,7 @@ public sealed class MonumentDefinition
             if (!Materials.ContainsKey(s.Material)) e.Add($"« pierres.particulieres » : matériau « {s.Material} » absent du catalogue.");
         if (Ramp.Wrap == null && Ramp.Width > Base.Depth - 2 * off) e.Add("« rampe.largeur » : la rampe doit tenir dans la largeur du gradin sommital.");
         if (Techniques.SledgeCrew < 1 || Techniques.SledgeCrew > 60) e.Add("« techniques.equipage_traineau » : entre 1 et 60.");
+        if (Reign is { } r && (r.FirstYear < 1 || r.Years <= 0 || r.SiteSeconds <= 0)) e.Add("« regne » : première année à partir de 1, durées positives.");
         if (Techniques.TonsPerHauler <= 0) e.Add("« techniques.tonnes_par_haleur » : doit être positif.");
         if (Techniques.UphillFactor <= 0 || Techniques.UphillFactor > 1) e.Add("« techniques.vitesse_en_montee » : entre 0 et 1.");
         if (Techniques.BoatCapacity < 1) e.Add("« techniques.bateau_capacite » : au moins 1.");
