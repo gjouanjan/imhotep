@@ -20,6 +20,7 @@ public partial class Boot : Node
         if (args.Count == 0) GameSettings.Load();
         string scene = args.Count == 0 || args.Keys.Any(k => k.StartsWith("accueil")) ? HomeScreen.ScenePath
             : args.Keys.All(k => k.StartsWith("carte")) ? CampaignSession.MapScene : CampaignSession.SiteScene;
-        GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, scene);
+        if (scene == HomeScreen.ScenePath && args.Count == 0) CampaignSession.ReturnHome(GetTree(), "Bienvenue en Égypte");
+        else GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, scene);
     }
 }

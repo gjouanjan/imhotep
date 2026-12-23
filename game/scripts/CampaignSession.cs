@@ -94,7 +94,11 @@ public static class CampaignSession
     public static void OpenSite(SceneTree tree, string monumentId)
     {
         CurrentMonument = monumentId;
-        tree.ChangeSceneToFile(SceneOf(monumentId) ?? SiteScene);
+        string scene = SceneOf(monumentId) ?? SiteScene;
+        var art = new List<string> { "entites.png", "sols.png" };
+        if (scene == SiteScene) art.AddRange(new[] { "blocs_lisse.png", "pistes.png" });
+        if (monumentId == "kheops") art.Add("pyramides_reines.png");
+        Loading.Open(tree, scene, $"Ouverture du chantier : {NameOf(monumentId)}", art.Select(f => "res://assets/sprites/" + f).ToArray());
     }
 
     /// <summary>Chantier interrompu de ce monument, ou null (absent, ou refusé car abîmé ou trop ancien).</summary>
@@ -116,15 +120,20 @@ public static class CampaignSession
         Progress.SaveToFile(ProgressPath);
     }
 
-    public static void ReturnHome(SceneTree tree)
+    /// <summary>La Vallée des Rois, d'où s'ouvrent les tombes.</summary>
+    public static void OpenValley(SceneTree tree) => Loading.Open(tree, ValleyScene.ScenePath, "En route pour la Vallée des Rois", "res://assets/vallee/relief.png");
+
+    public static void ReturnHome(SceneTree tree) => ReturnHome(tree, "Retour à l'accueil");
+
+    public static void ReturnHome(SceneTree tree, string caption)
     {
         CurrentMonument = null;
-        tree.ChangeSceneToFile(HomeScreen.ScenePath);
+        Loading.Open(tree, HomeScreen.ScenePath, caption, "res://assets/habillage/accueil.jpg", "res://assets/habillage/accueil_choix.png", "res://assets/sprites/entites.png");
     }
 
-    public static void ReturnToMap(SceneTree tree)
+    public static void ReturnToMap(SceneTree tree, string caption = "La carte d'Égypte se déroule")
     {
         CurrentMonument = null;
-        tree.ChangeSceneToFile(MapScene);
+        Loading.Open(tree, MapScene, caption, new[] { "carte_couleur", "carte_papyrus", "carte_eau", "vignettes", "habillage/illustrations" }.Select(f => $"res://assets/carte/{f}.png").ToArray());
     }
 }
