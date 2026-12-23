@@ -243,6 +243,8 @@ public partial class Scenery : Node
         Place("balance_idle", q.X1 - 0.6f, q.Y0 + 0.4f);
         Place("stock_grain_1x1_lvl3", q.X0 + 0.5f, q.Y0 + 2.2f); Place("stock_beer_1x1_lvl3", q.X0 + 1.7f, q.Y0 + 2f);
         Place("stock_cedar_1x1_lvl3", q.X0 + 0.5f, q.Y1 - 1.9f); Place("stock_rope_1x1_lvl2", q.X0 + 1.8f, q.Y1 - 1.8f);
+        // Calcaire de Tourah apporté par la crue, au nord du quai, hors du chemin des traîneaux.
+        if (_sim.HasFlood) for (int k = 0; k < 10; k++) _tourah.Add(Place("stock_limestone_1x1_lvl1", q.X0 + 0.4f + k % 5 * 1.15f, q.Y0 - 0.9f - k / 5 * 1.1f));
         // Tas de gravats : il grandit et diminue avec le stock.
         float hx = (hp.X0 + hp.X1 + 1) / 2f, hy = (hp.Y0 + hp.Y1 + 1) / 2f;
         foreach (var (dx, dy) in new[] { (0f, 0f), (-1.1f, 0.5f), (0.6f, -1.1f), (-0.5f, -1f), (0.4f, 1.1f), (-1.4f, -0.8f), (1.3f, -0.2f) }) _heap.Add(Place("stock_rubble_1x1_lvl1", hx + dx - 0.6f, hy + dy));
@@ -453,8 +455,10 @@ public partial class Scenery : Node
     }
 
     private readonly List<Sprite2D> _grain = new();
+    /// <summary>Tas du quai : un cran pour cinq blocs, deux cents en tout.</summary>
+    private readonly List<Sprite2D> _tourah = new();
     private Sprite2D? _beer;
-    private int _grainLevel = -1, _beerLevel = -1;
+    private int _tourahLevel = -1, _grainLevel = -1, _beerLevel = -1;
 
     private void Stores()
     {
@@ -479,6 +483,12 @@ public partial class Scenery : Node
     private void Heap()
     {
         Stores();
+        int stone = (_sim.StoneStock + 4) / 5;
+        if (stone != _tourahLevel)
+        {
+            _tourahLevel = stone;
+            for (int k = 0; k < _tourah.Count; k++) Pile(_tourah[k], "stock_limestone", Math.Clamp(stone - k * 4, 0, 4));
+        }
         int level = Math.Min(_heap.Count * 4, (_sim.Site.Rubble + 2) / 3);
         if (level == _heapLevel) return;
         _heapLevel = level;

@@ -98,6 +98,7 @@ public sealed class MonumentDefinition
     /// <summary>Tour de repos des cinq équipes. Une absence, et le chantier se joue sans fatigue.</summary>
     [JsonPropertyName("equipes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public PhylesDef? Phyles { get; set; }
     [JsonPropertyName("malfacons"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FlawsDef? Flaws { get; set; }
+    [JsonPropertyName("crue"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FloodDef? Flood { get; set; }
 
     public sealed class PhylesDef
     {
@@ -136,6 +137,19 @@ public sealed class MonumentDefinition
         [JsonPropertyName("redresser")] public float[] Straighten { get; set; } = { 0.4f, 240f };
         /// <summary>Minutes de chantier laissées au joueur avant que le contremaître ne tranche.</summary>
         [JsonPropertyName("delai_min")] public float DelayMinutes { get; set; } = 60f;
+    }
+
+    /// <summary>Livraisons de pierre par la crue (voir docs/conception/decisions-du-batisseur.md). Réglages de jeu.</summary>
+    public sealed class FloodDef
+    {
+        /// <summary>Bateaux envoyés au départ, et le plus que le quai puisse recevoir.</summary>
+        [JsonPropertyName("bateaux")] public int Boats { get; set; } = 4;
+        [JsonPropertyName("bateaux_max")] public int MostBoats { get; set; } = 8;
+        /// <summary>Haleurs pris par bateau pendant toute la crue, et blocs qu'il rapporte par une crue ordinaire.</summary>
+        [JsonPropertyName("equipage")] public int Crew { get; set; } = 40;
+        [JsonPropertyName("pierres_par_bateau")] public int StonesPerBoat { get; set; } = 24;
+        /// <summary>Blocs qu'un bateau léger apporte chaque mois quand le Nil est bas.</summary>
+        [JsonPropertyName("basses_eaux_par_mois")] public int LowWaterStones { get; set; } = 3;
     }
 
     public sealed class CrewDef
@@ -375,6 +389,8 @@ public sealed class MonumentDefinition
         }
         if (Phyles is { } ph && (ph.Resting is < 0 or > 2 || ph.Tiring < 0 || ph.Recovery <= 0 || ph.Worst is <= 0 or >= 1 || ph.Slowing is < 0 or > 1 || ph.RopeRisk < 0 || ph.Accident < 0))
             e.Add("« equipes » : 0 à 2 équipes au repos, fatigue maximale entre 0 et 1, réglages positifs.");
+        if (Flood is { } fd && (fd.Boats < 1 || fd.MostBoats < fd.Boats || fd.Crew < 1 || fd.StonesPerBoat < 1 || fd.LowWaterStones < 1))
+            e.Add("« crue » : au moins un bateau, un homme et une pierre ; « bateaux_max » au moins égal à « bateaux ».");
         if (Flaws is { } fl && (Smooth || fl.Chance is < 0 or > 1 || fl.TiredChance < 0 || fl.MinAbove < 1 || fl.BearsSilent.Length != 3 || fl.BearsWedged.Length != 3 || fl.DelayMinutes <= 0
             || new[] { fl.Rebuild, fl.Wedge, fl.Straighten }.Any(a => a.Length != 2 || a[0] is <= 0 or > 1 || a[1] <= 0)))
             e.Add("« malfacons » : monument à gradins, trois gravités, et pour chaque travail une part de l'assise puis des minutes par bloc.");

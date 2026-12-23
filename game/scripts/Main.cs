@@ -132,6 +132,12 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             _flaw.Init(this);
             AddChild(_flaw);
         }
+        if (Sim.HasFlood)
+        {
+            _flood = new FloodScreen { Name = "Crue" };
+            _flood.Init(this);
+            AddChild(_flood);
+        }
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(this, args);
         AddChild(_knowledge);
@@ -405,10 +411,13 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 
     private RampScreen? _ramp;
     private FlawScreen? _flaw;
+    private FloodScreen? _flood;
+    internal void PrepareFlood() => _flood?.Toggle();
     private bool _playerDecides;
     internal bool HudShown => _construction.Visible;
     /// <summary>Un autre écran retient déjà le joueur.</summary>
-    internal bool Occupied => _workshop != null || _tools.SkillsOpen || _knowledge.Reading;
+    internal bool Occupied => _workshop != null || _tools.SkillsOpen || _knowledge.Reading
+        || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true };
 
     private WorkshopScreen? _workshop;
     private bool _hudShown = true;
@@ -514,9 +523,11 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < Sim.SpeedLevels.Length: Sim.Speed = Sim.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
             case Key.R: _ramp?.Toggle(); break;
             case Key.M: _flaw?.Toggle(); break;
+            case Key.N: _flood?.Toggle(); break;
             case Key.Escape:
                 if (_ramp is { Shown: true }) { _ramp.Close(); break; }
                 if (_flaw is { Shown: true }) { _flaw.Close(); break; }
+                if (_flood is { Shown: true }) { _flood.Close(); break; }
                 if (Logistics.SelectedBlock < 0 && Cutaway is not { SelectedRoom: >= 0 }) SiteMenu.Of(this).Toggle();
                 Logistics.SelectedBlock = -1;
                 if (Cutaway != null) Cutaway.SelectedRoom = -1;

@@ -45,7 +45,7 @@ internal static class TombUi
     {
         var c = SpriteBank.Get(role == Role.Baker ? "boulanger_knead_s_0" : "buste_" + role switch
         {
-            Role.Quarryman or Role.WallDresser => "tailleur", Role.Hauler => "tireur", Role.Mason => "sculpteur", Role.RampBuilder or Role.RubblePorter => "porteur",
+            Role.Quarryman or Role.WallDresser => "tailleur", Role.Hauler or Role.Boatman => "tireur", Role.Mason => "sculpteur", Role.RampBuilder or Role.RubblePorter => "porteur",
             Role.Digger => "excavateur", Role.Plasterer => "artisan_deir", Role.Painter => "peintre", _ => "ouvrier",
         });
         const int w = 40, h = 32;

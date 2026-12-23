@@ -86,6 +86,7 @@ public sealed partial class Simulation
         SpawnWorkers();
         if (config.Supplied) AttachSupply();
         StartPhyles();
+        StartFlood();
         SpawnSledges();
         RefreshDiagnostics();
     }
@@ -430,9 +431,11 @@ public sealed partial class Simulation
                 case Role.Mason: UpdateMason(i, own); break;
                 case Role.RampBuilder: UpdateRampBuilder(i, own); break;
                 case Role.Baker: UpdateBaker(i, work); break;
+                case Role.Boatman: UpdateBoatman(i, work); break;
                 default: UpdateReserve(i, work); break;
             }
         }
+        UpdateFlood();
         UpdateBoat(dt);
         UpdateSkills(dt);
         UpdateSupply(dt);

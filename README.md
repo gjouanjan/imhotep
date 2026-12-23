@@ -1,7 +1,7 @@
 # IMHOTEP : prototypes Djéser et Khéops
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
-de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 215 h en temps réel à ×1 avec les réglages de départ, un peu moins de 50 minutes à ×280). Moteur : **Godot 4.7 + C#**.
+de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 233 h en temps réel à ×1 avec les réglages de départ, un peu moins de 50 minutes à ×280). Moteur : **Godot 4.7 + C#**.
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
@@ -164,6 +164,15 @@ mortier, ou continuer sans rien dire. C'est le poids posé ensuite qui juge. Un 
 
 ![Fissures d'un chantier où l'on s'est tu](docs/captures/fissures.png)
 
+### La crue, quatrième décision
+
+![Préparer la crue](docs/captures/crue.png)
+
+Le calcaire fin de Tourah arrive par la crue, quatre mois par an. Tu choisis combien de bateaux partent (touche `N`, ou onglet
+Logistique) ; chacun emmène quarante haleurs. La pierre s'entasse au quai et doit durer jusqu'à la crue suivante.
+
+Les équipes, la malfaçon et la crue demandent un chantier neuf : une partie commencée avant continue sans elles.
+
 ## Mini-jeu : l'atelier du tailleur
 
 Touche `T`, facultatif. Dresser une face de calcaire : pointerolle, ciseau plat, polissoir, règle enduite d'ocre rouge qui marque ce
@@ -282,6 +291,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
 | R | Dessiner la rampe du prochain agrandissement |
 | M | Donner son ordre devant une malfaçon |
+| N | Préparer la crue |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
 
