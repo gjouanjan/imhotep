@@ -92,7 +92,7 @@ Sans aucune malfaçon, ce chantier dure 216 h. Une seule partie par ligne : les 
 
 Le calcaire fin de Tourah n'arrive presque que pendant les quatre mois d'Akhet. Le joueur choisit le nombre de bateaux, de 1 à 8.
 
-- Chaque bateau prend quarante haleurs pour toute la crue et rapporte 24 blocs du jeu par une crue ordinaire, plus ou moins selon la hauteur du Nil (de 0,76 à 1,12).
+- Chaque bateau prend quarante haleurs pour toute la crue et rapporte 26 blocs du jeu par une crue ordinaire, plus ou moins selon la hauteur du Nil (de 0,76 à 1,12).
 - La pierre s'entasse au quai et doit durer jusqu'à la crue suivante. Aux basses eaux, un bateau léger apporte trois blocs par mois.
 - Trop peu de bateaux : le parement s'arrête. Trop : la pierre dort au quai et les haleurs manquent sur la piste.
 - L'écran s'ouvre à la première crue de chaque projet, et le jeu repasse à ×1. Ensuite l'ordre se répète et se change quand on veut (touche N, ou onglet Logistique). Un écran à chaque crue aurait fait dix-huit interruptions.
