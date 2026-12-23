@@ -183,8 +183,8 @@ pendant la partie et reprend dans l'état exact où on l'a laissé.
 
 ## La Grande Pyramide de Khéops
 
-Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 1 090 h de chantier
-en temps réel à ×1, un peu moins de 4 h à ×280.
+Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 1 200 h de chantier
+en temps réel à ×1 (dont 110 h de ravalement), environ 4 h 20 à ×280.
 Tout y est à l'échelle d'un ouvrier de 1,70 m : la pyramide mesure 86 hommes de haut, et la molette approche jusqu'à ×7,5 pour les voir
 travailler. Un bloc du jeu (5 × 5 × 3,2 m) représente environ 68 vraies pierres ; le traîneau n'en montre qu'une.
 Sur la carte, elle s'ouvre dans l'ordre de la campagne ; « Essayer hors campagne » permet de la bâtir tout de suite, sans compter
@@ -198,6 +198,9 @@ dans la progression. En ligne de commande : `-- --monument kheops`.
 - Au sol, les équipes réservent les carrefours de l'entrepôt et de la carrière avant de s'y engager : elles ne se traversent plus.
 - Les poutres de granit d'Assouan forment la chambre du roi et les chambres de décharge.
 - Une fois le sommet posé, les maçons taillent le parement en biais en descendant, et la rampe disparaît sous eux.
+  Des échafaudages légers, perches et planchers liés à la corde, les suivent d'un gradin à l'autre ; il y en a aussi autour des dernières
+  assises, montées au levier. C'est une hypothèse : les échafaudages égyptiens connus sont peints bien plus tard, chez Rekhmirê.
+  La durée de taille d'un bloc se règle dans `kheops.json` (`ravalement_h`).
 - « Coupe » tranche la pyramide du nord au sud ; « Intérieur » la présente de face, où les couloirs ont leur vraie pente.
 
 ![Une équipe de haleurs au pied de la rampe, à l'échelle](docs/captures/kheops_echelle.png)

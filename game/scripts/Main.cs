@@ -256,6 +256,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         AddChild(_entities);
         Blocks = new BlockRenderer { Name = "Blocs" };
         AddChild(Blocks);
+        Blocks.ScaffoldLayers = () => sim.Scaffolding;
         Blocks.Init(sim.Blocks, sim.Site, sim.Plan, _entities);
         Workers = new WorkerRenderer { Name = "Personnages" };
         AddChild(Workers);

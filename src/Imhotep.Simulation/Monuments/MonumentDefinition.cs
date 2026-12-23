@@ -302,6 +302,8 @@ public sealed class MonumentDefinition
         [JsonPropertyName("tonnes_par_haleur")] public float TonsPerHauler { get; set; } = 0.8f;
         /// <summary>Facteur de vitesse d'un traîneau qui monte la rampe.</summary>
         [JsonPropertyName("vitesse_en_montee")] public float UphillFactor { get; set; } = 0.55f;
+        /// <summary>Heures de chantier (à ×1) qu'un maçon passe à tailler en biais un bloc de parement ; 0 = quelques secondes de jeu.</summary>
+        [JsonPropertyName("ravalement_h")] public float PolishHours { get; set; }
         [JsonPropertyName("bateau_periode_s")] public float BoatPeriod { get; set; } = 45f;
         [JsonPropertyName("bateau_capacite")] public int BoatCapacity { get; set; } = 4;
     }
@@ -400,6 +402,7 @@ public sealed class MonumentDefinition
         if (Techniques.SledgeCrew < 1 || Techniques.SledgeCrew > 60) e.Add("« techniques.equipage_traineau » : entre 1 et 60.");
         if (Reign is { } r && (r.FirstYear < 1 || r.Years <= 0 || r.SiteSeconds <= 0)) e.Add("« regne » : première année à partir de 1, durées positives.");
         if (Techniques.TonsPerHauler <= 0) e.Add("« techniques.tonnes_par_haleur » : doit être positif.");
+        if (Techniques.PolishHours < 0) e.Add("« techniques.ravalement_h » : ne peut pas être négatif.");
         if (Techniques.UphillFactor <= 0 || Techniques.UphillFactor > 1) e.Add("« techniques.vitesse_en_montee » : entre 0 et 1.");
         if (Techniques.BoatCapacity < 1) e.Add("« techniques.bateau_capacite » : au moins 1.");
         Substructure?.Validate(e);

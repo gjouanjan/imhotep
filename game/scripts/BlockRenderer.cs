@@ -65,6 +65,7 @@ public partial class BlockRenderer : Node
             RebuildRamp();
             _dirty.AddRange(_ramp.Keys);
         }
+        if (_smooth) RefreshScaffold();
         if (_dirty.Count == 0) return;
         // Un bloc posé enfouit des blocs de la tranche juste derrière la sienne et change l'ombre de ceux qu'il surmonte.
         _toRebuild.Clear();
@@ -233,6 +234,7 @@ public partial class BlockRenderer : Node
             _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, by != _cutRow - 1 && InShade(bx, by, layer) ? 1 : 0));
         }
         if (_ramp.TryGetValue(key, out var ramp)) _voxels.AddRange(ramp);
+        if (_scaffold.TryGetValue(key, out var poles)) _voxels.AddRange(poles);
         if (_voxels.Count == 0 && !_slices.ContainsKey(key)) return;
 
         var node = NodeFor(key);

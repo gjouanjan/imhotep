@@ -12,7 +12,7 @@
 
   // Le journal de Merer, qui livre le calcaire de Tourah, date de l'an 26 (« l'année après le 13e recensement ») : le chantier
   // s'achève alors. Son début, l'an 2, est une hypothèse. « duree_simulee_s » est mesurée.
-  "regne": { "premiere_annee": 2, "annees": 24, "duree_simulee_s": 287000 },
+  "regne": { "premiere_annee": 2, "annees": 24, "duree_simulee_s": 316000 },
 
   "forme": "lisse",
   "base": { "largeur": 46, "profondeur": 46 },
@@ -52,7 +52,7 @@
     "enveloppante": { "depart_assise": 14, "jusqu_a_assise": 42, "largeur": 3, "pente": 3 }
   },
 
-  "techniques": { "equipage_traineau": 20, "equipes_selon_poids": true, "tonnes_par_haleur": 1.2, "vitesse_en_montee": 0.6, "bateau_periode_s": 3, "bateau_capacite": 30 },
+  "techniques": { "equipage_traineau": 20, "equipes_selon_poids": true, "tonnes_par_haleur": 1.2, "vitesse_en_montee": 0.6, "ravalement_h": 1.3, "bateau_periode_s": 3, "bateau_capacite": 30 },
 
   // Coupe nord-sud, en mètres : y vers le sud depuis le centre, z vers le haut depuis la base.
   // Cotes d'après Petrie et les relevés modernes, arrondies. Les vrais couloirs passent 7 à 8 m à l'est du centre.

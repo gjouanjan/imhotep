@@ -9,7 +9,7 @@ namespace Imhotep.Simulation;
 /// </summary>
 public sealed partial class Simulation
 {
-    private const float PolishTime = 5f;
+    private float PolishTime => Config.Monument.Techniques.PolishHours is > 0 and var hours ? SiteTime(hours * 3600) : 5f;
     /// <summary>Assises ravalées en même temps.</summary>
     private const int PolishDepth = 3;
 
@@ -374,6 +374,22 @@ public sealed partial class Simulation
 
     /// <summary>Toutes les pierres sont posées et le parement reste à tailler, du sommet vers la base.</summary>
     public bool Polishing => Config.Monument.Smooth && Site.AllPlaced && PolishLayer >= 0;
+
+    /// <summary>
+    /// Assises entourées d'un échafaudage léger, bornes comprises (from > to : aucune) : celles que la rampe n'atteint plus, montées au
+    /// levier, puis celles où les maçons taillent le parement.
+    /// </summary>
+    public (int From, int To) Scaffolding
+    {
+        get
+        {
+            if (!Config.Monument.Smooth || Plan.Wrap is not { } wrap) return (0, -1);
+            // Par gradins entiers de deux assises : les perches s'appuient sur la dernière pierre du gradin d'en dessous.
+            if (Polishing) return (Math.Max(0, PolishLayer - PolishDepth + 1) / 2 * 2, Math.Min(Plan.Layers - 1, (PolishLayer + 1) / 2 * 2 + 1));
+            if (Site.AllPlaced) return (0, -1);
+            return (wrap.Columns.Max(c => c.Top), Plan.Courses[Site.CurrentCourse].Layer);
+        }
+    }
 
     private bool PolishedFrom(int layer) => PolishLayer < layer;
 
