@@ -31,6 +31,7 @@ public partial class MiniMap : CanvasLayer
     private SubViewport? _world;
     private IMiniMapScene _scene = null!;
     private double _refresh;
+    private bool _repaint;
 
     public MiniMap()
     {
@@ -99,10 +100,14 @@ public partial class MiniMap : CanvasLayer
         }
         _view.Ground = _world?.GetTexture();
         _refresh = 0;
+        _repaint = true;
     }
 
     public override void _Process(double delta)
     {
+        // L'écran de chargement redessine tout pendant la construction : le fond, pas encore prêt, a pu y perdre son unique dessin.
+        if (_repaint && _world != null) _world.RenderTargetUpdateMode = SubViewport.UpdateMode.Once;
+        _repaint = false;
         if (!Visible || (_refresh -= delta) > 0) return;
         _refresh = 0.25;
         _view.QueueRedraw();

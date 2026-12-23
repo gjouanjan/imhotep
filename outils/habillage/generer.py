@@ -232,6 +232,24 @@ def logo(im):
     t.save(SORTIE / "icone.png")
     # Écran de lancement : le logo seul, sur bois sombre
     s = Image.new("RGB", (1600, 900), "#1c0f07"); s.paste(r, ((1600 - r.width) // 2, (900 - r.height) // 2), r); s.save(SORTIE / "lancement.png")
+    chargement(r)
+
+
+def chargement(logo):
+    """Écran de chargement : le logo éteint, et à part ce qui s'allume (assises de la pyramide, turquoise de la frise du bas).
+
+    Les découpes en assises et en tranches sont dans Loading.cs."""
+    a = np.asarray(logo).astype(np.float32); h, l = a.shape[:2]; yy, xx = np.mgrid[:h, :l]
+    forme = Image.new("L", (l, h)); ImageDraw.Draw(forme).polygon([(547, 73), (426, 212), (672, 212)], fill=255)
+    pyramide = np.asarray(forme) > 0
+    r, v, b = a[..., 0], a[..., 1], a[..., 2]
+    email = ndimage.binary_dilation((yy > 434) & (v > r + 12) & (b > r)) & (yy > 434)
+    allume = a.copy(); allume[..., 3] *= pyramide | email
+    allume[allume[..., 3] == 0] = 0
+    gris = a[..., :3].mean(2, keepdims=True); eteint = a.copy()
+    eteint[pyramide, :3] = (rvb("#2a170c") + gris * rvb("#5a3a20") / 255 * .9)[pyramide]
+    eteint[email, :3] = (rvb("#1a120c") + gris * rvb("#24413f") / 255 * .6)[email]
+    for nom, t in (("chargement", eteint), ("chargement_allume", allume)): Image.fromarray(np.clip(t, 0, 255).astype(np.uint8), "RGBA").save(SORTIE / f"{nom}.png")
 
 
 if __name__ == "__main__":

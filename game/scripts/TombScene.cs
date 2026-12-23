@@ -47,10 +47,12 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         Camera = new IsoCamera { Name = "Camera", Closest = 2f };
         AddChild(Camera);
         TombSimulation? sim = null;
-        if (CampaignSession.CurrentMonument != null && !TombSession.Fresh && CampaignSession.HasSavedSite(id)) sim = TryLoad(id);
+        if (CampaignSession.CurrentMonument != null && !TombSession.Fresh && CampaignSession.HasSavedSite(id)) sim = Loading.Compute(() => TryLoad(id));
         TombSession.Fresh = false;
         if (sim == null) { sim = new TombSimulation(new TombConfig { Tomb = LoadDefinition(id) }); sim.AttachSupply(); }
+        Loading.At(0.1f);
         Build(sim);
+        Loading.At(0.8f);
         Camera.MakeCurrent();
         var back = new CampaignReturn { Name = "RetourCarte" };
         back.Init(id, () => Sim.IsComplete, Save);
@@ -71,6 +73,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         knowledge.Init(this, args);
         AddChild(knowledge);
         AddTutorial(args);
+        Loading.At(1);
 
         float Num(string k, float d) => args.TryGetValue(k, out var v) ? float.Parse(v, CultureInfo.InvariantCulture) : d;
         if (args.ContainsKey("advance"))
@@ -104,10 +107,12 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         AddChild(View);
         AddChild(_entities);
         View.Init(sim, _entities);
+        Loading.At(0.4f);
         _workers = new WorkerRenderer { Name = "Personnages" };
         AddChild(_workers);
         _workers.LayerPx = TombRenderer.DepthPx;
         _workers.Init(sim.Workers, _entities, spread: 0.3f);
+        Loading.At(0.5f);
         _hud = new TombHud { Name = "Panneau" };
         _hud.Init(this);
         AddChild(_hud);
@@ -205,7 +210,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     public void ToValley()
     {
         Save();
-        GetTree().ChangeSceneToFile(ValleyScene.ScenePath);
+        CampaignSession.OpenValley(GetTree());
     }
 
     private async void Capture(string path)

@@ -22,6 +22,20 @@ de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers
 - Les sauvegardes restent dans le dossier du premier prototype (`custom_user_dir_name` de `project.godot`) : le changer les ferait disparaître du jeu.
 - Police : Roboto Condensed, licence SIL OFL (`game/fonts`).
 
+### L'écran de chargement
+
+![Écran de chargement](docs/captures/chargement.jpg)
+
+Au lancement et à chaque changement d'écran (partie, carte, vallée, chantier, sauvegarde rapide), le logo s'anime : les rayons tournent,
+la pyramide se bâtit assise par assise et la frise turquoise se remplit selon l'avancement réel.
+
+- Changer de scène : `Loading.Open(tree, scène, texte, images...)`, jamais `ChangeSceneToFile`. Travail long sans changer de scène : `Loading.During(...)`.
+- Dans un `_Ready` long, `Loading.At(0.5f)` donne l'avancement ; dans une boucle longue, `Loading.Pulse()` garde l'animation vivante ;
+  `Loading.Compute(...)` fait un calcul pur sur un autre fil. Une image lourde de plus dans une scène : l'ajouter à son appel dans `CampaignSession.cs`.
+- Le journal du jeu note chaque chargement : durée et plus long moment sans bouger.
+- Sous le texte, une ligne d'histoire : `game/data/savoir/anecdotes.json`, tirée des fiches sourcées du panthéon. L'attente n'est jamais allongée pour la lire.
+- Essai automatique : `-- --accueil-ouvrir kheops`.
+
 Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reglages`.
 
 ## Le tutoriel et le guide du bâtisseur

@@ -8,6 +8,7 @@ namespace Imhotep.Game;
 /// Écran d'accueil : le rendu de référence, avec un vrai menu sur la stèle. Souris ou clavier (flèches, Entrée).
 /// Arguments (après « -- ») : --accueil image.png [--accueil-vue nouvelle|charger|reglages]
 /// --accueil-jouer (essai automatique : clique sur « Nouvelle partie », puis « Commencer » si la question est posée)
+/// --accueil-ouvrir kheops (essai automatique : « Continuer » sur ce chantier)
 /// </summary>
 public partial class HomeScreen : Control
 {
@@ -73,6 +74,7 @@ public partial class HomeScreen : Control
         if (args.TryGetValue("accueil-vue", out var view))
             Callable.From(() => { if (view == "nouvelle") NewGame(true); else if (view == "charger") LoadGame(); else ShowSettings(); }).CallDeferred();
         if (args.ContainsKey("accueil-jouer") && Notice == null) Callable.From(PressNewGame).CallDeferred();
+        if (args.TryGetValue("accueil-ouvrir", out var site) && Notice == null) Callable.From(() => Continue(site)).CallDeferred();
         if (Notice is { } notice)
         {
             Notice = null;
@@ -183,13 +185,15 @@ public partial class HomeScreen : Control
         CampaignSession.OpenSite(GetTree(), site);
     }
 
+    private const string NewGameCaption = "Une nouvelle partie commence";
+
     private void NewGame(bool ask)
     {
-        if (!ask) { CampaignSession.ReturnToMap(GetTree()); return; }
+        if (!ask) { CampaignSession.ReturnToMap(GetTree(), NewGameCaption); return; }
         var box = OpenPanel("Nouvelle partie", 520);
         Paragraph(box, "Ta partie actuelle sera rangée dans « Charger une partie ». Rien n'est effacé, tu pourras la reprendre quand tu veux.");
         var row = Row(box);
-        Action(row, "Commencer", () => Try(() => { CampaignSession.Slots.Shelve(); CampaignSession.Forget(); CampaignSession.ReturnToMap(GetTree()); }), true).GrabFocus();
+        Action(row, "Commencer", () => Try(() => { CampaignSession.Slots.Shelve(); CampaignSession.Forget(); CampaignSession.ReturnToMap(GetTree(), NewGameCaption); }), true).GrabFocus();
         Action(row, "Annuler", ClosePanel);
     }
 
@@ -221,7 +225,7 @@ public partial class HomeScreen : Control
             int done = CampaignSession.CompletedIn(slot);
             string sites = slot.Sites.Count == 0 ? "" : $", dernier chantier : {CampaignSession.NameOf(slot.Sites[0])}";
             var b = Action(list, $"{slot.LastPlayed:dd/MM/yyyy à HH:mm}\n{done} monument{(done > 1 ? "s" : "")} achevé{(done > 1 ? "s" : "")}{sites}",
-                () => Try(() => { CampaignSession.Slots.Open(slot); CampaignSession.Forget(); CampaignSession.ReturnToMap(GetTree()); }));
+                () => Try(() => { CampaignSession.Slots.Open(slot); CampaignSession.Forget(); CampaignSession.ReturnToMap(GetTree(), "Ta partie reprend"); }));
             b.Alignment = HorizontalAlignment.Left;
             b.AddThemeFontSizeOverride("font_size", 18);
             if (first) b.GrabFocus();
