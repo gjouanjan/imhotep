@@ -31,7 +31,7 @@ public sealed class SaveCorruptedException : Exception
 /// </summary>
 public static class SaveSystem
 {
-    public const int CurrentVersion = 9;
+    public const int CurrentVersion = 10;
     private static readonly byte[] Magic = "IMHT"u8.ToArray();
 
     // ------------------------------------------------------------------ API fichier
@@ -228,8 +228,8 @@ public static class SaveSystem
 
         // Version 6 : vivres et calendrier.
         w.Write(sim.Supply != null);
-        if (sim.Supply is not { } supply) return;
-        supply.Write(w);
+        sim.Supply?.Write(w);
+        sim.WriteTraffic(w); // version 10 : passages réservés et patience des attelages
     }
 
     private static Simulation ReadState(BinaryReader r, int version)
@@ -351,6 +351,7 @@ public static class SaveSystem
         }
 
         if (version >= 6 && r.ReadBoolean()) sim.Supply = SupplyState.Read(r);
+        if (version >= 10) sim.ReadTraffic(r);
 
         sim.AfterLoad(pathsRestored: version >= 3, reroute: version < 4);
         return sim;

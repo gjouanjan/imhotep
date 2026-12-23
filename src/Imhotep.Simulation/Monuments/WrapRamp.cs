@@ -18,7 +18,21 @@ public sealed class WrapRamp
     /// <param name="X">Milieu du tronçon, en tuiles ; pour un angle, milieu du palier.</param>
     /// <param name="InX">Direction du cœur de la pyramide : les montants marchent de ce côté.</param>
     /// <param name="Waypoint">Point où l'itinéraire peut tourner.</param>
-    public readonly record struct Column(int Face, int Top, int Step, int Reach, float X, float Y, int InX, int InY, bool Waypoint, (int BX, int BY)[] Cells, int Need, int Volume);
+    /// <param name="Along">Rang du tronçon le long de la face, et retrait de la pyramide à cette hauteur, en blocs.</param>
+    public readonly record struct Column(int Face, int Top, int Step, int Reach, float X, float Y, int InX, int InY, bool Waypoint, (int BX, int BY)[] Cells, int Need, int Volume, int Along, int Inset);
+
+    public int Width { get; }
+
+    /// <summary>
+    /// Écart des voies vers le cœur au milieu du tronçon, en tuiles. Toutes les deux assises la pyramide recule d'un bloc : la
+    /// rampe suit en biais, sans à-coup, et chacun marche en ligne droite d'un angle à l'autre.
+    /// </summary>
+    public float Drift(int c)
+    {
+        var col = Columns[c];
+        float climbed = col.Step < 0 ? col.Top % 2 : (col.Top - 1) % 2 + (col.Step + 0.5f) / _run;
+        return (climbed / 2f - 0.5f) / 2f;
+    }
 
     /// <summary>Écart de chaque voie au milieu, en tuiles.</summary>
     public float LaneOffset { get; }
@@ -37,7 +51,8 @@ public sealed class WrapRamp
         var wrap = def.Ramp.Wrap!;
         int w = wrap.Width;
         (_n, _ox, _oy, _run) = (def.Base.Width, plan.OriginBX, plan.OriginBY, wrap.Run);
-        LaneOffset = w / 8f;
+        Width = w;
+        LaneOffset = 0.325f; // chaque voie garde 1,7 m du bord, même au plus étroit
         _at = new int[_n * _n];
         Array.Fill(_at, -1);
 
@@ -55,7 +70,7 @@ public sealed class WrapRamp
             var (ix, iy) = Inward[face];
             if (corner) { var next = Inward[(face + 1) % 4]; (ix, iy) = (ix + next.x, iy + next.y); }
             int need = Math.Max(1, (volume * def.Ramp.LoadsPerCourse + 3) / 4);
-            columns.Add(new Column(face, height, step, step < 0 ? height + 1 : height, px / 2f, py / 2f, ix, iy, corner ? at == cornerAt : step == _run - 1, cells, need, volume));
+            columns.Add(new Column(face, height, step, step < 0 ? height + 1 : height, px / 2f, py / 2f, ix, iy, corner ? at == cornerAt : step == _run - 1, cells, need, volume, at, inset));
         }
         while (top < wrap.UntilCourse)
         {
@@ -80,7 +95,8 @@ public sealed class WrapRamp
 
     private static int Inset(int layer) => layer / 2;
 
-    private (int x, int y) Cell(int face, int a, int l) => face switch
+    /// <summary>Case d'une face, à « a » blocs dans le sens de la montée et « l » blocs du bord de la base.</summary>
+    public (int x, int y) Cell(int face, int a, int l) => face switch
     {
         0 => (_ox + l, _oy + a),
         1 => (_ox + a, _oy + _n - 1 - l),

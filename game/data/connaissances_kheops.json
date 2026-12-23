@@ -21,7 +21,7 @@
       "effets": { "pose": 1.15 } },
     { "id": "rampe_enveloppante", "nom": "Rampe enroulée", "famille": "construction", "niveau": "obligatoire",
       "description": "Appuyer la rampe sur les gradins et tourner autour de la pyramide : elle demande bien moins de remblai qu'une rampe droite.",
-      "histoire": "Droite, en zigzag, enroulée ou intérieure : la forme des rampes de Khéops n'est pas tranchée. Le jeu combine deux d'entre elles.", "certitude": "discute",
+      "histoire": "Droite, en zigzag, enroulée ou intérieure : la forme des rampes de Khéops n'est pas tranchée. Le jeu combine deux d'entre elles. Deux murs parallèles, trouvés au sud-ouest de la pyramide, seraient les restes de l'une d'elles. Les poutres qui la traversent sont une hypothèse : on en connaît à Licht, environ six cents ans plus tard.", "certitude": "discute",
       "observation": { "evenement": "panier_verse", "nombre": 900, "texte": "bâtir la rampe" },
       "essai": { "nom": "Tournant d'essai", "objectif": "Faire passer un angle à un traîneau chargé, avec un poteau pour enrouler la corde.", "ouvriers": 10, "gravats": 40, "duree_s": 55, "risque": 0.2,
         "reussite": "Un palier à chaque angle, un poteau pour la corde : le traîneau tourne sans verser.", "echec": "Le traîneau a mordu le bord. Le palier doit être aussi large que long." },

@@ -126,6 +126,39 @@ public class KheopsTests
         Assert.All(share, s => Assert.InRange(s, 0f, 0.01f));
     }
 
+    /// <summary>Au sol non plus : aux carrefours de l'entrepôt, chacun attend que la route soit libre. Même règle pour les deux monuments.</summary>
+    [Fact]
+    public void Les_equipes_ne_se_croisent_pas_aux_carrefours()
+    {
+        var sites = new[] { TestData.KheopsSite with { PrebuiltFraction = 0.1f }, TestData.KheopsSite with { PrebuiltFraction = 0.6f }, TestData.DjeserSite(7), TestData.DjeserSite(3) };
+        var share = new float[sites.Length];
+        var copies = new bool[sites.Length];
+        Parallel.For(0, sites.Length, k =>
+        {
+            var sim = new Simulation(sites[k]);
+            var sl = sim.Sledges;
+            int seen = 0, crossed = 0;
+            for (int t = 0; t < 1200 * 45; t++)
+            {
+                sim.Step();
+                if (t < 4000 || t % 20 != 0) continue;
+                seen++;
+                for (int s = 0; s < sl.Count; s++)
+                    for (int o = s + 1; o < sl.Count; o++)
+                        if (sl.Z[s] < 0.3f && sl.Z[o] < 0.3f && sl.CrewCount(s) > 0 && sl.CrewCount(o) > 0 && sim.Assembled(s) && sim.Assembled(o)
+                            && Simulation.SegmentGap((sl.X[s], sl.Y[s]), (sl.LeadX[s], sl.LeadY[s]), (sl.X[o], sl.Y[o]), (sl.LeadX[o], sl.LeadY[o])) == 0f) crossed++;
+            }
+            share[k] = crossed / (float)seen;
+            // Une partie rechargée garde l'ordre de passage : elle se déroule exactement comme l'autre.
+            var copy = Imhotep.Simulation.Save.SaveSystem.Deserialize(Imhotep.Simulation.Save.SaveSystem.Serialize(sim));
+            for (int t = 0; t < 1200; t++) { sim.Step(); copy.Step(); }
+            copies[k] = Imhotep.Simulation.Save.SaveSystem.StateHash(sim).AsSpan().SequenceEqual(Imhotep.Simulation.Save.SaveSystem.StateHash(copy));
+        });
+        _out.WriteLine(string.Join(" ", share.Select(s => $"{s:P2}")) + " | reprises identiques : " + string.Join(" ", copies));
+        Assert.All(share, s => Assert.InRange(s, 0f, 0.004f));
+        Assert.All(copies, Assert.True);
+    }
+
     /// <summary>Un attelage jeté hors de la rampe finit par la rejoindre, et le chantier reprend.</summary>
     [Fact]
     public void Un_attelage_coince_se_degage_tout_seul()

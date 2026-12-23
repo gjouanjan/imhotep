@@ -17,12 +17,20 @@ public sealed partial class Simulation
 {
     private const float LoadingLane = 20f;                 // le long du front de carrière, vers le sud
     private const float QuarryRoad = 21.1f;                // piste de la carrière, vers le nord
-    private float ParkPitch => 3.05f + ShortRope + RowGap * (Sledges.CrewSize / 2f - 1f); // d'un rang de stationnement au suivant
+    private float ParkPitch => (GatesKept ? 1.6f : 3.05f) + ShortRope + RowGap * (Sledges.CrewSize / 2f - 1f); // d'un rang de stationnement au suivant
 
     private float WestGate => Site.YardTiles.X0 - 1f;
     private float ParkRoad => WestGate - 1.6f;              // vers le stationnement, du nord au sud
-    private float ParkEast => ParkSpot(ParkPerRow - 1).x + 2.8f;
+    private float ParkEast => GatesKept ? EastGate : ParkEnd + 1.5f;
+    private float ParkEnd => ParkSpot(ParkPerRow - 1).x + 1.3f;
+    /// <summary>Entre l'allée sud et le premier rang : à l'échelle réelle, ceux qui viennent se garer ne la partagent pas avec le quai.</summary>
+    private float ParkMargin => GatesKept ? 2f : 1.1f;
+    private float ParkStep => GatesKept ? 1.15f : 1.35f;
     private float EastGate => Site.YardTiles.X1 + 1.9f;
+    /// <summary>Où l'on tourne dans l'allée nord : à l'échelle réelle, au large des équipes arrêtées au bout de l'entrepôt.</summary>
+    private float ReturnTurn => GatesKept ? EastGate : EastGate - 1f;
+    /// <summary>Voie de passage de la carrière, à côté de celles et ceux qui chargent.</summary>
+    private float ThroughLane => GatesKept ? LoadingLane + 0.55f : LoadingLane;
     private float NorthAlley => Site.YardTiles.Y0 - 0.9f;
     private float SouthAlley => Site.YardTiles.Y1 + 1.7f;
     private int RoadRow => Site.EntryY + 6;
@@ -30,10 +38,10 @@ public sealed partial class Simulation
     /// <summary>Allée qui dessert un emplacement de l'entrepôt : une pour deux rangs de blocs.</summary>
     private float YardLane(float slotY) => Site.YardTiles.Y0 + 1f + 2f * MathF.Floor((slotY - Site.YardTiles.Y0) / 2f);
 
-    private const int ParkPerRow = 12;
+    private int ParkPerRow => GatesKept ? 8 : 12;
 
     /// <summary>Place de stationnement d'un attelage, tourné vers le sud.</summary>
-    private (float x, float y) ParkSpot(int k) => (Site.YardTiles.X0 + 0.3f + k % ParkPerRow * 1.35f, SouthAlley + 1.1f + k / ParkPerRow * ParkPitch);
+    private (float x, float y) ParkSpot(int k) => (Site.YardTiles.X0 + 0.3f + k % ParkPerRow * ParkStep, SouthAlley + ParkMargin + k / ParkPerRow * ParkPitch);
 
     /// <summary>Attelage encore à sa place de stationnement, avec une mission.</summary>
     private bool Parked(int s)
@@ -70,7 +78,7 @@ public sealed partial class Simulation
         if (x < QuarryRoad + 0.9f) return Place.Quarry;
         var q = Site.QuayTiles;
         if (x >= q.X0 - 1.2f && y >= q.Y0 - 1 && y <= q.Y1 + 1) return Place.Quay;
-        if (y > SouthAlley + 0.5f && x > WestGate - 0.4f && x < ParkEast - 1.5f) return Place.Park;
+        if (y > SouthAlley + 0.5f && x > WestGate - 0.4f && x < ParkEnd) return Place.Park;
         if (x < WestGate - 0.4f || x > EastGate + 0.7f) return Place.Elsewhere;
         return y >= Site.YardTiles.Y0 && y <= Site.YardTiles.Y1 + 1 ? Place.Yard : Place.Elsewhere;
     }
@@ -81,6 +89,8 @@ public sealed partial class Simulation
         var sl = Sledges;
         sl.ClearRoute(s);
         sl.Waited[s] = 0f;
+        sl.Held[s] = 0f;
+        sl.Gate[s] = 0; // nouveau trajet : il se réserve de nouveau
         var legs = sl.Legs[s];
         void To(float x, float y) => legs.Add(Leg.To(x, y));
         float x = sl.X[s], y = sl.Y[s];
@@ -88,6 +98,7 @@ public sealed partial class Simulation
         var q = Site.QuayTiles;
         float up = Site.BandCenterY + Site.LaneOffset, down = Site.BandCenterY - Site.LaneOffset;
         float roadWest = Math.Max(RoadRow, Plan.TileY0 + Plan.TileD + 2), roadEast = roadWest + 1f;   // piste du quai, un sens par bord
+        if (GatesKept) (roadWest, roadEast) = (roadEast, roadWest);
 
         // 1. Quitter le lieu où l'on est ; « hub » dit de quel côté de l'entrepôt on débouche.
         bool west = false;
@@ -99,14 +110,28 @@ public sealed partial class Simulation
                 To(Site.EntryCenterX - 1.2f, down);
                 break;
             case Place.Quarry when to != Place.Quarry:
-                if (y < RoadRow - 1f) To(LoadingLane, RoadRow - 0.6f);
-                else if (y > RoadRow + 1f)
+                if (y < RoadRow - 1f)
+                {
+                    if (GatesKept && y < RoadRow - 3f) To(ThroughLane, y + 2f);
+                    To(ThroughLane, RoadRow - 0.6f);
+                }
+                else if (y > RoadRow + 1f || GatesKept)
                 {
                     To(LoadingLane, y + 1.6f); // demi-tour au bout du front, puis on remonte par la piste
                     To(QuarryRoad, y + 1.6f);
                     To(QuarryRoad, RoadRow + 1.6f);
                 }
                 To(WestGate - 0.6f, RoadRow);
+                west = true;
+                break;
+            case Place.Quay when to != Place.Quay && GatesKept:
+                To(QuayLane, q.Y1 + 0.2f);
+                To(q.X0, q.Y1 + 1.2f);
+                To(q.X0 - 0.4f, roadWest);
+                To(EastGate + 0.9f, roadWest);
+                To(EastGate + 0.9f, SouthAlley + 0.4f);
+                To(EastGate + 0.4f, SouthAlley);
+                To(WestGate, SouthAlley);
                 west = true;
                 break;
             case Place.Quay when to != Place.Quay:
@@ -120,7 +145,7 @@ public sealed partial class Simulation
                 west = true;
                 break;
             case Place.Park:
-                float alley = SouthAlley + (MathF.Floor((y - SouthAlley) / ParkPitch) + 1f) * ParkPitch;
+                float front = SouthAlley + ParkMargin - 1.1f, alley = front + (MathF.Floor((y - front) / ParkPitch) + 1f) * ParkPitch;
                 if (Distance(x, y, ParkSpot(s).x, ParkSpot(s).y) < 0.5f) To(x, y);
                 To(x, alley - 0.2f);
                 To(ParkEast, alley);
@@ -143,20 +168,35 @@ public sealed partial class Simulation
                 To(tx, ty);
                 break;
             case Place.Yard:
-                if (!west) { To(EastGate - 1f, NorthAlley); To(WestGate, NorthAlley); }
+                if (!west) { To(ReturnTurn, NorthAlley); To(WestGate, NorthAlley); }
                 To(WestGate, YardLane(ty));
                 To(tx, ty);
                 break;
             case Place.Quarry:
                 if (west) To(WestGate - 0.6f, NorthAlley);
-                else { To(EastGate - 1f, NorthAlley); To(WestGate, NorthAlley); }
-                if (ty - 1.6f > NorthAlley) To(LoadingLane, NorthAlley);
+                else { To(ReturnTurn, NorthAlley); To(WestGate, NorthAlley); }
+                if (ty - 1.6f > NorthAlley)
+                {
+                    To(ThroughLane, NorthAlley);
+                    if (GatesKept && ty - 2.6f > NorthAlley) To(ThroughLane, ty - 2.4f);
+                    if (GatesKept) To(LoadingLane, ty - 1.4f);
+                }
                 else
                 {
                     To(QuarryRoad, NorthAlley - 1f);
                     To(QuarryRoad, ty - 1.6f);
                     To(LoadingLane, ty - 1.6f);
                 }
+                To(tx, ty);
+                break;
+            case Place.Quay when GatesKept:
+                if (west) { To(WestGate, RoadRow); To(EastGate, RoadRow); }
+                if (from == Place.Park) To(EastGate, SouthAlley - 1f);
+                To(EastGate + 1.7f, MathF.Min(SouthAlley, roadEast - 0.5f));
+                To(EastGate + 2f, roadEast);
+                To(q.X0 - 2f, roadEast);
+                To(q.X0 - 1.6f, q.Y0 + 0.2f);
+                To(QuayLane, q.Y0 + 0.2f);
                 To(tx, ty);
                 break;
             case Place.Quay:
@@ -170,7 +210,7 @@ public sealed partial class Simulation
                 break;
             case Place.Park:
                 float row = ty - 1.1f;
-                if (!west) { To(EastGate - 1f, NorthAlley); To(ParkRoad, NorthAlley); }
+                if (!west) { To(ReturnTurn, NorthAlley); To(ParkRoad, NorthAlley); }
                 To(ParkRoad, row);
                 To(tx, row);
                 To(tx, ty);

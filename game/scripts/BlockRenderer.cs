@@ -172,17 +172,25 @@ public partial class BlockRenderer : Node
             if (_site.WrapLoad[c] == 0) continue;
             var col = wrap.Columns[c];
             bool done = _site.WrapDone(c);
-            // Bord extérieur : aucun tronçon voisin de ce côté (un tour plus bas de la rampe ne compte pas).
-            bool Open(int bx, int by, int dx, int dy) => wrap.ColumnAt(bx + dx, by + dy) is var o && (o < 0 || Math.Abs(o - c) > 6);
-            foreach (var (bx, by) in col.Cells)
+            bool corner = col.InX != 0 && col.InY != 0, odd = col.Top % 2 == 1;
+            // Place dans la montée de deux assises, au bout de laquelle la pyramide a reculé d'un bloc.
+            int place = col.Step < 0 ? 6 + col.Top % 2 : (col.Top - 1) % 2 * 3 + Math.Min(2, col.Step * 3 / _plan.Definition.Ramp.Wrap!.Run);
+            void Pile((int x, int y) at, int top, Func<bool, int> piece)
             {
-                if (bx >= _cutColumn) continue;
-                bool onX = col.InX != 0 && Open(bx, by, -col.InX, 0), onY = col.InY != 0 && Open(bx, by, 0, -col.InY);
-                int face = col.Face, top = _site.WrapTopAt(bx, by);
-                if (col.InX != 0 && col.InY != 0) face = onX ? col.InX > 0 ? 0 : 2 : col.InY < 0 ? 1 : 3; // palier d'angle
-                for (int layer = wrap.BaseAt(bx, by); layer < top; layer++)
-                    AddPiece(bx, by, layer, BlockArt.WrapPiece(face, done && layer == top - 1 ? col.Step : -1, _plan.Definition.Ramp.Wrap!.Run, onX || onY, bx + by));
+                if (at.x >= _cutColumn) return;
+                for (int layer = wrap.BaseAt(at.x, at.y); layer < top; layer++) AddPiece(at.x, at.y, layer, piece(done && layer == top - 1));
             }
+            int reached = col.Cells.Max(b => _site.WrapTopAt(b.BX, b.BY));
+            for (int lane = 0; lane <= wrap.Width; lane++)
+            {
+                var at = wrap.Cell(col.Face, col.Along, col.Inset - 1 - lane);
+                int art = lane == wrap.Width ? 3 : Math.Min(lane, 2);
+                Pile(at, lane == wrap.Width ? reached : _site.WrapTopAt(at.x, at.y), top => corner && lane < wrap.Width ? BlockArt.WrapGround : BlockArt.WrapPiece(col.Face, art, place, top));
+            }
+            // Au bout d'un virage : l'épaulement du côté suivant, et le coin.
+            if (!corner || c + 1 < wrap.Columns.Count && wrap.Columns[c + 1].Face == col.Face) continue;
+            for (int k = 1; k <= wrap.Width; k++) Pile(wrap.Cell(col.Face, col.Along + 1, col.Inset - k), reached, top => BlockArt.WrapPiece((col.Face + 1) % 4, 3, place, top));
+            Pile(wrap.Cell(col.Face, col.Along + 1, col.Inset - 1 - wrap.Width), reached, _ => BlockArt.WrapCorner(col.Face, odd));
         }
     }
 
