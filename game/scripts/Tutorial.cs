@@ -49,7 +49,7 @@ public partial class Tutorial : CanvasLayer
     public static string TradeOf(Role role, bool tomb) => role switch
     {
         Role.Quarryman => "carrier", Role.Hauler => "haleur", Role.Mason => "macon", Role.RampBuilder => "remblayeur", Role.Digger => tomb ? "creuseur" : "terrassier",
-        Role.Baker => "boulanger", Role.Boatman => "batelier", Role.RubblePorter => "porteur", Role.WallDresser => "tailleur", Role.Plasterer => "platrier", Role.Painter => "peintre",
+        Role.Baker => "boulanger", Role.Boatman => "batelier", Role.RubblePorter => "porteur", Role.WallDresser => "tailleur", Role.Plasterer => "platrier", Role.Painter => "peintre", Role.Envoy => "envoye",
         _ => "reserve",
     };
 

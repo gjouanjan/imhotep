@@ -11,7 +11,7 @@ namespace Imhotep.Simulation.World;
 /// </summary>
 public sealed class SiteMoments
 {
-    public static readonly string[] PyramidSights = { "vent", "nuit", "anes", "barques", "ibis" }, TombSights = { "chauves_souris", "souffle", "orage" };
+    public static readonly string[] PyramidSights = { "vent", "nuit", "anes", "barques", "ibis" }, TombSights = { "chauves_souris", "souffle", "orage", "scribe", "porteurs_eau", "garde" };
 
     /// <summary>Silence entre deux événements, en secondes du joueur : à grande vitesse, les années passent vite.</summary>
     [JsonPropertyName("ecart_min_s")] public float Gap { get; set; }

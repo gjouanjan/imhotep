@@ -30,6 +30,8 @@
       "role": "Couvrent les parois dressées d'un enduit clair, prêt à recevoir le décor.", "quand": "Ils s'arrêtent si le plâtre manque au dépôt." },
     "peintre": { "nom": "Dessinateurs et peintres", "bref": "Dessinent et peignent",
       "role": "Tracent les figures sur l'enduit, puis les mettent en couleurs.", "quand": "Ils s'arrêtent si les pigments manquent au dépôt." },
+    "envoye": { "nom": "Hommes prêtés", "bref": "Servent un autre ouvrage",
+      "role": "Partis à la demande du roi, ou occupés à bâtir le temple au pied de la pyramide.", "quand": "Ils reprennent leur métier d'eux-mêmes, une fois le travail fini." },
     "contremaitre": { "nom": "Le contremaître", "bref": "Répartit les hommes",
       "role": "Il répartit l'équipe à ta place tant que sa case est cochée, dans l'onglet Ouvriers.", "quand": "Dès que tu changes un effectif, tu prends la main." }
   },
@@ -116,6 +118,8 @@
         "texte": "Un coin s'enfonce. **Refaire** coûte du temps, **caler** en coûte moins, **se taire** ne coûte rien tout de suite. Regarde combien d'assises doivent encore peser dessus avant de choisir." },
       { "id": "pente", "si": "pente_ouverte", "titre": "Une pente trop raide ?", "cible": "pente", "bouton": "Compris",
         "texte": "Rien ne monte avant ton ordre. **Adoucir** donne une pyramide plus basse et plus légère, pour toujours. **Garder** vise plus haut, mais demande plus de pierres, et le sol peut céder à chaque assise. **Étayer** prend du temps et réduit ce risque. Les deux sommets possibles se dessinent sur le chantier." },
+      { "id": "demande", "si": "demande_ouverte", "titre": "Le roi demande", "cible": "demande", "bouton": "Compris",
+        "texte": "Snéfrou bâtit plusieurs ouvrages à la fois. Les hommes que tu prêtes **quittent vraiment ton chantier**, puis reviennent, parfois avec un savoir-faire. Le roi se souviendra de ta réponse au jugement. Le travail continue pendant que tu réfléchis." },
       { "id": "essai", "si": "savoir_manque", "titre": "Il manque un savoir-faire", "cible": "onglet:connaissances", "bouton": "Compris",
         "texte": "La suite demande une technique que tes équipes ne maîtrisent pas. Ouvre **Connaissances** (K) et lance un **essai**. Il peut échouer, mais on y apprend toujours quelque chose." },
       { "id": "projet", "si": "nouveau_projet", "titre": "Le roi voit plus grand", "cible": "panneau", "bouton": "Compris",
@@ -128,6 +132,10 @@
     "tombe": [
       { "id": "roche", "si": "roche_ouverte", "titre": "La roche trahit", "cible": "roche", "bouton": "Compris",
         "texte": "Dans cette salle, **plus personne ne creuse avant ton ordre** ; ailleurs, le travail continue. Chaque ordre se paie en temps, en plâtre ou en danger. Un plafond qui tombe blesse des hommes et bouche la salle." },
+      { "id": "decor", "si": "decor_ouvert", "titre": "Le décor pose une question", "cible": "roche", "bouton": "Compris",
+        "texte": "**Les peintres s'arrêtent dans cette salle** ; ailleurs, le travail continue. Bien faire prend du temps ; aller vite laisse une trace que le roi verra. Un **geste nouveau** servira à tes équipes dans les tombes suivantes." },
+      { "id": "repos", "si": "serment_avance", "titre": "Gagner sur le calendrier", "cible": "onglet:ouvriers", "bouton": "Compris",
+        "texte": "Tu as juré de devancer le roi. Dans cet onglet, l'équipe peut travailler **aussi les jours de repos**. Le gain est net au début, puis la **fatigue** le mange et rend les plafonds plus dangereux. À toi de choisir quand la lâcher." },
       { "id": "esquisse", "si": "decor_choisi", "titre": "Peindre ou non", "cible": "esquisse", "bouton": "Compris",
         "texte": "Si le temps presse, tu peux laisser une salle **au dessin rouge** : l'équipe gagne des semaines, et tu peux changer d'avis tant que la tombe n'est pas finie. Le roi, lui, le verra." },
       { "id": "huile", "si": "huile_basse", "titre": "L'huile baisse", "cible": "stocks", "bouton": "Compris",
@@ -166,7 +174,7 @@
       ] },
     { "id": "pierre", "titre": "Le trajet d'une pierre", "image": "pierre",
       "texte": "**Carrière** : les carriers extraient les blocs du cœur.\n**Quai** : le parement de Tourah arrive par bateau.\n**Transport** : les haleurs tirent les traîneaux vers l'entrepôt, puis sur la rampe.\n**Pose** : les maçons ajustent chaque bloc.\n\nUn seul maillon trop faible ralentit tout. Clique sur un bloc pour suivre son voyage." },
-    { "id": "metiers", "titre": "Les métiers", "metiers": ["carrier", "haleur", "macon", "remblayeur", "terrassier", "batelier", "boulanger", "reserve"] },
+    { "id": "metiers", "titre": "Les métiers", "metiers": ["carrier", "haleur", "macon", "remblayeur", "terrassier", "batelier", "boulanger", "envoye", "reserve"] },
     { "id": "equipes", "titre": "Les équipes", "image": "equipes",
       "texte": "Onglet **Ouvriers**. Les hommes en trop attendent en réserve. À Djéser, cinq équipes se relaient : des hommes sans repos ralentissent, cassent des cordes, puis se blessent.",
       "reperes": [
@@ -190,12 +198,14 @@
       "texte": "Touche **M** quand une assise s'enfonce. **Démonter et refaire** est sûr et lent. **Caler au mortier** va plus vite, le défaut reste. **Se taire** ne coûte rien, jusqu'au jour où le poids fend le mur.\n\nSi tu tardes, le contremaître décide à ta place." },
     { "id": "pente", "titre": "La pente qui change", "image": "rampe",
       "texte": "À **Dahchour**, touche **M** quand la pyramide atteint 48 mètres. Le sol y est fait de gravier et d'argile, et il plie. Adoucis la pente, garde-la, ou étaye les chambres avant de la garder : la même question revient deux fois plus haut tant que tu n'as pas adouci.\n\nUn tassement fend des pierres de la base, fait pencher le sommet et peut blesser des maçons.\n\n**Attesté** : les deux pentes, les fissures, les poutres de cèdre. **Hypothèse** la plus courante : un sol trop faible. **Imaginé** : ce qui serait arrivé si la pente n'avait pas changé." },
+    { "id": "demandes", "titre": "Les demandes du roi", "image": "role",
+      "texte": "À la **pyramide rouge**, touche **M** quand un messager arrive. Meïdoum veut des faces lisses, la rhomboïdale son temple, et la tienne le sien quand la dernière pierre est posée. Prêter des hommes ralentit ton chantier pendant des mois ou des années. Ils reviennent ensuite à leur métier. Refuser est permis, et le roi en parlera.\n\nSans réponse à temps, le contremaître envoie lui-même des hommes.\n\n**Attesté** : les trois ouvrages, et des marques de Meïdoum datées des mêmes années que la pyramide rouge. **Hypothèse** : les mêmes équipes passaient de l'un à l'autre. **Imaginé** : le message, et ton droit de refuser." },
     { "id": "contremaitres", "titre": "Les maisons de contremaîtres", "image": "equipes",
       "texte": "Au début d'un chantier de la campagne, choisis **la maison qui le mènera**. Chacune a son talent : la qualité, les cordes, la prudence ou les soins. Le métier y passe de père en fils : c'est une maison qui te suit, pas un homme.\n\nChaque monument achevé ensemble fait grandir son rang, et ses talents avec. Les **savoir-faire** appris passent aussi en partie d'un chantier au suivant. Ton titre de bâtisseur, lui, dépend des monuments rendus dans l'année promise." },
     { "id": "serments", "titre": "Les serments", "image": "role",
       "texte": "Le premier jour, tu peux prêter un ou plusieurs **serments** devant le roi : ramener tous les hommes, ne rien cacher sous la pierre, devancer l'année promise... Ils sont facultatifs et ne changent aucune règle.\n\nPasse la souris sur le nombre d'ouvriers, en haut, pour les relire. Le bilan final dit lesquels sont tenus, et la carte s'en souvient. Un serment rompu ne te coûte rien, et tu peux refaire un chantier pour en tenir d'autres." },
     { "id": "evenements", "titre": "Ce qui passe", "image": "carte",
-      "texte": "De temps en temps, quelque chose passe : un vent de sable, un vol d'ibis, les feux des derniers jours de l'année, les barques du roi. Dans la Vallée, un orage ou des chauves-souris. Une ligne l'annonce en bas, puis s'efface. **Rien à faire, rien à perdre.**\n\n**Attesté** : le voyage du roi tous les deux ans pour le recensement, et les orages qui inondent la Vallée. **Discuté** : les fêtes de lampes de fin d'année, connues à des époques plus récentes que les pyramides. **Imaginé** : le reste." },
+      "texte": "De temps en temps, quelque chose passe : un vent de sable, un vol d'ibis, les feux des derniers jours de l'année, les barques du roi. Dans la Vallée, un orage, des chauves-souris, un scribe et sa liste, des porteurs d'eau, un garde. Une ligne l'annonce en bas, puis s'efface. **Rien à faire, rien à perdre.**\n\n**Attesté** : le voyage du roi tous les deux ans pour le recensement, les orages qui inondent la Vallée, la liste des absents, les porteurs d'eau du village et les Medjay. **Discuté** : les fêtes de lampes de fin d'année, connues à des époques plus récentes que les pyramides. **Imaginé** : le reste." },
     { "id": "jugement", "titre": "Le jugement du roi", "image": "role",
       "texte": "Le roi attend son monument pour une année précise : la plaque du haut la montre, « An 7 sur 19 ». Rien ne s'arrête si tu la dépasses. S'il meurt avant la fin, **son successeur te garde à la tête du chantier**.\n\nÀ l'achèvement, le souverain juge le temps, l'ouvrage et les hommes. Il ne lit pas le registre du scribe, où sont notés les blessés et les défauts tus. Le bilan reste sur la carte, et la touche **J** le rouvre." },
     { "id": "fin", "titre": "La fin du chantier", "image": "fin",
@@ -205,7 +215,9 @@
     { "id": "tombe", "titre": "Creuser une tombe", "image": "tombe",
       "texte": "Dans la Vallée des Rois, on creuse au lieu d'empiler. Les déblais sortent au panier, puis les parois sont dressées, plâtrées et peintes.\n\nVeille à l'**huile** des lampes et au **grain**, qui sert de salaire. Le contremaître peut répartir les hommes à ta place." },
     { "id": "roche", "titre": "La roche et le décor", "image": "roche",
-      "texte": "Touche **M** quand une salle attend ton ordre : une fente, du schiste, un banc de silex, une autre tombe. **Étayer** arrête le front, **le petit ciseau** le ralentit, **le plâtre** manquera aux peintres, et **continuer** laisse le plafond décider. Un plafond tombé blesse des hommes et se dégage au panier. Si tu tardes, le contremaître tranche.\n\nClique sur une salle décorée pour **laisser son décor en dessin**. Plusieurs tombes de la vallée ont été laissées ainsi. Tu gagnes du temps, et le jugement du roi en tient compte." },
+      "texte": "Touche **M** quand une salle attend ton ordre : une fente, du schiste, un banc de silex, une autre tombe. **Étayer** arrête le front, **le petit ciseau** le ralentit, **le plâtre** manquera aux peintres, et **continuer** laisse le plafond décider. Un plafond tombé blesse des hommes et se dégage au panier. Si tu tardes, le contremaître tranche.\n\n**Le décor** pose aussi une question, une fois par tombe peinte : un nom à regraver, un enduit humide, un trait faux. Le roi verra ce que tu laisses passer.\n\nClique sur une salle décorée pour **laisser son décor en dessin**. Plusieurs tombes de la vallée ont été laissées ainsi. Tu gagnes du temps, et le jugement du roi en tient compte." },
+    { "id": "equipe_tombe", "titre": "Le repos et les gestes appris", "image": "tombe",
+      "texte": "L'équipe se repose **deux jours sur dix**. Onglet **Ouvriers** : elle peut travailler aussi ces jours-là. L'ouvrage prend alors de l'avance sur le calendrier, jusqu'à un cinquième. Mais la fatigue monte en trois ans, le gain fond avec elle, et chaque plafond devient plus dangereux. Un an de repos ordinaire suffit presque à la remettre.\n\nChaque ordre donné devant une roche ou un mur peut apprendre **un geste** : étayer, creuser au petit ciseau, plâtrer, reprendre un décor, tailler un relief. Dans les tombes suivantes de la campagne, ce geste coûte moins cher.\n\n**Attesté** : huit jours de travail, puis deux de repos. **Imaginé** : ce que l'on gagne à s'en passer, et ce que l'on y perd." },
     { "id": "metiers_tombe", "titre": "Les métiers de la tombe", "metiers": ["creuseur", "porteur", "tailleur", "platrier", "peintre", "contremaitre"] },
     { "id": "carte", "titre": "La carte et les parties", "image": "carte",
       "texte": "Touche **M** : retour à la carte, le chantier est enregistré. Le jeu sauvegarde aussi tout seul toutes les deux minutes.",
@@ -216,6 +228,6 @@
         { "x": 0.103, "y": 0.92, "texte": "Avancement par époque" }
       ] },
     { "id": "touches", "titre": "Toutes les touches", "image": "travail",
-      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon, pente, roche ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran" }
+      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon, pente, roche, demande du roi ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran" }
   ]
 }

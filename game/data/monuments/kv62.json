@@ -15,7 +15,7 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": 109.83,
-  "regne": { "premiere_annee": 7, "annees": 2.5, "duree_simulee_s": 620,
+  "regne": { "premiere_annee": 7, "annees": 2.5, "duree_simulee_s": 665,
     // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
     "jugement": { "attendu": 9, "dernier_an": 10, "successeurs": [{ "nom": "Aÿ", "ans": 4 }, { "nom": "Horemheb", "ans": 14 }], "sait": [
       { "certitude": "discute", "texte": "Toutânkhamon a régné neuf ans environ. Sa tombe, très petite pour un roi, était sans doute prévue pour un autre." },
@@ -28,12 +28,24 @@
       "texte": "Une fente traverse le plafond de l'antichambre, d'une paroi à l'autre.",
       "avis": "La tombe est petite et le temps court, je sais. La fente s'en moque.",
       "ordres": [
-        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
-        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Étayer avant d'avancer", "apprend": "etais", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "apprend": "petit_ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
         { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
       ],
       "sait": [
         { "certitude": "hypothese", "texte": "Supposé : l'incident est imaginé pour cette tombe ; aucune trace connue ne le raconte. Les fissures sont courantes dans la roche de la vallée." }
+      ] },
+    { "salle": "J", "etape": "decor", "part": 0.25, "delai_s": 40, "titre": "L'enduit est encore humide",
+      "texte": "Sous la main, le mur est frais. La tombe est petite, l'échéance est proche.",
+      "avis": "Si je peins là-dessus, je ne réponds pas des couleurs.",
+      "ordres": [
+        { "nom": "Attendre qu'il sèche", "texte": "Personne ne peint avant que le mur soit sec.", "arret_s": 30, "lenteur": 1, "platre": 0, "risque": 0, "contremaitre": true },
+        { "nom": "Peindre par petites surfaces", "texte": "On suit le mur à mesure qu'il sèche, bande par bande.", "arret_s": 5, "lenteur": 1.4, "platre": 0, "risque": 0, "apprend": "reprise" },
+        { "nom": "Peindre tout de suite", "texte": "On finit, et l'on ferme.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0, "defaut": "des couleurs posées sur un mur humide" }
+      ],
+      "sait": [
+        { "certitude": "discute", "texte": "Des taches brunes couvrent ces peintures. Des chercheurs y voient la trace d'un mur encore humide quand on a scellé la tombe ; ils parlent d'une supposition." },
+        { "certitude": "hypothese", "texte": "Que la question se soit posée ainsi, les ordres et les durées : inventés pour le jeu." }
       ] }
   ],
   "palette": {

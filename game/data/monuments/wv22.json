@@ -28,13 +28,25 @@
       "texte": "Les piliers que l'on dégage se fendent de haut en bas.",
       "avis": "Un pilier, ça se taille en dernier et ça se paie en premier. Ceux-là travaillent déjà.",
       "ordres": [
-        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
-        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Étayer avant d'avancer", "apprend": "etais", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "apprend": "petit_ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
         { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
       ],
       "sait": [
         { "certitude": "atteste", "texte": "Les piliers de la chambre funéraire sont gravement fissurés." },
         { "certitude": "hypothese", "texte": "Que les fentes datent du creusement. Les gestes, les durées et les dangers sont des réglages du jeu." }
+      ] },
+    { "salle": "J", "etape": "decor", "part": 0.35, "titre": "Le quadrillage se voit",
+      "texte": "Les lignes qui ont servi à placer les figures sur les piliers paraissent encore sous la couleur.",
+      "avis": "De près, on ne voit que ça. Mais qui viendra de près ?",
+      "ordres": [
+        { "nom": "Reprendre les fonds", "texte": "Une seconde couche sur les piliers, entre les figures.", "arret_s": 10, "lenteur": 1.8, "platre": 0, "risque": 0, "apprend": "reprise" },
+        { "nom": "Plâtrer et retracer", "texte": "On recouvre, on retrace, on repeint.", "arret_s": 40, "lenteur": 1.2, "platre": 40, "risque": 0, "apprend": "enduit" },
+        { "nom": "Laisser les lignes", "texte": "On continue. Les figures sont justes, c'est l'essentiel.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0, "defaut": "un quadrillage visible sur les piliers", "contremaitre": true }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le quadrillage du dessinateur se voit encore sur les piliers de la chambre funéraire." },
+        { "certitude": "hypothese", "texte": "Que la question se soit posée ainsi, les ordres et les durées : inventés pour le jeu." }
       ] }
   ],
   "palette": {

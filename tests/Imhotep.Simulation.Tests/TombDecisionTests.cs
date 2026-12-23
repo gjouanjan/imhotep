@@ -32,6 +32,12 @@ public class TombDecisionTests
         {
             Assert.Contains(i.Known, k => k.Certainty == "hypothese"); // aucun geste n'est connu, partout on le dit
             Assert.True(i.Orders.Count >= 3);
+            if (i.Decor)
+            {
+                Assert.Contains(i.Orders, o => o.Fault != null); // aller vite se voit
+                Assert.All(i.Orders, o => Assert.True(o.Fault != null || o.HaltSeconds > 0 || o.Slowness > 1f, $"{id}, {o.Name} : bien faire a un prix"));
+                continue;
+            }
             // Aucun ordre ne domine les autres : le plus sûr coûte toujours quelque chose.
             var safest = i.Orders.MinBy(o => o.Risk)!;
             Assert.True(safest.HaltSeconds > 0 || safest.Slowness > 1.5f || safest.Plaster > 0, i.Room);
@@ -164,6 +170,80 @@ public class TombDecisionTests
             }
             Assert.Equal(End(0), End(30));
         }
+    }
+
+    /// <summary>Donne le premier ordre venu à la roche, et s'arrête à la question du décor.</summary>
+    private static int UntilDecor(TombSimulation sim)
+    {
+        bool Asked() => sim.RockWaiting is var i and >= 0 && sim.Config.Tomb.Incidents![i].Decor;
+        Until(sim, () => { if (sim.RockWaiting >= 0 && !Asked()) sim.OrderRock(1); return Asked(); });
+        return sim.RockWaiting;
+    }
+
+    [Theory, InlineData("kv34"), InlineData("kv35"), InlineData("wv22"), InlineData("kv62"), InlineData("kv57"), InlineData("kv17"), InlineData("kv7"), InlineData("kv11"), InlineData("kv9")]
+    public void Le_decor_arrete_les_peintres_de_sa_salle_jusqu_a_l_ordre(string id)
+    {
+        var sim = Start(id);
+        int i = UntilDecor(sim), room = sim.IncidentRoom(i);
+        int Painted() => sim.Plan.RoomCells[room].Count(k => sim.Stage[k] == CellStage.Painted);
+        // Les gestes commencés s'achèvent ; aucun autre mur de la salle ne se peint avant l'ordre.
+        var closed = sim.Plan.RoomCells[room].Where(k => sim.Stage[k] != CellStage.Painted && sim.ReservedBy[k] < 0).ToList();
+        Assert.True(closed.Count > 0, $"{id} : {Painted()} murs peints sur {sim.Plan.RoomCells[room].Count}, tous les autres commencés");
+        while (sim.RockWaiting == i)
+        {
+            Assert.DoesNotContain(closed, k => sim.Stage[k] == CellStage.Painted);
+            if (sim.ForemanDecidesIn < 1) break;
+            sim.Step();
+        }
+        int hasty = sim.Config.Tomb.Incidents![i].Orders.FindLastIndex(o => o.Fault != null);
+        Assert.True(sim.OrderRock(hasty));
+        Until(sim, () => sim.IsComplete);
+        var end = Judgement.Of(sim)!;
+        Assert.Equal(sim.Config.Tomb.Incidents[i].Orders[hasty].Fault, end.WallFaults);
+        Assert.Contains(end.WallFaults, end.Speech());
+        Assert.Equal(end, Judgement.Of(TombSave.Deserialize(TombSave.Serialize(sim))));
+    }
+
+    [Fact]
+    public void Sans_repos_le_calendrier_ralentit_puis_la_fatigue_mange_le_gain()
+    {
+        var (steady, pushed) = (Start("kv17"), Start("kv17"));
+        pushed.NoRest = true;
+        for (int t = 0; t < 200 * 20; t++) { steady.Step(); pushed.Step(); }
+        Assert.InRange(pushed.Supply!.Days / steady.Supply!.Days, 0.79, 0.9);
+        Assert.Equal(steady.DugCells, pushed.DugCells); // la roche ne cède pas plus vite : ce sont les jours qui comptent
+        var order = pushed.Config.Tomb.Incidents![0].Orders[2];
+        Assert.True(pushed.RiskOf(order) > steady.RiskOf(order));
+        Until(pushed, () => pushed.Fatigue >= 1f);
+        Assert.Equal(1f, pushed.DayCost);
+        Assert.Contains(pushed.Supply.News, n => n.Title == "L'équipe n'en peut plus");
+        var copy = TombSave.Deserialize(TombSave.Serialize(pushed));
+        Assert.Equal((true, 1f), (copy.NoRest, copy.Fatigue));
+        pushed.NoRest = false;
+        Until(pushed, () => pushed.Fatigue <= 0f);
+    }
+
+    [Fact]
+    public void Un_geste_s_apprend_en_l_ordonnant_et_coute_moins_dans_la_tombe_suivante()
+    {
+        var lore = TombLore.FromJson(File.ReadAllText(Path.Combine(TestData.RepoRoot, "game", "data", "savoirs_tombes.json")));
+        var first = Start("kv34");
+        Until(first, () => first.RockWaiting >= 0);
+        Assert.Empty(first.Learnt);
+        first.OrderRock(0);
+        Assert.Equal(new[] { "etais" }, first.Learnt);
+        var next = Start("kv35");
+        next.Inherit(lore.Where(k => first.Learnt.Contains(k.Id)));
+        var (props, chisel) = (next.Config.Tomb.Incidents![0].Orders[0], next.Config.Tomb.Incidents[0].Orders[1]);
+        Assert.True(next.Knows(props));
+        Assert.True(next.HaltOf(props) < props.HaltSeconds);
+        Assert.Equal(chisel.Slowness, next.SlownessOf(chisel));
+        next.Step();
+        next.Inherit(lore); // trop tard : le chantier a commencé
+        Assert.Single(TombSave.Deserialize(TombSave.Serialize(next)).Lore);
+        // Tout geste cité par une tombe existe, et tout geste du fichier s'apprend quelque part.
+        var cited = TombPlanTests.AllTombs.SelectMany(t => TombDefinition.FromJson(TestData.MonumentJson((string)((object[])t)[0])).Incidents!).SelectMany(i => i.Orders).Select(o => o.Teaches).OfType<string>().Distinct();
+        Assert.Equal(lore.Select(k => k.Id).Order(), cited.Order());
     }
 
     [Fact]

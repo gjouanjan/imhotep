@@ -412,7 +412,7 @@ public sealed partial class TombSimulation
         {
             if (Stage[k] != to - 1 || ReservedBy[k] >= 0) continue;
             int room = Plan.Cells[k].Room;
-            if (to > TargetOf(room) || !RoomReached(room, to - 1) || _roomRubble[room] > 0) continue;
+            if (to > TargetOf(room) || !RoomReached(room, to - 1) || _roomRubble[room] > 0 || to == CellStage.Painted && RoomHeld(room, true)) continue;
             if (best < 0 || Order[k] < Order[best]) best = k;
         }
         return best;
@@ -438,7 +438,7 @@ public sealed partial class TombSimulation
             if (ReservedBy[k] >= 0) continue;
             if (Stage[k] == CellStage.Rock) { if (CanDig(k)) _open[(int)Role.Digger]++; continue; }
             var next = Stage[k] + 1;
-            if (next > TargetOf(room) || !RoomReached(room, Stage[k]) || _roomRubble[room] > 0) continue;
+            if (next > TargetOf(room) || !RoomReached(room, Stage[k]) || _roomRubble[room] > 0 || next == CellStage.Painted && RoomHeld(room, true)) continue;
             _open[(int)(next == CellStage.Dressed ? Role.WallDresser : next == CellStage.Plastered ? Role.Plasterer : Role.Painter)]++;
         }
     }
@@ -557,7 +557,7 @@ public sealed partial class TombSimulation
                 if ((w.Timer[i] -= dt) <= 0) TakeSupplies(i);
                 break;
             case WorkerState.ToWall:
-                if (Follow(i, dt)) { w.State[i] = WorkerState.WallWork; w.Timer[i] = WallSeconds(w.Task[i]); }
+                if (Follow(i, dt)) { w.State[i] = WorkerState.WallWork; w.Timer[i] = WallSeconds(w.Task[i]) * PaintSlowness(w.Task[i]); }
                 break;
             case WorkerState.WallWork:
                 if ((w.Timer[i] -= Vigorous(dt) * WorkRate(w.Task[i])) <= 0) FinishWall(i);

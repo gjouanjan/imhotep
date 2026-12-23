@@ -27,8 +27,8 @@
       "texte": "Une fente part de l'angle de la salle annexe et file vers la grande salle.",
       "avis": "Elle va d'une salle à l'autre, chef. Ce qui tombe ici fera peur là-bas.",
       "ordres": [
-        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
-        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Étayer avant d'avancer", "apprend": "etais", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "apprend": "petit_ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
         { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
       ],
       "sait": [
@@ -38,13 +38,25 @@
       "texte": "Sous le calcaire, le pic entre dans un schiste gris qui part en feuilles. Le plafond ne tient plus tout seul.",
       "avis": "Du schiste, sous huit piliers. Je ne dis rien. Je le regarde, c'est tout.",
       "ordres": [
-        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 60, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
-        { "nom": "Enduire à mesure", "texte": "Une couche de plâtre sur le schiste dès qu'il est à l'air, pour qu'il ne s'effrite pas. Le plâtre manquera ailleurs.", "arret_s": 15, "lenteur": 1.3, "platre": 60, "risque": 0.12 },
+        { "nom": "Étayer avant d'avancer", "apprend": "etais", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 60, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Enduire à mesure", "apprend": "enduit", "texte": "Une couche de plâtre sur le schiste dès qu'il est à l'air, pour qu'il ne s'effrite pas. Le plâtre manquera ailleurs.", "arret_s": 15, "lenteur": 1.3, "platre": 60, "risque": 0.12 },
         { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.65 }
       ],
       "sait": [
         { "certitude": "atteste", "texte": "Le schiste d'Esna, qui gonfle à l'humidité, a gravement abîmé la chambre funéraire de Ramsès II." },
         { "certitude": "hypothese", "texte": "Que l'équipe s'en soit souciée en creusant. Les gestes, les durées et les dangers sont des réglages du jeu." }
+      ] },
+    { "salle": "F", "etape": "decor", "part": 0.3, "titre": "Le trait est faux",
+      "texte": "Le maître dessinateur a repris les mesures : sur un mur, les figures sont trop hautes d'une main.",
+      "avis": "Le rouge s'efface. La couleur, non.",
+      "ordres": [
+        { "nom": "Effacer et retracer", "texte": "On lave le mur, on retend les cordeaux, on redessine.", "arret_s": 50, "lenteur": 1, "platre": 0, "risque": 0, "contremaitre": true },
+        { "nom": "Corriger au trait noir", "texte": "Le maître reprend les lignes en noir, et les peintres suivent son trait.", "arret_s": 15, "lenteur": 1.6, "platre": 0, "risque": 0, "apprend": "reprise" },
+        { "nom": "Peindre tel quel", "texte": "Une main de trop, à la lueur des lampes, cela ne se voit guère.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0, "defaut": "des figures mal proportionnées" }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Dans les tombes royales, le premier dessin était rouge, et la version corrigée tracée en noir." },
+        { "certitude": "hypothese", "texte": "L'erreur est imaginée pour cette tombe, comme les ordres et les durées." }
       ] }
   ],
   "palette": {

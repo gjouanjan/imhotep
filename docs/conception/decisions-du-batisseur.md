@@ -157,7 +157,44 @@ Chantiers complets, graines 1234 et 7, durée en secondes à ×1 :
 
 Le troisième ordre (continuer, ou combler) a fait tomber au moins un plafond dans quatorze des vingt chantiers, avec deux à huit blessés. D'une graine à l'autre, une tombe varie déjà de 3 % : les petits écarts ne prouvent rien.
 
+### Le décor, le repos et les gestes appris
+
+Ajoutés après deux campagnes complètes : bien menées, les tombes tenaient toujours l'échéance, avec une ou deux décisions chacune.
+
+- **Le décor** : une question par tombe peinte, posée quand une part de la salle est peinte ou en cours. Les peintres de cette salle s'arrêtent, le reste continue. Une seule question à la fois : l'autre attend. Un ordre rapide laisse un défaut que le roi voit, et rompt « Toutes les couleurs ».
+- **Les jours de repos** : une case à cocher, sans écran ni interruption. Une équipe fraîche gagne deux jours sur dix ; la fatigue monte en trois ans, redescend en un an et deux mois, réduit ce gain jusqu'à zéro et double au pire le danger des plafonds.
+- **Les gestes appris** : ils s'apprennent en les ordonnant et baissent l'arrêt, la lenteur, le plâtre ou le danger de ce geste dans les tombes suivantes.
+
+Chantiers complets, graines 1234, 7 et 42 : retard sur l'année promise, en années (moins de 0 : à l'heure ; moins de -1 : « Devancer le roi » tenu).
+
+| Tombe | contremaître seul | ordres soignés | ordres soignés, rythme | ordres soignés, jamais de repos | tout en dessin |
+|---|---|---|---|---|---|
+| KV20 | -0,63 ; -0,81 ; -0,21 | -0,17 ; -0,34 ; -0,18 | -1,08 ; -1,77 ; -1,60 | -0,78 ; -0,98 ; -0,59 | -1,06 ; -1,30 ; -1,07 |
+| KV34 | -0,94 ; -0,91 ; -0,36 | -0,37 ; -0,08 ; -0,52 | -1,99 ; -1,26 ; -1,66 | -1,48 ; -1,21 ; -0,93 | -2,01 ; -2,04 ; -1,47 |
+| KV35 | -0,40 ; -0,43 ; -0,28 | -0,98 ; -1,02 ; -0,70 | -2,09 ; -2,30 ; -2,03 | -0,63 ; -1,56 ; -1,29 | -2,15 ; -2,50 ; -2,16 |
+| WV22 | -0,66 ; -0,63 ; -0,82 | -0,80 ; -0,60 ; -0,40 | -2,10 ; -2,13 ; -2,33 | -0,71 ; -0,30 ; -0,59 | -1,60 ; -1,88 ; -1,56 |
+| KV62 | -0,26 ; -0,26 ; -0,37 | -0,47 ; -0,51 ; -0,55 | -0,67 ; -0,43 ; -0,82 | -0,82 ; -0,82 ; -0,84 | -0,72 ; -0,79 ; -0,80 |
+| KV57 | -1,07 ; -0,70 ; -0,64 | -0,89 ; -0,65 ; -0,63 | -2,15 ; -1,99 ; -1,90 | -1,10 ; -0,93 ; -0,87 | -2,03 ; -1,54 ; -1,56 |
+| KV17 | -0,56 ; -0,06 ; -1,08 | -0,57 ; -0,31 ; -0,93 | -1,69 ; -1,36 ; -1,66 | -1,11 ; -1,12 ; -1,23 | -1,69 ; -1,07 ; -1,56 |
+| KV7 | -0,99 ; -0,60 ; -0,73 | -0,85 ; -1,13 ; -1,23 | -1,96 ; -2,20 ; -2,28 | -1,38 ; -1,15 ; -1,64 | -1,63 ; -1,78 ; -1,63 |
+| KV11 | -0,88 ; -0,52 ; -1,00 | -0,46 ; -0,30 ; -1,09 | -1,56 ; -1,57 ; -3,08 | -0,76 ; -0,76 ; -1,40 | -1,36 ; -1,45 ; -2,37 |
+| KV9 | -0,49 ; -0,72 ; -0,58 | -0,38 ; -0,42 ; -0,80 | -1,28 ; -1,27 ; -1,41 | -0,81 ; -0,60 ; -0,87 | -1,13 ; -0,94 ; -1,14 |
+
+« Rythme » : on relâche l'équipe quand elle est à moitié fatiguée, on la relance quand elle est remise. Travailler toujours sans repos gagne bien moins : c'est le choix du moment qui paie.
+
+### Une campagne mal menée
+
+Rations maigres, jamais de repos, l'ordre le plus hâtif à chaque question (graine 1234).
+
+- **Djéser** : achevé en l'an 2 de Khaba au lieu de l'an 19 de Djéser, 225 blessés, 10 malfaçons, pierres à 78 %. Aucun serment tenu.
+- **Les dix tombes** : toutes à l'heure, trois avec un an d'avance, mais 38 blessés, 14 plafonds tombés, un défaut sur les murs dans sept d'entre elles et « Ramener tous les hommes » rompu neuf fois. La hâte se paie en hommes et en décor, pas en retard.
+- **Reste faible** : le titre du bâtisseur ne compte que les échéances. Ces tombes bâclées donnent donc le même titre que des tombes soignées.
+
 ## Ce qui est attesté
+
+- Portes C, D et F de KV34 élargies pour le mobilier, décor de la chambre du puits repeint ([Theban Mapping Project](https://thebanmappingproject.com/tombs/kv-34-thutmes-iii)). Noms de Sethnakht regravés dans KV11, de Ramsès V dans KV9, relief inachevé dans KV57, texte resté au trait dans l'escalier de KV17, quadrillage visible dans WV22 (même source, pages de chaque tombe). Dessin rouge, puis version corrigée en noir ([même source](https://thebanmappingproject.com/articles/decorating-tombs)).
+- KV62 : des chercheurs supposent un mur encore humide quand la tombe fut scellée ([Harvard](https://seas.harvard.edu/news/tut-tut-microbial-growth-pharaohs-tomb-suggests-burial-was-rush-job)).
+- Huit jours de travail puis deux de repos, porteurs d'eau, Medjay ([Wikipédia](https://en.wikipedia.org/wiki/Deir_el-Medina)) ; registre des absences sous Ramsès II ([université de Hambourg](https://www.csmc.uni-hamburg.de/publications/aom/mom/54-en.html)).
 
 - Tombe de Ramsès III (KV11) : une salle annexe de KV10 percée, et l'axe décalé ; Ramsès V et VI (KV9) : la salle du fond de KV12 touchée, plafonds abaissés et sol en pente ([Theban Mapping Project](https://thebanmappingproject.com/)).
 - Le schiste d'Esna sous le calcaire, qui gonfle à l'humidité, a abîmé KV20, KV17 et KV7 ; les piliers de WV22 sont fissurés ; la roche du bas de KV11 est fracturée (même source). Pour KV34, KV35 et KV62, l'incident est inventé, et l'écran le dit.
@@ -183,8 +220,8 @@ cordes, les malfaçons, la qualité, les accidents, les plafonds. Réglages : `g
 
 Défis facultatifs, sans récompense autre que la trace laissée sur la carte. Seuils choisis d'après des chantiers complets :
 
-- **Devancer le roi** : dans presque toutes les tombes, finir un an plus tôt demande de laisser des salles en dessin (120 chantiers
-  mesurés). Ce serment s'oppose donc à « Toutes les couleurs », et le joueur doit choisir. Il n'est pas proposé dans KV62, où même
+- **Devancer le roi** : dans presque toutes les tombes, finir un an plus tôt demande de laisser des salles en dessin, ou de bien
+  régler les jours de repos de l'équipe (voir plus haut). Les deux serments se tiennent ensemble, mais ce n'est pas donné. Il n'est pas proposé dans KV62, où même
   le dessin ne fait pas gagner une année, ni à Djéser, où aucun chantier mesuré n'a fini avant l'an 19.
 - **Des pierres dignes du roi** : à Djéser, un chantier bien mené donne 81,0 % ; avec la Maison du Ciseau, 82,8 %. Le seuil est à 82 %.
   À Khéops, la même maison donne 81,5 % en l'an 26 : le seuil est à 80 %, et « Devancer le roi » y est tenable.

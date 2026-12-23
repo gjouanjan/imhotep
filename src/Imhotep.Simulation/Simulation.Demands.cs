@@ -48,7 +48,7 @@ public sealed partial class Simulation
     /// <summary>Hommes prêtés à un autre ouvrage en ce moment, ou occupés au temple.</summary>
     public int MenAway => Workers.Role.Count(r => r == Role.Envoy);
     /// <summary>Mois avant le retour des hommes partis pour cette demande ; 0 s'ils sont là.</summary>
-    public int MonthsLeft(int demand) => _missions.Find(m => m.Demand == demand) is { } m ? (int)Math.Ceiling(Math.Max(0, m.Until - Supply!.Days) / ReignDate.DaysPerMonth) : 0;
+    public int MonthsLeft(int demand) => _missions.Find(m => m.Demand == demand) is { } m ? Math.Max(1, (int)Math.Round((m.Until - Supply!.Days) * 12 / ReignDate.DaysPerYear)) : 0;
 
     // ------------------------------------------------------------------ temple
 

@@ -11,6 +11,7 @@ public partial class GuideScreen : CanvasLayer
 {
     private const string NodeName = "Guide";
     private const int PageWidth = 860;
+    private ScrollContainer _list = null!;
     private readonly List<Button> _chapters = new();
     private VBoxContainer _page = null!;
     private Button _previous = null!, _next = null!;
@@ -44,10 +45,15 @@ public partial class GuideScreen : CanvasLayer
         row.AddThemeConstantOverride("separation", 20);
         wood.AddChild(row);
 
+        var left = new VBoxContainer();
+        row.AddChild(left);
+        WoodStyle.Caption(left, "Guide du bâtisseur", 24);
+        // Au-delà d'une vingtaine de pages, la liste défile au lieu de pousser le panneau hors de l'écran.
+        _list = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill };
+        left.AddChild(_list);
         var index = new VBoxContainer { CustomMinimumSize = new Vector2(262, 0) };
-        index.AddThemeConstantOverride("separation", 6);
-        row.AddChild(index);
-        WoodStyle.Caption(index, "Guide du bâtisseur", 24);
+        index.AddThemeConstantOverride("separation", 4);
+        _list.AddChild(index);
         for (int k = 0; k < Tutorial.Book.Pages.Count; k++)
         {
             int page = k;
@@ -81,6 +87,7 @@ public partial class GuideScreen : CanvasLayer
     {
         _shown = Math.Clamp(page, 0, _chapters.Count - 1);
         for (int k = 0; k < _chapters.Count; k++) _chapters[k].SetPressedNoSignal(k == _shown);
+        Callable.From(() => _list.EnsureControlVisible(_chapters[_shown])).CallDeferred();
         (_previous.Disabled, _next.Disabled) = (_shown == 0, _shown == _chapters.Count - 1);
         foreach (var c in _page.GetChildren()) { _page.RemoveChild(c); c.QueueFree(); }
 
