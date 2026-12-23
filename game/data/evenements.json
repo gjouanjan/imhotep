@@ -1,7 +1,7 @@
 {
   // Courts événements du décor. Ils ne changent rien au chantier : ni gêne, ni bonus, ni choix. Une ligne s'affiche en bas, puis s'efface.
   // Leur date est fixée par la graine de la partie : recharger ne change pas le calendrier.
-  // « visuel » : vent, nuit, anes, barques, ibis (pyramides) ; chauves_souris, souffle, orage, scribe, porteurs_eau, garde (tombes) ; vent, ibis, scribe, garde (temples).
+  // « visuel » : vent, nuit, anes, barques, ibis (pyramides) ; chauves_souris, souffle, orage, scribe, porteurs_eau, garde (tombes) ; vent, ibis, scribe, garde (temples et statues) ; porteurs_eau (statues).
   // « saison » : Akhet, Peret, Shemu ou Epagomenal ; « mois » de 1 à 4. « chance » par mois cité. « recensement » : une année sur deux.
   "ecart_min_s": 150,
   "evenements": [
@@ -49,7 +49,22 @@
       "certitude": "hypothese", "sait": "Un vice-roi, le « fils royal de Koush », gouvernait la Nubie pour le pharaon. Plusieurs ont laissé leur stèle près du temple. Cette visite est imaginée." },
     { "id": "temple_garde", "visuel": "garde", "pour": "temple", "saison": "Shemu", "mois": [3, 4], "chance": 0.3, "duree_s": 30,
       "texte": "Un garde et son chien font le tour du parvis. Le chien aboie contre les colosses.",
-      "certitude": "hypothese", "sait": "Des archers et des gardes nubiens servaient l'Égypte à cette époque. Cette ronde est imaginée." }
+      "certitude": "hypothese", "sait": "Des archers et des gardes nubiens servaient l'Égypte à cette époque. Cette ronde est imaginée." },
+    { "id": "statue_vent", "visuel": "vent", "pour": "statue", "saison": "Shemu", "mois": [1, 2], "chance": 0.3, "duree_s": 34,
+      "texte": "Le vent du désert remplit le fossé de sable. Demain, il faudra le vider.",
+      "certitude": "atteste", "sait": "Le sable a enseveli le Sphinx jusqu'au cou plusieurs fois. Thoutmosis IV raconte l'avoir dégagé, plus de mille ans après sa taille." },
+    { "id": "statue_ibis", "visuel": "ibis", "pour": "statue", "saison": "Peret", "mois": [1, 2], "chance": 0.3, "duree_s": 26,
+      "texte": "Des ibis quittent les champs du bord du Nil et passent au-dessus de la butte.",
+      "certitude": "hypothese", "sait": "L'ibis sacré vivait alors dans la vallée du Nil. Ce vol est imaginé." },
+    { "id": "statue_scribe", "visuel": "scribe", "pour": "statue", "saison": "Akhet", "mois": [1, 2, 3, 4], "chance": 0.16, "duree_s": 26,
+      "texte": "Un scribe du roi mesure la butte à la corde et compte les pierres sorties.",
+      "certitude": "hypothese", "sait": "Des scribes tenaient le compte des hommes et des pierres sur les chantiers de Gizeh. Cette visite est imaginée." },
+    { "id": "statue_eau", "visuel": "porteurs_eau", "pour": "statue", "saison": "Shemu", "mois": [3, 4], "chance": 0.25, "duree_s": 34,
+      "texte": "Les porteurs d'eau montent du port. Sur la butte, on lâche les marteaux.",
+      "certitude": "hypothese", "sait": "Il fallait boire, mouiller les pistes et gâcher le plâtre ; le bassin du port était à deux pas. La scène est imaginée." },
+    { "id": "statue_garde", "visuel": "garde", "pour": "statue", "saison": "Shemu", "mois": [1, 2, 3, 4], "chance": 0.12, "duree_s": 30,
+      "texte": "Un garde fait sa ronde avec son chien. Le chien regarde longtemps la grosse tête.",
+      "certitude": "hypothese", "sait": "Les plateaux royaux étaient gardés. Le chien, lui, est imaginé." }
   ],
   // La fin d'un chantier, avant le jugement du roi. Les lignes se partagent la durée, moins les huit dernières secondes où s'affiche le nom de l'ouvrage.
   "fins": [
@@ -59,6 +74,9 @@
     { "pour": "tombe", "duree_s": 30,
       "lignes": ["Tout est en place. On remonte, et les lampes s'éteignent une à une.", "Derrière l'équipe, chaque salle retourne au noir.", "La porte est close et scellée. Personne ne doit plus voir ces murs."],
       "certitude": "atteste", "sait": "Les entrées étaient fermées et marquées du sceau de la nécropole, comme chez Toutânkhamon. L'équipe réunie devant la porte est imaginée." },
+    { "pour": "statue", "duree_s": 32,
+      "lignes": ["Le dernier traîneau est vide. On allume les feux devant les pattes.", "Le soleil se couche derrière lui, du côté des rois.", "Khéops, Khéphren, et maintenant leur gardien. Le plateau a un regard."],
+      "certitude": "discute", "sait": "Vu de Gizeh, le soleil d'été se couche entre les deux grandes pyramides, et le Sphinx regarde le lever. Une intention des bâtisseurs est débattue. La fête du dernier soir est imaginée." },
     // {0} : les matins choisis par le joueur ; {1} : ce que le soleil touche dans le sanctuaire, d'après l'axe creusé (voir Finale.cs).
     { "pour": "temple", "duree_s": 34,
       "lignes": ["{0} : avant l'aube, les prêtres attendent dans le noir.", "Le soleil se lève sur l'autre rive et franchit la porte.", "{1}"],

@@ -1,4 +1,4 @@
-# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge, Khéops, Khéphren, Mykérinos et Abou Simbel
+# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge, Khéops, Khéphren, Mykérinos, Abou Simbel et le Sphinx
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
 de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 270 h en temps réel à ×1 avec les réglages de départ, un peu moins d'une heure à ×280). Moteur : **Godot 4.7 + C#**.
@@ -488,6 +488,22 @@ Une falaise de Nubie, 33 m de haut, taillée du sommet vers le sol : les terrass
 ![La façade achevée](docs/captures/abou_simbel_acheve.jpg)
 
 Sources, choix et mesures : [docs/conception/abou_simbel.md](docs/conception/abou_simbel.md).
+
+## Le Grand Sphinx de Gizeh
+
+![Le lion sort de la butte, les pierres du fossé partent vers le temple](docs/captures/sphinx_taille.jpg)
+
+Une butte de calcaire, un lion de 72 m à tête de roi à en tirer, et un temple à bâtir avec les pierres que l'on ôte. Quatre équipes de vingt hommes tirent les blocs pendant que les tailleurs descendent du sommet vers le sol. Lancement direct : `res://scenes/Tombe.tscn -- --monument sphinx`.
+
+**Tab** recule jusqu'aux pyramides de Khéops et de Khéphren, à leur vraie distance. **C** recentre la vue. **M** rouvre la question en cours : barbe, faille dans le corps, habillage de pierre, murs du temple.
+
+![Le Sphinx achevé, habillé de calcaire, devant son temple de granit](docs/captures/sphinx_acheve.jpg)
+
+![Le plateau de Gizeh vers la fin du règne de Khéphren](docs/captures/sphinx_plateau.jpg)
+
+![Le soleil se couche derrière lui](docs/captures/sphinx_couchant.jpg)
+
+Sources, choix et mesures : [docs/conception/sphinx.md](docs/conception/sphinx.md).
 
 ## Ajouter un monument
 

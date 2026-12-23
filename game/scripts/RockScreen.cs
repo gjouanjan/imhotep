@@ -65,6 +65,7 @@ public partial class RockScreen : CanvasLayer
         TombUi.Label(_box, 17, _scene.Sim.PlaceOf(incident));
         _decor = def.Decor;
         _aim = def.Aim;
+        _risky = def.Orders.Any(o => o.Risk > 0);
         Text(_box, def.Text + (def.OnFacade ? (_aim ? "" : " On ne taille plus de ce côté avant ton ordre.") : _decor ? " On ne peint plus dans cette salle avant ton ordre." : " On ne creuse plus dans cette salle avant ton ordre."), TombUi.Soft);
         var row = new HBoxContainer();
         _box.AddChild(row);
@@ -100,13 +101,17 @@ public partial class RockScreen : CanvasLayer
         var price = new List<string>();
         if (order.HaltSeconds > 0) price.Add($"arrêt de {Span(_scene.Sim.HaltOf(order))}");
         float slow = _scene.Sim.SlownessOf(order);
-        if (slow > 1.12f) price.Add((_decor ? "peinture " : "creusement ") + (slow >= 1.7f ? "bien plus long" : slow >= 1.25f ? "plus long" : "un peu plus long") + (_decor ? "ue" : ""));
+        if (slow > 1.12f) price.Add((_decor ? "peinture " : _scene.Sim.IsStatue ? "travail " : "creusement ") + (slow >= 1.7f ? "bien plus long" : slow >= 1.25f ? "plus long" : "un peu plus long") + (_decor ? "ue" : ""));
         if (order.Plaster > 0) price.Add($"{_scene.Sim.PlasterOf(order)} de plâtre");
         foreach (string p in price.DefaultIfEmpty("aucun retard")) Line(p, TombUi.Soft);
         if (_decor) Line(order.Fault != null ? "le roi le verra" : "rien ne se verra", order.Fault != null ? TombUi.Alert : TombUi.Soft);
         else if (_aim)
         {
             if (order.Drift > 0) { var (gap, wide) = Gap(order.Drift); Line(gap, wide ? TombUi.Alert : TombUi.Soft); }
+        }
+        else if (_scene.Sim.IsStatue && !_risky)
+        {
+            if (order.Fault != null) Line("le roi le verra", TombUi.Alert); // un choix d'aspect, sans danger
         }
         else
         {
@@ -115,12 +120,12 @@ public partial class RockScreen : CanvasLayer
         }
         Text(_box, order.Text, TombUi.Soft, size: 15);
         // Un geste appris ailleurs est déjà compté dans le prix ; un geste nouveau servira aux tombes suivantes.
-        if (order.Teaches != null) Text(_box, _scene.Sim.Knows(order) ? "Geste déjà appris ailleurs : le prix en tient compte." : "Geste nouveau : il servira dans les tombes suivantes.", new Color("8fd0c4"), size: 15);
+        if (order.Teaches != null) Text(_box, _scene.Sim.Knows(order) ? "Geste déjà appris ailleurs : le prix en tient compte." : "Geste nouveau : il servira dans les tombes de la Vallée.", new Color("8fd0c4"), size: 15);
     }
 
     /// <summary>Ce que l'axe du temple risque de perdre avec cette visée.</summary>
     private static (string, bool) Gap(float drift) => drift switch { < 0.2f => ("axe presque sans écart", false), < 0.6f => ("petit écart possible", false), _ => ("grand écart possible", true) };
-    private bool _aim;
+    private bool _aim, _risky;
 
     private static (string, bool) Danger(float risk) => risk switch { < 0.1f => ("presque sans danger", false), < 0.25f => ("un peu de danger", false), < 0.5f => ("danger sérieux", true), _ => ("grand danger", true) };
 

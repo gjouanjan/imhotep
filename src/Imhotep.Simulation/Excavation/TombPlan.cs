@@ -212,6 +212,17 @@ public sealed class TombPlan
                 if (u < 0.01 && u >= -ApronLength && Math.Abs(v) <= ApronHalfWidth && !raw.ContainsKey((x, y))) apron.Add((x, y));
             }
 
+        if (Definition.Facade?.Statue is { } statue)
+        {
+            // Autour d'une statue, l'esplanade est donnée en rectangles depuis son pied.
+            apron.Clear();
+            var (ox, oy) = StatueFoot(e, statue);
+            foreach (var g in statue.Ground)
+                for (int y = g[1]; y < g[3]; y++)
+                    for (int x = g[0]; x < g[2]; x++)
+                        if (!raw.ContainsKey((ox + x, oy + y)) && !pillars.ContainsKey((ox + x, oy + y))) apron.Add((ox + x, oy + y));
+        }
+
         int minX = Math.Min(raw.Keys.Min(k => k.x), apron.Min(k => k.x)) - Margin, minY = Math.Min(raw.Keys.Min(k => k.y), apron.Min(k => k.y)) - Margin;
         int maxX = Math.Max(raw.Keys.Max(k => k.x), apron.Max(k => k.x)) + Margin, maxY = Math.Max(raw.Keys.Max(k => k.y), apron.Max(k => k.y)) + Margin;
         Width = maxX - minX + 1;
@@ -251,6 +262,14 @@ public sealed class TombPlan
             var (fx, fy) = e.At(e.L, 0);
             FacadeAt = ((float)fx - minX, (float)fy - minY);
         }
+        if (Definition.Facade?.Statue is { } s)
+        {
+            var (ox, oy) = StatueFoot(e, s);
+            FacadeAt = (ox - minX, oy - minY);
+            int Near(int[] p) => _apron.MinBy(c => Math.Pow(c % Width + minX - ox - p[0], 2) + Math.Pow(c / Width + minY - oy - p[1], 2));
+            (DumpCell, StoreCell) = (Near(s.Dump), Near(s.Store));
+        }
+        else
         (DumpCell, StoreCell) = Definition.Facade == null ? (ApronAt(-9, -5.5), ApronAt(-5, 5.5)) : (ApronAt(-ApronLength * 0.55, -ApronHalfWidth * 0.62), ApronAt(-ApronLength * 0.4, ApronHalfWidth * 0.55));
 
         if (BurialRoom >= 0 && RoomCells[BurialRoom].Count > 0)
@@ -265,6 +284,9 @@ public sealed class TombPlan
         _errors.Clear();
         _errors.AddRange(distinct);
     }
+
+    /// <summary>Le pied de la statue, d'après la place de la rampe.</summary>
+    private static (int X, int Y) StatueFoot(Frame entrance, TombDefinition.StatueDef statue) => ((int)Math.Round(entrance.Ox) - statue.Ramp[0], (int)Math.Round(entrance.Oy) - statue.Ramp[1]);
 
     /// <summary>Toute case doit être accessible depuis le parvis, sinon le chantier ne finirait jamais.</summary>
     private void CheckConnected((int dx, int dy)[] sides)

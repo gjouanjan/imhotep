@@ -30,7 +30,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     public int GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
     public bool CameraControl { set => Camera.UserControl = value; }
 
-    private string Kind => Sim.IsTemple ? Simulation.World.SiteMoments.Temple : Simulation.World.SiteMoments.Tomb;
+    private string Kind => Sim.IsStatue ? Simulation.World.SiteMoments.Statue : Sim.IsRockTemple ? Simulation.World.SiteMoments.Temple : Simulation.World.SiteMoments.Tomb;
 
     public static bool IsTomb(string id)
     {
@@ -64,11 +64,18 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         var tabs = SideTabs.Of(this);
         if (!Sim.IsTemple) SiteMenu.Of(this).Add(20, "Vallée des Rois", ToValley);
         var map = MiniMap.Of(this);
-        if (Sim.IsTemple)
+        if (Sim.IsRockTemple)
         {
             map.AddView("pyramide", "Voir la façade", () => { ShowInside(false); FrameTomb(); });
             map.AddView("salles", "Couper la montagne pour voir les salles, ou la refermer (Tab)", () => { ShowInside(!View.Facade!.Cut); FrameTomb(); });
             map.AddView("oeil", "Centrer sur le sanctuaire", () => { ShowInside(true); GlideTo(View.RoomCenter(Sim.Plan.BurialRoom)); });
+        }
+        else if (Sim.IsStatue)
+        {
+            map.AddView("pyramide", "Voir tout le chantier (C)", FrameTomb);
+            map.AddView("oeil", "Voir le Sphinx de près", () => Frame(View.Statue!.Statue()));
+            map.AddView("salles", "Voir le temple", () => { FrameTomb(); GlideTo(View.RoomCenter(Math.Max(0, Sim.Config.Tomb.Rooms.FindIndex(r => r.Pillars is { Length: 2 })))); Camera.TargetZoom = Camera.Fitted(0.3f); });
+            map.AddView("vallee", "Voir le plateau et ses pyramides (Tab)", ShowPlateau);
         }
         else
         {
@@ -127,6 +134,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             Camera.Position = View.RoomCenter(room);
             Camera.TargetZoom = 0.5f;
         }
+        if (args.ContainsKey("plateau") && Sim.IsStatue) ShowPlateau();
+        if (focus == "sphinx" && View.Statue is { } seenStatue) Frame(seenStatue.Statue());
         if (focus == "parvis") Camera.Position = Sim.Plan.Apron.Select(View.CellCenter).Aggregate((a, b) => a + b) / Sim.Plan.Apron.Count + new Vector2(0, 90);
         if (args.ContainsKey("select") && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == args["select"]) is var sel and >= 0) View.Select(sel);
         Camera.TargetZoom = Num("zoom", Camera.TargetZoom);
@@ -190,7 +199,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         string king = Sim.Config.Tomb.Reign?.Ruler is { Length: > 0 } r ? r : CampaignSession.Definition.Has(MonumentId) ? CampaignSession.Definition.Monument(MonumentId).Pharaoh : "le roi";
         _finale.Init(new Finale.Stage(Kind, Sim.Config.Tomb.Name, king, Camera, () => _entities, () => Sim.IsComplete, () => Occupied, () => _judgement is { Pending: true },
             on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { View.Select(-1); Sim.Speed = 1; }, () => Simulation.Judgement.Of(Sim),
-            () => $"{(Sim.IsTemple ? "Quatre colosses de vingt mètres, " : "")}{Sim.Stage.Length} m² creusés{Finale.Span(Sim.Supply)}", WholeTomb));
+            () => Sim.IsStatue ? $"Un lion de 72 mètres, un temple de {Sim.Plan.Pillars.Count / 4} piliers{Finale.Span(Sim.Supply)}" : $"{(Sim.IsRockTemple ? "Quatre colosses de vingt mètres, " : "")}{Sim.Stage.Length} m² creusés{Finale.Span(Sim.Supply)}", WholeTomb));
         _finale.InTomb(this);
         _judgement!.Replay = () => _finale.Play();
         if (Sim.IsComplete) _finale.Skip();
@@ -199,13 +208,13 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
 
     /// <summary>Hommes que l'on ne dessine plus, pendant la scène de fin.</summary>
     internal void HideFolk(Func<float, float, float, bool>? hidden) =>
-        _workers.Hidden = !Sim.IsTemple ? hidden : (x, y, z) => Buried(x, y, z) || hidden != null && hidden(x, y, z);
+        _workers.Hidden = !Sim.IsRockTemple ? hidden : (x, y, z) => Buried(x, y, z) || hidden != null && hidden(x, y, z);
 
     /// <summary>Dans un temple, on ne voit pas les hommes à travers la montagne ; en coupe, ceux de la façade partent avec elle.</summary>
     private bool Buried(float x, float y, float z) => View.Inside ? z > 1.5f : z < 0.1f && y < Sim.Plan.FacadeAt.Y - 0.2f;
 
     /// <summary>Cet homme est caché par la montagne, ou parti avec elle.</summary>
-    internal bool Hides(int i) => Sim.IsTemple && Buried(Sim.Workers.X[i], Sim.Workers.Y[i], Sim.Workers.Z[i]);
+    internal bool Hides(int i) => Sim.IsRockTemple && Buried(Sim.Workers.X[i], Sim.Workers.Y[i], Sim.Workers.Z[i]);
 
     /// <summary>Coupe la montagne au ras du sol, ou la referme.</summary>
     internal void ShowInside(bool on) { if (View.Facade is { } f) f.Cut = on; }
@@ -237,6 +246,14 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         for (int k = 0; k < Sim.Plan.Cells.Count; k++)
             Cell(Sim.Plan.Cells[k].Cell, Sim.Plan.Cells[k].Room == View.SelectedRoom ? new Color("3fb0a8")
                 : Sim.Stage[k] switch { CellStage.Rock => new Color("4e3524"), CellStage.Cut => new Color("8d6a44"), _ => Sim.RoomDone(Sim.Plan.Cells[k].Room) ? new Color("f0cf85") : new Color("bd9660") });
+        if (View.Statue is { } lion)
+        {
+            // La statue et les pierres déjà posées, vues du ciel.
+            void Block(float x, float y, float wide, float deep, Color c) => canvas.DrawColoredPolygon(Masonry.Box(x, y, wide, deep).Select(p => at(lion.At(p.X, p.Y, 0))).ToArray(), c);
+            var stone = new Color("8d6a44").Lerp(new Color("f0cf85"), Sim.FaceShare(FaceWork.Carve));
+            Block(-37, -9, 56, 18, stone); Block(19, -8.5f, 18, 5.5f, stone); Block(19, 3, 18, 5.5f, stone);
+            foreach (var s in Sim.Stones.Take(Sim.StonesLaid)) if (!s.Pillar) Block(s.X, s.Y, s.Wide, s.Deep, new Color("f0cf85"));
+        }
         var w = Sim.Workers;
         for (int i = 0; i < w.Count; i++)
             canvas.DrawRect(new Rect2(at(Iso.ToScreen(w.X[i], w.Y[i]) + new Vector2(0, Sim.DepthAt(w.X[i], w.Y[i]) * TombRenderer.DepthPx)) - Vector2.One, new Vector2(2, 2)), new Color("fff3d6"));
@@ -245,15 +262,40 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Cadre toute la tombe dans la partie de l'écran que l'interface laisse libre.</summary>
     public void FrameTomb()
     {
+        _plateau = false;
         (Camera.Position, Camera.TargetZoom) = WholeTomb();
     }
 
-    private (Vector2, float) WholeTomb()
+    private bool _plateau;
+
+    /// <summary>Recule jusqu'aux pyramides déjà debout, ou revient au chantier.</summary>
+    private void ShowPlateau()
     {
-        var b = View.WorldBounds().Grow(120);
+        if (_plateau) { FrameTomb(); return; }
+        _plateau = true;
+        (Camera.Position, Camera.TargetZoom) = Whole(View.Statue!.Plateau());
+    }
+
+    private void Frame(Rect2 what)
+    {
+        _plateau = false;
+        (Camera.Position, Camera.TargetZoom) = Whole(what.Grow(200));
+    }
+
+    /// <summary>Hors de la vue du plateau, la caméra reste autour du Sphinx et de son temple.</summary>
+    private Rect2? Around() => View.Statue is not { } s || Finishing ? null : _plateau ? s.Plateau().Grow(70000) : s.Site().Grow(1500);
+    private bool Finishing => _finale is { Playing: true };
+
+    /// <summary>Position et zoom qui montrent tout l'ouvrage ; pour la fin du Sphinx, avec les pyramides derrière lui.</summary>
+    private (Vector2, float) WholeTomb() => View.Statue is { } s && Finishing ? Whole(s.Plateau() is var r ? r.GrowIndividual(0, 0, 0, r.Size.Y * 0.1f) : default) // le titre tient sous le Sphinx
+        : Whole(View.WorldBounds().Grow(120));
+
+    private (Vector2, float) Whole(Rect2 b)
+    {
         var window = GetViewportRect().Size;
         var free = HudFrame.Free(window);
         float fit = Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y);
+        if (View.Statue != null) (Camera.Frame, Camera.Widest) = (Around, _plateau ? 200000 : 15500);
         Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
         float zoom = Math.Min(fit, Camera.Fitted(1));
         return (b.GetCenter() + (window / 2 - free.GetCenter()) / zoom, zoom);
@@ -263,7 +305,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     public void FocusRoom(int room, float panel = 0)
     {
         ShowInside(room >= 0);
-        if (room < 0) { View.Select(-1); FrameTomb(); return; } // la façade
+        if (room < 0) { View.Select(-1); if (View.Statue is { } lion) Frame(lion.Statue()); else FrameTomb(); return; }
+        _plateau = false; // la façade
         View.Select(room);
         Camera.TargetZoom = Math.Max(Camera.TargetZoom, Camera.Fitted(0.45f));
         var window = GetViewportRect().Size;
@@ -275,6 +318,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     public override void _Process(double delta)
     {
         float alpha = Sim.Advance(delta);
+        if (View.Statue is { } statue) statue.Shoulder = i => _workers.RopeShoulder(i, alpha);
         View.Refresh(delta, alpha);
         _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X, Sim.Speed);
         _workers.Celebrate = Sim.IsComplete && _finale is not { Playing: true };
@@ -295,7 +339,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             case Key.F5: Save(); break;
             case Key.F9: if (TryLoad(MonumentId) is { } s) { Build(s); AddMoments(); } break;
             case Key.V when !Sim.IsTemple: ToValley(); break;
-            case Key.Tab when Sim.IsTemple: ShowInside(!View.Facade!.Cut); FrameTomb(); break;
+            case Key.Tab when Sim.IsRockTemple: ShowInside(!View.Facade!.Cut); FrameTomb(); break;
+            case Key.Tab when Sim.IsStatue: ShowPlateau(); break;
             case Key.M: _rock?.Toggle(); break;
         }
     }

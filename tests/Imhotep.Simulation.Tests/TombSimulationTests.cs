@@ -22,6 +22,7 @@ public class TombSimulationTests
     public void Chaque_tombe_se_creuse_se_decore_et_recoit_son_sarcophage(string id)
     {
         var sim = Start(id);
+        int bare = Enumerable.Range(0, sim.Bands).Sum(b => sim.RowsDone(b, FaceWork.Cut)); // au-dessus de la crête d'une butte, il n'y a rien à abattre
         Run(sim, 3 * 3600);
         _out.WriteLine($"{id} : {sim.Workers.Count} ouvriers, {sim.Tick / 20 / 60.0:F0} min de jeu, tick moyen {sim.Stats.AvgTickMs:F3} ms, max {sim.Stats.MaxTickMs:F1} ms");
         Assert.True(sim.IsComplete, $"{id} bloquée à {sim.Progress:P0} : {string.Join(" / ", sim.Blockers())}");
@@ -30,7 +31,7 @@ public class TombSimulationTests
         // Toute la roche abattue est passée par le tas de déblais.
         int expected = sim.Plan.Cells.Sum(c => Math.Max(1, (int)Math.Round(c.Height / 2.2f, MidpointRounding.AwayFromZero)));
         // Un temple y ajoute les éclats de sa façade ; l'allée devant sa porte est taillée avec elle.
-        if (sim.IsTemple) expected += 3 * sim.Bands * sim.Front!.Height - sim.Plan.RoomCells[0].Count;
+        if (sim.IsTemple) expected += 3 * (sim.Bands * sim.Front!.Height - bare) - (sim.IsStatue ? 0 : sim.Plan.RoomCells[0].Count);
         Assert.Equal(expected, sim.DumpedBaskets);
     }
 

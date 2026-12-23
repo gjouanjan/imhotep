@@ -7,6 +7,7 @@ namespace Imhotep.Game;
 /// <summary>
 /// La fin d'un chantier, avant le jugement du roi. Une pyramide : le soir tombe, les équipes fêtent l'ouvrage à son pied, puis la vue recule.
 /// Une tombe : les lampes s'éteignent de la chambre funéraire à l'entrée, et l'équipe se retrouve dehors.
+/// Une statue : les feux devant ses pattes, son visage, puis le plateau et ses pyramides au couchant.
 /// Un temple : le soleil levant entre jusqu'où l'axe creusé le lui permet, puis éclaire la façade. Tout dépend du seul temps écoulé :
 /// rien n'agit sur la simulation. Un clic, Entrée, Espace ou Échap passe la scène. Capture : « --finale 12 » (instant, en secondes).
 /// </summary>
@@ -77,7 +78,7 @@ public partial class Finale : Node2D
         _stage.Camera.UserControl = false;
         _from = (_stage.Camera.Position, _stage.Camera.Zoom.X);
         AddChild(_scene = new Node2D());
-        _play = _stage.Kind switch { SiteMoments.Tomb => LampsOut(), SiteMoments.Temple => Sunrise(), _ => Evening() };
+        _play = _stage.Kind switch { SiteMoments.Tomb => LampsOut(), SiteMoments.Temple => Sunrise(), SiteMoments.Statue => Sunset(), _ => Evening() };
         Write();
         Show(age);
     }
@@ -340,6 +341,38 @@ public partial class Finale : Node2D
             night.SetShaderParameter("temps", _time);
             night.SetShaderParameter("penombre", Smooth(age, 2.5f) * shown);
             team(shown * Smooth(age - 1, 2), 1);
+        };
+    }
+
+    // ------------------------------------------------------------------ une statue
+
+    private Action<float, float> Sunset()
+    {
+        var (veil, dusk) = Veil("couchant");
+        var (halo, glow) = Veil("lueur");
+        var lion = _tomb.View.Statue!;
+        var foot = new Vector2(_tomb.Sim.Plan.FacadeAt.X, _tomb.Sim.Plan.FacadeAt.Y);
+        // Les équipes se retrouvent sur l'esplanade du sud et devant les pattes.
+        var fires = new[] { (-24f, 24f), (-13f, 26f), (-2f, 24.5f), (8f, 26.5f), (18f, 24f), (28f, 26f), (37f, 22.5f), (42f, 12f), (41f, 2f), (42f, -7f) };
+        var groups = fires.Select((f, k) => Gathering(foot + new Vector2(f.Item1, f.Item2), 9, 1.7f, k, p => (Iso.ToScreen(p.X, p.Y), 0))).ToList();
+        float near = _stage.Camera.Fitted(0.62f), total = _end.Seconds, reveal = total - TitleSeconds;
+        var first = (At: lion.At(8, 26, 1), Zoom: near);
+        var face = (At: lion.At(17, 0, 13), Zoom: near * 0.62f);
+        var whole = _stage.Whole();
+        return (age, shown) =>
+        {
+            if (Playing)
+            {
+                if (age < 3) Look(_from, first, Smooth(age, 3));
+                else if (age < 9) Look(first, face, Smooth(age - 4.5f, 4.5f));
+                else if (age < 12) Look(face, face, 0);
+                else Look(face, whole, Smooth(age - 12, reveal + 2 - 12));
+            }
+            Cover(veil, halo);
+            float soir = Mathf.Lerp(0.34f, 0.86f, Smooth(age - 3, total - 3)) * Smooth(age, 2.5f) * shown;
+            dusk.SetShaderParameter("soir", soir);
+            glow.SetShaderParameter("force", 0.75f * Mathf.Exp(-Mathf.Pow((soir - 0.6f) / 0.28f, 2)) * shown);
+            for (int k = 0; k < groups.Count; k++) groups[k](shown * Smooth(age - 0.4f, 1.5f), 1 + 1.4f * Smooth(age - 12, 6));
         };
     }
 

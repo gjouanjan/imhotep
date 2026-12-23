@@ -6,6 +6,7 @@ uniform sampler2D brut : filter_linear_mipmap, repeat_disable;
 uniform sampler2D roche : filter_linear_mipmap, repeat_enable;
 uniform vec4 cadre;
 uniform float coupe = 99.0;
+uniform float bords = 0.0;          // largeur du fondu sur les bords de l'image, en pixels du monde ; 0 : aucun
 
 varying vec2 p;
 
@@ -26,6 +27,12 @@ void fragment() {
 	float fond = smoothstep(0.1, 1.6, t.a * 42.5 - 0.17);
 	if (z > coupe) {
 		c = mix(vec3(0.30, 0.225, 0.18) * (0.6 + 0.7 * texture(roche, p / vec2(512.0, 256.0)).r), vec3(0.62, 0.47, 0.32), 1.0 - smoothstep(0.0, 0.5, z - coupe));
+	}
+	if (bords > 0.0) {
+		// Bords du terrain, qui est un losange à l'écran : le sable prend le relais.
+		vec2 sol = vec2(p.x / 64.0 + (p.y + z * 78.4) / 32.0, (p.y + z * 78.4) / 32.0 - p.x / 64.0) * 0.5;
+		vec2 loin = min(sol - vec2(-150.0, -140.0), vec2(130.0, 60.0) - sol);
+		fond *= smoothstep(0.0, bords / 64.0, min(loin.x, loin.y));
 	}
 	COLOR = vec4(c, fond);
 }

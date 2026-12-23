@@ -31,6 +31,12 @@ public class TombDecisionTests
         foreach (var i in def.Incidents!)
         {
             Assert.Contains(i.Known, k => k.Certainty == "hypothese"); // aucun geste n'est connu, partout on le dit
+            if (def.Facade?.Statue != null && i.OnFacade && i.Orders.All(o => o.Risk == 0))
+            {
+                // Le visage et la peau d'une statue : rien ne tombe, mais ce qui l'embellit coûte du temps.
+                Assert.All(i.Orders.Where(o => o.Look is "barbe" or "habille"), o => Assert.True(o.HaltSeconds > 0 && o.Slowness > 1f, o.Name));
+                continue;
+            }
             Assert.True(i.Orders.Count >= 3);
             if (i.Decor)
             {

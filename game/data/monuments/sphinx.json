@@ -1,0 +1,99 @@
+{
+  // Le Sphinx de Gizeh. Une tombe « excavation » dont la façade est une statue (bloc « statue »), avec son temple en contrebas.
+  // Sources, choix et mesures : docs/conception/sphinx.md. Images : outils/sphinx.
+  "format": 1,
+  "genre": "excavation",
+  "id": "sphinx",
+  "numero": "Gizeh",
+  "nom": "Grand Sphinx de Gizeh",
+  "occupant": "Khéphren",
+  "periode": "IVe dynastie, vers 2535 av. J.-C.",
+  "lieu": "Gizeh",
+  "contexte": "Au bas de la chaussée de Khéphren, les carriers ont laissé une butte de calcaire. On en tire un lion couché à tête de roi, long de 72 mètres, et les pierres du temple qui se dressera devant ses pattes.",
+  "precision": "Longueur de 72,5 m, hauteur de 20,2 m, fossé et ordre des travaux : publiés. Temple ramené au mètre, creusé de 2,5 m. La butte d'origine, les visages possibles et la rampe du chantier sont restitués ou supposés.",
+  "sources": [
+    "M. Lehner et Z. Hawass, « Giza and the Pyramids », 2017",
+    "M. Lehner, « The Complete Pyramids », 1997",
+    "Ancient Egypt Research Associates (AERA), « Who Built the Sphinx? »",
+    "S. Hassan, « The Sphinx: Its History in the Light of Recent Excavations », 1949"
+  ],
+  "cap_depart": 270,
+  "angles_reels": false,
+  "aire_reelle_m2": null,
+  // La butte d'abord. Durées : réglages de jeu, mesurés sur des chantiers complets.
+  "facade": { "largeur": 74, "hauteur": 21, "parvis": 14, "demi_parvis": 60, "abattre_s": 5.4, "sculpter_s": 150, "peindre_s": 32,
+    "statue": {
+      "esplanade": [[-44, 20, 44, 34], [44, 27, 92, 34], [38, -12, 44, 20]],
+      "rampe": [67, 27], "deblais": [42, 32], "depot": [22, 32],
+      "equipes": 4, "tireurs": 20, "pierres_par_trajet": 5, "premiere_pierre": 0.2, "temple_a": 0.35
+    } },
+  "regne": { "souverain": "Khéphren", "premiere_annee": 16, "annees": 8, "duree_simulee_s": 4300,
+    "jugement": { "attendu": 24, "dernier_an": 26, "successeurs": [{ "nom": "Mykérinos", "ans": 28 }, { "nom": "Chepseskaf", "ans": 5 }], "sait": [
+      { "certitude": "discute", "texte": "Aucun texte de l'époque ne nomme le bâtisseur. La place du Sphinx, son temple et l'origine de ses pierres désignent Khéphren ; d'autres proposent Khéops ou Djédefrê." },
+      { "certitude": "hypothese", "texte": "Les fouilleurs y voient l'un des derniers chantiers du règne, laissé inachevé. Les années choisies par le jeu en découlent." },
+      { "certitude": "hypothese", "texte": "Mark Lehner estime que cent hommes auraient pu tailler la statue en trois ans. Le jeu y ajoute le temple et les pierres à tirer." }
+    ] } },
+  "depots_de_fondation": { "nombre": 4, "secondes": 12, "texte": "On enfouit des vases et du pain au bord du chantier avant le premier coup. Ici, le rite est supposé : aucun dépôt n'a été retrouvé devant le Sphinx." },
+  "incidents": [
+    { "salle": "facade", "part": 0.03, "de": 4, "a": 23, "delai_s": 120, "titre": "Quel visage pour le roi ?",
+      "texte": "La tête sortira la première, dans le banc le plus dur. Si le roi veut la barbe des dieux, il faut garder dès maintenant la pierre sous le menton.",
+      "avis": "On peut toujours ôter une barbe. En ajouter une, c'est une autre affaire.",
+      "ordres": [
+        { "nom": "Le menton nu", "texte": "Le visage seul, large et calme, sous le némès. On dégage la poitrine tout de suite.", "arret_s": 0, "contremaitre": true },
+        { "nom": "La barbe tressée des dieux", "aspect": "barbe", "texte": "Une barbe longue, relevée au bout, tenue par un pilier de pierre contre la poitrine. Les sculpteurs y passeront une saison de plus.", "arret_s": 45, "lenteur": 1.25 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Des morceaux d'une barbe tressée ont été retrouvés entre les pattes. Ils sont au Caire et à Londres." },
+        { "certitude": "discute", "texte": "Beaucoup y voient un ajout du Nouvel Empire, plus de mille ans après Khéphren ; d'autres une barbe d'origine." },
+        { "certitude": "hypothese", "texte": "Personne ne sait comment ce visage fut choisi. La question, et le temps qu'elle coûte, sont imaginés." }
+      ] },
+    { "salle": "facade", "part": 0.42, "de": -28, "a": -3, "degager_s": 110, "titre": "Une faille dans les reins du lion",
+      "texte": "Sous la croupe, la roche est fendue de part en part. En haut du dos, un homme y passe l'épaule. La fente descend droit vers la cuisse.",
+      "avis": "Elle était là avant nous et elle y sera après. Reste à savoir ce qu'elle emportera.",
+      "ordres": [
+        { "nom": "Combler de pierres et de mortier", "aspect": "comble", "apprend": "enduit", "texte": "On vide la faille, on la bourre de pierres taillées et de plâtre, puis on sculpte par-dessus.", "arret_s": 90, "lenteur": 1.1, "platre": 60, "risque": 0.06 },
+        { "nom": "Descendre à petits coups", "apprend": "petit_ciseau", "texte": "Plus de pic de ce côté. On détache la roche par éclats, en laissant du gras autour de la fente.", "arret_s": 10, "lenteur": 1.8, "risque": 0.2, "contremaitre": true },
+        { "nom": "Tailler comme ailleurs", "texte": "On garde l'allure. Si la cuisse doit partir, elle partira.", "arret_s": 0, "lenteur": 1, "risque": 0.65 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Une grande fissure naturelle coupe le corps à la taille. Elle atteint environ deux mètres de large en haut du dos." },
+        { "certitude": "hypothese", "texte": "Les bâtisseurs comptaient sans doute la remplir de maçonnerie. Les ordres, les dangers et la chute sont des réglages du jeu." }
+      ] },
+    { "salle": "facade", "part": 0.74, "titre": "Une roche qui s'effrite",
+      "texte": "La tête est dure, mais le corps est fait de lits tendres et de lits fermes. Au pouce, les plus jaunes tombent en poudre. Que voulez-vous laisser au soleil ?",
+      "avis": "La pierre du bas tiendra. La tête tiendra. Entre les deux, je ne jure de rien.",
+      "ordres": [
+        { "nom": "Dresser la roche et la peindre", "texte": "On lisse les flancs et l'on passe un ocre clair sur tout le corps.", "arret_s": 0, "lenteur": 1.05, "contremaitre": true },
+        { "nom": "L'habiller de calcaire fin", "aspect": "habille", "texte": "Des milliers de petites pierres blanches, ajustées sur le corps comme des écailles. Long, mais la roche tendre est à l'abri.", "arret_s": 80, "lenteur": 1.5, "platre": 40 },
+        { "nom": "Laisser la roche nue", "aspect": "nu", "texte": "La tête seule aura des couleurs. On gagne une saison, et l'on voit tous les lits du plateau sur ses flancs.", "arret_s": 0, "lenteur": 1, "defaut": "un corps laissé en roche nue" }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le corps est couvert de réparations en petites pierres, faites et refaites depuis l'Antiquité." },
+        { "certitude": "discute", "texte": "La date des premières : dès l'Ancien Empire pour les uns, sous le Nouvel Empire pour les autres." },
+        { "certitude": "discute", "texte": "Des restes de rouge sur le visage, de bleu et de jaune ailleurs. On ignore quand ces couleurs ont été posées." },
+        { "certitude": "hypothese", "texte": "Une couleur sur tout le corps, ou un habillage complet dès l'origine : deux restitutions possibles, aucune n'est prouvée." }
+      ] },
+    { "salle": "C", "part": 0.5, "titre": "Les murs du temple",
+      "texte": "Les blocs du fossé sont énormes et rugueux. Pour que la cour soit digne du roi, il faut un parement. Le granit attend au port ; il est dur et lent à dresser.",
+      "avis": "De la pierre rouge sur de la pierre jaune, c'est beau. C'est aussi trois lunes sans dormir.",
+      "ordres": [
+        { "nom": "Plaquer du granit d'Assouan", "aspect": "granit", "texte": "Des plaques rouges, ajustées aux creux du calcaire, comme dans le temple voisin.", "arret_s": 150, "lenteur": 1.6 },
+        { "nom": "Dresser le calcaire", "aspect": "calcaire", "texte": "On aplanit les gros blocs et l'on polit leur face. Une cour claire, simple, vite finie.", "arret_s": 40, "lenteur": 1.15, "contremaitre": true },
+        { "nom": "Laisser les gros blocs", "texte": "Les murs tiennent, le toit aussi. Le reste attendra un autre roi.", "arret_s": 0, "defaut": "un temple laissé en gros blocs" }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le temple devait être revêtu de granit : on voit encore les creux taillés pour recevoir les plaques. Il n'a jamais été fini." },
+        { "certitude": "atteste", "texte": "Ses blocs viennent du fossé : les couches de la roche s'y suivent, les mêmes dans la fosse et dans les murs." },
+        { "certitude": "hypothese", "texte": "Le jeu laisse finir ce que le chantier réel a laissé en plan. Durées et retards : réglages du jeu." }
+      ] }
+  ],
+  "palette": { "fond": "#eadfc4", "style": "ocre" },
+  "salles": [
+    {"id": "A", "nom": "Rampe du chantier", "type": "entree", "depuis": "", "cote": "avant", "largeur": 4, "longueur": 7, "hauteur": 2.5, "descente": 2.5, "cotes": "estime"},
+    {"id": "C", "nom": "Cour aux vingt-quatre piliers", "type": "salle", "ciel_ouvert": true, "depuis": "A", "cote": "avant", "largeur": 22, "longueur": 34, "hauteur": 2.5, "descente": 0, "porte_largeur": 4, "porte_hauteur": 2.5, "piliers": [4, 6], "pilier_cases": 2, "cotes": "estime"},
+    {"id": "W", "nom": "Sanctuaire de l'ouest", "type": "sanctuaire", "ciel_ouvert": true, "depuis": "C", "cote": "gauche", "position": 18, "largeur": 6, "longueur": 6, "hauteur": 2.5, "descente": 0, "porte_largeur": 4, "porte_hauteur": 2.5, "cotes": "estime"},
+    {"id": "E", "nom": "Sanctuaire de l'est", "type": "annexe", "ciel_ouvert": true, "depuis": "C", "cote": "droite", "position": 18, "largeur": 6, "longueur": 5, "hauteur": 2.5, "descente": 0, "porte_largeur": 4, "porte_hauteur": 2.5, "cotes": "estime"},
+    {"id": "Ps", "nom": "Entrée du sud", "type": "couloir", "ciel_ouvert": true, "depuis": "C", "cote": "droite", "position": 4, "largeur": 3, "longueur": 10, "hauteur": 2.5, "descente": 0, "porte_largeur": 3, "porte_hauteur": 2.5, "cotes": "estime"},
+    {"id": "Pn", "nom": "Entrée du nord", "type": "couloir", "ciel_ouvert": true, "depuis": "C", "cote": "droite", "position": 31, "largeur": 3, "longueur": 10, "hauteur": 2.5, "descente": 0, "porte_largeur": 3, "porte_hauteur": 2.5, "cotes": "estime"}
+  ]
+}

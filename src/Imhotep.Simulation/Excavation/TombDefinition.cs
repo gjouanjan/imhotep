@@ -59,6 +59,26 @@ public sealed class TombDefinition
         [JsonPropertyName("peindre_s")] public float PaintSeconds { get; set; } = 12f;
         /// <summary>Milieu de chaque colosse, en mètres depuis l'axe du temple.</summary>
         [JsonPropertyName("colosses")] public List<float> Colossi { get; set; } = new();
+        /// <summary>L'ouvrage n'est pas une façade mais une statue dégagée de tous côtés, avec son temple bâti devant elle ; null pour un temple rupestre.</summary>
+        [JsonPropertyName("statue"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public StatueDef? Statue { get; set; }
+    }
+
+    /// <summary>Le chantier autour d'une statue : esplanade, place du temple, traîneaux. Mètres depuis le pied de la statue, x vers l'est, y vers le sud.</summary>
+    public sealed class StatueDef
+    {
+        /// <summary>Rectangles de sol plat où l'on circule : [x0, y0, x1, y1].</summary>
+        [JsonPropertyName("esplanade")] public List<int[]> Ground { get; set; } = new();
+        /// <summary>Où s'ouvre la rampe qui descend dans le temple.</summary>
+        [JsonPropertyName("rampe")] public int[] Ramp { get; set; } = { 67, 27 };
+        [JsonPropertyName("deblais")] public int[] Dump { get; set; } = { 42, 32 };
+        [JsonPropertyName("depot")] public int[] Store { get; set; } = { 20, 32 };
+        [JsonPropertyName("equipes")] public int Teams { get; set; } = 2;
+        [JsonPropertyName("tireurs")] public int Men { get; set; } = 24;
+        /// <summary>Une pierre tirée à l'écran en pose autant dans les murs.</summary>
+        [JsonPropertyName("pierres_par_trajet")] public int StonesPerTrip { get; set; } = 4;
+        /// <summary>Part de la butte abattue quand part la première pierre, puis quand on entame le sol du temple.</summary>
+        [JsonPropertyName("premiere_pierre")] public float FirstStoneAt { get; set; } = 0.2f;
+        [JsonPropertyName("temple_a")] public float TempleAt { get; set; } = 0.35f;
     }
 
     public sealed class DepositDef
@@ -119,6 +139,8 @@ public sealed class TombDefinition
         [JsonPropertyName("matins"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Mornings { get; set; }
         /// <summary>L'ordre que donne le contremaître si le joueur tarde. Il ne coûte pas de plâtre.</summary>
         [JsonPropertyName("contremaitre")] public bool Foreman { get; set; }
+        /// <summary>Ce que cet ordre change à l'image de l'ouvrage (barbe, habille, nu, granit, calcaire), ou vide.</summary>
+        [JsonPropertyName("aspect"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Look { get; set; }
     }
 
     private IEnumerable<string> IncidentErrors()
@@ -130,7 +152,7 @@ public sealed class TombDefinition
             if (!i.OnFacade && Incidents!.Count(o => o.Room == i.Room && o.Decor == i.Decor) > 1) yield return $"{who} : un seul incident par salle pour le creusement, et un pour le décor.";
             if (i.Step is not ("creusement" or "decor")) yield return $"{who} : « etape » vaut creusement ou decor.";
             if (i.Decor && (Rooms.Find(r => r.Id == i.Room) is { Decorated: false } or { SketchOnly: true } || i.Orders.Any(o => o.Risk > 0 || o.Props))) yield return $"{who} : un incident de décor va dans une salle peinte, sans danger ni étais.";
-            if (!i.Decor && i.Orders.Any(o => o.Fault != null)) yield return $"{who} : « defaut » ne concerne que le décor.";
+            if (!i.Decor && Facade?.Statue == null && i.Orders.Any(o => o.Fault != null)) yield return $"{who} : « defaut » ne concerne que le décor.";
             if (i.Part is not (> 0 and < 1) || i.DelaySeconds <= 0 || i.ClearSeconds < 0) yield return $"{who} : « part » entre 0 et 1, délais positifs.";
             if (i.Title.Length == 0 || i.Text.Length == 0) yield return $"{who} : titre et texte.";
             if (i.Orders.Count is < 2 or > 4 || i.Orders.Any(o => o.Name.Length == 0 || o.HaltSeconds < 0 || o.Slowness < 1 || o.Plaster is < 0 or > (int)TombSimulation.StockMax || o.Risk is not (>= 0 and <= 1)))
@@ -190,7 +212,9 @@ public sealed class TombDefinition
         [JsonPropertyName("cotes")] public string Dimensions { get; set; } = "mesure";
 
         [JsonIgnore] public bool Decorated => Decoration.Length > 0;
-        [JsonIgnore] public bool OpenAir => Type == "entree";
+        [JsonIgnore] public bool OpenAir => Type == "entree" || Unroofed;
+        /// <summary>Salle à ciel ouvert, taillée dans le sol : les murs montent jusqu'à lui.</summary>
+        [JsonPropertyName("ciel_ouvert"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Unroofed { get; set; }
         [JsonIgnore] public bool Stepped => Type == "entree" && Drop > 0 || Type == "escalier" || Drop / Math.Max(1f, Length) > 0.42f;
     }
 
@@ -235,7 +259,7 @@ public sealed class TombDefinition
             var r = Rooms[i];
             string who = $"salle « {r.Id} »";
             if (!known.Add(r.Id)) e.Add($"{who} : identifiant en double.");
-            if (i == 0 ? !r.OpenAir || r.Parent != "" : r.OpenAir) e.Add($"{who} : seule la première salle est l'entrée, sans « depuis ».");
+            if (i == 0 ? r.Type != "entree" || r.Parent != "" : r.Type == "entree") e.Add($"{who} : seule la première salle est l'entrée, sans « depuis ».");
             if (i > 0 && (r.Parent == r.Id || !known.Contains(r.Parent))) e.Add($"{who} : « depuis » doit nommer une salle déjà décrite (« {r.Parent} »).");
             if (!Types.Contains(r.Type)) e.Add($"{who} : type « {r.Type} » inconnu.");
             if (r.Side is not ("avant" or "gauche" or "droite")) e.Add($"{who} : côté « {r.Side} » inconnu.");
@@ -249,7 +273,9 @@ public sealed class TombDefinition
         }
         string last = Facade == null ? "chambre_funeraire" : "sanctuaire";
         if (Rooms.Count(r => r.Type is "chambre_funeraire" or "sanctuaire") != 1 || Rooms.All(r => r.Type != last)) e.Add(Facade == null ? "il faut exactement une chambre funéraire." : "un temple a exactement un sanctuaire.");
-        if (Facade is { } h && (h.Width is < 6 or > 60 || h.Width % 2 != 0 || h.Height is < 4 or > 60 || h.ApronHalfWidth * 2 < h.Width || h.ApronLength < 10 || h.CutSeconds <= 0 || h.CarveSeconds <= 0 || h.PaintSeconds <= 0)) e.Add("« facade » : largeur paire, parvis au moins aussi large, durées positives.");
+        if (Facade is { } h && (h.Width is < 6 or > 80 || h.Width % 2 != 0 || h.Height is < 4 or > 60 || h.Statue == null && h.ApronHalfWidth * 2 < h.Width || h.ApronLength < 10 || h.CutSeconds <= 0 || h.CarveSeconds <= 0 || h.PaintSeconds <= 0)) e.Add("« facade » : largeur paire, parvis au moins aussi large, durées positives.");
+        if (Facade?.Statue is { } st && (st.Ground.Count == 0 || st.Ground.Any(g => g.Length != 4 || g[2] <= g[0] || g[3] <= g[1]) || st.Ramp.Length != 2 || st.Dump.Length != 2 || st.Store.Length != 2 || st.Teams is < 1 or > 4 || st.Men is < 4 or > 40 || st.StonesPerTrip < 1 || st.FirstStoneAt is < 0 or > 0.9f || st.TempleAt is < 0 or > 1))
+            e.Add("« statue » : esplanade en rectangles [x0, y0, x1, y1], points à deux nombres, 1 à 4 équipes de 4 à 40 hommes.");
         if (Facade != null && (StartHeading != 270 || TrueAngles)) e.Add("« facade » : la falaise regarde le spectateur, « cap_depart » vaut 270.");
         e.AddRange(IncidentErrors());
         if (e.Count == 0) e.AddRange(new TombPlan(this).Errors);

@@ -13,6 +13,7 @@
 !game/assets/habillage/portraits/*.import
 !game/assets/tutoriel/*.import
 !game/assets/abou_simbel/*.import
+!game/assets/sphinx/*.import
 export_credentials.cfg
 # .NET
 bin/
