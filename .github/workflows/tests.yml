@@ -30,8 +30,10 @@ jobs:
             filtre: FullyQualifiedName~.RhomboidaleTests.
           - lot: pyramide-rouge
             filtre: FullyQualifiedName~.PyramideRougeTests.
+          - lot: khephren
+            filtre: FullyQualifiedName~.KhephrenTests.
           - lot: reste
-            filtre: FullyQualifiedName!~.PhyleTests.&FullyQualifiedName!~.RampDecisionTests.&FullyQualifiedName!~.KheopsTests.&FullyQualifiedName!~.RhomboidaleTests.&FullyQualifiedName!~.PyramideRougeTests.
+            filtre: FullyQualifiedName!~.PhyleTests.&FullyQualifiedName!~.RampDecisionTests.&FullyQualifiedName!~.KheopsTests.&FullyQualifiedName!~.RhomboidaleTests.&FullyQualifiedName!~.PyramideRougeTests.&FullyQualifiedName!~.KhephrenTests.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

@@ -11,7 +11,7 @@ public partial class Main
     private string _crewsBefore = "";
 
     /// <summary>Une assise, la pente ou le roi attend un ordre : M ouvre alors cet ordre au lieu de la carte.</summary>
-    internal bool FlawWaiting => _flaw != null && Sim.FlawedCourse >= 0 || _slope != null && Sim.SlopeAwaitsOrders || _demand != null && Sim.PendingDemand >= 0;
+    internal bool FlawWaiting => _flaw != null && Sim.FlawedCourse >= 0 || _slope != null && Sim.SlopeAwaitsOrders || _edge != null && Sim.EdgesAwaitOrders || _demand != null && Sim.PendingDemand >= 0;
 
     private void AddTutorial(Dictionary<string, string> args) => _tutorial = Tutorial.On(this, new TutorialScene
     {
@@ -58,6 +58,7 @@ public partial class Main
         "rampe_ouverte" => _ramp is { Shown: true } && Sim.RampAwaitsOrders,
         "malfacon_ouverte" => _flaw is { Shown: true },
         "pente_ouverte" => _slope is { Shown: true },
+        "aretes_ouvertes" => _edge is { Shown: true },
         "demande_ouverte" => _demand is { Shown: true },
         "savoir_manque" => Sim.BlockingSkill >= 0,
         "nouveau_projet" => Sim.Site.CurrentStage > 0,
@@ -69,7 +70,7 @@ public partial class Main
         "assise" => Sim.Site.CurrentCourse > 0,
         "rampe_dessinee" => Sim.Site.CurrentStage > 0 || Sim.Site.DesignOf(0).Decided,
         "place_prise" => !HudShown || Opened || Cutaway is { View: not SiteView.Outside } || Logistics.SelectedBlock >= 0 || Workers.Selected >= 0
-            || JudgementShown || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true } || _slope is { Shown: true } || _demand is { Shown: true },
+            || JudgementShown || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true } || _slope is { Shown: true } || _edge is { Shown: true } || _demand is { Shown: true },
         _ => false,
     };
 

@@ -17,6 +17,9 @@ varying flat float stone;
 varying flat vec4 faces;
 varying flat vec2 slope_cell;
 const float LAYER = 25.0;
+// Pente à grain fin (x : parts d'un bloc, y : recul au sol, z : recul par assise). La donnée d'une instance ne porte pas de si grands
+// nombres : elle ne donne alors que les côtés et l'assise. x = 0 : une pente en neuvièmes, écrite dans la donnée.
+uniform vec3 pente = vec3(0.0);
 
 void vertex() {
 	vec2 cell = vec2(mod(INSTANCE_CUSTOM.x, 16.0), floor(INSTANCE_CUSTOM.x / 16.0));
@@ -27,6 +30,7 @@ void vertex() {
 	stone = max(step(INSTANCE_CUSTOM.x, 11.5), step(191.5, INSTANCE_CUSTOM.x) * step(INSTANCE_CUSTOM.x, 239.5)) * step(INSTANCE_CUSTOM.y, 1.5);
 	float code = INSTANCE_CUSTOM.z;
 	faces = vec4(mod(code, 5.0), mod(floor(code / 5.0), 5.0), mod(floor(code / 25.0), 9.0) / 9.0, (floor(code / 225.0) + 1.0) / 9.0);
+	if (pente.x > 0.0) faces.zw = vec2(fract((pente.y + pente.z * floor(code / 25.0) + 0.01) / pente.x), pente.z / pente.x);
 	slope_cell = vec2(INSTANCE_CUSTOM.w, 0.0);
 	UV = (cell * 66.0 + 1.0 + UV * 64.0) / atlas;
 }

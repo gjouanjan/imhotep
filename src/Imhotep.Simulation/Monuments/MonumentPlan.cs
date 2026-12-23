@@ -191,7 +191,7 @@ public sealed class MonumentPlan
             var c = Courses[course];
             // Le premier projet d'une pyramide lisse est recouvert avant d'avoir reçu son parement.
             bool ring = c.IsRing(x, y) && (!Definition.Smooth || c.Stage == Stages.Count - 1);
-            int mat = ring ? CasingMaterial : SpecialAt(x - OriginBX, y - OriginBY, c.Layer) ?? CoreMaterial;
+            int mat = ring ? Definition.Stones.LowCasing is { } low && c.Layer < low.Courses ? IndexOfMaterial(low.Material) : CasingMaterial : SpecialAt(x - OriginBX, y - OriginBY, c.Layer) ?? CoreMaterial;
             var m = Material(mat);
             store.BX[i] = x;
             store.BY[i] = y;

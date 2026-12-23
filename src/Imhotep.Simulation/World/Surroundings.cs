@@ -59,7 +59,7 @@ public sealed class Surroundings
             int bend = built.Bent ? f.Checks.FirstOrDefault(c => (int)Math.Round(f.HeightFor(def.Base.Width, c) * p.CourseMeters) == built.Height) : 0;
             if (built.Bent && bend == 0) return; // bilan d'une version antérieure : on garde la vraie forme
             (HeightMeters, BendMeters) = (built.Height, bend * p.CourseMeters);
-            BendWidth = (def.Base.Width - 2f * f.Steep * bend / Monuments.FacesDef.Unit) * block;
+            BendWidth = (def.Base.Width - 2f * f.Steep * bend / f.Grain) * block;
         }
     }
 

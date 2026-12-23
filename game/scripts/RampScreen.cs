@@ -209,7 +209,7 @@ public partial class RampScreen : CanvasLayer
     }
 
     /// <summary>Ce que le joueur a décidé lui-même, ou qu'un autre écran lui montre déjà, ne s'annonce pas.</summary>
-    private static bool Quiet(SiteEvent e) => e.Kind is SiteEventKind.RampDesigned or SiteEventKind.FlawFound or SiteEventKind.SlopeOrdered or SiteEventKind.DemandAnswered || e.Kind == SiteEventKind.FlawOrdered && e.B < Simulation.Simulation.ByForeman;
+    private static bool Quiet(SiteEvent e) => e.Kind is SiteEventKind.RampDesigned or SiteEventKind.FlawFound or SiteEventKind.SlopeOrdered or SiteEventKind.DemandAnswered || e.Kind is SiteEventKind.FlawOrdered or SiteEventKind.EdgesOrdered && e.B < Simulation.Simulation.ByForeman;
 
     private static (string Title, string Text) Line(SiteEvent e)
     {
@@ -220,6 +220,7 @@ public partial class RampScreen : CanvasLayer
             SiteEventKind.RampSlumped => ($"La rampe s'est éboulée à l'assise {e.A + 1} : {hurt}", "Trop haute pour sa largeur, elle a cédé. Il faut remonter le remblai avant de livrer d'autres pierres."),
             SiteEventKind.Exhausted => ($"{RestChoice.Names[e.A]} est à bout : {hurt}", "Ces hommes travaillent depuis trop de décades sans souffler. Laisse des équipes au repos, onglet Ouvriers."),
             SiteEventKind.FlawOrdered => ("Le contremaître a tranché : on cale", "Ton ordre s'est fait attendre. Les maçons glissent des cales et du mortier sous l'assise."),
+            SiteEventKind.EdgesOrdered => ("Le contremaître a tranché : on tourne", "Ton ordre s'est fait attendre. Les faces tournent d'un rien à chaque assise, pour ramener les arêtes vers la pointe."),
             SiteEventKind.FlawOpened => ($"Un défaut s'est ouvert : {hurt}", "Le poids a fendu une assise que l'on n'avait pas refaite. Celle du sommet penche : les maçons la redressent, pierre par pierre."),
             SiteEventKind.Settled => ($"Le sol a cédé : {hurt}", "Un coin s'est enfoncé, des pierres de la base se sont fendues et le sommet penche. Les maçons le redressent avant de poser la suite."),
             _ => ("Projet de rampe arrêté", ""),
@@ -241,7 +242,7 @@ public partial class RampScreen : CanvasLayer
             var e = sim.Register[_told];
             if (Quiet(e) || !_main.HudShown || sim.Tick - e.Tick > 30 * sim.Config.TickRate) continue; // après une avance rapide, on n'annonce pas le passé
             var (title, text) = Line(e);
-            _toasts.Show(WoodStyle.Picture(e.Kind switch { SiteEventKind.RopeBroken => "corde", SiteEventKind.Exhausted => "ouvriers", SiteEventKind.FlawOrdered or SiteEventKind.FlawOpened or SiteEventKind.Settled => "ciseau", _ => "stock_rubble_1x1_lvl3" }, new Vector2(72, 72)), title, text, false);
+            _toasts.Show(WoodStyle.Picture(e.Kind switch { SiteEventKind.RopeBroken => "corde", SiteEventKind.Exhausted => "ouvriers", SiteEventKind.FlawOrdered or SiteEventKind.EdgesOrdered or SiteEventKind.FlawOpened or SiteEventKind.Settled => "ciseau", _ => "stock_rubble_1x1_lvl3" }, new Vector2(72, 72)), title, text, false);
         }
         _refresh -= delta;
         if (_refresh > 0) return;

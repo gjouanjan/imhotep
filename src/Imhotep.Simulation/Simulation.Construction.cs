@@ -297,7 +297,7 @@ public sealed partial class Simulation
         if (!anyReadyTeam) return;
 
         int course = Site.CurrentCourse;
-        bool rampOk = Site.CurrentCourseServed && MissingSkillFor(course) < 0 && !FlawAwaitsOrders && !SlopeAwaitsOrders && FoundationsReady;
+        bool rampOk = Site.CurrentCourseServed && MissingSkillFor(course) < 0 && !FlawAwaitsOrders && !SlopeAwaitsOrders && !EdgesAwaitOrders && FoundationsReady;
         _readyForSite.Clear();
         _waitingCut.Clear();
         foreach (int b in LooseBlocks)
@@ -596,7 +596,7 @@ public sealed partial class Simulation
     private void StartAdjusting(int i, int b)
     {
         Workers.State[i] = WorkerState.Adjusting;
-        Workers.Timer[i] = _rework.TryGetValue(b, out float siteSeconds) ? SiteTime(siteSeconds) : (2f + Blocks.WeightTons[b] * 0.6f) / Boost("pose");
+        Workers.Timer[i] = _rework.TryGetValue(b, out float siteSeconds) ? SiteTime(siteSeconds) : (2f + Blocks.WeightTons[b] * 0.6f) / Boost("pose") * EdgeCare(b);
     }
 
     private void FinishDelivery(int s)
@@ -785,6 +785,8 @@ public sealed partial class Simulation
         _recentPlacements.Enqueue(Tick);
         Skills?.Observe("bloc_pose");
         _rework.Remove(b);
+        if (EdgeCare(b) > 1f) Blocks.Quality[b] = (byte)(Blocks.Quality[b] * Config.Monument.Edges!.TurnQuality);
+        if (Site.CurrentCourse > Blocks.Course[b]) MeasureEdges(Blocks.Course[b]);
         if (Site.CurrentCourse > Blocks.Course[b] && !Settle(Blocks.Course[b])) Inspect(Blocks.Course[b]);
     }
 
@@ -1190,6 +1192,7 @@ public sealed partial class Simulation
         DiagnoseFlood(Diagnostics);
         DiagnoseFlaws(Diagnostics);
         DiagnoseDemands(Diagnostics);
+        DiagnoseEdges(Diagnostics);
         DiagnoseSupply(Diagnostics);
     }
 
@@ -1224,7 +1227,7 @@ public sealed partial class Simulation
         else if (SlopeAwaitsOrders) d.Add("Le changement de pente attend ton ordre (M). Aucune pierre ne monte d'ici là.");
         else if (RampAwaitsOrders) d.Add("La rampe attend ton projet : choisis sa pente et sa largeur (R).");
         else if (missing < 0 && !Site.CurrentCourseServed)
-            d.Add($"La rampe n'atteint pas encore l'assise {Plan.Courses[course].Layer + 1} : les remblayeurs l'élèvent.");
+            d.Add($"La rampe n'atteint pas encore l'assise {(Plan.Wrap is { Columns.Count: > 0 } ? Plan.Courses[course].Layer : Math.Min(Plan.Courses[course].Layer, Plan.FrontalTop(Site.RampStage))) + 1} : les remblayeurs l'élèvent.");
         if (builders == 0 && course < Plan.Courses.Count - 1) d.Add("Aucun remblayeur : la rampe ne montera plus.");
         if (waitingRubble > 0) d.Add($"Tas de gravats vide : {waitingRubble} remblayeurs {(Config.Monument.Ramp.Choices == null ? "attendent" : "piochent le plateau, bien plus lentement")} (la carrière et les galeries en fournissent).");
 

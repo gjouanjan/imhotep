@@ -1,4 +1,4 @@
-# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge et Khéops
+# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge, Khéops et Khéphren
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
 de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 270 h en temps réel à ×1 avec les réglages de départ, un peu moins d'une heure à ×280). Moteur : **Godot 4.7 + C#**.
@@ -436,6 +436,22 @@ dans la progression. En ligne de commande : `-- --monument kheops`.
 
 Cotes des couloirs d'après Petrie et les relevés modernes, arrondies. Les vrais couloirs passent 7 à 8 m à l'est du plan de coupe.
 Simplifications : étendue du rocher supposée, temple funéraire emprunté à Djéser, reines bâties en même temps que la fin du chantier.
+
+## La pyramide de Khéphren
+
+![Le chantier de Khéphren, avec Khéops achevée au nord-est](docs/captures/khephren_site.jpg)
+
+Le fils de Khéops, vers 2540 avant notre ère : base de 215,3 m, 143,5 m de haut, 30 844 blocs, la pente la plus raide de Gizeh. Lancement direct : `--monument khephren`.
+
+- **Khéops est achevée à côté**, avec ses trois pyramides de reines, à leur vraie taille et à leur vraie distance.
+- **Quatre arêtes, une seule pointe** (touche M) : à quatre hauteurs, le scribe vise les angles. Reprendre l'assise, tourner en montant, ou laisser faire. Le roi voit le résultat.
+- **Le pied du parement est en granit rose**, et la base est taillée dans la roche au nord et à l'ouest.
+- **Le roi demande** des statues d'une pierre du désert lointain, puis son temple.
+- Captures : `--prebuilt 0.7937 --aretes ouvre`, ou `--aretes Redo`, `Turn`, `Leave` (l'ordre).
+
+![La visée des arêtes](docs/captures/khephren_aretes.jpg)
+
+Sources, choix et mesures : [docs/conception/khephren.md](docs/conception/khephren.md).
 
 ## Ajouter un monument
 

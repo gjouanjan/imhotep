@@ -230,7 +230,7 @@ public partial class ConstructionHud : CanvasLayer
             _ => "repart à vide",
         };
         int served = site.RampServedCourse();
-        int goal = Math.Max(site.RampTarget, plan.Wrap != null ? plan.Courses[k].Layer + (site.CourseDelivered ? 1 : 0) : 0) + 1;
+        int goal = Math.Max(site.RampTarget, plan.Wrap is { Columns.Count: > 0 } ? plan.Courses[k].Layer + (site.CourseDelivered ? 1 : 0) : 0) + 1;
         bool noRamp = site.RampColumns == 0, removal = site.AllPlaced || site.RampRemoval;
         _ramp.Text = noRamp ? "aucune" : removal ? site.RampHasFill() ? $"démontage ({site.RampFillUnits()})" : "démontée" : $"assise {Math.Min(served + 1, goal)} sur {goal}";
         _rampGauge.Bar.Value = noRamp || removal ? 0 : Math.Min(1, (served + 1.0) / goal);

@@ -53,6 +53,7 @@ public partial class BlockRenderer : Node
         _granite = plan.MaterialKeys.ToList().FindIndex(k => k.StartsWith("granit"));
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/blocs.gdshader") };
         _material.SetShaderParameter("atlas", new Vector2(BlockArt.Columns, _bonded ? BlockArt.RowsSmooth : BlockArt.RowsPlain) * BlockArt.Pitch);
+        if (plan.Definition.Faces is { FineUnit: > 0 } fine) _material.SetShaderParameter("pente", new Vector3(fine.FineUnit, fine.Start, fine.Steep));
         _quad = MakeQuad(Iso.BlockW, Iso.BlockSpriteH);
         blocks.MarkAllDirty();
         Refresh();
@@ -273,6 +274,7 @@ public partial class BlockRenderer : Node
         if (slant > 0 && !cut)
         {
             var light = new Color(0.965f, 0.94f, 0.89f).Lerp(Colors.White, Mathf.Sqrt((layer + 1f) / _plan.Layers)).Darkened((1f - quality) * 0.05f);
+            if (_blocks.Material[id] == _granite) light *= _stoneTints[_granite];
             _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), light, BlockArt.BondedStone(bx, by, layer, true, true, 0, 0), 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
             return;
         }
@@ -285,8 +287,9 @@ public partial class BlockRenderer : Node
         }
         var tint = Colors.White.Darkened((1f - quality) * (cut ? 0.22f : 0.12f));
         if (cut && _plan.Stages.Count > 1) tint *= StageTint(course.Stage, _plan.Stages.Count);
-        tint *= _stoneTints[_blocks.Material[id]];
-        int cell = _blocks.Material[id] == _granite ? BlockArt.GraniteBeam(bx, by, layer) : BlockArt.BondedStone(bx, by, layer, _blocks.Casing[id], false, cut ? 0 : dx, dy);
+        bool granite = _blocks.Material[id] == _granite;
+        if (!granite) tint *= _stoneTints[_blocks.Material[id]]; // la pierre brute de granit est déjà dessinée rose
+        int cell = granite ? BlockArt.GraniteBeam(bx, by, layer) : BlockArt.BondedStone(bx, by, layer, _blocks.Casing[id], false, cut ? 0 : dx, dy);
         _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, cut ? 2 : InShade(bx, by, layer) ? 1 : 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
     }
 
@@ -297,17 +300,17 @@ public partial class BlockRenderer : Node
     private int Slant(FacesDef faces, Course c, int bx, int by)
     {
         if (c.Stage != _plan.Stages.Count - 1) return 0;
-        int phase = faces.Recess(c.Layer) % FacesDef.Unit, slope = faces.Slope(c.Layer);
+        int phase = faces.Recess(c.Layer) % faces.Grain, slope = faces.Slope(c.Layer);
         bool Cut(int x, int y) => _plan.BlockIdAt(x, y, c.Layer) is var o && o >= 0 && IsCut(o);
         int Side(int at, int from, int to, Func<int, bool> cut)
         {
             if (at == to - 1 && cut(at)) return 1;
             if (at == from && cut(at)) return 3;
-            if (phase + slope <= FacesDef.Unit) return 0;
+            if (phase + slope <= faces.Grain) return 0;
             return at == to - 2 && cut(to - 1) ? 2 : at == from + 1 && cut(from) ? 4 : 0;
         }
         int x = bx == _cutColumn - 1 ? 0 : Side(bx, c.X0, c.X1, k => Cut(k, by)), y = Side(by, c.Y0, c.Y1, k => Cut(bx, k));
-        return x + y == 0 ? 0 : x + 5 * y + 25 * phase + 225 * (slope - 1);
+        return x + y == 0 ? 0 : faces.FineUnit > 0 ? x + 5 * y + 25 * c.Layer : x + 5 * y + 25 * phase + 225 * (slope - 1);
     }
 
     /// <summary>Le plan a changé en cours de chantier : tout se redessine.</summary>

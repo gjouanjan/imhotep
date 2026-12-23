@@ -328,7 +328,7 @@ public partial class ProfileView : SectionView
             float a = smooth ? _half * (1 - z0 / _top) : w, b = smooth ? _half * (1 - z1 / _top) : w;
             if (plan.Definition.Faces is { } faces)
             {
-                float Out(int k) => Math.Max(0.01f, _half - faces.Recess(k) / (float)FacesDef.Unit * _def.BlockMeters);
+                float Out(int k) => Math.Max(0.01f, _half - faces.Recess(k) / (float)faces.Grain * _def.BlockMeters);
                 (a, b) = smooth ? (Out(c), Out(c + 1)) : (_half - faces.Inset(c) * _def.BlockMeters, _half - faces.Inset(c) * _def.BlockMeters);
             }
             uint h = (uint)(c * 2654435761u) >> 8;

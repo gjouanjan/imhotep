@@ -193,7 +193,7 @@ public partial class SlopeGhost : Node2D
         Vector2 At(float dx, float dy, float layer) => FlawMarks.At(cx + dx, cy + dy, layer);
         _lines.Clear();
         _names.Clear();
-        float w = half - f.RecessAt((int)from, f.Bend) / (float)FacesDef.Unit;
+        float w = half - f.RecessAt((int)from, f.Bend) / (float)f.Grain;
         Area = new Rect2(At(-half, -half, 0), Vector2.Zero).Expand(At(half, -half, 0)).Expand(At(half, half, 0)).Expand(At(-half, half, 0));
         foreach (var (bend, ink) in new[] { (0, KeepInk), (f.Bend, SoftInk) })
         {

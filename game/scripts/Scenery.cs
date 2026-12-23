@@ -12,6 +12,7 @@ namespace Imhotep.Game;
 public partial class Scenery : Node
 {
     private Simulation.Simulation _sim = null!;
+    private RockTerrace? _rock;
     private Node2D _entities = null!, _sky = null!, _deep = null!;
     private readonly List<Sprite2D> _all = new();
     private readonly List<Loop> _loops = new();
@@ -51,13 +52,14 @@ public partial class Scenery : Node
             _underground = value;
             foreach (var s in _all) s.Visible = !value;
             _still.Visible = !value;
+            if (_rock != null) _rock.Visible = !value;
             _sky.Visible = !value;
             _deep.Visible = value;
         }
     }
 
     /// <summary>Opacité des oiseaux, qui passent au-dessus de tout, et des abords : la coupe ne garde que le monument.</summary>
-    public float Sky { set => _sky.Modulate = _still.Modulate = new Color(1, 1, 1, value); }
+    public float Sky { set { _sky.Modulate = _still.Modulate = new Color(1, 1, 1, value); if (_rock != null) _rock.Modulate = _still.Modulate; } }
 
     public void Init(Simulation.Simulation sim, Node2D entities, Surroundings? around = null)
     {
@@ -72,6 +74,7 @@ public partial class Scenery : Node
         AddChild(_deep);
         Camp();
         Quarry();
+        Terrace();
         Props();
         Districts();
         if (_around != null) { QuayLife(); Fields(); }
@@ -226,6 +229,23 @@ public partial class Scenery : Node
             else if (n % 3 == 1) Still($"stock_limestone_1x1_lvl{1 + n % 4}", x, y + 0.5f);
             else Still(n % 2 == 0 ? "rock_large" : "rock_medium", x, y + 0.5f);
         }
+    }
+
+    /// <summary>La paroi laissée au nord et à l'ouest par la taille du plateau, et des éclats à son pied.</summary>
+    private void Terrace()
+    {
+        if (_sim.Config.Monument.Groundwork?.Terrace is not { } t) return;
+        int x0 = _sim.Plan.TileX0 - t.Gap, y0 = _sim.Plan.TileY0 - t.Gap, east = 0, south = 0;
+        while (At(x0 + 1 + east, y0) == Terrain.Rock) east++;
+        while (At(x0, y0 + 1 + south) == Terrain.Rock) south++;
+        _rock = new RockTerrace();
+        _rock.Init(x0, y0, east, south);
+        _entities.AddChild(_rock);
+        // Rien ne pousse sur la paroi ; quelques éclats sont restés à son pied.
+        for (int k = -2; k <= east; k++) for (int d = -2; d <= 0; d++) _taken.Add((x0 + k, y0 + d));
+        for (int k = -2; k <= south; k++) for (int d = -2; d <= 0; d++) _taken.Add((x0 + d, y0 + k));
+        for (int k = 1; k < east; k++) if (Hash(x0 + k, 11) % 3 == 0) Still(Hash(k, 12) % 2 == 0 ? "quarry_1x1_rubble" : "rock_medium", x0 + k + 0.5f, y0 + 1.5f);
+        for (int k = 2; k < south; k += 3) Still("rock_medium", x0 + 1.5f, y0 + k + 0.5f);
     }
 
     private void Props()
