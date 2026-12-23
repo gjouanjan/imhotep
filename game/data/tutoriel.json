@@ -1,0 +1,197 @@
+{
+  // Tutoriel et guide du joueur. Les textes se changent ici ; « cible », « si », « ouvre », « regarde » et les identifiants
+  // des tâches sont des noms connus des scènes (Tutorial.Mark, Main.Guide.cs, TombScene.Guide.cs).
+  // Images : game/assets/tutoriel, produites par outils/tutoriel/images.py.
+  // Métiers : « bref » dans la visite, « role » et « quand » dans le guide et au survol des effectifs. Image : metier_NOM.png.
+  "metiers": {
+    "carrier": { "nom": "Carriers", "bref": "Extraient et taillent la pierre",
+      "role": "Extraient et taillent les blocs du cœur. Leurs éclats fournissent les gravats de la rampe.", "quand": "Ajoutes-en quand l'entrepôt se vide." },
+    "haleur": { "nom": "Haleurs", "bref": "Tirent les traîneaux",
+      "role": "Tirent les traîneaux de la carrière et du quai jusqu'à l'entrepôt, puis en haut de la rampe.", "quand": "Ajoutes-en quand les blocs s'entassent en carrière ou au quai." },
+    "macon": { "nom": "Maçons", "bref": "Posent et ajustent les blocs",
+      "role": "Nivellent la roche, puis mettent chaque bloc en place, l'ajustent et le finissent. Ce sont eux aussi qui reprennent une malfaçon.", "quand": "Ajoutes-en quand des blocs livrés attendent d'être posés." },
+    "remblayeur": { "nom": "Remblayeurs", "bref": "Dégagent le sable, élèvent la rampe",
+      "role": "Dégagent le sable avant la première pierre. Portent les gravats qui élèvent la rampe, puis la démontent. Sans eux, le monument ne monte plus.", "quand": "Ajoutes-en quand la rampe n'atteint pas l'assise à poser." },
+    "terrassier": { "nom": "Terrassiers", "bref": "Creusent sous terre",
+      "role": "Creusent les puits, les galeries et les chambres dans la roche. À Djéser, la première pierre attend leur grand puits et son caveau. Leurs déblais grossissent le tas de gravats.", "quand": "Ajoutes-en au début, pour ouvrir le puits. Leur travail fini, envoie-les dans un autre métier." },
+    "boulanger": { "nom": "Boulangers et brasseurs", "bref": "Font le pain et la bière",
+      "role": "Changent le grain en pain et en bière. Leur effectif se règle dans l'onglet Logistique.", "quand": "Ajoutes-en quand les rations viennent à manquer." },
+    "batelier": { "nom": "Bateliers", "bref": "Rapportent la pierre de Tourah",
+      "role": "Des haleurs embarqués pour quatre mois : ils rapportent le calcaire blanc de Tourah, puis reprennent la corde.", "quand": "Leur nombre dépend des bateaux que tu envoies à la crue." },
+    "reserve": { "nom": "Réserve", "bref": "Attendent un poste",
+      "role": "Les hommes sans poste, au camp. Tu y prends des bras pour un métier, ou pour mener un essai.", "quand": "Une grande réserve, ce sont des bouches nourries sans travail." },
+    "creuseur": { "nom": "Terrassiers", "bref": "Creusent la roche",
+      "role": "Ouvrent les couloirs et les salles dans la montagne, coup après coup.", "quand": "Ajoutes-en au début. Peu d'hommes tiennent devant un front étroit." },
+    "porteur": { "nom": "Porteurs de déblais", "bref": "Sortent les gravats",
+      "role": "Remontent au panier la roche abattue. Une salle encombrée ne peut pas être finie.", "quand": "Ajoutes-en quand les déblais s'accumulent." },
+    "tailleur": { "nom": "Tailleurs de parois", "bref": "Dressent murs et piliers",
+      "role": "Rendent droits et lisses les parois, les plafonds et les piliers laissés par les terrassiers.", "quand": "Ajoutes-en dès que les premières salles sont creusées." },
+    "platrier": { "nom": "Plâtriers", "bref": "Posent l'enduit",
+      "role": "Couvrent les parois dressées d'un enduit clair, prêt à recevoir le décor.", "quand": "Ils s'arrêtent si le plâtre manque au dépôt." },
+    "peintre": { "nom": "Dessinateurs et peintres", "bref": "Dessinent et peignent",
+      "role": "Tracent les figures sur l'enduit, puis les mettent en couleurs.", "quand": "Ils s'arrêtent si les pigments manquent au dépôt." },
+    "contremaitre": { "nom": "Le contremaître", "bref": "Répartit les hommes",
+      "role": "Il répartit l'équipe à ta place tant que sa case est cochée, dans l'onglet Ouvriers.", "quand": "Dès que tu changes un effectif, tu prends la main." }
+  },
+
+  "visites": {
+    "carte": [
+      { "id": "accueil", "titre": "Bienvenue en Égypte", "image": "role", "bouton": "Montre-moi",
+        "texte": "Je suis Imhotep, bâtisseur du roi Djéser. Ton rôle : **élever les monuments d'Égypte, l'un après l'autre**. Tu ne poses pas les pierres toi-même. Tu décides, les équipes exécutent." },
+      { "id": "fiche", "titre": "Le monument à bâtir", "cible": "fiche",
+        "texte": "Ce rouleau présente le site choisi sur la carte. La campagne commence ici, à **Saqqarah**, avec la pyramide à degrés. Chaque monument achevé ouvre les suivants et rend ses couleurs à sa région." },
+      { "id": "ouvrir", "titre": "À toi de jouer", "cible": "ouvrir", "bouton": "Compris",
+        "texte": "Clique sur ce bouton pour entrer sur le chantier. Tu pourras revenir à la carte quand tu veux : le chantier est enregistré." }
+    ],
+    "vallee": [
+      { "id": "accueil", "titre": "La Vallée des Rois", "image": "tombe",
+        "texte": "Ici, on ne monte pas des pierres : **on creuse la roche**. Dix tombes royales se construisent, dans l'ordre des règnes." },
+      { "id": "choisir", "titre": "Choisis une tombe", "cible": "regnes", "bouton": "Compris",
+        "texte": "Clique sur un règne de cette frise, ou sur une tombe dans la vallée. Sa fiche s'ouvre à gauche, avec le bouton **Ouvrir le chantier** si elle est accessible." }
+    ],
+    "pyramide": [
+      { "id": "but", "titre": "Te voilà sur le chantier", "image": "pierre", "bouton": "Suis-moi", "regarde": "monument", "zoom": 0.4,
+        "texte": "Ton but : **poser toutes les pierres du monument, assise après assise**. Les hommes travaillent seuls ; toi, tu les répartis, tu les nourris et tu tranches quand il faut décider. Le temps est arrêté, prenons deux minutes." },
+      { "id": "vue", "titre": "Regarde autour de toi",
+        "texte": "Déplace la vue avec **Z Q S D**, les flèches ou le clic du milieu. Approche et recule avec la **molette**.",
+        "taches": [ { "id": "deplacer", "texte": "Déplacer la vue" }, { "id": "zoomer", "texte": "Approcher ou reculer" } ] },
+      { "id": "carriere", "titre": "1. La carrière", "regarde": "carriere", "zoom": 0.9,
+        "texte": "Tout part d'ici. Les **carriers** extraient les blocs du cœur, puis les **haleurs** les tirent en traîneau jusqu'à l'entrepôt. Les éclats de taille servent à bâtir la rampe." },
+      { "id": "quai", "titre": "2. Le quai du Nil", "regarde": "quai", "zoom": 0.6,
+        "texte": "La pierre du parement, blanche et fine, ne vient pas de Saqqarah. Elle arrive **par bateau** et attend au quai qu'un traîneau l'emporte.", "si": "parement_par_bateau" },
+      { "id": "pose", "titre": "3. Le monument", "regarde": "monument", "zoom": 0.4,
+        "texte": "Avant la première pierre, il faut **préparer le terrain** : les remblayeurs dégagent le sable, les maçons nivellent la roche. Ensuite les traîneaux montent par la **rampe**, et les maçons posent assise après assise." },
+      { "id": "stocks", "titre": "Tes réserves", "cible": "stocks",
+        "texte": "Grain, pain, bière, pierres en attente, ouvriers au travail. Des hommes mal nourris travaillent moins vite. **Laisse la souris sur un chiffre** pour savoir ce qu'il compte." },
+      { "id": "defi", "titre": "Que faire ? Regarde ici", "cible": "defi", "ouvre": "construction",
+        "texte": "C'est la case la plus utile de l'écran. **Quand le chantier ralentit, elle dit pourquoi** : il manque des haleurs, l'entrepôt est plein, la rampe est trop basse… En cas de doute, commence toujours par là." },
+      { "id": "ouvriers", "titre": "Répartis tes hommes", "cible": "onglet:ouvriers",
+        "texte": "Ouvre l'onglet **Ouvriers**.",
+        "taches": [ { "id": "page:ouvriers", "texte": "Ouvrir l'onglet Ouvriers" } ] },
+      { "id": "metiers", "titre": "Qui fait quoi", "metiers": ["carrier", "haleur", "macon", "remblayeur", "terrassier"],
+        "texte": "Cinq métiers se partagent le chantier. Pour en savoir plus, **clique sur un homme** au travail, ou sur un portrait de l'onglet Ouvriers." },
+      { "id": "equipes", "titre": "Un homme de plus, au bon poste", "cible": "panneau", "ouvre": "ouvriers", "si": "reserve",
+        "texte": "Chaque ligne est un métier. Les boutons **+** et **−** prennent ou rendent des hommes à la **réserve**. Essaie : donne des bras aux haleurs, ce sont eux qui manquent le plus souvent.",
+        "taches": [ { "id": "affectation", "texte": "Changer l'effectif d'un métier" } ] },
+      { "id": "crue", "titre": "Ta première décision", "cible": "crue", "ouvre": "crue", "si": "crue_attend",
+        "texte": "Le Nil monte : c'est le moment d'aller chercher la pierre blanche. **Chaque bateau rapporte des pierres, mais emmène quarante haleurs pour quatre mois.** Compare ce qu'il manque au projet et les bras que le voyage te prend. Il n'y a pas de réponse parfaite.",
+        "taches": [ { "id": "crue_decidee", "texte": "Envoyer les bateaux" } ] },
+      { "id": "temps", "titre": "Lance le temps", "cible": "vitesses",
+        "texte": "×1 est le **temps réel** : à ce rythme, le chantier durerait des jours. Remets en marche, puis accélère. Touches **1 à 7**, **Espace** pour la pause. Le jeu ralentit seul quand il a besoin de toi.",
+        "taches": [ { "id": "vite", "texte": "Passer à ×14 ou plus" } ] },
+      { "id": "fin", "titre": "Au travail !", "bouton": "Je prends le chantier",
+        "texte": "Bientôt, le chantier te demandera d'autres décisions : je serai là la première fois. D'ici là, surveille la case **Défi**. Tout ce que je t'ai montré se relit avec la touche **H**, dans le guide du bâtisseur." }
+    ],
+    "tombe": [
+      { "id": "but", "titre": "Une tombe se creuse", "image": "tombe", "bouton": "Suis-moi",
+        "texte": "Ton but : **creuser chaque salle, la décorer, puis y conduire le roi**. Les terrassiers taillent, les porteurs sortent les déblais, puis viennent les dresseurs, les plâtriers et les peintres. Le temps est arrêté, prenons une minute." },
+      { "id": "vue", "titre": "Regarde autour de toi",
+        "texte": "Déplace la vue avec **Z Q S D**, les flèches ou le clic du milieu. Approche et recule avec la **molette**. **C** montre toute la tombe.",
+        "taches": [ { "id": "deplacer", "texte": "Déplacer la vue" }, { "id": "zoomer", "texte": "Approcher ou reculer" } ] },
+      { "id": "stocks", "titre": "Tes réserves", "cible": "stocks",
+        "texte": "Le grain est le salaire de l'équipe. L'**huile** éclaire les galeries, le **plâtre** et les **pigments** servent au décor. Sans huile, le travail tourne au tiers de son rythme." },
+      { "id": "defi", "titre": "Que faire ? Regarde ici", "cible": "defi", "ouvre": "construction",
+        "texte": "**Quand le travail ralentit, cette case dit pourquoi** : déblais qui s'accumulent, huile qui baisse, roche trop dure… En cas de doute, commence toujours par là." },
+      { "id": "salles", "titre": "Le plan des salles", "cible": "panneau", "ouvre": "salles",
+        "texte": "L'onglet **Salles** donne l'état de chaque pièce. Clique sur l'une d'elles pour y aller." },
+      { "id": "metiers", "titre": "Qui fait quoi", "metiers": ["creuseur", "porteur", "tailleur", "platrier", "peintre"],
+        "texte": "Cinq métiers se suivent dans chaque salle, dans cet ordre. **Clique sur un portrait**, dans l'onglet Ouvriers, pour en savoir plus." },
+      { "id": "ouvriers", "titre": "Les équipes", "cible": "panneau", "ouvre": "ouvriers",
+        "texte": "Au début, **le contremaître répartit les hommes** pour toi. Dès que tu touches à un métier, tu prends la main. Recoche la case pour la lui rendre." },
+      { "id": "temps", "titre": "Lance le temps", "cible": "vitesses", "ouvre": "construction",
+        "texte": "×1 est le **temps réel**. Remets en marche, puis accélère : touches **1 à 4**, **Espace** pour la pause.",
+        "taches": [ { "id": "vite", "texte": "Passer à ×14 ou plus" } ] },
+      { "id": "fin", "titre": "Au travail !", "bouton": "Je prends le chantier",
+        "texte": "Surveille la case **Défi** et les réserves d'huile. Tout ceci se relit avec la touche **H**, dans le guide du bâtisseur." }
+    ]
+  },
+
+  "conseils": {
+    "pyramide": [
+      { "id": "crue", "si": "crue_ouverte", "titre": "La crue", "cible": "crue", "bouton": "Compris",
+        "texte": "**Chaque bateau rapporte des pierres blanches, mais emmène quarante haleurs pour quatre mois.** La pierre livrée doit durer jusqu'à la crue suivante." },
+      { "id": "rampe", "si": "rampe_ouverte", "titre": "Dessine ta rampe", "cible": "rampe", "bouton": "Compris",
+        "texte": "**Raide**, elle est vite bâtie, mais il faut plus d'hommes par pierre et un traîneau peut dévaler. **Douce**, elle est sûre, mais demande bien plus de gravats. Compare les projets : le tracé apparaît sur le terrain." },
+      { "id": "malfacon", "si": "malfacon_ouverte", "titre": "Un défaut dans le mur", "cible": "malfacon", "bouton": "Compris",
+        "texte": "Un coin s'enfonce. **Refaire** coûte du temps, **caler** en coûte moins, **se taire** ne coûte rien tout de suite. Regarde combien d'assises doivent encore peser dessus avant de choisir." },
+      { "id": "essai", "si": "savoir_manque", "titre": "Il manque un savoir-faire", "cible": "onglet:connaissances", "bouton": "Compris",
+        "texte": "La suite demande une technique que tes équipes ne maîtrisent pas. Ouvre **Connaissances** (K) et lance un **essai**. Il peut échouer, mais on y apprend toujours quelque chose." },
+      { "id": "projet", "si": "nouveau_projet", "titre": "Le roi voit plus grand", "cible": "panneau", "bouton": "Compris",
+        "texte": "Le monument va grandir **par-dessus** ce que tu viens de bâtir. La rampe est démontée, puis tu en dessineras une nouvelle. C'est normal : rien n'est perdu." },
+      { "id": "acheve", "si": "acheve", "titre": "Monument achevé !", "cible": "outil:carte", "bouton": "Merci",
+        "texte": "Ton nom restera. Retourne à la **carte d'Égypte** avec ce bouton pour ouvrir le chantier suivant. Son histoire t'attend dans l'onglet **Savoir historique**." }
+    ],
+    "tombe": [
+      { "id": "huile", "si": "huile_basse", "titre": "L'huile baisse", "cible": "stocks", "bouton": "Compris",
+        "texte": "Moins d'hommes sous terre en brûlent moins. La prochaine **livraison** en apporte : son compte à rebours est dans l'onglet Construction." },
+      { "id": "acheve", "si": "acheve", "titre": "Tombe achevée !", "cible": "outil:carte", "bouton": "Merci",
+        "texte": "Le roi repose en paix. Retourne à la carte ou à la vallée (**V**) pour ouvrir le chantier suivant." }
+    ]
+  },
+
+  "objectifs": {
+    "djeser": [
+      { "id": "crue_decidee", "texte": "Envoyer les bateaux à Tourah" },
+      { "id": "terrain_pret", "texte": "Dégager et niveler le terrain" },
+      { "id": "caveau_bati", "texte": "Creuser le grand puits et bâtir le caveau" },
+      { "id": "pierre", "texte": "Poser la première pierre" },
+      { "id": "assise", "texte": "Finir la première assise" },
+      { "id": "rampe_dessinee", "texte": "Dessiner ta première rampe" },
+      { "id": "nouveau_projet", "texte": "Achever le mastaba" }
+    ]
+  },
+
+  "guide": [
+    { "id": "role", "titre": "Ton rôle", "image": "role",
+      "texte": "Tu diriges les grands chantiers d'Égypte. Les équipes extraient, tirent et posent les pierres seules. À toi de **répartir les hommes**, de **les nourrir** et de **prendre les décisions** que le chantier attend.\n\nUn monument est achevé quand sa dernière pierre est posée et que sa rampe a disparu. Il ouvre alors les suivants sur la carte." },
+    { "id": "ecran", "titre": "L'écran du chantier", "image": "ecran",
+      "texte": "Laisse la souris sur un élément pour lire son aide.",
+      "reperes": [
+        { "x": 0.2, "y": 0.075, "texte": "Réserves de vivres, de pierres et d'hommes" },
+        { "x": 0.84, "y": 0.075, "texte": "Pause et vitesses" },
+        { "x": 0.092, "y": 0.42, "texte": "Onglets : pages du bas, rampe, savoirs, mini-jeux" },
+        { "x": 0.845, "y": 0.17, "texte": "Mini-carte : clique pour t'y rendre" },
+        { "x": 0.3, "y": 0.8, "texte": "Avancement et effectifs" },
+        { "x": 0.86, "y": 0.92, "texte": "Défi : ce qui freine le chantier" }
+      ] },
+    { "id": "pierre", "titre": "Le trajet d'une pierre", "image": "pierre",
+      "texte": "**Carrière** : les carriers extraient les blocs du cœur.\n**Quai** : le parement de Tourah arrive par bateau.\n**Transport** : les haleurs tirent les traîneaux vers l'entrepôt, puis sur la rampe.\n**Pose** : les maçons ajustent chaque bloc.\n\nUn seul maillon trop faible ralentit tout. Clique sur un bloc pour suivre son voyage." },
+    { "id": "metiers", "titre": "Les métiers", "metiers": ["carrier", "haleur", "macon", "remblayeur", "terrassier", "batelier", "boulanger", "reserve"] },
+    { "id": "equipes", "titre": "Les équipes", "image": "equipes",
+      "texte": "Onglet **Ouvriers**. Les hommes en trop attendent en réserve. À Djéser, cinq équipes se relaient : des hommes sans repos ralentissent, cassent des cordes, puis se blessent.",
+      "reperes": [
+        { "x": 0.165, "y": 0.9, "texte": "Un métier par ligne, + et − pour l'effectif" },
+        { "x": 0.605, "y": 0.955, "texte": "Hommes en réserve" },
+        { "x": 0.655, "y": 0.815, "texte": "Équipes au repos et fatigue" }
+      ] },
+    { "id": "vivres", "titre": "Nourrir le chantier", "image": "vivres",
+      "texte": "Le grain arrive au début de chaque mois. Les **boulangers et brasseurs** en font du pain et de la bière. Dans l'onglet **Logistique**, règle leur nombre et la taille des rations.\n\nDes hommes mal nourris travaillent moins vite. Une mauvaise crue donne une mauvaise récolte, donc moins de grain l'année suivante." },
+    { "id": "crue", "titre": "La crue et les bateaux", "image": "crue",
+      "texte": "Touche **N**, ou onglet Logistique. À Djéser, le calcaire fin arrive surtout pendant les quatre mois de crue. **Plus de bateaux, plus de pierres, mais moins de haleurs sur la piste.** La pierre entassée au quai doit durer jusqu'à l'année suivante." },
+    { "id": "rampe", "titre": "La rampe", "image": "rampe",
+      "texte": "Touche **R**. À Djéser, tu dessines une rampe avant chaque agrandissement. Au premier panier versé, le choix est définitif.",
+      "reperes": [
+        { "x": 0.668, "y": 0.217, "texte": "Raide : vite bâtie, mais dure à monter" },
+        { "x": 0.668, "y": 0.263, "texte": "Large : plus solide, plus de gravats" },
+        { "x": 0.668, "y": 0.46, "texte": "Ce qui arrive si une corde cède" },
+        { "x": 0.668, "y": 0.56, "texte": "L'avis du contremaître" }
+      ] },
+    { "id": "malfacon", "titre": "Les malfaçons", "image": "malfacon",
+      "texte": "Touche **M** quand une assise s'enfonce. **Démonter et refaire** est sûr et lent. **Caler au mortier** va plus vite, le défaut reste. **Se taire** ne coûte rien, jusqu'au jour où le poids fend le mur.\n\nSi tu tardes, le contremaître décide à ta place." },
+    { "id": "savoirs", "titre": "Apprendre et essayer", "image": "savoirs",
+      "texte": "Touche **K**. Le chantier apprend en travaillant, ou en menant un **essai** avec des hommes de la réserve. Certaines étapes demandent un savoir-faire : sans essai, les équipes tâtonnent et perdent du temps.\n\nTouche **T** : l'atelier du tailleur, un mini-jeu facultatif. Touche **P** : le panthéon du savoir, l'histoire vraie des monuments." },
+    { "id": "tombe", "titre": "Creuser une tombe", "image": "tombe",
+      "texte": "Dans la Vallée des Rois, on creuse au lieu d'empiler. Les déblais sortent au panier, puis les parois sont dressées, plâtrées et peintes.\n\nVeille à l'**huile** des lampes et au **grain**, qui sert de salaire. Le contremaître peut répartir les hommes à ta place." },
+    { "id": "metiers_tombe", "titre": "Les métiers de la tombe", "metiers": ["creuseur", "porteur", "tailleur", "platrier", "peintre", "contremaitre"] },
+    { "id": "carte", "titre": "La carte et les parties", "image": "carte",
+      "texte": "Touche **M** : retour à la carte, le chantier est enregistré. Le jeu sauvegarde aussi tout seul toutes les deux minutes.",
+      "reperes": [
+        { "x": 0.268, "y": 0.12, "texte": "Site choisi et ses monuments" },
+        { "x": 0.238, "y": 0.707, "texte": "Entrer sur le chantier" },
+        { "x": 0.835, "y": 0.22, "texte": "Aller à une région" },
+        { "x": 0.103, "y": 0.92, "texte": "Avancement par époque" }
+      ] },
+    { "id": "touches", "titre": "Toutes les touches", "image": "travail",
+      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide" }
+  ]
+}

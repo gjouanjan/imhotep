@@ -63,6 +63,7 @@ public partial class ValleyScene : Node2D
         _knowledge.Init(new KnowledgeBrowser(on => { _camera.UserControl = on; SetProcessUnhandledInput(on); }), args);
         AddChild(_knowledge);
         _knowledge.HideHud(); // le menu a son propre bouton
+        Tutorial.On(this, new TutorialScene { Tour = "vallee", Camera = _camera, Covered = () => _knowledge.Reading }, args);
 
         if (args.TryGetValue("select", out var id)) Select(_map.Tombs.FindIndex(t => t.Id == id), true);
         if (args.TryGetValue("zoom", out var z)) _camera.TargetZoom = float.Parse(z, CultureInfo.InvariantCulture);
@@ -112,6 +113,7 @@ public partial class ValleyScene : Node2D
         Button(menu, "Carte d'Égypte (M)", () => CampaignSession.ReturnToMap(GetTree()));
         Button(menu, "Menu principal", () => CampaignSession.ReturnHome(GetTree()));
         Button(menu, "Panthéon du savoir (P)", () => _knowledge.OpenPantheon());
+        Button(menu, "Guide du bâtisseur (H)", () => GuideScreen.Open(GetTree()));
         Button(menu, "Toute la vallée", Overview);
         Button(menu, "Plans souterrains (T)", () => _plans.Visible = !_plans.Visible);
 
@@ -143,7 +145,7 @@ public partial class ValleyScene : Node2D
         tab.AddChild(title);
         var bar = new PanelContainer { CustomMinimumSize = new Vector2(0, 104) };
         bar.AddThemeStyleboxOverride("panel", MapStyle.Framed("frise", 28, 16, 30, 16, 14, tiled: false));
-        stack.AddChild(bar);
+        stack.AddChild(Tutorial.Mark(bar, "regnes"));
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 0);
         bar.AddChild(row);

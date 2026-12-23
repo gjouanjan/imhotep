@@ -38,7 +38,7 @@ public partial class FlawScreen : CanvasLayer
             OffsetLeft = -TombUi.Edge, OffsetRight = -TombUi.Edge, OffsetTop = TopBar.Height + 14, Visible = false,
         };
         _panel.AddThemeStyleboxOverride("panel", WoodStyle.Panel(true, 18));
-        frame.AddChild(_panel);
+        frame.AddChild(Tutorial.Mark(_panel, "malfacon"));
         var box = new VBoxContainer { CustomMinimumSize = new Vector2(Wide, 0) };
         box.AddThemeConstantOverride("separation", 9);
         _panel.AddChild(box);

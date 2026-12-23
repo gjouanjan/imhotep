@@ -31,6 +31,7 @@ public partial class SiteDock : VBoxContainer
         (GrowHorizontal, GrowVertical) = (GrowDirection.Both, GrowDirection.Begin);
         MouseFilter = MouseFilterEnum.Ignore;
         AddThemeConstantOverride("separation", -4);
+        Tutorial.Mark(this, "panneau");
 
         var head = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore, ZIndex = 1 };
         head.AddThemeConstantOverride("separation", 0);
@@ -65,6 +66,7 @@ public partial class SiteDock : VBoxContainer
         var box = new PanelContainer { CustomMinimumSize = new Vector2(220, 0), MouseFilter = MouseFilterEnum.Stop };
         box.AddThemeStyleboxOverride("panel", WoodStyle.Pill(12, 6));
         _body.AddChild(box);
+        Tutorial.Mark(box, "defi");
         var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
         lines.AddThemeConstantOverride("separation", 4);
         box.AddChild(lines);
@@ -209,7 +211,12 @@ public partial class SiteDock : VBoxContainer
             var row = new HBoxContainer { TooltipText = name, MouseFilter = MouseFilterEnum.Stop };
             row.AddThemeConstantOverride("separation", 6);
             parent.AddChild(row);
-            TombUi.Face(row, role, 28, 23);
+            // Survol : à quoi sert ce métier. Clic : sa fiche, dans le guide.
+            var face = TombUi.Face(row, role, 28, 23).GetParent<Control>();
+            bool tomb = parent.GetTree()?.CurrentScene is TombScene;
+            var trade = Tutorial.Book.Trades[Tutorial.TradeOf(role, tomb)];
+            (face.TooltipText, face.MouseDefaultCursorShape) = ($"{trade.Name}\n{trade.Purpose}\n{trade.When}\nClic : tous les métiers", CursorShape.PointingHand);
+            face.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) GuideScreen.Open(face.GetTree(), tomb ? "metiers_tombe" : "metiers"); };
             if (named) { var l = TombUi.Label(row, 15, name); l.CustomMinimumSize = new Vector2(96, 0); l.ClipText = true; }
             TombUi.Step(row, "−", $"{name} : un de moins", () => set(_shown - 1));
             _slider = new HSlider { MinValue = 0, Step = 1, CustomMinimumSize = new Vector2(named ? 56 : 84, 24), SizeFlagsHorizontal = SizeFlags.ExpandFill, SizeFlagsVertical = SizeFlags.ShrinkCenter, FocusMode = FocusModeEnum.None, TooltipText = name, Scrollable = false };

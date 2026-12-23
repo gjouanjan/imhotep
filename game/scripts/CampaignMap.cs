@@ -108,6 +108,7 @@ public partial class CampaignMap : Node2D
         AddChild(_knowledge);
         Loading.At(1);
         _knowledge.HideHud(); // la carte a son propre bouton
+        Tutorial.On(this, new TutorialScene { Tour = "carte", Camera = Camera, Covered = () => _knowledge.Reading }, args);
 
         string? justCompleted = CampaignSession.JustCompleted;
         CampaignSession.JustCompleted = null;

@@ -96,8 +96,8 @@ public partial class KnowledgeLayer : CanvasLayer
 
     /// <summary>Captures sans interface : pas d'annonce.</summary>
     public void HideHud() => _quiet = true;
-    /// <summary>Un livre couvre l'écran : contexte du monument ou panthéon.</summary>
-    public bool Reading => _briefing != null || _pantheon.Visible;
+    /// <summary>Un livre couvre l'écran : contexte du monument, récit ou panthéon.</summary>
+    public bool Reading => _briefing != null || _story != null || _pantheon.Visible;
     private bool _quiet;
 
     private void ShowBriefing(string monumentId)

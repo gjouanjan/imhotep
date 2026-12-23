@@ -24,6 +24,7 @@ public partial class HomeScreen : Control
     private Texture2D _art = null!, _chosen = null!;
     private readonly List<(Button Button, string Hint)> _entries = new();
     private Label _hint = null!;
+    private Button _guide = null!;
     private Control? _panel;
     private KnowledgeLayer _knowledge = null!;
     private float _scale = 1;
@@ -54,6 +55,10 @@ public partial class HomeScreen : Control
         _hint.AddThemeColorOverride("font_color", new Color("fff1d0"));
         _hint.AddThemeColorOverride("font_outline_color", new Color("3a2210"));
         AddChild(_hint);
+        _guide = WoodStyle.Carve(new Button { Text = "Comment jouer ? (H)", FocusMode = FocusModeEnum.None }, true, 18, 9);
+        _guide.AddThemeFontOverride("font", WoodStyle.Plain("Titre"));
+        _guide.Pressed += () => GuideScreen.Open(GetTree());
+        AddChild(_guide);
 
         MakeBirds();
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
@@ -115,6 +120,9 @@ public partial class HomeScreen : Control
         _hint.Size = new Vector2(RowWidth + 260, 32) * _scale;
         _hint.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(19 * _scale));
         _hint.AddThemeConstantOverride("outline_size", Mathf.RoundToInt(7 * _scale));
+        _guide.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(21 * _scale));
+        _guide.Size = new Vector2(236, 46) * _scale;
+        _guide.Position = new Vector2(Math.Min(At(1600, 0).X, Size.X) - 262 * _scale, 24 * _scale); // jamais hors de la fenêtre
         QueueRedraw();
     }
 
@@ -310,6 +318,7 @@ public partial class HomeScreen : Control
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.H } && _panel == null) { GuideScreen.Open(GetTree()); return; }
         if (e is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } || _panel == null) return;
         ClosePanel();
         GetViewport().SetInputAsHandled();
