@@ -46,6 +46,10 @@ public sealed record Judgement
     [JsonPropertyName("coudee"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Bent { get; init; }
     [JsonPropertyName("tassements"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Settlings { get; init; }
 
+    /// <summary>Réponses aux demandes du roi : une ligne par demande, « nom|résultat|1 si le roi s'en réjouit ». Puis ce qu'il en dit.</summary>
+    [JsonPropertyName("demandes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Demands { get; init; }
+    [JsonPropertyName("parole"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? KingOnDemands { get; init; }
+
     /// <summary>En dessous de cette qualité, une pierre porte la marque d'un accident : la taille seule ne descend jamais si bas.</summary>
     private const byte DamagedBelow = 128;
 
@@ -57,6 +61,7 @@ public sealed record Judgement
     public static Judgement? SoFar(Simulation sim)
     {
         if (sim.Supply is not { } supply) return null;
+        var asked = Enumerable.Range(0, sim.Demands.Count).Where(d => sim.AnswerTo(d) >= 0).Select(d => (Def: sim.Demands[d], Order: sim.Demands[d].Orders[sim.AnswerTo(d)])).ToList();
         var states = Enumerable.Range(0, sim.Plan.Courses.Count).Select(sim.FlawOf).ToList();
         double quality = 0;
         int damaged = 0;
@@ -71,8 +76,10 @@ public sealed record Judgement
             Hurt = sim.Register.Where(e => e.Kind is SiteEventKind.RopeBroken or SiteEventKind.RampSlumped or SiteEventKind.Exhausted or SiteEventKind.FlawOpened or SiteEventKind.Settled).Sum(e => e.B),
             Men = sim.Workers.Count, Inspected = sim.Config.Monument.Flaws != null,
             Hidden = states.Count(f => f == FlawState.Silent), Wedged = states.Count(f => f == FlawState.Wedged), Opened = states.Count(f => f == FlawState.Opened),
-            Height = sim.Config.Monument is { Faces: { } faces, Profile: { } profile } def ? (int)Math.Round(faces.HeightFor(def.Base.Width, faces.Bend) * profile.CourseMeters) : 0,
+            Height = sim.Config.Monument is { Faces: { CanBend: true } faces, Profile: { } profile } def ? (int)Math.Round(faces.HeightFor(def.Base.Width, faces.Bend) * profile.CourseMeters) : 0,
             Bent = sim.Config.Monument.Faces is { Bend: > 0 }, Settlings = sim.Settlings,
+            Demands = asked.Count == 0 ? null : string.Join('\n', asked.Select(a => $"{a.Def.Name}|{a.Order.Result}|{(a.Order.Good ? 1 : 0)}")),
+            KingOnDemands = asked.Count == 0 ? null : string.Join(' ', asked.Select(a => a.Order.King)),
         };
     }
 
@@ -119,7 +126,7 @@ public sealed record Judgement
         if (Sketched > 0) work += Sketched > 1 ? $" Et {Sketched} salles n'ont que leur dessin rouge : où sont mes couleurs ?" : " Et une salle n'a que son dessin rouge : où sont mes couleurs ?";
         if (WallFaults.Length > 0) work += $" Je vois {WallFaults}.";
         string men = !CountsHurt ? "" : Hurt == 0 ? (WallFaults.Length > 0 ? " Mais" : " Et") + " aucun homme n'a été blessé." : Hurt > Men / 4 ? " Trop de tes hommes portent encore leurs blessures." : "";
-        return time + work + men;
+        return time + work + (KingOnDemands is { } said ? " " + said : "") + men;
     }
 
     /// <summary>Un chantier sans accident possible n'a pas à se vanter de n'avoir blessé personne.</summary>
@@ -138,6 +145,8 @@ public sealed record Judgement
         if (CountsHurt) yield return ("Blessés", Hurt == 0 ? "aucun" : $"{Hurt}, pour {Men} hommes", Hurt <= Men / 4);
         if (RockFalls >= 0) yield return ("Plafonds tombés", RockFalls == 0 ? "aucun" : RockFalls.ToString(), RockFalls == 0);
         if (RockFalls >= 0 || Sketched > 0) yield return ("Salles laissées en dessin", Sketched == 0 ? "aucune" : Sketched.ToString(), Sketched == 0);
+        foreach (var line in Demands?.Split('\n') ?? Array.Empty<string>())
+            if (line.Split('|') is { Length: 3 } p) yield return (p[0], p[1], p[2] == "1");
         if (WallFaults.Length > 0) yield return ("Sur les murs", WallFaults, false);
         if (!Inspected) yield break;
         yield return ("Malfaçons ouvertes", Opened == 0 ? "aucune" : Opened.ToString(), Opened == 0);

@@ -3,12 +3,15 @@ using System.Text.Json.Serialization;
 namespace Imhotep.Simulation.Monuments;
 
 /// <summary>
-/// Faces d'une pyramide lisse à deux pentes. Le recul se compte en neuvièmes de bloc par assise, pour que la pente soit
+/// Faces d'une pyramide lisse dont la pente n'est pas celle de Khéops. Sans « controles », une seule pente (« recul »). Sinon deux,
+/// et le recul se compte en neuvièmes de bloc par assise, pour que la pente soit
 /// exacte alors que les blocs, eux, tombent sur une grille. La hauteur du coude est un choix du joueur : à chaque contrôle,
 /// il adoucit la pente ou la garde jusqu'au contrôle suivant. Tant qu'il n'a pas tranché, le coude est supposé là.
 /// </summary>
 public sealed class FacesDef
 {
+    /// <summary>La pente peut changer en cours de chantier.</summary>
+    [JsonIgnore] public bool CanBend => Checks.Count > 0;
     /// <summary>Un bloc vaut neuf unités de recul.</summary>
     public const int Unit = 9;
 

@@ -144,8 +144,8 @@ public partial class ConstructionHud : CanvasLayer
         var people = _dock.Page("ouvriers");
         var left = SiteDock.Column(people, "Carrière et transport", _main.Sim.HasPhyles ? 290 : 325);
         foreach (var r in new[] { Role.Quarryman, Role.Hauler, Role.RampBuilder }) AddCrew(left, r, true);
-        var right = SiteDock.Column(people, "Pose et creusement", _main.Sim.HasPhyles ? 290 : 325);
-        foreach (var r in new[] { Role.Mason, Role.Digger }) AddCrew(right, r, true);
+        var right = SiteDock.Column(people, _main.Sim.HasShaft ? "Pose et creusement" : "Pose", _main.Sim.HasPhyles ? 290 : 325);
+        foreach (var r in _main.Sim.HasShaft ? new[] { Role.Mason, Role.Digger } : new[] { Role.Mason }) AddCrew(right, r, true);
         _reserve = SiteDock.Entry(right, "ouvriers", "Réserve, au camp", 130);
         if (_main.Sim.HasPhyles) _rest = new RestChoice(SiteDock.Column(people, "Équipes au repos", 190), () => _main.Sim, () => _refresh = 0);
 
@@ -232,9 +232,9 @@ public partial class ConstructionHud : CanvasLayer
         int served = site.RampServedCourse();
         int goal = Math.Max(site.RampTarget, plan.Wrap != null ? plan.Courses[k].Layer + (site.CourseDelivered ? 1 : 0) : 0) + 1;
         bool noRamp = site.RampColumns == 0, removal = site.AllPlaced || site.RampRemoval;
-        _ramp.Text = noRamp ? "aucune" : removal ? site.RampHasFill() ? $"démontage ({site.RampFillUnits()})" : "démontée" : $"assise {served + 1} sur {goal}";
+        _ramp.Text = noRamp ? "aucune" : removal ? site.RampHasFill() ? $"démontage ({site.RampFillUnits()})" : "démontée" : $"assise {Math.Min(served + 1, goal)} sur {goal}";
         _rampGauge.Bar.Value = noRamp || removal ? 0 : Math.Min(1, (served + 1.0) / goal);
-        _rampGauge.Value.Text = noRamp ? "Aucune" : removal ? site.RampHasFill() ? "Retrait" : "Retirée" : $"{served + 1} / {goal}";
+        _rampGauge.Value.Text = noRamp ? "Aucune" : removal ? site.RampHasFill() ? "Retrait" : "Retirée" : $"{Math.Min(served + 1, goal)} / {goal}";
         if (sim.Supply is { } food)
         {
             var date = food.Date;
@@ -256,6 +256,7 @@ public partial class ConstructionHud : CanvasLayer
 
         int reserve = sim.CountRole(Role.Reserve);
         _reserve.Text = sim.Wounded > 0 ? $"{reserve} ({sim.Wounded} blessés)" : reserve.ToString();
+        if (sim.MenAway is > 0 and var lent) _reserve.Text += $", {lent} prêtés au roi";
         foreach (var (role, row) in _roles)
         {
             int pending = sim.PendingFor(role), n = sim.CountRole(role) - pending;

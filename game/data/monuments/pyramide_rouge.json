@@ -1,0 +1,166 @@
+{
+  // Pyramide rouge de Snéfrou, à Dahchour : une seule pente douce, et un roi qui bâtit trois monuments à la fois. Mêmes clés que
+  // rhomboidale.json, plus « demandes » (ce que le roi demande en route). Sources et choix : docs/conception/pyramide_rouge.md.
+  "format": 1,
+  "id": "pyramide_rouge",
+  "nom": "Pyramide rouge de Snéfrou",
+  "periode": "IVe dynastie, vers 2590 av. J.-C.",
+  "lieu": "Dahchour",
+  "architecte": "inconnu",
+  "contexte": "« Snéfrou apparaît ». Après deux essais difficiles, le roi recommence à deux kilomètres au nord : base très large, pente douce, pierres posées bien à plat.",
+  "echelle": "Un bloc du jeu mesure 5 m de côté et 3,2 m de haut. Base de 44 blocs pour 219 à 220 m, 33 assises pour 105 m, pente de 43,7°.",
+  "largeur_carte": 160,
+  // La rhomboïdale achevée est au sud : il lui faut de la place.
+  "profondeur_carte": 152,
+
+  // Une pierre de fondation porte l'année du 15e recensement. Un recensement tous les deux ans donne l'an 30. Une pierre posée une
+  // trentaine de rangs plus haut est datée quatre ans plus tard. « duree_simulee_s » est mesurée sur des chantiers complets.
+  "regne": { "premiere_annee": 30, "annees": 11, "duree_simulee_s": 300000,
+    "jugement": { "attendu": 41, "dernier_an": 46, "successeurs": [{ "nom": "Khéops", "ans": 28 }, { "nom": "Djédefrê", "ans": 8 }], "sait": [
+      { "certitude": "atteste", "texte": "Une pierre de fondation est datée de l'année du 15e recensement du bétail, et d'autres marques vont jusqu'au 24e." },
+      { "certitude": "discute", "texte": "R. Stadelmann compte environ 17 ans de travaux, R. Krauss 10 à 11, à partir des mêmes marques. On ne sait pas si le recensement avait lieu tous les ans ou un an sur deux." },
+      { "certitude": "hypothese", "texte": "L'année promise au roi et l'année de sa mort sont des choix du jeu." }
+    ] } },
+
+  "forme": "lisse",
+  "base": { "largeur": 44, "profondeur": 44 },
+  "bloc_m": 5.007,
+
+  // Une seule pente : six neuvièmes de bloc par assise, soit 43,7°. Perring mesurait 43°36'.
+  "faces": { "recul": 6 },
+
+  "effectifs": { "ouvriers": 880, "traineaux": 24, "haleurs": 540, "carriers": 84, "macons": 76, "remblayeurs": 116, "terrassiers": 0 },
+  "distance_nil": 24,
+
+  "equipes": { "au_repos": 1, "corde_et_fatigue": 4 },
+  "malfacons": { "chance": 0.08, "chance_fatigue": 0.6, "porte_sans_rien": [16, 10, 5], "porte_cale": [50, 22, 11] },
+  "crue": { "bateaux": 4, "bateaux_max": 8, "equipage": 40, "pierres_par_bateau": 90, "basses_eaux_par_mois": 5 },
+
+  "materiaux": {
+    "calcaire_rouge": {
+      "nom": "Calcaire rougeâtre de Dahchour", "origine": "carriere", "dimensions": "0,8 × 0,8 × 0,5 m",
+      "poids_min": 1.2, "poids_max": 2.4, "finition": false, "couleur": "#cf9f78", "teinte": "#f3cdc0"
+    },
+    "calcaire_tourah": {
+      "nom": "Calcaire fin de Tourah", "origine": "bateau", "dimensions": "1,5 × 0,8 × 0,6 m",
+      "poids_min": 1.8, "poids_max": 3.4, "finition": true, "couleur": "#f4ecd8"
+    }
+  },
+  "pierres": { "coeur": "calcaire_rouge", "parement": "calcaire_tourah" },
+
+  // Aucune rampe n'est attestée jusqu'en haut. Choix du jeu : une rampe droite jusqu'à 70 m, puis le levier.
+  "rampe": {
+    "cote": "ouest", "largeur": 4, "pente": 3, "jusqu_a_assise": 22, "paniers_par_assise": 24, "gravats_par_bloc": 6,
+    "choix": { "pentes": [2, 3, 4], "largeurs": [2, 4, 6] }
+  },
+
+  "techniques": { "equipes_selon_poids": true, "equipage_traineau": 26, "tonnes_par_haleur": 1.0, "vitesse_en_montee": 0.55, "ravalement_h": 1.3, "bateau_periode_s": 4, "bateau_capacite": 24 },
+
+  // Un lit de calcaire fin est attesté sous le bord de la pyramide ; durées supposées.
+  "terrain": {
+    "marge": 0, "paniers_par_case": 8, "secondes_par_panier": 60, "secondes_de_nivellement": 240,
+    "socle": { "largeur": 3, "secondes_par_case": 420, "travail": "Les pierres de fondation se posent sur le gravier tassé, et l'une d'elles reçoit sa date" }
+  },
+
+  // Trois ouvrages pour un seul roi : les dates de Meïdoum et de la pyramide rouge se chevauchent. Le nombre d'hommes, les durées et le
+  // choix laissé au joueur sont inventés, et l'écran le dit.
+  "demandes": [
+    { "id": "meidoum", "nom": "Meïdoum", "assise": 5, "jours": 60, "defaut": 1,
+      "titre": "Le roi pense à Meïdoum",
+      "texte": "Un messager arrive du sud. Snéfrou veut que sa pyramide à degrés de Meïdoum reçoive, elle aussi, des faces lisses. Il demande des hommes qui connaissent le métier : les tiens.",
+      "contremaitre": "Des haleurs, on en forme en une saison. Des maçons, non. Mais ceux qui rentreront de là-bas auront dressé une face entière.",
+      "ordres": [
+        { "nom": "Envoyer une grande équipe", "aide": "Meïdoum avance vite, et ton chantier se passe d'eux longtemps.", "macons": 20, "haleurs": 160, "ans": 2.5, "lieu": "quai", "apprend": { "face_en_biais": 0.6 },
+          "bilan": "faces lisses achevées", "bien": true, "roi": "Meïdoum brille au soleil grâce à tes hommes." },
+        { "nom": "Envoyer une petite équipe", "aide": "Moins d'hommes, mais ils restent plus longtemps au loin.", "macons": 8, "haleurs": 70, "ans": 3.5, "lieu": "quai", "apprend": { "face_en_biais": 0.3 },
+          "bilan": "faces lisses commencées", "bien": true, "roi": "À Meïdoum, on travaille encore, mais on travaille." },
+        { "nom": "Garder tous tes hommes", "aide": "Rien ne change ici. Le roi s'en souviendra.",
+          "bilan": "aucun renfort envoyé", "roi": "Meïdoum attendait des bras, et n'en a pas vu venir." }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Des marques datées des 15e à 18e recensements ont été relevées à Meïdoum. La pyramide rouge est alors en chantier." },
+        { "certitude": "hypothese", "texte": "Les mêmes équipes seraient passées d'un chantier à l'autre." },
+        { "certitude": "hypothese", "texte": "Le message du roi et ton droit de refuser sont inventés par le jeu." }
+      ] },
+    { "id": "temple_bas", "nom": "Temple de la rhomboïdale", "assise": 12, "jours": 60, "defaut": 1,
+      "titre": "Un temple pour la rhomboïdale",
+      "texte": "La pyramide du sud a besoin de son temple bas, avec ses piliers, ses statues et le long défilé des domaines du roi sculpté sur les murs. Le chantier est à une demi-heure de marche.",
+      "contremaitre": "C'est tout près, ils rentreront vite. Mais nous sommes au milieu de la montée, et chaque traîneau compte.",
+      "ordres": [
+        { "nom": "Prêter tes meilleurs maçons", "aide": "Le travail est fin et court. La pose ralentit ici.", "macons": 26, "haleurs": 40, "ans": 1.5, "lieu": "sud", "apprend": { "marques_datees": 0.5 },
+          "bilan": "achevé et sculpté", "bien": true, "roi": "Au sud, mes domaines défilent sur les murs comme je le voulais." },
+        { "nom": "Prêter des haleurs seulement", "aide": "Ils apportent la pierre ; d'autres la sculpteront.", "haleurs": 80, "ans": 1, "lieu": "sud",
+          "bilan": "bâti, à peine sculpté", "bien": true, "roi": "Au sud, les murs du temple sont debout, encore nus." },
+        { "nom": "Garder tous tes hommes", "aide": "Rien ne change ici. Le roi s'en souviendra.",
+          "bilan": "aucun renfort envoyé", "roi": "Au sud, le temple attend toujours son toit." }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Ce temple existe : A. Fakhry l'a fouillé au début des années 1950, avec ses piliers, ses statues du roi et le défilé de ses domaines." },
+        { "certitude": "hypothese", "texte": "La date de ce travail est supposée. Rien ne dit que des hommes de la pyramide rouge y aient été envoyés." }
+      ] },
+    { "id": "temple", "nom": "Temple de l'est", "assise": -1, "jours": 45, "defaut": 1,
+      "titre": "Un temple pour le roi mort",
+      "texte": "La dernière pierre est posée. Au pied de la face est, il manque encore le temple où l'on apportera chaque jour du pain et de la bière au roi mort. Snéfrou est vieux. Les mêmes maçons doivent aussi tailler le parement.",
+      "contremaitre": "La brique, on la moule ici, au bord du champ. Le calcaire, il faut l'attendre, le tirer et le dresser. Le roi, lui, n'attendra pas toujours.",
+      "ordres": [
+        { "nom": "Un temple de calcaire", "aide": "Fait pour durer. Le monument n'est achevé qu'avec lui.", "macons": 30, "haleurs": 40, "ans": 2, "lieu": "temple",
+          "bilan": "en calcaire", "bien": true, "roi": "Et mon temple est de pierre, comme ma demeure." },
+        { "nom": "Un temple de brique crue", "aide": "Vite bâti, enduit et blanchi.", "macons": 14, "haleurs": 20, "ans": 0.5, "lieu": "temple", "brique": true,
+          "bilan": "en brique, bâti en hâte", "bien": true, "roi": "Mon temple n'est que de brique blanchie, mais il est prêt." },
+        { "nom": "Laisser ce soin à son fils", "aide": "Personne ne quitte le parement. Pas de temple à l'achèvement.",
+          "bilan": "laissé au successeur", "roi": "Où apportera-t-on mes offrandes ? Je ne vois pas de temple." }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Il ne reste que des traces de ce temple, où se mêlent brique crue et calcaire." },
+        { "certitude": "hypothese", "texte": "Il aurait été fini en hâte, peut-être après la mort de Snéfrou, par son successeur." }
+      ] }
+  ],
+
+  // Coupe nord-sud, en mètres : y vers le sud depuis le centre, z vers le haut depuis la base. Cotes de J. S. Perring et J. Dorner, arrondies.
+  // Aucune salle n'est creusée dans la roche. Perring place le sol des antichambres au niveau de la base, Dorner environ 3 m plus haut.
+  "profil": {
+    "bloc_m": 5.007, "assise_m": 3.187, "sous_sol_m": 18,
+    "creusement": null,
+    "salles": [
+      { "id": "entree", "nom": "Entrée nord", "genre": "couloir", "y0": -79.6, "z0": 28.6, "y1": -74, "z1": 25.7, "hauteur": 1.0,
+        "texte": "Elle s'ouvre à près de 29 m du sol, dans la face nord, un peu à l'est du milieu. Il faut monter aux deux septièmes de la pyramide avant de redescendre." },
+      { "id": "descenderie", "nom": "Descenderie", "genre": "couloir", "y0": -74, "z0": 25.7, "y1": -23.2, "z1": 0, "hauteur": 1.0,
+        "texte": "Plus de soixante mètres en tout, à 27 degrés, sous moins d'un mètre de plafond. Elle traverse la maçonnerie sans jamais entrer dans le sol." },
+      { "id": "passage", "nom": "Passage", "genre": "couloir", "y0": -23.2, "z0": 0, "y1": -15.8, "z1": 0, "hauteur": 1.3,
+        "texte": "Le couloir redevient plat. Aucune herse n'a été trouvée ici, alors que la rhomboïdale en a." },
+      { "id": "antichambre_1", "nom": "Première antichambre", "genre": "encorbellement", "y0": -15.8, "z0": 0, "y1": -7.4, "z1": 0, "hauteur": 12.3,
+        "texte": "8,40 m sur 3,60 m. Onze rangs de pierre débordent l'un après l'autre et ferment le plafond à plus de 12 m." },
+      { "id": "couloir_antichambres", "nom": "Petit couloir", "genre": "couloir", "y0": -7.4, "z0": 0, "y1": -4.2, "z1": 0, "hauteur": 1.3,
+        "texte": "Trois mètres, percés dans un angle de la première salle et non dans son axe." },
+      { "id": "antichambre_2", "nom": "Deuxième antichambre", "genre": "encorbellement", "y0": -4.2, "z0": 0, "y1": 4.2, "z1": 0, "hauteur": 12.3,
+        "texte": "Presque la jumelle de la première, mais juste sous la pointe : plus de 90 m de pierre pèsent sur son plafond. Il n'a pas bougé." },
+      { "id": "couloir_haut", "nom": "Couloir haut", "genre": "couloir", "y0": 4.2, "z0": 7.6, "y1": 11.2, "z1": 7.6, "hauteur": 1.1,
+        "texte": "Sa porte s'ouvre dans le mur sud, à plus de sept mètres du sol. Un escalier de bois moderne y mène aujourd'hui." },
+      { "id": "chambre", "nom": "Chambre funéraire", "genre": "encorbellement", "y0": 11.2, "z0": 7.6, "y1": 15.4, "z1": 7.6, "hauteur": 14.7,
+        "texte": "8,30 m d'est en ouest, et près de 15 m de haut. Des pilleurs en ont arraché le sol. On y a trouvé des restes humains en 1950 ; rien ne prouve que ce soient ceux de Snéfrou." }
+    ]
+  },
+
+  // À l'est, le temple. Aucune petite pyramide n'est connue ici.
+  "annexes": [
+    { "genre": "temple_est", "x": 23, "y": 10, "largeur": 2, "profondeur": 2 }
+  ],
+
+  "phases": [
+    { "id": "terrain", "nom": "Préparer le terrain", "type": "terrain",
+      "description": "Le sable est dégagé, le gravier tassé, puis un lit de calcaire fin attend la première assise. Un scribe date une pierre d'angle." },
+    { "id": "base", "nom": "Les grandes assises", "type": "assises", "jusqu_a_assise": 3,
+      "description": "La base est la plus large jamais tracée. Près d'un tiers de toute la pierre tient dans ces quatre premières assises." },
+    { "id": "chambres", "nom": "Les trois chambres", "type": "assises", "jusqu_a_assise": 7, "exige": ["encorbellement"],
+      "description": "Les plafonds montent en même temps que la maçonnerie, rang après rang. Cette fois, rien n'est creusé dans le sol." },
+    { "id": "coeur", "nom": "Le cœur de pierre rouge", "type": "assises", "jusqu_a_assise": 21, "exige": ["rampe_gravats"],
+      "description": "Le calcaire rougeâtre du plateau remplit la pyramide. Le parement blanc arrive avec la crue." },
+    { "id": "sommet", "nom": "Vers la pointe", "type": "assises", "jusqu_a_assise": 32, "exige": ["face_en_biais", "leviers"],
+      "description": "La rampe s'arrête à 70 m ; les dernières assises montent au levier, de gradin en gradin." },
+    { "id": "ravalement", "nom": "Le ravalement, du sommet vers la base", "type": "demontage_rampe",
+      "description": "Les maçons taillent le parement en descendant, et la rampe disparaît sous eux. Le rouge s'efface sous le blanc." },
+    { "id": "temple", "nom": "Le temple de l'est", "type": "temple",
+      "description": "La pyramide est lisse. Il ne manque que le temple où l'on nourrira le roi." },
+    { "id": "acheve", "nom": "Pyramide achevée", "type": "acheve", "description": "Le monument est terminé." }
+  ]
+}

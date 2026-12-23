@@ -1,4 +1,4 @@
-# IMHOTEP : prototypes Djéser, pyramide rhomboïdale et Khéops
+# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge et Khéops
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
 de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 270 h en temps réel à ×1 avec les réglages de départ, un peu moins d'une heure à ×280). Moteur : **Godot 4.7 + C#**.
@@ -193,7 +193,7 @@ sans fichier, `defaut.json` sert de décor, donc un nouveau monument n'est jamai
   `briqueterie`, `necropole` (`"variante": "pierre"` pour Gizeh), `palmeraie`, `troupeau`, `halte`, `port`, `champs`.
 - Sa place se compte en cases de 10 m depuis une `ancre` : `monument` (coin nord), `sud` (sous la piste du quai), `village`, `rive_ouest`, `rive_est`.
 - `certitude` dit si le lieu est « attesté » ou « supposé », et `source` d'où il vient.
-- `voisins` montre des pyramides déjà achevées, à leur vraie taille et à leur vraie distance :
+- `voisins` montre des pyramides déjà achevées, à leur vraie taille et, sauf mention contraire, à leur vraie distance (`coude_m` et `coude_largeur_m` pour deux pentes ; `monument` pour reprendre la forme choisie par le joueur) :
   `{ "nom": "Khéops", "x": 34, "y": -36, "base_m": 230.3, "hauteur_m": 146.6 }` (de centre à centre, x vers l'est, y vers le sud).
   Elles apparaissent aussi sur la mini-carte, et la caméra peut aller les voir. Le plan doit leur laisser du sable (`distance_nil`, taille de la carte).
 - Les champs suivent le calendrier : inondés pendant Akhet, verts pendant Péret, dorés pendant Chémou.
@@ -389,6 +389,21 @@ pendant la partie et reprend dans l'état exact où on l'a laissé.
 ![La décision du changement de pente](docs/captures/rhomboidale_decision.jpg)
 
 Sources, choix et mesures : [docs/conception/rhomboidale.md](docs/conception/rhomboidale.md).
+
+## La pyramide rouge de Snéfrou
+
+![Le chantier de la pyramide rouge, avec la rhomboïdale achevée au sud](docs/captures/pyramide_rouge_site.jpg)
+
+Deux kilomètres au nord, vers 2590 avant notre ère : base de 220 m, 105 m de haut, une seule pente de 43,7°. Lancement direct : `--monument pyramide_rouge`.
+
+- **Le roi demande des hommes** (touche M) : pour Meïdoum, pour le temple de la rhomboïdale, puis pour le temple de l'est. Ils quittent vraiment le chantier et reviennent plus tard.
+- **Le cœur est rougeâtre**, le parement blanc. Les trois chambres à encorbellement se visitent en coupe (Tab).
+- **La rhomboïdale est au sud**, avec la forme que le joueur lui a donnée. Elle est rapprochée : deux kilomètres en réalité.
+- Captures : `--demande ouvre`, ou `--demande 1:4000` (ordre, puis secondes de travail), `--focus temple`.
+
+![Une demande du roi](docs/captures/pyramide_rouge_demande.jpg)
+
+Sources, choix et mesures : [docs/conception/pyramide_rouge.md](docs/conception/pyramide_rouge.md).
 
 ## La Grande Pyramide de Khéops
 

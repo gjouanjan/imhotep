@@ -242,3 +242,7 @@ Défis facultatifs, sans récompense autre que la trace laissée sur la carte. S
 ## La pente, à la pyramide rhomboïdale
 
 Adoucir, garder, ou étayer puis garder : règles, sources et mesures dans [rhomboidale.md](rhomboidale.md). Réglages : `faces` dans le JSON du monument.
+
+## Les demandes du roi, à la pyramide rouge
+
+Prêter des hommes à un autre ouvrage, ou bâtir le temple en pierre ou en brique : règles, sources et mesures dans [pyramide_rouge.md](pyramide_rouge.md). Réglages : `demandes` dans le JSON du monument.

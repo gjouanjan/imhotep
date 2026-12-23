@@ -120,6 +120,7 @@ public partial class Scenery : Node
                 _annexes.Add((s, b.Kind));
                 continue;
             }
+            if (b.Kind == Simulation.Simulation.TempleKind) { _temple = Place("djoser_temple_north_build02", cx, cy); continue; }
             if (b.Kind == "pyramide") { Queen(cx, cy); continue; }
             string name = b.Kind switch
             {
@@ -245,8 +246,11 @@ public partial class Scenery : Node
         float hx = (hp.X0 + hp.X1 + 1) / 2f, hy = (hp.Y0 + hp.Y1 + 1) / 2f;
         foreach (var (dx, dy) in new[] { (0f, 0f), (-1.1f, 0.5f), (0.6f, -1.1f), (-0.5f, -1f), (0.4f, 1.1f), (-1.4f, -0.8f), (1.3f, -0.2f) }) _heap.Add(Place("stock_rubble_1x1_lvl1", hx + dx - 0.6f, hy + dy));
         // Puits de la galerie : chevalement au-dessus du trou.
-        Place("scaffold_1x1_ladder_full", _sim.ShaftX + 0.5f, _sim.ShaftY + 0.5f);
-        Place("stock_sand_1x1_lvl3", _sim.ShaftX - 1f, _sim.ShaftY + 0.2f);
+        if (_sim.HasShaft)
+        {
+            Place("scaffold_1x1_ladder_full", _sim.ShaftX + 0.5f, _sim.ShaftY + 0.5f);
+            Place("stock_sand_1x1_lvl3", _sim.ShaftX - 1f, _sim.ShaftY + 0.2f);
+        }
         // Foyers du village et du camp.
         foreach (var b in _sim.Camp)
         {
@@ -501,9 +505,24 @@ public partial class Scenery : Node
         }
     }
 
+    private Sprite2D? _temple;
+    private int _templeShown = -1;
+
+    /// <summary>Temple bâti sur ordre du roi : rien, puis ses murs, puis les offrandes. De brique, il garde la couleur de l'enduit de terre.</summary>
+    private void Temple()
+    {
+        if (_temple == null) return;
+        int stage = _sim.TempleProgress switch { 0 => 0, < 1 => 1, _ => 2 };
+        if (stage == _templeShown) return;
+        _templeShown = stage;
+        _temple.SelfModulate = stage == 0 ? Colors.Transparent : _sim.TempleInBrick ? new Color("d9ab7d") : Colors.White;
+        SpriteBank.Show(_temple, SpriteBank.Get($"djoser_temple_north_{(stage == 2 ? "idle" : "build02")}"));
+    }
+
     /// <summary>Le complexe funéraire suit le monument : sable nu, chantier à partir du troisième gradin, puis achevé.</summary>
     private void Annexes()
     {
+        Temple();
         int stage = _sim.IsComplete ? 2 : _sim.Site.AllPlaced || _sim.Site.CurrentCourse >= _sim.Plan.Courses.Count / 3 ? 1 : 0;
         if (stage == _annexStage) return;
         _annexStage = stage;

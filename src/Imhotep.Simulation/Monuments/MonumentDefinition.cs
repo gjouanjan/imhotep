@@ -42,6 +42,8 @@ public sealed class MonumentDefinition
     [JsonPropertyName("faces"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FacesDef? Faces { get; set; }
     /// <summary>Largeur de la carte, en tuiles, quand la rampe demande plus de place ; absente : celle du prototype.</summary>
     [JsonPropertyName("largeur_carte"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? MapWidth { get; set; }
+    /// <summary>Profondeur de la carte, en tuiles, quand une pyramide voisine demande plus de place au sud ou au nord.</summary>
+    [JsonPropertyName("profondeur_carte"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? MapHeight { get; set; }
     /// <summary>Massif de roche naturelle laissé en place au centre, assise par assise à partir du sol.</summary>
     [JsonPropertyName("rocher"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<BaseDef>? Bedrock { get; set; }
     /// <summary>Effectifs au début du chantier ; absents : ceux du prototype.</summary>
@@ -105,6 +107,8 @@ public sealed class MonumentDefinition
     [JsonPropertyName("equipes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public PhylesDef? Phyles { get; set; }
     [JsonPropertyName("malfacons"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FlawsDef? Flaws { get; set; }
     [JsonPropertyName("crue"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FloodDef? Flood { get; set; }
+    /// <summary>Ce que le roi demande en cours de route ; absent : rien.</summary>
+    [JsonPropertyName("demandes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<RoyalDemandDef>? Demands { get; set; }
 
     public sealed class PhylesDef
     {
@@ -207,6 +211,8 @@ public sealed class MonumentDefinition
         [JsonPropertyName("poids_max")] public float WeightMax { get; set; } = 1.5f;
         /// <summary>Le parement de ce matériau doit être dressé (finition) après la pose.</summary>
         [JsonPropertyName("finition")] public bool NeedsFinish { get; set; }
+        /// <summary>Teinte de la pierre une fois en place (#rrggbb), pour un calcaire qui n'a pas la couleur courante.</summary>
+        [JsonPropertyName("teinte"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Tint { get; set; }
         /// <summary>Haleurs venus en renfort : multiplie ce qu'une équipe peut tirer (poutres de granit).</summary>
         [JsonPropertyName("renfort")] public float Helpers { get; set; } = 1f;
         /// <summary>Couleur de teinte provisoire (#rrggbb), en attendant les sprites de la bible graphique.</summary>
@@ -369,7 +375,7 @@ public sealed class MonumentDefinition
         [JsonPropertyName("id")] public string Id { get; set; } = "";
         [JsonPropertyName("nom")] public string Name { get; set; } = "";
         [JsonPropertyName("description")] public string Description { get; set; } = "";
-        /// <summary>« assises » (jusqu'à l'assise indiquée), « terrain » (préparation d'un projet), « souterrain » (puits et caveau), « demontage_rampe » ou « acheve ».</summary>
+        /// <summary>« assises » (jusqu'à l'assise indiquée), « terrain » (préparation d'un projet), « souterrain » (puits et caveau), « demontage_rampe », « temple » ou « acheve ».</summary>
         [JsonPropertyName("type")] public string Type { get; set; } = "assises";
         /// <summary>Pour le type « assises » : dernière assise (comptée à partir de 0) de la phase.</summary>
         [JsonPropertyName("jusqu_a_assise")] public int UntilCourse { get; set; }
@@ -439,6 +445,7 @@ public sealed class MonumentDefinition
             if (m.Origin is not ("carriere" or "bateau")) e.Add($"matériau « {key} » : origine « {m.Origin} » inconnue (carriere ou bateau).");
             if (m.WeightMin <= 0 || m.WeightMax < m.WeightMin) e.Add($"matériau « {key} » : poids incohérents.");
             if (!TryParseColor(m.Color, out _, out _, out _)) e.Add($"matériau « {key} » : couleur « {m.Color} » invalide (#rrggbb).");
+            if (m.Tint != null && !TryParseColor(m.Tint, out _, out _, out _)) e.Add($"matériau « {key} » : teinte « {m.Tint} » invalide (#rrggbb).");
         }
         if (!Materials.ContainsKey(Stones.Core)) e.Add($"« pierres.coeur » : matériau « {Stones.Core} » absent du catalogue.");
         if (!Materials.ContainsKey(Stones.Casing)) e.Add($"« pierres.parement » : matériau « {Stones.Casing} » absent du catalogue.");
@@ -472,12 +479,13 @@ public sealed class MonumentDefinition
         Substructure?.Validate(e);
         Groundwork?.Validate(e, this);
         Profile?.Validate(e, Steps.Sum(s => s.Courses));
+        if (Demands != null) RoyalDemandDef.Validate(Demands, this, e);
         if (Phases.Count == 0) e.Add("« phases » : au moins une phase.");
         int courses = CourseCount;
         int last = -1;
         foreach (var p in Phases)
         {
-            if (p.Type is not ("assises" or "terrain" or "souterrain" or "demontage_rampe" or "acheve")) e.Add($"phase « {p.Id} » : type « {p.Type} » inconnu.");
+            if (p.Type is not ("assises" or "terrain" or "souterrain" or "demontage_rampe" or "temple" or "acheve")) e.Add($"phase « {p.Id} » : type « {p.Type} » inconnu.");
             if (p.Type == "assises")
             {
                 if (p.UntilCourse <= last) e.Add($"phase « {p.Id} » : les assises doivent être croissantes d'une phase à l'autre.");
@@ -559,8 +567,8 @@ public sealed class MonumentDefinition
         if (Faces is { } f)
         {
             if (!Smooth || Base.Width != Base.Depth) e.Add("« faces » : demande une forme lisse et une base carrée.");
-            if (f.Steep < 1 || f.Soft <= f.Steep || f.Soft > FacesDef.Unit) e.Add("« faces » : la seconde pente est plus douce que la première, et recule d'un bloc par assise au plus.");
-            if (f.Checks.Count == 0 || f.Checks[0] < 2 || f.Checks.Zip(f.Checks.Skip(1)).Any(p => p.First >= p.Second) || f.Checks.Any(c => c * f.Steep % 3 != 0 || c >= Steps.Sum(s => s.Courses))) e.Add("« faces.controles » : assises croissantes, sous le sommet.");
+            if (f.Steep < 1 || f.Steep > FacesDef.Unit || f.CanBend && (f.Soft <= f.Steep || f.Soft > FacesDef.Unit)) e.Add("« faces » : la seconde pente est plus douce que la première, et recule d'un bloc par assise au plus.");
+            if (f.CanBend && (f.Checks[0] < 2 || f.Checks.Zip(f.Checks.Skip(1)).Any(p => p.First >= p.Second) || f.Checks.Any(c => c * f.Steep % 3 != 0 || c >= Steps.Sum(s => s.Courses)))) e.Add("« faces.controles » : assises croissantes, sous le sommet.");
             if (f.Bend != 0 && !f.Checks.Contains(f.Bend)) e.Add("« faces.coude_assise » : l'une des assises de « controles », ou 0.");
             if (Ramp.UntilCourse <= 0 || Ramp.Wrap != null) e.Add("« faces » : demande une rampe frontale qui s'arrête avant le sommet (« rampe.jusqu_a_assise »).");
             if (f.Risk is < 0 or > 1 || f.ShoredFactor is < 0 or > 1 || new[] { f.Tilt, f.Shoring }.Any(a => a.Length != 2 || a[0] is <= 0 or > 1 || a[1] <= 0)) e.Add("« faces » : risques entre 0 et 1, et pour chaque travail une part de l'assise puis des minutes par bloc.");

@@ -30,6 +30,8 @@
       "role": "Couvrent les parois dressées d'un enduit clair, prêt à recevoir le décor.", "quand": "Ils s'arrêtent si le plâtre manque au dépôt." },
     "peintre": { "nom": "Dessinateurs et peintres", "bref": "Dessinent et peignent",
       "role": "Tracent les figures sur l'enduit, puis les mettent en couleurs.", "quand": "Ils s'arrêtent si les pigments manquent au dépôt." },
+    "envoye": { "nom": "Hommes prêtés", "bref": "Servent un autre ouvrage",
+      "role": "Partis à la demande du roi, ou occupés à bâtir le temple au pied de la pyramide.", "quand": "Ils reprennent leur métier d'eux-mêmes, une fois le travail fini." },
     "contremaitre": { "nom": "Le contremaître", "bref": "Répartit les hommes",
       "role": "Il répartit l'équipe à ta place tant que sa case est cochée, dans l'onglet Ouvriers.", "quand": "Dès que tu changes un effectif, tu prends la main." }
   },
@@ -116,6 +118,8 @@
         "texte": "Un coin s'enfonce. **Refaire** coûte du temps, **caler** en coûte moins, **se taire** ne coûte rien tout de suite. Regarde combien d'assises doivent encore peser dessus avant de choisir." },
       { "id": "pente", "si": "pente_ouverte", "titre": "Une pente trop raide ?", "cible": "pente", "bouton": "Compris",
         "texte": "Rien ne monte avant ton ordre. **Adoucir** donne une pyramide plus basse et plus légère, pour toujours. **Garder** vise plus haut, mais demande plus de pierres, et le sol peut céder à chaque assise. **Étayer** prend du temps et réduit ce risque. Les deux sommets possibles se dessinent sur le chantier." },
+      { "id": "demande", "si": "demande_ouverte", "titre": "Le roi demande", "cible": "demande", "bouton": "Compris",
+        "texte": "Snéfrou bâtit plusieurs ouvrages à la fois. Les hommes que tu prêtes **quittent vraiment ton chantier**, puis reviennent, parfois avec un savoir-faire. Le roi se souviendra de ta réponse au jugement. Le travail continue pendant que tu réfléchis." },
       { "id": "essai", "si": "savoir_manque", "titre": "Il manque un savoir-faire", "cible": "onglet:connaissances", "bouton": "Compris",
         "texte": "La suite demande une technique que tes équipes ne maîtrisent pas. Ouvre **Connaissances** (K) et lance un **essai**. Il peut échouer, mais on y apprend toujours quelque chose." },
       { "id": "projet", "si": "nouveau_projet", "titre": "Le roi voit plus grand", "cible": "panneau", "bouton": "Compris",
@@ -170,7 +174,7 @@
       ] },
     { "id": "pierre", "titre": "Le trajet d'une pierre", "image": "pierre",
       "texte": "**Carrière** : les carriers extraient les blocs du cœur.\n**Quai** : le parement de Tourah arrive par bateau.\n**Transport** : les haleurs tirent les traîneaux vers l'entrepôt, puis sur la rampe.\n**Pose** : les maçons ajustent chaque bloc.\n\nUn seul maillon trop faible ralentit tout. Clique sur un bloc pour suivre son voyage." },
-    { "id": "metiers", "titre": "Les métiers", "metiers": ["carrier", "haleur", "macon", "remblayeur", "terrassier", "batelier", "boulanger", "reserve"] },
+    { "id": "metiers", "titre": "Les métiers", "metiers": ["carrier", "haleur", "macon", "remblayeur", "terrassier", "batelier", "boulanger", "envoye", "reserve"] },
     { "id": "equipes", "titre": "Les équipes", "image": "equipes",
       "texte": "Onglet **Ouvriers**. Les hommes en trop attendent en réserve. À Djéser, cinq équipes se relaient : des hommes sans repos ralentissent, cassent des cordes, puis se blessent.",
       "reperes": [
@@ -194,6 +198,8 @@
       "texte": "Touche **M** quand une assise s'enfonce. **Démonter et refaire** est sûr et lent. **Caler au mortier** va plus vite, le défaut reste. **Se taire** ne coûte rien, jusqu'au jour où le poids fend le mur.\n\nSi tu tardes, le contremaître décide à ta place." },
     { "id": "pente", "titre": "La pente qui change", "image": "rampe",
       "texte": "À **Dahchour**, touche **M** quand la pyramide atteint 48 mètres. Le sol y est fait de gravier et d'argile, et il plie. Adoucis la pente, garde-la, ou étaye les chambres avant de la garder : la même question revient deux fois plus haut tant que tu n'as pas adouci.\n\nUn tassement fend des pierres de la base, fait pencher le sommet et peut blesser des maçons.\n\n**Attesté** : les deux pentes, les fissures, les poutres de cèdre. **Hypothèse** la plus courante : un sol trop faible. **Imaginé** : ce qui serait arrivé si la pente n'avait pas changé." },
+    { "id": "demandes", "titre": "Les demandes du roi", "image": "role",
+      "texte": "À la **pyramide rouge**, touche **M** quand un messager arrive. Meïdoum veut des faces lisses, la rhomboïdale son temple, et la tienne le sien quand la dernière pierre est posée. Prêter des hommes ralentit ton chantier pendant des mois ou des années. Ils reviennent ensuite à leur métier. Refuser est permis, et le roi en parlera.\n\nSans réponse à temps, le contremaître envoie lui-même des hommes.\n\n**Attesté** : les trois ouvrages, et des marques de Meïdoum datées des mêmes années que la pyramide rouge. **Hypothèse** : les mêmes équipes passaient de l'un à l'autre. **Imaginé** : le message, et ton droit de refuser." },
     { "id": "contremaitres", "titre": "Les maisons de contremaîtres", "image": "equipes",
       "texte": "Au début d'un chantier de la campagne, choisis **la maison qui le mènera**. Chacune a son talent : la qualité, les cordes, la prudence ou les soins. Le métier y passe de père en fils : c'est une maison qui te suit, pas un homme.\n\nChaque monument achevé ensemble fait grandir son rang, et ses talents avec. Les **savoir-faire** appris passent aussi en partie d'un chantier au suivant. Ton titre de bâtisseur, lui, dépend des monuments rendus dans l'année promise." },
     { "id": "serments", "titre": "Les serments", "image": "role",
@@ -224,6 +230,6 @@
         { "x": 0.103, "y": 0.92, "texte": "Avancement par époque" }
       ] },
     { "id": "touches", "titre": "Toutes les touches", "image": "travail",
-      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon, pente, roche ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran" }
+      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon, pente, roche, demande du roi ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran" }
   ]
 }

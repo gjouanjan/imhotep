@@ -34,6 +34,7 @@ METIERS = {
     "batelier": PLANCHE.format("r03c07"),
     "boulanger": SPRITE.format("boulanger_knead_se_f02_v01"),
     "reserve": SPRITE.format("ouvrier_stand_se_v01"),
+    "envoye": SPRITE.format("ouvrier_walk_se_f02_v01"),
     "creuseur": SPRITE.format("excavateur_dig_se_f02_v01"),
     "porteur": PLANCHE.format("r02c04"),
     "tailleur": PLANCHE.format("r01c03"),

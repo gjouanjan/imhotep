@@ -36,7 +36,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Équipe d'un ouvrier, ou -1 s'il n'appartient à aucune.</summary>
-    public int PhyleOf(int i) => Workers.Role[i] is Role.Baker or Role.Reserve or Role.Boatman ? -1
+    public int PhyleOf(int i) => Workers.Role[i] is Role.Baker or Role.Reserve or Role.Boatman or Role.Envoy ? -1
         : Workers.Role[i] == Role.Hauler && Workers.Task[i] >= 0 ? PhyleOfSledge(Workers.Task[i]) : i % PhyleCount;
 
     public static int PhyleOfSledge(int s) => s % PhyleCount;

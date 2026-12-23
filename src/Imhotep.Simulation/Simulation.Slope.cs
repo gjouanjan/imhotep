@@ -90,7 +90,7 @@ public sealed partial class Simulation
     /// <summary>Une assise de pente raide s'achève au-dessus du premier contrôle : le sol peut céder. Vrai si le sommet penche.</summary>
     private bool Settle(int c)
     {
-        if (Faces is not { } f || Site.AllPlaced) return false;
+        if (Faces is not { Checks.Count: > 0 } f || Site.AllPlaced) return false;
         var course = Plan.Courses[c];
         if (course.Stage != Plan.Stages.Count - 1 || course.Layer < f.Checks[0] || f.Bend > 0 && course.Layer >= f.Bend) return false;
         if (Fate(c, 20) >= SettlingChance(f.Shored) || Register.Any(e => e.Kind == SiteEventKind.Settled && e.A == c)) return false;

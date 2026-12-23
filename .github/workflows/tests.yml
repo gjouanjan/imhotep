@@ -28,8 +28,10 @@ jobs:
             filtre: FullyQualifiedName~.KheopsTests.&FullyQualifiedName!~.KheopsTests.Le_chantier_de_Kheops_avance
           - lot: rhomboidale
             filtre: FullyQualifiedName~.RhomboidaleTests.
+          - lot: pyramide-rouge
+            filtre: FullyQualifiedName~.PyramideRougeTests.
           - lot: reste
-            filtre: FullyQualifiedName!~.PhyleTests.&FullyQualifiedName!~.RampDecisionTests.&FullyQualifiedName!~.KheopsTests.&FullyQualifiedName!~.RhomboidaleTests.
+            filtre: FullyQualifiedName!~.PhyleTests.&FullyQualifiedName!~.RampDecisionTests.&FullyQualifiedName!~.KheopsTests.&FullyQualifiedName!~.RhomboidaleTests.&FullyQualifiedName!~.PyramideRougeTests.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

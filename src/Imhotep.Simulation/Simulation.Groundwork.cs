@@ -290,7 +290,7 @@ public sealed partial class Simulation
             return;
         }
         d.Add(PitDug ? $"Le caveau de granit se bâtit au fond du puits : {VaultBuilt * 100 / Math.Max(1, VaultStones)} %. La première pierre attend."
-            : Config.Monument.Profile?.Dig.Name is { } pit ? $"{char.ToUpper(pit[0])}{pit[1..]} se creuse avant la première pierre : {PitProgress * 100:F0} %."
+            : Config.Monument.Profile?.Dig?.Name is { } pit ? $"{char.ToUpper(pit[0])}{pit[1..]} se creuse avant la première pierre : {PitProgress * 100:F0} %."
             : $"Le grand puits se creuse avant la première pierre : {PitProgress * 100:F0} %.");
         if (CountRole(Role.Digger) == 0) d.Add("Aucun terrassier : le puits n'avance plus.");
     }
