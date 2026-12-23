@@ -1,4 +1,4 @@
-# IMHOTEP : prototypes Djéser et Khéops
+# IMHOTEP : prototypes Djéser, pyramide rhomboïdale et Khéops
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
 de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 270 h en temps réel à ×1 avec les réglages de départ, un peu moins d'une heure à ×280). Moteur : **Godot 4.7 + C#**.
@@ -374,6 +374,21 @@ pendant la partie et reprend dans l'état exact où on l'a laissé.
 
 ![Atelier du tailleur](docs/captures/atelier.png)
 
+## La pyramide rhomboïdale de Snéfrou
+
+![La pyramide rhomboïdale achevée, avec sa petite pyramide au sud](docs/captures/rhomboidale_achevee.jpg)
+
+À Dahchour, vers 2600 avant notre ère : base de 189 m, 48 m de pente raide, puis une pente plus douce jusqu'à 107 m. Lancement direct : `--monument rhomboidale`.
+
+- **Deux projets** : une première pyramide aiguë, puis une enveloppe de quinze mètres qui la serre. La rampe se redessine entre les deux (touche R).
+- **Le changement de pente est ta décision** (touche M) : adoucir, garder, ou étayer puis garder. Le sol de gravier et d'argile peut céder à chaque assise de pente raide.
+- **La coupe** montre l'antichambre, les deux chambres en encorbellement, le tunnel et les poutres de cèdre, à leur vraie place.
+- Pour une capture : `--prebuilt 0.78594 --pente ouvre` ouvre l'écran ; `--pente Soften`, `Keep` ou `Shore` donne l'ordre.
+
+![La décision du changement de pente](docs/captures/rhomboidale_decision.jpg)
+
+Sources, choix et mesures : [docs/conception/rhomboidale.md](docs/conception/rhomboidale.md).
+
 ## La Grande Pyramide de Khéops
 
 Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 1 250 h de chantier
@@ -485,7 +500,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | Clic gauche, clic droit | Fiche d'un bloc ou d'un ouvrier, fermer la fiche |
 | R | Dessiner la rampe du prochain agrandissement |
 | H | Guide du bâtisseur |
-| M | Donner son ordre devant une malfaçon ou une roche qui trahit, sinon retour à la carte (campagne) |
+| M | Donner son ordre devant une malfaçon, un changement de pente ou une roche qui trahit, sinon retour à la carte (campagne) |
 | N | Préparer la crue |
 | J | Revoir le jugement du roi, une fois le monument achevé |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |

@@ -41,6 +41,11 @@ public sealed record Judgement
     /// <summary>Ce qui se voit d'imparfait sur les murs d'une tombe, après un choix du joueur.</summary>
     [JsonPropertyName("murs")] public string WallFaults { get; init; } = "";
 
+    /// <summary>Pyramide à deux pentes : sa hauteur en mètres, si la pente a changé en chemin, et combien de fois le sol a cédé. Hauteur 0 pour les autres.</summary>
+    [JsonPropertyName("hauteur"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Height { get; init; }
+    [JsonPropertyName("coudee"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Bent { get; init; }
+    [JsonPropertyName("tassements"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Settlings { get; init; }
+
     /// <summary>En dessous de cette qualité, une pierre porte la marque d'un accident : la taille seule ne descend jamais si bas.</summary>
     private const byte DamagedBelow = 128;
 
@@ -63,9 +68,11 @@ public sealed record Judgement
         return Dated(supply, sim.Config.Monument.Reign) with
         {
             Quality = (int)Math.Round(quality / Math.Max(1, sim.Blocks.Count) / 2.55), Damaged = damaged,
-            Hurt = sim.Register.Where(e => e.Kind is SiteEventKind.RopeBroken or SiteEventKind.RampSlumped or SiteEventKind.Exhausted or SiteEventKind.FlawOpened).Sum(e => e.B),
+            Hurt = sim.Register.Where(e => e.Kind is SiteEventKind.RopeBroken or SiteEventKind.RampSlumped or SiteEventKind.Exhausted or SiteEventKind.FlawOpened or SiteEventKind.Settled).Sum(e => e.B),
             Men = sim.Workers.Count, Inspected = sim.Config.Monument.Flaws != null,
             Hidden = states.Count(f => f == FlawState.Silent), Wedged = states.Count(f => f == FlawState.Wedged), Opened = states.Count(f => f == FlawState.Opened),
+            Height = sim.Config.Monument is { Faces: { } faces, Profile: { } profile } def ? (int)Math.Round(faces.HeightFor(def.Base.Width, faces.Bend) * profile.CourseMeters) : 0,
+            Bent = sim.Config.Monument.Faces is { Bend: > 0 }, Settlings = sim.Settlings,
         };
     }
 
@@ -106,6 +113,8 @@ public sealed record Judgement
             _ => "Te voilà au bout de l'ouvrage.",
         };
         string work = Opened > 0 ? $" On me montre {(Opened > 1 ? "des fissures" : "une fissure")} que l'on a dû reprendre en hâte." : Damaged > 0 && Damaged > Men / 10 ? " Je vois des pierres ébréchées." : Wedged > 0 ? " Mon scribe me dit que des cales tiennent quelques pierres." : Quality >= 0 ? " Les pierres sont droites." : "";
+        if (Height > 0) work += Bent ? $" Ses faces changent de pente en chemin : on la reconnaîtra entre toutes. Mais je la voulais plus haute que {Height} mètres." : $" Une seule pente du sol au ciel, et {Height} mètres : aucun roi n'est monté si haut.";
+        if (Settlings > 2) work += " On me dit aussi que le sol a gémi sous elle.";
         if (RockFalls > 0) work += " On me dit que la roche s'est abattue sur tes hommes.";
         if (Sketched > 0) work += Sketched > 1 ? $" Et {Sketched} salles n'ont que leur dessin rouge : où sont mes couleurs ?" : " Et une salle n'a que son dessin rouge : où sont mes couleurs ?";
         if (WallFaults.Length > 0) work += $" Je vois {WallFaults}.";
@@ -124,6 +133,8 @@ public sealed record Judgement
     {
         yield return ("Achevé", YearLine, Promise is Promise.Kept or Promise.None);
         if (Quality >= 0) yield return ("Qualité des pierres", $"{Quality} %" + (Damaged > 0 ? $", {Damaged} abîmée{S(Damaged)}" : ""), Damaged <= Men / 10);
+        if (Height > 0) yield return ("Hauteur", $"{Height} m, {(Bent ? "deux pentes" : "une seule pente")}", true);
+        if (Height > 0) yield return ("Tassements du sol", Settlings == 0 ? "aucun" : Settlings.ToString(), Settlings == 0);
         if (CountsHurt) yield return ("Blessés", Hurt == 0 ? "aucun" : $"{Hurt}, pour {Men} hommes", Hurt <= Men / 4);
         if (RockFalls >= 0) yield return ("Plafonds tombés", RockFalls == 0 ? "aucun" : RockFalls.ToString(), RockFalls == 0);
         if (RockFalls >= 0 || Sketched > 0) yield return ("Salles laissées en dessin", Sketched == 0 ? "aucune" : Sketched.ToString(), Sketched == 0);
@@ -139,6 +150,7 @@ public sealed record Judgement
         get
         {
             var facts = new List<string>();
+            if (Height > 0) facts.Add($"{Height} m de haut");
             if (Quality >= 0) facts.Add($"pierres à {Quality} %");
             if (CountsHurt) facts.Add(Hurt == 0 ? "aucun blessé" : $"{Hurt} blessé{S(Hurt)}");
             if (RockFalls > 0) facts.Add($"{RockFalls} plafond{S(RockFalls)} tombé{S(RockFalls)}");

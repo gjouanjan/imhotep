@@ -1,0 +1,40 @@
+{
+  // Abords du chantier de la pyramide rhomboïdale, à Dahchour, vers 2600 avant notre ère. Mode d'emploi : README, « Les abords des chantiers ».
+  // Un plateau de désert, loin de la vallée : les vivres et le calcaire fin montent du port par la chaussée. Positions en cases de 10 m.
+  "cultures": { "ouest": 6, "est": 12 },
+  "quartiers": [
+    { "nom": "Carrières du nord", "genre": "ateliers", "ancre": "monument", "x": -4, "y": -34, "largeur": 14, "profondeur": 7,
+      "certitude": "attesté", "source": "Creux de carrière entre 200 et 500 m autour de la pyramide, W. Bebermeier, N. Alexanian et al., 2011 ; abris de carriers supposés." },
+    { "nom": "Cimetière de l'est", "genre": "necropole", "ancre": "monument", "x": 14, "y": -30, "largeur": 14, "profondeur": 10, "variante": "pierre", "densite": 0.6,
+      "certitude": "attesté", "source": "Mastabas de pierre des proches de Snéfrou à l'est des pyramides de Dahchour, N. Alexanian ; rapprochés ici du chantier." },
+    { "nom": "Halte des caravanes", "genre": "halte", "ancre": "monument", "x": 10, "y": -14, "largeur": 9, "profondeur": 7,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Palmeraie du port", "genre": "palmeraie", "ancre": "rive_ouest", "x": -12, "y": -34, "largeur": 7, "profondeur": 18,
+      "certitude": "supposé", "source": "Bord de la vallée cultivée." },
+    { "nom": "Quartier des carriers", "genre": "maisons", "ancre": "village", "x": 22, "y": 0, "largeur": 11, "profondeur": 8,
+      "certitude": "supposé", "source": "Logement proche de la carrière, restitution libre." },
+    { "nom": "Enclos à bétail", "genre": "enclos", "ancre": "village", "x": 2, "y": 12, "largeur": 9, "profondeur": 6,
+      "certitude": "supposé", "source": "Domaines funéraires de Snéfrou figurés au temple bas, A. Fakhry ; emplacement supposé." },
+    { "nom": "Troupeau du sud", "genre": "troupeau", "ancre": "village", "x": -6, "y": 20, "largeur": 16, "profondeur": 8,
+      "certitude": "supposé", "source": "Pâtures en bordure du désert." },
+    { "nom": "Dortoirs des équipes", "genre": "baraquements", "ancre": "sud", "x": -16, "y": 6, "largeur": 16, "profondeur": 10, "densite": 1,
+      "certitude": "supposé", "source": "Aucun camp n'est fouillé pour ce chantier ; plan prêté par Heit el-Ghourab, plus récent." },
+    { "nom": "Boulangeries et brasseries", "genre": "boulangeries", "ancre": "sud", "x": 2, "y": 3, "largeur": 12, "profondeur": 7,
+      "certitude": "supposé", "source": "D'après les boulangeries de Heit el-Ghourab, M. Lehner et Z. Hawass, 1991." },
+    { "nom": "Ville de la pyramide", "genre": "maisons", "ancre": "sud", "x": 22, "y": 0, "largeur": 13, "profondeur": 12, "variante": "ville", "densite": 0.85,
+      "certitude": "supposé", "source": "Une ville de la pyramide sud de Snéfrou est citée par des textes ; son emplacement et son plan sont supposés." },
+    { "nom": "Briqueterie", "genre": "briqueterie", "ancre": "rive_ouest", "x": -11, "y": 36, "largeur": 7, "profondeur": 6,
+      "certitude": "supposé", "source": "Les murs de la chaussée et du port sont en brique crue ; atelier supposé." },
+    { "nom": "Port de la chaussée", "genre": "port", "ancre": "rive_ouest", "x": -3, "y": 26, "largeur": 3, "profondeur": 10,
+      "certitude": "attesté", "source": "Bassin de 95 sur 145 m au bout de la chaussée basse, N. Alexanian et al. (DAI) ; plus loin de la pyramide en réalité, simplifié en quai." },
+    { "nom": "Hameau de la rive orientale", "genre": "maisons", "ancre": "rive_est", "x": 6, "y": -3, "largeur": 7, "profondeur": 6,
+      "certitude": "supposé", "source": "Habitat rural du Nil, restitution libre." },
+    { "nom": "Hameau du bac", "genre": "maisons", "ancre": "rive_est", "x": 5, "y": 13, "largeur": 6, "profondeur": 6,
+      "certitude": "supposé", "source": "Habitat rural du Nil, restitution libre." },
+    { "nom": "Débarcadère du bac", "genre": "port", "ancre": "rive_est", "x": 0, "y": 14, "largeur": 3, "profondeur": 4,
+      "certitude": "supposé", "source": "Traversée du fleuve, restitution libre." }
+  ],
+  // Aucune pyramide achevée n'était visible d'ici : Saqqarah est à 9 km au nord, Meïdoum à 45 km au sud, et la pyramide rouge n'est
+  // commencée que vers la fin de ce chantier, à 2 km.
+  "voisins": []
+}

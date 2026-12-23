@@ -9,7 +9,7 @@ namespace Imhotep.Game;
 /// </summary>
 public partial class BlockRenderer
 {
-    private readonly Dictionary<int, List<(Vector2 pos, Color color, int cell, int light)>> _scaffold = new();
+    private readonly Dictionary<int, List<Piece>> _scaffold = new();
     private (int from, int to, int moved, int cut, int ramp) _scaffoldState;
 
     /// <summary>Assises échafaudées, bornes comprises ; from > to quand il n'y en a pas.</summary>
@@ -33,21 +33,21 @@ public partial class BlockRenderer
         }
     }
 
-    /// <summary>Une pyramide lisse n'a qu'une assise par hauteur, et ses blocs se suivent dans l'ordre de pose.</summary>
+    /// <summary>Assises de la forme finale : leurs blocs se suivent dans l'ordre de pose.</summary>
     private IEnumerable<int> LayerBlocks(int from, int to) =>
-        from > to ? Enumerable.Empty<int>() : Enumerable.Range(_plan.CourseStart[from], _plan.CourseStart[to + 1] - _plan.CourseStart[from]);
+        from > to ? Enumerable.Empty<int>() : Enumerable.Range(_plan.CourseStart[_plan.Stages[^1][from].Index], _plan.CourseStart[_plan.Stages[^1][to].Index + 1] - _plan.CourseStart[_plan.Stages[^1][from].Index]);
 
     private bool IsCut(int id) => _blocks.Casing[id] && _blocks.State[id] == BlockState.Finished;
 
     private void AddScaffold(int bx, int by, int layer, int cell)
     {
         // Une fois taillé, le gradin d'en dessous n'est plus qu'une pente : l'échafaudage qu'il portait est démonté.
-        int ledge = layer / 2 * 2 - 1;
+        int ledge = _plan.StepAround(layer).From - 1;
         if (ledge >= 0 && _plan.BlockIdAt(bx, by, ledge) is var under && under >= 0 && IsCut(under)) return;
         if (bx >= _cutColumn || _site.RampCovers(bx, by, layer)) return;
         int key = BlockStore.SliceKey(bx, by, layer);
         if (!_scaffold.TryGetValue(key, out var list)) _scaffold[key] = list = new();
-        list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, cell, 0));
+        list.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, cell, 0));
         _dirty.Add(key);
     }
 }

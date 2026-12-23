@@ -297,7 +297,7 @@ public sealed partial class Simulation
         if (!anyReadyTeam) return;
 
         int course = Site.CurrentCourse;
-        bool rampOk = Site.CurrentCourseServed && MissingSkillFor(course) < 0 && !FlawAwaitsOrders && FoundationsReady;
+        bool rampOk = Site.CurrentCourseServed && MissingSkillFor(course) < 0 && !FlawAwaitsOrders && !SlopeAwaitsOrders && FoundationsReady;
         _readyForSite.Clear();
         _waitingCut.Clear();
         foreach (int b in LooseBlocks)
@@ -404,7 +404,9 @@ public sealed partial class Simulation
             Workers.Task[i] = b;
             Workers.State[i] = WorkerState.ToBlock;
             // Côté ouest du bloc, ou côté est s'il est adossé à la paroi du projet précédent.
-            bool wall = Config.Monument.Smooth && bx < Plan.TileX0 + Plan.TileW / 2f || Plan.Courses[Blocks.Course[b]].InHole((int)MathF.Floor((bx - 0.32f) * 2f), Blocks.BY[b]);
+            var around = Plan.Courses[Blocks.Course[b]];
+            bool wall = Config.Monument.Smooth && bx < Plan.TileX0 + Plan.TileW / 2f && !(Plan.Stages.Count > 1 && around.InHole((int)MathF.Floor((bx + 0.32f) * 2f), Blocks.BY[b]))
+                || around.InHole((int)MathF.Floor((bx - 0.32f) * 2f), Blocks.BY[b]);
             GoTo(Workers, i, bx + (wall ? 0.32f : -0.32f), by + 0.05f, Station.None);
         }
     }
@@ -572,7 +574,7 @@ public sealed partial class Simulation
     {
         var w = Workers;
         Blocks.PrevMX[b] = Blocks.MX[b]; Blocks.PrevMY[b] = Blocks.MY[b];
-        float left = PushSpeed * dt;
+        float left = PushSpeed * dt / Leverage(b);
         while (left > 0f && w.HasRoute(i))
         {
             var leg = w.Legs[i][w.LegPos[i]];
@@ -783,7 +785,7 @@ public sealed partial class Simulation
         _recentPlacements.Enqueue(Tick);
         Skills?.Observe("bloc_pose");
         _rework.Remove(b);
-        if (Site.CurrentCourse > Blocks.Course[b]) Inspect(Blocks.Course[b]);
+        if (Site.CurrentCourse > Blocks.Course[b] && !Settle(Blocks.Course[b])) Inspect(Blocks.Course[b]);
     }
 
     private bool AnyFinishingPending()
@@ -1216,6 +1218,7 @@ public sealed partial class Simulation
         }
         if (Site.RampRemoval) d.Add("Nouveau projet : la rampe est démontée avant d'être rebâtie.");
         else if (!FoundationsReady) DiagnoseGroundwork(d);
+        else if (SlopeAwaitsOrders) d.Add("Le changement de pente attend ton ordre (M). Aucune pierre ne monte d'ici là.");
         else if (RampAwaitsOrders) d.Add("La rampe attend ton projet : choisis sa pente et sa largeur (R).");
         else if (missing < 0 && !Site.CurrentCourseServed)
             d.Add($"La rampe n'atteint pas encore l'assise {Plan.Courses[course].Layer + 1} : les remblayeurs l'élèvent.");

@@ -246,7 +246,7 @@ public sealed partial class Simulation
     private bool OnRampWay(float x, float y)
     {
         var c = Site.CorridorTiles;
-        return OnWrapWay(x, y) || x >= c.X0 && x < MathF.Max(c.X1 + 1, Site.PlatformEdgeX() - 0.8f) && y >= c.Y0 && y < c.Y1 + 1;
+        return OnWrapWay(x, y) || x >= c.X0 && x < MathF.Max(c.X1 + 1, Site.BerthEdgeX() - 0.8f) && y >= c.Y0 && y < c.Y1 + 1;
     }
 
     /// <summary>Attelage chargé en route vers l'assise.</summary>

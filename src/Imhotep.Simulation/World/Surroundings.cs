@@ -18,7 +18,7 @@ public sealed class Surroundings
     {
         [JsonPropertyName("nom")] public string Name { get; set; } = "";
         [JsonPropertyName("genre")] public string Kind { get; set; } = "";
-        /// <summary>Repère de départ : monument (coin nord), sud (sous la piste du quai), village, rive_ouest ou rive_est (à hauteur de l'entrée).</summary>
+        /// <summary>Repère de départ : monument (coin nord), sud (sous la piste du quai et les monuments secondaires), village, rive_ouest ou rive_est (à hauteur de l'entrée).</summary>
         [JsonPropertyName("ancre")] public string Anchor { get; set; } = "";
         [JsonPropertyName("x")] public int X { get; set; }
         [JsonPropertyName("y")] public int Y { get; set; }
@@ -94,7 +94,7 @@ public sealed class Surroundings
     private (int X, int Y) Origin(string anchor) => anchor switch
     {
         "monument" => (_sim.Plan.TileX0, _sim.Plan.TileY0),
-        "sud" => (_sim.Plan.TileX0, SouthLimit(_sim) + 1),
+        "sud" => (_sim.Plan.TileX0, Math.Max(SouthLimit(_sim), SouthAnnexes(_sim)) + 1),
         "village" => (_sim.Site.EntryX - 11, _sim.Site.YardTiles.Y1 + 13),
         "rive_ouest" => (_sim.Site.NileX0, _sim.Site.EntryY),
         "rive_est" => (_sim.Site.NileX0 + 10, _sim.Site.EntryY),
@@ -103,6 +103,9 @@ public sealed class Surroundings
 
     /// <summary>Dernière rangée où passent traîneaux et porteurs au sud du monument (piste du quai et son accotement).</summary>
     public static int SouthLimit(Simulation sim) => Math.Max(sim.Site.EntryY + 9, sim.Plan.TileY0 + sim.Plan.TileD + 5);
+
+    /// <summary>Dernière rangée des monuments secondaires bâtis au sud : la ville commence après eux.</summary>
+    private static int SouthAnnexes(Simulation sim) => (sim.Plan.Definition.Annexes ?? new()).Where(a => a.Y >= sim.Plan.TileD).Select(a => sim.Plan.TileY0 + a.Y + a.Depth).DefaultIfEmpty(0).Max();
 
     /// <summary>Couloir de travail du chantier : aucun quartier n'y entre.</summary>
     public static bool InWorkCorridor(Simulation sim, int x, int y)

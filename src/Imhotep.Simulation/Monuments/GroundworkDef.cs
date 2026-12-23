@@ -26,6 +26,8 @@ public sealed class GroundworkDef
         [JsonPropertyName("largeur")] public int Width { get; set; } = 4;
         /// <summary>Temps de pose et de dressage des dalles d'une case, en secondes de simulation.</summary>
         [JsonPropertyName("secondes_par_case")] public float Seconds { get; set; } = 600f;
+        /// <summary>Ce travail, dit au joueur.</summary>
+        [JsonPropertyName("travail")] public string Work { get; set; } = "Le socle de calcaire fin se pose sur la roche nivelée";
     }
 
     public sealed class SideShaftsDef

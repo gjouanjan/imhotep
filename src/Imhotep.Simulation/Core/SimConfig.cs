@@ -30,7 +30,7 @@ public sealed record SimConfig
     /// <summary>Même partie avec les effectifs voulus par le monument, s'il en propose.</summary>
     public SimConfig WithMonumentCrew() => Monument.Crew is not { } c ? this : this with
     {
-        Workers = c.Workers, Sledges = c.Sledges,
+        Workers = c.Workers, Sledges = c.Sledges, MapWidth = Monument.MapWidth ?? MapWidth,
         // Un demi-homme de marge : la part est ensuite arrondie vers le bas.
         DiggerShare = (c.Diggers + 0.5f) / c.Workers, QuarrymanShare = (c.Quarrymen + 0.5f) / c.Workers, HaulerShare = (c.Haulers + 0.5f) / c.Workers,
         MasonShare = (c.Masons + 0.5f) / c.Workers, RampBuilderShare = (c.RampBuilders + 0.5f) / c.Workers,

@@ -226,3 +226,7 @@ Défis facultatifs, sans récompense autre que la trace laissée sur la carte. S
 - **Des pierres dignes du roi** : à Djéser, un chantier bien mené donne 81,0 % ; avec la Maison du Ciseau, 82,8 %. Le seuil est à 82 %.
   À Khéops, la même maison donne 81,5 % en l'an 26 : le seuil est à 80 %, et « Devancer le roi » y est tenable.
 - **Ramener tous les hommes** : la roche garde sa part de hasard. Un ordre prudent peut encore laisser tomber un plafond.
+
+## La pente, à la pyramide rhomboïdale
+
+Adoucir, garder, ou étayer puis garder : règles, sources et mesures dans [rhomboidale.md](rhomboidale.md). Réglages : `faces` dans le JSON du monument.

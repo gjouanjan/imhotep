@@ -37,6 +37,10 @@ public static class TestData
     public static SkillCatalogue KheopsSkills => SkillCatalogue.FromJson(File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "connaissances_kheops.json")));
     public static SimConfig KheopsSite => new SimConfig { Monument = Kheops, Skills = KheopsSkills, Seed = 42 }.WithMonumentCrew();
 
+    public static MonumentDefinition Bent => MonumentDefinition.FromJson(MonumentJson("rhomboidale"));
+    public static SkillCatalogue BentSkills => SkillCatalogue.FromJson(File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "connaissances_rhomboidale.json")));
+    public static SimConfig BentSite => new SimConfig { Monument = Bent, Skills = BentSkills, Seed = 42 }.WithMonumentCrew();
+
     /// <summary>Le Djéser du jeu, à l'échelle réelle, avec ses effectifs.</summary>
     public static SimConfig DjeserSite(uint seed, float prebuilt = 0) => new SimConfig { Monument = Djeser, Skills = Skills, Seed = seed, PrebuiltFraction = prebuilt }.WithMonumentCrew();
 
