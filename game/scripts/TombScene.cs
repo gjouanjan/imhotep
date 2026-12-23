@@ -57,7 +57,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         Loading.At(0.8f);
         Camera.MakeCurrent();
         var back = new CampaignReturn { Name = "RetourCarte" };
-        back.Init(id, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => (Sim.Foreman, Array.Empty<string>()), Save);
+        back.Init(id, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => (Sim.Foreman, Sim.Learnt), Save);
         AddChild(back);
         var tabs = SideTabs.Of(this);
         SiteMenu.Of(this).Add(20, "Vallée des Rois", ToValley);
@@ -86,10 +86,14 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         var knowledge = _knowledge;
         knowledge.Init(this, args);
         AddChild(knowledge);
+        // Les gestes appris dans les tombes déjà achevées. « --savoirs » : tous, pour les captures.
+        if (fresh && (CampaignSession.CurrentMonument != null || args.ContainsKey("savoirs")))
+            Sim.Inherit(CampaignSession.TombLore.Where(k => args.ContainsKey("savoirs") || CampaignSession.Progress.Skills.Contains(k.Id)));
         if (fresh && (CampaignSession.CurrentMonument != null || args.ContainsKey("contremaitre")))
         {
+            string carried = Sim.Lore.Count == 0 ? "" : "Ce que tes équipes ont appris dans d'autres tombes : " + string.Join(", ", Sim.Lore.Select(k => char.ToLower(k.Name[0]) + k.Name[1..])) + ".";
             _foreman = new ForemanScreen { Name = "Contremaître" };
-            _foreman.Init(id, Sim.Config.Tomb.Reign?.Judgement?.Expected ?? 0, true, "", () => _knowledge.Reading, v => Sim.Speed = v, man => Sim.Lead(man));
+            _foreman.Init(id, Sim.Config.Tomb.Reign?.Judgement?.Expected ?? 0, true, carried, () => _knowledge.Reading, v => Sim.Speed = v, man => Sim.Lead(man));
         }
         AddMoments();
         AddTutorial(args);
@@ -110,6 +114,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             Camera.Position = View.RoomCenter(room);
             Camera.TargetZoom = 0.5f;
         }
+        if (focus == "parvis") Camera.Position = Sim.Plan.Apron.Select(View.CellCenter).Aggregate((a, b) => a + b) / Sim.Plan.Apron.Count + new Vector2(0, 90);
         if (args.ContainsKey("select") && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == args["select"]) is var sel and >= 0) View.Select(sel);
         Camera.TargetZoom = Num("zoom", Camera.TargetZoom);
         Camera.Zoom = new Vector2(Camera.TargetZoom, Camera.TargetZoom);

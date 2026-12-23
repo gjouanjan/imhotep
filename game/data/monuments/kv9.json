@@ -27,8 +27,8 @@
       "texte": "Le sol sonne creux, puis cède : le couloir vient de toucher le fond d'une tombe plus ancienne.",
       "avis": "C'est la vieille tombe d'à côté. Les anciens creusaient sans laisser de plan, et c'est nous qui payons.",
       "ordres": [
-        { "nom": "Murer la brèche", "texte": "Des éclats et du plâtre ferment le trou avant que le front ne reparte.", "arret_s": 35, "lenteur": 1, "platre": 60, "risque": 0.05 },
-        { "nom": "S'écarter au petit ciseau", "texte": "On laisse une peau de roche entre les deux tombes et on avance avec précaution.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.15, "contremaitre": true },
+        { "nom": "Murer la brèche", "apprend": "enduit", "texte": "Des éclats et du plâtre ferment le trou avant que le front ne reparte.", "arret_s": 35, "lenteur": 1, "platre": 60, "risque": 0.05 },
+        { "nom": "S'écarter au petit ciseau", "apprend": "petit_ciseau", "texte": "On laisse une peau de roche entre les deux tombes et on avance avec précaution.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.15, "contremaitre": true },
         { "nom": "Combler avec les déblais", "texte": "On tasse des paniers dans le trou et on continue. La paroi reste mince.", "arret_s": 15, "lenteur": 1, "platre": 0, "risque": 0.45 }
       ],
       "sait": [
@@ -39,12 +39,24 @@
       "texte": "Une fente s'ouvre au milieu de la future voûte de la chambre funéraire.",
       "avis": "Un ciel tout peint là-haut, ce sera beau. À condition qu'il y reste.",
       "ordres": [
-        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
-        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Étayer avant d'avancer", "apprend": "etais", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "apprend": "petit_ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
         { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
       ],
       "sait": [
         { "certitude": "hypothese", "texte": "Supposé : l'incident est imaginé pour cette tombe ; aucune trace connue ne le raconte. Les fissures sont courantes dans la roche de la vallée." }
+      ] },
+    { "salle": "D", "etape": "decor", "part": 0.35, "titre": "Le roi a changé",
+      "texte": "Ramsès V est mort. Ramsès VI garde la tombe pour lui, et ces murs portent encore le nom de son neveu.",
+      "avis": "Couper un nom, c'est vite fait. Que le mur ne s'en souvienne pas, c'est plus long.",
+      "ordres": [
+        { "nom": "Regraver les noms", "texte": "On taille le nouveau nom sur l'ancien, d'une porte à l'autre.", "arret_s": 25, "lenteur": 2.2, "platre": 0, "risque": 0, "apprend": "relief" },
+        { "nom": "Plâtrer, puis graver", "texte": "L'ancien nom disparaît sous l'enduit.", "arret_s": 20, "lenteur": 1.2, "platre": 50, "risque": 0, "apprend": "enduit" },
+        { "nom": "Ne changer que les portes", "texte": "Aux portes, le nouveau nom. Sur les murs, l'ancien reste.", "arret_s": 10, "lenteur": 1, "platre": 0, "risque": 0, "defaut": "l'ancien nom sur les murs", "contremaitre": true }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Des portes B à E, les noms de Ramsès VI sont taillés par-dessus ceux de Ramsès V." },
+        { "certitude": "hypothese", "texte": "Que la question se soit posée ainsi, les ordres et les durées : inventés pour le jeu." }
       ] }
   ],
   "palette": {

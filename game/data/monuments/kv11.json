@@ -27,8 +27,8 @@
       "texte": "Un coup de pic, et il n'y a plus de roche : le front vient d'ouvrir le mur d'une autre tombe.",
       "avis": "Il y a du noir derrière, et ce n'est pas notre noir. Quelqu'un dormait là avant nous.",
       "ordres": [
-        { "nom": "Murer la brèche", "texte": "Des éclats et du plâtre ferment le trou avant que le front ne reparte.", "arret_s": 35, "lenteur": 1, "platre": 60, "risque": 0.05 },
-        { "nom": "S'écarter au petit ciseau", "texte": "On laisse une peau de roche entre les deux tombes et on avance avec précaution.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.15, "contremaitre": true },
+        { "nom": "Murer la brèche", "apprend": "enduit", "texte": "Des éclats et du plâtre ferment le trou avant que le front ne reparte.", "arret_s": 35, "lenteur": 1, "platre": 60, "risque": 0.05 },
+        { "nom": "S'écarter au petit ciseau", "apprend": "petit_ciseau", "texte": "On laisse une peau de roche entre les deux tombes et on avance avec précaution.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.15, "contremaitre": true },
         { "nom": "Combler avec les déblais", "texte": "On tasse des paniers dans le trou et on continue. La paroi reste mince.", "arret_s": 15, "lenteur": 1, "platre": 0, "risque": 0.45 }
       ],
       "sait": [
@@ -39,13 +39,25 @@
       "texte": "Dans la chambre, la roche se détache en plaques entre les piliers.",
       "avis": "Plus on descend, plus elle est mauvaise. Huit piliers ne seront pas de trop.",
       "ordres": [
-        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
-        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Étayer avant d'avancer", "apprend": "etais", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "apprend": "petit_ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
         { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
       ],
       "sait": [
         { "certitude": "atteste", "texte": "La roche du bas de la tombe est fracturée et peu solide." },
         { "certitude": "hypothese", "texte": "Les gestes, les durées et les dangers sont des réglages du jeu." }
+      ] },
+    { "salle": "B", "etape": "decor", "part": 0.4, "titre": "Le nom d'un autre roi",
+      "texte": "Sous les couleurs, dans le premier couloir, les cartouches portent encore le nom de Sethnakht, qui avait commencé la tombe.",
+      "avis": "On le lit très bien. Le roi aussi le lira.",
+      "ordres": [
+        { "nom": "Regraver tous les noms", "texte": "On retaille chaque cartouche au nom de Ramsès III, puis on repeint.", "arret_s": 25, "lenteur": 2.2, "platre": 0, "risque": 0, "apprend": "relief" },
+        { "nom": "Plâtrer et graver par-dessus", "texte": "Une couche sur l'ancien nom, le nouveau dans le plâtre frais.", "arret_s": 20, "lenteur": 1.2, "platre": 50, "risque": 0, "apprend": "enduit" },
+        { "nom": "Peindre le nouveau nom sur l'ancien", "texte": "La couleur cache le premier nom. Tant qu'elle tient.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0, "defaut": "un autre nom visible sous la couleur", "contremaitre": true }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "L'entrée, les deux premiers couloirs et la salle suivante portaient le nom de Sethnakht. Ils ont été regravés pour Ramsès III." },
+        { "certitude": "hypothese", "texte": "Que la question se soit posée ainsi, les ordres et les durées : inventés pour le jeu." }
       ] }
   ],
   "palette": {

@@ -208,8 +208,8 @@ Le jeu en déduit l'échelle, à côté d'un ouvrier de 1,70 m. Un dessin sans m
 
 ### Les courts événements
 
-`game/data/evenements.json` décrit huit événements du décor : feux de fin d'année, vent de sable, vol d'ibis, barques du roi et
-convoi d'ânes autour des pyramides ; chauves-souris, courant d'air et orage dans les tombes. Ils n'ont aucun effet sur le chantier,
+`game/data/evenements.json` décrit onze événements du décor : feux de fin d'année, vent de sable, vol d'ibis, barques du roi et
+convoi d'ânes autour des pyramides ; chauves-souris, courant d'air, orage, scribe, porteurs d'eau et garde dans les tombes. Ils n'ont aucun effet sur le chantier,
 n'arrêtent pas le temps et ne demandent rien : une ligne en bas de l'écran, puis elle s'efface.
 
 - Chacun a sa saison, sa chance par mois et sa durée. La graine de la partie fixe le calendrier (`SiteMoments.cs`) ; à grande vitesse,
@@ -325,7 +325,11 @@ Une ou deux fois par tombe, **la roche trahit** : fente, schiste, silex, ou une 
 Étayer arrête le front, le petit ciseau le ralentit, le plâtre manquera aux peintres, continuer laisse le plafond décider. Un plafond tombé blesse des hommes et se dégage au panier.
 Un clic sur une salle décorée permet aussi de **laisser son décor au dessin rouge** pour tenir l'échéance ; le roi le verra.
 
-Les incidents se règlent dans le fichier de la tombe, sous `incidents` : `salle`, `part` déjà creusée, `delai_s` laissé au joueur, `ordres` (`arret_s`, `lenteur`, `platre`, `risque`, `etais`, `contremaitre`) et `sait`, qui dit ce qui est attesté.
+Dans les neuf tombes peintes, **le décor** pose aussi une question (`"etape": "decor"`) : un nom à regraver, un enduit humide, un trait faux. Seuls les peintres de la salle s'arrêtent, et un ordre avec `defaut` laisse une trace que le jugement mentionne.
+Dans l'onglet Ouvriers, l'équipe peut **travailler aussi les jours de repos** : le calendrier ralentit jusqu'à un cinquième, la fatigue ronge ce gain et rend les plafonds plus dangereux.
+Un ordre avec `apprend` donne **un geste** (`game/data/savoirs_tombes.json`), moins coûteux dans les tombes suivantes de la campagne.
+
+Les incidents se règlent dans le fichier de la tombe, sous `incidents` : `salle`, `part` déjà creusée (ou peinte), `delai_s` laissé au joueur, `ordres` (`arret_s`, `lenteur`, `platre`, `risque`, `etais`, `contremaitre`) et `sait`, qui dit ce qui est attesté.
 Code : `TombSimulation.Decisions.cs`, `RockScreen.cs`. Une tombe commencée avant cette règle continue sans incident.
 
 ### Les maisons de contremaîtres

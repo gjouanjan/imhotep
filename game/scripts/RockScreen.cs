@@ -6,7 +6,7 @@ using Imhotep.Simulation.Supply;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Décision propre aux tombes : la roche qui trahit. L'écran dit ce que les hommes ont vu, le prix et le danger de chaque
+/// Décisions propres aux tombes : la roche qui trahit, et le décor qui pose une question. L'écran dit ce que les hommes ont vu, le prix et le danger de chaque
 /// ordre ; le contremaître tranche si l'on tarde. Les autres salles continuent pendant ce temps.
 /// </summary>
 public partial class RockScreen : CanvasLayer
@@ -25,6 +25,8 @@ public partial class RockScreen : CanvasLayer
     public void Init(TombScene scene) => (_scene, _sim) = (scene, scene.Sim);
 
     public bool Shown => _panel.Visible;
+    /// <summary>La question affichée porte sur le décor, non sur la roche.</summary>
+    public bool AboutDecor => Shown && _decor;
 
     public override void _Ready()
     {
@@ -46,6 +48,8 @@ public partial class RockScreen : CanvasLayer
         frame.AddChild(_reminder);
     }
 
+    private bool _decor;
+
     private void Fill(int incident)
     {
         _box?.QueueFree();
@@ -56,7 +60,8 @@ public partial class RockScreen : CanvasLayer
         var def = _scene.Sim.Config.Tomb.Incidents![incident];
         WoodStyle.Caption(_box, def.Title, 24);
         TombUi.Label(_box, 17, _scene.Sim.Config.Tomb.Rooms[_scene.Sim.IncidentRoom(incident)].Name);
-        Text(_box, def.Text + " On ne creuse plus dans cette salle avant ton ordre.", TombUi.Soft);
+        _decor = def.Decor;
+        Text(_box, def.Text + (_decor ? " On ne peint plus dans cette salle avant ton ordre." : " On ne creuse plus dans cette salle avant ton ordre."), TombUi.Soft);
         var row = new HBoxContainer();
         _box.AddChild(row);
         TombUi.Label(row, 17, "Le contremaître tranchera dans", color: TombUi.Soft).SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -66,7 +71,7 @@ public partial class RockScreen : CanvasLayer
         var said = new HBoxContainer();
         said.AddThemeConstantOverride("separation", 12);
         _box.AddChild(said);
-        TombUi.Face(said, Role.Digger, 60, 48);
+        TombUi.Face(said, _decor ? Role.Painter : Role.Digger, 60, 48);
         Text(said, "« " + def.Advice + " »", TombUi.Ink, Wide - 80);
         foreach (var k in def.Known) Text(_box, $"{KnowledgeTheme.CertaintyLabel(k.Certainty)} : {(k.Text.StartsWith("Supposé : ") ? char.ToUpper(k.Text[10]) + k.Text[11..] : k.Text)}", TombUi.Soft, size: 14);
         var end = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
@@ -90,13 +95,19 @@ public partial class RockScreen : CanvasLayer
         void Line(string text, Color color) => TombUi.Label(right, 16, text, color: color).HorizontalAlignment = HorizontalAlignment.Right;
         var price = new List<string>();
         if (order.HaltSeconds > 0) price.Add($"arrêt de {Span(_scene.Sim.HaltOf(order))}");
-        if (order.Slowness >= 1.5f) price.Add("creuse bien plus lentement");
-        else if (order.Slowness > 1.2f) price.Add("creuse plus lentement");
-        if (order.Plaster > 0) price.Add($"{order.Plaster} de plâtre");
+        float slow = _scene.Sim.SlownessOf(order);
+        if (slow > 1.12f) price.Add((_decor ? "peinture " : "creusement ") + (slow >= 1.7f ? "bien plus long" : slow >= 1.25f ? "plus long" : "un peu plus long") + (_decor ? "ue" : ""));
+        if (order.Plaster > 0) price.Add($"{_scene.Sim.PlasterOf(order)} de plâtre");
         foreach (string p in price.DefaultIfEmpty("aucun retard")) Line(p, TombUi.Soft);
-        var (danger, bad) = Danger(_scene.Sim.RiskOf(order));
-        Line(danger, bad ? TombUi.Alert : TombUi.Soft);
+        if (_decor) Line(order.Fault != null ? "le roi le verra" : "rien ne se verra", order.Fault != null ? TombUi.Alert : TombUi.Soft);
+        else
+        {
+            var (danger, bad) = Danger(_scene.Sim.RiskOf(order));
+            Line(danger, bad ? TombUi.Alert : TombUi.Soft);
+        }
         Text(_box, order.Text, TombUi.Soft, size: 15);
+        // Un geste appris ailleurs est déjà compté dans le prix ; un geste nouveau servira aux tombes suivantes.
+        if (order.Teaches != null) Text(_box, _scene.Sim.Knows(order) ? "Geste déjà appris ailleurs : le prix en tient compte." : "Geste nouveau : il servira dans les tombes suivantes.", new Color("8fd0c4"), size: 15);
     }
 
     private static (string, bool) Danger(float risk) => risk switch { < 0.1f => ("presque sans danger", false), < 0.25f => ("un peu de danger", false), < 0.5f => ("danger sérieux", true), _ => ("grand danger", true) };

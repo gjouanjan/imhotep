@@ -1,0 +1,10 @@
+// Ce qu'une équipe retient d'une tombe et refait mieux dans les suivantes de la campagne. On ne l'apprend qu'en ordonnant le geste :
+// voir « apprend » dans les incidents de chaque tombe. Facteurs, réglages de jeu : 0,6 = 40 % de moins.
+// « arret » du chantier, « lenteur » (le retard seulement), « platre » dépensé, « risque » que le plafond tombe.
+[
+  { "id": "etais", "nom": "Poser des étais", "texte": "Les pièces de bois sont taillées d'avance : le front s'arrête moins longtemps.", "arret": 0.6, "risque": 0.8 },
+  { "id": "petit_ciseau", "nom": "Creuser au petit ciseau", "texte": "Chacun connaît le geste : on perd moins de temps, et la roche bouge moins.", "lenteur": 0.6, "risque": 0.8 },
+  { "id": "enduit", "nom": "Plâtrer la mauvaise roche", "texte": "La couche est juste assez épaisse : il part moins de plâtre.", "platre": 0.6, "arret": 0.7 },
+  { "id": "reprise", "nom": "Reprendre un décor", "texte": "Un dessinateur corrige, un autre suit : les peintres attendent moins.", "arret": 0.7, "lenteur": 0.6 },
+  { "id": "relief", "nom": "Tailler un relief", "texte": "Les sculpteurs suivent le dessin sans se gêner : la salle avance plus vite.", "arret": 0.7, "lenteur": 0.6 }
+]

@@ -10,7 +10,7 @@ namespace Imhotep.Simulation.Excavation;
 /// <summary>Sauvegarde d'un chantier de tombe, dans la même enveloppe vérifiée que <see cref="SaveSystem"/>.</summary>
 public static class TombSave
 {
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
     private static readonly byte[] Magic = "IMHV"u8.ToArray();
 
     public static void SaveToFile(TombSimulation sim, string path) => SaveSystem.WriteAtomic(Serialize(sim), path);
@@ -50,7 +50,7 @@ public static class TombSave
             w.Write(left);
             for (int p = a.PathPos[i]; p < a.Path[i].Count; p++) w.Write(a.Path[i][p]);
         }
-        // Version 3 : incidents de la roche, blessés, salles laissées en dessin ; version 4 : contremaître.
+        // Version 3 : incidents de la roche, blessés, salles laissées en dessin ; version 4 : contremaître ; version 5 : savoirs, jours de repos.
         s.WriteDecisions(w);
         // Version 2 : vivres et calendrier.
         w.Write(s.Supply != null);

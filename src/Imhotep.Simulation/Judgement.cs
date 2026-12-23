@@ -38,6 +38,9 @@ public sealed record Judgement
     /// <summary>Salles d'une tombe laissées au dessin rouge sur ordre du joueur.</summary>
     [JsonPropertyName("esquisses")] public int Sketched { get; init; }
 
+    /// <summary>Ce qui se voit d'imparfait sur les murs d'une tombe, après un choix du joueur.</summary>
+    [JsonPropertyName("murs")] public string WallFaults { get; init; } = "";
+
     /// <summary>En dessous de cette qualité, une pierre porte la marque d'un accident : la taille seule ne descend jamais si bas.</summary>
     private const byte DamagedBelow = 128;
 
@@ -69,7 +72,7 @@ public sealed record Judgement
     public static Judgement? SoFar(TombSimulation sim) =>
         sim.Supply is { } supply ? Dated(supply, sim.Config.Tomb.Reign) with
         {
-            Men = sim.Workers.Count, Sketched = sim.SketchedRooms,
+            Men = sim.Workers.Count, Sketched = sim.SketchedRooms, WallFaults = string.Join(", ", sim.Faults),
             Hurt = sim.Register.Where(e => e.Kind == TombEventKind.RockFell).Sum(e => e.B),
             RockFalls = sim.Config.Tomb.Incidents is { Count: > 0 } ? sim.Register.Count(e => e.Kind == TombEventKind.RockFell) : -1,
         } : null;
@@ -105,7 +108,8 @@ public sealed record Judgement
         string work = Opened > 0 ? $" On me montre {(Opened > 1 ? "des fissures" : "une fissure")} que l'on a dû reprendre en hâte." : Damaged > 0 && Damaged > Men / 10 ? " Je vois des pierres ébréchées." : Wedged > 0 ? " Mon scribe me dit que des cales tiennent quelques pierres." : Quality >= 0 ? " Les pierres sont droites." : "";
         if (RockFalls > 0) work += " On me dit que la roche s'est abattue sur tes hommes.";
         if (Sketched > 0) work += Sketched > 1 ? $" Et {Sketched} salles n'ont que leur dessin rouge : où sont mes couleurs ?" : " Et une salle n'a que son dessin rouge : où sont mes couleurs ?";
-        string men = !CountsHurt ? "" : Hurt == 0 ? " Et aucun homme n'a été blessé." : Hurt > Men / 4 ? " Trop de tes hommes portent encore leurs blessures." : "";
+        if (WallFaults.Length > 0) work += $" Je vois {WallFaults}.";
+        string men = !CountsHurt ? "" : Hurt == 0 ? (WallFaults.Length > 0 ? " Mais" : " Et") + " aucun homme n'a été blessé." : Hurt > Men / 4 ? " Trop de tes hommes portent encore leurs blessures." : "";
         return time + work + men;
     }
 
@@ -123,6 +127,7 @@ public sealed record Judgement
         if (CountsHurt) yield return ("Blessés", Hurt == 0 ? "aucun" : $"{Hurt}, pour {Men} hommes", Hurt <= Men / 4);
         if (RockFalls >= 0) yield return ("Plafonds tombés", RockFalls == 0 ? "aucun" : RockFalls.ToString(), RockFalls == 0);
         if (RockFalls >= 0 || Sketched > 0) yield return ("Salles laissées en dessin", Sketched == 0 ? "aucune" : Sketched.ToString(), Sketched == 0);
+        if (WallFaults.Length > 0) yield return ("Sur les murs", WallFaults, false);
         if (!Inspected) yield break;
         yield return ("Malfaçons ouvertes", Opened == 0 ? "aucune" : Opened.ToString(), Opened == 0);
         yield return ("Défauts cachés", Hidden + Wedged == 0 ? "aucun" : string.Join(", ", new[] { Hidden > 0 ? $"{Hidden} tu{S(Hidden)}" : "", Wedged > 0 ? $"{Wedged} calé{S(Wedged)}" : "" }.Where(t => t.Length > 0)), Hidden == 0);
@@ -138,6 +143,7 @@ public sealed record Judgement
             if (CountsHurt) facts.Add(Hurt == 0 ? "aucun blessé" : $"{Hurt} blessé{S(Hurt)}");
             if (RockFalls > 0) facts.Add($"{RockFalls} plafond{S(RockFalls)} tombé{S(RockFalls)}");
             if (Sketched > 0) facts.Add($"{Sketched} salle{S(Sketched)} en dessin");
+            if (WallFaults.Length > 0) facts.Add(WallFaults);
             if (Inspected && Opened > 0) facts.Add($"{Opened} malfaçon{S(Opened)}");
             if (Inspected && Hidden > 0) facts.Add($"{Hidden} défaut{S(Hidden)} tu{S(Hidden)}");
             string rest = string.Join(", ", facts);

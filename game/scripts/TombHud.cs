@@ -33,6 +33,8 @@ public partial class TombHud : CanvasLayer
 
     private Label? _granary, _paid, _oil, _plaster, _pigments;
     private RationChoice? _rations;
+    private CheckBox? _noRest;
+    private Label? _tired;
     private Toasts? _toasts;
 
     public override void _Ready()
@@ -116,6 +118,16 @@ public partial class TombHud : CanvasLayer
         right.AddChild(auto);
         _auto.Add(auto);
 
+        if (Sim.Supply != null)
+        {
+            _noRest = new CheckBox { Text = "Travailler aussi les jours de repos", FocusMode = Control.FocusModeEnum.None };
+            _noRest.AddThemeFontSizeOverride("font_size", 16);
+            _noRest.TooltipText = "L'équipe se repose deux jours sur dix. Sans eux, l'ouvrage avance plus vite que le calendrier : jusqu'à un cinquième de temps gagné.\nMais la fatigue monte, le gain fond, et chaque plafond devient plus dangereux. Rends-leur les jours de repos pour qu'ils se remettent.";
+            _noRest.Toggled += on => { Sim.NoRest = on; _refresh = 0; };
+            right.AddChild(_noRest);
+            _tired = TombUi.Label(right, 15, "", color: TombUi.Soft);
+        }
+
         SideTabs.Of(_scene).AddPages(_dock,
             (0, "construction", "Construction", "Avancement et équipes", "construction"),
             (1, "tresor_malle", "Salles", "Toutes les salles de la tombe", "salles"),
@@ -194,6 +206,11 @@ public partial class TombHud : CanvasLayer
             _paid!.Text = $"{food.LastDelivery / Sim.Workers.Count:0.0} sacs".Replace('.', ',');
             _paid.TooltipText = $"Par homme. Il en faut {food.Diet.SacksPerMonth:0.0} par mois, comme sur le papyrus de la grève (Turin 1880).".Replace("5.5", "5,5");
             _rations!.Mark(food.Ration);
+            _noRest!.SetPressedNoSignal(Sim.NoRest);
+            float f = Sim.Fatigue;
+            _tired!.Text = f >= TombSimulation.Weary ? "Équipe épuisée" : f >= 0.35f ? "Équipe fatiguée" : f > 0.05f ? "Équipe un peu lasse" : "Équipe en forme";
+            _tired.Text += Sim.NoRest ? $" ; {Math.Round((1 - Sim.DayCost) * 100):0} % de temps gagné" : f > 0.05f ? ", elle se remet" : "";
+            _tired.AddThemeColorOverride("font_color", f >= TombSimulation.Weary ? TombUi.Alert : TombUi.Soft);
             (_oil!.Text, _plaster!.Text, _pigments!.Text) = ($"{Sim.Oil:F0}", $"{Sim.Plaster:F0}", $"{Sim.Pigments:F0}");
             if (Visible) while (food.News.TryDequeue(out var word))
                 {

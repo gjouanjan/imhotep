@@ -69,7 +69,7 @@ public partial class Moments : Node2D
     private void Begin(SiteMoments.Moment m)
     {
         (_now, _age, _last) = (m, 0, m.Id);
-        _play = m.Sight switch { "vent" => Sand(), "nuit" => Night(), "ibis" => Ibis(), "barques" => Fleet(), "anes" => Donkeys(), "chauves_souris" => Bats(), "souffle" => Draught(), _ => Rain() };
+        _play = m.Sight switch { "vent" => Sand(), "nuit" => Night(), "ibis" => Ibis(), "barques" => Fleet(), "anes" => Donkeys(), "chauves_souris" => Bats(), "souffle" => Draught(), "scribe" => Visit(("scribe_stand", "scribe_write")), "porteurs_eau" => Visit(("porteur_eau_walk", "porteur_eau_pour"), ("porteur_eau_walk", "porteur_eau_stand"), ("porteur_eau_walk", "porteur_eau_stand")), "garde" => Visit(("garde_stand", "garde_stand"), ("chien_trot", "chien_sit")), _ => Rain() };
         Caption(m.Text);
     }
 
@@ -265,6 +265,38 @@ public partial class Moments : Node2D
     }
 
     // ------------------------------------------------------------------ dans une tombe
+
+    /// <summary>
+    /// Des visiteurs viennent du bord du parvis, s'arrêtent près de la descente, puis repartent. Pour chacun, le dessin de la
+    /// marche et celui de l'arrêt. Celui qui n'a pas de marche dessinée se tient déjà là.
+    /// </summary>
+    private Action<float, float> Visit(params (string Walk, string Stay)[] who)
+    {
+        var from = _apron.MaxBy(p => p.DistanceSquaredTo(_mouth));
+        var middle = _apron.Aggregate((a, b) => a + b) / _apron.Length;
+        // Une place par visiteur, sur le parvis, pas trop près de l'escalier où passent les porteurs.
+        var spots = _apron.OrderBy(p => p.DistanceSquaredTo(_mouth.Lerp(middle, 0.6f))).ToArray();
+        var folk = who.Select((w, k) => (Sprite: Prop(SpriteBank.NewSprite(), _stage.Entities), Walk: SpriteBank.Clip(w.Walk), Stay: SpriteBank.Clip(w.Stay), Still: w.Walk == w.Stay || w.Walk.EndsWith("_stand"), Spot: spots[Math.Min(k * 3, spots.Length - 1)], Lag: k * 1.1f)).ToList();
+        float speed = 1.35f * new Vector2(Iso.TileW, Iso.TileH).Length() / 2; // un mètre et demi par seconde, dans le dessin
+        return (_, _) =>
+        {
+            foreach (var f in folk)
+            {
+                float way = from.DistanceTo(f.Spot), walk = way / speed, t = _age - f.Lag, back = _now!.Seconds - 1 - walk - f.Lag;
+                bool going = t < walk, leaving = _age > back;
+                var at = f.Still ? f.Spot : going ? from.Lerp(f.Spot, Mathf.Clamp(t / walk, 0, 1)) : leaving ? f.Spot.Lerp(from, Mathf.Clamp((_age - back) / walk, 0, 1)) : f.Spot;
+                bool moves = !f.Still && (going || leaving);
+                var look = moves ? (leaving ? from - f.Spot : f.Spot - from) : _mouth - f.Spot;
+                var (gx, gy) = (look.X / Iso.TileW + look.Y / Iso.TileH, look.Y / Iso.TileH - look.X / Iso.TileW);
+                int dir = Clip.Direction(gx, gy);
+                var clip = moves ? f.Walk : f.Stay;
+                f.Sprite.Position = at;
+                f.Sprite.Visible = Visible;
+                f.Sprite.Modulate = new Color(1, 1, 1, f.Still ? Swell(1.5f) : Mathf.Clamp(Math.Min(t, _now.Seconds - f.Lag - _age) / 0.8f, 0, 1));
+                SpriteBank.Show(f.Sprite, clip.Frame(dir, (int)(_time * (moves ? 9 : 5)) % clip.Length), Clip.Mirrored(dir));
+            }
+        };
+    }
 
     /// <summary>Dessin refait à chaque image, au-dessus de la tombe.</summary>
     private sealed partial class Sketch : Node2D

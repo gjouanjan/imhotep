@@ -28,12 +28,24 @@
       "texte": "Entre les deux piliers, une fente s'ouvre dans le plafond de la salle.",
       "avis": "Les piliers sont bons. C'est ce qu'il y a entre eux qui m'inquiète.",
       "ordres": [
-        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
-        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Étayer avant d'avancer", "apprend": "etais", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "apprend": "petit_ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
         { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
       ],
       "sait": [
         { "certitude": "hypothese", "texte": "Supposé : l'incident est imaginé pour cette tombe ; aucune trace connue ne le raconte. Les fissures sont courantes dans la roche de la vallée." }
+      ] },
+    { "salle": "E", "etape": "decor", "part": 0.4, "titre": "Le mobilier ne passe pas",
+      "texte": "Les porteurs ont essayé : les plus grandes pièces ne passent pas les portes. Les élargir abîmera ce que l'on vient de peindre.",
+      "avis": "Trois portes à reprendre, et mes étoiles qui tomberont avec la roche.",
+      "ordres": [
+        { "nom": "Élargir, puis tout repeindre", "texte": "On taille les trois portes, puis on refait l'enduit et les couleurs de la salle.", "arret_s": 45, "lenteur": 2.2, "platre": 20, "risque": 0, "apprend": "reprise" },
+        { "nom": "Élargir, et laisser les éclats", "texte": "On taille les portes, et l'on finit la salle comme elle est.", "arret_s": 25, "lenteur": 1, "platre": 0, "risque": 0, "defaut": "des éclats autour des portes" },
+        { "nom": "Démonter les grandes pièces", "texte": "Les menuisiers reprennent le mobilier. Les peintres attendent que tout soit passé.", "arret_s": 75, "lenteur": 1, "platre": 0, "risque": 0, "contremaitre": true }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Trois portes de cette tombe ont été élargies pour faire entrer les grandes pièces du mobilier. Le décor de la chambre du puits, abîmé, a été repeint." },
+        { "certitude": "hypothese", "texte": "Que la question se soit posée ainsi, les ordres et les durées : inventés pour le jeu." }
       ] }
   ],
   "palette": {
