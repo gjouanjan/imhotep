@@ -92,7 +92,9 @@ public partial class MiniMap : CanvasLayer
         _view.Shown = new Rect2(b.GetCenter() - Map / k / 2, Map / k);
         if (scene.MiniMapGround(_view.Shown) is { } ground)
         {
-            _world = new SubViewport { Size = (Vector2I)(Map * 2), Disable3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Once };
+            // Le fond n'est dessiné qu'une fois, scène finie : l'écran de chargement (Loading.Pulse) redessine pendant la construction et l'épuiserait à vide.
+            var world = _world = new SubViewport { Size = (Vector2I)(Map * 2), Disable3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled };
+            Callable.From(() => { if (IsInstanceValid(world)) world.RenderTargetUpdateMode = SubViewport.UpdateMode.Once; }).CallDeferred();
             _world.AddChild(ground);
             AddChild(_world);
             _world.CanvasTransform = Transform2D.Identity.Scaled(Vector2.One * 2 * k).TranslatedLocal(-_view.Shown.Position);
