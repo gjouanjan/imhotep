@@ -70,6 +70,20 @@ public sealed class CampaignProgress
         return changed;
     }
 
+    private readonly Dictionary<string, List<string>> _oaths = new();
+
+    /// <summary>Serments déjà tenus sur ce monument, tous chantiers confondus.</summary>
+    public IReadOnlyList<string> OathsKept(string id) => _oaths.TryGetValue(id, out var o) ? o : Array.Empty<string>();
+
+    /// <summary>Garde les serments tenus. Refaire un chantier en ajoute, sans jamais en ôter. Renvoie faux si rien ne change.</summary>
+    public bool KeepOaths(string id, IEnumerable<string> kept)
+    {
+        var added = kept.Except(OathsKept(id)).ToList();
+        if (!IsCompleted(id) || added.Count == 0) return false;
+        _oaths[id] = OathsKept(id).Concat(added).ToList();
+        return true;
+    }
+
     public MonumentState StateOf(string id)
     {
         if (IsCompleted(id)) return MonumentState.Completed;
@@ -122,9 +136,10 @@ public sealed class CampaignProgress
         [JsonPropertyName("jugements")] public Dictionary<string, Judgement>? Judgements { get; set; }
         [JsonPropertyName("contremaitres")] public Dictionary<string, string>? Foremen { get; set; }
         [JsonPropertyName("savoirs")] public List<string>? Skills { get; set; }
+        [JsonPropertyName("serments")] public Dictionary<string, List<string>>? Oaths { get; set; }
     }
 
-    public string ToJson() => JsonSerializer.Serialize(new FileFormat { Format = CurrentFormat, Completed = _completed, Judgements = _judgements, Foremen = _foremen, Skills = _skills.ToList() });
+    public string ToJson() => JsonSerializer.Serialize(new FileFormat { Format = CurrentFormat, Completed = _completed, Judgements = _judgements, Foremen = _foremen, Skills = _skills.ToList(), Oaths = _oaths });
 
     /// <summary>Recharge une progression. Les monuments inconnus (renommés ou retirés) sont ignorés.</summary>
     public void LoadJson(string json)
@@ -137,10 +152,12 @@ public sealed class CampaignProgress
         _judgements.Clear();
         _foremen.Clear();
         _skills.Clear();
+        _oaths.Clear();
         foreach (var id in f.Completed) Complete(id);
         foreach (var (id, j) in f.Judgements ?? new()) if (j != null) Judge(id, j);
         foreach (var (id, house) in f.Foremen ?? new()) Remember(id, house, Array.Empty<string>());
         foreach (string s in f.Skills ?? new()) _skills.Add(s);
+        foreach (var (id, kept) in f.Oaths ?? new()) if (kept != null) KeepOaths(id, kept);
     }
 
     public void SaveToFile(string path) => SaveSystem.WriteAtomic(Encoding.UTF8.GetBytes(ToJson()), path);

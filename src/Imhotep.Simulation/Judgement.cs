@@ -42,9 +42,13 @@ public sealed record Judgement
     private const byte DamagedBelow = 128;
 
     /// <summary>Le bilan du chantier, ou null tant qu'il n'est pas achevé.</summary>
-    public static Judgement? Of(Simulation sim)
+    public static Judgement? Of(Simulation sim) => sim.IsComplete ? SoFar(sim) : null;
+    public static Judgement? Of(TombSimulation sim) => sim.IsComplete ? SoFar(sim) : null;
+
+    /// <summary>Le même bilan à cette heure du chantier, achevé ou non.</summary>
+    public static Judgement? SoFar(Simulation sim)
     {
-        if (!sim.IsComplete || sim.Supply is not { } supply) return null;
+        if (sim.Supply is not { } supply) return null;
         var states = Enumerable.Range(0, sim.Plan.Courses.Count).Select(sim.FlawOf).ToList();
         double quality = 0;
         int damaged = 0;
@@ -62,8 +66,8 @@ public sealed record Judgement
         };
     }
 
-    public static Judgement? Of(TombSimulation sim) =>
-        sim.IsComplete && sim.Supply is { } supply ? Dated(supply, sim.Config.Tomb.Reign) with
+    public static Judgement? SoFar(TombSimulation sim) =>
+        sim.Supply is { } supply ? Dated(supply, sim.Config.Tomb.Reign) with
         {
             Men = sim.Workers.Count, Sketched = sim.SketchedRooms,
             Hurt = sim.Register.Where(e => e.Kind == TombEventKind.RockFell).Sum(e => e.B),
