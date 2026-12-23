@@ -28,6 +28,7 @@ public partial class BlockRenderer : Node
     private Texture2D _texture = null!;
     private ShaderMaterial _material = null!;
     private bool _smooth;
+    private bool _bonded; // à l'échelle réelle : blocs en vraies pierres, quatre fois plus finement dessinés
     private int _granite = -1;
 
     public int SliceCount => _slices.Count;
@@ -43,10 +44,11 @@ public partial class BlockRenderer : Node
         _ySortParent = ySortParent;
         _coursesPerStep = plan.Definition.Steps.Max(s => s.Courses);
         _smooth = plan.Definition.Smooth;
-        _texture = SpriteBank.Mipmapped(_smooth ? "blocs_lisse" : "blocs");
+        _bonded = _smooth || plan.Definition.BlockMeters != null;
+        _texture = SpriteBank.Mipmapped(_bonded ? "blocs_lisse" : "blocs");
         _granite = plan.MaterialKeys.ToList().FindIndex(k => k.StartsWith("granit"));
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/blocs.gdshader") };
-        _material.SetShaderParameter("atlas", new Vector2(BlockArt.Columns, _smooth ? BlockArt.RowsSmooth : BlockArt.RowsPlain) * BlockArt.Pitch);
+        _material.SetShaderParameter("atlas", new Vector2(BlockArt.Columns, _bonded ? BlockArt.RowsSmooth : BlockArt.RowsPlain) * BlockArt.Pitch);
         _quad = MakeQuad(Iso.BlockW, Iso.BlockSpriteH);
         blocks.MarkAllDirty();
         Refresh();
@@ -141,8 +143,12 @@ public partial class BlockRenderer : Node
                     if (!_ramp.TryGetValue(key, out var list)) _ramp[key] = list = new();
                     if (IsBuried(bx, by, layer)) continue;
                     int wedge = layer == _site.RampTop[c] - 1 && _site.RampWedge(bx, out int w) ? w : -1;
-                    int piece = BlockArt.RampPiece(c, by - _site.BandY0, _site.BandWidth, wedge, _plan.Definition.Ramp.Run);
+                    int piece = BlockArt.RampPiece(c, by - _site.BandY0, _site.BandWidth, wedge, _site.RampRun, _bonded);
                     list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, piece, 0));
+                    // Un poteau de chaque côté à chaque assise gravie.
+                    int row = by - _site.BandY0;
+                    if (_bonded && _site.Design.Posts && wedge == 0 && (row == 0 || row == _site.BandWidth - 1))
+                        list.Add((Iso.BlockSpriteTopLeft(bx, by, layer) - new Vector2(0, Iso.BlockLayerH * 0.5f / _site.RampRun), Colors.White, BlockArt.Post + (row == 0 ? 0 : 1), 0));
                 }
         }
         if (_smooth) RebuildBedrockAndWrap();
@@ -211,7 +217,12 @@ public partial class BlockRenderer : Node
             var tint = Colors.White.Darkened((1f - q) * 0.16f);
             if (by == _cutRow - 1) tint *= StageTint(_plan.Courses[_blocks.Course[id]].Stage, _plan.Stages.Count);
             // Le parement garde une taille grossière tant qu'il n'est pas dressé.
-            _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, BlockArt.Stone(bx, by, layer, _blocks.Casing[id], finished), by != _cutRow - 1 && InShade(bx, by, layer) ? 1 : 0));
+            var course = _plan.Courses[_blocks.Course[id]];
+            var (dx, dy) = FreeSides(course, bx, by, layer);
+            int cell = _bonded
+                ? BlockArt.BondedStone(bx, by, layer, _blocks.Casing[id], finished, dx, by == _cutRow - 1 ? 0 : dy)
+                : BlockArt.Stone(bx, by, layer, _blocks.Casing[id], finished);
+            _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, by != _cutRow - 1 && InShade(bx, by, layer) ? 1 : 0));
         }
         if (_ramp.TryGetValue(key, out var ramp)) _voxels.AddRange(ramp);
         if (_voxels.Count == 0 && !_slices.ContainsKey(key)) return;
@@ -230,11 +241,20 @@ public partial class BlockRenderer : Node
         LastRebuiltSlices++;
     }
 
+    /// <summary>Côtés libres d'un bloc dans son assise : -1, 1, ou 0 au milieu. L'angle d'un projet antérieur, une fois enveloppé, n'en est plus un.</summary>
+    private (int dx, int dy) FreeSides(Course c, int bx, int by, int layer)
+    {
+        int dx = Side(bx, c.X0, c.X1), dy = Side(by, c.Y0, c.Y1);
+        return (dx != 0 && IsStone(bx + dx, by, layer) ? 0 : dx, dy != 0 && IsStone(bx, by + dy, layer) ? 0 : dy);
+    }
+
+    private static int Side(int at, int from, int to) => at == from ? -1 : at == to - 1 ? 1 : 0;
+
     private void AddSmooth(int id, int bx, int by, int layer, float quality, bool finished)
     {
         var course = _plan.Courses[_blocks.Course[id]];
         bool cut = bx == _cutColumn - 1;
-        int dx = bx == course.X0 ? -1 : bx == course.X1 - 1 ? 1 : 0, dy = by == course.Y0 ? -1 : by == course.Y1 - 1 ? 1 : 0;
+        int dx = Side(bx, course.X0, course.X1), dy = Side(by, course.Y0, course.Y1);
         if (finished && _blocks.Casing[id])
         {
             // Un seul grand pan de lumière : la teinte ne change que très peu d'une pierre à l'autre, et se réchauffe vers la base.

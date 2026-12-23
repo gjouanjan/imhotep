@@ -8,8 +8,10 @@ public static class BlockArt
     public const int Selection = 44;
     private const int WedgeSteps = 3;
     // Cases propres à blocs_lisse.png (outils/sprites/pyramide_lisse.py).
-    private const int Bedrock = 48, Granite = 52, Slopes = 64, Wrap = 128, WrapFlat = 3, Bonded = 192, BondedPerKind = 16;
-    public const int RowsPlain = 3, RowsSmooth = 15;
+    private const int Bedrock = 48, Granite = 52, Slopes = 64, Wrap = 128, WrapFlat = 3, Bonded = 192, BondedPerKind = 16, RampSteep = 240, RampGentle = 256;
+    /// <summary>Poteau de retenue au bord nord de la rampe ; la case suivante, au bord sud.</summary>
+    public const int Post = 288;
+    public const int RowsPlain = 3, RowsSmooth = 19;
 
     public static int Rock(int bx, int by, int layer) => Bedrock + Variant(bx, by, layer);
     public static int GraniteBeam(int bx, int by, int layer) => Granite + Variant(bx, by, layer);
@@ -49,10 +51,12 @@ public static class BlockArt
     }
 
     /// <summary>Tronçon de rampe ; « wedge » = position dans la pente, ou -1 pour un palier ou un tronçon enfoui.</summary>
-    public static int RampPiece(int column, int row, int width, int wedge, int run)
+    /// <param name="exact">Vrai si les cases des pentes de 2 et 4 blocs par assise existent (blocs_lisse.png) ; sinon, petites marches.</param>
+    public static int RampPiece(int column, int row, int width, int wedge, int run, bool exact)
     {
         int band = row == 0 ? 0 : row == width - 1 ? 3 : row % 2 == 1 ? 1 : 2; // bordures de brique sur les côtés
         int piece = band * 2 + (column & 1);
+        if (wedge >= 0 && exact && run is 2 or 4) return (run == 2 ? RampSteep : RampGentle) + wedge * 8 + piece;
         return wedge < 0 ? RampFlat + piece : Ramp + Math.Min(WedgeSteps - 1, wedge * WedgeSteps / run) * 8 + piece;
     }
 }

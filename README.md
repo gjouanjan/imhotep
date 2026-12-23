@@ -1,7 +1,7 @@
 # IMHOTEP : prototypes Djéser et Khéops
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
-de la pyramide à degrés de Djéser (1 328 blocs, 6 gradins de deux assises, environ 60 min de jeu à vitesse ×1). Moteur : **Godot 4.7 + C#**.
+de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; de 175 à 210 h en temps réel à ×1 selon tes rampes, environ 40 minutes à ×280). Moteur : **Godot 4.7 + C#**.
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
@@ -138,6 +138,15 @@ par trouver, le jeu ne se bloque donc jamais. Chaque fiche dit ce qui est attest
 
 ![Connaissances](docs/captures/connaissances.png)
 
+### La rampe, première décision du bâtisseur
+
+![Dessiner la rampe](docs/captures/projet_rampe.png)
+
+Avant chaque agrandissement de Djéser, le chantier attend ton projet de rampe : pente (32, 21 ou 16 %), largeur (10 ou 20 m) et
+poteaux de retenue comme à Hatnoub. Touche `R`. Le tracé apparaît sur le terrain ; le panneau donne la longueur, les paniers de
+gravats, les haleurs, ce qui arrive si une corde cède et la tenue du remblai. Règles, sources et mesures :
+[docs/conception/decisions-du-batisseur.md](docs/conception/decisions-du-batisseur.md).
+
 ## Mini-jeu : l'atelier du tailleur
 
 Touche `T`, facultatif. Dresser une face de calcaire : pointerolle, ciseau plat, polissoir, règle enduite d'ocre rouge qui marque ce
@@ -247,6 +256,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | T | Atelier du tailleur (mini-jeu) |
 | Espace, 1 à 7 | Pause et vitesses : ×1 à ×20, ou ×1 (temps réel), ×5, ×14, ×30, ×70, ×140, ×280 à l’échelle réelle |
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
+| R | Dessiner la rampe du prochain agrandissement |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
 
@@ -342,6 +352,9 @@ désactive la synchro verticale pour mesurer la marge réelle, puis écrit un ra
 Les autres écrans (carte, Vallée des Rois, coupe, appartements, atelier) se mesurent avec
 `-- --mesures 5 --prebuilt 0.6 --advance 20 --dig 1 --learn` (5 secondes par écran).
 
+Un vrai monument se mesure à plusieurs avancements, de près et de loin, à ×1 et aux vitesses élevées, avec
+`-- --monument kheops --bench-avancements 0.02,0.45,0.7,0.95 --bench-duree 2.5`.
+
 Options : `--monument djeser_benchmark --workers 500 --sledges 60 --prebuilt 0.8 --seed 1234`.
 
 **Important :** lancé depuis l'éditeur, le jeu tourne en build *debug*, plus lent. Pour la mesure de référence,
@@ -401,6 +414,13 @@ Carte, vallée et nouveaux écrans (`--mesures 5`, 22 décembre 2026, build rele
 L'atelier a été allégé après cette mesure (le chantier n'est plus dessiné derrière lui) : 11 puis 39 FPS sur la machine de développement sans carte graphique. Pas encore remesuré sur ce PC.
 
 Ne pas lancer deux versions différentes du jeu en même temps : un plantage au démarrage a été vu dans ce cas, sans doute parce qu'elles partagent le même dossier .NET.
+
+Monuments à l'échelle réelle (`--bench-avancements`, 22 décembre 2026, build release, 1600 × 900, un passage) :
+
+| Monument | Personnages | FPS moyen selon la vue et la vitesse | Pire 1 % bas |
+| --- | --- | --- | --- |
+| Khéops, 45 et 70 % bâti | 650 | 116 à 287 | 93 (vue d'ensemble, ×280) |
+| Djéser, 45 et 95 % bâti | 830 | 164 à 317 | 133 (vue d'ensemble, ×280) |
 
 ## Premières mesures (machine de développement cloud, sans carte graphique)
 

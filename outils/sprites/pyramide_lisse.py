@@ -16,6 +16,8 @@ Cases (16 par ligne, 66 px de pas, un pixel de marge, le tout × K) :
   128-191 rampe enroulée : (face × 4 + place dans la pente, 3 = palier) × 4 (bord extérieur × 2 + parité)
   192-239 pierres appareillées (voir appareil.py) : 16 cases pour le cœur, le parement brut, le parement dressé ;
           0-7 en plein mur, 8-10 angle sud-est, 11-12 sud-ouest, 13-14 nord-est, 15 nord-ouest
+  240-287 rampe droite plus raide (2 blocs par assise : 16 cases) et plus douce (4 blocs : 32 cases)
+  288-289 poteau de retenue, au bord nord puis au bord sud de la rampe
 """
 from pathlib import Path
 import numpy as np
@@ -295,6 +297,10 @@ def main():
     for n in range(12, 44):
         piece = n - 12
         cells[n] = frontal(piece // 8, piece % 8)
+    for n in range(240, 288):  # pentes au choix du joueur
+        piece = n - 240
+        cells[n] = frontal(piece // 8, piece % 8, 2) if piece < 16 else frontal(piece // 8 - 2, piece % 8, 4)
+    cells[288], cells[289] = post(.1), post(.9)
     hit, *_ = cast(CUBE)
     ring = np.zeros((*xx.shape, 4), "uint8")
     inner = np.abs(xx - 32) / 32 + np.abs(yy - 16) / 16
@@ -310,9 +316,10 @@ def main():
             for outer in (0, 1):
                 for parity in (0, 1):
                     cells[128 + (face * 4 + step) * 4 + outer * 2 + parity] = ramp(face, step, outer, parity)
-    atlas = Image.new("RGBA", (16 * 66 * K, 15 * 66 * K))
+    atlas = Image.new("RGBA", (16 * 66 * K, 19 * 66 * K))
     for n, c in cells.items():
-        atlas.paste(Image.fromarray(c, "RGBA"), (n % 16 * 66 * K + K, n // 16 * 66 * K + K))
+        # La marge répète les bords : sans elle, les réductions y mêlent du vide et chaque bloc se cerne d'un trait vertical vu de loin.
+        atlas.paste(Image.fromarray(np.pad(c, ((K, K), (K, K), (0, 0)), "edge"), "RGBA"), (n % 16 * 66 * K, n // 16 * 66 * K))
     atlas.save(DIR / "blocs_lisse.png")
     print(f"blocs_lisse.png : {atlas.size}, {len(cells)} cellules")
     queens(cells)
@@ -346,15 +353,32 @@ def queens(cells):
     print(f"pyramides_reines.png : {sheet.size}")
 
 
-def frontal(step, piece):
-    """Rampe droite de blocs.png : même dessin, à 25 px par assise. Elle monte vers l'est ; bandes 0 et 3 = bords."""
+def frontal(step, piece, run=3):
+    """Rampe droite de blocs.png : même dessin, à 25 px par assise. Elle monte vers l'est d'une assise en « run » blocs ; bandes 0 et 3 = bords."""
     band, parity = divmod(piece, 2)
-    lo, hi = (1, 1) if step == 3 else (step / 3, (step + 1) / 3)
+    lo, hi = (1, 1) if step == run else (step / run, (step + 1) / run)
     hit, x, y, z = cast([(-(hi - lo), 0, 1, lo), (0, 1, 0, 1), (1, 0, 0, 1), (0, 0, -1, 0), (-1, 0, 0, 0), (0, -1, 0, 0)])
     rgb = np.where((hit == 0)[..., None], wrapped(unwrap_top(36 + piece), tiled(x), y), 0)
     rgb = np.where((hit == 1)[..., None], wrapped(WALL[parity], tiled(x), tiled(1 - z)), rgb)
     rgb = np.where((hit == 2)[..., None], wrapped(WALL[parity], tiled(1 - y), tiled(1 - z)) * SHADE, rgb)
     return rgba(rgb, hit >= 0)
+
+
+def post(y):
+    """Poteau de 2 m planté au bord de la rampe, deux tours de corde à mi-hauteur ; son pied est au sol de la case."""
+    x0, foot, tall, half = 32 + (.5 - y) * 32, (.5 + y) * 16 + H, 16, 1.5
+    side = (xx - x0) / half
+    out = np.zeros((*xx.shape, 4), "uint8")
+    up = foot - yy
+    # Ombre courte vers la droite, puis le bois, éclairé à gauche.
+    out[(np.abs(yy - foot - (xx - x0) * .25) < .8) & (xx > x0) & (xx < x0 + 9)] = (60, 34, 20, 90)
+    wood = (np.abs(side) < 1) & (up > -.6 * np.sqrt(np.maximum(0, 1 - side ** 2))) & (up < tall)
+    light = 1 - .28 * (side + 1) + .1 * np.sin(yy * 2.1 + xx * 5)
+    out[wood] = np.dstack([np.clip(c * light, 0, 255) for c in (164, 112, 66)] + [np.full(xx.shape, 255)]).astype("uint8")[wood]
+    out[wood & (up > tall - 1)] = (206, 158, 104, 255)
+    rope = (np.abs(side) < 1.35) & (np.abs(up - tall * .55 + side * .4) < 1.8)
+    out[rope] = np.dstack([np.clip(c * (light + .1 * np.sin(yy * 7)), 0, 255) for c in (222, 190, 128)] + [np.full(xx.shape, 255)]).astype("uint8")[rope]
+    return out
 
 
 if __name__ == "__main__":

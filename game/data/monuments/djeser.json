@@ -8,38 +8,40 @@
   "lieu": "Saqqarah",
   "architecte": "Imhotep",
   "contexte": "Premier grand monument entièrement en pierre taillée. Six mastabas de taille décroissante empilés, en petits blocs de calcaire local, parés de calcaire fin de Tourah apporté par le Nil.",
-  "echelle": "Maquette jouable du prototype : proportions (121 × 109 m, 62 m de haut) et logique respectées, nombre de blocs réduit (1 328 blocs, 6 gradins de deux assises).",
+  "echelle": "Un bloc du jeu mesure 5 m de côté et 3,2 m de haut, et regroupe plus d'une centaine de vraies pierres. Base de 24 × 22 blocs pour 121 × 109 m, 20 assises pour 62 m : la même échelle que Khéops, avec des ouvriers de 1,70 m.",
 
   // Le chantier occupe une bonne part du règne (19 ans d'après le papyrus de Turin, 28 d'après les annales royales).
   // Son début et sa durée exacts ne sont pas connus : l'an 2 et 17 ans sont une hypothèse. « duree_simulee_s » est mesurée.
-  "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 9000 },
+  "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 52000 },
 
   // Emprise au sol en blocs (4 blocs par tuile). Djéser est plus large d'est en ouest (121 m) que du nord au sud (109 m).
-  "base": { "largeur": 16, "profondeur": 14 },
+  "base": { "largeur": 24, "profondeur": 22 },
+  "bloc_m": 5.007,
+  "effectifs": { "ouvriers": 876, "traineaux": 24, "haleurs": 530, "carriers": 80, "macons": 64, "remblayeurs": 112, "terrassiers": 24 },
 
   // Projets successifs d'Imhotep (J.-Ph. Lauer) : le mastaba M1 (63 m de côté, 8,4 m de haut), la pyramide P1 à quatre
   // gradins (85,5 × 77 m, 42 m), puis la forme finale P2 décrite plus bas. Simplifications : les agrandissements
   // M2 et M3 du mastaba sont omis, et l'extension vers le nord est répartie des deux côtés (la rampe reste dans l'axe).
   "projets": [
     { "nom": "le mastaba", "annonce": "",
-      "decalage_x": 6, "decalage_y": 3, "base": { "largeur": 8, "profondeur": 8 },
-      "gradins": [ { "assises": 2, "retrait": 0 } ] },
+      "decalage_x": 10, "decalage_y": 5, "base": { "largeur": 12, "profondeur": 12 },
+      "gradins": [ { "assises": 3, "retrait": 0 } ] },
     { "nom": "la pyramide à quatre gradins",
       "annonce": "Imhotep voit plus grand : il enveloppe le mastaba dans une pyramide à quatre gradins, un escalier vers le ciel.",
-      "decalage_x": 4, "decalage_y": 2, "base": { "largeur": 12, "profondeur": 10 },
-      "gradins": [ { "assises": 2, "retrait": 0 }, { "assises": 2, "retrait": 1 }, { "assises": 2, "retrait": 1 }, { "assises": 2, "retrait": 1 } ] }
+      "decalage_x": 6, "decalage_y": 3, "base": { "largeur": 18, "profondeur": 16 },
+      "gradins": [ { "assises": 4, "retrait": 0 }, { "assises": 3, "retrait": 2 }, { "assises": 3, "retrait": 2 }, { "assises": 3, "retrait": 2 } ] }
   ],
   "projet_final": { "nom": "la pyramide à six gradins",
     "annonce": "Encore plus haut ! La pyramide est élargie vers l'ouest et passe de quatre à six gradins. La rampe doit être démontée et rebâtie." },
 
   // Six gradins, du bas vers le haut. « retrait » : recul en blocs de chaque côté par rapport au gradin précédent.
   "gradins": [
-    { "assises": 2, "retrait": 0 },
-    { "assises": 2, "retrait": 1 },
-    { "assises": 2, "retrait": 1 },
-    { "assises": 2, "retrait": 1 },
-    { "assises": 2, "retrait": 1 },
-    { "assises": 2, "retrait": 1 }
+    { "assises": 4, "retrait": 0 },
+    { "assises": 4, "retrait": 2 },
+    { "assises": 3, "retrait": 2 },
+    { "assises": 3, "retrait": 2 },
+    { "assises": 3, "retrait": 2 },
+    { "assises": 3, "retrait": 1 }
   ],
 
   "materiaux": {
@@ -67,10 +69,16 @@
   "pierres": { "coeur": "calcaire_local", "parement": "calcaire_tourah" },
 
   // Rampe frontale côté ouest (face à la carrière), élevée assise par assise puis démontée à la fin.
-  "rampe": { "cote": "ouest", "largeur": 4, "pente": 3, "paniers_par_assise": 1 },
+  "rampe": {
+    "cote": "ouest", "largeur": 4, "pente": 3, "paniers_par_assise": 24, "gravats_par_bloc": 6,
+    // Projets offerts au joueur : blocs parcourus par assise (32, 21 et 16 %) et largeurs, 10 ou 20 m.
+    "choix": { "pentes": [2, 3, 4], "largeurs": [2, 4] }
+  },
 
   "techniques": {
-    "equipage_traineau": 2,
+    // Une équipe se compte d'après le poids de la pierre, la pente et le sol ; 26 haleurs au plus par traîneau.
+    "equipes_selon_poids": true,
+    "equipage_traineau": 26,
     "tonnes_par_haleur": 1.0,
     "vitesse_en_montee": 0.55,
     "bateau_periode_s": 4,
@@ -79,7 +87,9 @@
 
   // Appartements souterrains, en tuiles par rapport au centre du monument (x vers l'est, y vers le sud).
   // Plan simplifié et agrandi : le vrai réseau compte près de 6 km de galeries autour d'un puits de 7 m de côté et 28 m de fond.
+  // Une case y mesure un peu moins de 2 m : l'ensemble tient dans une quarantaine de mètres, comme les vrais appartements.
   "souterrain": {
+    "secondes_par_case": 240,
     "entree": { "x": -1, "distance_nord": 5, "nom": "Descenderie",
       "texte": "L'entrée s'ouvre au nord de la pyramide. Un couloir en pente rejoint le grand puits." },
     "salles": [
@@ -105,16 +115,16 @@
   },
 
   // Phases de construction (§5.1) adaptées à Djéser. Les assises sont comptées à partir de 0, dans l'ordre de pose :
-  // 2 pour le mastaba, 8 pour les quatre gradins, 12 pour les six gradins.
+  // 3 pour le mastaba, 13 pour les quatre gradins, 20 pour les six gradins.
   "phases": [
-    { "id": "mastaba", "nom": "Projet 1, le mastaba", "type": "assises", "jusqu_a_assise": 1,
+    { "id": "mastaba", "nom": "Projet 1, le mastaba", "type": "assises", "jusqu_a_assise": 2,
       "description": "Une tombe basse et carrée, comme celles des rois précédents, mais tout en pierre taillée." },
-    { "id": "quatre_gradins", "nom": "Projet 2, quatre gradins", "type": "assises", "jusqu_a_assise": 9, "exige": ["rampe_gravats", "lits_inclines"],
+    { "id": "quatre_gradins", "nom": "Projet 2, quatre gradins", "type": "assises", "jusqu_a_assise": 15, "exige": ["rampe_gravats", "lits_inclines"],
       "description": "Les traîneaux contournent le mastaba, qui disparaît dans une pyramide à quatre gradins." },
-    { "id": "six_gradins", "nom": "Projet 3, six gradins", "type": "assises", "jusqu_a_assise": 17, "exige": ["cordages"],
+    { "id": "six_gradins", "nom": "Projet 3, six gradins", "type": "assises", "jusqu_a_assise": 29, "exige": ["cordages"],
       "description": "La rampe est rebâtie plus à l'ouest et la pyramide grandit autour de la précédente." },
-    { "id": "sommet", "nom": "Projet 3, le sommet", "type": "assises", "jusqu_a_assise": 21, "exige": ["dressage_parement"],
-      "description": "Quatre dernières assises, au sommet d'une rampe toujours plus longue : le transport ralentit." },
+    { "id": "sommet", "nom": "Projet 3, le sommet", "type": "assises", "jusqu_a_assise": 35, "exige": ["dressage_parement"],
+      "description": "Six dernières assises, au sommet d'une rampe toujours plus longue : le transport ralentit." },
     { "id": "demontage", "nom": "Démontage de la rampe et finitions", "type": "demontage_rampe",
       "description": "La rampe est démontée du haut vers le bas ; ses gravats retournent au tas." },
     { "id": "acheve", "nom": "Pyramide achevée", "type": "acheve",

@@ -189,7 +189,7 @@ public class SimulationTests
     [Fact]
     public void Une_partie_sauvee_pendant_un_changement_de_projet_continue_a_l_identique()
     {
-        var original = new Simulation(new SimConfig { Monument = TestData.Djeser, DiggerShare = 0f });
+        var original = new Simulation(new SimConfig { Monument = TestData.Model, DiggerShare = 0f });
         for (int t = 0; t < 20 * 1200 && !(original.Site.RampRemoval && original.Site.RampHasFill()); t++) original.Step();
         Assert.True(original.Site.RampRemoval);
         var copy = SaveSystem.Deserialize(SaveSystem.Serialize(original));
@@ -201,7 +201,7 @@ public class SimulationTests
     [Fact]
     public void Les_ouvriers_contournent_la_pyramide_existante_au_lieu_de_l_escalader()
     {
-        var sim = new Simulation(new SimConfig { Monument = TestData.Djeser });
+        var sim = new Simulation(new SimConfig { Monument = TestData.Model });
         for (int t = 0; t < 20 * 1200 && (sim.Site.RampStage < 1 || sim.Site.RampRemoval); t++) sim.Step();
         int climbing = 0, seen = 0;
         for (int t = 0; t < 20 * 120; t++)
@@ -223,7 +223,7 @@ public class SimulationTests
     [Fact]
     public void La_rampe_reste_a_hauteur_du_travail_tant_que_l_assise_n_est_pas_livree()
     {
-        var sim = new Simulation(new SimConfig { Monument = TestData.Djeser });
+        var sim = new Simulation(new SimConfig { Monument = TestData.Model });
         int raised = 0;
         for (int t = 0; t < 20 * 1200; t++)
         {
@@ -288,7 +288,7 @@ public class SimulationTests
     [InlineData(2026u)]
     public void Les_files_de_traineaux_ne_se_bloquent_jamais(uint seed)
     {
-        var sim = new Simulation(new SimConfig { Monument = TestData.Djeser, Seed = seed });
+        var sim = new Simulation(new SimConfig { Monument = TestData.Model, Seed = seed });
         int limit = 10800 * sim.Config.TickRate; // 3 h de jeu, pour un chantier d'environ 2 h 30
         for (int t = 0; t < limit && !sim.IsComplete; t++) sim.Step();
         _out.WriteLine($"graine {seed} : achevé en {sim.GameSeconds:F0} s");
@@ -301,7 +301,7 @@ public class SimulationTests
     [InlineData(4)]
     public void Les_porteurs_marchent_droit_et_ne_se_superposent_pas(int crew)
     {
-        var plan = TestData.Djeser;
+        var plan = TestData.Model;
         plan.Techniques.SledgeCrew = crew;
         var sim = new Simulation(new SimConfig { Monument = plan, Seed = 7 });
         var w = sim.Workers;
@@ -357,11 +357,7 @@ public class SimulationTests
     [Fact]
     public void Les_grandes_equipes_a_l_echelle_reelle_ne_se_superposent_pas()
     {
-        var plan = TestData.Djeser;
-        plan.BlockMetersOwn = 5.007f;
-        plan.Techniques.TeamsByWeight = true;
-        plan.Techniques.SledgeCrew = 26;
-        var sim = new Simulation(new SimConfig { Monument = plan, Seed = 7, Workers = 800, HaulerShare = 0.6f, DiggerShare = 0.03f, QuarrymanShare = 0.1f, MasonShare = 0.08f, RampBuilderShare = 0.14f });
+        var sim = new Simulation(TestData.DjeserSite(7));
         var w = sim.Workers;
         long pairs = 0, seconds = 0;
         float near = 0.3f * sim.Body;
@@ -377,8 +373,9 @@ public class SimulationTests
         }
         _out.WriteLine($"{sim.Sledges.Size[0]} et {sim.Sledges.Size[1]} haleurs, superpositions {pairs / (double)seconds:F2} par seconde, {sim.Blocks.PlacedCount} blocs");
         Assert.True(sim.Sledges.Size[0] > sim.Sledges.Size[1] && sim.Sledges.Size[1] >= 8);
-        Assert.True(sim.Blocks.PlacedCount > 130);
-        Assert.True(pairs < 0.6 * seconds, $"{pairs} superpositions en {seconds} s");
+        Assert.True(sim.Blocks.PlacedCount > 100);
+        // Sur sable sec, 530 haleurs en équipes de 26 et 18 : à peine plus d'un frôlement à la fois sur tout le chantier.
+        Assert.True(pairs < 1.5 * seconds, $"{pairs} superpositions en {seconds} s");
         var copy = SaveSystem.Deserialize(SaveSystem.Serialize(sim));
         for (int t = 0; t < 400; t++) { sim.Step(); copy.Step(); }
         Assert.Equal(SaveSystem.StateHash(sim), SaveSystem.StateHash(copy));
@@ -388,13 +385,13 @@ public class SimulationTests
     [Fact]
     public void A_l_echelle_reelle_la_vitesse_1_est_le_temps_reel()
     {
-        var plan = TestData.Djeser;
+        var plan = TestData.Model;
         plan.BlockMetersOwn = 5.007f;
         var sim = new Simulation(new SimConfig { Monument = plan, Seed = 7 });
         for (int image = 0; image < 60 * 60; image++) sim.Advance(1 / 60.0);
         Assert.InRange(sim.SiteSeconds, 58, 62);                                    // une minute devant l'écran, une minute de chantier
         Assert.InRange(1.9 * 2 * 5.007 * sim.Pace, 1.3, 1.45);                      // mètres par seconde
         Assert.Contains(14, sim.SpeedLevels);
-        Assert.Equal(1f, new Simulation(new SimConfig { Monument = TestData.Djeser, Seed = 7 }).Pace);
+        Assert.Equal(1f, new Simulation(new SimConfig { Monument = TestData.Model, Seed = 7 }).Pace);
     }
 }

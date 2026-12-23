@@ -10,7 +10,10 @@ namespace Imhotep.Game;
 public partial class CutawayView : SectionView
 {
     /// <summary>Taille des appartements dans la vue en coupe, et distance sous le monument.</summary>
-    private const float Small = 0.5f, Drop = 700, Thick = 54;
+    private const float Thick = 54;
+    private float _small = 0.5f, _drop = 700;
+    /// <summary>À l'échelle réelle, les salles gardent la même taille dans les deux vues : c'est la caméra qui s'approche.</summary>
+    private bool _real;
 
     private Slab _slab = null!;
     private Backdrop _backdrop = null!;
@@ -23,7 +26,7 @@ public partial class CutawayView : SectionView
     public override int SelectedRoom { get => Interior.SelectedRoom; set => Interior.SelectedRoom = value; }
     public override int RoomUnder(Vector2 world) => Interior.RoomAt(Interior.Transform.AffineInverse() * world);
     public override int FindRoom(string id) => Main.Sim.Config.Monument.Substructure!.Rooms.FindIndex(r => r.Id == id);
-    public override Vector2 RoomCenter(int room) => Interior.RoomCenter(room);
+    public override Vector2 RoomCenter(int room) => _real ? Interior.Transform * Interior.RoomCenter(room) : Interior.RoomCenter(room);
     public override (string, string, string) Tips => ("Le monument et ses appartements, l'un au-dessus de l'autre", "Les appartements souterrains à leur vraie taille",
         "Retire la moitié avant pour voir les projets emboîtés");
 
@@ -54,7 +57,14 @@ public partial class CutawayView : SectionView
         _slab = new Slab { Of = this, TextureRepeat = TextureRepeatEnum.Enabled };
         AddChild(_slab);
         AddChild(Interior);
-        Interior.Init(sim);
+        Iso.DrawnToPixel(() => Interior.Init(sim));
+        if (_real = Iso.PxPerMeter != null)
+        {
+            _small = Iso.Figure;
+            // Vue éclatée : les salles passent sous le coin de la dalle, à la vraie profondeur du puits (28 m).
+            var a = SlabArea();
+            _drop = Iso.ToScreen(a.Z, a.W).Y - Interior.Center.Y + 28f * Iso.PxPerMeter!.Value;
+        }
         _cut = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/dalle.gdshader") };
         Apply();
     }
@@ -64,11 +74,17 @@ public partial class CutawayView : SectionView
         var plan = Main.Sim.Plan;
         var b = Interior.Bounds();
         Rect2 r;
-        if (view == SiteView.Inside) r = b.Grow(40);
+        var below = new Rect2(Interior.Center + new Vector2(0, _drop) + (b.Position - Interior.Center) * _small, b.Size * _small);
+        if (view == SiteView.Inside)
+        {
+            if (_real) return Fit(below.Grow(40 * _small), 0.3f, 1f / _small);
+            r = b.Grow(40);
+        }
         else
         {
-            r = new Rect2(Interior.Center + new Vector2(0, Drop) + (b.Position - Interior.Center) * Small, b.Size * Small);
+            r = below;
             r = r.Expand(Interior.Center - new Vector2(0, plan.Layers * Iso.BlockLayerH + 90)).Grow(30);
+            if (_real) r = r.Expand(Iso.ToScreen(plan.TileX0, plan.TileY0 + plan.TileD)).Expand(Iso.ToScreen(plan.TileX0 + plan.TileW, plan.TileY0));
         }
         return Fit(r, 0.3f, 1f);
     }
@@ -78,7 +94,8 @@ public partial class CutawayView : SectionView
         if (Mix <= 0) return;
         var inv = Interior.Transform.AffineInverse();
         var seen = Main.Camera.VisibleWorldRect();
-        Interior.Refresh(delta, alpha, new Rect2(inv * seen.Position, seen.Size / Interior.Scale), gameSpeed, inv * GetGlobalMousePosition());
+        var mouse = inv * GetGlobalMousePosition();
+        Iso.DrawnToPixel(() => Interior.Refresh(delta, alpha, new Rect2(inv * seen.Position, seen.Size / Interior.Scale), gameSpeed, mouse));
     }
 
     protected override void Apply()
@@ -92,10 +109,10 @@ public partial class CutawayView : SectionView
         _cut.SetShaderParameter("coupe", Ease(cut));
         _cut.SetShaderParameter("opacite", above);
 
-        float s = Mathf.Lerp(Small, 1, dive);
+        float s = _real ? _small : Mathf.Lerp(_small, 1, dive);
         Interior.Scale = new Vector2(s, s);
         // Pendant la plongée, le centre des salles remonte à sa place réelle.
-        Interior.Position = Interior.Center * (1 - s) + new Vector2(0, Mathf.Lerp(Drop, 0, dive));
+        Interior.Position = Interior.Center * (1 - s) + new Vector2(0, _real ? _drop : Mathf.Lerp(_drop, 0, dive));
         Interior.Modulate = new Color(1, 1, 1, Ease(cut));
         Interior.Darkness = Mathf.Lerp(0.62f, 1f, dive);
         _slab.Modulate = new Color(1, 1, 1, Ease(cut) * above);
