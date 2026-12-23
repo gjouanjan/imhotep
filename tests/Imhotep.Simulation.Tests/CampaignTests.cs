@@ -47,6 +47,14 @@ public class CampaignTests
         }
     }
 
+    /// <summary>La carte affiche les dates du panthéon : un monument absent du catalogue garderait une date à lui.</summary>
+    [Fact]
+    public void Chaque_monument_de_la_carte_a_ses_dates_dans_le_pantheon()
+    {
+        var kb = Knowledge.KnowledgeBase.Load(f => File.ReadAllText(Path.Combine(TestData.RepoRoot, "game", "data", "savoir", f)));
+        Assert.All(Egypt.Monuments, m => Assert.True(kb.Entry(m.Id) is { } e && e.Start <= e.End, m.Id));
+    }
+
     /// <summary>Sans ce réglage versionné, les grandes images scintilleraient de loin (voir SpriteBank.Mipmapped).</summary>
     [Theory]
     [InlineData("carte/carte_couleur.png")]

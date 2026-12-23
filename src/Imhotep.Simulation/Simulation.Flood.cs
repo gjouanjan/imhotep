@@ -77,7 +77,7 @@ public sealed partial class Simulation
         int crew = Math.Min(FleetCrew(Fleet), CountRole(Role.Hauler) - Sledges.CrewSize);
         for (int k = 0; k < crew && RequestRoleChange(Role.Hauler, Role.Boatman); k++) { }
         FleetOut = Fleet;
-        Supply.News.Enqueue(new SupplyNews("Le Nil monte", $"{(Fleet == 1 ? "Un bateau part" : $"{Fleet} bateaux partent")} pour Tourah avec {Math.Max(0, crew)} de tes haleurs. Ils reviendront à la décrue.", false));
+        Supply.News.Enqueue(new SupplyNews("Le Nil monte", $"{(Fleet == 1 ? "Un bateau part" : $"{Fleet} bateaux partent")} pour Tourah avec {Math.Max(0, crew)} de tes haleurs. Ils reviendront à la décrue.", false, Icon: "bateau"));
     }
 
     private void UpdateFlood()

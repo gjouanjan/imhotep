@@ -152,7 +152,7 @@ public partial class ValleyScene : Node2D
         foreach (var m in CampaignSession.Definition.Monuments.Where(m => _defs.ContainsKey(m.Id)).OrderBy(m => m.Year))
         {
             int i = _map.Tombs.FindIndex(t => t.Id == m.Id);
-            var tile = new EraTile(new CampaignDefinition.EraDef { Id = m.Id, Name = King(_map.Tombs[i]), Dates = $"{_map.Tombs[i].Number} · vers {-m.Year}" }) { ShowCount = false };
+            var tile = new EraTile(new CampaignDefinition.EraDef { Id = m.Id, Name = King(_map.Tombs[i]), Dates = $"{_map.Tombs[i].Number} · {CampaignSession.DateOf(m).Replace(" av. J.-C.", "")}" }) { ShowCount = false };
             tile.Pressed += () => Select(i, true);
             row.AddChild(tile);
             _reigns[m.Id] = tile;
@@ -201,7 +201,7 @@ public partial class ValleyScene : Node2D
         _title.Text = monument?.Name ?? (any ? $"{e!.Number}, {e.Occupant}" : _map.Name);
         _picture.Texture = royal ? MapStyle.MonumentPicture(e!.Id) : null;
         _frame.Visible = _picture.Texture != null;
-        _sub.Text = monument != null ? $"{monument.DateText} · {monument.Pharaoh}\n{e!.Dynasty} dynastie, entrée vers {e.Altitude:F0} m d'altitude"
+        _sub.Text = monument != null ? $"{CampaignSession.SpanOf(monument)} · {monument.Pharaoh}\n{e!.Dynasty} dynastie, entrée vers {e.Altitude:F0} m d'altitude"
             : any ? $"{(e!.Dynasty == "Inconnue" ? "Époque inconnue" : e.Dynasty + " dynastie")}, entrée vers {e.Altitude:F0} m d'altitude" : "Rive ouest de Thèbes, au pied de la Cime";
         _text.Text = monument?.Context ?? (any ? e!.Note : "Du XVIe au XIe siècle avant notre ère, les rois du Nouvel Empire y font creuser leurs tombes. Clique sur une entrée, ou sur un règne de la frise.");
         _text.Visible = _text.Text.Length > 0;
