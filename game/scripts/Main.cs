@@ -126,7 +126,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (campaignId != null)
         {
             var back = new CampaignReturn { Name = "RetourCarte" };
-            back.Init(campaignId, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => (Sim.Foreman?.House, Learnt()), () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
+            back.Init(campaignId, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => (Sim.Foreman, Learnt()), () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
             AddChild(back);
         }
         if (Sim.Config.Monument.Ramp.Choices != null)
@@ -148,9 +148,13 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             AddChild(_flood);
         }
         _judgement = new JudgementScreen { Name = "Jugement" };
+        _judgement.Oaths = () => Sim.Foreman;
         _judgement.Init(monumentId, Sim.Plan.Definition.Name, () => Sim.Config.Monument.Reign, () => Simulation.Judgement.Of(Sim), () => Occupied || !HudShown);
-        if (Sim.IsComplete) _judgement.Skip();
+        if (Sim.IsComplete && !args.ContainsKey("jugement")) _judgement.Skip(); // « --jugement » : pour les captures
         AddChild(_judgement);
+        var oaths = new OathWatch { Name = "Serments" };
+        oaths.Init(monumentId, () => Sim.Foreman, () => Simulation.Judgement.SoFar(Sim), () => Sim.Supply, () => Sim.IsComplete);
+        AddChild(oaths);
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(this, args);
         AddChild(_knowledge);
@@ -160,7 +164,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             var helped = Sim.Skills?.Inherit(CampaignSession.Progress.Skills) ?? new();
             string carried = helped.Count == 0 ? "" : "Tes hommes n'arrivent pas les mains vides. Déjà en partie appris : " + string.Join(", ", helped.Select(k => Sim.Skills!.Catalogue.Skills[k].Name.ToLower())) + ".";
             _foreman = new ForemanScreen { Name = "Contremaître" };
-            _foreman.Init(false, carried, () => _knowledge.Reading, v => Sim.Speed = v, man => Sim.Lead(man));
+            _foreman.Init(monumentId, Sim.Config.Monument.Reign?.Judgement?.Expected ?? 0, false, carried, () => _knowledge.Reading, v => Sim.Speed = v, man => Sim.Lead(man));
         }
         AddTutorial(args);
         if (_foreman != null) AddChild(_foreman);

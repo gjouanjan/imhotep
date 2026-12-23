@@ -11,6 +11,8 @@ namespace Imhotep.Game;
 public partial class JudgementScreen : CanvasLayer
 {
     private const int Wide = 700;
+    /// <summary>Contremaître devant qui les serments ont été prêtés, ou null.</summary>
+    public Func<Simulation.Campaign.Foreman?> Oaths = () => null;
     private string _monument = "", _name = "";
     private Func<MonumentDefinition.ReignDef?> _reign = () => null;
     private Func<Judgement?> _judge = () => null;
@@ -81,7 +83,9 @@ public partial class JudgementScreen : CanvasLayer
         box.AddChild(new HSeparator());
 
         box.AddChild(KnowledgeTheme.Label("Registre du scribe", 21, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
-        foreach (var (name, value, good) in j.Lines())
+        var sworn = CampaignSession.Oaths.SwornWith(Oaths()).Select(o => (o, broken: Simulation.Campaign.OathBook.Broken(o, _monument, j, true)))
+            .Select(p => ($"Serment : {p.o.Name}", !p.broken ? "tenu" : j.Promise == Promise.Kept ? "rompu" : "rompu par le retard", !p.broken));
+        foreach (var (name, value, good) in j.Lines().Concat(sworn))
         {
             var row = new HBoxContainer();
             box.AddChild(row);

@@ -326,6 +326,17 @@ Au début de chaque chantier de la campagne, le joueur choisit la maison qui le 
 - Attesté : à Deir el-Médina, la charge de chef d'équipe passait souvent de père en fils. Inventé, et dit comme tel à l'écran : ces
   maisons, leurs noms et leurs talents.
 
+### Les serments, défis facultatifs
+
+Sur le même écran, le joueur peut prêter un ou plusieurs serments. Ils ne changent aucune règle et ne donnent aucun avantage : un
+serment tenu reste noté sur la carte, un serment rompu ne coûte rien. Tous demandent un monument rendu dans l'année promise.
+
+- Réglages dans `game/data/serments.json` : la règle (`sans_blesse`, `sans_defaut`, `en_couleurs`, `qualite`, `avance`) et son seuil
+  pour chaque monument. Un nouveau monument reçoit d'office les serments sans seuil ; les autres demandent d'y ajouter sa ligne.
+- `OathBook.Broken` juge un serment d'après le bilan du chantier (`Judgement`). `OathWatch.cs` annonce discrètement qu'un serment
+  ne peut plus être tenu.
+- Refaire un chantier ajoute des serments tenus à la carte, sans jamais en ôter.
+
 ## Mini-jeu : l'atelier du tailleur
 
 Touche `T`, facultatif. Dresser une face de calcaire : pointerolle, ciseau plat, polissoir, règle enduite d'ocre rouge qui marque ce

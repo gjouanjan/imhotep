@@ -56,7 +56,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         Loading.At(0.8f);
         Camera.MakeCurrent();
         var back = new CampaignReturn { Name = "RetourCarte" };
-        back.Init(id, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => (Sim.Foreman?.House, Array.Empty<string>()), Save);
+        back.Init(id, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => (Sim.Foreman, Array.Empty<string>()), Save);
         AddChild(back);
         var tabs = SideTabs.Of(this);
         SiteMenu.Of(this).Add(20, "Vallée des Rois", ToValley);
@@ -70,9 +70,13 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         map.AddTool("sauver", "Sauvegarder (F5)", Save);
         map.AddTool("liste", "Montrer ou cacher le panneau du bas", () => _hud.ToggleDock());
         _judgement = new JudgementScreen { Name = "Jugement" };
+        _judgement.Oaths = () => Sim.Foreman;
         _judgement.Init(id, Sim.Config.Tomb.Name, () => Sim.Config.Tomb.Reign, () => Simulation.Judgement.Of(Sim), () => _knowledge.Reading || !_hud.Visible);
-        if (Sim.IsComplete) _judgement.Skip();
+        if (Sim.IsComplete && !args.ContainsKey("jugement")) _judgement.Skip(); // « --jugement » : pour les captures
         AddChild(_judgement);
+        var oaths = new OathWatch { Name = "Serments" };
+        oaths.Init(id, () => Sim.Foreman, () => Simulation.Judgement.SoFar(Sim), () => Sim.Supply, () => Sim.IsComplete);
+        AddChild(oaths);
         _rock = new RockScreen { Name = "Roche" };
         _rock.Init(this);
         AddChild(_rock);
@@ -83,7 +87,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         if (fresh && (CampaignSession.CurrentMonument != null || args.ContainsKey("contremaitre")))
         {
             _foreman = new ForemanScreen { Name = "Contremaître" };
-            _foreman.Init(true, "", () => _knowledge.Reading, v => Sim.Speed = v, man => Sim.Lead(man));
+            _foreman.Init(id, Sim.Config.Tomb.Reign?.Judgement?.Expected ?? 0, true, "", () => _knowledge.Reading, v => Sim.Speed = v, man => Sim.Lead(man));
         }
         AddTutorial(args);
         if (_foreman != null) AddChild(_foreman);

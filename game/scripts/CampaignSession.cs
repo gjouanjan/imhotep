@@ -135,16 +135,19 @@ public static class CampaignSession
 
     private static ForemanBook? _foremen;
     /// <summary>Maisons de contremaîtres et titres du bâtisseur.</summary>
+    private static OathBook? _oaths;
+    public static OathBook Oaths => _oaths ??= OathBook.FromJson(Godot.FileAccess.GetFileAsString("res://data/serments.json"));
     public static ForemanBook Foremen => _foremen ??= ForemanBook.FromJson(Godot.FileAccess.GetFileAsString("res://data/contremaitres.json"));
 
     /// <param name="house">Maison du contremaître qui a mené le chantier, ou null.</param>
     /// <param name="skills">Savoir-faire acquis à la fin du chantier.</param>
-    public static void MarkCompleted(string id, Simulation.Judgement? judgement, string? house, IEnumerable<string> skills)
+    public static void MarkCompleted(string id, Simulation.Judgement? judgement, Foreman? foreman, IEnumerable<string> skills)
     {
         if (Progress.StateOf(id) == MonumentState.Locked) return; // essayé hors campagne : rien à enregistrer
         bool first = Progress.Complete(id), judged = judgement != null && Progress.Judge(id, judgement);
         if (first) JustCompleted = id;
-        bool learnt = Progress.Remember(id, house, skills);
+        bool learnt = Progress.Remember(id, foreman?.House, skills);
+        learnt |= judgement != null && Progress.KeepOaths(id, Oaths.Kept(foreman, id, judgement));
         if (first || judged || learnt) Progress.SaveToFile(ProgressPath);
     }
 

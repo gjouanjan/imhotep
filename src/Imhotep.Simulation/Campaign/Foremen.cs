@@ -13,6 +13,9 @@ public sealed record Foreman
     /// <summary>Facteurs, rang compris : 1,08 = 8 % de plus ; sauf pour « qualite » et « creusement », moins vaut mieux.</summary>
     [JsonPropertyName("effets")] public Dictionary<string, float> Effects { get; init; } = new();
 
+    /// <summary>Serments que le joueur a prêtés devant lui, le premier jour (voir <see cref="OathBook"/>).</summary>
+    [JsonPropertyName("serments")] public List<string> Oaths { get; init; } = new();
+
     public float Factor(string effect) => Effects.GetValueOrDefault(effect, 1f);
     public string ToJson() => JsonSerializer.Serialize(this);
     public static Foreman? FromJson(string json) => json.Length == 0 ? null : JsonSerializer.Deserialize<Foreman>(json);

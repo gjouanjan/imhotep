@@ -178,3 +178,14 @@ Le joueur choisit une maison au début de chaque chantier de la campagne ; elle 
 taillent ou tirent plus vite. Mesuré sur des chantiers complets de Djéser, l'écart restait sous 2 %, même au rang le plus haut, car les
 hommes passent surtout leur temps à marcher et à attendre une place. Les talents portent donc sur ce que le joueur décide déjà : les
 cordes, les malfaçons, la qualité, les accidents, les plafonds. Réglages : `game/data/contremaitres.json`.
+
+## Les serments
+
+Défis facultatifs, sans récompense autre que la trace laissée sur la carte. Seuils choisis d'après des chantiers complets :
+
+- **Devancer le roi** : dans presque toutes les tombes, finir un an plus tôt demande de laisser des salles en dessin (120 chantiers
+  mesurés). Ce serment s'oppose donc à « Toutes les couleurs », et le joueur doit choisir. Il n'est pas proposé dans KV62, où même
+  le dessin ne fait pas gagner une année, ni à Djéser, où aucun chantier mesuré n'a fini avant l'an 19.
+- **Des pierres dignes du roi** : à Djéser, un chantier bien mené donne 81,0 % ; avec la Maison du Ciseau, 82,8 %. Le seuil est à 82 %.
+  À Khéops, la même maison donne 81,5 % en l'an 26 : le seuil est à 80 %, et « Devancer le roi » y est tenable.
+- **Ramener tous les hommes** : la roche garde sa part de hasard. Un ordre prudent peut encore laisser tomber un plafond.
