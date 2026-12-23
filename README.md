@@ -51,6 +51,7 @@ Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reg
 
 - Trois volumes (musique, chantier, annonces) et une case « Couper le son » dans les réglages ; **F10** coupe ou remet le son partout. Le tout est gardé dans `user://reglages.cfg`.
 - `game/scripts/Sounds.cs` fait tout : la musique de chaque lieu, avec de longs silences entre deux morceaux, l'ambiance selon le zoom, et les bruits des ouvriers visibles à l'écran.
+- La musique d'un chantier s'étoffe avec le monument : `<morceau>_1` sous un quart des travaux, `<morceau>_2` jusqu'à 60 %, puis `<morceau>` en entier (`Sounds.Stage`). Pour l'enlever, faire rendre `""` à `Stage`.
 - **Changer un son** : remplacer son fichier `.ogg` dans `game/assets/sons`, sous le même nom, puis laisser Godot le réimporter.
 - **Refaire les sons** : `python3 outils/sons/musique.py` (musique, composée pour le jeu) et `python3 outils/sons/bruitages.py DOSSIER_SOURCES` (bruitages). Sources et licences : `outils/sons/SOURCES.md`.
 - Aucune partition de l'Égypte ancienne n'existe : ces musiques sont des interprétations. Seuls les instruments suivent l'époque, par exemple pas de harpe à Djéser, attestée à partir de la IVe dynastie.

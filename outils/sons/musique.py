@@ -24,6 +24,8 @@ from instruments import SR, midi
 
 SORTIE = os.path.join(os.path.dirname(__file__), "../../game/assets/sons/musique")
 
+ENTIER = 3  # étapes d'un chantier : 1 les débuts, 2 le monument monte, 3 le morceau entier
+
 
 def lire(texte, depart=0.0):
     """Texte -> (début, durée, midi, ornement), en temps."""
@@ -49,11 +51,15 @@ class Morceau:
         self.boucle = boucle
         self.duree = temps * self.s + (0 if boucle else queue)
         self.n = int(self.duree * SR)
-        self.sec = np.zeros((2, self.n))
-        self.env = np.zeros((2, self.n))
+        self.couches = {}   # (première étape, dernière étape) -> son direct, envoi vers la salle
+        self.etapes = (1, ENTIER)
         self.piste = np.zeros((2, self.n))
         self.rng = np.random.default_rng(graine)
         self.salle = salle
+
+    def de(self, premiere, derniere=None):
+        """Les lignes qui suivent ne jouent qu'entre ces étapes du chantier."""
+        self.etapes = (premiere, derniere or ENTIER)
 
     def poser(self, x, debut_s, pan=0.5):
         """Ajoute un son à la piste en cours."""
@@ -79,8 +85,9 @@ class Morceau:
         e = e[:len(e) // pas * pas].reshape(-1, pas).mean(1)
         joue = np.percentile(e[e > e.max() / 30], 80) if bref else e[e > e.max() / 60].mean()
         self.piste *= 10 ** ((db + 0.7 - 10 * np.log10(joue + 1e-12)) / 20)
-        self.sec += self.piste
-        self.env += self.piste * reverb
+        sec, env = self.couches.setdefault(self.etapes, (np.zeros((2, self.n)), np.zeros((2, self.n))))
+        sec += self.piste
+        env += self.piste * reverb
         self.piste = np.zeros((2, self.n))
 
     def humain(self, t, flou=0.010):
@@ -119,7 +126,14 @@ class Morceau:
             self.poser(son(force * v * self.rng.uniform(0.85, 1.1), self.rng), self.humain(t, flou), pan)
         self.fermer(db, reverb, True)
 
-    def rendre(self, nom, lufs=-18):
+    def rendre(self, nom, lufs=-18, evolue=False):
+        """Écrit le morceau entier et, s'il évolue avec le chantier, ses deux versions plus dépouillées (nom_1, nom_2), un peu moins fortes."""
+        for etape in (range(1, ENTIER + 1) if evolue else (ENTIER,)):
+            jouees = [c for (a, b), c in self.couches.items() if a <= etape <= b]
+            x = self.salle_et_fin(sum(c[0] for c in jouees), sum(c[1] for c in jouees))
+            ecrire(x, nom if etape == ENTIER else f"{nom}_{etape}", lufs - (ENTIER - etape), 4 if etape == ENTIER else 3)
+
+    def salle_et_fin(self, sec, env):
         # Réverbération : bruit qui s'éteint, plus vite dans l'aigu, précédé de quelques échos nets.
         rng = np.random.default_rng(99)
         m = int(self.salle * 1.3 * SR)
@@ -134,14 +148,14 @@ class Morceau:
                 ir[c, int(rng.uniform(0.012, 0.07) * SR)] += rng.choice((-1, 1)) * 2.5 / (k + 1)
             ir[c] /= np.sqrt((ir[c] ** 2).sum())
         long = self.n if self.boucle else self.n + m
-        mouille = np.fft.irfft(np.fft.rfft(self.env, long) * np.fft.rfft(ir, long), long)[:, :self.n]
-        x = self.sec + mouille
+        mouille = np.fft.irfft(np.fft.rfft(env, long) * np.fft.rfft(ir, long), long)[:, :self.n]
+        x = sec + mouille
         # Passe-haut circulaire pour ne pas casser le raccord de la boucle.
         f = np.fft.rfftfreq(self.n, 1 / SR)
         x = np.fft.irfft(np.fft.rfft(x) * (f ** 2 / (f ** 2 + 38 ** 2)), self.n)
         if not self.boucle:
             x *= np.clip((self.n - np.arange(self.n)) / (2.5 * SR), 0, 1) ** 1.5
-        ecrire(x, nom, lufs)
+        return x
 
 
 def volume(x):
@@ -279,16 +293,24 @@ def haleurs():
     for k, o in enumerate(ordre):
         d = 8 + k * 16
         p.chant(I.flute, lire(appels[o]), 0.78 if k else 0.65, d, pan=0.62, reverb=0.4, db=-18)
+        p.de(2)
         p.chant(I.choeur, lire(reponses[o]), 0.9, d + 8, reverb=0.35, chanteurs=12, voyelle="a" if k in (2, 5) else "o", ecart=0.06, db=-18.5)
         if k in (2, 5):
+            p.de(3)
             p.chant(I.choeur, [(t, l, m - 7 if m > 53 else m, x) for t, l, m, x in lire(reponses[o])], 0.6, d + 8, reverb=0.35, chanteurs=6, voyelle="o", db=-22)
+        p.de(1)
     pas = [m * 4 for m in range(27)]
     p.frappe(grave(56), [(t + e, f) for t in pas for e, f in ((0, 1), (2, 0.7))], 0.62, 0.48, reverb=0.3, db=-20)
+    p.de(2)
     p.frappe(I.claquoirs, [(t + e, f) for t in pas[1:26] for e, f in ((1, 0.8), (3, 1))], 0.6, 0.66, reverb=0.35, db=-25)
+    p.de(3)
     p.frappe(I.claquoirs, [t + 3.5 for t in pas[6:26:2]], 0.4, 0.66, reverb=0.35, db=-30)
     p.frappe(I.mains, [(t + e, f) for t in pas[10:26] for e, f in ((1, 0.8), (3, 1))], 0.6, 0.36, reverb=0.3, db=-25)
     p.frappe(I.sistre, [t + 3 for t in pas[18:26]], 0.45, 0.76, reverb=0.35, db=-29)
-    p.rendre("haleurs", -19)
+    p.de(1, 1)  # aux débuts, une poignée d'hommes répond
+    for k, o in enumerate(ordre):
+        p.chant(I.choeur, lire(reponses[o]), 0.7, 16 + k * 16, reverb=0.35, chanteurs=4, voyelle="o", ecart=0.06, db=-21)
+    p.rendre("haleurs", -19, evolue=True)
 
 
 def plateau():
@@ -300,11 +322,15 @@ def plateau():
                  A4/2 G4/1 F4/1 | D4/6"""
     p.chant(I.flute, lire(phrases), 0.72, 4, pan=0.54, reverb=0.6, db=-18)
     bourdon = [(4 + k * 12, 10, m, "") for k, m in enumerate((38, 38, 41, 38, 38, 38))]
+    p.de(2)
     p.chant(I.choeur, bourdon, 0.42, chanteurs=8, voyelle="m", reverb=0.7, ecart=0.3, db=-28)
+    p.de(3)
     p.chant(I.choeur, [(t + 1, 8, m + 7, o) for t, _, m, o in bourdon[1:]], 0.3, chanteurs=6, voyelle="m", reverb=0.7, ecart=0.3, db=-28)
+    p.de(1)
     p.frappe(I.claquoirs, [x for k in range(1, 7) for x in (k * 12 + 3, k * 12 + 3.5)], 0.3, 0.7, reverb=0.8, db=-25)
+    p.de(2)
     p.frappe(grave(54), [4 + k * 12 for k in range(6)], 0.4, 0.45, reverb=0.7, db=-20)
-    p.rendre("plateau", -21)
+    p.rendre("plateau", -21, evolue=True)
 
 
 def harpe_de_kheops():
@@ -315,17 +341,26 @@ def harpe_de_kheops():
     p.pince(I.harpe, arpeges(BASSES_A, ost), 0.45, 8, pan=0.34, reverb=0.35, db=-25)
     p.pince(I.harpe, lire(THEME_A), 0.78, 8, pan=0.52, reverb=0.4, tenue=1.5, db=-19)
     p.pince(I.harpe, arpeges(BASSES_B, VAGUES), 0.48, 40, pan=0.34, reverb=0.35, db=-25)
+    p.de(2)
     p.chant(I.flute, lire(THEME_B), 0.72, 40, pan=0.64, reverb=0.5, db=-18)
+    p.de(1)
     solo = """D5/.5 C5/.5 A4/.5 G4/.5 A4/1 F4/1 | G4/.5 F4/.5 E4/.5 D4/.5 E4/2 | F4/.5 G4/.5 A4/.5 C5/.5 D5/1 C5/1 | A4/2 E4/2 |
               C5/.5 A4/.5 G4/.5 A4/.5 F4/1 D4/1 | E4/.5 F4/.5 G4/.5 E4/.5 C4/2 | D4/.5 E4/.5 F4/.5 G4/.5 A4/.5 G4/.5 E4/.5 C4/.5 | D4/4"""
     p.pince(I.harpe, lire(solo), 0.75, 72, pan=0.52, reverb=0.4, tenue=1.6, db=-19)
     p.pince(I.harpe, arpeges(["D", "A", "F", "A", "D", "C", "G", "D"], CALME), 0.42, 72, pan=0.34, reverb=0.35, db=-25)
     p.pince(I.harpe, arpeges(["D", "C", "G", "D"], CALME), 0.42, 104, pan=0.34, reverb=0.4, db=-25)
-    p.chant(I.flute, lire("D5/1.5' C5/.5 A4/1 G4/.5 A4/.5 | F4/1 G4/.5 F4/.5 E4/1 C4/1 | D4/1 E4/.5 F4/.5 G4/1 E4/1, | D4/5"), 0.66, 104, pan=0.64, reverb=0.55, db=-18)
+    fin = lire("D5/1.5' C5/.5 A4/1 G4/.5 A4/.5 | F4/1 G4/.5 F4/.5 E4/1 C4/1 | D4/1 E4/.5 F4/.5 G4/1 E4/1, | D4/5")
+    p.de(2)
+    p.chant(I.flute, fin, 0.66, 104, pan=0.64, reverb=0.55, db=-18)
+    p.de(1)
     p.pince(I.harpe, [(120, 6, midi("D3"), ""), (120.08, 6, midi("A3"), ""), (120.16, 6, midi("D4"), ""), (120.26, 6, midi("A4"), "")], 0.5, pan=0.4, reverb=0.5, db=-19)
+    p.de(3)
     p.frappe(I.claquoirs, [(m * 4 + e, f) for m in range(10, 26) for e, f in ((1, 0.7), (3, 1), (3.5, 0.5))], 0.42, 0.7, reverb=0.4, db=-25)
     p.frappe(I.sistre, [m * 4 for m in range(18, 27, 2)], 0.4, 0.3, reverb=0.5, db=-29)
-    p.rendre("harpe_de_kheops", -20)
+    p.de(1, 1)  # aux débuts, la harpe est seule et tient aussi la partie de flûte
+    p.pince(I.harpe, lire(THEME_B), 0.7, 40, pan=0.52, reverb=0.4, tenue=1.5, db=-19)
+    p.pince(I.harpe, fin, 0.62, 104, pan=0.52, reverb=0.45, tenue=1.5, db=-19)
+    p.rendre("harpe_de_kheops", -20, evolue=True)
 
 
 def artisans():
@@ -340,15 +375,24 @@ def artisans():
                 A4/3' G4/2 F4/2 | G4/2 A4/1 C5/4 | Bb4/2 A4/1 G4/1 F4/1 Eb4/2 | D4/6 r/1""")
     B = lire("""D5/3% C5/2 Bb4/2 | C5/3 A4/4 | Bb4/2 C5/1 D5/2 C5/2 | A4/6 r/1 |
                 C5/2 Bb4/1 A4/2 G4/2 | A4/2 G4/1 F4/4 | G4/1 A4/1 Bb4/1 A4/1 G4/1 F4/1 Eb4/1 | D4/6 r/1""")
+    p.de(2)
     p.chant(I.anche, A, 0.68, 28, pan=0.6, reverb=0.35, doux=0.5, db=-19)
     p.chant(I.anche, B, 0.74, 84, pan=0.6, reverb=0.35, doux=0.5, db=-19)
+    p.de(1)
     p.pince(I.corde, [(t, l, m, o) for t, l, m, o in A if t < 56], 0.8, 140, pan=0.5, reverb=0.3, genre="luth", tenue=1.2, db=-19)
+    p.de(2)
     p.chant(I.anche, A[len(A) // 2:], 0.7, 168, pan=0.6, reverb=0.35, doux=0.5, db=-19)
+    p.de(1)
     p.frappe(lambda v, r: I.peau(105, v, r, 0.6), [m * 7 for m in range(4, 32)], 0.5, 0.5, reverb=0.2, db=-21)
+    p.de(2)
     p.frappe(lambda v, r: I.peau(105, v, r, 0.5, 0.3), [m * 7 + 3 for m in range(8, 32)], 0.32, 0.5, reverb=0.2, db=-21)
+    p.de(3)
     p.frappe(bord(230), [(m * 7 + e, f) for m in range(8, 32) for e, f in ((2, 0.5), (4, 0.6), (5, 1), (6, 0.5))], 0.36, 0.56, reverb=0.2, db=-26)
     p.frappe(I.claquoirs, [m * 7 + 5 for m in range(12, 20)], 0.4, 0.75, reverb=0.3, db=-25)
-    p.rendre("artisans", -20)
+    p.de(1, 1)  # aux débuts, un seul musicien : le luth joue aussi les airs du hautbois
+    for notes, d in ((A, 28), (B, 84), (A[len(A) // 2:], 168)):
+        p.pince(I.corde, notes, 0.72, d, pan=0.54, reverb=0.3, genre="luth", tenue=1.2, db=-19)
+    p.rendre("artisans", -20, evolue=True)
 
 
 def lampes():
@@ -359,15 +403,22 @@ def lampes():
     for d in (0, 32, 64):
         p.pince(I.corde, arpeges(b, motif, d), 0.55, pan=0.4, reverb=0.45, genre="lyre", tenue=1.6, db=-25)
     p.pince(I.corde, lire("r/8 | A4/1 G4/1 F4/2 | D4/4 | F4/1 G4/1 A4/2 | G4/1 E4/1 C4/2 | D4/1 F4/1 G4/1 E4/1 | D4/4"), 0.7, 0, pan=0.56, reverb=0.55, genre="lyre", tenue=1.8, db=-19)
-    p.chant(I.anche, lire("r/8 | A4/2 Bb4/1 A4/1 | G4/1 F4/1 D4/2 | F4/2 G4/1 A4/1 | G4/3 E4/1 | D4/1 F4/1 G4/1 E4/1 | D4/3 r/1"), 0.42, 32, pan=0.62, reverb=0.8, doux=1.0, double=False, db=-22)
+    chant = lire("r/8 | A4/2 Bb4/1 A4/1 | G4/1 F4/1 D4/2 | F4/2 G4/1 A4/1 | G4/3 E4/1 | D4/1 F4/1 G4/1 E4/1 | D4/3 r/1")
+    p.de(2)
+    p.chant(I.anche, chant, 0.42, 32, pan=0.62, reverb=0.8, doux=1.0, double=False, db=-22)
+    p.de(1)
     p.pince(I.corde, lire("D5/1.5 C5/.5 A4/2 | G4/1 A4/1 F4/2 | E4/2 A4/2 | D4/4 | F4/1 A4/1 C5/2 | G4/2 E4/2 | D4/1 F4/1 G4/1 E4/1 | D4/4"), 0.66, 64, pan=0.56, reverb=0.55, genre="lyre", tenue=1.8, db=-19)
+    p.de(3)
     for d in (16, 32, 64):
         for l in tenue(b, d, groupe=2)[: 1 if d == 16 else 2]:
             if d == 16:
                 l = l[:2]
             p.chant(I.choeur, [(t, x - 0.6, m, o) for t, x, m, o in l], 0.42, chanteurs=8, voyelle="m", reverb=0.8, ecart=0.15, db=-28)
+    p.de(1)
     p.frappe(grave(50), [k * 16 for k in range(6)], 0.35, 0.5, reverb=0.9, db=-20)
-    p.rendre("lampes", -21)
+    p.de(1, 1)  # aux débuts, la lyre est seule et reprend l'air du hautbois
+    p.pince(I.corde, chant, 0.6, 32, pan=0.56, reverb=0.6, genre="lyre", tenue=1.8, db=-19)
+    p.rendre("lampes", -21, evolue=True)
 
 
 # ---------------------------------------------------------------- signaux courts
