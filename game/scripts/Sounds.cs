@@ -272,7 +272,7 @@ public partial class Sounds : Node
             return;
         }
         float crowd = Mathf.Clamp(MathF.Log2(1 + seen) / 8, 0, 1); // 255 hommes à l'écran : la rumeur est pleine
-        Bed("desert", Mathf.Lerp(-3, -13, near));
+        Bed("desert", Mathf.Lerp(Mathf.Lerp(-3, -13, near), 5, main.Wind)); // le vent de sable couvre le reste
         if (seen > 0) Bed("chantier", Mathf.Lerp(-22, 0, crowd * (0.45f + 0.55f * near)) - (working ? 0 : 14));
         // Le fleuve s'entend quand il entre dans l'image, ou presque.
         float shore = Iso.ToScreen(sim.Site.NileX0, sim.Site.EntryY).DistanceTo(view.GetCenter()) / view.Size.X;

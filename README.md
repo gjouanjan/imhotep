@@ -205,6 +205,17 @@ sans fichier, `defaut.json` sert de décor, donc un nouveau monument n'est jamai
 `game/data/proportions.json` donne, pour chaque dessin, un repère mesuré sur l'image (une porte, un batelier, le garrot d'un bœuf) et sa vraie taille.
 Le jeu en déduit l'échelle, à côté d'un ouvrier de 1,70 m. Un dessin sans mesure, ou une maison trop petite, fait échouer `ProportionsTests`.
 
+### Les courts événements
+
+`game/data/evenements.json` décrit huit événements du décor : feux de fin d'année, vent de sable, vol d'ibis, barques du roi et
+convoi d'ânes autour des pyramides ; chauves-souris, courant d'air et orage dans les tombes. Ils n'ont aucun effet sur le chantier,
+n'arrêtent pas le temps et ne demandent rien : une ligne en bas de l'écran, puis elle s'efface.
+
+- Chacun a sa saison, sa chance par mois et sa durée. La graine de la partie fixe le calendrier (`SiteMoments.cs`) ; à grande vitesse,
+  un silence minimal (`ecart_min_s`) les empêche de se suivre.
+- `certitude` et `sait` disent ce que l'on sait vraiment ; la page « Ce qui passe » du guide le résume.
+- Dessin : `Moments.cs`. Capture : `--evenement sothis --evenement-t 14` (et `res://scenes/Tombe.tscn` pour les tombes).
+
 ## Avant la première pierre
 
 Un monument ne se pose plus sur le sable. L'ordre des travaux est le suivant :

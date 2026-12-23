@@ -166,6 +166,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             _foreman = new ForemanScreen { Name = "Contremaître" };
             _foreman.Init(monumentId, Sim.Config.Monument.Reign?.Judgement?.Expected ?? 0, false, carried, () => _knowledge.Reading, v => Sim.Speed = v, man => Sim.Lead(man));
         }
+        AddMoments();
         AddTutorial(args);
         if (_foreman != null) AddChild(_foreman);
         Loading.At(1);
@@ -224,6 +225,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (args.ContainsKey("menu")) SiteMenu.Of(this).Toggle();
         if (args.ContainsKey("connaissances")) _tools.ToggleSkills();
         if (args.TryGetValue("rampe", out var how) && how != "attend") _ramp?.Open(); // « attend » : l'écran s'ouvre quand le chantier en a besoin
+        if (args.TryGetValue("evenement", out var seen)) _moments!.Show(seen, GetFloat(args, "evenement-t", 8));
         if (args.TryGetValue("screenshot", out var shotPath)) CaptureLater(shotPath, GetFloat(args, "shot-delay", 3f), GetFloat(args, "zoom", 0.5f), args.ContainsKey("underground"));
 
         _config = config;
@@ -508,6 +510,20 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     private bool _playerDecides;
     internal bool HudShown => _construction.Visible;
     /// <summary>Un autre écran retient déjà le joueur.</summary>
+    private Moments? _moments;
+
+    /// <summary>Un nœud neuf à chaque chantier ouvert : ce que l'ancien avait posé part avec l'ancienne scène.</summary>
+    private void AddMoments()
+    {
+        _moments?.QueueFree();
+        _moments = new Moments { Name = "Événements" };
+        _moments.Init(new Moments.Stage(Sim.Config.Seed, false, () => Sim.IsComplete ? null : Sim.Supply?.Date, () => Sim.Speed, () => Sim.Pace, Camera.VisibleWorldRect,
+            () => Occupied || _underground || Cutaway is { View: not SiteView.Outside }, _entities), Sim, _around);
+        AddChild(_moments);
+    }
+
+    /// <summary>Force du vent de sable, de 0 à 1.</summary>
+    internal float Wind => _moments?.Wind ?? 0;
     private ForemanScreen? _foreman;
     private bool ChoosingForeman => IsInstanceValid(_foreman);
     private IEnumerable<string> Learnt() => Sim.Skills is { } s ? s.Catalogue.Skills.Where((_, k) => s.Has(k)).Select(d => d.Id) : Array.Empty<string>();
@@ -659,6 +675,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             loaded.AttachSupply();
             double loadMs = sw.Elapsed.TotalMilliseconds;
             Build(loaded);
+            AddMoments();
             _lastSaveInfo = $"Chargé en {loadMs:F1} ms (+ {sw.Elapsed.TotalMilliseconds - loadMs:F0} ms de reconstruction de la scène)";
         }
         catch (SaveCorruptedException e)
