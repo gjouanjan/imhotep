@@ -63,7 +63,7 @@
       "texte": "La tête est dure, mais le corps est fait de lits tendres et de lits fermes. Au pouce, les plus jaunes tombent en poudre. Que voulez-vous laisser au soleil ?",
       "avis": "La pierre du bas tiendra. La tête tiendra. Entre les deux, je ne jure de rien.",
       "ordres": [
-        { "nom": "Dresser la roche et la peindre", "texte": "On lisse les flancs et l'on passe un ocre clair sur tout le corps.", "arret_s": 0, "lenteur": 1.05, "contremaitre": true },
+        { "nom": "Dresser la roche et la peindre", "texte": "On lisse les flancs et l'on passe un ocre rouge sur tout le corps.", "arret_s": 0, "lenteur": 1.05, "contremaitre": true },
         { "nom": "L'habiller de calcaire fin", "aspect": "habille", "texte": "Des milliers de petites pierres blanches, ajustées sur le corps comme des écailles. Long, mais la roche tendre est à l'abri.", "arret_s": 80, "lenteur": 1.5, "platre": 40 },
         { "nom": "Laisser la roche nue", "aspect": "nu", "texte": "La tête seule aura des couleurs. On gagne une saison, et l'on voit tous les lits du plateau sur ses flancs.", "arret_s": 0, "lenteur": 1, "defaut": "un corps laissé en roche nue" }
       ],

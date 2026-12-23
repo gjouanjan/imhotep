@@ -23,8 +23,8 @@ public sealed partial class TombSimulation
     public bool IsRockTemple => IsTemple && !IsStatue;
 
     // La butte d'origine : les mêmes nombres que outils/sphinx/statue.py (crete et butte).
-    private static readonly float[] RidgeX = { -60, -50, -38, -20, 2, 8, 13, 18, 24, 32, 38, 46, 54 };
-    private static readonly float[] RidgeZ = { 9f, 10.5f, 13.4f, 15.2f, 15.6f, 18.5f, 21f, 20.6f, 14f, 8.8f, 6.8f, 2.2f, 0f };
+    private static readonly float[] RidgeX = { -60, -50, -38, -20, 0, 6, 13, 20, 25, 32, 38, 46, 54 };
+    private static readonly float[] RidgeZ = { 9f, 10.5f, 13.4f, 15.2f, 15.6f, 19f, 21f, 20.6f, 14f, 8.8f, 6.8f, 2.2f, 0f };
 
     private static float Ridge(float x)
     {
@@ -46,8 +46,9 @@ public sealed partial class TombSimulation
         Box(-22, 6, 9.7f, 2.9f);
         Box(-32, 20, 6.9f, 12.8f);
         Box(5, 21, 8.6f, 10.9f);
-        Box(7.6f, 18.8f, 5.7f, 20.4f);
-        Box(17, 37, 8.8f, 5.3f);
+        Box(5.8f, 20.2f, 7f, 17.2f);
+        Box(6.6f, 19.4f, 5.4f, 20.4f);
+        Box(17, 37, 9.4f, 5.5f);
         return half;
     }
 

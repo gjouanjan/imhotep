@@ -497,7 +497,9 @@ Une butte de calcaire, un lion de 72 m à tête de roi à en tirer, et un temple
 
 **Tab** recule jusqu'aux pyramides de Khéops et de Khéphren, à leur vraie distance. **C** recentre la vue. **M** rouvre la question en cours : barbe, faille dans le corps, habillage de pierre, murs du temple.
 
-![Le Sphinx achevé, habillé de calcaire, devant son temple de granit](docs/captures/sphinx_acheve.jpg)
+![Le Sphinx achevé et peint](docs/captures/sphinx_acheve.jpg)
+
+![Habillé de calcaire, avec la barbe des dieux, devant un temple de granit](docs/captures/sphinx_calcaire.jpg)
 
 ![Le plateau de Gizeh vers la fin du règne de Khéphren](docs/captures/sphinx_plateau.jpg)
 

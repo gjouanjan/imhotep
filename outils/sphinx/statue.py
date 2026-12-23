@@ -27,8 +27,8 @@ def pas(a, b, x):
 
 # ---------------------------------------------------------------- la butte et le plateau
 
-CRETE_X = (-60.0, -50.0, -38.0, -20.0, 2.0, 8.0, 13.0, 18.0, 24.0, 32.0, 38.0, 46.0, 54.0)
-CRETE_Z = (9.0, 10.5, 13.4, 15.2, 15.6, 18.5, 21.0, 20.6, 14.0, 8.8, 6.8, 2.2, 0.0)
+CRETE_X = (-60.0, -50.0, -38.0, -20.0, 0.0, 6.0, 13.0, 20.0, 25.0, 32.0, 38.0, 46.0, 54.0)
+CRETE_Z = (9.0, 10.5, 13.4, 15.2, 15.6, 19.0, 21.0, 20.6, 14.0, 8.8, 6.8, 2.2, 0.0)
 
 
 @njit(**FM)
@@ -86,18 +86,17 @@ def fosse(x, y, z):
 # ---------------------------------------------------------------- la statue
 
 @njit(**F)
-def tete(x, y, z, barbe):
+def buste(x, y, z, barbe, s):
     """Tête royale coiffée du némès, d'après le colosse d'Abou Simbel mis à l'échelle ; sans double couronne."""
-    s = 1.84
     Y = (x - 9.6) / s            # avant, dans le repère du colosse
     z = (z - 20.25) / s + 15.9
     x = abs(y) / s
     y = Y
     d, m = 99.0, PEAU
     v = cone(x, y, z, 0, 1.7, 9.5, 12.9, 1.5, 1.05)
-    v = smin(v, oeuf(x, y, z, 0, 2.25, 13.55, 1.52, 1.55, 1.8), 0.4)
-    v = smin(v, oeuf(x, y, z, 0, 2.7, 12.7, 1.2, 1.1, 0.85), 0.5)
-    v = smin(v, oeuf(x, y, z, 0.8, 3.05, 13.1, 0.6, 0.45, 0.6), 0.4)
+    v = smin(v, oeuf(x, y, z, 0, 2.25, 13.5, 1.44, 1.55, 1.85), 0.4)
+    v = smin(v, oeuf(x, y, z, 0, 2.75, 12.5, 1.0, 1.12, 0.95), 0.6)
+    v = smin(v, oeuf(x, y, z, 0.76, 3.02, 13.2, 0.55, 0.42, 0.55), 0.4)
     v = -smin(-v, oeuf(x, y, z, 0.66, 3.98, 13.84, 0.56, 0.3, 0.25), 0.14)      # orbites
     v = smin(v, oeuf(x, y, z, 0.66, 3.50, 13.82, 0.46, 0.2, 0.17), 0.05)
     v = smin(v, os_(x, y, z, 0.16, 3.70, 14.2, 0.75, 3.55, 14.27, 0.07, 0.07), 0.12)  # sourcils
@@ -109,7 +108,7 @@ def tete(x, y, z, barbe):
     v = min(v, oeuf(x, y, z, 1.6, 2.4, 13.65, 0.2, 0.4, 0.6))
     if v < d:
         d, m = v, PEAU
-    e = oeuf(x, y, z, 0.66, 3.52, 13.82, 0.42, 0.2, 0.135)
+    e = oeuf(x, y, z, 0.66, 3.52, 13.82, 0.38, 0.2, 0.12)
     if e < d + 0.03 and 13.6 < z < 14.02:
         m = NOIR if math.sqrt((x - 0.66) ** 2 + (z - 13.82) ** 2) < 0.125 or e > d - 0.004 else MACON
     # Némès : calotte plate, ailes qui s'évasent, retombées sur la poitrine, natte dans le dos
@@ -118,11 +117,11 @@ def tete(x, y, z, barbe):
     l = min(1.0, max(0.0, (15.1 - z) / 4.0))
     aile = max((x - (1.55 + 1.35 * math.sqrt(l))) * 0.85, max(abs(y - 1.3) - (1.05 + 0.15 * l), max(z - 14.95, 10.9 - z)))
     n = smin(n, aile - 0.08, 0.2)
-    r = boite(x, y, z, 1.35, 2.75, 10.55, 0.66, 0.42, 1.5, 0.15)
+    r = boite(x, y - 0.12 * (12.2 - z), z, 1.3, 2.95, 11.0, 0.72, 0.36, 1.5, 0.15)
     n = smin(n, r, 0.15) + f * 0.6
     n = min(n, os_(x, y, z, 0, 0.4, 12.6, 0, -1.5, 10.9, 1.35, 0.55) + f * 0.5)
     n = smin(n, boite(x, y, z, 0, 1.35, 14.75, 1.55, 1.35, 0.7, 0.45), 0.3)
-    n = max(n, -(oeuf(x, y, z, 0, 3.45, 13.2, 1.45, 1.35, 1.55)))
+    n = max(n, -(oeuf(x, y, z, 0, 3.55, 13.25, 1.55, 1.4, 1.6)))
     if n < d:
         d, m = n, NEMES
     n = max(cone(x, y, z, 0, 1.75, 14.3, 14.72, 1.94, 1.98), -(y - 1.0))
@@ -132,14 +131,23 @@ def tete(x, y, z, barbe):
     if n < d:
         d, m = n, OR
     if barbe:                      # barbe divine, tressée, relevée au bout, portée par un pilier contre la poitrine
-        t = min(1.0, max(0.0, (12.2 - z) / 3.6))
-        b = max(math.sqrt((x * 1.0) ** 2 + (y - 3.72 - 0.75 * t) ** 2) - (0.40 + 0.16 * t), max(z - 12.3, 8.7 - z)) + 0.03 * math.cos(z * 17)
+        t = min(1.0, max(0.0, (12.2 - z) / 2.8))
+        b = max(math.sqrt((x * 1.0) ** 2 + (y - 3.72 - 0.75 * t) ** 2) - (0.40 + 0.16 * t), max(z - 12.3, 9.5 - z)) + 0.03 * math.cos(z * 17)
         if b < d:
             d, m = b, BARBE
-        b = boite(x, y, z, 0, 3.1, 10.3, 0.2, 0.9, 1.6, 0.03)
+        b = boite(x, y, z, 0, 3.1, 10.8, 0.2, 0.9, 1.2, 0.03)
         if b < d:
             d, m = b, PIERRE
     return d * s, m
+
+
+# La vraie tête est petite pour ce corps. Celle-ci est un quart plus grande, comme sur les rendus de référence du jeu ; le sommet reste à 20,2 m.
+TAILLE_TETE = 2.3
+
+
+@njit(**F)
+def tete(x, y, z, barbe):
+    return buste(x, y, z, barbe, TAILLE_TETE)
 
 
 @njit(**F)
@@ -148,22 +156,26 @@ def corps(x, y, z, brise):
     a = abs(y)
     # Tronc : une longue poutre arrondie, plus étroite à la taille, plus haute aux épaules
     t = pas(-22.0, 10.0, x)
-    haut = 11.4 + 0.9 * t - 0.5 * math.exp(-((x + 9.0) / 7.0) ** 2)
-    demi = 5.0 + 1.3 * math.exp(-((x + 24.0) / 9.0) ** 2) + 1.0 * math.exp(-((x - 8.0) / 9.0) ** 2)
+    haut = 10.4 + 1.6 * t - 0.9 * math.exp(-((x + 10.0) / 7.0) ** 2)
+    demi = 4.9 + 1.2 * math.exp(-((x + 25.0) / 8.0) ** 2) + 1.7 * math.exp(-((x - 8.0) / 9.0) ** 2)
     qx = max(-31.0 - x, x - 13.0)
     q = math.sqrt((a / demi) ** 2 + (max(0.0, z - 4.0) / (haut - 4.0)) ** 2) - 1.0
     d = max(q * 4.6, qx)
-    d = smin(d, oeuf(x, y, z, -29.0, 0, 5.3, 7.0, 7.0, 6.2), 2.0)                       # croupe
-    e = boite(x, y, z, 9.6, 0, 6.3, 6.6, 5.6, 5.6, 2.8)                                    # poitrail droit, qui monte vers le cou
-    e = smin(e, oeuf(x, y, z, 9.8, 0, 10.6, 5.4, 4.4, 3.2), 1.4)
+    d = smin(d, oeuf(x, y, z, -28.6, 0, 4.6, 7.4, 7.0, 6.2), 2.4)                       # croupe
+    e = boite(x, y, z, 10.0, 0, 5.4, 7.2, 6.4, 5.2, 3.0)                                    # poitrail droit, qui monte vers le cou
+    e = smin(e, oeuf(x, y, z, 9.0, 0, 10.0, 5.4, 5.4, 3.4), 1.8)
     d = smin(d, e, 1.8)
     # Côtes et creux du flanc
     if -14 < x < 8 and 3 < z < 9:
         d += 0.10 * math.cos(x * 1.9) * min(1.0, max(0.0, 1 - abs(z - 6) / 3))
     # Hanches et pattes arrière
-    h = oeuf(x, a, z, -21.5, 6.0, 4.9, 9.2, 3.5, 5.7)
+    h = oeuf(x, a, z, -23.0, 5.9, 4.2, 8.0, 3.4, 5.3)
     h = smin(h, os_(x, a, z, -14.0, 7.4, 3.2, -19.0, 7.6, 1.8, 2.2, 1.7), 1.2)
-    h = smin(h, boite(x, a, z, -12.0, 7.9, 1.25, 9.0, 1.45, 1.25, 0.8), 0.9)
+    h = smin(h, boite(x, a, z, -12.5, 7.7, 1.45, 8.5, 1.65, 1.45, 0.9), 0.9)
+    f = boite(x, a, z, -5.6, 7.7, 1.7, 2.6, 1.95, 1.7, 1.1)
+    if x > -6.5:
+        f += 0.22 * max(0.0, math.cos((a - 7.7) * 2 * math.pi / 0.98 + math.pi)) * min(1.0, (x + 6.5) / 2.0)
+    h = smin(h, f, 0.7)
     if brise and y > 0:
         c = x + 13.6 + 0.35 * (z - 6) + 0.8 * bruit(y * 0.8, z * 0.8, 1.0)
         h = max(h, -max(boite(x, y, z, -16.5, 9.0, 7.6, 6.5, 4.3, 5.6, 0.3) + 0.9 * (bruit(x * 0.7, y * 0.7, z * 0.7) - 0.5), -99.0))
@@ -171,12 +183,12 @@ def corps(x, y, z, brise):
     if brise:
         d = max(d, -(boite(x, y, z, -16.0, 7.6, 8.8, 5.6, 3.4, 4.6, 0.3) + 0.9 * (bruit(x * 0.7, y * 0.7, z * 0.7) - 0.5)))
     # Épaules et pattes avant : quinze mètres devant le poitrail
-    e = oeuf(x, a, z, 9.0, 5.0, 6.0, 6.0, 3.0, 5.4)
-    e = smin(e, os_(x, a, z, 7.0, 6.2, 2.4, 14.0, 6.0, 2.6, 2.7, 2.5), 1.0)
-    p = boite(x, a, z, 22.5, 5.7, 2.05, 12.0, 2.2, 2.05, 1.0)
-    p = smin(p, boite(x, a, z, 32.6, 5.7, 2.3, 3.7, 2.55, 2.3, 1.3), 1.0)
+    e = oeuf(x, a, z, 8.6, 5.3, 5.8, 6.2, 3.3, 5.6)
+    e = smin(e, os_(x, a, z, 6.5, 6.4, 2.7, 15.0, 6.2, 2.8, 2.9, 2.8), 1.4)
+    p = boite(x, a, z, 22.5, 6.0, 2.25, 12.0, 2.55, 2.25, 1.5)
+    p = smin(p, boite(x, a, z, 32.2, 6.0, 2.55, 4.1, 3.05, 2.55, 1.7), 1.6)
     if x > 32.0:                                                                            # quatre doigts
-        p += 0.32 * max(0.0, math.cos((a - 5.7) * 2 * math.pi / 1.28 + math.pi)) * min(1.0, (x - 32.0) / 2.5) - 0.05
+        p += 0.36 * max(0.0, math.cos((a - 6.0) * 2 * math.pi / 1.53 + math.pi)) * min(1.0, (x - 32.0) / 2.5) - 0.05
     e = smin(e, p, 1.2)
     d = smin(d, e, 0.8)
     m = CORPS
@@ -188,7 +200,7 @@ def corps(x, y, z, brise):
         bx, by, bz = -35.4 + 23.5 * t * t + 1.0 * t, 0.5 + 9.9 * math.sin(min(1.0, 1.5 * t) * 1.5708), 2.6 - 1.7 * w + 4.2 * max(0.0, t - 0.72) ** 1.3 * 2.2
         if t > 0.72:
             by -= 1.3 * (t - 0.72)
-        q = min(q, os_(x, y, z, ax, ay, az, bx, by, bz, 0.78, 0.78 if k < 11 else 0.95))
+        q = min(q, os_(x, y, z, ax, ay, az, bx, by, bz, 0.62, 0.62 if k < 11 else 0.9))
         ax, ay, az = bx, by, bz
     d = min(d, q)
     d = max(d, -z)
@@ -217,8 +229,9 @@ def masse(x, y, z):
     d = min(d, boite(x, a, z, -8.0, 0, 0, 14.0, 9.7, 2.9, 0.4))
     d = min(d, boite(x, a, z, -6.0, 0, 0, 26.0, 6.9, 12.8, 0.8))
     d = min(d, boite(x, a, z, 13.0, 0, 0, 8.0, 8.6, 10.9, 0.7))
-    d = min(d, boite(x, a, z, 13.2, 0, 14, 5.6, 5.7, 6.4, 0.6))
-    d = min(d, boite(x, a, z, 27.0, 5.7, 0, 10.0, 3.1, 5.3, 0.4))
+    d = min(d, boite(x, a, z, 13.0, 0, 11, 7.2, 7.0, 6.2, 0.6))
+    d = min(d, boite(x, a, z, 13.0, 0, 14, 6.4, 5.4, 6.4, 0.6))
+    d = min(d, boite(x, a, z, 27.0, 6.0, 0, 10.0, 3.4, 5.5, 0.4))
     return max(d + 0.35 * bruit(x * 0.8, y * 0.8, z * 0.8) + 0.18 * bruit(x * 2.1, y * 2.1, z * 2.1), -z)
 
 

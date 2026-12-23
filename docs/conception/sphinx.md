@@ -16,7 +16,8 @@ Première statue du jeu (`game/data/monuments/sphinx.json`). On abat une butte d
 ## Ce que le jeu a choisi
 
 - Chantier de l'an 16 à l'an 24 de Khéphren. Khéops, ses trois pyramides de reines et Khéphren sont achevées, à leur vraie taille et à leur vraie distance ; Mykérinos n'existe pas encore. **Tab** recule jusqu'à elles, puis revient.
-- **Supposé** : la forme de la butte, la rampe, le campement, le port et le bourg de l'est. Le temple de la vallée est décalé d'une dizaine de mètres vers le sud pour laisser passer les traîneaux.
+- **Proportions** : longueur, hauteur et largeur aux hanches sont celles du vrai Sphinx. Le modelé suit les rendus de référence du projet : tête un quart plus grande que la vraie, qui est petite pour ce corps, retombées du némès sur le poitrail, reins minces, pattes fortes, corps rouge.
+- **Supposé** : le large collier et la couleur du corps, la forme de la butte, la rampe, le campement, le port et le bourg de l'est. Le temple de la vallée est décalé d'une dizaine de mètres vers le sud pour laisser passer les traîneaux.
 - **Simplifié** : la cour est creusée de 2,5 m et ramenée au mètre ; une pierre tirée en vaut plusieurs vraies ; le temple s'achève, alors que le vrai est resté en plan.
 - Une pierre ne part que si la roche dont elle vient est abattue. Les piliers attendent que la cour soit creusée.
 - 250 personnes, dont quatre équipes de vingt haleurs que le contremaître ne prête pas.
@@ -40,9 +41,9 @@ Le soleil se couche derrière la statue, puis la vue recule jusqu'aux deux pyram
 
 | Conduite | Fini | Durée à ×1 | Remarque |
 |---|---|---|---|
-| Toujours le plus rapide | an 22 | 62 min | hanche brisée, trois blessés, roche nue, temple en gros blocs |
-| Le contremaître tranche tout | an 23 | 67 min | sans barbe, corps peint |
-| Toujours le plus soigneux | an 25 | 85 min | barbe, calcaire fin, granit ; un an de retard |
+| Toujours le plus rapide | an 22 | 59 min | hanche brisée, trois blessés, roche nue, temple en gros blocs |
+| Le contremaître tranche tout | an 23 | 68 min | sans barbe, corps peint |
+| Toujours le plus soigneux | an 25 | 88 min | barbe, calcaire fin, granit ; un an de retard |
 
 Tout vouloir met donc en retard : le joueur choisit où mettre son temps. Le serment « Devancer le roi » demande l'an 23.
 

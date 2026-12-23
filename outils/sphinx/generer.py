@@ -18,7 +18,7 @@ SORTIE = os.path.join(ICI, "..", "..", "game", "assets", "sphinx")
 LOIN = np.array([-150.0, 130.0, -140.0, 60.0, 21.5])
 FOSSE = np.array([-50.0, 52.0, -27.0, 19.5, 21.5])
 STATUE = np.array([-37.0, 37.5, -11.5, 11.8, 20.9])
-TETE = np.array([8.0, 22.0, -6.0, 6.0, 20.9])
+TETE = np.array([4.0, 23.0, -7.2, 7.2, 20.9])
 HANCHE = np.array([-27.0, -6.0, 3.0, 23.0, 13.5])
 H = R.H
 LITS = [H('c9a877'), H('dcc091'), H('bd9763'), H('e4cc9f')]
@@ -61,8 +61,9 @@ def couleur(g, etat, peint, pas, habille=False):
         # Assises de calcaire fin plaquées sur le corps, joints croisés
         rang = np.floor(z / .62)
         long = np.where(np.abs(n[..., 0]) > .8, y, x)
-        joint = (np.mod(z, .62) < .055) | (np.mod(long + rang * .77, 1.55) < .06) & (np.abs(n[..., 2]) < .8)
-        joint |= (n[..., 2] >= .8) & ((np.mod(x, 1.55) < .06) | (np.mod(y + np.floor(x / 1.55) * .6, 1.2) < .06))
+        dessus = n[..., 2] >= .6
+        joint = ~dessus & ((np.mod(z, .62) < .055) | (np.mod(long + rang * .77, 1.55) < .06))
+        joint |= dessus & ((np.mod(x, 1.55) < .06) | (np.mod(y + np.floor(x / 1.55) * .6, 1.2) < .06))
         ton = R.nappe(np.floor((long + rang * .77) / 1.55) * 3.7, rang * 5.3, z * 0, 1, 1, 1)
         c = np.where(corps[..., None], H('f0e4c6') * (.90 + .13 * ton)[..., None], c)
         trait |= corps & joint
@@ -71,13 +72,18 @@ def couleur(g, etat, peint, pas, habille=False):
             nonlocal c
             c = np.where(ou[..., None], c * (1 - f) + H(h) * f * (.92 + .1 * grain)[..., None], c)
         met(m == S.PEAU, 'c4744a', .6)
-        bande = (z - 20.25) / 1.84 + 15.9
+        bande = (z - 20.25) / S.TAILLE_TETE + 15.9
         # Sur le dessus, les raies partent en éventail du bandeau vers la nuque ; sur les côtés, elles descendent à plat.
-        raie = np.where((n[..., 2] > .55) & (z > 17.6) & (np.abs(y) < 3.6), np.sin(np.arctan2(y, 17.5 - x) * 15), np.sin(bande * 13.5)) > 0
+        raie = np.where((n[..., 2] > .55) & (z > 17.0) & (np.abs(y) < 4.3), np.sin(np.arctan2(y, 17.5 - x) * 15), np.sin(bande * 13.5)) > 0
         met((m == S.NEMES) & raie, '2f6f95', .72); met((m == S.NEMES) & ~raie, 'e6b23f', .74)
         met(m == S.OR, 'e8b032', .82); met(m == S.BARBE, '2c4a66', .75)
         if not habille:
-            met(corps, 'c98a4c', .42)
+            met(corps, 'ab5730', .62)
+        # Le large collier du roi, à cheval sur les épaules : supposé, d'après les rendus de référence.
+        r = np.sqrt((x - 10.5) ** 2 + y ** 2 + (z - 13.2) ** 2)
+        collier = corps & (x > 3) & (r < 9.6)
+        met(collier, 'e6b23f', .8)
+        met(collier & (np.mod(r, 1.1) < .55) & (r < 9.0), '2f7f8c', .8)
     c = np.where((m == S.NOIR)[..., None], H('20140f'), c)
     c = np.where((m == S.FAILLE)[..., None] & (not habille), c * .5, c)
     c = np.where(trait[..., None], c * .74, c)
@@ -127,6 +133,8 @@ def rend(nom, boite, pas, etat, taille, peint=False, dans=None, fin=1, habille=F
 
 VUS = {}
 IMAGES = {
+    "gros": lambda p: rend("gros", FOSSE, 1.5 * p, 2, 2, True, dans=TETE, fin=2),
+    "gros_barbe": lambda p: rend("gros_barbe", FOSSE, 1.5 * p, 3, 2, True, dans=TETE, fin=2),
     "loin": lambda p: rend("loin", LOIN, 9.0 * p, 5, 0, fin=2),
     "brut": lambda p: rend("brut", FOSSE, 3.6 * p, 0, 0),
     "degrossi": lambda p: rend("degrossi", FOSSE, 3.0 * p, 1, 1),
