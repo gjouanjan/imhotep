@@ -141,19 +141,18 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(this, args);
         AddChild(_knowledge);
+        AddTutorial(args);
 
         if (args.TryGetValue("focus", out var focus))
             Camera.Position = focus switch
             {
-                "carriere" => Iso.ToScreen(20, Sim.Config.MapHeight / 2f),
+                "carriere" or "monument" or "quai" => PlaceOf(focus),
                 "galerie" => Iso.ToScreen(Sim.ShaftX + 6, Sim.ShaftY + 2),
                 "ensemble" => Iso.ToScreen(Sim.Config.MapWidth / 2f, Sim.Config.MapHeight / 2f),
-                "monument" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW / 2f, Sim.Plan.TileY0 + Sim.Plan.TileD / 2f),
                 "arete" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW - 1f, Sim.Plan.TileY0 + Sim.Plan.TileD - 1f),
                 "rampe" => Iso.ToScreen(Sim.Plan.TileX0 - 4f, Sim.Site.BandCenterY),
                 "village" => Iso.ToScreen(Sim.Site.EntryX - 3f, Sim.Site.YardTiles.Y1 + 17f),
                 "entrepot" => Iso.ToScreen(Sim.Site.YardTiles.X1 - 3f, Sim.Site.YardTiles.Y0 + 3f),
-                "quai" => Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.EntryY),
                 _ => Camera.Position,
             };
 
@@ -328,7 +327,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     public void Show(SiteView view)
     {
         if (Cutaway == null) SetUnderground(view != SiteView.Outside);
-        else { Logistics.SelectedBlock = -1; Opened = view == SiteView.Cutaway || view == SiteView.Inside && (Opened || Cutaway is ProfileView); Cutaway.Go(view); }
+        else { Logistics.SelectedBlock = Workers.Selected = -1; Opened = view == SiteView.Cutaway || view == SiteView.Inside && (Opened || Cutaway is ProfileView); Cutaway.Go(view); }
     }
 
     /// <summary>Réglages de la vue en coupe sur tout ce qui est en surface.</summary>
@@ -346,7 +345,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     internal bool Underground => _underground;
 
     /// <summary>Déplace la caméra vers un lieu du chantier, vu du dehors.</summary>
-    internal void Look(MainPlace place) => Look(place == MainPlace.Quay ? Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.EntryY) : MonumentCenter);
+    internal void Look(MainPlace place) => Look(PlaceOf(place == MainPlace.Quay ? "quai" : "monument"));
 
     internal void Look(Vector2 target)
     {
@@ -416,7 +415,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     private bool _playerDecides;
     internal bool HudShown => _construction.Visible;
     /// <summary>Un autre écran retient déjà le joueur.</summary>
-    internal bool Occupied => _workshop != null || _tools.SkillsOpen || _knowledge.Reading
+    internal bool Occupied => _tutorial.Touring || _workshop != null || _tools.SkillsOpen || _knowledge.Reading
         || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true };
 
     private WorkshopScreen? _workshop;
@@ -505,12 +504,14 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
                 cut.SelectedRoom = cut.RoomUnder(GetGlobalMousePosition());
                 return;
             }
-            Logistics.SelectedBlock = _underground ? -1 : PickBlock(GetGlobalMousePosition());
+            // Un homme passe devant sa pierre : viser juste le choisit, sinon c'est le bloc.
+            Workers.Selected = Workers.At(GetGlobalMousePosition(), _alpha, 4 / Camera.Zoom.X);
+            Logistics.SelectedBlock = _underground || Workers.Selected >= 0 ? -1 : PickBlock(GetGlobalMousePosition());
             return;
         }
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true })
         {
-            Logistics.SelectedBlock = -1;
+            Logistics.SelectedBlock = Workers.Selected = -1;
             if (Cutaway != null) Cutaway.SelectedRoom = -1;
             return;
         }
@@ -528,8 +529,8 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
                 if (_ramp is { Shown: true }) { _ramp.Close(); break; }
                 if (_flaw is { Shown: true }) { _flaw.Close(); break; }
                 if (_flood is { Shown: true }) { _flood.Close(); break; }
-                if (Logistics.SelectedBlock < 0 && Cutaway is not { SelectedRoom: >= 0 }) SiteMenu.Of(this).Toggle();
-                Logistics.SelectedBlock = -1;
+                if (Logistics.SelectedBlock < 0 && Workers.Selected < 0 && Cutaway is not { SelectedRoom: >= 0 }) SiteMenu.Of(this).Toggle();
+                Logistics.SelectedBlock = Workers.Selected = -1;
                 if (Cutaway != null) Cutaway.SelectedRoom = -1;
                 break;
             case Key.T: ToggleWorkshop(); break;

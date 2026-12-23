@@ -105,6 +105,7 @@ public partial class CampaignMap : Node2D
         _knowledge.Init(new KnowledgeBrowser(on => { Camera.ProcessMode = on ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled; SetProcessUnhandledInput(on); }), args);
         AddChild(_knowledge);
         _knowledge.HideHud(); // la carte a son propre bouton
+        Tutorial.On(this, new TutorialScene { Tour = "carte", Camera = Camera, Covered = () => _knowledge.Reading }, args);
 
         string? justCompleted = CampaignSession.JustCompleted;
         CampaignSession.JustCompleted = null;

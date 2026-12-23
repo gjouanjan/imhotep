@@ -24,6 +24,26 @@ de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers
 
 Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reglages`.
 
+## Le tutoriel et le guide du bâtisseur
+
+![Première visite du chantier](docs/captures/tutoriel.jpg)
+
+- **À la première partie**, Imhotep accueille le joueur sur la carte, puis fait visiter le chantier (13 étapes, temps arrêté) : le but, le trajet
+  d'une pierre, la case Défi, les équipes, les bateaux de la crue et les vitesses. La Vallée des Rois et les tombes ont leur visite. On essaie
+  chaque geste, et on peut passer une étape ou tout passer.
+- **Ensuite**, un conseil s'affiche la première fois qu'une décision se présente (crue, rampe, malfaçon, essai, agrandissement), et une petite carte
+  suit les premiers objectifs de Djéser.
+- **Touche `H`, partout** : le guide du bâtisseur, quatorze pages illustrées. Le menu du chantier propose aussi « Revoir le tutoriel »,
+  et les réglages « Tutoriel et conseils d'Imhotep » (le décocher puis le recocher remontre tout).
+- **Les métiers** : une étape les présente, le guide donne une fiche à chacun (à quoi il sert, quand lui donner des hommes). Un clic sur un ouvrier du
+  chantier dit ce qu'il fait ; un clic sur un portrait de l'onglet Ouvriers ouvre les fiches. Textes : `metiers` dans `tutoriel.json`.
+- **Changer un texte ou une étape** : `game/data/tutoriel.json`. `cible` éclaire un élément de l'interface, déclaré par `Tutorial.Mark(élément, "nom")` ;
+  `si` et l'`id` d'une tâche ou d'un objectif sont des conditions, dans `Main.Guide.cs` et `TombScene.Guide.cs`. Les tests refusent un nom inconnu.
+- **Images** (`game/assets/tutoriel`) : `outils/tutoriel/captures.sh GODOT DOSSIER`, puis
+  `python3 outils/tutoriel/images.py CHEMIN/imhotep-images/inspiration DOSSIER`. À refaire quand l'interface change.
+- Ce qui a été vu est noté dans `user://tutoriel.cfg`. Captures : `-- --monument djeser --tutoriel defi --screenshot image.png`, avec le nom d'une étape
+  ou d'un conseil (`--carte-tutoriel` sur la carte). Les captures et mesures ordinaires n'affichent jamais le tutoriel.
+
 ## Le ravitaillement et le calendrier
 
 ![Vivres, rations et calendrier](docs/captures/ravitaillement.png)
@@ -288,9 +308,10 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | K | Connaissances du chantier |
 | T | Atelier du tailleur (mini-jeu) |
 | Espace, 1 à 7 | Pause et vitesses : ×1 à ×20, ou ×1 (temps réel), ×5, ×14, ×30, ×70, ×140, ×280 à l’échelle réelle |
-| Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
+| Clic gauche, clic droit | Fiche d'un bloc ou d'un ouvrier, fermer la fiche |
 | R | Dessiner la rampe du prochain agrandissement |
-| M | Donner son ordre devant une malfaçon |
+| H | Guide du bâtisseur |
+| M | Donner son ordre devant une malfaçon, sinon retour à la carte (campagne) |
 | N | Préparer la crue |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
@@ -402,7 +423,7 @@ gratuits) et lancer `build/windows/Imhotep.exe -- --bench 40`.
 dotnet test tests/Imhotep.Simulation.Tests
 ```
 
-170 tests, dont : connaissances et essais, règles du mini-jeu, construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
+175 tests, dont : connaissances et essais, règles du mini-jeu, construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
 des fichiers JSON, déterminisme, sauvegarde exacte et reprise identique, refus d'un fichier corrompu, budget de performance.
 Ils tournent aussi automatiquement sur GitHub à chaque push.
 

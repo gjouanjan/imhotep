@@ -70,6 +70,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         var knowledge = _knowledge;
         knowledge.Init(this, args);
         AddChild(knowledge);
+        AddTutorial(args);
 
         float Num(string k, float d) => args.TryGetValue(k, out var v) ? float.Parse(v, CultureInfo.InvariantCulture) : d;
         if (args.ContainsKey("advance"))

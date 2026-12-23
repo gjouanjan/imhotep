@@ -36,6 +36,7 @@ public partial class TopBar : CanvasLayer
         _left = new HBoxContainer();
         _left.AddThemeConstantOverride("separation", 5);
         row.AddChild(_left);
+        Tutorial.Mark(_left, "stocks");
         row.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, MouseFilter = Control.MouseFilterEnum.Ignore });
         _right = new HBoxContainer();
         _right.AddThemeConstantOverride("separation", 5);
@@ -45,8 +46,8 @@ public partial class TopBar : CanvasLayer
         _play = WoodStyle.Sign("pause", "", () => Set(_speed() == 0 ? _resume : 0), 34);
         _faster = WoodStyle.Sign("vite", "Accélérer", () => Step(1), 32, "");
         _fastest = WoodStyle.Sign("tres_vite", "", () => Set(_speeds[^1]), 34, "");
-        foreach (var b in new[] { _slower, _play, _faster, _fastest }) _right.AddChild(b);
-        _time = Value(_right, "", 150);
+        foreach (var b in new[] { _slower, _play, _faster, _fastest }) _right.AddChild(Tutorial.Mark(b, "vitesses"));
+        _time = Tutorial.Mark(Value(_right, "", 150), "vitesses");
         _time.TooltipText = "Vitesse et durée du chantier";
         _right.AddChild(new VSeparator { CustomMinimumSize = new Vector2(12, 0) });
         _right.AddChild(WoodStyle.Sign("calendrier", "Frise du temps", () => Timeline?.Invoke(), 36, "turquoise"));

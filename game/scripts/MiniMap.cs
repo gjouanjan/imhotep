@@ -76,7 +76,7 @@ public partial class MiniMap : CanvasLayer
     /// <summary>Bouton de la rangée du bas (outils).</summary>
     public Button AddTool(string icon, string tip, Action pressed)
     {
-        var b = WoodStyle.Sign(icon, tip, pressed, 34);
+        var b = Tutorial.Mark(WoodStyle.Sign(icon, tip, pressed, 34), "outil:" + icon);
         _tools.AddChild(b);
         return b;
     }

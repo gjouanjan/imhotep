@@ -11,6 +11,7 @@
 !game/assets/sprites/pistes.png.import
 !game/assets/sprites/pyramides_reines.png.import
 !game/assets/habillage/portraits/*.import
+!game/assets/tutoriel/*.import
 export_credentials.cfg
 # .NET
 bin/
