@@ -540,7 +540,7 @@ public partial class ProfileView : SectionView
     {
         if (z >= 0 ? z + 2 > _built : Mix <= 0 || y > _front) return;
         var c = SpriteBank.Clip(clip);
-        Show(on, c.Frame(dir, (int)((_time + phase) * fps) % c.Length), Imhotep.Game.Clip.Mirrored(dir), y, z, Scale1);
+        Show(on, c.Frame(dir, Mathf.PosMod((int)((_time + phase) * fps), c.Length)), Imhotep.Game.Clip.Mirrored(dir), y, z, Scale1);
     }
 
     private void Show(Layer on, in SpriteCell cell, bool flip, float y, float z, float s)

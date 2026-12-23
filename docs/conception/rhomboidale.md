@@ -19,7 +19,7 @@ Troisième pyramide jouable (`game/data/monuments/rhomboidale.json`). Son intér
 - Base de 38 blocs, coude à la 15e assise (48 m), 34 assises (107 m). Le recul se compte en neuvièmes de bloc par assise : 4 en bas (55°), 6 en haut (43,7°).
 - Premier projet arrêté à neuf assises, 29 m. La fosse de la chambre basse se creuse avant la première pierre.
 - Rampe droite dessinée par le joueur jusqu'à 76 m, puis levage au levier. Aucune rampe n'est attestée jusqu'en haut.
-- Début du chantier en l'an 12, monument attendu en l'an 30 : dates supposées.
+- Début du chantier en l'an 12, monument attendu en l'an 30, mort de Snéfrou en l'an 46 : dates supposées.
 - Aucune pyramide achevée n'est visible du chantier. Saqqarah est à 9 km, Meïdoum à 45 km, et la pyramide rouge ne commence que vers la fin.
 
 ## Le changement de pente

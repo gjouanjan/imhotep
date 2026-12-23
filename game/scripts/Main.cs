@@ -190,6 +190,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
                 "carriere" or "monument" or "quai" => PlaceOf(focus),
                 "galerie" => Iso.ToScreen(Sim.ShaftX + 6, Sim.ShaftY + 2),
                 "ensemble" => Iso.ToScreen(Sim.Config.MapWidth / 2f, Sim.Config.MapHeight / 2f),
+                "temple" when Sim.Camp.FirstOrDefault(b => b.Kind == Simulation.Simulation.TempleKind) is { Width: > 0 } t => Iso.ToScreen(t.X + t.Width / 2f, t.Y + t.Depth / 2f),
                 "arete" => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW - 1f, Sim.Plan.TileY0 + Sim.Plan.TileD - 1f),
                 "rampe" => Iso.ToScreen(Sim.Plan.TileX0 - 4f, Sim.Site.BandCenterY),
                 "village" => Iso.ToScreen(Sim.Site.EntryX - 3f, Sim.Site.YardTiles.Y1 + 17f),

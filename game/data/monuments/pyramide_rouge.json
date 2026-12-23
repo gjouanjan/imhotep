@@ -1,6 +1,6 @@
 {
   // Pyramide rouge de Snéfrou, à Dahchour : une seule pente douce, et un roi qui bâtit trois monuments à la fois. Mêmes clés que
-  // rhomboidale.json, plus « demandes » (ce que le roi demande en route). Sources et choix : docs/conception/pyramide-rouge.md.
+  // rhomboidale.json, plus « demandes » (ce que le roi demande en route). Sources et choix : docs/conception/pyramide_rouge.md.
   "format": 1,
   "id": "pyramide_rouge",
   "nom": "Pyramide rouge de Snéfrou",
@@ -16,7 +16,7 @@
   // Une pierre de fondation porte l'année du 15e recensement. Un recensement tous les deux ans donne l'an 30. Une pierre posée une
   // trentaine de rangs plus haut est datée quatre ans plus tard. « duree_simulee_s » est mesurée sur des chantiers complets.
   "regne": { "premiere_annee": 30, "annees": 11, "duree_simulee_s": 300000,
-    "jugement": { "attendu": 42, "dernier_an": 46, "successeurs": [{ "nom": "Khéops", "ans": 28 }, { "nom": "Djédefrê", "ans": 8 }], "sait": [
+    "jugement": { "attendu": 41, "dernier_an": 46, "successeurs": [{ "nom": "Khéops", "ans": 28 }, { "nom": "Djédefrê", "ans": 8 }], "sait": [
       { "certitude": "atteste", "texte": "Une pierre de fondation est datée de l'année du 15e recensement du bétail, et d'autres marques vont jusqu'au 24e." },
       { "certitude": "discute", "texte": "R. Stadelmann compte environ 17 ans de travaux, R. Krauss 10 à 11, à partir des mêmes marques. On ne sait pas si le recensement avait lieu tous les ans ou un an sur deux." },
       { "certitude": "hypothese", "texte": "L'année promise au roi et l'année de sa mort sont des choix du jeu." }
@@ -39,7 +39,7 @@
   "materiaux": {
     "calcaire_rouge": {
       "nom": "Calcaire rougeâtre de Dahchour", "origine": "carriere", "dimensions": "0,8 × 0,8 × 0,5 m",
-      "poids_min": 1.2, "poids_max": 2.4, "finition": false, "couleur": "#cf9f78", "teinte": "#f0b790"
+      "poids_min": 1.2, "poids_max": 2.4, "finition": false, "couleur": "#cf9f78", "teinte": "#f3cdc0"
     },
     "calcaire_tourah": {
       "nom": "Calcaire fin de Tourah", "origine": "bateau", "dimensions": "1,5 × 0,8 × 0,6 m",
@@ -99,7 +99,7 @@
         { "certitude": "hypothese", "texte": "La date de ce travail est supposée. Rien ne dit que des hommes de la pyramide rouge y aient été envoyés." }
       ] },
     { "id": "temple", "nom": "Temple de l'est", "assise": -1, "jours": 45, "defaut": 1,
-      "titre": "Le temple, vite ou bien ?",
+      "titre": "Un temple pour le roi mort",
       "texte": "La dernière pierre est posée. Au pied de la face est, il manque encore le temple où l'on apportera chaque jour du pain et de la bière au roi mort. Snéfrou est vieux. Les mêmes maçons doivent aussi tailler le parement.",
       "contremaitre": "La brique, on la moule ici, au bord du champ. Le calcaire, il faut l'attendre, le tirer et le dresser. Le roi, lui, n'attendra pas toujours.",
       "ordres": [

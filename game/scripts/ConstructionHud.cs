@@ -232,9 +232,9 @@ public partial class ConstructionHud : CanvasLayer
         int served = site.RampServedCourse();
         int goal = Math.Max(site.RampTarget, plan.Wrap != null ? plan.Courses[k].Layer + (site.CourseDelivered ? 1 : 0) : 0) + 1;
         bool noRamp = site.RampColumns == 0, removal = site.AllPlaced || site.RampRemoval;
-        _ramp.Text = noRamp ? "aucune" : removal ? site.RampHasFill() ? $"démontage ({site.RampFillUnits()})" : "démontée" : $"assise {served + 1} sur {goal}";
+        _ramp.Text = noRamp ? "aucune" : removal ? site.RampHasFill() ? $"démontage ({site.RampFillUnits()})" : "démontée" : $"assise {Math.Min(served + 1, goal)} sur {goal}";
         _rampGauge.Bar.Value = noRamp || removal ? 0 : Math.Min(1, (served + 1.0) / goal);
-        _rampGauge.Value.Text = noRamp ? "Aucune" : removal ? site.RampHasFill() ? "Retrait" : "Retirée" : $"{served + 1} / {goal}";
+        _rampGauge.Value.Text = noRamp ? "Aucune" : removal ? site.RampHasFill() ? "Retrait" : "Retirée" : $"{Math.Min(served + 1, goal)} / {goal}";
         if (sim.Supply is { } food)
         {
             var date = food.Date;
