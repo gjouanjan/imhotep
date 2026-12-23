@@ -12,7 +12,7 @@ SORTIE = Path(__file__).resolve().parents[2] / "game/assets/habillage/portraits"
 TAILLE = (800, 1222)
 # rendu, coin haut-gauche, hauteur (la largeur suit) : cadrages sans aucun morceau d'interface
 CADRAGES = {
-    "djeser": ("rendu_menu_principal.jpeg", (1390, 0), 1512),
+    "djeser": ("rendu_accueil_echelle_reelle.jpeg", (684, 0), 756),
     "kheops": ("rendu_travaux_nuit_grande_pyramide.jpeg", (978, 142), 1116),
     "tombe": ("rendu_tombeau_toutankhamon_decoration.jpeg", (1718, 302), 1036),
 }

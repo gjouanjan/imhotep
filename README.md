@@ -15,7 +15,8 @@ de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers
   (progrès, équipes et blocs ; logistique ; ouvriers) et le défi du moment. La roue dentée ou Échap ouvre le menu et met le chantier en pause.
   L'interface suit la taille de la fenêtre (`HudFrame.cs`) ; le chantier garde la sienne.
 - Logo, panneaux de bois, boutons et icône sont fabriqués par `python3 outils/habillage/generer.py` à partir de
-  `outils/habillage/rendu_menu_principal.jpeg`. Les styles sont dans `WoodStyle.cs`.
+  `outils/habillage/rendu_menu_principal.jpeg` ; le paysage de l'accueil vient de `rendu_accueil_echelle_reelle.jpeg`, où les hommes sont à la taille
+  du monument. Les styles sont dans `WoodStyle.cs`.
   Les icônes et les vignettes viennent de `python3 outils/habillage/icones.py`, à lancer ensuite. La plaque « Imhotep » est en Marcellus (licence OFL).
 - Un onglet de plus : `SideTabs.Of(scene).Add(ordre, icône, texte, aide, action)`. Un bouton près de la mini-carte : `MiniMap.Of(scene).AddTool(...)` ou `AddView(...)`.
   Une entrée du menu : `SiteMenu.Of(scene).Add(ordre, texte, action)`. Les vitesses d'un chantier : `Simulation.SpeedLevels` (×1 est le temps réel à l'échelle réelle).
@@ -45,7 +46,7 @@ la pyramide se bâtit assise par assise et la frise turquoise se remplit selon l
 - Contrôle d'un écran à plusieurs tailles, redimensionné en direct (une image par taille) :
   `IMHOTEP_TAILLES="/tmp/carte;1280x720;1920x1080;3840x2160" godot --path game -- --carte-site saqqarah`. Sous Linux, il faut un gestionnaire de fenêtres.
 
-Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reglages`.
+Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reglages|guide:PAGE`.
 
 ### Le son et la musique
 
