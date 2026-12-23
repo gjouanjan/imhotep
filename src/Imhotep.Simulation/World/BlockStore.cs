@@ -125,6 +125,23 @@ public sealed class BlockStore
         _dirtySlices.Add(SliceKey(BX[id], BY[id], Layer[id]));
     }
 
+    /// <summary>Descelle un bloc posé : il reste sur l'assise, à la place où les maçons le reprendront.</summary>
+    public void Unplace(int id)
+    {
+        if (!IsInMonument(id)) return;
+        if (State[id] == BlockState.Finished) FinishedCount--;
+        State[id] = BlockState.Positioning;
+        Where[id] = BlockSite.Site;
+        Holder[id] = -1;
+        Progress[id] = 0f;
+        (MX[id], MY[id]) = (PrevMX[id], PrevMY[id]) = ((BX[id] + 0.5f) / 2f, (BY[id] + 0.5f) / 2f);
+        PlacedCount--;
+        Touch(id);
+    }
+
+    /// <summary>Signale au rendu qu'un bloc a changé d'aspect.</summary>
+    public void Touch(int id) => _dirtySlices.Add(SliceKey(BX[id], BY[id], Layer[id]));
+
     /// <summary>Le rendu récupère les tranches modifiées depuis le dernier appel.</summary>
     public bool TakeDirtySlices(List<int> into)
     {

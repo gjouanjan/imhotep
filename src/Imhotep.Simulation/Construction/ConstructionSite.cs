@@ -198,6 +198,14 @@ public sealed partial class ConstructionSite
         while (CurrentCourse < Plan.Courses.Count && PlacedPerCourse[CurrentCourse] >= Plan.Courses[CurrentCourse].Count) CurrentCourse++;
     }
 
+    /// <summary>Un bloc de la dernière assise a été descellé : elle redevient l'assise en cours.</summary>
+    public void OnRemoved(int bx, int by, int layer, int course)
+    {
+        Height[(by - Plan.OriginBY) * Plan.Definition.Base.Width + (bx - Plan.OriginBX)] = (short)layer;
+        PlacedPerCourse[course]--;
+        CurrentCourse = Math.Min(CurrentCourse, course);
+    }
+
     private void LayBedrock()
     {
         int w = Plan.Definition.Base.Width;

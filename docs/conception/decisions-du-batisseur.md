@@ -67,7 +67,26 @@ Sur le troisième projet seul, alterner sprints et repos (130 h, 15 blessés) va
 
 ## 3. La malfaçon
 
-Un défaut naît à la pose, plus souvent si l'équipe est fatiguée. Un contrôle du scribe peut le révéler. Trois ordres : démonter et refaire, caler au mortier, continuer. La suite dépend du poids posé au-dessus et se voit en coupe.
+Le scribe contrôle chaque assise achevée qui portera encore au moins trois assises dans le projet en cours. La chance d'un défaut est de 10 %, plus 60 % de la fatigue moyenne : environ quatre ou cinq par chantier avec une équipe au repos.
+
+- Devant un défaut, le jeu repasse à ×1 et aucune pierre ne monte. Sans ordre au bout d'une heure de chantier, le contremaître cale.
+- L'écran donne la gravité (léger, net, grave), les assises encore à poser au-dessus et le temps de chaque travail. Il ne dit pas ce que le défaut supportera.
+- **Démonter et refaire** : 15 % de l'assise, environ 3 h. Les maçons descellent de vrais blocs et les reposent. Le défaut disparaît.
+- **Caler** : 8 % de l'assise, environ 30 min. Le défaut porte plus d'assises avant de s'ouvrir.
+- **Continuer** : aucun retard. Le défaut s'ouvre après environ 12, 7 ou 4 assises selon sa gravité, à un tiers près.
+- Un défaut qui s'ouvre fend le parement pour toujours, blesse des maçons et fait pencher l'assise du sommet : une grande part est à redresser. Près du sommet, un défaut léger peut ne jamais s'ouvrir.
+- Le sort de chaque assise est fixé par la graine : recharger n'y change rien.
+- Les nombres sont des réglages de jeu (`malfacons` dans le JSON).
+
+Chantiers complets de Djéser, une équipe au repos, graine 1234, quatre défauts dans chaque partie :
+
+| Ordre donné chaque fois | Durée | Défauts ouverts | Maçons blessés |
+|---|---|---|---|
+| démonter et refaire | 224 h | 0 | 0 |
+| caler | 222 h | 3 | 2 |
+| continuer | 229 h | 4 | 8 |
+
+Sans aucune malfaçon, ce chantier dure 216 h. Une seule partie par ligne : les écarts de quelques heures ne sont pas à prendre au pied de la lettre.
 
 ## 4. La crue
 

@@ -91,7 +91,8 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         GD.Print($"Imhotep : {config.Monument.Name}, {config.Workers} personnages, {config.Sledges} traîneaux, graine {config.Seed}");
         var sw = Stopwatch.StartNew();
         // Ouvert depuis la carte : le chantier interrompu reprend là où il en était.
-        var saved = campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null;
+        // « --partie fichier » : une sauvegarde précise, pour les captures.
+        var saved = args.TryGetValue("partie", out var file) ? SaveSystem.LoadFromFile(file) : campaignId != null ? CampaignSession.LoadSavedSite(campaignId) : null;
         saved?.AttachSkills(LoadSkills(monumentId)); // chantier commencé avant l'arrivée des connaissances
         saved?.AttachSupply();
         // Mesures et avances rapides : personne pour répondre, le projet du fichier s'applique.
@@ -124,6 +125,12 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             _ramp = new RampScreen { Name = "Rampe" };
             _ramp.Init(this);
             AddChild(_ramp);
+        }
+        if (Sim.Config.Monument.Flaws != null)
+        {
+            _flaw = new FlawScreen { Name = "Malfaçon" };
+            _flaw.Init(this);
+            AddChild(_flaw);
         }
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(this, args);
@@ -396,6 +403,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     internal float DockTop => _construction.DockTop;
 
     private RampScreen? _ramp;
+    private FlawScreen? _flaw;
     private bool _playerDecides;
     internal bool HudShown => _construction.Visible;
     /// <summary>Un autre écran retient déjà le joueur.</summary>
@@ -504,8 +512,10 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
             case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < Sim.SpeedLevels.Length: Sim.Speed = Sim.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
             case Key.R: _ramp?.Toggle(); break;
+            case Key.M: _flaw?.Toggle(); break;
             case Key.Escape:
                 if (_ramp is { Shown: true }) { _ramp.Close(); break; }
+                if (_flaw is { Shown: true }) { _flaw.Close(); break; }
                 if (Logistics.SelectedBlock < 0 && Cutaway is not { SelectedRoom: >= 0 }) SiteMenu.Of(this).Toggle();
                 Logistics.SelectedBlock = -1;
                 if (Cutaway != null) Cutaway.SelectedRoom = -1;
@@ -587,7 +597,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Capture d'écran automatique (documentation, comparaison visuelle) puis fermeture.</summary>
     private async void CaptureLater(string path, float delay, float zoom, bool underground)
     {
-        if (_ramp is not { Shown: true }) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
+        if (_ramp is not { Shown: true } && _flaw is not { Shown: true }) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
         if (underground) SetUnderground(true);
         if (Main.ParseArgs(OS.GetCmdlineUserArgs()).TryGetValue("view", out var view))
         {

@@ -5,9 +5,12 @@ using Imhotep.Simulation.World;
 
 namespace Imhotep.Simulation;
 
-public enum SiteEventKind : byte { RampDesigned = 0, RopeBroken = 1, RampSlumped = 2, Exhausted = 3 }
+public enum SiteEventKind : byte { RampDesigned = 0, RopeBroken = 1, RampSlumped = 2, Exhausted = 3, FlawFound = 4, FlawOrdered = 5, FlawOpened = 6 }
 
-/// <summary>Ligne du registre du scribe. A et B dépendent du genre : bloc et blessés, assise et blessés, ou équipe et blessés.</summary>
+/// <summary>
+/// Ligne du registre du scribe. A et B dépendent du genre : bloc et blessés, assise et blessés, équipe et blessés ;
+/// pour une malfaçon, rang de l'assise puis gravité, ordre donné ou blessés.
+/// </summary>
 public readonly record struct SiteEvent(SiteEventKind Kind, long Tick, int A, int B);
 
 /// <summary>
@@ -165,6 +168,7 @@ public sealed partial class Simulation
         w.Write(Register.Count);
         foreach (var e in Register) { w.Write((byte)e.Kind); w.Write(e.Tick); w.Write(e.A); w.Write(e.B); }
         WritePhyles(w);
+        WriteFlaws(w);
     }
 
     internal void ReadDecisions(BinaryReader r, int version)
@@ -177,5 +181,6 @@ public sealed partial class Simulation
         for (int n = r.ReadInt32(); n > 0; n--) _healing.Add((r.ReadInt64(), version >= 8 ? (Role)r.ReadByte() : Role.Reserve));
         for (int n = r.ReadInt32(); n > 0; n--) Register.Add(new SiteEvent((SiteEventKind)r.ReadByte(), r.ReadInt64(), r.ReadInt32(), r.ReadInt32()));
         if (version >= 8) ReadPhyles(r); // partie plus ancienne : elle continue sans repos ni fatigue acquise
+        if (version >= 9) ReadFlaws(r);
     }
 }

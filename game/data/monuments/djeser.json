@@ -19,6 +19,8 @@
   "bloc_m": 5.007,
   // Cinq équipes se relaient ; réglages de jeu, sauf le nombre (voir docs/conception/decisions-du-batisseur.md).
   "equipes": { "au_repos": 1, "corde_et_fatigue": 4 },
+  // Défauts d'une assise, contrôlés par le scribe. L'incident est inventé pour le jeu ; les autres réglages ont leur valeur par défaut.
+  "malfacons": { "chance": 0.1, "chance_fatigue": 0.6 },
   "effectifs": { "ouvriers": 876, "traineaux": 24, "haleurs": 530, "carriers": 80, "macons": 64, "remblayeurs": 112, "terrassiers": 24 },
 
   // Projets successifs d'Imhotep (J.-Ph. Lauer) : le mastaba M1 (63 m de côté, 8,4 m de haut), la pyramide P1 à quatre
