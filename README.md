@@ -174,8 +174,8 @@ pendant la partie et reprend dans l'état exact où on l'a laissé.
 
 ## La Grande Pyramide de Khéops
 
-Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 1 135 h de chantier
-en temps réel à ×1, un peu plus de 4 h à ×280.
+Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 1 090 h de chantier
+en temps réel à ×1, un peu moins de 4 h à ×280.
 Tout y est à l'échelle d'un ouvrier de 1,70 m : la pyramide mesure 86 hommes de haut, et la molette approche jusqu'à ×7,5 pour les voir
 travailler. Un bloc du jeu (5 × 5 × 3,2 m) représente environ 68 vraies pierres ; le traîneau n'en montre qu'une.
 Sur la carte, elle s'ouvre dans l'ordre de la campagne ; « Essayer hors campagne » permet de la bâtir tout de suite, sans compter
@@ -389,7 +389,7 @@ gratuits) et lancer `build/windows/Imhotep.exe -- --bench 40`.
 dotnet test tests/Imhotep.Simulation.Tests
 ```
 
-161 tests, dont : connaissances et essais, règles du mini-jeu, construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
+170 tests, dont : connaissances et essais, règles du mini-jeu, construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
 des fichiers JSON, déterminisme, sauvegarde exacte et reprise identique, refus d'un fichier corrompu, budget de performance.
 Ils tournent aussi automatiquement sur GitHub à chaque push.
 
