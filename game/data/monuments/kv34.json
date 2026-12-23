@@ -15,7 +15,12 @@
   "cap_depart": 90,
   "angles_reels": false,
   "aire_reelle_m2": 310.92,
-  "regne": { "premiere_annee": 23, "annees": 10, "duree_simulee_s": 1450 },
+  "regne": { "premiere_annee": 23, "annees": 10, "duree_simulee_s": 1450,
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 33, "dernier_an": 54, "successeurs": [{ "nom": "Amenhotep II", "ans": 26 }, { "nom": "Thoutmosis IV", "ans": 10 }], "sait": [
+      { "certitude": "atteste", "texte": "La tombe de l'officier Amenemheb date la mort de Thoutmosis III de l'an 54, le dernier jour du troisième mois de Péret." },
+      { "certitude": "hypothese", "texte": "L'échéance de l'an 33 est supposée." }
+    ] } },
   "depots_de_fondation": { "nombre": 5, "secondes": 12, "texte": "Des offrandes et des outils miniatures sont enfouis devant l'entrée. Moment et déroulement du rite supposés." },
   "palette": {
     "fond": "#e6d3a3",

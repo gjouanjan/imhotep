@@ -12,7 +12,12 @@
 
   // Le chantier occupe une bonne part du règne (19 ans d'après le papyrus de Turin, 28 d'après les annales royales).
   // Son début et sa durée exacts ne sont pas connus : l'an 2 et 17 ans sont une hypothèse. « duree_simulee_s » est mesurée.
-  "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 71000 },
+  "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 78000,
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 19, "dernier_an": 28, "successeurs": [{ "nom": "Sekhemkhet", "ans": 6 }, { "nom": "Khaba", "ans": 6 }, { "nom": "Houni", "ans": 24 }], "sait": [
+      { "certitude": "discute", "texte": "Le papyrus de Turin donne 19 ans de règne à Djéser, Manéthon 29. Le jeu fait attendre le roi 19 ans et le laisse vivre jusqu'à l'an 28." },
+      { "certitude": "hypothese", "texte": "Sekhemkhet est son successeur le plus probable. L'année où la pyramide fut finie est inconnue." }
+    ] } },
 
   // Emprise au sol en blocs (4 blocs par tuile). Djéser est plus large d'est en ouest (121 m) que du nord au sud (109 m).
   "base": { "largeur": 24, "profondeur": 22 },

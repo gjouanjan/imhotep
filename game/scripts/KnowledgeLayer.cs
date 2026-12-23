@@ -13,6 +13,8 @@ public interface IMonumentScene
     bool MonumentResumed { get; }
     /// <summary>Vitesse de la simulation, 0 = pause.</summary>
     int GameSpeed { get; set; }
+    /// <summary>Le roi rend son jugement : les autres annonces attendent qu'il soit refermé.</summary>
+    bool Judging => false;
     /// <summary>Faux tant qu'un écran du savoir couvre le chantier.</summary>
     bool CameraControl { set; }
 }
@@ -169,7 +171,7 @@ public partial class KnowledgeLayer : CanvasLayer
     {
         if (_waiting.Length > 0 && _briefing == null && !_pantheon.Visible) { ShowStory(_waiting); _waiting = ""; }
         string id = _main.MonumentId;
-        if (!_main.MonumentComplete || _handled == id) return;
+        if (!_main.MonumentComplete || _handled == id || _main.Judging) return;
         _handled = id;
         var fresh = _progress.Complete(_kb, id);
         if (fresh == null) return;

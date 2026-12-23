@@ -55,7 +55,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         Loading.At(0.8f);
         Camera.MakeCurrent();
         var back = new CampaignReturn { Name = "RetourCarte" };
-        back.Init(id, () => Sim.IsComplete, Save);
+        back.Init(id, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), Save);
         AddChild(back);
         var tabs = SideTabs.Of(this);
         SiteMenu.Of(this).Add(20, "Vallée des Rois", ToValley);
@@ -68,6 +68,10 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         map.AddTool("moins", "Reculer (molette)", () => Camera.Step(-1));
         map.AddTool("sauver", "Sauvegarder (F5)", Save);
         map.AddTool("liste", "Montrer ou cacher le panneau du bas", () => _hud.ToggleDock());
+        _judgement = new JudgementScreen { Name = "Jugement" };
+        _judgement.Init(id, Sim.Config.Tomb.Name, () => Sim.Config.Tomb.Reign, () => Simulation.Judgement.Of(Sim), () => _knowledge.Reading || !_hud.Visible);
+        if (Sim.IsComplete) _judgement.Skip();
+        AddChild(_judgement);
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         var knowledge = _knowledge;
         knowledge.Init(this, args);
@@ -119,6 +123,10 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         MiniMap.Of(this).Init(this);
     }
 
+    private JudgementScreen? _judgement;
+    /// <summary>Vrai de l'achèvement à la fermeture du jugement.</summary>
+    public bool Judging => Sim.IsComplete && _judgement is { Pending: true };
+    internal bool JudgementShown => _judgement is { Shown: true };
     private KnowledgeLayer _knowledge = null!;
     public void Tell(string story) => _knowledge.Tell(story);
     public void OpenTimeline() => _knowledge.OpenTimeline();

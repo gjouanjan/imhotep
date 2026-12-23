@@ -283,7 +283,7 @@ public partial class CampaignMapHud : CanvasLayer
         var state = _map.Progress.StateOf(m.Id) is var s && s == MonumentState.Locked && !playable ? MonumentState.ComingSoon : s;
         (_status.Text, var color) = state switch
         {
-            MonumentState.Completed => ("Monument achevé.", MapStyle.Green),
+            MonumentState.Completed => (_map.Progress.JudgementOf(m.Id)?.Summary ?? "Monument achevé.", MapStyle.Green),
             MonumentState.Available => ("Chantier ouvert.", MapStyle.Green),
             MonumentState.ComingSoon => ("Ce chantier arrivera dans une prochaine version.", MapStyle.Faded),
             _ => ("À achever avant : " + string.Join(", ", _map.Progress.MissingFor(m.Id).Select(i => _map.Definition.Monument(i).Name)) + ".", MapStyle.Red),

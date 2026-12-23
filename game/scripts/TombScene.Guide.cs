@@ -10,7 +10,8 @@ public partial class TombScene
         {
             "vite" => Sim.Speed >= 14,
             "huile_basse" => Sim.Oil < 12 && !Sim.IsComplete,
-            "acheve" => Sim.IsComplete && CampaignSession.CurrentMonument != null,
+            "jugement_rendu" => JudgementShown,
+            "acheve" => Sim.IsComplete && !Judging && CampaignSession.CurrentMonument != null,
             _ => false,
         },
         Covered = () => _knowledge.Reading,

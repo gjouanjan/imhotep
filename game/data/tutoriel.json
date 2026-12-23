@@ -77,7 +77,7 @@
         "texte": "Le Nil monte : c'est le moment d'aller chercher la pierre blanche. **Chaque bateau rapporte des pierres, mais emmène quarante haleurs pour quatre mois.** Compare ce qu'il manque au projet et les bras que le voyage te prend. Il n'y a pas de réponse parfaite.",
         "taches": [ { "id": "crue_decidee", "texte": "Envoyer les bateaux" } ] },
       { "id": "temps", "titre": "Lance le temps", "cible": "vitesses",
-        "texte": "×1 est le **temps réel** : à ce rythme, le chantier durerait des jours. Remets en marche, puis accélère. Touches **1 à 7**, **Espace** pour la pause. Le jeu ralentit seul quand il a besoin de toi.",
+        "texte": "×1 est le **temps réel** : à ce rythme, le chantier durerait des jours. Remets en marche, puis accélère. Touches **1 à 7**, **Espace** pour la pause. Le jeu ralentit seul quand il a besoin de toi. En haut, la plaque compte les années : **le roi a fixé une échéance**.",
         "taches": [ { "id": "vite", "texte": "Passer à ×14 ou plus" } ] },
       { "id": "fin", "titre": "Au travail !", "bouton": "Je prends le chantier",
         "texte": "Bientôt, le chantier te demandera d'autres décisions : je serai là la première fois. D'ici là, surveille la case **Défi**. Tout ce que je t'ai montré se relit avec la touche **H**, dans le guide du bâtisseur." }
@@ -118,12 +118,16 @@
         "texte": "La suite demande une technique que tes équipes ne maîtrisent pas. Ouvre **Connaissances** (K) et lance un **essai**. Il peut échouer, mais on y apprend toujours quelque chose." },
       { "id": "projet", "si": "nouveau_projet", "titre": "Le roi voit plus grand", "cible": "panneau", "bouton": "Compris",
         "texte": "Le monument va grandir **par-dessus** ce que tu viens de bâtir. La rampe est démontée, puis tu en dessineras une nouvelle. C'est normal : rien n'est perdu." },
+      { "id": "jugement", "si": "jugement_rendu", "titre": "Le jugement du roi", "cible": "jugement", "bouton": "Compris",
+        "texte": "En haut, **ce que le roi voit**. Au milieu, **ce que le scribe a noté** : les deux ne disent pas toujours la même chose. Ce bilan reste sur la carte. La touche **J** le rouvre." },
       { "id": "acheve", "si": "acheve", "titre": "Monument achevé !", "cible": "outil:carte", "bouton": "Merci",
         "texte": "Ton nom restera. Retourne à la **carte d'Égypte** avec ce bouton pour ouvrir le chantier suivant. Son histoire t'attend dans l'onglet **Savoir historique**." }
     ],
     "tombe": [
       { "id": "huile", "si": "huile_basse", "titre": "L'huile baisse", "cible": "stocks", "bouton": "Compris",
         "texte": "Moins d'hommes sous terre en brûlent moins. La prochaine **livraison** en apporte : son compte à rebours est dans l'onglet Construction." },
+      { "id": "jugement", "si": "jugement_rendu", "titre": "Le jugement du roi", "cible": "jugement", "bouton": "Compris",
+        "texte": "Le roi, ou celui qui lui a succédé, reçoit la tombe. Ce bilan reste sur la carte. La touche **J** le rouvre." },
       { "id": "acheve", "si": "acheve", "titre": "Tombe achevée !", "cible": "outil:carte", "bouton": "Merci",
         "texte": "Le roi repose en paix. Retourne à la carte ou à la vallée (**V**) pour ouvrir le chantier suivant." }
     ]
@@ -178,6 +182,8 @@
       ] },
     { "id": "malfacon", "titre": "Les malfaçons", "image": "malfacon",
       "texte": "Touche **M** quand une assise s'enfonce. **Démonter et refaire** est sûr et lent. **Caler au mortier** va plus vite, le défaut reste. **Se taire** ne coûte rien, jusqu'au jour où le poids fend le mur.\n\nSi tu tardes, le contremaître décide à ta place." },
+    { "id": "jugement", "titre": "Le jugement du roi", "image": "role",
+      "texte": "Le roi attend son monument pour une année précise : la plaque du haut la montre, « An 7 sur 19 ». Rien ne s'arrête si tu la dépasses. S'il meurt avant la fin, **son successeur te garde à la tête du chantier**.\n\nÀ l'achèvement, le souverain juge le temps, l'ouvrage et les hommes. Il ne lit pas le registre du scribe, où sont notés les blessés et les défauts tus. Le bilan reste sur la carte, et la touche **J** le rouvre." },
     { "id": "savoirs", "titre": "Apprendre et essayer", "image": "savoirs",
       "texte": "Touche **K**. Le chantier apprend en travaillant, ou en menant un **essai** avec des hommes de la réserve. Certaines étapes demandent un savoir-faire : sans essai, les équipes tâtonnent et perdent du temps.\n\nTouche **T** : l'atelier du tailleur, un mini-jeu facultatif. Touche **P** : le panthéon du savoir, l'histoire vraie des monuments." },
     { "id": "tombe", "titre": "Creuser une tombe", "image": "tombe",
@@ -192,6 +198,6 @@
         { "x": 0.103, "y": 0.92, "texte": "Avancement par époque" }
       ] },
     { "id": "touches", "titre": "Toutes les touches", "image": "travail",
-      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide" }
+      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide" }
   ]
 }

@@ -15,7 +15,12 @@
   "cap_depart": -60,
   "angles_reels": true,
   "aire_reelle_m2": 513.29,
-  "regne": { "premiere_annee": 7, "annees": 13, "duree_simulee_s": 3780, "souverain": "Hatchepsout" },
+  "regne": { "premiere_annee": 7, "annees": 13, "duree_simulee_s": 3780, "souverain": "Hatchepsout",
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 20, "dernier_an": 22, "successeurs": [{ "nom": "Thoutmosis III", "ans": 32, "des": 23 }, { "nom": "Amenhotep II", "ans": 26 }], "sait": [
+      { "certitude": "atteste", "texte": "Une stèle d'Armant fait de Thoutmosis III le seul roi dès l'an 22. C'est la dernière année d'Hatchepsout. Il comptait déjà les siennes depuis le même jour qu'elle." },
+      { "certitude": "hypothese", "texte": "L'échéance de l'an 20 est supposée." }
+    ] } },
   "depots_de_fondation": { "nombre": 5, "secondes": 12, "texte": "Des offrandes et des outils miniatures sont enfouis devant l'entrée. Moment et déroulement du rite supposés." },
   "palette": {
     "fond": "#dccba2",

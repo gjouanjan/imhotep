@@ -15,7 +15,12 @@
   "cap_depart": 90,
   "angles_reels": false,
   "aire_reelle_m2": null,
-  "regne": { "premiere_annee": 2, "annees": 14, "duree_simulee_s": 1820 },
+  "regne": { "premiere_annee": 2, "annees": 14, "duree_simulee_s": 1820,
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 16, "dernier_an": 38, "successeurs": [{ "nom": "Amenhotep IV", "ans": 17 }, { "nom": "Toutânkhamon", "ans": 9 }], "sait": [
+      { "certitude": "atteste", "texte": "La date la plus haute connue d'Amenhotep III est l'an 38, sur des étiquettes de jarres de Malqata." },
+      { "certitude": "hypothese", "texte": "L'échéance de l'an 16 est supposée." }
+    ] } },
   "depots_de_fondation": { "nombre": 5, "secondes": 12, "texte": "Des offrandes au nom de Thoutmosis IV, père du roi, sont enfouies devant l'entrée. Déroulement du rite supposé." },
   "palette": {
     "fond": "#dcb24a",

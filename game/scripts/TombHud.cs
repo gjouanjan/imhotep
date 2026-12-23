@@ -181,8 +181,7 @@ public partial class TombHud : CanvasLayer
         if (Sim.Supply is { } food && _granary != null)
         {
             var date = food.Date;
-            string ruler = def.Reign?.Ruler ?? "";
-            _top.SetReign(TopBar.Reign(def.Id, date.Year, ruler), $"{def.Period}\nLes années se comptaient par règne : on repartait de l'an 1 à chaque nouveau roi.\nLa place du chantier dans le règne est une hypothèse.");
+            _top.SetReign(TopBar.Reign(def.Id, date.Year, def.Reign), $"{def.Period}{TopBar.Promise(date.Year, def.Reign)}\nLes années se comptaient par règne : on repartait de l'an 1 à chaque nouveau roi.\nLa place du chantier dans le règne est une hypothèse.");
             _granary.Text = $"{food.MonthsLeft(Sim.Workers.Count):0.0} mois".Replace('.', ',');
             _granary.TooltipText = $"Le grenier contient au plus {SupplyState.GranaryMonths:0} mois de grain.\nAllure du travail : {(Sim.OnStrike ? 0 : food.Vigor * 100):0} %.";
             _paid!.Text = $"{food.LastDelivery / Sim.Workers.Count:0.0} sacs".Replace('.', ',');
@@ -202,9 +201,9 @@ public partial class TombHud : CanvasLayer
         // La durée n'est connue que si l'on a vu le chantier s'achever, pas si l'on revisite une tombe finie.
         if (!Sim.IsComplete) _sawWork = true;
         else if (_doneAt < 0) _doneAt = Sim.GameSeconds;
-        _banner.Visible = Sim.IsComplete;
+        _banner.Visible = Sim.IsComplete && !_scene.Judging && !_scene.JudgementShown;
         if (Sim.IsComplete)
-            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{Sim.Stage.Length} m² creusés en {TopBar.Duration(_doneAt)}." : "");
+            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{Sim.Stage.Length} m² creusés en {TopBar.Duration(_doneAt)}." : "") + (Sim.Supply != null ? "\nLe jugement du roi : touche J." : "");
         foreach (var (r, row) in _roles) row.Update(Sim.CountRole(r), TombSimulation.Crew.Sum(Sim.CountRole), Sim.OpenTasks(r) is var n and > 0 ? $"{RoleName(r)} : {n} tâches à faire" : RoleName(r));
         for (int i = 0; i < _rooms.Count; i++)
         {

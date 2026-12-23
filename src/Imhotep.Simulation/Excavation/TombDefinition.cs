@@ -128,7 +128,7 @@ public sealed class TombDefinition
         if (string.IsNullOrWhiteSpace(Name)) e.Add("« nom » manquant.");
         if (!MonumentDefinition.TryParseColor(Palette.Background, out _, out _, out _)) e.Add($"palette : couleur « {Palette.Background} » invalide (#rrggbb).");
         if (Palette.Style is not ("papyrus" or "ocre" or "bleu" or "ramesside")) e.Add($"palette : style « {Palette.Style} » inconnu.");
-        if (Reign is { } g && (g.FirstYear < 1 || g.Years <= 0 || g.SiteSeconds <= 0 || g.ShortageYear < 0)) e.Add("« regne » : première année à partir de 1, durées positives.");
+        if (Reign is { } g) e.AddRange(g.Errors());
         if (Deposits is { } f && (f.Count is < 1 or > 12 || f.Seconds <= 0)) e.Add("« depots_de_fondation » : 1 à 12 dépôts, durée positive.");
         if (Rooms.Count == 0) { e.Add("« salles » : au moins une salle."); return e; }
         var known = new HashSet<string>();

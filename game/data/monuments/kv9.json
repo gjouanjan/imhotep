@@ -15,7 +15,12 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": null,
-  "regne": { "premiere_annee": 1, "annees": 7, "duree_simulee_s": 2860, "souverain": "Ramsès VI" },
+  "regne": { "premiere_annee": 1, "annees": 7, "duree_simulee_s": 2860, "souverain": "Ramsès VI",
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 8, "dernier_an": 8, "successeurs": [{ "nom": "Ramsès VII", "ans": 7 }, { "nom": "Ramsès IX", "ans": 18 }], "sait": [
+      { "certitude": "discute", "texte": "Ramsès VI a régné environ huit ans. Les travaux semblent avoir été finis en l'an 6, peut-être en l'an 8." },
+      { "certitude": "atteste", "texte": "Son fils Ramsès VII lui succède." }
+    ] } },
   "palette": {
     "fond": "#f2ead6",
     "style": "ramesside"

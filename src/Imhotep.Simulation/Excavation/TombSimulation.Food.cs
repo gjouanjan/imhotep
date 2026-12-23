@@ -43,7 +43,9 @@ public sealed partial class TombSimulation
     private void UpdateFood(float dt)
     {
         if (Supply is not { } s || IsComplete) return;
+        int year = s.Date.Year;
         s.Advance(dt, Workers.Count, s.BakersNeeded(Workers.Count) + 1); // le village cuit toujours assez, s'il a du grain
+        if (s.Date.Year != year) Judgement.TellYear(s, Config.Tomb.Reign);
         bool paid = s.PaidInFull(Workers.Count);
         if (OnStrike && paid)
         {

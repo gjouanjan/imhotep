@@ -15,7 +15,12 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": null,
-  "regne": { "premiere_annee": 2, "annees": 12, "duree_simulee_s": 2115 },
+  "regne": { "premiere_annee": 2, "annees": 12, "duree_simulee_s": 2115,
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 14, "dernier_an": 16, "successeurs": [{ "nom": "Ramsès Ier", "ans": 2 }, { "nom": "Séthi Ier", "ans": 11 }], "sait": [
+      { "certitude": "atteste", "texte": "Le décor de la chambre funéraire est resté inachevé : on y voit encore les esquisses et les corrections." },
+      { "certitude": "discute", "texte": "Les étiquettes de vin trouvées dans la tombe s'arrêtent à l'an 14, mais un bol de granit nomme un an 16. Le jeu retient l'an 16 comme dernière année." }
+    ] } },
   "palette": {
     "fond": "#8fa3b5",
     "style": "bleu"

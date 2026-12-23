@@ -37,7 +37,20 @@ public sealed class CampaignProgress
         _playable = playable;
     }
 
+    private readonly Dictionary<string, Judgement> _judgements = new();
+
     public bool IsCompleted(string id) => _completed.Contains(id);
+
+    /// <summary>Bilan du dernier chantier mené à bien sur ce monument ; null s'il fut achevé avant l'arrivée du jugement.</summary>
+    public Judgement? JudgementOf(string id) => _judgements.GetValueOrDefault(id);
+
+    /// <summary>Garde le bilan d'un monument achevé. Renvoie faux si rien ne change.</summary>
+    public bool Judge(string id, Judgement judgement)
+    {
+        if (!IsCompleted(id) || JudgementOf(id) == judgement) return false;
+        _judgements[id] = judgement;
+        return true;
+    }
 
     public MonumentState StateOf(string id)
     {
@@ -87,9 +100,11 @@ public sealed class CampaignProgress
     {
         [JsonPropertyName("format")] public int Format { get; set; }
         [JsonPropertyName("acheves")] public List<string> Completed { get; set; } = new();
+        /// <summary>Absent des parties plus anciennes, ignoré par les versions plus anciennes du jeu : le format ne change pas.</summary>
+        [JsonPropertyName("jugements")] public Dictionary<string, Judgement>? Judgements { get; set; }
     }
 
-    public string ToJson() => JsonSerializer.Serialize(new FileFormat { Format = CurrentFormat, Completed = _completed });
+    public string ToJson() => JsonSerializer.Serialize(new FileFormat { Format = CurrentFormat, Completed = _completed, Judgements = _judgements });
 
     /// <summary>Recharge une progression. Les monuments inconnus (renommés ou retirés) sont ignorés.</summary>
     public void LoadJson(string json)
@@ -99,7 +114,9 @@ public sealed class CampaignProgress
         catch (JsonException e) { throw new SaveCorruptedException($"Progression de campagne illisible : {e.Message}"); }
         if (f.Format != CurrentFormat) throw new SaveCorruptedException($"Progression de campagne : format {f.Format} non géré.");
         _completed.Clear();
+        _judgements.Clear();
         foreach (var id in f.Completed) Complete(id);
+        foreach (var (id, j) in f.Judgements ?? new()) if (j != null) Judge(id, j);
     }
 
     public void SaveToFile(string path) => SaveSystem.WriteAtomic(Encoding.UTF8.GetBytes(ToJson()), path);

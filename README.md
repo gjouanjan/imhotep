@@ -76,6 +76,26 @@ Dans le fichier d'un monument, `regne` donne la première année, le nombre d'an
 - Choix de jeu : le grain de la bière, un boulanger pour vingt-cinq rations, l'effet de la crue et de la faim. La mouture est faite par les familles du village, qu'on ne compte pas.
 - Code : `Supply/` et `Simulation.Supply.cs`, à part du reste de la simulation.
 
+### Le jugement du roi
+
+![Le jugement du roi](docs/captures/jugement.png)
+
+Le roi attend son monument pour une année de son règne : la plaque du haut la montre, « An 7 sur 19 ». La dépasser n'arrête rien. S'il meurt avant la fin,
+son successeur confirme le bâtisseur, et les années se comptent selon le nouveau règne : le joueur ne perd jamais son chantier. À l'achèvement, le souverain juge
+le temps, l'ouvrage et les hommes. Le registre du scribe donne le reste, y compris les défauts tus, que le roi ignore. La carte garde ce bilan ; la touche J le rouvre sur le chantier.
+
+Tout se règle dans le fichier du monument, sous `regne.jugement` : `attendu` (année promise), `dernier_an` (fin du règne), `successeurs` (nom, années, et `des` si le roi
+comptait déjà les siennes) et `sait` (d'où viennent ces dates, avec leur certitude). Un chantier commencé avant cette règle s'achève sans échéance.
+
+Mesuré sur des chantiers complets de Djéser (graine 1234) : bien mené, il finit en l'an 19, sans blessé ni défaut ; tout de travers, avec 262 blessés et dix malfaçons ouvertes,
+il finit deux rois plus tard, en l'an 4 de Khaba. Khéops, attendu pour l'an 27, finit en l'an 25 bien nourri et en l'an 28 avec des rations maigres. Code : `Judgement.cs`, `JudgementScreen.cs`.
+
+- Attesté : l'[an 28 ou 29 de Khéops](https://en.wikipedia.org/wiki/Khufu) et les livraisons de Merer en l'an 26 ou 27 ; la mort de [Ramsès III en l'an 32](https://en.wikipedia.org/wiki/Ramesses_III),
+  de [Thoutmosis III en l'an 54](https://en.wikipedia.org/wiki/Thutmose_III), de [Ramsès II en l'an 67](https://en.wikipedia.org/wiki/Ramesses_II).
+- Discuté : le règne de [Djéser](https://en.wikipedia.org/wiki/Djoser) (19 ans au papyrus de Turin, 29 chez Manéthon), de [Séthi Ier](https://en.wikipedia.org/wiki/Seti_I) (9 ou 11 ans)
+  et d'[Horemheb](https://en.wikipedia.org/wiki/Horemheb) (14 ans, ou plus de 16).
+- Choix de jeu : toutes les années promises. Aucun texte ne dit quand un roi attendait sa tombe.
+
 ### Dans la Vallée des Rois
 
 ![La grève de l'an 29](docs/captures/greve.png)
@@ -347,6 +367,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | H | Guide du bâtisseur |
 | M | Donner son ordre devant une malfaçon, sinon retour à la carte (campagne) |
 | N | Préparer la crue |
+| J | Revoir le jugement du roi, une fois le monument achevé |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
 

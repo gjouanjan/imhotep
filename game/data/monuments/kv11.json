@@ -15,7 +15,12 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": null,
-  "regne": { "premiere_annee": 15, "annees": 17, "duree_simulee_s": 3170, "disette": 29 },
+  "regne": { "premiere_annee": 15, "annees": 17, "duree_simulee_s": 3170, "disette": 29,
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 32, "dernier_an": 32, "successeurs": [{ "nom": "Ramsès IV", "ans": 6 }, { "nom": "Ramsès V", "ans": 4 }], "sait": [
+      { "certitude": "atteste", "texte": "Ramsès III meurt en l'an 32, le quinzième jour du troisième mois de Chémou, après un complot du harem. Ramsès IV lui succède." },
+      { "certitude": "hypothese", "texte": "L'échéance se confond ici avec la fin du règne." }
+    ] } },
   "palette": {
     "fond": "#f0e7d2",
     "style": "ramesside"
