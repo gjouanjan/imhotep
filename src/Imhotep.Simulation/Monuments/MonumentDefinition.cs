@@ -181,8 +181,31 @@ public sealed class MonumentDefinition
         [JsonPropertyName("pente")] public int Run { get; set; } = 3;
         /// <summary>Paniers de gravats pour élever une colonne de rampe d'une assise.</summary>
         [JsonPropertyName("paniers_par_assise")] public int LoadsPerCourse { get; set; } = 2;
+        /// <summary>Paniers d'éclats que laisse au tas la taille d'un bloc de carrière.</summary>
+        [JsonPropertyName("gravats_par_bloc")] public int RubblePerBlock { get; set; } = 1;
+        /// <summary>Projets de rampe que le joueur peut choisir ; absent : la rampe est imposée.</summary>
+        [JsonPropertyName("choix"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RampChoicesDef? Choices { get; set; }
+        /// <summary>Pente la plus douce possible : elle fixe la place à réserver devant le monument.</summary>
+        [JsonIgnore] public int LongestRun => Math.Max(Run, Choices?.Runs.DefaultIfEmpty(0).Max() ?? 0);
+        [JsonIgnore] public int WidestWidth => Math.Max(Width, Choices?.Widths.DefaultIfEmpty(0).Max() ?? 0);
         /// <summary>Rampe qui s'enroule autour du monument à partir du sommet de la rampe frontale ; absente : la rampe frontale monte jusqu'en haut.</summary>
         [JsonPropertyName("enveloppante"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public WrapDef? Wrap { get; set; }
+    }
+
+    /// <summary>Pentes et largeurs offertes au joueur, et danger de chaque choix.</summary>
+    public sealed class RampChoicesDef
+    {
+        /// <summary>Longueurs horizontales pour monter d'une assise, de la plus raide à la plus douce.</summary>
+        [JsonPropertyName("pentes")] public List<int> Runs { get; set; } = new();
+        [JsonPropertyName("largeurs")] public List<int> Widths { get; set; } = new();
+        /// <summary>Chance qu'une corde cède pendant une montée, quand la pente laisse filer le traîneau.</summary>
+        [JsonPropertyName("rupture_de_corde")] public float RopeBreak { get; set; } = 0.003f;
+        /// <summary>Part de ce danger qui reste avec des poteaux de retenue.</summary>
+        [JsonPropertyName("rupture_avec_poteaux")] public float PostsFactor { get; set; } = 0.15f;
+        /// <summary>Hauteur, en largeurs de rampe, au-delà de laquelle le remblai peut s'affaisser.</summary>
+        [JsonPropertyName("elancement_sur")] public float SafeSlenderness { get; set; } = 3.1f;
+        /// <summary>Chance d'affaissement par assise gagnée, pour chaque largeur de trop.</summary>
+        [JsonPropertyName("affaissement")] public float Slump { get; set; } = 0.3f;
     }
 
     public sealed class WrapDef
@@ -299,7 +322,14 @@ public sealed class MonumentDefinition
         if (Ramp.Side != "ouest") e.Add("« rampe.cote » : seul « ouest » est géré pour l'instant.");
         if (Ramp.Width < 2 || Ramp.Width % 2 != 0) e.Add("« rampe.largeur » : nombre pair d'au moins 2 blocs.");
         if (Ramp.Run < 1) e.Add("« rampe.pente » : au moins 1.");
-        if (Ramp.LoadsPerCourse < 1) e.Add("« rampe.paniers_par_assise » : au moins 1.");
+        if (Ramp.Choices is { } ch)
+        {
+            if (BlockMeters == null || Ramp.Wrap != null) e.Add("« rampe.choix » : demande « bloc_m » et une rampe frontale seule.");
+            if (!ch.Runs.Contains(Ramp.Run) || ch.Runs.Any(r => r < 1)) e.Add("« rampe.choix.pentes » : au moins 1, « rampe.pente » comprise.");
+            if (!ch.Widths.Contains(Ramp.Width) || ch.Widths.Any(l => l < 2 || l % 2 != 0 || l > Base.Depth - 2 * off)) e.Add("« rampe.choix.largeurs » : nombres pairs qui tiennent sur le gradin sommital, « rampe.largeur » comprise.");
+        }
+        if (Ramp.LoadsPerCourse is < 1 or > 200) e.Add("« rampe.paniers_par_assise » : entre 1 et 200.");
+        if (Ramp.RubblePerBlock < 1) e.Add("« rampe.gravats_par_bloc » : au moins 1.");
         foreach (var s in Stones.Special ?? new())
             if (!Materials.ContainsKey(s.Material)) e.Add($"« pierres.particulieres » : matériau « {s.Material} » absent du catalogue.");
         if (Ramp.Wrap == null && Ramp.Width > Base.Depth - 2 * off) e.Add("« rampe.largeur » : la rampe doit tenir dans la largeur du gradin sommital.");

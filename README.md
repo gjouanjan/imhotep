@@ -1,7 +1,7 @@
 # IMHOTEP : prototypes Djéser et Khéops
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
-de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 110 h en temps réel à ×1, moins d'une demi-heure à ×280). Moteur : **Godot 4.7 + C#**.
+de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; de 175 à 210 h en temps réel à ×1 selon tes rampes, environ 40 minutes à ×280). Moteur : **Godot 4.7 + C#**.
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
@@ -131,6 +131,15 @@ par trouver, le jeu ne se bloque donc jamais. Chaque fiche dit ce qui est attest
 
 ![Connaissances](docs/captures/connaissances.png)
 
+### La rampe, première décision du bâtisseur
+
+![Dessiner la rampe](docs/captures/projet_rampe.png)
+
+Avant chaque agrandissement de Djéser, le chantier attend ton projet de rampe : pente (32, 21 ou 16 %), largeur (10 ou 20 m) et
+poteaux de retenue comme à Hatnoub. Touche `R`. Le tracé apparaît sur le terrain ; le panneau donne la longueur, les paniers de
+gravats, les haleurs, ce qui arrive si une corde cède et la tenue du remblai. Règles, sources et mesures :
+[docs/conception/decisions-du-batisseur.md](docs/conception/decisions-du-batisseur.md).
+
 ## Mini-jeu : l'atelier du tailleur
 
 Touche `T`, facultatif. Dresser une face de calcaire : pointerolle, ciseau plat, polissoir, règle enduite d'ocre rouge qui marque ce
@@ -240,6 +249,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | T | Atelier du tailleur (mini-jeu) |
 | Espace, 1 à 7 | Pause et vitesses : ×1 à ×20, ou ×1 (temps réel), ×5, ×14, ×30, ×70, ×140, ×280 à l’échelle réelle |
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
+| R | Dessiner la rampe du prochain agrandissement |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
 

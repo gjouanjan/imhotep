@@ -129,7 +129,7 @@ public sealed partial class Simulation
         int tileW = def.Base.Width / 2, tileD = def.Base.Depth / 2;
         // Le monument est placé juste assez loin de la carrière (x ≤ 18) pour loger l'entrepôt et la rampe.
         int maxH = Math.Min(def.Steps.Sum(s => s.Courses) - 1, def.Ramp.Wrap?.StartCourse ?? int.MaxValue);
-        int x0 = Math.Clamp(34 + (def.Ramp.Run * maxH + 1) / 2, 30, w - 40 - tileW);
+        int x0 = Math.Clamp(34 + (def.Ramp.LongestRun * maxH + 1) / 2, 30, w - 40 - tileW);
         int y0 = Math.Clamp(h / 2 - tileD / 2, 4, h - 4 - tileD);
         return new MonumentPlan(def, x0 * 2, y0 * 2);
     }
@@ -308,6 +308,13 @@ public sealed partial class Simulation
         for (int c = 0; c < Site.RampColumns; c++) Site.RampTop[c] = (short)Site.RampProfile(Math.Min(h, Plan.FrontalTop(Site.RampStage)), Site.RampMinX + c);
         if (Plan.Wrap is { } wrap)
             for (int c = 0; c < wrap.Columns.Count && !Site.AllPlaced && wrap.Columns[c].Reach <= h; c++) Site.WrapLoad[c] = (short)wrap.Columns[c].Need;
+        // Les éclats des blocs déjà taillés, moins ce que la rampe a pris.
+        if (Config.Monument.Ramp.Choices != null)
+        {
+            int left = -Site.RampFillUnits() * Site.RampLoads;
+            for (int i = 0; i < n; i++) if (!IsBoatMaterial(i)) left += Config.Monument.Ramp.RubblePerBlock;
+            Site.Rubble += Math.Max(0, left);
+        }
         Site.RampVersion++;
         _nextQuarryBlock = _nextBoatBlock = 0;
     }
@@ -404,6 +411,7 @@ public sealed partial class Simulation
         Site.PrevBoatX = Site.BoatX; Site.PrevBoatY = Site.BoatY;
 
         Site.CourseDelivered = CourseDelivered();
+        UpdateRampFate();
         Dispatch();
         float work = Vigorous(dt);
         UpdateSledges(work);

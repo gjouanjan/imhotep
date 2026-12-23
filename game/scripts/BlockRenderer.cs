@@ -143,8 +143,12 @@ public partial class BlockRenderer : Node
                     if (!_ramp.TryGetValue(key, out var list)) _ramp[key] = list = new();
                     if (IsBuried(bx, by, layer)) continue;
                     int wedge = layer == _site.RampTop[c] - 1 && _site.RampWedge(bx, out int w) ? w : -1;
-                    int piece = BlockArt.RampPiece(c, by - _site.BandY0, _site.BandWidth, wedge, _plan.Definition.Ramp.Run);
+                    int piece = BlockArt.RampPiece(c, by - _site.BandY0, _site.BandWidth, wedge, _site.RampRun, _bonded);
                     list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, piece, 0));
+                    // Un poteau de chaque côté à chaque assise gravie.
+                    int row = by - _site.BandY0;
+                    if (_bonded && _site.Design.Posts && wedge == 0 && (row == 0 || row == _site.BandWidth - 1))
+                        list.Add((Iso.BlockSpriteTopLeft(bx, by, layer) - new Vector2(0, Iso.BlockLayerH * 0.5f / _site.RampRun), Colors.White, BlockArt.Post + (row == 0 ? 0 : 1), 0));
                 }
         }
         if (_smooth) RebuildBedrockAndWrap();

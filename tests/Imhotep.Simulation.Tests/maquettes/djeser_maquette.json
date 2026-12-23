@@ -11,6 +11,7 @@
   "echelle": "Maquette jouable du prototype : proportions (121 × 109 m, 62 m de haut) et logique respectées, nombre de blocs réduit (1 328 blocs, 6 gradins de deux assises).",
 
   // Emprise au sol en blocs (4 blocs par tuile). Djéser est plus large d'est en ouest (121 m) que du nord au sud (109 m).
+  "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 9000 },
   "base": { "largeur": 16, "profondeur": 14 },
 
   // Projets successifs d'Imhotep (J.-Ph. Lauer) : le mastaba M1 (63 m de côté, 8,4 m de haut), la pyramide P1 à quatre
