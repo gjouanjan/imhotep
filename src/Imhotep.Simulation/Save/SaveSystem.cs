@@ -31,7 +31,7 @@ public sealed class SaveCorruptedException : Exception
 /// </summary>
 public static class SaveSystem
 {
-    public const int CurrentVersion = 8;
+    public const int CurrentVersion = 9;
     private static readonly byte[] Magic = "IMHT"u8.ToArray();
 
     // ------------------------------------------------------------------ API fichier
@@ -214,7 +214,7 @@ public static class SaveSystem
             w.Write(s.Size[i]); // version 5 : effectif selon le poids
         }
 
-        sim.WriteDecisions(w); // version 7 (la 6 est celle du ravitaillement) ; équipes en version 8
+        sim.WriteDecisions(w); // version 7 (la 6 est celle du ravitaillement) ; équipes en version 8, malfaçons en version 9
         // Version 3 : connaissances et parures du souterrain.
         w.Write(sim.FinishNext);
         sim.WritePaths(w);
