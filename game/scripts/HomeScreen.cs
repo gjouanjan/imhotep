@@ -7,6 +7,7 @@ namespace Imhotep.Game;
 /// <summary>
 /// Écran d'accueil : le rendu de référence, avec un vrai menu sur la stèle. Souris ou clavier (flèches, Entrée).
 /// Arguments (après « -- ») : --accueil image.png [--accueil-vue nouvelle|charger|reglages]
+/// --accueil-jouer (essai automatique : clique sur « Nouvelle partie », puis « Commencer » si la question est posée)
 /// </summary>
 public partial class HomeScreen : Control
 {
@@ -15,6 +16,9 @@ public partial class HomeScreen : Control
     private static readonly Vector2 Sheet = new(1600, 900);
     private static readonly float[] Rows = { 491, 546, 600, 655, 709, 764 };
     private const float RowLeft = 334, RowWidth = 298, RowHeight = 46, Halo = 16;
+
+    /// <summary>Message à montrer à la prochaine ouverture de l'accueil (écran qui n'a pas pu s'ouvrir).</summary>
+    public static string? Notice { get; set; }
 
     private Texture2D _art = null!, _chosen = null!;
     private readonly List<(Button Button, string Hint)> _entries = new();
@@ -63,6 +67,12 @@ public partial class HomeScreen : Control
         var args = Main.ParseArgs(OS.GetCmdlineUserArgs());
         if (args.TryGetValue("accueil-vue", out var view))
             Callable.From(() => { if (view == "nouvelle") NewGame(true); else if (view == "charger") LoadGame(); else ShowSettings(); }).CallDeferred();
+        if (args.ContainsKey("accueil-jouer") && Notice == null) Callable.From(PressNewGame).CallDeferred();
+        if (Notice is { } notice)
+        {
+            Notice = null;
+            Callable.From(() => ShowNotice(notice)).CallDeferred();
+        }
         if (args.TryGetValue("accueil", out var shot) && shot != "1") Capture(shot);
     }
 
@@ -173,6 +183,20 @@ public partial class HomeScreen : Control
         var row = Row(box);
         Action(row, "Commencer", () => Try(() => { CampaignSession.Slots.Shelve(); CampaignSession.Forget(); CampaignSession.ReturnToMap(GetTree()); }), true).GrabFocus();
         Action(row, "Annuler", ClosePanel);
+    }
+
+    /// <summary>Le même chemin que le joueur : le bouton du menu, puis celui du panneau.</summary>
+    private void PressNewGame()
+    {
+        _entries[1].Button.EmitSignal(BaseButton.SignalName.Pressed);
+        _panel?.FindChildren("*", nameof(Button), true, false).OfType<Button>().First().EmitSignal(BaseButton.SignalName.Pressed);
+    }
+
+    private void ShowNotice(string text)
+    {
+        var box = OpenPanel("Un souci est survenu", 520);
+        Paragraph(box, text);
+        Action(Row(box), "Compris", ClosePanel, true).GrabFocus();
     }
 
     private void LoadGame()

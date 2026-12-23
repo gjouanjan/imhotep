@@ -1,6 +1,15 @@
 # Godot
 .godot/
 *.import
+# Grandes images : leurs réductions (mipmaps) sont calculées à l'import, ce réglage doit donc être versionné.
+!game/assets/carte/carte_couleur.png.import
+!game/assets/carte/carte_papyrus.png.import
+!game/assets/carte/vignettes.png.import
+!game/assets/sprites/blocs.png.import
+!game/assets/sprites/blocs_lisse.png.import
+!game/assets/sprites/entites.png.import
+!game/assets/sprites/pistes.png.import
+!game/assets/sprites/pyramides_reines.png.import
 export_credentials.cfg
 # .NET
 bin/

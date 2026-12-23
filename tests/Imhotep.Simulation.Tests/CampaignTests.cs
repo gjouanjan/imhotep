@@ -47,6 +47,19 @@ public class CampaignTests
         }
     }
 
+    /// <summary>Sans ce réglage versionné, les grandes images scintilleraient de loin (voir SpriteBank.Mipmapped).</summary>
+    [Theory]
+    [InlineData("carte/carte_couleur")]
+    [InlineData("carte/carte_papyrus")]
+    [InlineData("carte/vignettes")]
+    [InlineData("sprites/blocs")]
+    [InlineData("sprites/blocs_lisse")]
+    [InlineData("sprites/entites")]
+    [InlineData("sprites/pistes")]
+    [InlineData("sprites/pyramides_reines")]
+    public void Les_grandes_images_sont_importees_avec_leurs_reductions(string image) =>
+        Assert.Contains("mipmaps/generate=true", File.ReadAllText(Path.Combine(TestData.RepoRoot, "game", "assets", image + ".png.import")));
+
     [Fact]
     public void La_carte_generee_place_tous_les_sites_dans_le_cadre()
     {

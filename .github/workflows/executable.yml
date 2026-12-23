@@ -83,6 +83,14 @@ jobs:
           essai tombe -- --monument kv62
           essai carte -- --carte
           essai accueil
+          # Le chemin du joueur : « Nouvelle partie », sans partie en cours, puis avec une partie à ranger.
+          essai nouvelle -- --accueil-jouer
+          grep -q "Carte ouverte" nouvelle.log
+          saves="$APPDATA/Godot/app_userdata/Imhotep - prototype technique/saves"
+          mkdir -p "$saves" && echo essai > "$saves/chantier_djeser.imhsave"
+          essai rangee -- --accueil-jouer
+          grep -q "Carte ouverte" rangee.log
+          test ! -e "$saves/chantier_djeser.imhsave" && ls "$saves/parties"/*/chantier_djeser.imhsave
 
   publier:
     needs: essayer
