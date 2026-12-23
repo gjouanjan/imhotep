@@ -110,7 +110,13 @@ public sealed class MonumentPlan
             for (int y = c.Y0; y < c.Y1; y++) if (!c.InHole(x, y)) cells.Add((x, y));
         if (!c.HasHole)
             // La face par laquelle on arrive se ferme en dernier.
-            return (Wrap?.EntryFace(c.Layer) ?? 0) switch { 1 => cells.OrderBy(p => p.y), 2 => cells.OrderBy(p => p.x), 3 => cells.OrderByDescending(p => p.y), _ => cells };
+        {
+            if (Wrap == null) return cells;
+            // Dans chaque rang, on pose tour à tour aux deux bouts opposés : les équipes voisines ne se gênent pas.
+            int face = Wrap.EntryFace(c.Layer), half = (face % 2 == 1 ? c.X1 - c.X0 : c.Y1 - c.Y0) / 2;
+            int Turn((int x, int y) p) { int k = face % 2 == 1 ? p.x - c.X0 : p.y - c.Y0; return k < half ? 2 * k : 2 * (k - half) + 1; }
+            return (face switch { 1 => cells.OrderBy(p => p.y), 2 => cells.OrderBy(p => p.x), 3 => cells.OrderByDescending(p => p.y), _ => cells.OrderByDescending(p => p.x) }).ThenBy(Turn);
+        }
         float midY = OriginBY + Definition.Base.Depth / 2f - 0.5f;
         float Way((int x, int y) p) => p.x >= c.HX1 && p.y >= c.HY0 && p.y < c.HY1
             ? p.x - c.X0 + MathF.Min(midY - c.HY0 + p.y - c.HY0, c.HY1 - midY + c.HY1 - p.y) // face est : par le côté le plus court
