@@ -79,6 +79,9 @@ public sealed partial class ConstructionSite
     public BoatState Boat;
     public float BoatX, BoatY, PrevBoatX, PrevBoatY, BoatTimer;
     public readonly List<int> BoatCargo = new();
+    /// <summary>Pierres à bord destinées au tas du quai (chantier livré par la crue).</summary>
+    public int BoatPile;
+    public int BoatLoad => BoatCargo.Count + BoatPile;
 
     public ConstructionSite(MonumentPlan plan, int mapW, int mapH, int nileX0)
     {

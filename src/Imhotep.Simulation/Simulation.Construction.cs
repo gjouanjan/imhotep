@@ -166,6 +166,7 @@ public sealed partial class Simulation
             if (sl.State[s] != SledgeState.Idle) continue;
             if (Site.AllPlaced && !Site.InElevatedZone(sl.X[s], sl.Y[s])) continue; // plus de transport à prévoir
             if (sl.State[s] == SledgeState.Idle && sl.Job[s] == SledgeJob.None) ResizeTeam(s);
+            if (sl.CrewCount(s) is > 0 and var c && c < sl.Size[s] && Aloft(s)) continue; // elle redescend d'abord
             for (int k = 0; k < sl.Size[s] && pool.Count > 0; k++)
             {
                 if (sl.CrewOf(s, k) >= 0) continue;
@@ -176,6 +177,31 @@ public sealed partial class Simulation
                 var (fx, fy) = CrewSpot(s, k);
                 GoTo(Workers, i, fx, fy, StationNear(sl.X[s], sl.Y[s]));
             }
+        }
+        if (pool.Count == 0) MergeTeams();
+    }
+
+    /// <summary>
+    /// Les haleurs manquent : deux attelages à moitié pleins s'attendraient sans fin. Le dernier se disperse, et ses hommes
+    /// complètent les autres.
+    /// </summary>
+    private void MergeTeams()
+    {
+        var sl = Sledges;
+        int first = -1, last = -1;
+        for (int s = 0; s < sl.Count && s < MaxTeams; s++)
+        {
+            if (sl.State[s] != SledgeState.Idle || sl.Job[s] != SledgeJob.None || sl.CrewCount(s) >= sl.Size[s] || Aloft(s)) continue;
+            if (first < 0) first = s;
+            else if (sl.CrewCount(s) > 0 && CrewPresent(s)) last = s;
+        }
+        if (last < 0) return;
+        for (int k = 0; k < sl.CrewSize; k++)
+        {
+            int i = sl.CrewOf(last, k);
+            if (i < 0) continue;
+            sl.SetCrew(last, k, -1);
+            BecomeIdle(i);
         }
     }
 
@@ -245,6 +271,16 @@ public sealed partial class Simulation
         return false;
     }
 
+    private bool Aloft(int s) => Site.InElevatedZone(Sledges.X[s], Sledges.Y[s]);
+
+    /// <summary>Un haleur au moins de cet attelage encore en haut est attendu à un autre poste.</summary>
+    private bool Leaving(int s)
+    {
+        if (!Aloft(s)) return false;
+        for (int k = 0; k < Sledges.CrewSize; k++) if (Sledges.CrewOf(s, k) is >= 0 and var i && Workers.PendingRole[i] != NoPendingRole) return true;
+        return false;
+    }
+
     private readonly List<int> _readyForSite = new();
     private readonly List<int> _waitingCut = new();
 
@@ -253,8 +289,11 @@ public sealed partial class Simulation
         var sl = Sledges;
         bool anyReadyTeam = false;
         for (int s = 0; s < sl.Count; s++)
-            if (sl.State[s] == SledgeState.Idle && sl.Job[s] == SledgeJob.None && TeamReady(s)) anyReadyTeam = true;
-            else if (Site.RampRemoval && sl.State[s] == SledgeState.Idle && CrewPresent(s)) SendDown(s); // même une équipe réduite redescend
+        {
+            if (sl.State[s] != SledgeState.Idle || sl.Job[s] != SledgeJob.None || !CrewPresent(s)) continue;
+            // Une équipe réduite, ou qui va perdre des hommes, redescend d'abord : en haut, elle gênerait les autres.
+            if (TeamReady(s) && !Leaving(s)) anyReadyTeam = true; else SendDown(s);
+        }
         if (!anyReadyTeam) return;
 
         int course = Site.CurrentCourse;
@@ -590,7 +629,7 @@ public sealed partial class Simulation
         for (int k = 0; k < sl.CrewSize; k++)
         {
             int i = sl.CrewOf(s, k);
-            if (i >= 0 && Workers.PendingRole[i] != NoPendingRole)
+            if (i >= 0 && Workers.PendingRole[i] != NoPendingRole && !Aloft(s))
             {
                 sl.SetCrew(s, k, -1);
                 ApplyRole(i, (Role)Workers.PendingRole[i]);
@@ -621,7 +660,7 @@ public sealed partial class Simulation
             case WorkerState.InTeam:
                 // Positionné par son traîneau ; une équipe sans mission laisse partir un haleur réaffecté.
                 int sledge = w.Task[i];
-                if (w.PendingRole[i] != NoPendingRole && Sledges.Job[sledge] == SledgeJob.None)
+                if (w.PendingRole[i] != NoPendingRole && Sledges.Job[sledge] == SledgeJob.None && !Aloft(sledge))
                 {
                     for (int k = 0; k < Sledges.CrewSize; k++) if (Sledges.CrewOf(sledge, k) == i) Sledges.SetCrew(sledge, k, -1);
                     ApplyRole(i, (Role)w.PendingRole[i]);
@@ -1009,8 +1048,13 @@ public sealed partial class Simulation
         {
             case BoatState.Away:
                 if ((site.BoatTimer -= dt) > 0) break;
+                if (HasFlood)
+                {
+                    site.BoatPile = Math.Min(StoneExpected, Config.Monument.Techniques.BoatCapacity);
+                    StoneExpected -= site.BoatPile;
+                }
                 int future = CountFutureProduced();
-                for (int k = 0; k < Config.Monument.Techniques.BoatCapacity; k++)
+                for (int k = 0; !HasFlood && k < Config.Monument.Techniques.BoatCapacity; k++)
                 {
                     int b = NextProducible(true, ref _nextBoatBlock, ref future);
                     if (b < 0) break;
@@ -1019,7 +1063,7 @@ public sealed partial class Simulation
                     if (Blocks.Course[b] > site.CurrentCourse) future++;
                     _nextBoatBlock = b + 1;
                 }
-                if (site.BoatCargo.Count == 0) { site.BoatTimer = 5f; break; }
+                if (site.BoatLoad == 0) { site.BoatTimer = 5f; break; }
                 site.Boat = BoatState.Arriving;
                 site.BoatX = site.PrevBoatX = laneX;
                 site.BoatY = site.PrevBoatY = -4f;
@@ -1029,29 +1073,35 @@ public sealed partial class Simulation
                 break;
             case BoatState.Docked:
                 if ((site.BoatTimer -= dt) > 0) break;
-                if (site.BoatCargo.Count == 0) { site.Boat = BoatState.Leaving; break; }
+                if (site.BoatLoad == 0) { site.Boat = BoatState.Leaving; break; }
+                if (site.BoatPile > 0) { site.BoatPile--; StoneStock++; site.BoatTimer = BoatUnloadTime; break; }
                 int slot = Array.IndexOf(site.QuaySlotBlock, -1);
                 if (slot < 0) { site.BoatTimer = 0.5f; break; } // quai encombré
                 int blk = site.BoatCargo[0];
                 site.BoatCargo.RemoveAt(0);
-                site.QuaySlotBlock[slot] = blk;
-                Blocks.State[blk] = BlockState.Cut;
-                Blocks.Where[blk] = BlockSite.Quay;
-                Blocks.Slot[blk] = (short)slot;
-                Blocks.Holder[blk] = -1;
-                Blocks.Progress[blk] = 1f;
-                Blocks.Quality[blk] = (byte)Rng.Range(170, 256); // calcaire fin, taillé à Tourah
-                LooseBlocks.Add(blk);
+                PutOnQuay(blk, slot);
                 site.BoatTimer = BoatUnloadTime;
                 break;
             case BoatState.Leaving:
                 if (MoveBoat(laneX, Config.MapHeight + 4f, dt))
                 {
                     site.Boat = BoatState.Away;
-                    site.BoatTimer = Config.Monument.Techniques.BoatPeriod;
+                    site.BoatTimer = HasFlood ? NextVoyage() : Config.Monument.Techniques.BoatPeriod;
                 }
                 break;
         }
+    }
+
+    private void PutOnQuay(int b, int slot)
+    {
+        Site.QuaySlotBlock[slot] = b;
+        Blocks.State[b] = BlockState.Cut;
+        Blocks.Where[b] = BlockSite.Quay;
+        Blocks.Slot[b] = (short)slot;
+        Blocks.Holder[b] = -1;
+        Blocks.Progress[b] = 1f;
+        Blocks.Quality[b] = (byte)Rng.Range(170, 256); // calcaire fin, taillé à Tourah
+        LooseBlocks.Add(b);
     }
 
     private bool MoveBoat(float tx, float ty, float dt)
@@ -1118,6 +1168,7 @@ public sealed partial class Simulation
         if (IsComplete) return;
         DiagnoseSite(Diagnostics);
         DiagnosePhyles(Diagnostics);
+        DiagnoseFlood(Diagnostics);
         DiagnoseFlaws(Diagnostics);
         DiagnoseSupply(Diagnostics);
     }
@@ -1159,7 +1210,7 @@ public sealed partial class Simulation
         for (int b = Plan.CourseStart[course]; b < Plan.CourseStart[course + 1]; b++)
             if (Blocks.State[b] == BlockState.Planned && IsBoatMaterial(b)) boatBlocks++;
         foreach (int b in LooseBlocks) if (Blocks.State[b] == BlockState.Positioning && Blocks.Holder[b] == -1) positioning++;
-        if (boatBlocks > 0 && Site.Boat == BoatState.Away && Site.BoatCargo.Count == 0)
+        if (!HasFlood && boatBlocks > 0 && Site.Boat == BoatState.Away && Site.BoatCargo.Count == 0)
             d.Add($"{boatBlocks} blocs de parement de cette assise attendent le prochain bateau de Tourah.");
         if (Config.Monument.Profile != null && DigPlanNext >= DigPlan.Count && CountRole(Role.Digger) > 0)
             d.Add("Chambre souterraine terminée : les terrassiers peuvent rejoindre un autre métier.");

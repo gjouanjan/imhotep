@@ -24,6 +24,7 @@ public partial class ConstructionHud : CanvasLayer
     private Label? _rubble;
     private RationChoice? _rations;
     private RestChoice? _rest;
+    private Button? _floodOrder;
     private readonly List<Label> _paces = new();
     private PanelContainer _inspector = null!;
     private Label _inspectorText = null!;
@@ -118,6 +119,14 @@ public partial class ConstructionHud : CanvasLayer
         _quarry = SiteDock.Entry(supply, "logistique", fed ? "Carrière" : "Fronts de carrière", value);
         _boat = SiteDock.Entry(supply, "boat_cargo_sail_e", fed ? "Bateau" : plan.Wrap != null ? "Bateau (Tourah, Assouan)" : "Bateau de Tourah", value);
         _quay = SiteDock.Entry(supply, "calcaire", fed ? "Quai" : "Places au quai", value);
+        if (_main.Sim.HasFlood)
+        {
+            // La pierre de Tourah vient au tas du quai : c'est lui qui compte, et l'ordre à la flotte se change ici.
+            _quay.GetParent().GetParent().GetParent<Control>().Visible = false;
+            _floodOrder = TombUi.Button(supply, "", _main.PrepareFlood, 15);
+            _floodOrder.CustomMinimumSize = new Vector2(0, 27);
+            _floodOrder.TooltipText = "Calcaire de Tourah entassé au quai, et bateaux envoyés à chaque crue (N)";
+        }
         var haul = SiteDock.Column(logistics, "Transport", wide);
         _crews = SiteDock.Entry(haul, "corde", fed ? "Attelages" : "Équipages complets", value);
         _ramp = SiteDock.Entry(haul, "stock_rubble_1x1_lvl3", "Rampe", value);
@@ -201,9 +210,9 @@ public partial class ConstructionHud : CanvasLayer
             if (sim.Sledges.CrewCount(s) == sim.Sledges.Size[s]) crewed++;
         string boat = site.Boat switch
         {
-            BoatState.Away => site.BoatCargo.Count > 0 ? "en route" : $"départ dans {TopBar.Duration(Math.Max(0, site.BoatTimer) * sim.RealTimeRatio)}",
-            BoatState.Arriving => $"arrive ({site.BoatCargo.Count} blocs)",
-            BoatState.Docked => $"à quai ({site.BoatCargo.Count} à bord)",
+            BoatState.Away => site.BoatLoad > 0 ? "en route" : $"départ dans {TopBar.Duration(Math.Max(0, site.BoatTimer) * sim.RealTimeRatio)}",
+            BoatState.Arriving => $"arrive ({site.BoatLoad} blocs)",
+            BoatState.Docked => $"à quai ({site.BoatLoad} à bord)",
             _ => "repart à vide",
         };
         int served = site.RampServedCourse();
@@ -224,6 +233,7 @@ public partial class ConstructionHud : CanvasLayer
         _boat.Text = sim.Supply == null ? boat : boat.Replace(" à bord", "").Replace(" blocs", "").Replace("départ dans", "dans");
         _boat.TooltipText = "Bateau : " + boat;
         _quay.Text = $"{Used(site.QuaySlotBlock)} / {site.QuaySlots.Count}";
+        if (_floodOrder != null) _floodOrder.Text = $"Tourah : {sim.StoneStock} blocs, {sim.Fleet} bateau{(sim.Fleet > 1 ? "x" : "")}";
         _crews.Text = $"{crewed} / {sim.Sledges.Count}";
         if (_rubble != null) (_rubble.Text, _rubble.TooltipText) = ($"{site.Rubble} paniers", "Paniers de gravats au tas, pour élever la rampe et mener des essais");
         _whole.Value.TooltipText = $"{sim.PlacementsLastMinute} blocs posés dans la dernière minute";

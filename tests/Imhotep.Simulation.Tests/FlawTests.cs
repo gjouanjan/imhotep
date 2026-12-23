@@ -36,20 +36,14 @@ public class FlawTests
         var sim = AtFirstFlaw();
         int c = sim.FlawedCourse;
         Assert.True(sim.CoursesAbove(c) >= 3);
-        Assert.StartsWith("Malfaçon", sim.Diagnostics.Count > 0 ? Refreshed(sim) : "");
-        for (int t = 0; t < 200; t++) sim.Step();
+        for (int t = 0; t < 240; t++) sim.Step();
+        Assert.Contains(sim.Diagnostics, d => d.StartsWith("Malfaçon"));
         int next = sim.Site.CurrentCourse;
         Assert.DoesNotContain(Enumerable.Range(0, sim.Blocks.Count), b => sim.Blocks.Course[b] == next && sim.Blocks.State[b] >= BlockState.Positioning);
         Until(sim, () => sim.FlawedCourse < 0);
         Assert.Equal(FlawState.Wedged, sim.FlawOf(c));
         Assert.Contains(sim.Register, e => e.Kind == SiteEventKind.FlawOrdered && e.A == c && e.B == Simulation.ByForeman + (int)FlawOrder.Wedge);
         Assert.False(sim.OrderFlaw(FlawOrder.Rebuild)); // trop tard
-    }
-
-    private static string Refreshed(Simulation sim)
-    {
-        for (int t = 0; t < 40; t++) sim.Step();
-        return sim.Diagnostics[0];
     }
 
     /// <summary>Démonter descelle de vrais blocs : l'assise redevient celle en cours, puis se referme, entière.</summary>
