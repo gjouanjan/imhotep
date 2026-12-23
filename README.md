@@ -33,6 +33,7 @@ la pyramide se bâtit assise par assise et la frise turquoise se remplit selon l
 - Dans un `_Ready` long, `Loading.At(0.5f)` donne l'avancement ; dans une boucle longue, `Loading.Pulse()` garde l'animation vivante ;
   `Loading.Compute(...)` fait un calcul pur sur un autre fil. Une image lourde de plus dans une scène : l'ajouter à son appel dans `CampaignSession.cs`.
 - Le journal du jeu note chaque chargement : durée et plus long moment sans bouger.
+- Sous le texte, une ligne d'histoire : `game/data/savoir/anecdotes.json`, tirée des fiches sourcées du panthéon. L'attente n'est jamais allongée pour la lire.
 - Essai automatique : `-- --accueil-ouvrir kheops`.
 
 Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reglages`.

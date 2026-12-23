@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using Godot;
 
 namespace Imhotep.Game;
@@ -32,7 +33,9 @@ public partial class Loading : CanvasLayer
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private Control _screen = null!;
     private Node2D _sheet = null!, _rays = null!;
-    private Label _label = null!;
+    private Label _label = null!, _story = null!;
+    private static Dictionary<string, string[]>? _stories;
+    private static string _told = "";
     private Phase _phase;
     private string _scene = "", _caption = "";
     private string[] _files = Array.Empty<string>();
@@ -136,6 +139,12 @@ public partial class Loading : CanvasLayer
         _label.AddThemeFontSizeOverride("font_size", 28);
         _label.AddThemeColorOverride("font_color", WoodStyle.Title);
         _sheet.AddChild(_label);
+        _story = new Label { HorizontalAlignment = HorizontalAlignment.Center, Position = new Vector2(200, 812), Size = new Vector2(1200, 40) };
+        _story.AddThemeFontOverride("font", WoodStyle.Plain("Italique"));
+        _story.AddThemeFontSizeOverride("font_size", 23);
+        _story.AddThemeColorOverride("font_color", WoodStyle.Soft);
+        _sheet.AddChild(_story);
+        _story.Text = Story();
         GetViewport().SizeChanged += Place;
         Place();
     }
@@ -144,6 +153,15 @@ public partial class Loading : CanvasLayer
     {
         GetViewport().SizeChanged -= Place;
         if (_current == this) _current = null;
+    }
+
+    /// <summary>Une ligne d'histoire, sur le monument qu'on ouvre s'il y en a un ; jamais deux fois de suite la même.</summary>
+    private static string Story()
+    {
+        _stories ??= JsonSerializer.Deserialize<Dictionary<string, string[]>>(Godot.FileAccess.GetFileAsString("res://data/savoir/anecdotes.json"))!;
+        var choices = _stories.GetValueOrDefault(CampaignSession.CurrentMonument ?? "") ?? _stories["general"];
+        if (choices.Length > 1) choices = choices.Where(c => c != _told).ToArray();
+        return _told = choices[Random.Shared.Next(choices.Length)];
     }
 
     private Sprite2D Piece(Texture2D lit, Rect2 region)
