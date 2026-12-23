@@ -15,12 +15,39 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": null,
-  "regne": { "premiere_annee": 15, "annees": 17, "duree_simulee_s": 3170, "disette": 29,
+  "regne": { "premiere_annee": 15, "annees": 17, "duree_simulee_s": 3250, "disette": 29,
     // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
     "jugement": { "attendu": 32, "dernier_an": 32, "successeurs": [{ "nom": "Ramsès IV", "ans": 6 }, { "nom": "Ramsès V", "ans": 4 }], "sait": [
       { "certitude": "atteste", "texte": "Ramsès III meurt en l'an 32, le quinzième jour du troisième mois de Chémou, après un complot du harem. Ramsès IV lui succède." },
       { "certitude": "hypothese", "texte": "L'échéance se confond ici avec la fin du règne." }
     ] } },
+  // La roche trahit : le front s'arrête dans la salle jusqu'à un ordre (voir docs/conception/decisions-du-batisseur.md). Durées et risques : réglages de jeu.
+  "incidents": [
+    { "salle": "D1", "part": 0.35, "titre": "Le pic passe au travers",
+      "texte": "Un coup de pic, et il n'y a plus de roche : le front vient d'ouvrir le mur d'une autre tombe.",
+      "avis": "Il y a du noir derrière, et ce n'est pas notre noir. Quelqu'un dormait là avant nous.",
+      "ordres": [
+        { "nom": "Murer la brèche", "texte": "Des éclats et du plâtre ferment le trou avant que le front ne reparte.", "arret_s": 35, "lenteur": 1, "platre": 60, "risque": 0.05 },
+        { "nom": "S'écarter au petit ciseau", "texte": "On laisse une peau de roche entre les deux tombes et on avance avec précaution.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.15, "contremaitre": true },
+        { "nom": "Combler avec les déblais", "texte": "On tasse des paniers dans le trou et on continue. La paroi reste mince.", "arret_s": 15, "lenteur": 1, "platre": 0, "risque": 0.45 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Les carriers ont percé une salle annexe de la tombe KV10. L'axe a été décalé : c'est la salle que tu creuses." },
+        { "certitude": "hypothese", "texte": "Les gestes, les durées et les dangers sont des réglages du jeu." }
+      ] },
+    { "salle": "J", "part": 0.4, "titre": "Le plafond se fend",
+      "texte": "Dans la chambre, la roche se détache en plaques entre les piliers.",
+      "avis": "Plus on descend, plus elle est mauvaise. Huit piliers ne seront pas de trop.",
+      "ordres": [
+        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "La roche du bas de la tombe est fracturée et peu solide." },
+        { "certitude": "hypothese", "texte": "Les gestes, les durées et les dangers sont des réglages du jeu." }
+      ] }
+  ],
   "palette": {
     "fond": "#f0e7d2",
     "style": "ramesside"

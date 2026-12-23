@@ -107,7 +107,7 @@ Tout se règle dans le fichier du monument, sous `regne.jugement` : `attendu` (a
 comptait déjà les siennes) et `sait` (d'où viennent ces dates, avec leur certitude). Un chantier commencé avant cette règle s'achève sans échéance.
 
 Mesuré sur des chantiers complets de Djéser (graine 1234) : bien mené, il finit en l'an 19, sans blessé ni défaut ; tout de travers, avec 262 blessés et dix malfaçons ouvertes,
-il finit deux rois plus tard, en l'an 4 de Khaba. Khéops, attendu pour l'an 27, finit en l'an 25 bien nourri et en l'an 28 avec des rations maigres. Code : `Judgement.cs`, `JudgementScreen.cs`.
+il finit deux rois plus tard, en l'an 4 de Khaba. Khéops, attendu pour l'an 27, finit en l'an 26 si l'on refait chaque défaut, en l'an 25 mais fissuré si l'on se contente de caler, et sous Khéphren si l'on néglige tout. Code : `Judgement.cs`, `JudgementScreen.cs`.
 
 - Attesté : l'[an 28 ou 29 de Khéops](https://en.wikipedia.org/wiki/Khufu) et les livraisons de Merer en l'an 26 ou 27 ; la mort de [Ramsès III en l'an 32](https://en.wikipedia.org/wiki/Ramesses_III),
   de [Thoutmosis III en l'an 54](https://en.wikipedia.org/wiki/Thutmose_III), de [Ramsès II en l'an 67](https://en.wikipedia.org/wiki/Ramesses_II).
@@ -290,6 +290,19 @@ Logistique) ; chacun emmène quarante haleurs. La pierre s'entasse au quai et do
 
 Les équipes, la malfaçon et la crue demandent un chantier neuf : une partie commencée avant continue sans elles.
 
+À Khéops, ces trois décisions reviennent avec d'autres réglages ; seule la rampe y est fixée par le fichier.
+
+### Les décisions dans les tombes
+
+![Le plafond se fend dans la tombe de Séthi Ier](docs/captures/roche.png)
+
+Une ou deux fois par tombe, **la roche trahit** : fente, schiste, silex, ou une tombe plus ancienne derrière le pic. Plus personne ne creuse dans cette salle avant ton ordre (touche `M`).
+Étayer arrête le front, le petit ciseau le ralentit, le plâtre manquera aux peintres, continuer laisse le plafond décider. Un plafond tombé blesse des hommes et se dégage au panier.
+Un clic sur une salle décorée permet aussi de **laisser son décor au dessin rouge** pour tenir l'échéance ; le roi le verra.
+
+Les incidents se règlent dans le fichier de la tombe, sous `incidents` : `salle`, `part` déjà creusée, `delai_s` laissé au joueur, `ordres` (`arret_s`, `lenteur`, `platre`, `risque`, `etais`, `contremaitre`) et `sait`, qui dit ce qui est attesté.
+Code : `TombSimulation.Decisions.cs`, `RockScreen.cs`. Une tombe commencée avant cette règle continue sans incident.
+
 ## Mini-jeu : l'atelier du tailleur
 
 Touche `T`, facultatif. Dresser une face de calcaire : pointerolle, ciseau plat, polissoir, règle enduite d'ocre rouge qui marque ce
@@ -409,7 +422,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | Clic gauche, clic droit | Fiche d'un bloc ou d'un ouvrier, fermer la fiche |
 | R | Dessiner la rampe du prochain agrandissement |
 | H | Guide du bâtisseur |
-| M | Donner son ordre devant une malfaçon, sinon retour à la carte (campagne) |
+| M | Donner son ordre devant une malfaçon ou une roche qui trahit, sinon retour à la carte (campagne) |
 | N | Préparer la crue |
 | J | Revoir le jugement du roi, une fois le monument achevé |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |

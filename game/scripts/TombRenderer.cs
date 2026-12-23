@@ -266,7 +266,7 @@ public partial class TombRenderer : Node2D
     {
         var plan = _sim.Plan;
         var def = _sim.Config.Tomb.Rooms[node.Index];
-        bool selected = node.Index == SelectedRoom;
+        bool selected = node.Index == SelectedRoom, propped = _sim.Propped(node.Index);
         foreach (int k in plan.RoomCells[node.Index].OrderBy(k => plan.Cells[k].X + plan.Cells[k].Y))
         {
             var c = plan.Cells[k];
@@ -299,12 +299,27 @@ public partial class TombRenderer : Node2D
             // Bord de la coupe, côté spectateur.
             if (!Open(c.X + 1, c.Y)) Lip(node, b, d);
             if (!Open(c.X, c.Y + 1)) Lip(node, e, d);
+            if (propped && !Open(c.X, c.Y - 1) && c.X % 2 == 0) Prop(node, (a + b) / 2 + new Vector2(0, 6), ha);
+            if (propped && !Open(c.X - 1, c.Y) && c.Y % 2 == 0) Prop(node, (a + e) / 2 + new Vector2(0, 6), ha);
             if (_sim.Rubble[k] > 0)
             {
                 var pile = SpriteBank.Get($"stock_rubble_1x1_lvl{Math.Min(4, (int)_sim.Rubble[k])}");
                 node.DrawTextureRectRegion(SpriteBank.Atlas, new Rect2(((a + d) / 2 - pile.Anchor).Round(), pile.Region.Size), pile.Region);
             }
         }
+    }
+
+    /// <summary>Étai : un tronc équarri du sol au plafond, avec son chapeau.</summary>
+    private static void Prop(Node2D node, Vector2 foot, float high)
+    {
+        Color dark = new("4a2f1a"), wood = new("8a5c33"), light = new("b98a55");
+        var top = foot - new Vector2(0, high - 6);
+        node.DrawLine(foot, top, dark, 11);
+        node.DrawLine(foot, top, wood, 7);
+        node.DrawLine(foot - new Vector2(2, 0), top - new Vector2(2, 0), light, 2);
+        node.DrawRect(new Rect2(top - new Vector2(17, 6), new Vector2(34, 11)), dark);
+        node.DrawRect(new Rect2(top - new Vector2(15, 4), new Vector2(30, 7)), wood);
+        node.DrawRect(new Rect2(foot - new Vector2(9, 3), new Vector2(18, 6)), dark);
     }
 
     /// <summary>Case de sol : la texture suit le plan horizontal, elle continue donc d'une case à l'autre même en pente.</summary>

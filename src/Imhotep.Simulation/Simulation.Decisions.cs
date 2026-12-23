@@ -32,11 +32,13 @@ public sealed partial class Simulation
     /// <summary>Haleurs blessés, en réserve jusqu'à leur guérison.</summary>
     public int Wounded => _healing.Count;
 
-    /// <summary>Confie au joueur les projets de rampe qui ne sont pas encore commencés.</summary>
+    /// <summary>Confie au joueur les décisions du monument, et les projets de rampe qui ne sont pas encore commencés.</summary>
     public void LetPlayerDecide()
     {
-        if (PlayerDecides || Config.Monument.Ramp.Choices == null) return;
+        var m = Config.Monument;
+        if (PlayerDecides || m.Ramp.Choices == null && m.Flaws == null && !HasFlood) return;
         PlayerDecides = true;
+        if (m.Ramp.Choices == null) return; // tracé fixé par le fichier : rien à dessiner
         for (int g = Site.RampStage; g < Plan.Stages.Count; g++)
             if (Site.CanDesign(g)) Site.SetDesign(g, Site.DesignOf(g) with { Decided = false });
     }
@@ -86,18 +88,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Sort attaché à une chose du chantier : toujours le même pour une même partie.</summary>
-    private float Fate(int thing, uint kind)
-    {
-        uint x = Config.Seed;
-        foreach (uint v in stackalloc[] { (uint)thing, kind })
-        {
-            x = (x ^ v) * 2654435761u + 0x9E3779B9u;
-            x = (x ^ x >> 16) * 2246822507u;
-            x = (x ^ x >> 13) * 3266489909u;
-            x ^= x >> 16;
-        }
-        return (x >> 8) * (1f / 16777216f);
-    }
+    private float Fate(int thing, uint kind) => Core.Fate.Of(Config.Seed, thing, kind);
 
     private float SiteTime(float siteSeconds) => siteSeconds / RealTimeRatio;
 
@@ -136,7 +127,6 @@ public sealed partial class Simulation
     /// <summary>Guérisons, et tenue du remblai chaque fois que la rampe gagne une assise.</summary>
     private void UpdateRampFate()
     {
-        if (Config.Monument.Ramp.Choices == null) return;
         while (_healing.Count > 0 && _healing[0].Tick <= Tick)
         {
             // Guéri, il reprend son métier.
@@ -144,6 +134,7 @@ public sealed partial class Simulation
             _healing.RemoveAt(0);
             if (role != Role.Reserve) RequestRoleChange(Role.Reserve, role);
         }
+        if (Config.Monument.Ramp.Choices == null) return;
         if (Site.SlumpPending)
         {
             for (int s = 0; s < Sledges.Count; s++) if (Site.InElevatedZone(Sledges.LeadX[s], Sledges.LeadY[s]) || Site.InElevatedZone(Sledges.X[s], Sledges.Y[s])) return;

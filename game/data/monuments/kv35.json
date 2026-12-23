@@ -22,6 +22,20 @@
       { "certitude": "hypothese", "texte": "L'échéance de l'an 14 est supposée." }
     ] } },
   "depots_de_fondation": { "nombre": 5, "secondes": 12, "texte": "Des offrandes et des outils miniatures sont enfouis devant l'entrée. Moment et déroulement du rite supposés." },
+  // La roche trahit : le front s'arrête dans la salle jusqu'à un ordre (voir docs/conception/decisions-du-batisseur.md). Durées et risques : réglages de jeu.
+  "incidents": [
+    { "salle": "F", "part": 0.4, "delai_s": 60, "titre": "Le plafond se fend",
+      "texte": "Le plafond sonne creux au-dessus des futurs piliers.",
+      "avis": "Tape là, chef, et là. Tu entends la différence ? Moi aussi.",
+      "ordres": [
+        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
+      ],
+      "sait": [
+        { "certitude": "hypothese", "texte": "Supposé : l'incident est imaginé pour cette tombe ; aucune trace connue ne le raconte. Les fissures sont courantes dans la roche de la vallée." }
+      ] }
+  ],
   "palette": {
     "fond": "#e8d7a8",
     "style": "papyrus"

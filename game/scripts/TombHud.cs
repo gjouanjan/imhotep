@@ -19,6 +19,7 @@ public partial class TombHud : CanvasLayer
     private readonly List<CheckBox> _auto = new();
     private readonly List<Button> _rooms = new();
     private double _refresh;
+    private Button _sketch = null!;
     private PanelContainer _banner = null!;
     private float _doneAt = -1;
     private bool _sawWork;
@@ -122,7 +123,12 @@ public partial class TombHud : CanvasLayer
         _toasts = Toasts.On(_frame);
 
         _roomCard = TombUi.Panel();
-        _room = Wrapped(_roomCard, 17, 360);
+        var card = new VBoxContainer();
+        card.AddThemeConstantOverride("separation", 8);
+        _roomCard.AddChild(card);
+        _room = Wrapped(card, 17, 360);
+        _sketch = TombUi.Button(card, "", () => { if (Sim.Sketch(_scene.View.SelectedRoom, !Sim.LeftAsSketch(_scene.View.SelectedRoom))) _refresh = 0; }, 16);
+        Tutorial.Mark(_sketch, "esquisse");
         _roomCard.Visible = false;
         _frame.AddChild(_roomCard);
         _banner = TombUi.Banner(_frame, out _bannerText);
@@ -211,13 +217,17 @@ public partial class TombHud : CanvasLayer
             _rooms[i].Text = $"{def.Rooms[i].Name} : {Sim.RoomStatus(i)}{(p is > 0 and < 1 ? $" ({p:P0})" : "")}";
         }
         int s = _scene.View.SelectedRoom;
-        _roomCard.Visible = s >= 0;
+        _roomCard.Visible = s >= 0 && !_scene.RockShown;
         TombUi.AboveDock(_roomCard, _dock.Visible ? _dock.Position.Y : _frame.Size.Y);
         if (s >= 0)
         {
             var r = def.Rooms[s];
             string dims = string.Create(System.Globalization.CultureInfo.GetCultureInfo("fr-FR"), $"{r.Width:0.##} × {r.Length:0.##} m, hauteur {r.Height:0.##} m") + (r.Dimensions == "estime" ? " (estimé)" : " (relevé)");
-            _room.Text = $"{r.Name}\n{dims}\n{(r.Decorated ? r.Decoration : "Salle sans décor : parois simplement dressées")}.";
+            bool left = Sim.LeftAsSketch(s);
+            _room.Text = $"{r.Name}\n{dims}\n{(r.Decorated ? r.Decoration : "Salle sans décor : parois simplement dressées")}." + (left ? "\nLes peintres n'y toucheront pas : elle gardera son dessin rouge." : "");
+            _sketch.Visible = Sim.CanSketch(s);
+            _sketch.Text = left ? "Y mettre finalement les couleurs" : "Laisser le décor en dessin";
+            _sketch.TooltipText = left ? "Les peintres reviendront dans cette salle." : "Les dessinateurs tracent les figures en rouge, puis l'équipe passe à la suite. Le roi le verra.";
         }
     }
 }

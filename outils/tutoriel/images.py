@@ -1,8 +1,8 @@
 """Images du tutoriel et du guide, dans game/assets/tutoriel.
 
 Usage : python3 outils/tutoriel/images.py CHEMIN/imhotep-images/inspiration [DOSSIER_DES_CAPTURES]
-Les scènes sont recadrées dans les rendus de Guillaume, sans aucun morceau d'interface. Les captures (ecran, equipes, rampe et
-carte .png, en 1600 x 900) viennent du jeu : outils/tutoriel/captures.sh. Sans elles, celles déjà en place sont gardées.
+Les scènes sont recadrées dans les rendus de Guillaume, sans aucun morceau d'interface. Les captures (ecran, equipes, rampe,
+carte et roche .png, en 1600 x 900) viennent du jeu : outils/tutoriel/captures.sh. Sans elles, celles déjà en place sont gardées.
 """
 import sys
 from pathlib import Path
@@ -41,7 +41,7 @@ METIERS = {
     "peintre": SPRITE.format("peintre_paint_e_f02_v01"),
     "contremaitre": PLANCHE.format("r04c01"),
 }
-CAPTURES = ("ecran", "equipes", "rampe", "carte")
+CAPTURES = ("ecran", "equipes", "rampe", "carte", "roche")
 
 
 def garder(im: Image.Image, nom: str, taille):

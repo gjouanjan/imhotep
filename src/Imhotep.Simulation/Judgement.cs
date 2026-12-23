@@ -33,6 +33,11 @@ public sealed record Judgement
     [JsonPropertyName("cales")] public int Wedged { get; init; }
     [JsonPropertyName("ouverts")] public int Opened { get; init; }
 
+    /// <summary>Plafonds tombés dans une tombe ; -1 si sa roche ne pouvait pas trahir.</summary>
+    [JsonPropertyName("eboulements")] public int RockFalls { get; init; } = -1;
+    /// <summary>Salles d'une tombe laissées au dessin rouge sur ordre du joueur.</summary>
+    [JsonPropertyName("esquisses")] public int Sketched { get; init; }
+
     /// <summary>En dessous de cette qualité, une pierre porte la marque d'un accident : la taille seule ne descend jamais si bas.</summary>
     private const byte DamagedBelow = 128;
 
@@ -58,7 +63,12 @@ public sealed record Judgement
     }
 
     public static Judgement? Of(TombSimulation sim) =>
-        sim.IsComplete && sim.Supply is { } supply ? Dated(supply, sim.Config.Tomb.Reign) with { Men = sim.Workers.Count } : null;
+        sim.IsComplete && sim.Supply is { } supply ? Dated(supply, sim.Config.Tomb.Reign) with
+        {
+            Men = sim.Workers.Count, Sketched = sim.SketchedRooms,
+            Hurt = sim.Register.Where(e => e.Kind == TombEventKind.RockFell).Sum(e => e.B),
+            RockFalls = sim.Config.Tomb.Incidents is { Count: > 0 } ? sim.Register.Count(e => e.Kind == TombEventKind.RockFell) : -1,
+        } : null;
 
     private static Judgement Dated(SupplyState supply, MonumentDefinition.ReignDef? reign)
     {
@@ -89,12 +99,14 @@ public sealed record Judgement
             _ => "Te voilà au bout de l'ouvrage.",
         };
         string work = Opened > 0 ? $" On me montre {(Opened > 1 ? "des fissures" : "une fissure")} que l'on a dû reprendre en hâte." : Damaged > 0 && Damaged > Men / 10 ? " Je vois des pierres ébréchées." : Wedged > 0 ? " Mon scribe me dit que des cales tiennent quelques pierres." : Quality >= 0 ? " Les pierres sont droites." : "";
+        if (RockFalls > 0) work += " On me dit que la roche s'est abattue sur tes hommes.";
+        if (Sketched > 0) work += Sketched > 1 ? $" Et {Sketched} salles n'ont que leur dessin rouge : où sont mes couleurs ?" : " Et une salle n'a que son dessin rouge : où sont mes couleurs ?";
         string men = !CountsHurt ? "" : Hurt == 0 ? " Et aucun homme n'a été blessé." : Hurt > Men / 4 ? " Trop de tes hommes portent encore leurs blessures." : "";
         return time + work + men;
     }
 
     /// <summary>Un chantier sans accident possible n'a pas à se vanter de n'avoir blessé personne.</summary>
-    private bool CountsHurt => Inspected || Hurt > 0;
+    private bool CountsHurt => Inspected || Hurt > 0 || RockFalls >= 0;
 
     /// <summary>« An 19, attendu pour l'an 19 ».</summary>
     public string YearLine => (Promise == Promise.Successor ? $"an {SuccessorYear} de {Successor}" : $"an {Year}") + (Promise == Promise.None ? "" : $", attendu pour l'an {Expected}");
@@ -105,6 +117,8 @@ public sealed record Judgement
         yield return ("Achevé", YearLine, Promise is Promise.Kept or Promise.None);
         if (Quality >= 0) yield return ("Qualité des pierres", $"{Quality} %" + (Damaged > 0 ? $", {Damaged} abîmée{S(Damaged)}" : ""), Damaged <= Men / 10);
         if (CountsHurt) yield return ("Blessés", Hurt == 0 ? "aucun" : $"{Hurt}, pour {Men} hommes", Hurt <= Men / 4);
+        if (RockFalls >= 0) yield return ("Plafonds tombés", RockFalls == 0 ? "aucun" : RockFalls.ToString(), RockFalls == 0);
+        if (RockFalls >= 0 || Sketched > 0) yield return ("Salles laissées en dessin", Sketched == 0 ? "aucune" : Sketched.ToString(), Sketched == 0);
         if (!Inspected) yield break;
         yield return ("Malfaçons ouvertes", Opened == 0 ? "aucune" : Opened.ToString(), Opened == 0);
         yield return ("Défauts cachés", Hidden + Wedged == 0 ? "aucun" : string.Join(", ", new[] { Hidden > 0 ? $"{Hidden} tu{S(Hidden)}" : "", Wedged > 0 ? $"{Wedged} calé{S(Wedged)}" : "" }.Where(t => t.Length > 0)), Hidden == 0);
@@ -118,6 +132,8 @@ public sealed record Judgement
             var facts = new List<string>();
             if (Quality >= 0) facts.Add($"pierres à {Quality} %");
             if (CountsHurt) facts.Add(Hurt == 0 ? "aucun blessé" : $"{Hurt} blessé{S(Hurt)}");
+            if (RockFalls > 0) facts.Add($"{RockFalls} plafond{S(RockFalls)} tombé{S(RockFalls)}");
+            if (Sketched > 0) facts.Add($"{Sketched} salle{S(Sketched)} en dessin");
             if (Inspected && Opened > 0) facts.Add($"{Opened} malfaçon{S(Opened)}");
             if (Inspected && Hidden > 0) facts.Add($"{Hidden} défaut{S(Hidden)} tu{S(Hidden)}");
             string rest = string.Join(", ", facts);

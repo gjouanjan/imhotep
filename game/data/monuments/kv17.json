@@ -21,6 +21,32 @@
       { "certitude": "discute", "texte": "La durée du règne de Séthi Ier est discutée : 9 ou 11 ans. Le jeu retient 11." },
       { "certitude": "hypothese", "texte": "L'échéance se confond ici avec la fin du règne : aucune date d'achèvement n'est connue." }
     ] } },
+  // La roche trahit : le front s'arrête dans la salle jusqu'à un ordre (voir docs/conception/decisions-du-batisseur.md). Durées et risques : réglages de jeu.
+  "incidents": [
+    { "salle": "F", "part": 0.5, "titre": "Le plafond se fend",
+      "texte": "Une fente suit la rangée de piliers.",
+      "avis": "Si elle s'arrête au pilier, tout va bien. Si elle passe derrière, je préfère ne pas être dessous.",
+      "ordres": [
+        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
+      ],
+      "sait": [
+        { "certitude": "hypothese", "texte": "Supposé : l'incident est imaginé pour cette tombe ; aucune trace connue ne le raconte. Les fissures sont courantes dans la roche de la vallée." }
+      ] },
+    { "salle": "J", "part": 0.35, "titre": "La roche change",
+      "texte": "Sous le calcaire, le pic entre dans un schiste gris qui part en feuilles. Le plafond ne tient plus tout seul.",
+      "avis": "Une chambre de treize mètres, un plafond en voûte, et voilà que le bas des murs s'effeuille. Il fallait que ce soit ici.",
+      "ordres": [
+        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 60, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Enduire à mesure", "texte": "Une couche de plâtre sur le schiste dès qu'il est à l'air, pour qu'il ne s'effrite pas. Le plâtre manquera ailleurs.", "arret_s": 15, "lenteur": 1.3, "platre": 60, "risque": 0.12 },
+        { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.65 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le schiste d'Esna, qui gonfle à l'humidité, a abîmé les salles profondes de cette tombe." },
+        { "certitude": "hypothese", "texte": "Que l'équipe s'en soit souciée en creusant. Les gestes, les durées et les dangers sont des réglages du jeu." }
+      ] }
+  ],
   "palette": {
     "fond": "#efe6cf",
     "style": "ramesside"

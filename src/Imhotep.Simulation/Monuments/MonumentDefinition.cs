@@ -441,9 +441,9 @@ public sealed class MonumentDefinition
             e.Add("« equipes » : 0 à 2 équipes au repos, fatigue maximale entre 0 et 1, réglages positifs.");
         if (Flood is { } fd && (fd.Boats < 1 || fd.MostBoats < fd.Boats || fd.Crew < 1 || fd.StonesPerBoat < 1 || fd.LowWaterStones < 1))
             e.Add("« crue » : au moins un bateau, un homme et une pierre ; « bateaux_max » au moins égal à « bateaux ».");
-        if (Flaws is { } fl && (Smooth || fl.Chance is < 0 or > 1 || fl.TiredChance < 0 || fl.MinAbove < 1 || fl.BearsSilent.Length != 3 || fl.BearsWedged.Length != 3 || fl.DelayMinutes <= 0
+        if (Flaws is { } fl && (fl.Chance is < 0 or > 1 || fl.TiredChance < 0 || fl.MinAbove < 1 || fl.BearsSilent.Length != 3 || fl.BearsWedged.Length != 3 || fl.DelayMinutes <= 0
             || new[] { fl.Rebuild, fl.Wedge, fl.Straighten }.Any(a => a.Length != 2 || a[0] is <= 0 or > 1 || a[1] <= 0)))
-            e.Add("« malfacons » : monument à gradins, trois gravités, et pour chaque travail une part de l'assise puis des minutes par bloc.");
+            e.Add("« malfacons » : trois gravités, et pour chaque travail une part de l'assise puis des minutes par bloc.");
         if (Ramp.LoadsPerCourse is < 1 or > 200) e.Add("« rampe.paniers_par_assise » : entre 1 et 200.");
         if (Ramp.RubblePerBlock < 1) e.Add("« rampe.gravats_par_bloc » : au moins 1.");
         foreach (var s in Stones.Special ?? new())

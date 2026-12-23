@@ -23,6 +23,9 @@ public partial class FloodScreen : CanvasLayer
 
     public bool Shown => _panel.Visible;
 
+    /// <summary>On demande les bateaux une fois par projet. Un chantier d'un seul projet dure vingt ans : on y revient à chaque cinquième du monument.</summary>
+    private static int Moment(Simulation.Simulation sim) => sim.Plan.Stages.Count > 1 ? sim.Site.CurrentStage : sim.Site.CurrentCourse * 5 / sim.Plan.Courses.Count;
+
     public override void _Ready()
     {
         Layer = 11;
@@ -141,9 +144,9 @@ public partial class FloodScreen : CanvasLayer
     {
         var sim = _main.Sim;
         if (_sim != sim) { _sim = sim; _asked = -1; Close(); }
-        if (sim.PlayerDecides && sim.FleetAwaitsOrders && _asked != sim.Site.CurrentStage && !_main.Occupied && _main.HudShown)
+        if (sim.PlayerDecides && sim.FleetAwaitsOrders && _asked != Moment(sim) && !_main.Occupied && _main.HudShown)
         {
-            _asked = sim.Site.CurrentStage;
+            _asked = Moment(sim);
             if (sim.Speed > 1) sim.Speed = 1;
             Sounds.Announce("decision");
             Open();
