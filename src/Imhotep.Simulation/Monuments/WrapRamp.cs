@@ -48,9 +48,16 @@ public sealed class WrapRamp
     public WrapRamp(MonumentPlan plan)
     {
         var def = plan.Definition;
-        var wrap = def.Ramp.Wrap!;
+        (_n, _ox, _oy, _run) = (def.Base.Width, plan.OriginBX, plan.OriginBY, def.Ramp.Wrap?.Run ?? 1);
+        if (def.Ramp.Wrap is not { } wrap)
+        {
+            // Rampe frontale seule : aucun tronçon, mais les mêmes règles de circulation sur les assises.
+            _at = new int[_n * _n];
+            Array.Fill(_at, -1);
+            Columns = Array.Empty<Column>();
+            return;
+        }
         int w = wrap.Width;
-        (_n, _ox, _oy, _run) = (def.Base.Width, plan.OriginBX, plan.OriginBY, wrap.Run);
         Width = w;
         LaneOffset = 0.325f; // chaque voie garde 1,7 m du bord, même au plus étroit
         _at = new int[_n * _n];

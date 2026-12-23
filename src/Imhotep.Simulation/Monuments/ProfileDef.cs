@@ -8,7 +8,7 @@ namespace Imhotep.Simulation.Monuments;
 /// </summary>
 public sealed class ProfileDef
 {
-    public static readonly string[] Kinds = { "couloir", "chambre", "chambre_chevrons", "galerie", "granit", "decharge", "brute", "puits", "conduit" };
+    public static readonly string[] Kinds = { "couloir", "chambre", "chambre_chevrons", "galerie", "granit", "decharge", "brute", "puits", "conduit", "encorbellement" };
 
     /// <summary>Longueur d'un bloc et hauteur d'une assise, en mètres.</summary>
     [JsonPropertyName("bloc_m")] public float BlockMeters { get; set; }
@@ -29,6 +29,10 @@ public sealed class ProfileDef
         [JsonPropertyName("chambre_profondeur")] public int RoomDepth { get; set; } = 2;
         /// <summary>Durée pour abattre une case : dans un boyau, un seul homme travaille de front.</summary>
         [JsonPropertyName("secondes_par_case")] public float Seconds { get; set; } = 20;
+        /// <summary>Fosse ouverte avant la première pierre, parce que le monument la recouvre ; sinon les terrassiers travaillent pendant le chantier.</summary>
+        [JsonPropertyName("avant_la_pierre"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool First { get; set; }
+        /// <summary>Ce que l'on creuse, pour le dire au joueur : « la fosse de la chambre basse ».</summary>
+        [JsonPropertyName("nom"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Name { get; set; }
     }
 
     public sealed class RoomDef
@@ -45,6 +49,8 @@ public sealed class ProfileDef
         [JsonPropertyName("texte")] public string Text { get; set; } = "";
         /// <summary>Creusée dans la roche (avancement des terrassiers) plutôt que bâtie avec les assises.</summary>
         [JsonPropertyName("dans_la_roche")] public bool Dug { get; set; }
+        /// <summary>Poutres de cèdre en travers de la chambre.</summary>
+        [JsonPropertyName("poutres"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Beams { get; set; }
         [JsonIgnore] public float Low => Math.Min(Z0, Z1);
         [JsonIgnore] public float High => Math.Max(Z0, Z1) + Height;
     }

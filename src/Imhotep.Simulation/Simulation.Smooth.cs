@@ -131,6 +131,8 @@ public sealed partial class Simulation
 
     /// <summary>Largeur d'assise, en blocs, à partir de laquelle les attelages y circulent.</summary>
     private const int WideCourse = 16;
+    /// <summary>Largeur de bande libre, en blocs, où un attelage peut contourner un noyau.</summary>
+    private const int WideBand = 6;
 
     /// <summary>Distance que les attelages gardent avec le bord d'une assise, en tuiles.</summary>
     private const float EdgeGap = 0.9f;
@@ -139,10 +141,12 @@ public sealed partial class Simulation
 
     private BerthSpot SpotFor(int b)
     {
-        var front = new BerthSpot(Site.PlatformEdgeX() - 1.3f, Site.BandCenterY + Site.LaneOffset, 1f, 0f, true, -1);
+        var front = new BerthSpot(Site.BerthEdgeX() - 1.3f, Site.BandCenterY + Site.LaneOffset, 1f, 0f, true, -1);
         if (Plan.Wrap is not { } wrap || b < 0) return front;
         var course = Plan.Courses[Blocks.Course[b]];
         int last = wrap.LastFor(course.Layer);
+        // Au-dessus de la rampe, ou sur une bande trop étroite autour d'un ancien projet, les maçons finissent le trajet.
+        if (last < 0 && (course.Layer > Plan.FrontalTop(course.Stage) || course.HasHole && course.HX0 - course.X0 < WideBand)) return front;
         if (course.X1 - course.X0 >= WideCourse)
         {
             var (ex, ey) = last < 0 ? (Site.PlatformEdgeX() + EdgeGap, front.Y) : Doorstep(last, UpLane);
@@ -202,6 +206,7 @@ public sealed partial class Simulation
     {
         if (Plan.Wrap == null) return;
         float x = Sledges.X[s], y = Sledges.Y[s], edge = Site.PlatformEdgeX();
+        if (Plan.Wrap.Columns.Count == 0 && x < Site.BerthEdgeX() - 0.9f) return; // resté en haut de la rampe : il n'a qu'à redescendre
         int c = WrapIndex(x, y);
         if (c >= 0)
         {
@@ -266,6 +271,7 @@ public sealed partial class Simulation
         if (Plan.Wrap == null || Site.CurrentCourse == 0) return false;
         int bx = (int)MathF.Floor(x * 2f), by = (int)MathF.Floor(y * 2f);
         var c = Plan.Courses[Math.Min(Site.CurrentCourse, Plan.Courses.Count) - 1];
+        if (c.Stage != Site.CurrentStage) return false; // l'agrandissement repart du sol
         if (bx >= c.X0 && bx < c.X1 && by >= c.Y0 && by < c.Y1) return false;
         if (bx < Plan.OriginBX || OnWrapWay(x, y) || bx < c.X0 && by >= Site.BandY0 && by < Site.BandY0 + Site.BandWidth) return false;
         // Dans les virages, la rampe affleure le gradin : on peut y poser le pied.
@@ -384,10 +390,10 @@ public sealed partial class Simulation
         get
         {
             if (!Config.Monument.Smooth || Plan.Wrap is not { } wrap) return (0, -1);
-            // Par gradins entiers de deux assises : les perches s'appuient sur la dernière pierre du gradin d'en dessous.
-            if (Polishing) return (Math.Max(0, PolishLayer - PolishDepth + 1) / 2 * 2, Math.Min(Plan.Layers - 1, (PolishLayer + 1) / 2 * 2 + 1));
-            if (Site.AllPlaced) return (0, -1);
-            return (wrap.Columns.Max(c => c.Top), Plan.Courses[Site.CurrentCourse].Layer);
+            // Par gradins entiers : les perches s'appuient sur la dernière pierre du gradin d'en dessous.
+            if (Polishing) return (Plan.StepAround(PolishLayer - PolishDepth + 1).From, Plan.StepAround(PolishLayer + 1).To);
+            if (Site.AllPlaced || Site.CurrentStage < Plan.Stages.Count - 1) return (0, -1);
+            return (wrap.Columns.Count == 0 ? Plan.FrontalTop(Site.CurrentStage) + 1 : wrap.Columns.Max(c => c.Top), Plan.Courses[Site.CurrentCourse].Layer);
         }
     }
 

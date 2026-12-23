@@ -19,10 +19,12 @@ public partial class BlockRenderer : Node
     private MonumentPlan _plan = null!;
     private Node2D _ySortParent = null!;
     private readonly Dictionary<int, MultiMeshInstance2D> _slices = new();
-    private readonly Dictionary<int, List<(Vector2 pos, Color color, int cell, int light)>> _ramp = new();
+    private readonly Dictionary<int, List<Piece>> _ramp = new();
     private readonly List<int> _dirty = new();
     private readonly HashSet<int> _toRebuild = new();
-    private readonly List<(Vector2 pos, Color color, int cell, int light)> _voxels = new();
+    private readonly List<Piece> _voxels = new();
+    /// <summary>Une image à dessiner ; « cut » : faces qui taillent la pierre en biais, « skin » : dessin de cette face (voir blocs.gdshader).</summary>
+    private readonly record struct Piece(Vector2 pos, Color color, int cell, int light, int cut = 0, int skin = 0);
     private int _rampVersion = -1, _coursesPerStep = 1;
     private ArrayMesh _quad = null!;
     private Texture2D _texture = null!;
@@ -145,11 +147,11 @@ public partial class BlockRenderer : Node
                     if (IsBuried(bx, by, layer)) continue;
                     int wedge = layer == _site.RampTop[c] - 1 && _site.RampWedge(bx, out int w) ? w : -1;
                     int piece = BlockArt.RampPiece(c, by - _site.BandY0, _site.BandWidth, wedge, _site.RampRun, _bonded);
-                    list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, piece, 0));
+                    list.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, piece, 0));
                     // Un poteau de chaque côté à chaque assise gravie.
                     int row = by - _site.BandY0;
                     if (_bonded && _site.Design.Posts && wedge == 0 && (row == 0 || row == _site.BandWidth - 1))
-                        list.Add((Iso.BlockSpriteTopLeft(bx, by, layer) - new Vector2(0, Iso.BlockLayerH * 0.5f / _site.RampRun), Colors.White, BlockArt.Post + (row == 0 ? 0 : 1), 0));
+                        list.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer) - new Vector2(0, Iso.BlockLayerH * 0.5f / _site.RampRun), Colors.White, BlockArt.Post + (row == 0 ? 0 : 1), 0));
                 }
         }
         if (_smooth) RebuildBedrockAndWrap();
@@ -159,7 +161,7 @@ public partial class BlockRenderer : Node
     {
         int key = BlockStore.SliceKey(bx, by, layer);
         if (!_ramp.TryGetValue(key, out var list)) _ramp[key] = list = new();
-        list.Add((Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, cell, light));
+        list.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, cell, light));
     }
 
     private void RebuildBedrockAndWrap()
@@ -231,7 +233,7 @@ public partial class BlockRenderer : Node
             int cell = _bonded
                 ? BlockArt.BondedStone(bx, by, layer, _blocks.Casing[id], finished, dx, by == _cutRow - 1 ? 0 : dy)
                 : BlockArt.Stone(bx, by, layer, _blocks.Casing[id], finished);
-            _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, by != _cutRow - 1 && InShade(bx, by, layer) ? 1 : 0));
+            _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, by != _cutRow - 1 && InShade(bx, by, layer) ? 1 : 0));
         }
         if (_ramp.TryGetValue(key, out var ramp)) _voxels.AddRange(ramp);
         if (_scaffold.TryGetValue(key, out var poles)) _voxels.AddRange(poles);
@@ -244,7 +246,7 @@ public partial class BlockRenderer : Node
         {
             mm.SetInstanceTransform2D(n, new Transform2D(0f, _voxels[n].pos - node.Position));
             mm.SetInstanceColor(n, _voxels[n].color);
-            mm.SetInstanceCustomData(n, new Color(_voxels[n].cell, _voxels[n].light, 0));
+            mm.SetInstanceCustomData(n, new Color(_voxels[n].cell, _voxels[n].light, _voxels[n].cut, _voxels[n].skin));
         }
         mm.VisibleInstanceCount = _voxels.Count;
         node.Visible = _visible && _voxels.Count > 0;
@@ -265,16 +267,50 @@ public partial class BlockRenderer : Node
         var course = _plan.Courses[_blocks.Course[id]];
         bool cut = bx == _cutColumn - 1;
         int dx = Side(bx, course.X0, course.X1), dy = Side(by, course.Y0, course.Y1);
-        if (finished && _blocks.Casing[id])
+        int slant = _plan.Definition.Faces is { } faces && !cut ? Slant(faces, course, bx, by) : 0;
+        if (slant > 0)
+        {
+            var light = new Color(0.965f, 0.94f, 0.89f).Lerp(Colors.White, Mathf.Sqrt((layer + 1f) / _plan.Layers)).Darkened((1f - quality) * 0.05f);
+            _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), light, BlockArt.BondedStone(bx, by, layer, true, true, 0, 0), 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
+            return;
+        }
+        if (finished && _blocks.Casing[id] && _plan.Definition.Faces == null)
         {
             // Un seul grand pan de lumière : la teinte ne change que très peu d'une pierre à l'autre, et se réchauffe vers la base.
             var sun = new Color(0.965f, 0.94f, 0.89f).Lerp(Colors.White, Mathf.Sqrt((layer + 1f) / _plan.Layers)).Darkened((1f - quality) * 0.05f);
-            _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), sun, BlockArt.Slope(bx, by, layer, dx, dy, layer % 2), 0));
+            _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), sun, BlockArt.Slope(bx, by, layer, dx, dy, layer % 2), 0));
             return;
         }
         var tint = Colors.White.Darkened((1f - quality) * (cut ? 0.22f : 0.12f));
         int cell = _blocks.Material[id] == _granite ? BlockArt.GraniteBeam(bx, by, layer) : BlockArt.BondedStone(bx, by, layer, _blocks.Casing[id], false, cut ? 0 : dx, dy);
-        _voxels.Add((Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, cut ? 2 : InShade(bx, by, layer) ? 1 : 0));
+        _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, cut ? 2 : InShade(bx, by, layer) ? 1 : 0));
+    }
+
+    /// <summary>
+    /// Faces déjà dressées qui passent dans ce bloc, pour le shader. Le parement d'une assise recule d'une fraction de bloc par
+    /// assise : la face entame aussi, vers le haut, la pierre du rang d'en dedans.
+    /// </summary>
+    private int Slant(FacesDef faces, Course c, int bx, int by)
+    {
+        if (c.Stage != _plan.Stages.Count - 1) return 0;
+        int phase = faces.Recess(c.Layer) % FacesDef.Unit, slope = faces.Slope(c.Layer);
+        bool Cut(int x, int y) => _plan.BlockIdAt(x, y, c.Layer) is var o && o >= 0 && IsCut(o);
+        int Side(int at, int from, int to, Func<int, bool> cut)
+        {
+            if (at == to - 1 && cut(at)) return 1;
+            if (at == from && cut(at)) return 3;
+            if (phase + slope <= FacesDef.Unit) return 0;
+            return at == to - 2 && cut(to - 1) ? 2 : at == from + 1 && cut(from) ? 4 : 0;
+        }
+        int x = Side(bx, c.X0, c.X1, k => Cut(k, by)), y = Side(by, c.Y0, c.Y1, k => Cut(bx, k));
+        return x + y == 0 ? 0 : x + 5 * y + 25 * phase + (slope == faces.Soft ? 225 : 0);
+    }
+
+    /// <summary>Le plan a changé en cours de chantier : tout se redessine.</summary>
+    public void Replan()
+    {
+        _coursesPerStep = _plan.Definition.Steps.Max(s => s.Courses);
+        _blocks.MarkAllDirty();
     }
 
     /// <summary>Opacité du monument (vue en coupe qui plonge vers le souterrain).</summary>

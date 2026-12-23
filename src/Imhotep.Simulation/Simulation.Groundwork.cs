@@ -48,7 +48,7 @@ public sealed partial class Simulation
             return true;
         }
     }
-    public bool PitReady => PitCells == 0 || VaultBuilt >= VaultStones;
+    public bool PitReady => PitCells == 0 || VaultBuilt >= VaultStones && (VaultStones > 0 || PitDug);
     /// <summary>Le terrain de ce projet est nivelé, et ses puits secondaires creusés.</summary>
     public bool GroundReady(int stage) => stage >= _groundLeft.Length || _groundLeft[stage] == 0;
     /// <summary>Rien ne s'oppose plus à la première pierre du projet en cours.</summary>
@@ -280,8 +280,8 @@ public sealed partial class Simulation
         if (!GroundReady(stage))
         {
             bool shafts = GroundProgress(stage) >= 1f;
-            bool paving = Config.Monument.Groundwork!.Pavement != null && !shafts && !GroundLevel.Contains(false);
-            d.Add(paving ? $"Le socle de calcaire fin se pose sur la roche nivelée : {GroundPaved.Count(p => p) * 100 / Math.Max(1, GroundSpots.Count(s => s.Paved))} %. La première assise attend."
+            bool paving = Config.Monument.Groundwork!.Pavement != null && !shafts && !GroundSpots.Where((s, g) => s.Stage == stage && !s.Shaft && !GroundLevel[g]).Any();
+            d.Add(paving ? $"{Config.Monument.Groundwork.Pavement!.Work} : {GroundSpots.Where((s, g) => s.Stage == stage && GroundPaved[g]).Count() * 100 / Math.Max(1, GroundSpots.Count(s => s.Stage == stage && s.Paved))} %. La première assise attend."
                 : shafts ? $"Les puits de l'est se creusent avant d'être recouverts : {ShaftProgress(stage) * 100:F0} %."
                 : stage == 0 ? $"Le terrain se prépare : sable dégagé, puis roche nivelée ({GroundProgress(stage) * 100:F0} %). La première pierre attend."
                 : $"La bande neuve se prépare avant l'agrandissement : {GroundProgress(stage) * 100:F0} %.");
@@ -290,6 +290,7 @@ public sealed partial class Simulation
             return;
         }
         d.Add(PitDug ? $"Le caveau de granit se bâtit au fond du puits : {VaultBuilt * 100 / Math.Max(1, VaultStones)} %. La première pierre attend."
+            : Config.Monument.Profile?.Dig.Name is { } pit ? $"{char.ToUpper(pit[0])}{pit[1..]} se creuse avant la première pierre : {PitProgress * 100:F0} %."
             : $"Le grand puits se creuse avant la première pierre : {PitProgress * 100:F0} %.");
         if (CountRole(Role.Digger) == 0) d.Add("Aucun terrassier : le puits n'avance plus.");
     }

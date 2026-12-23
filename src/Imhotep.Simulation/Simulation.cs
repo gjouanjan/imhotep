@@ -68,6 +68,8 @@ public sealed partial class Simulation
 
     public Simulation(SimConfig config)
     {
+        // Le joueur peut changer la pente en route : le chantier travaille sur sa propre copie du plan.
+        if (config.Monument.Faces != null) config = config with { Monument = config.Monument.Copy() };
         Config = config;
         Rng = new Rng(config.Seed);
         Grid = new Grid(config.MapWidth, config.MapHeight, 2);
@@ -131,7 +133,7 @@ public sealed partial class Simulation
         int w = config.MapWidth, h = config.MapHeight;
         int tileW = def.Base.Width / 2, tileD = def.Base.Depth / 2;
         // Le monument est placé juste assez loin de la carrière (x ≤ 18) pour loger l'entrepôt et la rampe.
-        int maxH = Math.Min(def.Steps.Sum(s => s.Courses) - 1, def.Ramp.Wrap?.StartCourse ?? int.MaxValue);
+        int maxH = Math.Min(def.Steps.Sum(s => s.Courses) - 1, def.Ramp.FrontalLimit);
         int x0 = Math.Clamp(34 + (def.Ramp.LongestRun * maxH + 1) / 2, 30, w - 40 - tileW);
         int y0 = Math.Clamp(h / 2 - tileD / 2, 4, h - 4 - tileD);
         return new MonumentPlan(def, x0 * 2, y0 * 2);
@@ -182,6 +184,7 @@ public sealed partial class Simulation
             for (int j = 1; j <= dig.RoomDepth; j++)
                 for (int k = 0; k < dig.RoomWidth; k++) // du couloir vers l'ouest, puis en serpentin
                     DigPlan.Add(Grid.Index(ShaftX - (j % 2 == 1 ? k : dig.RoomWidth - 1 - k), ShaftY + dig.Length + j, Grid.Underground));
+            if (dig.First) PitCells = DigPlan.Count;
         }
         bool gallery = below == null && dig == null;
         for (int x = ShaftX + 1; x <= ShaftX + 16 && gallery; x++) DigPlan.Add(Grid.Index(x, ShaftY, Grid.Underground));
@@ -307,6 +310,7 @@ public sealed partial class Simulation
             if ((!Config.Monument.Smooth || n == Blocks.Count) && Blocks.Casing[i] && Plan.Material(Blocks.Material[i]).NeedsFinish) Blocks.Finish(i);
             Site.OnPlaced(Blocks.BX[i], Blocks.BY[i], Blocks.Layer[i], Blocks.Course[i]);
         }
+        SkipSlope();
         if (n > 0) SkipGroundwork(Blocks.Course[n - 1]);
         if (Site.CurrentStage != Site.RampStage) Site.SetRampStage(Site.CurrentStage);
         int h = Site.AllPlaced ? 0 : Plan.Courses[Site.CurrentCourse].Layer;
@@ -419,6 +423,7 @@ public sealed partial class Simulation
         UpdateRampFate();
         UpdatePhyles(dt);
         UpdateFlaws();
+        UpdateSlope();
         Dispatch();
         float work = Vigorous(dt);
         UpdateSledges(work);

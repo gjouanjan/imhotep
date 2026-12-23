@@ -98,7 +98,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         saved?.AttachSkills(LoadSkills(monumentId)); // chantier commencé avant l'arrivée des connaissances
         saved?.AttachSupply();
         // Mesures et avances rapides : personne pour répondre, le projet du fichier s'applique.
-        _playerDecides = !bench && !args.ContainsKey("bench-avancements") && (!args.ContainsKey("advance") || args.ContainsKey("rampe"));
+        _playerDecides = !bench && !args.ContainsKey("bench-avancements") && (!args.ContainsKey("advance") || args.ContainsKey("rampe") || args.ContainsKey("pente"));
         Build(saved ?? Loading.Compute(() => new Simulation.Simulation(config)));
         Loading.At(0.8f);
         GD.Print($"Scène construite en {sw.ElapsedMilliseconds} ms ({Sim.Blocks.Count} blocs)");
@@ -140,6 +140,12 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             _flaw = new FlawScreen { Name = "Malfaçon" };
             _flaw.Init(this);
             AddChild(_flaw);
+        }
+        if (Sim.Config.Monument.Faces != null)
+        {
+            _slope = new SlopeScreen { Name = "Pente" };
+            _slope.Init(this);
+            AddChild(_slope);
         }
         if (Sim.HasFlood)
         {
@@ -226,6 +232,10 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (args.ContainsKey("menu")) SiteMenu.Of(this).Toggle();
         if (args.ContainsKey("connaissances")) _tools.ToggleSkills();
         if (args.TryGetValue("rampe", out var how) && how != "attend") _ramp?.Open(); // « attend » : l'écran s'ouvre quand le chantier en a besoin
+        if (args.TryGetValue("pente", out var slope)) // « ouvre » : l'écran ; sinon les ordres, pour les captures
+        {
+            if (slope == "ouvre") _slope?.Open(); else Sim.OrderSlope(Enum.Parse<Simulation.SlopeOrder>(slope));
+        }
         if (args.TryGetValue("evenement", out var seen)) _moments!.Show(seen, GetFloat(args, "evenement-t", 8));
         if (args.ContainsKey("finale")) _finale!.Play(GetFloat(args, "finale", 0));
         if (args.TryGetValue("screenshot", out var shotPath)) CaptureLater(shotPath, GetFloat(args, "shot-delay", 3f), GetFloat(args, "zoom", 0.5f), args.ContainsKey("underground"));
@@ -289,6 +299,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 
         Loading.At(0.2f);
         Sim = sim;
+        _planShown = sim.PlanVersion;
         if (_playerDecides) sim.LetPlayerDecide();
         Iso.UseMonument(sim.Plan.Definition.Smooth, sim.Plan.Definition.BlockMeters);
         _ground = new GroundRenderer { Name = "Sol", ZIndex = -10 };
@@ -507,9 +518,11 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true });
     internal bool JudgementShown => _judgement is { Shown: true };
     private FlawScreen? _flaw;
+    private SlopeScreen? _slope;
     private FloodScreen? _flood;
     internal void PrepareFlood() => _flood?.Toggle();
     private bool _playerDecides;
+    private int _planShown;
     internal bool HudShown => _construction.Visible;
     /// <summary>Un autre écran retient déjà le joueur.</summary>
     private Moments? _moments;
@@ -573,7 +586,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     private bool ChoosingForeman => IsInstanceValid(_foreman);
     private IEnumerable<string> Learnt() => Sim.Skills is { } s ? s.Catalogue.Skills.Where((_, k) => s.Has(k)).Select(d => d.Id) : Array.Empty<string>();
     internal bool Occupied => ChoosingForeman || _tutorial.Touring || _workshop != null || _tools.SkillsOpen || _knowledge.Reading
-        || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true } || _finale is { Playing: true };
+        || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true } || _slope is { Shown: true } || _finale is { Playing: true };
 
     private WorkshopScreen? _workshop;
     private bool _hudShown = true;
@@ -622,6 +635,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         _alpha = Sim.Advance(delta, StepBudgetMs);
         double steps = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         UpdateOpening((float)delta);
+        if (_planShown != Sim.PlanVersion) { _planShown = Sim.PlanVersion; Blocks.Replan(); }
         Blocks.Refresh();
         double blocks = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         var view = Camera.VisibleWorldRect();
@@ -682,12 +696,13 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
             case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < Sim.SpeedLevels.Length: Sim.Speed = Sim.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
             case Key.R: _ramp?.Toggle(); break;
-            case Key.M: _flaw?.Toggle(); break;
+            case Key.M: if (_slope is { Shown: true } || Sim.FlawedCourse < 0) _slope?.Toggle(); else _flaw?.Toggle(); break;
             case Key.N: _flood?.Toggle(); break;
             case Key.Escape:
                 if (_ramp is { Shown: true }) { _ramp.Close(); break; }
                 if (_flaw is { Shown: true }) { _flaw.Close(); break; }
                 if (_flood is { Shown: true }) { _flood.Close(); break; }
+                if (_slope is { Shown: true }) { _slope.Close(); break; }
                 if (Logistics.SelectedBlock < 0 && Workers.Selected < 0 && Cutaway is not { SelectedRoom: >= 0 }) SiteMenu.Of(this).Toggle();
                 Logistics.SelectedBlock = Workers.Selected = -1;
                 if (Cutaway != null) Cutaway.SelectedRoom = -1;
@@ -770,7 +785,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Capture d'écran automatique (documentation, comparaison visuelle) puis fermeture.</summary>
     private async void CaptureLater(string path, float delay, float zoom, bool underground)
     {
-        if (_finale is not { Playing: true } && _ramp is not { Shown: true } && _flaw is not { Shown: true }) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
+        if (_finale is not { Playing: true } && _ramp is not { Shown: true } && _flaw is not { Shown: true } && _slope is not { Shown: true }) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
         if (underground) SetUnderground(true);
         if (Main.ParseArgs(OS.GetCmdlineUserArgs()).TryGetValue("view", out var view))
         {

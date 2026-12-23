@@ -24,13 +24,14 @@ public partial class ProfileView : SectionView
     /// <summary>Centre de la base à l'écran, et trajet d'un mètre vers le nord : oblique sur le chantier, horizontal vu de face.</summary>
     private Vector2 _origin, _alongY;
     private float _facing = -1, _wallBuilt = -1, _wallDug = -1;
+    private int _wallPlan = -1;
     private float _cx, _cy, _time, _built, _front, _half, _top;
     private int _selected = -1, _hover = -1;
     private Vector2[][] _shapes = Array.Empty<Vector2[]>();
 
     public override int SelectedRoom { get => _selected; set => _selected = value; }
     public override int FindRoom(string id) => _def.Rooms.FindIndex(r => r.Id == id);
-    public override (string, string, string) Tips => ("La pyramide tranchée du nord au sud, avec ses couloirs et la roche en dessous", "S'approcher de la Grande Galerie et des chambres, à leur vraie échelle",
+    public override (string, string, string) Tips => ("La pyramide tranchée du nord au sud, avec ses couloirs et la roche en dessous", _def.Rooms.Any(r => r.Kind == "galerie") ? "S'approcher de la Grande Galerie et des chambres, à leur vraie échelle" : "S'approcher des chambres, à leur vraie échelle",
         "Retire la moitié est pour voir les salles bâties dans la maçonnerie");
 
     /// <summary>Dessin délégué : chaque plan a sa profondeur et son mélange de couleurs.</summary>
@@ -113,6 +114,20 @@ public partial class ProfileView : SectionView
         {
             case "chambre_chevrons": return new[] { a, b, b + up * 0.75f, (a + b) / 2 + up, a + up * 0.75f };
             case "decharge": return new[] { a, b, b + up * 0.86f, (a + b) / 2 + up, a + up * 0.86f };
+            case "encorbellement":
+                // Murs droits, puis rangs de pierre qui débordent l'un après l'autre jusqu'à fermer le plafond.
+                const int rows = 9;
+                float half = (r.Y1 - r.Y0) / 2, lip = (half - 0.25f) / rows, from = r.Height * 0.3f, bed = (r.Height - from) / rows;
+                var left = new List<Vector2>();
+                var right = new List<Vector2>();
+                for (int k = 0; k <= rows; k++)
+                {
+                    float z = k == rows ? r.Height : from + bed * k;
+                    if (k > 0) { left.Add(a + new Vector2(lip * k, from + bed * (k - 1))); right.Add(b + new Vector2(-lip * k, from + bed * (k - 1))); }
+                    left.Add(a + new Vector2(lip * k, z)); right.Add(b + new Vector2(-lip * k, z));
+                }
+                left.Reverse();
+                return new[] { a, b }.Concat(right).Concat(left).ToArray();
             case "puits": case "conduit":
                 // Étroits et raides : l'épaisseur se mesure en travers.
                 var n = (b - a).Normalized().Orthogonal() * r.Height / 2;
@@ -177,7 +192,7 @@ public partial class ProfileView : SectionView
         var r = _def.Rooms[room];
         float p = RoomProgress(r);
         string state = r.Dug
-            ? p <= 0 ? "Les terrassiers n'y sont pas encore." : p < 1 ? $"Creusement : {p * 100:F0} %." : "Creusée dans la roche."
+            ? p <= 0 ? "Les terrassiers n'y sont pas encore." : p < 1 ? $"Creusement : {p * 100:F0} %." : r.Kind == "encorbellement" ? "Bâtie au fond de la fosse." : "Creusée dans la roche."
             : p <= 0 ? "Les assises n'ont pas encore atteint ce niveau." : p < 1 ? $"Se bâtit avec les assises : {p * 100:F0} %." : "Bâtie.";
         return new RoomCard(r.Name, r.Text, p, state);
     }
@@ -192,6 +207,8 @@ public partial class ProfileView : SectionView
             var built = _def.Rooms.Where(r => r.Kind is not ("conduit" or "puits") && RoomProgress(r) > 0).ToList();
             var high = built.Where(r => r.Low > 20).ToList();
             if (high.Count > 0) built = high;
+            if (built.Count == 0 && _def.Rooms.Any(r => r.Kind == "encorbellement")) built = _def.Rooms.Where(r => r.Kind == "encorbellement").ToList();
+            if (built.Any(r => r.Kind == "encorbellement")) built = built.Where(r => r.Kind == "encorbellement").ToList();
             if (built.Count == 0) built = _def.Rooms.Where(r => r.Low > 20 && r.Kind is not ("conduit" or "puits")).ToList();
             // Le cadrage vise la vue de face, où la caméra arrive.
             float before = _facing;
@@ -250,7 +267,7 @@ public partial class ProfileView : SectionView
         _slab.Modulate = new Color(1, 1, 1, cut * site);
         _wall.Visible = dive > 0;
         _wall.Modulate = new Color(1, 1, 1, Ease(Mathf.Clamp(dive * 2.6f, 0, 1)));
-        if (_wall.Visible && (_wallBuilt != _built || _wallDug != _facing)) { (_wallBuilt, _wallDug) = (_built, _facing); _wall.QueueRedraw(); }
+        if (_wall.Visible && (_wallBuilt != _built || _wallDug != _facing || _wallPlan != sim.PlanVersion)) { (_wallBuilt, _wallDug, _wallPlan) = (_built, _facing, sim.PlanVersion); _top = sim.Plan.Layers * _def.CourseMeters; _wall.QueueRedraw(); }
         _rooms.Modulate = _glow.Modulate = _labels.Modulate = new Color(1, 1, 1, Math.Max(open, _wall.Modulate.A * dive));
         if (Mix > 0) _backdrop.Cover(Main.Camera.VisibleWorldRect().Grow(300)); else _backdrop.Cover(new Rect2());
     }
@@ -309,6 +326,11 @@ public partial class ProfileView : SectionView
         {
             float z0 = c * _def.CourseMeters, z1 = z0 + _def.CourseMeters, w = _half - c / 2 * _def.BlockMeters;
             float a = smooth ? _half * (1 - z0 / _top) : w, b = smooth ? _half * (1 - z1 / _top) : w;
+            if (plan.Definition.Faces is { } faces)
+            {
+                float Out(int k) => Math.Max(0.01f, _half - faces.Recess(k) / (float)FacesDef.Unit * _def.BlockMeters);
+                (a, b) = smooth ? (Out(c), Out(c + 1)) : (_half - faces.Inset(c) * _def.BlockMeters, _half - faces.Inset(c) * _def.BlockMeters);
+            }
             uint h = (uint)(c * 2654435761u) >> 8;
             float tone = 0.40f + h % 17 / 700f + 0.10f * c / plan.Layers;
             Stones(new Vector2[] { new(-a, z0), new(a, z0), new(b, z1), new(-b, z1) }, new Color(tone, tone * 0.82f, tone * 0.62f));
@@ -316,6 +338,15 @@ public partial class ProfileView : SectionView
             const float skin = 3.2f;
             foreach (int side in new[] { -1, 1 })
                 if (b > skin) Stones(new Vector2[] { new(side * a, z0), new(side * b, z1), new(side * (b - skin), z1), new(side * (a - skin), z0) }, new Color("cdbf9d"));
+        }
+        // Contour des projets que la forme finale a enveloppés.
+        for (int g = 0; g < plan.Stages.Count - 1; g++)
+        {
+            var edge = new List<(float W, float Z)>();
+            foreach (var c in plan.Stages[g].Where(c => c.Layer < courses)) { edge.Add((c.Depth / 2f * _def.BlockMeters, c.Layer * _def.CourseMeters)); edge.Add((c.Depth / 2f * _def.BlockMeters, (c.Layer + 1) * _def.CourseMeters)); }
+            if (edge.Count == 0) continue;
+            var line = edge.Select(e => P(-e.W, e.Z)).Concat(edge.AsEnumerable().Reverse().Select(e => P(e.W, e.Z))).ToArray();
+            on.DrawPolyline(line, new Color("ffd9a0", 0.55f), 1.1f, true);
         }
         // Rocher naturel laissé au centre de la première assise.
         int rock = plan.BedrockAt(plan.OriginBX + plan.Definition.Base.Width / 2, plan.OriginBY + plan.Definition.Base.Depth / 2), cells = 0;
@@ -461,6 +492,20 @@ public partial class ProfileView : SectionView
                 }
                 Line(on, a + new Vector2(0, 0.6f), b + new Vector2(0, 0.6f), new Color("f3dcb0", 0.75f), 0.35f);
                 break;
+            case "encorbellement":
+                for (int k = 0; k <= 9; k++)
+                {
+                    float z = r.Z0 + r.Height * (0.3f + 0.7f * k / 9), inset = ((r.Y1 - r.Y0) / 2 - 0.25f) * k / 9;
+                    if (k < 9) Line(on, new Vector2(r.Y0 + inset, z), new Vector2(r.Y1 - inset, z), new Color("2e1d12", 0.45f), 0.3f);
+                }
+                if (r.Beams) for (int k = 0; k < 4; k++)
+                {
+                    // Troncs de cèdre calés d'un mur à l'autre.
+                    float z = r.Z0 + 2.2f + k * 1.9f;
+                    Box(on, r.Y0, z, r.Y1, z + 0.38f, new Color("7a4a26"));
+                    Line(on, new Vector2(r.Y0, z + 0.36f), new Vector2(r.Y1, z + 0.36f), new Color("c98d52", 0.8f), 0.3f);
+                }
+                break;
             case "decharge":
                 // Cinq vides bas séparés par des poutres de granit, puis les chevrons de calcaire.
                 for (int k = 1; k <= 5; k++)
@@ -545,7 +590,12 @@ public partial class ProfileView : SectionView
                 case "brute":
                     if (!done) for (int k = 0; k < 3; k++) Figure(on, "excavateur_dig", South, 7, k, r.Y0 + 1.2f + k * 2.6f, r.Z0 + 0.1f);
                     break;
-                case "couloir" when r.Low < 0 && !r.Dug && !done:
+                case "encorbellement":
+                    if (r.Y1 - r.Y0 < 5) break;
+                    if (done) Figure(on, "pretre_stand", South, 3, 0, r.Y0 + 1.5f, r.Z0);
+                    else { Figure(on, "tailleur_chisel", South, 7, r.Y0, r.Y0 + 1.6f, r.Z0); Figure(on, "architecte_plan", North, 3, 0, r.Y1 - 1.4f, r.Z0); }
+                    break;
+                case "couloir" when r.Low < 0 && !r.Dug && !done && r.Y1 - r.Y0 > 20:
                     // Les gravats remontent par la descenderie.
                     float front = Math.Min(_front, r.Y1), run = Math.Max(1, front - r.Y0);
                     for (int k = 0; k < 5; k++)
@@ -563,7 +613,7 @@ public partial class ProfileView : SectionView
     {
         float len = r.Y1 - r.Y0;
         if (r.Kind == "galerie") for (int k = 0; k < 5; k++) yield return r.Y0 + len * (k + 0.5f) / 5;
-        else if (r.Kind is "chambre_chevrons" or "brute" || r.Kind == "granit" && len > 4.5f) { yield return r.Y0 + len * 0.1f; yield return r.Y0 + len * 0.93f; }
+        else if (r.Kind is "chambre_chevrons" or "brute" or "encorbellement" || r.Kind == "granit" && len > 4.5f) { yield return r.Y0 + len * 0.1f; yield return r.Y0 + len * 0.93f; }
         else if (r.Kind == "couloir" && len > 30) for (int k = 0; k < 4; k++) yield return r.Y0 + len * (k + 0.6f) / 4;
     }
 
@@ -619,7 +669,7 @@ public partial class ProfileView : SectionView
         }
     }
 
-    private static bool IsMain(ProfileDef.RoomDef r) => r.Kind is "galerie" or "decharge" or "brute" or "chambre_chevrons" || r.Kind == "granit" && r.Y1 - r.Y0 > 4.5f || r.Kind == "couloir" && r.High > 0 && r.Low < 0;
+    private static bool IsMain(ProfileDef.RoomDef r) => r.Kind is "galerie" or "decharge" or "brute" or "chambre_chevrons" or "encorbellement" || r.Kind == "granit" && r.Y1 - r.Y0 > 4.5f || r.Kind == "couloir" && r.High > 0 && r.Low < 0 && r.Y1 - r.Y0 > 20;
 
     /// <summary>De près, chaque salle porte son nom juste à côté d'elle.</summary>
     private void PaintCaptions(Layer on)

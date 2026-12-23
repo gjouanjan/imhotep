@@ -31,25 +31,25 @@ public sealed class MonumentPlan
     public int OriginBX { get; }
     public int OriginBY { get; }
     /// <summary>Assises dans l'ordre de pose, projet après projet.</summary>
-    public IReadOnlyList<Course> Courses { get; }
+    public IReadOnlyList<Course> Courses { get; private set; } = Array.Empty<Course>();
     /// <summary>Pour chaque projet, ses assises de bas en haut. Le dernier est la forme finale.</summary>
-    public IReadOnlyList<IReadOnlyList<Course>> Stages { get; }
+    public IReadOnlyList<IReadOnlyList<Course>> Stages { get; private set; } = Array.Empty<IReadOnlyList<Course>>();
     /// <summary>Hauteur du monument achevé, en assises.</summary>
     public int Layers => Stages[^1].Count;
     /// <summary>Bloc prévu à chaque case de chaque assise de la forme finale, -1 hors du monument.</summary>
-    private readonly int[] _ids;
+    private int[] _ids = Array.Empty<int>();
     private readonly List<(short X, short Y, short Course)> _cells = new();
     /// <summary>Première ligne (index de bloc) de chaque assise dans le BlockStore, plus une sentinelle finale.</summary>
-    public int[] CourseStart { get; }
+    public int[] CourseStart { get; private set; } = Array.Empty<int>();
     /// <summary>Matériaux dans l'ordre du catalogue : l'index sert de « Material » dans le BlockStore.</summary>
     public IReadOnlyList<string> MaterialKeys { get; }
     public int CoreMaterial { get; }
     public int CasingMaterial { get; }
     public int TotalBlocks => CourseStart[^1];
-    /// <summary>Rampe enroulée autour du monument, ou null.</summary>
+    /// <summary>Rampe enroulée autour du monument, ou null. Sans aucun tronçon quand la rampe frontale s'arrête seule avant le sommet.</summary>
     public WrapRamp? Wrap { get; }
     /// <summary>Hauteur, en assises, où finit la rampe frontale.</summary>
-    public int FrontalTop(int stage) => Math.Min(Stages[stage].Count - 1, Definition.Ramp.Wrap?.StartCourse ?? int.MaxValue);
+    public int FrontalTop(int stage) => Math.Min(Stages[stage].Count - 1, Definition.Ramp.FrontalLimit);
 
     public MonumentPlan(MonumentDefinition def, int originBX, int originBY)
     {
@@ -59,7 +59,28 @@ public sealed class MonumentPlan
         MaterialKeys = def.Materials.Keys.ToList();
         CoreMaterial = IndexOfMaterial(def.Stones.Core);
         CasingMaterial = IndexOfMaterial(def.Stones.Casing);
+        Arrange();
+        if (def.Ramp.Wrap != null || def.Faces != null) Wrap = new WrapRamp(this);
+        Number();
+    }
 
+    /// <summary>
+    /// Le coude a changé de hauteur : assises et blocs sont recalculés. Ceux d'avant la première assise différente gardent
+    /// leur rang ; c'est elle que rend la méthode.
+    /// </summary>
+    internal int Rearrange()
+    {
+        var before = Courses;
+        Arrange();
+        Number();
+        int c = 0;
+        while (c < before.Count && c < Courses.Count && before[c] with { Step = 0 } == Courses[c] with { Step = 0 }) c++;
+        return c;
+    }
+
+    private void Arrange()
+    {
+        var (def, originBX, originBY) = (Definition, OriginBX, OriginBY);
         var outlines = (def.Projects ?? new()).Select(p => MonumentDefinition.Outline(p.OffsetX, p.OffsetY, p.Base, p.Steps)).ToList();
         outlines.Add(MonumentDefinition.Outline(0, 0, def.Base, def.Steps));
         var courses = new List<Course>();
@@ -81,12 +102,15 @@ public sealed class MonumentPlan
         }
         Courses = courses;
         Stages = stages;
-        if (def.Ramp.Wrap != null) Wrap = new WrapRamp(this);
+    }
 
-        _ids = new int[def.Base.Width * def.Base.Depth * Layers];
+    private void Number()
+    {
+        _cells.Clear();
+        _ids = new int[Definition.Base.Width * Definition.Base.Depth * Layers];
         Array.Fill(_ids, -1);
-        CourseStart = new int[courses.Count + 1];
-        foreach (var c in courses)
+        CourseStart = new int[Courses.Count + 1];
+        foreach (var c in Courses)
         {
             foreach (var (x, y) in LayingOrder(c))
             {
@@ -146,11 +170,27 @@ public sealed class MonumentPlan
     public BlockStore CreateBlocks(Rng rng)
     {
         var store = new BlockStore(TotalBlocks);
-        for (int i = 0; i < _cells.Count; i++)
+        Fill(store, 0, rng);
+        store.BuildIndex();
+        return store;
+    }
+
+    /// <summary>Remet au plan les blocs à partir de celui-ci : aucun n'a encore été taillé.</summary>
+    internal void Reshape(BlockStore store, int from, Rng rng)
+    {
+        store.Resize(from, TotalBlocks);
+        Fill(store, from, rng);
+        store.BuildIndex();
+    }
+
+    private void Fill(BlockStore store, int from, Rng rng)
+    {
+        for (int i = from; i < _cells.Count; i++)
         {
             var (x, y, course) = _cells[i];
             var c = Courses[course];
-            bool ring = c.IsRing(x, y);
+            // Le premier projet d'une pyramide lisse est recouvert avant d'avoir reçu son parement.
+            bool ring = c.IsRing(x, y) && (!Definition.Smooth || c.Stage == Stages.Count - 1);
             int mat = ring ? CasingMaterial : SpecialAt(x - OriginBX, y - OriginBY, c.Layer) ?? CoreMaterial;
             var m = Material(mat);
             store.BX[i] = x;
@@ -164,8 +204,16 @@ public sealed class MonumentPlan
             store.Holder[i] = -1;
             store.Slot[i] = -1;
         }
-        store.BuildIndex();
-        return store;
+    }
+
+    /// <summary>Assises de la forme finale qui partagent le retrait de celle-ci, bornes comprises.</summary>
+    public (int From, int To) StepAround(int layer)
+    {
+        var stage = Stages[^1];
+        int from = Math.Clamp(layer, 0, stage.Count - 1), to = from;
+        while (from > 0 && stage[from - 1].X0 == stage[to].X0) from--;
+        while (to + 1 < stage.Count && stage[to + 1].X0 == stage[from].X0) to++;
+        return (from, to);
     }
 
     private int? SpecialAt(int x, int y, int layer)

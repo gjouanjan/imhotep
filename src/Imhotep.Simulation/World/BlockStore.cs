@@ -32,30 +32,33 @@ public enum BlockSite : byte { None = 0, Quarry = 1, Quay = 2, Yard = 3, Site = 
 /// </summary>
 public sealed class BlockStore
 {
-    public readonly int Count;
+    public int Count { get; private set; }
     // Destination dans le monument.
-    public readonly short[] BX;
-    public readonly short[] BY;
-    public readonly short[] Layer;
+    public short[] BX { get; private set; }
+    public short[] BY { get; private set; }
+    public short[] Layer { get; private set; }
     /// <summary>Rang de l'assise dans l'ordre de pose (différent de Layer quand le monument est bâti en plusieurs projets).</summary>
-    public readonly short[] Course;
+    public short[] Course { get; private set; }
     // Caractéristiques individuelles.
-    public readonly byte[] Material;   // index dans le catalogue du monument
-    public readonly bool[] Casing;     // bloc de parement (anneau extérieur de l'assise)
-    public readonly byte[] Quality;    // 0–255 : qualité de taille, fixée par le carrier
-    public readonly float[] WeightTons;
+    public byte[] Material { get; private set; }   // index dans le catalogue du monument
+    public bool[] Casing { get; private set; }     // bloc de parement (anneau extérieur de l'assise)
+    public byte[] Quality { get; private set; }    // 0–255 : qualité de taille, fixée par le carrier
+    public float[] WeightTons { get; private set; }
     // État logistique.
-    public readonly BlockState[] State;
-    public readonly BlockSite[] Where;
+    public BlockState[] State { get; private set; }
+    public BlockSite[] Where { get; private set; }
     /// <summary>Emplacement occupé (carrière, quai ou entrepôt), -1 sinon.</summary>
-    public readonly short[] Slot;
+    public short[] Slot { get; private set; }
     /// <summary>Traîneau qui le transporte ou l'a réservé, ou ouvrier qui le travaille ; -1 sinon.</summary>
-    public readonly int[] Holder;
+    public int[] Holder { get; private set; }
     /// <summary>Avancement du travail en cours (taille, ajustement, finition), 0–1.</summary>
-    public readonly float[] Progress;
+    public float[] Progress { get; private set; }
 
     /// <summary>Position du bloc que les maçons poussent sur l'assise, en tuiles, et position au tick précédent.</summary>
-    public readonly float[] MX, MY, PrevMX, PrevMY;
+    public float[] MX { get; private set; }
+    public float[] MY { get; private set; }
+    public float[] PrevMX { get; private set; }
+    public float[] PrevMY { get; private set; }
 
     public int PlacedCount { get; private set; }
     public int FinishedCount { get; private set; }
@@ -73,6 +76,17 @@ public sealed class BlockStore
         MX = new float[count]; MY = new float[count]; PrevMX = new float[count]; PrevMY = new float[count];
         Array.Fill(Slot, (short)-1);
         Array.Fill(Holder, -1);
+    }
+
+    /// <summary>Le plan a changé : les blocs à partir de « from » sont oubliés, et leur nombre devient « count ».</summary>
+    internal void Resize(int from, int count)
+    {
+        T[] Cut<T>(T[] a) { var b = new T[count]; Array.Copy(a, b, from); return b; }
+        BX = Cut(BX); BY = Cut(BY); Layer = Cut(Layer); Course = Cut(Course);
+        Material = Cut(Material); Casing = Cut(Casing); Quality = Cut(Quality); WeightTons = Cut(WeightTons);
+        State = Cut(State); Where = Cut(Where); Slot = Cut(Slot); Holder = Cut(Holder); Progress = Cut(Progress);
+        MX = Cut(MX); MY = Cut(MY); PrevMX = Cut(PrevMX); PrevMY = Cut(PrevMY);
+        Count = count;
     }
 
     /// <summary>

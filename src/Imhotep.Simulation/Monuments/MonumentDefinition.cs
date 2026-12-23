@@ -38,6 +38,10 @@ public sealed class MonumentDefinition
     /// <summary>« lisse » : pyramide à faces planes, dont le parement est taillé en biais une fois le sommet posé. Absent : à gradins.</summary>
     [JsonPropertyName("forme"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Shape { get; set; }
     [JsonIgnore] public bool Smooth => Shape == "lisse";
+    /// <summary>Pyramide lisse dont la pente n'est pas de 52° : reculs exacts, et changement de pente en cours de chantier. Absent : un bloc toutes les deux assises.</summary>
+    [JsonPropertyName("faces"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FacesDef? Faces { get; set; }
+    /// <summary>Largeur de la carte, en tuiles, quand la rampe demande plus de place ; absente : celle du prototype.</summary>
+    [JsonPropertyName("largeur_carte"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? MapWidth { get; set; }
     /// <summary>Massif de roche naturelle laissé en place au centre, assise par assise à partir du sol.</summary>
     [JsonPropertyName("rocher"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<BaseDef>? Bedrock { get; set; }
     /// <summary>Effectifs au début du chantier ; absents : ceux du prototype.</summary>
@@ -238,6 +242,10 @@ public sealed class MonumentDefinition
         [JsonPropertyName("largeur")] public int Width { get; set; } = 4;
         /// <summary>Longueur horizontale, en blocs, pour monter d'une assise (3 = pente douce).</summary>
         [JsonPropertyName("pente")] public int Run { get; set; } = 3;
+        /// <summary>Hauteur, en assises, où la rampe frontale s'arrête : au-dessus, les pierres montent au levier. 0 : elle va jusqu'au sommet.</summary>
+        [JsonPropertyName("jusqu_a_assise"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int UntilCourse { get; set; }
+        /// <summary>Hauteur où finit la rampe frontale, quelle que soit la suite.</summary>
+        [JsonIgnore] public int FrontalLimit => Wrap?.StartCourse ?? (UntilCourse > 0 ? UntilCourse : int.MaxValue);
         /// <summary>Paniers de gravats pour élever une colonne de rampe d'une assise.</summary>
         [JsonPropertyName("paniers_par_assise")] public int LoadsPerCourse { get; set; } = 2;
         /// <summary>Paniers d'éclats que laisse au tas la taille d'un bloc de carrière.</summary>
@@ -365,6 +373,8 @@ public sealed class MonumentDefinition
         [JsonPropertyName("type")] public string Type { get; set; } = "assises";
         /// <summary>Pour le type « assises » : dernière assise (comptée à partir de 0) de la phase.</summary>
         [JsonPropertyName("jusqu_a_assise")] public int UntilCourse { get; set; }
+        /// <summary>Phase d'assises qui s'arrête au changement de pente : le jeu en déplace la fin si le joueur le retarde.</summary>
+        [JsonPropertyName("au_coude"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool AtBend { get; set; }
         /// <summary>Pour le type « terrain » : projet préparé, compté à partir de 0.</summary>
         [JsonPropertyName("projet"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Stage { get; set; }
         /// <summary>Connaissances à maîtriser pour bâtir cette phase (identifiants de data/connaissances.json).</summary>
@@ -390,6 +400,7 @@ public sealed class MonumentDefinition
         if (def is null) throw new MonumentDefinitionException(new[] { "Fichier vide." });
         if (def.Smooth && def.Steps.Count == 0)
             for (int s = 0; s < def.Base.Width / 2; s++) def.Steps.Add(new StepDef { Courses = 2, Setback = s == 0 ? 0 : 1 });
+        def.ArrangeFaces();
         var errors = def.Validate();
         if (errors.Count > 0) throw new MonumentDefinitionException(errors);
         return def;
@@ -418,6 +429,9 @@ public sealed class MonumentDefinition
             off += st.Setback;
             if (Base.Width - 2 * off < 2 || Base.Depth - 2 * off < 2) e.Add($"gradin {s + 1} : les retraits cumulés font disparaître l'emprise.");
         }
+        // Recul de la dernière assise que la rampe frontale dessert.
+        int rampOff = off;
+        if (Ramp.UntilCourse > 0 && Outline(0, 0, Base, Steps) is { Count: > 0 } outline) rampOff = outline[Math.Min(Ramp.UntilCourse, outline.Count - 1)].X0;
         ValidateProjects(e);
         ValidateSmooth(e);
         foreach (var (key, m) in Materials)
@@ -435,7 +449,7 @@ public sealed class MonumentDefinition
         {
             if (BlockMeters == null || Ramp.Wrap != null) e.Add("« rampe.choix » : demande « bloc_m » et une rampe frontale seule.");
             if (!ch.Runs.Contains(Ramp.Run) || ch.Runs.Any(r => r < 1)) e.Add("« rampe.choix.pentes » : au moins 1, « rampe.pente » comprise.");
-            if (!ch.Widths.Contains(Ramp.Width) || ch.Widths.Any(l => l < 2 || l % 2 != 0 || l > Base.Depth - 2 * off)) e.Add("« rampe.choix.largeurs » : nombres pairs qui tiennent sur le gradin sommital, « rampe.largeur » comprise.");
+            if (!ch.Widths.Contains(Ramp.Width) || ch.Widths.Any(l => l < 2 || l % 2 != 0 || l > Base.Depth - 2 * rampOff)) e.Add("« rampe.choix.largeurs » : nombres pairs qui tiennent sur le gradin sommital, « rampe.largeur » comprise.");
         }
         if (Phyles is { } ph && (ph.Resting is < 0 or > 2 || ph.Tiring < 0 || ph.Recovery <= 0 || ph.Worst is <= 0 or >= 1 || ph.Slowing is < 0 or > 1 || ph.RopeRisk < 0 || ph.Accident < 0))
             e.Add("« equipes » : 0 à 2 équipes au repos, fatigue maximale entre 0 et 1, réglages positifs.");
@@ -448,7 +462,7 @@ public sealed class MonumentDefinition
         if (Ramp.RubblePerBlock < 1) e.Add("« rampe.gravats_par_bloc » : au moins 1.");
         foreach (var s in Stones.Special ?? new())
             if (!Materials.ContainsKey(s.Material)) e.Add($"« pierres.particulieres » : matériau « {s.Material} » absent du catalogue.");
-        if (Ramp.Wrap == null && Ramp.Width > Base.Depth - 2 * off) e.Add("« rampe.largeur » : la rampe doit tenir dans la largeur du gradin sommital.");
+        if (Ramp.Wrap == null && Ramp.Width > Base.Depth - 2 * rampOff) e.Add("« rampe.largeur » : la rampe doit tenir dans la largeur du gradin sommital.");
         if (Techniques.SledgeCrew < 1 || Techniques.SledgeCrew > 60) e.Add("« techniques.equipage_traineau » : entre 1 et 60.");
         if (Reign is { } r) e.AddRange(r.Errors());
         if (Techniques.TonsPerHauler <= 0) e.Add("« techniques.tonnes_par_haleur » : doit être positif.");
@@ -476,6 +490,26 @@ public sealed class MonumentDefinition
     }
 
     /// <summary>Nombre d'assises à poser, tous projets confondus.</summary>
+    /// <summary>Gradins et phases d'une pyramide à pentes exactes, d'après la hauteur du coude. À refaire dès qu'elle change.</summary>
+    internal void ArrangeFaces()
+    {
+        if (Faces is not { } f || Base.Width < 2 || f.Steep < 1) return;
+        Steps.Clear();
+        for (int k = 0, last = 0; 2 * f.Inset(k) < Base.Width; k++)
+        {
+            int inset = f.Inset(k);
+            if (k == 0 || inset > last) Steps.Add(new StepDef { Courses = 0, Setback = inset - last });
+            Steps[^1].Courses++;
+            last = inset;
+        }
+        int before = CourseCount - Steps.Sum(s => s.Courses);
+        if (Phases.Find(p => p.AtBend) is { } steep) steep.UntilCourse = f.Bend > 0 ? before + f.Bend - 1 : CourseCount - 4;
+        if (Phases.FindLast(p => p.Type == "assises") is { } top) top.UntilCourse = CourseCount - 1;
+    }
+
+    /// <summary>La même définition, que l'on peut modifier sans toucher à l'original.</summary>
+    internal MonumentDefinition Copy() => FromJson(ToJson());
+
     [JsonIgnore]
     public int CourseCount => Steps.Sum(s => Math.Max(0, s.Courses)) + (Projects?.Sum(p => p.Steps.Sum(s => Math.Max(0, s.Courses))) ?? 0);
 
@@ -522,9 +556,18 @@ public sealed class MonumentDefinition
     private void ValidateSmooth(List<string> e)
     {
         if (Shape is not (null or "gradins" or "lisse")) e.Add($"« forme » : « {Shape} » inconnue (gradins ou lisse).");
-        if (Smooth && (Base.Width != Base.Depth || Steps.Count != Base.Width / 2 || Steps.Where((s, k) => s.Courses != 2 || s.Setback != (k == 0 ? 0 : 1)).Any()))
+        if (Faces is { } f)
+        {
+            if (!Smooth || Base.Width != Base.Depth) e.Add("« faces » : demande une forme lisse et une base carrée.");
+            if (f.Steep < 1 || f.Soft <= f.Steep || f.Soft > FacesDef.Unit) e.Add("« faces » : la seconde pente est plus douce que la première, et recule d'un bloc par assise au plus.");
+            if (f.Checks.Count == 0 || f.Checks[0] < 2 || f.Checks.Zip(f.Checks.Skip(1)).Any(p => p.First >= p.Second) || f.Checks.Any(c => c * f.Steep % 3 != 0 || c >= Steps.Sum(s => s.Courses))) e.Add("« faces.controles » : assises croissantes, sous le sommet.");
+            if (f.Bend != 0 && !f.Checks.Contains(f.Bend)) e.Add("« faces.coude_assise » : l'une des assises de « controles », ou 0.");
+            if (Ramp.UntilCourse <= 0 || Ramp.Wrap != null) e.Add("« faces » : demande une rampe frontale qui s'arrête avant le sommet (« rampe.jusqu_a_assise »).");
+            if (f.Risk is < 0 or > 1 || f.ShoredFactor is < 0 or > 1 || new[] { f.Tilt, f.Shoring }.Any(a => a.Length != 2 || a[0] is <= 0 or > 1 || a[1] <= 0)) e.Add("« faces » : risques entre 0 et 1, et pour chaque travail une part de l'assise puis des minutes par bloc.");
+        }
+        else if (Smooth && (Base.Width != Base.Depth || Steps.Count != Base.Width / 2 || Steps.Where((s, k) => s.Courses != 2 || s.Setback != (k == 0 ? 0 : 1)).Any()))
             e.Add("« forme » lisse : base carrée, et un recul d'un bloc toutes les deux assises jusqu'à la pointe.");
-        if (Smooth && Projects != null) e.Add("« forme » lisse : les projets successifs ne sont pas gérés.");
+        if (Smooth && Projects != null && Faces == null) e.Add("« forme » lisse : les projets successifs ne sont pas gérés.");
         for (int k = 0; k < Bedrock?.Count; k++)
         {
             var (b, under) = (Bedrock[k], k == 0 ? Base : Bedrock[k - 1]);

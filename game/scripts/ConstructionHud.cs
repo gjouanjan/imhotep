@@ -118,7 +118,7 @@ public partial class ConstructionHud : CanvasLayer
         int wide = fed ? 204 : 325, value = fed ? 104 : 130;
         var supply = SiteDock.Column(logistics, "Approvisionnement", wide);
         _quarry = SiteDock.Entry(supply, "logistique", fed ? "Carrière" : "Fronts de carrière", value);
-        _boat = SiteDock.Entry(supply, "boat_cargo_sail_e", fed ? "Bateau" : plan.Wrap != null ? "Bateau (Tourah, Assouan)" : "Bateau de Tourah", value);
+        _boat = SiteDock.Entry(supply, "boat_cargo_sail_e", fed ? "Bateau" : plan.Definition.Materials.Keys.Any(k => k.StartsWith("granit")) ? "Bateau (Tourah, Assouan)" : "Bateau de Tourah", value);
         _quay = SiteDock.Entry(supply, "calcaire", fed ? "Quai" : "Places au quai", value);
         if (_main.Sim.HasFlood)
         {

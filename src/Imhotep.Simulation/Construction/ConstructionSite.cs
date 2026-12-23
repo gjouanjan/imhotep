@@ -70,7 +70,7 @@ public sealed partial class ConstructionSite
     // ----- monument
     /// <summary>Hauteur posée (en assises) de chaque case bloc de l'emprise.</summary>
     public readonly short[] Height;
-    public readonly int[] PlacedPerCourse;
+    public int[] PlacedPerCourse { get; private set; }
     public int CurrentCourse { get; private set; }
     public bool AllPlaced => CurrentCourse >= Plan.Courses.Count;
 
@@ -95,9 +95,12 @@ public sealed partial class ConstructionSite
         foreach (var stage in plan.Stages)
             for (int h = 1; h <= plan.FrontalTop(stage[0].Stage); h++)
             {
-                int top = stage[h - 1].X0 - 1;
+                int top = stage[h - 1].X0 - 1, first = top;
+                // La place réservée ne dépend pas de la pente que le joueur choisira en route.
+                if (def.Faces is { } faces && stage == plan.Stages[^1])
+                    (first, top) = (plan.OriginBX + faces.RecessAt(h - 1, 0) / FacesDef.Unit - 1, plan.OriginBX + faces.RecessAt(h - 1, faces.Checks[0]) / FacesDef.Unit - 1);
                 RampMaxX = Math.Max(RampMaxX, top);
-                RampMinX = Math.Min(RampMinX, top - def.Ramp.LongestRun * h + 1);
+                RampMinX = Math.Min(RampMinX, first - def.Ramp.LongestRun * h + 1);
             }
         RampTop = new short[RampColumns];
         RampProgress = new byte[RampColumns];
@@ -149,6 +152,17 @@ public sealed partial class ConstructionSite
         LayBedrock();
         BoatX = PrevBoatX = BoatLaneX;
         BoatY = PrevBoatY = -3f;
+    }
+
+    /// <summary>La pente a changé au-dessus de l'assise en cours : l'avancement garde ce qui est posé, et la rampe son remblai.</summary>
+    internal void OnRearranged()
+    {
+        var placed = new int[Plan.Courses.Count];
+        Array.Copy(PlacedPerCourse, placed, Math.Min(placed.Length, PlacedPerCourse.Length));
+        PlacedPerCourse = placed;
+        for (int c = 0; c < RampColumns; c++)
+            if (RampTop[c] == RampBase[c] && RampProgress[c] == 0) RampTop[c] = RampBase[c] = (short)Plan.FinishedHeightAt(RampMinX + c, BandY0, RampStage);
+        RampVersion++;
     }
 
     private static int[] Filled(int n)
@@ -377,6 +391,14 @@ public sealed partial class ConstructionSite
     {
         int k = Math.Min(CurrentCourse, Plan.Courses.Count - 1);
         return (Plan.Courses[k].X0 + 0.5f) / 2f;
+    }
+
+    /// <summary>x (en tuiles) du bord de l'assise où s'arrêtent les attelages : au-dessus de la rampe, celle qu'elle atteint encore.</summary>
+    public float BerthEdgeX()
+    {
+        var c = Plan.Courses[Math.Min(CurrentCourse, Plan.Courses.Count - 1)];
+        if (Plan.Wrap is not { Columns.Count: 0 } || c.Layer <= Plan.FrontalTop(c.Stage)) return PlatformEdgeX();
+        return (Plan.Stages[c.Stage][Plan.FrontalTop(c.Stage)].X0 + 0.5f) / 2f;
     }
 
     public float EntryCenterX => EntryX + 0.5f;
