@@ -13,14 +13,14 @@ SORTIE = Path(__file__).resolve().parents[2] / "game/assets/tutoriel"
 TAILLE = (960, 540)
 # rendu, puis coin haut-gauche et largeur en fraction de la largeur de l'image (toujours du 16/9)
 CADRAGES = {
-    "role": ("rendu_menu_principal", 0.500, 0.090, 0.500),
+    "role": ("rendu_role_echelle_reelle", 0.012, 0.007, 0.976),
     "pierre": ("rendu_selection_bloc_parement", 0.300, 0.030, 0.700),
     "vivres": ("rendu_campement_ouvrier_saqqara", 0.080, 0.034, 0.780),
     "crue": ("rendu_evenement_saisonniers_crue", 0.140, 0.036, 0.670),
     "malfacon": ("rendu_alerte_effondrement_meidoum", 0.200, 0.055, 0.560),
     "savoirs": ("rendu_atelier_experimentation_lubrification", 0.212, 0.030, 0.630),
     "tombe": ("rendu_tombeau_toutankhamon_decoration", 0.200, 0.034, 0.790),
-    "travail": ("rendu_kheops_elevation_phase4", 0.140, 0.100, 0.700),
+    "travail": ("rendu_travail_echelle_reelle", 0.012, 0.007, 0.976),
 }
 # Métiers : figures détourées de la bible (decoupes/chr) et des sprites (sprites_generes/hd/chr).
 PLANCHE = "decoupes/chr/planche_ouvriers_metiers_actions/planche_ouvriers_metiers_actions_{}.png"

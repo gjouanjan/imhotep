@@ -6,7 +6,7 @@ namespace Imhotep.Game;
 
 /// <summary>
 /// Écran d'accueil : le rendu de référence, avec un vrai menu sur la stèle. Souris ou clavier (flèches, Entrée).
-/// Arguments (après « -- ») : --accueil image.png [--accueil-vue nouvelle|charger|reglages]
+/// Arguments (après « -- ») : --accueil image.png [--accueil-vue nouvelle|charger|reglages|guide:PAGE]
 /// --accueil-jouer (essai automatique : clique sur « Nouvelle partie », puis « Commencer » si la question est posée)
 /// --accueil-ouvrir kheops (essai automatique : « Continuer » sur ce chantier)
 /// </summary>
@@ -16,12 +16,12 @@ public partial class HomeScreen : Control
     // Le dessin est décrit sur une feuille de 1600 x 900.
     private static readonly Vector2 Sheet = new(1600, 900);
     private static readonly float[] Rows = { 491, 546, 600, 655, 709, 764 };
-    private const float RowLeft = 334, RowWidth = 298, RowHeight = 46, Halo = 16;
+    private const float RowLeft = 184, RowWidth = 298, RowHeight = 46, Halo = 16;
 
     /// <summary>Message à montrer à la prochaine ouverture de l'accueil (écran qui n'a pas pu s'ouvrir).</summary>
     public static string? Notice { get; set; }
 
-    private Texture2D _art = null!, _chosen = null!;
+    private Texture2D _art = null!, _edge = null!, _chosen = null!;
     private readonly List<(Button Button, string Hint)> _entries = new();
     private Label _hint = null!;
     private Button _guide = null!;
@@ -37,6 +37,7 @@ public partial class HomeScreen : Control
         SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         _art = GD.Load<Texture2D>("res://assets/habillage/accueil.jpg");
+        _edge = GD.Load<Texture2D>("res://assets/habillage/accueil_bord.jpg");
         _chosen = GD.Load<Texture2D>("res://assets/habillage/accueil_choix.png");
         var slots = CampaignSession.Slots;
         var current = slots.Current;
@@ -72,7 +73,7 @@ public partial class HomeScreen : Control
 
         var args = Main.ParseArgs(OS.GetCmdlineUserArgs());
         if (args.TryGetValue("accueil-vue", out var view))
-            Callable.From(() => { if (view == "nouvelle") NewGame(true); else if (view == "charger") LoadGame(); else ShowSettings(); }).CallDeferred();
+            Callable.From(() => { if (view == "nouvelle") NewGame(true); else if (view == "charger") LoadGame(); else if (view.StartsWith("guide:")) GuideScreen.Open(GetTree(), view[6..]); else ShowSettings(); }).CallDeferred();
         if (args.ContainsKey("accueil-jouer") && Notice == null) Callable.From(PressNewGame).CallDeferred();
         if (args.TryGetValue("accueil-ouvrir", out var site) && Notice == null) Callable.From(() => Continue(site)).CallDeferred();
         if (Notice is { } notice)
@@ -108,7 +109,7 @@ public partial class HomeScreen : Control
         float cover = Math.Max(Size.X / Sheet.X, Size.Y / Sheet.Y);
         _scale = Math.Min(cover, Size.Y / (Sheet.Y * 0.97f));
         var spare = Size - Sheet * _scale;
-        _origin = new Vector2(spare.X < 0 ? spare.X * 0.3f : spare.X / 2, spare.Y * 0.75f);
+        _origin = new Vector2(spare.X < 0 ? Math.Max(spare.X * 0.3f, -24 * _scale) : spare.X / 2, spare.Y * 0.75f);
         for (int k = 0; k < _entries.Count; k++)
         {
             var b = _entries[k].Button;
@@ -134,9 +135,11 @@ public partial class HomeScreen : Control
         {
             // Écran très large : le décor se prolonge en miroir de chaque côté, en s'assombrissant.
             var shown = Sheet * _scale;
-            foreach (float x in new[] { _origin.X - shown.X, _origin.X + shown.X }) DrawTextureRect(_art, new Rect2(x, _origin.Y, -shown.X, shown.Y), false);
+            float edgeWidth = shown.Y * _edge.GetWidth() / _edge.GetHeight(); // à gauche, le paysage seul : ni logo ni stèle dans le reflet
+            DrawTextureRect(_edge, new Rect2(_origin.X - edgeWidth, _origin.Y, -edgeWidth, shown.Y), false);
+            DrawTextureRect(_art, new Rect2(_origin.X + shown.X, _origin.Y, -shown.X, shown.Y), false);
             Color clear = new("140a04", 0), dark = new("140a04");
-            float fade = 150 * _scale; // le reflet du logo commence juste après
+            float fade = 150 * _scale; // un peu moins que la largeur de accueil_bord.jpg
             foreach (var (edge, way) in new[] { (_origin.X, -1), (_origin.X + shown.X, 1) })
             {
                 float end = edge + way * fade, far = edge + way * Math.Max(fade, _origin.X);
