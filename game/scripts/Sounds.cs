@@ -185,7 +185,7 @@ public partial class Sounds : Node
             case TombScene t: InTomb(t); break;
         }
         if (scene is not IMonumentScene site) return;
-        if (site.MonumentComplete && !_complete) { Announce("monument_acheve"); _music.Stop(); _musicAt = _time + 25; }
+        if (site.MonumentComplete && !_complete) { Announce("monument_acheve"); _music.Stop(); _musicAt = _time + 15; }
         _complete = site.MonumentComplete;
     }
 
