@@ -156,14 +156,14 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         var free = HudFrame.Free(window);
         float fit = Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y);
         Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
-        Camera.TargetZoom = Math.Min(fit, 1f);
+        Camera.TargetZoom = Math.Min(fit, Camera.Fitted(1));
         Camera.Position = b.GetCenter() + (window / 2 - free.GetCenter()) / Camera.TargetZoom;
     }
 
     public void FocusRoom(int room)
     {
         View.Select(room);
-        Camera.TargetZoom = Math.Max(Camera.TargetZoom, 0.45f);
+        Camera.TargetZoom = Math.Max(Camera.TargetZoom, Camera.Fitted(0.45f));
         Camera.Position = View.RoomCenter(room) + (GetViewportRect().Size / 2 - HudFrame.Free(GetViewportRect().Size).GetCenter()) / Camera.TargetZoom;
     }
 

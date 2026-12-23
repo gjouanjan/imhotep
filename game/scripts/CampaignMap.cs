@@ -172,6 +172,12 @@ public partial class CampaignMap : Node2D
         _mapMaterial.SetShaderParameter("papyrus", Picture("carte_papyrus.png"));
         _mapMaterial.SetShaderParameter("eau", Picture("carte_eau.png"));
         _mapMaterial.SetShaderParameter("eveil", _revealTexture);
+        // Le papyrus est posé sur une table de bois : vue en entier, la carte ne flotte pas dans le noir.
+        var under = new CanvasLayer { Name = "Table", Layer = -10 };
+        var table = new TextureRect { Texture = WoodStyle.Art("corps"), StretchMode = TextureRect.StretchModeEnum.Tile, Modulate = new Color(0.5f, 0.47f, 0.45f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        table.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        AddChild(under);
+        HudFrame.On(under).AddChild(table);
         AddChild(new Sprite2D { Name = "Carte", Texture = color, Centered = false, Material = _mapMaterial });
 
         _marks = new Node2D { Name = "Traits" };

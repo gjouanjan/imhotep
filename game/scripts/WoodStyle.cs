@@ -22,6 +22,8 @@ public static class WoodStyle
 
     public static Font Body => Sharp("Texte");
     public static Font Heading => Sharp("Titre");
+    public static Font Bold => Sharp("Gras");
+    public static Font Italic => Sharp("Italique");
 
     /// <summary>Capitales gravées du titre « IMHOTEP » de la barre du haut.</summary>
     public static Font Serif => _serif ??= SharpFile(GD.Load<FontFile>("res://fonts/Marcellus-Regular.ttf"));
@@ -35,11 +37,15 @@ public static class WoodStyle
         return file;
     }
 
+    /// <summary>Chemin d'une police nette dans une balise [font=…] ; elle existe dès que <see cref="Heading"/> ou une autre a servi.</summary>
+    public static string SharpPath(string name) => $"res://fonts/nette/{name}.tres";
+
     private static Font Sharp(string name)
     {
         if (Fonts.TryGetValue(name, out var known)) return known;
         var font = (FontVariation)GD.Load<FontVariation>($"res://fonts/{name}.tres").Duplicate();
         font.BaseFont = SharpFile((FontFile)font.BaseFont);
+        font.TakeOverPath(SharpPath(name)); // les textes enrichis demandent leurs polices par un chemin
         return Fonts[name] = font;
     }
 

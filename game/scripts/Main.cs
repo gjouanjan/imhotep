@@ -107,7 +107,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         AddChild(Camera);
         // On ouvre sur le monument, au milieu de ce que les panneaux laissent voir.
         var window = GetViewportRect().Size;
-        Camera.TargetZoom = 0.45f;
+        Camera.TargetZoom = Camera.Fitted(0.45f);
         Camera.Position = MonumentCenter.Lerp(Iso.ToScreen(Sim.Site.EntryX, Sim.Site.EntryY), 0.08f) + (window / 2 - HudFrame.Free(window).GetCenter()) / Camera.TargetZoom;
         bool free = bench || args.ContainsKey("libre"); // « --libre » : caméra sans cadre, pour les captures
         Camera.Frame = () => free || _underground || Cutaway is { View: not SiteView.Outside } or { Moving: true } ? null : _frame;

@@ -17,10 +17,10 @@ public static class KnowledgeTheme
     public static readonly Color NightLight = new("1d5a60");
     public static readonly Color Alert = new("a63322");
 
-    public static Font TitleFont => WoodStyle.Plain("Titre");
-    public static Font BodyFont => WoodStyle.Plain("Texte");
-    public static Font BoldFont => WoodStyle.Plain("Gras");
-    public static Font ItalicFont => GD.Load<Font>("res://fonts/Italique.tres");
+    public static Font TitleFont => WoodStyle.Heading;
+    public static Font BodyFont => WoodStyle.Body;
+    public static Font BoldFont => WoodStyle.Bold;
+    public static Font ItalicFont => WoodStyle.Italic;
 
     public static Color CertaintyColor(string certainty) => certainty switch
     {
@@ -108,7 +108,12 @@ public static class KnowledgeTheme
     }
 
     public static string Esc(string s) => s.Replace("[", "[lb]");
-    public static string Heading(string s) => $"[font=res://fonts/Titre.tres][font_size=26][color=#{GoldDark.ToHtml(false)}]{Esc(s)}[/color][/font_size][/font]";
+    /// <summary>Balise de la police des titres, à refermer par [/font].</summary>
+    public static string TitleTag
+    {
+        get { _ = TitleFont; return $"[font={WoodStyle.SharpPath("Titre")}]"; }
+    }
+    public static string Heading(string s) => $"{TitleTag}[font_size=26][color=#{GoldDark.ToHtml(false)}]{Esc(s)}[/color][/font_size][/font]";
 }
 
 /// <summary>Bandeau turquoise sombre semé d'étoiles à cinq branches, comme les plafonds des tombes royales.</summary>

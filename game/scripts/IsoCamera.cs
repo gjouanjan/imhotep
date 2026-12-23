@@ -21,6 +21,28 @@ public partial class IsoCamera : Camera2D
     public float TargetZoom = 0.5f;
     public bool UserControl = true;
     private bool _dragging;
+    private float _scale = 1;
+
+    /// <summary>Un zoom choisi pour une fenêtre de 1600 × 900, à l'échelle de celle-ci : on voit la même étendue sur tous les écrans.</summary>
+    public float Fitted(float zoom) => zoom * HudFrame.Factor(GetViewportRect().Size);
+
+    public override void _EnterTree()
+    {
+        _scale = HudFrame.Factor(GetViewportRect().Size);
+        GetViewport().SizeChanged += Follow;
+    }
+
+    public override void _ExitTree() => GetViewport().SizeChanged -= Follow;
+
+    /// <summary>La fenêtre change de taille, ou passe en plein écran : le cadrage reste le même, au lieu de découvrir tout le désert.</summary>
+    private void Follow()
+    {
+        float scale = HudFrame.Factor(GetViewportRect().Size), ratio = scale / _scale;
+        _scale = scale;
+        TargetZoom *= ratio;
+        Zoom *= ratio;
+        if (Farthest < MinZoom) Farthest *= ratio; // recul propre à une grande tombe
+    }
 
     /// <summary>Partie du monde où la vue doit rester, pour garder les yeux sur le monument ; null quand la caméra est libre (coupe, tombes, mesures).</summary>
     public Func<Rect2?> Frame = () => null;

@@ -8,7 +8,6 @@ public static class GameSettings
     private const string FilePath = "user://reglages.cfg";
     public static readonly (string Name, float Factor)[] CameraSpeeds = { ("Lente", 0.6f), ("Normale", 1f), ("Rapide", 1.7f) };
 
-    public static bool Fullscreen { get; private set; }
     public static int CameraSpeed { get; private set; } = 1;
     /// <summary>Imhotep guide le joueur : visites, conseils et premiers objectifs.</summary>
     public static bool Tips { get; private set; } = true;
@@ -18,17 +17,16 @@ public static class GameSettings
     public static void Load()
     {
         var f = new ConfigFile();
-        if (f.Load(FilePath) != Error.Ok) return;
-        CameraSpeed = Math.Clamp(f.GetValue("camera", "vitesse", 1).AsInt32(), 0, CameraSpeeds.Length - 1);
-        Tips = f.GetValue("aide", "tutoriel", true).AsBool();
-        if (f.GetValue("affichage", "plein_ecran", false).AsBool()) SetFullscreen(true, save: false);
-    }
-
-    public static void SetFullscreen(bool on, bool save = true)
-    {
-        Fullscreen = on;
-        DisplayServer.WindowSetMode(on ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
-        if (save) Save();
+        bool full = false, maximized = false;
+        if (f.Load(FilePath) == Error.Ok)
+        {
+            CameraSpeed = Math.Clamp(f.GetValue("camera", "vitesse", 1).AsInt32(), 0, CameraSpeeds.Length - 1);
+            Tips = f.GetValue("aide", "tutoriel", true).AsBool();
+            full = f.GetValue("affichage", "plein_ecran", false).AsBool();
+            maximized = f.GetValue("affichage", "agrandie", false).AsBool();
+        }
+        GameWindow.Start(full, maximized);
+        GameWindow.Changed += Save; // la touche F11 et la case des réglages se retiennent de la même façon
     }
 
     /// <summary>Rallumé, le tutoriel reprend depuis le début.</summary>
@@ -44,7 +42,8 @@ public static class GameSettings
     private static void Save()
     {
         var f = new ConfigFile();
-        f.SetValue("affichage", "plein_ecran", Fullscreen);
+        f.SetValue("affichage", "plein_ecran", GameWindow.Fullscreen);
+        f.SetValue("affichage", "agrandie", GameWindow.Maximized);
         f.SetValue("camera", "vitesse", CameraSpeed);
         f.SetValue("aide", "tutoriel", Tips);
         f.Save(FilePath);
@@ -53,9 +52,12 @@ public static class GameSettings
     /// <summary>Remplit un panneau de réglages (accueil et menu d'un chantier) ; renvoie le premier contrôle.</summary>
     public static Control Fill(VBoxContainer box)
     {
-        var full = new CheckBox { Text = "Plein écran", ButtonPressed = Fullscreen };
+        var full = new CheckBox { Text = "Plein écran (F11)", ButtonPressed = GameWindow.Fullscreen };
         full.AddThemeFontSizeOverride("font_size", 21);
-        full.Toggled += on => SetFullscreen(on);
+        full.Toggled += GameWindow.SetFullscreen;
+        void Follow() => full.SetPressedNoSignal(GameWindow.Fullscreen);
+        full.TreeEntered += () => GameWindow.Changed += Follow;
+        full.TreeExiting += () => GameWindow.Changed -= Follow;
         box.AddChild(full);
         var tips = new CheckBox { Text = "Tutoriel et conseils d'Imhotep", ButtonPressed = Tips, TooltipText = "Cocher de nouveau cette case remontre tout depuis le début, à la prochaine carte ou au prochain chantier." };
         tips.AddThemeFontSizeOverride("font_size", 21);
@@ -87,6 +89,7 @@ public static class GameSettings
         {
             ("ZQSD ou flèches", "Déplacer la vue"), ("Molette", "Zoomer"), ("Clic milieu", "Faire glisser la vue du chantier"), ("Espace, 1, 2, 3…", "Pause et vitesses"),
             ("Tab et C", "Changer de vue, ouvrir la pyramide"), ("K, T, P", "Savoir-faire, atelier, panthéon"), ("M", "Carte d'Égypte"), ("F5 et F9", "Sauvegarde rapide, chargement"), ("Échap", "Menu du chantier"), ("H", "Guide du bâtisseur"),
+            ("F11", "Plein écran ou fenêtre"),
         })
         {
             var l = new Label { Text = key };
