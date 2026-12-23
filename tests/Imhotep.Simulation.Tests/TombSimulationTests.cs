@@ -30,8 +30,10 @@ public class TombSimulationTests
         for (int k = 0; k < sim.Stage.Length; k++) Assert.Equal(sim.TargetOf(sim.Plan.Cells[k].Room), sim.Stage[k]);
         // Toute la roche abattue est passée par le tas de déblais.
         int expected = sim.Plan.Cells.Sum(c => Math.Max(1, (int)Math.Round(c.Height / 2.2f, MidpointRounding.AwayFromZero)));
+        // Dans une salle à colonnes, la terre des tranchées ressert aussitôt : il ne sort que celle qui a porté les pierres, et les gravats d'une colonne reprise.
+        if (sim.IsHall) expected = sim.ColumnFell ? 15 : 0;
         // Un temple y ajoute les éclats de sa façade ; l'allée devant sa porte est taillée avec elle.
-        if (sim.IsTemple) expected += 3 * (sim.Bands * sim.Front!.Height - bare) - (sim.IsStatue ? 0 : sim.Plan.RoomCells[0].Count);
+        if (sim.IsTemple) expected += 3 * (sim.Bands * sim.Front!.Height - bare) - (sim.IsStatue || sim.IsHall ? 0 : sim.Plan.RoomCells[0].Count);
         Assert.Equal(expected, sim.DumpedBaskets);
     }
 

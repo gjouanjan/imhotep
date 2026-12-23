@@ -4,7 +4,7 @@
   "format": 1,
   "genre": "excavation",
   "id": "karnak_hypostyle",
-  "numero": "Karnak",
+  "numero": "Thèbes",
   "nom": "Grande salle hypostyle de Karnak",
   "occupant": "Séthi Ier",
   "periode": "XIXe dynastie, vers 1290 av. J.-C.",
@@ -19,7 +19,7 @@
   ],
   "cap_depart": 270,
   "angles_reels": false,
-  "aire_reelle_m2": 5400,
+
   // Seize rangées de deux « colonnes » de façade chacune, vingt-quatre rangs d'un mètre. Durées : réglages de jeu, mesurés sur des chantiers complets.
   "facade": { "largeur": 32, "hauteur": 24, "parvis": 14, "demi_parvis": 60, "abattre_s": 44, "sculpter_s": 190, "peindre_s": 75,
     "salle": {

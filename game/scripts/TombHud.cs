@@ -74,7 +74,7 @@ public partial class TombHud : CanvasLayer
         foreach (var r in new[] { Role.Digger, Role.RubblePorter, Role.WallDresser }) AddCrew(teams, r, false);
         var work = SiteDock.Column(build, "Avancement", 208);
         _dug = SiteDock.Entry(work, "construction", hall ? "Sol ouvert" : statue ? "Temple creusé" : temple ? "Salles creusées" : "Roche ôtée", 70);
-        _baskets = SiteDock.Entry(work, "tool_basket", "Paniers sortis", 70);
+        _baskets = SiteDock.Entry(work, "tool_basket", hall ? "Paniers portés" : "Paniers sortis", 70);
         _delivery = SiteDock.Entry(work, "ane_pack_walk_e_0", "Livraison", 70);
 
         var places = _dock.Page("salles");
@@ -237,7 +237,7 @@ public partial class TombHud : CanvasLayer
                 }
         }
         _dug.Text = $"{Sim.DugCells} m²";
-        _baskets.Text = Sim.DumpedBaskets.ToString();
+        _baskets.Text = (Sim.EarthBaskets + Sim.DumpedBaskets).ToString();
         _delivery.Text = $"{Math.Max(0, Sim.DeliveryTimer):F0} s";
         _dock.SetChallenge(Sim.Blockers(), phase.Name, _scene.Message.Length > 0 ? _scene.Message : phase.Description);
         // La durée n'est connue que si l'on a vu le chantier s'achever, pas si l'on revisite une tombe finie.

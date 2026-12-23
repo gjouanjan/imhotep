@@ -639,6 +639,15 @@ public partial class HallView : Node2D
         {
             var points = new[] { a, b, c, d };
             if (Math.Abs((b - a).Cross(c - a)) + Math.Abs((c - a).Cross(d - a)) < 40) return;
+            // Une pente vue par la tranche croise ses propres bords : deux triangles, sinon Godot refuse le dessin.
+            float turn = Mathf.Sign((b - a).Cross(c - b));
+            if (turn != Mathf.Sign((c - b).Cross(d - c)) || turn != Mathf.Sign((d - c).Cross(a - d)) || turn != Mathf.Sign((a - d).Cross(b - a)))
+            {
+                foreach (var t in new[] { new[] { 0, 1, 2 }, new[] { 0, 2, 3 } })
+                    if (Math.Abs((points[t[1]] - points[t[0]]).Cross(points[t[2]] - points[t[0]])) > 30)
+                        DrawPolygon(t.Select(k => points[k]).ToArray(), t.Select(k => tones[k]).ToArray(), grain == null ? null : t.Select(k => points[k] / new Vector2(512, 256)).ToArray(), grain);
+                return;
+            }
             if (grain == null) DrawPolygon(points, tones); else DrawPolygon(points, tones, points.Select(p => p / new Vector2(512, 256)).ToArray(), grain);
         }
 

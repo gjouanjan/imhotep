@@ -255,7 +255,11 @@ public static class TombArt
     /// Sol de la bible graphique (rang de sols.png), en nappe de 512 × 256 pixels répétable : les quatre variantes y
     /// alternent par losange. « Contraste » adoucit le grain d'une pierre dressée.
     /// </summary>
-    public static ImageTexture Ground(int row, float contrast = 1f)
+    public static ImageTexture Ground(int row, float contrast = 1f) => Grounds.TryGetValue((row, contrast), out var known) ? known : Grounds[(row, contrast)] = MakeGround(row, contrast);
+    /// <summary>Gardés : une texture employée dans un _Draw et oubliée aussitôt est effacée par le ramasse-miettes, et le dessin devient blanc.</summary>
+    private static readonly Dictionary<(int, float), ImageTexture> Grounds = new();
+
+    private static ImageTexture MakeGround(int row, float contrast)
     {
         var sheet = GD.Load<Texture2D>("res://assets/sprites/sols.png").GetImage();
         const int w = 512, h = 256;

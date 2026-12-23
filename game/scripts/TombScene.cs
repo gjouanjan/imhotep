@@ -313,7 +313,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     }
 
     /// <summary>Hors de la vue du plateau, la caméra reste autour du Sphinx et de son temple.</summary>
-    private Rect2? Around() => View.Hall is { } h ? Finishing ? null : h.Site().Grow(4200) : View.Statue is not { } s || Finishing ? null : _plateau ? s.Plateau().Grow(70000) : s.Site().Grow(1500);
+    private Rect2? Around() => View.Hall is { } h ? Finishing ? null : h.Site().Grow(2200) : View.Statue is not { } s || Finishing ? null : _plateau ? s.Plateau().Grow(70000) : s.Site().Grow(1500);
     private bool Finishing => _finale is { Playing: true };
 
     /// <summary>Position et zoom qui montrent tout l'ouvrage ; pour la fin du Sphinx, avec les pyramides derrière lui.</summary>
@@ -325,7 +325,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         var window = GetViewportRect().Size;
         var free = HudFrame.Free(window);
         float fit = Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y);
-        if (View.Hall != null) (Camera.Frame, Camera.Widest) = (Around, 21500);
+        if (View.Hall != null) (Camera.Frame, Camera.Widest) = (Around, 20000);
         if (View.Statue != null) (Camera.Frame, Camera.Widest) = (Around, _plateau ? 200000 : 15500);
         Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
         float zoom = Math.Min(fit, Camera.Fitted(1));

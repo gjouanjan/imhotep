@@ -34,8 +34,10 @@ jobs:
             filtre: FullyQualifiedName~.KhephrenTests.
           - lot: mykerinos
             filtre: FullyQualifiedName~.MykerinosTests.
+          - lot: karnak
+            filtre: FullyQualifiedName~.KarnakTests.
           - lot: reste
-            filtre: FullyQualifiedName!~.PhyleTests.&FullyQualifiedName!~.RampDecisionTests.&FullyQualifiedName!~.KheopsTests.&FullyQualifiedName!~.RhomboidaleTests.&FullyQualifiedName!~.PyramideRougeTests.&FullyQualifiedName!~.KhephrenTests.&FullyQualifiedName!~.MykerinosTests.
+            filtre: FullyQualifiedName!~.PhyleTests.&FullyQualifiedName!~.RampDecisionTests.&FullyQualifiedName!~.KheopsTests.&FullyQualifiedName!~.RhomboidaleTests.&FullyQualifiedName!~.PyramideRougeTests.&FullyQualifiedName!~.KhephrenTests.&FullyQualifiedName!~.MykerinosTests.&FullyQualifiedName!~.KarnakTests.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

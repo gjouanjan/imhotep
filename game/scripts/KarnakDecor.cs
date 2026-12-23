@@ -120,6 +120,7 @@ public partial class KarnakDecor : Node2D
         {
             float x = 60 + Roll(k, 21) * 74, y = -190 + Roll(k, 22) * 112;
             if (x is > 66 and < 128 && y is > -186 and < -108) continue; // le lac
+            if (x is > 55 and < 124 && y is > -103 and < -75) continue; // les magasins
             Still(k % 3 == 0 ? $"tamarisk_f0{1 + k % 3}" : $"palm_{(k % 2 == 0 ? "large" : "medium")}_f0{1 + k % 3}", x, y, k % 2 == 0);
         }
         for (int k = 0; k < 46; k++)
@@ -194,9 +195,10 @@ public partial class KarnakDecor : Node2D
                     {
                         float a = (i + 0.5f) * Mathf.Tau / n, light = 0.92f + 0.2f * (-0.6f * Mathf.Cos(a) + 0.55f * Mathf.Sin(a)) * rings[j];
                         var c = HallView.Earth.Lightened(0.1f) * new Color(light, light, light);
-                        var points = new[] { Ring(i, rings[j]), Ring(i + 1, rings[j]), Ring(i + 1, rings[j + 1]), Ring(i, rings[j + 1]) };
-                        if (Math.Abs((points[1] - points[0]).Cross(points[2] - points[0])) < 30) continue;
-                        DrawPolygon(points, new[] { c, c, c, c }, points.Select(p => p / new Vector2(512, 256)).ToArray(), grain);
+                        Vector2 a0 = Ring(i, rings[j]), a1 = Ring(i + 1, rings[j]), b1 = Ring(i + 1, rings[j + 1]), b0 = Ring(i, rings[j + 1]);
+                        // Deux triangles : vu de biais, un quadrilatère du bord peut se croiser, et Godot le refuse.
+                        foreach (var points in new[] { new[] { a0, a1, b1 }, new[] { a0, b1, b0 } })
+                            if (Math.Abs((points[1] - points[0]).Cross(points[2] - points[0])) > 30) DrawPolygon(points, new[] { c, c, c }, points.Select(p => p / new Vector2(512, 256)).ToArray(), grain);
                     }
             }
         }
@@ -243,11 +245,33 @@ public partial class KarnakDecor : Node2D
             }
         }
 
+        /// <summary>Un magasin de brique crue sous sa voûte, comme on en voit encore derrière le Ramesséum.</summary>
+        private void Storeroom(float x, float y, float wide, float deep)
+        {
+            const float Spring = 2.4f, Rise = 2.6f;
+            const int Parts = 10;
+            var mud = new Color("d2ad79");
+            Masonry.Prism(this, Masonry.Box(x, y, wide, deep), 0, Spring, mud, TombArt.Ground(3, 0.45f), 4);
+            (float X, float Z) Arc(int k) => (x + wide / 2 - wide / 2 * MathF.Cos(MathF.PI * k / Parts), Spring + Rise * MathF.Sin(MathF.PI * k / Parts));
+            for (int k = 0; k < Parts; k++)
+            {
+                var (a, b) = (Arc(k), Arc(k + 1));
+                float light = 0.74f + 0.36f * MathF.Sin(MathF.PI * MathF.Max(0, 1 - (k + 0.5f) / Parts * 0.92f)) * (k < Parts * 0.6f ? 1 : 0.72f);
+                DrawColoredPolygon(new[] { HallView.P(a.X, y, a.Z), HallView.P(b.X, y, b.Z), HallView.P(b.X, y + deep, b.Z), HallView.P(a.X, y + deep, a.Z) }, new Color(mud.R * light, mud.G * light * 0.99f, mud.B * light * 0.95f));
+            }
+            var front = Enumerable.Range(0, Parts + 1).Select(k => HallView.P(Arc(k).X, y + deep, Arc(k).Z)).ToArray();
+            DrawColoredPolygon(front, mud.Darkened(0.06f));
+            DrawPolyline(front, new Color("6e4d2c", 0.7f), 4);
+            for (int k = 1; k < 7; k++) DrawPolyline(Enumerable.Range(0, Parts + 1).Select(p => HallView.P(Arc(p).X, y + deep * k / 7, Arc(p).Z)).ToArray(), new Color("6e4d2c", 0.16f), 4);
+            float door = x + wide / 2 - 0.6f;
+            DrawColoredPolygon(new[] { HallView.P(door, y + deep, 0), HallView.P(door + 1.2f, y + deep, 0), HallView.P(door + 1.2f, y + deep, 2.1f), HallView.P(door, y + deep, 2.1f) }, new Color("3a2618"));
+        }
+
         public override void _Draw()
         {
             // Mur d'enceinte de brique crue, à l'est puis au nord et au sud.
-            Box(-94, -262, 232, 7, 9, Masonry.Mud.Lightened(0.15f), 0.5f);
-            for (float y = -255; y < 30; y += 19) Box(-94, y, 7, 19, 9 + (int)((y + 255) / 19) % 2 * 0.6f, Masonry.Mud.Lightened(0.15f), 0.3f);
+            Box(-94, -262, 232, 7, 9, new Color("dcb680"), 0.5f);
+            for (float y = -255; y < 30; y += 19) Box(-94, y, 7, 19, 9 + (int)((y + 255) / 19) % 2 * 0.6f, new Color("dcb680"), 0.3f);
             // Salle des fêtes de Thoutmosis III et cour du Moyen Empire.
             Box(-39, -240, 78, 40, 9, HallView.Wall0); Cornice(-39, -200, 78, 9);
             Box(-16, -240, 32, 40, 12, HallView.Wall0); Cornice(-16, -200, 32, 12);
@@ -270,7 +294,7 @@ public partial class KarnakDecor : Node2D
                 DrawLine(HallView.P(x, y, -1.3f), HallView.P(x + 3, y + 0.2f, -1.3f), new Color("bfe0d6", 0.4f), 5);
             }
             // Magasins du temple, au sud des pylônes.
-            for (int k = 0; k < 6; k++) Box(58 + k * 11.5f, -100, 10, 22, 4.5f, Masonry.Mud.Lightened(0.12f), 0.2f);
+            for (int k = 0; k < 6; k++) Storeroom(58 + k * 10.4f, -100, 9.6f, 22);
         }
     }
 }

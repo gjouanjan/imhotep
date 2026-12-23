@@ -3,7 +3,7 @@ namespace Imhotep.Simulation.Excavation;
 /// <summary>
 /// Plan de la grande salle hypostyle de Karnak, en mètres depuis le milieu de sa porte ouest : x du nord au sud, y vers l'ouest (la salle
 /// va de 0 à -52). Seize rangées de colonnes, donc cent trente-quatre fûts : le compte, les hauteurs et les emprises sont publiés ; les
-/// entraxes sont ramenés à un pas régulier. Les mêmes nombres servent aux images (outils/karnak/plan.py).
+/// entraxes sont ramenés à un pas régulier. Les mêmes nombres servent aux images (outils/karnak/formes.py).
 /// </summary>
 public static class HallShape
 {

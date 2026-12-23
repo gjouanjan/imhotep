@@ -37,6 +37,13 @@ public class TombDecisionTests
                 Assert.All(i.Orders.Where(o => o.Look is "barbe" or "habille"), o => Assert.True(o.HaltSeconds > 0 && o.Slowness > 1f, o.Name));
                 continue;
             }
+            if (def.Facade?.Hall != null && i.Orders.All(o => o.Risk == 0))
+            {
+                // Le décor d'une salle à colonnes : la hâte se voit sur la pierre, ou bien le soin coûte du temps.
+                Assert.Contains(i.Orders, o => o.Fault != null);
+                Assert.All(i.Orders.Where(o => o.Fault != null), o => Assert.True(o.HaltSeconds == 0 && o.Slowness <= 1f, o.Name));
+                continue;
+            }
             Assert.True(i.Orders.Count >= 3);
             if (i.Decor)
             {

@@ -12,6 +12,6 @@
     { "id": "couleurs", "nom": "Toutes les couleurs", "texte": "Aucune salle en dessin, aucun défaut sur les murs.", "regle": "en_couleurs", "pour": ["tombe"] },
     // Dans KV62, si petite, laisser le décor en dessin ne fait pas gagner une année : le serment y serait intenable.
     { "id": "avance", "nom": "Devancer le roi", "texte": "Finir au plus tard en l'an {0}.", "regle": "avance", "pour": ["pyramide", "tombe"],
-      "seuils": { "rhomboidale": 1, "pyramide_rouge": 1, "kheops": 1, "khephren": 1, "mykerinos": 1, "kv20": 1, "kv34": 1, "kv35": 1, "wv22": 1, "kv57": 1, "kv17": 1, "kv7": 1, "kv11": 1, "kv9": 1, "abou_simbel": 1, "sphinx": 1 } }
+      "seuils": { "rhomboidale": 1, "pyramide_rouge": 1, "kheops": 1, "khephren": 1, "mykerinos": 1, "kv20": 1, "kv34": 1, "kv35": 1, "wv22": 1, "kv57": 1, "kv17": 1, "kv7": 1, "kv11": 1, "kv9": 1, "abou_simbel": 1, "sphinx": 1, "karnak_hypostyle": 1 } }
   ]
 }
