@@ -10,11 +10,12 @@ namespace Imhotep.Game;
 public sealed partial class TombDecor
 {
     private readonly TombSimulation _sim;
-    private readonly Node2D _entities;
+    private readonly Node2D _entities, _inside;
     private readonly List<Sprite2D> _heap = new();
     private readonly List<(Sprite2D sprite, SpriteCell[] frames, float fps, float lift)> _loops = new();
     private readonly List<(int x, int y)> _taken = new();
     private readonly Sprite2D _coffin;
+    private readonly TempleShore? _shore;
     private int _heapLevel = -1;
     private readonly List<Sprite2D> _donkeys = new();
     private readonly Clip _walk = SpriteBank.Clip("ane_pack_walk");
@@ -27,13 +28,21 @@ public sealed partial class TombDecor
     private bool _furnished, _coffinFlip;
     private float _time;
 
-    public TombDecor(TombSimulation sim, Node2D entities)
+    public TombDecor(TombSimulation sim, Node2D entities, Node2D inside)
     {
+        _inside = inside;
         _sim = sim;
         _entities = entities;
         Apron();
+        if (sim.IsTemple)
+        {
+            var (x, y) = sim.Plan.FacadeAt;
+            entities.AddChild(_shore = new TempleShore { Name = "Bord du Nil" });
+            _shore.Init(new Vector2(x, y), entities);
+        }
         _coffin = SpriteBank.NewSprite();
-        _coffin.Scale *= Size("tresor_sarcophage");
+        if (sim.IsTemple) _coffin.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
+        else _coffin.Scale *= Size("tresor_sarcophage");
         _coffin.Visible = false;
         entities.AddChild(_coffin);
     }
@@ -61,7 +70,7 @@ public sealed partial class TombDecor
         var s = SpriteBank.NewSprite();
         s.Scale *= Size(name);
         Pose(s, name, x, y, depth, flip);
-        _entities.AddChild(s);
+        (_furnished ? _inside : _entities).AddChild(s);
         return s;
     }
 
@@ -98,6 +107,7 @@ public sealed partial class TombDecor
         // La caravane du grain vient du bord du parvis le plus proche du dépôt, sans croiser l'entrée ni les déblais.
         var rim = plan.Apron.Select(Center).Where(p => p.DistanceTo(store) > 3f).OrderByDescending(p => p.DistanceTo(gate) + p.DistanceTo(dump) - p.DistanceTo(store)).ToList();
         (_from, _to) = (rim.Count > 0 ? rim[0] : store, store + new Vector2(0.4f, 0.2f));
+        if (_sim.IsTemple) _from = new Vector2(store.X - 4, plan.FacadeAt.Y + 43); // les vivres arrivent par le fleuve
         for (int k = 0; k < 3; k++) { var a = Place("ane_pack_walk_e_0", _from.X, _from.Y); a.Visible = false; _donkeys.Add(a); }
 
         // Le reste du parvis, hors des chemins qui relient l'entrée, le dépôt et les déblais.
@@ -117,7 +127,7 @@ public sealed partial class TombDecor
         foreach (float side in new[] { -1f, 1f })
             if (plan.Apron.Select(Center).Where(p => p.DistanceTo(gate) is > 1.6f and < 3.2f && (p.X - gate.X) * side > 0.4f && Path(p, gate, dump) > 0.7f && Path(p, gate, store) > 0.7f).OrderBy(p => p.DistanceTo(gate)).Cast<Vector2?>().FirstOrDefault() is { } post)
                 Place("garde_stand_s_0", post.X, post.Y);
-        Animate("contremaitre_order_se", gate.X + (dump.X > store.X ? 1.6f : -1.6f) * 0.8f, gate.Y - 1.9f, 3f);
+        Animate("contremaitre_order_se", gate.X + (dump.X > store.X ? 1.6f : -1.6f) * 0.8f, gate.Y + (_sim.IsTemple ? 3.2f : -1.9f), 3f);
         Deposits(gate, free, c => Center(c));
         foreach (int c in free)
         {
@@ -201,6 +211,8 @@ public sealed partial class TombDecor
             string type = _sim.Config.Tomb.Rooms[r].Type;
             var (items, share) = type switch
             {
+                "annexe" when _sim.IsTemple => (new[] { "tresor_vase", "tresor_coffrets", "tresor_jarre", "stock_beer_1x1_lvl2", "tresor_vase" }, 4),
+                _ when _sim.IsTemple => (Array.Empty<string>(), 1),
                 "chambre_funeraire" => (new[] { "tresor_naos", "tresor_anubis", "tresor_coffres", "tresor_vase", "tresor_lit", "tresor_malle" }, 9),
                 "annexe" => (new[] { "tresor_coffrets", "tresor_vase", "tresor_malle", "tresor_lit", "tresor_jarre", "tresor_coffres", "stock_beer_1x1_lvl2" }, 4),
                 "salle" => (new[] { "tresor_malle", "tresor_vase", "tresor_coffres", "tresor_lit", "tresor_jarre" }, 9),
@@ -236,6 +248,7 @@ public sealed partial class TombDecor
     public void Refresh(double delta, float alpha)
     {
         ShowDeposits();
+        _shore?.Refresh((float)delta * Math.Min(_sim.Speed, 3));
         _time += (float)delta * Math.Min(_sim.Speed, 3);
         for (int i = 0; i < _loops.Count; i++)
         {
@@ -299,6 +312,10 @@ public sealed partial class TombDecor
         var (x, y) = _sim.ProcessionPoint(pos);
         var (nx, ny) = _sim.ProcessionPoint(pos - 0.5f);
         if (Mathf.Abs(x - nx) + Mathf.Abs(y - ny) > 0.05f) _coffinFlip = Mathf.Abs(y - ny) > Mathf.Abs(x - nx);
-        Pose(_coffin, "tresor_sarcophage", x, y, _sim.DepthAt(x, y), _coffinFlip);
+        if (!_sim.IsTemple) { Pose(_coffin, "tresor_sarcophage", x, y, _sim.DepthAt(x, y), _coffinFlip); return; }
+        // La barque du dieu, sur son traîneau ; du dehors, elle disparaît en passant la porte.
+        _coffin.Position = Iso.ToScreen(x, y);
+        _coffin.Visible = _inside.Visible || y > _sim.Plan.FacadeAt.Y - 0.5f;
+        FacadeView.Show(_coffin, _coffinFlip ? "barque_y" : "barque_x");
     }
 }

@@ -1,7 +1,7 @@
 {
   // Courts événements du décor. Ils ne changent rien au chantier : ni gêne, ni bonus, ni choix. Une ligne s'affiche en bas, puis s'efface.
   // Leur date est fixée par la graine de la partie : recharger ne change pas le calendrier.
-  // « visuel » : vent, nuit, anes, barques, ibis (pyramides) ; chauves_souris, souffle, orage, scribe, porteurs_eau, garde (tombes).
+  // « visuel » : vent, nuit, anes, barques, ibis (pyramides) ; chauves_souris, souffle, orage, scribe, porteurs_eau, garde (tombes) ; vent, ibis, scribe, garde (temples).
   // « saison » : Akhet, Peret, Shemu ou Epagomenal ; « mois » de 1 à 4. « chance » par mois cité. « recensement » : une année sur deux.
   "ecart_min_s": 150,
   "evenements": [
@@ -37,7 +37,19 @@
       "certitude": "atteste", "sait": "Le village des ouvriers n'avait pas d'eau à portée : des porteurs le ravitaillaient. Leur venue jusqu'à la tombe est supposée." },
     { "id": "garde", "visuel": "garde", "pour": "tombe", "saison": "Akhet", "mois": [1, 2, 3, 4], "chance": 0.14, "duree_s": 30,
       "texte": "Un Medjay s'arrête devant l'entrée avec son chien, regarde, et repart.",
-      "certitude": "atteste", "sait": "Les Medjay gardaient l'accès aux tombes de la Vallée. Le chien est imaginé." }
+      "certitude": "atteste", "sait": "Les Medjay gardaient l'accès aux tombes de la Vallée. Le chien est imaginé." },
+    { "id": "temple_vent", "visuel": "vent", "pour": "temple", "saison": "Shemu", "mois": [1, 2], "chance": 0.3, "duree_s": 34,
+      "texte": "Le vent pousse le sable du plateau. Il coule sur la falaise comme de l'eau.",
+      "certitude": "atteste", "sait": "Une dune descendait à côté du temple. En 1813, quand Burckhardt le vit, le sable cachait presque tout des colosses." },
+    { "id": "temple_ibis", "visuel": "ibis", "pour": "temple", "saison": "Peret", "mois": [1, 2], "chance": 0.3, "duree_s": 26,
+      "texte": "Des ibis remontent le fleuve, sans un regard pour les colosses.",
+      "certitude": "hypothese", "sait": "L'ibis sacré vivait alors dans la vallée du Nil. Ce vol est imaginé." },
+    { "id": "temple_scribe", "visuel": "scribe", "pour": "temple", "saison": "Akhet", "mois": [1, 2, 3, 4], "chance": 0.16, "duree_s": 26,
+      "texte": "Un scribe du vice-roi de Koush vient compter les hommes et les pains.",
+      "certitude": "hypothese", "sait": "Un vice-roi, le « fils royal de Koush », gouvernait la Nubie pour le pharaon. Plusieurs ont laissé leur stèle près du temple. Cette visite est imaginée." },
+    { "id": "temple_garde", "visuel": "garde", "pour": "temple", "saison": "Shemu", "mois": [3, 4], "chance": 0.3, "duree_s": 30,
+      "texte": "Un garde et son chien font le tour du parvis. Le chien aboie contre les colosses.",
+      "certitude": "hypothese", "sait": "Des archers et des gardes nubiens servaient l'Égypte à cette époque. Cette ronde est imaginée." }
   ],
   // La fin d'un chantier, avant le jugement du roi. Les lignes se partagent la durée, moins les huit dernières secondes où s'affiche le nom de l'ouvrage.
   "fins": [
@@ -46,6 +58,10 @@
       "certitude": "hypothese", "sait": "Des équipes ont laissé leurs noms sur les pierres de Gizeh, et leurs villages ont livré quantité de pain, de bière et de viande. Cette fête du dernier soir est imaginée." },
     { "pour": "tombe", "duree_s": 30,
       "lignes": ["Tout est en place. On remonte, et les lampes s'éteignent une à une.", "Derrière l'équipe, chaque salle retourne au noir.", "La porte est close et scellée. Personne ne doit plus voir ces murs."],
-      "certitude": "atteste", "sait": "Les entrées étaient fermées et marquées du sceau de la nécropole, comme chez Toutânkhamon. L'équipe réunie devant la porte est imaginée." }
+      "certitude": "atteste", "sait": "Les entrées étaient fermées et marquées du sceau de la nécropole, comme chez Toutânkhamon. L'équipe réunie devant la porte est imaginée." },
+    // {0} : les matins choisis par le joueur ; {1} : ce que le soleil touche dans le sanctuaire, d'après l'axe creusé (voir Finale.cs).
+    { "pour": "temple", "duree_s": 34,
+      "lignes": ["{0} : avant l'aube, les prêtres attendent dans le noir.", "Le soleil se lève sur l'autre rive et franchit la porte.", "{1}"],
+      "certitude": "atteste", "sait": "Vers le 22 février et le 22 octobre, le soleil levant traverse tout le temple et éclaire les statues du sanctuaire, sauf Ptah. La cérémonie est imaginée." }
   ]
 }

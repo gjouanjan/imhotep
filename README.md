@@ -1,4 +1,4 @@
-# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge, Khéops et Khéphren
+# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge, Khéops, Khéphren et Abou Simbel
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
 de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 270 h en temps réel à ×1 avec les réglages de départ, un peu moins d'une heure à ×280). Moteur : **Godot 4.7 + C#**.
@@ -454,6 +454,22 @@ Le fils de Khéops, vers 2540 avant notre ère : base de 215,3 m, 143,5 m de hau
 ![Khéphren achevée](docs/captures/khephren_acheve.jpg)
 
 Sources, choix et mesures : [docs/conception/khephren.md](docs/conception/khephren.md).
+
+## Le grand temple d'Abou Simbel
+
+![La falaise en cours de taille](docs/captures/abou_simbel_taille.jpg)
+
+Une falaise de Nubie, 33 m de haut, taillée du sommet vers le sol : les terrassiers abattent la roche, les tailleurs dégagent quatre colosses de vingt mètres, les peintres suivent. Le temple se creuse ensuite derrière eux. Lancement direct : `res://scenes/Tombe.tscn -- --monument abou_simbel` (`--coupe` ouvre la montagne).
+
+**Tab** coupe la montagne au ras du sol pour montrer les salles, puis la referme. **C** recentre la vue. **M** rouvre la question en cours. Trois visées fixent l'axe du temple ; le dernier jour, le soleil levant montre s'il est droit.
+
+![Le temple en coupe](docs/captures/abou_simbel_coupe.jpg)
+
+![Le soleil entre jusqu'au sanctuaire](docs/captures/abou_simbel_soleil.jpg)
+
+![La façade achevée](docs/captures/abou_simbel_acheve.jpg)
+
+Sources, choix et mesures : [docs/conception/abou_simbel.md](docs/conception/abou_simbel.md).
 
 ## Ajouter un monument
 

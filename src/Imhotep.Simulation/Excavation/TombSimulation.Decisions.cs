@@ -106,6 +106,8 @@ public sealed partial class TombSimulation
     public RockState RockOf(int incident) => _rocks[incident].State;
     public int OrderOf(int incident) => _rocks[incident].Order;
     public int IncidentRoom(int incident) => _incidentRoom[incident];
+    /// <summary>Le lieu d'un incident, avec les mots du joueur.</summary>
+    public string PlaceOf(int incident) => _incidentRoom[incident] is var r and >= 0 ? Config.Tomb.Rooms[r].Name : "La façade";
     private readonly int[] _incidentRoom;
     /// <summary>Secondes de simulation avant que le contremaître ne tranche.</summary>
     public double ForemanDecidesIn => RockWaiting is var i and >= 0 ? Math.Max(0, _rocks[i].Until - Tick) * TickSeconds : 0;
@@ -115,6 +117,7 @@ public sealed partial class TombSimulation
 
     private int IncidentIn(int room, bool decor = false)
     {
+        if (room < 0) return -1; // la façade a ses propres règles
         for (int i = 0; i < _incidentRoom.Length; i++) if (_incidentRoom[i] == room && Incidents[i].Decor == decor) return i;
         return -1;
     }
@@ -154,7 +157,7 @@ public sealed partial class TombSimulation
     }
 
     /// <summary>Ce que le roi verra d'imparfait sur les murs, salle par salle.</summary>
-    public IEnumerable<string> Faults => _rocks.Select((r, i) => r.Order >= 0 && !_sketched[_incidentRoom[i]] ? Incidents[i].Orders[r.Order].Fault : null).OfType<string>();
+    public IEnumerable<string> Faults => _rocks.Select((r, i) => r.Order >= 0 && _incidentRoom[i] >= 0 && !_sketched[_incidentRoom[i]] ? Incidents[i].Orders[r.Order].Fault : null).OfType<string>();
 
     /// <summary>Le joueur, ou à défaut le contremaître, dit comment continuer.</summary>
     public bool OrderRock(int order) => OrderRock(order, false);
@@ -168,7 +171,7 @@ public sealed partial class TombSimulation
         Plaster -= PlasterOf(chosen);
         (_rocks[i].State, _rocks[i].Order, _rocks[i].Until) = (RockState.Ordered, order, Tick + Ticks(HaltOf(chosen)));
         Register.Add(new TombEvent(TombEventKind.RockOrdered, Tick, i, order));
-        if (foreman) Supply?.News.Enqueue(new SupplyNews("Le contremaître a tranché", $"{Config.Tomb.Rooms[_incidentRoom[i]].Name} : {char.ToLower(chosen.Name[0])}{chosen.Name[1..]}.", false, Icon: Incidents[i].Decor ? "tresor_vase" : "ciseau"));
+        if (foreman) Supply?.News.Enqueue(new SupplyNews("Le contremaître a tranché", $"{PlaceOf(i)} : {char.ToLower(chosen.Name[0])}{chosen.Name[1..]}.", false, Icon: Incidents[i].Decor ? "tresor_vase" : "ciseau"));
         return true;
     }
 
@@ -260,10 +263,11 @@ public sealed partial class TombSimulation
     {
         for (int i = 0; i < _rocks.Length; i++)
         {
-            string room = Config.Tomb.Rooms[_incidentRoom[i]].Name;
-            if (_rocks[i].State == RockState.Waiting) into.Insert(0, Incidents[i].Decor ? $"{room} : le décor attend ta décision. On n'y peint plus." : $"{room} : la roche inquiète les hommes. On n'y creuse plus avant ton ordre.");
-            else if (_rocks[i].State == RockState.Ahead || !RoomHeld(_incidentRoom[i], Incidents[i].Decor)) continue;
+            string room = PlaceOf(i);
+            if (_rocks[i].State == RockState.Waiting) into.Insert(0, Incidents[i].Aim ? $"{room} : les prêtres attendent ta décision pour tracer l'axe du temple." : Incidents[i].Decor ? $"{room} : le décor attend ta décision. On n'y peint plus." : $"{room} : la roche inquiète les hommes. On n'y creuse plus avant ton ordre.");
+            else if (_rocks[i].State == RockState.Ahead || Tick >= _rocks[i].Until) continue;
             else if (Incidents[i].Decor) into.Insert(0, $"{room} : le décor est repris. Les peintres attendent.");
+            else if (Incidents[i].Aim) into.Insert(0, $"{room} : on vérifie l'axe au cordeau avant de creuser plus loin.");
             else into.Insert(0, _rocks[i].State == RockState.Collapsed ? $"{room} : on dégage la roche tombée." : $"{room} : on met le plafond en sûreté avant de creuser.");
         }
         if (Wounded is var n and > 0) into.Add(n == 1 ? "Un terrassier blessé se repose sur le parvis." : $"{n} terrassiers blessés se reposent sur le parvis.");
@@ -277,6 +281,9 @@ public sealed partial class TombSimulation
         w.Write(Register.Count);
         w.Write(Foreman?.ToJson() ?? "");
         w.Write(JsonSerializer.Serialize(_lore)); w.Write(NoRest); w.Write(Fatigue);
+        for (int j = 0; j < FaceRows.Length; j++) { w.Write(FaceRows[j]); w.Write(FaceDone[j]); w.Write(FaceMen[j]); }
+        for (int b = 0; b < Chips.Length; b++) { w.Write(Chips[b]); w.Write(ChipsClaimed[b]); }
+        for (int i = 0; i < Way.Length; i++) { w.Write(Way[i]); w.Write(WayZ[i]); w.Write(GoingDown[i]); }
         foreach (var e in Register) { w.Write((byte)e.Kind); w.Write(e.Tick); w.Write(e.Incident); w.Write(e.B); }
     }
 
@@ -292,6 +299,10 @@ public sealed partial class TombSimulation
             _lore.AddRange(JsonSerializer.Deserialize<List<TombLore>>(r.ReadString())!);
             (NoRest, Fatigue) = (r.ReadBoolean(), r.ReadSingle());
         }
+        // Version 6 : la façade d'un temple. Les tombes n'en ont pas, leurs sauvegardes plus anciennes se lisent donc sans changement.
+        for (int j = 0; j < FaceRows.Length; j++) (FaceRows[j], FaceDone[j], FaceMen[j]) = (r.ReadByte(), r.ReadSingle(), r.ReadInt32());
+        for (int b = 0; b < Chips.Length; b++) (Chips[b], ChipsClaimed[b]) = (r.ReadInt32(), r.ReadInt32());
+        for (int i = 0; i < Way.Length; i++) (Way[i], WayZ[i], GoingDown[i]) = (r.ReadSingle(), r.ReadSingle(), r.ReadBoolean());
         for (int n = events; n > 0; n--) Register.Add(new TombEvent((TombEventKind)r.ReadByte(), r.ReadInt64(), r.ReadInt32(), r.ReadInt32()));
     }
 }

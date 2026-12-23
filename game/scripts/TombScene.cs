@@ -30,6 +30,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     public int GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
     public bool CameraControl { set => Camera.UserControl = value; }
 
+    private string Kind => Sim.IsTemple ? Simulation.World.SiteMoments.Temple : Simulation.World.SiteMoments.Tomb;
+
     public static bool IsTomb(string id)
     {
         string path = DataPath(id);
@@ -60,12 +62,21 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         back.Init(id, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => (Sim.Foreman, Sim.Learnt), Save);
         AddChild(back);
         var tabs = SideTabs.Of(this);
-        SiteMenu.Of(this).Add(20, "Vallée des Rois", ToValley);
+        if (!Sim.IsTemple) SiteMenu.Of(this).Add(20, "Vallée des Rois", ToValley);
         var map = MiniMap.Of(this);
-        map.AddView("salles", "Voir toute la tombe (C)", FrameTomb);
-        map.AddView("pyramide", "Centrer sur l'entrée", () => GlideTo(View.CellCenter(Sim.Plan.Apron[Sim.Plan.Apron.Count / 2])));
-        map.AddView("oeil", "Centrer sur la chambre funéraire", () => GlideTo(View.RoomCenter(Sim.Plan.BurialRoom)));
-        map.AddView("vallee", "Vallée des Rois (V). Le chantier est enregistré.", ToValley);
+        if (Sim.IsTemple)
+        {
+            map.AddView("pyramide", "Voir la façade", () => { ShowInside(false); FrameTomb(); });
+            map.AddView("salles", "Couper la montagne pour voir les salles, ou la refermer (Tab)", () => { ShowInside(!View.Facade!.Cut); FrameTomb(); });
+            map.AddView("oeil", "Centrer sur le sanctuaire", () => { ShowInside(true); GlideTo(View.RoomCenter(Sim.Plan.BurialRoom)); });
+        }
+        else
+        {
+            map.AddView("salles", "Voir toute la tombe (C)", FrameTomb);
+            map.AddView("pyramide", "Centrer sur l'entrée", () => GlideTo(View.CellCenter(Sim.Plan.Apron[Sim.Plan.Apron.Count / 2])));
+            map.AddView("oeil", "Centrer sur la chambre funéraire", () => GlideTo(View.RoomCenter(Sim.Plan.BurialRoom)));
+            map.AddView("vallee", "Vallée des Rois (V). Le chantier est enregistré.", ToValley);
+        }
         map.AddTool("plus", "Approcher (molette)", () => Camera.Step(1));
         map.AddTool("moins", "Reculer (molette)", () => Camera.Step(-1));
         map.AddTool("sauver", "Sauvegarder (F5)", Save);
@@ -108,6 +119,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             while (Sim.Supply?.News.Count > 1) Sim.Supply.News.Dequeue(); // le passé n'a plus à être annoncé
         }
         if (args.ContainsKey("speed")) Sim.Speed = (int)Num("speed", 1);
+        if (args.ContainsKey("coupe")) ShowInside(true); // pour les captures
+        View.Facade?.Jump();
         FrameTomb();
         if (args.TryGetValue("focus", out var focus) && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == focus) is var room and >= 0)
         {
@@ -140,6 +153,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         AddChild(_workers);
         _workers.LayerPx = TombRenderer.DepthPx;
         _workers.Init(sim.Workers, _entities, spread: 0.3f);
+        HideFolk(null);
         Loading.At(0.5f);
         _hud = new TombHud { Name = "Panneau" };
         _hud.Init(this);
@@ -162,7 +176,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     {
         _moments?.QueueFree();
         _moments = new Moments { Name = "Événements" };
-        _moments.Init(new Moments.Stage(Sim.Config.Seed, true, () => Sim.IsComplete ? null : Sim.Supply?.Date, () => Sim.Speed, () => 1, Camera.VisibleWorldRect, () => Occupied, _entities),
+        _moments.Init(new Moments.Stage(Sim.Config.Seed, Kind, () => Sim.IsComplete ? null : Sim.Supply?.Date, () => Sim.Speed, () => 1, Camera.VisibleWorldRect, () => Occupied, _entities),
             Sim.Plan.Apron.Select(View.CellCenter).ToArray(), View.CellCenter(Sim.Plan.Cells[Sim.Plan.RoomCells[0][0]].Cell));
         AddChild(_moments);
     }
@@ -174,9 +188,9 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     {
         _finale = new Finale { Name = "Fin" };
         string king = Sim.Config.Tomb.Reign?.Ruler is { Length: > 0 } r ? r : CampaignSession.Definition.Has(MonumentId) ? CampaignSession.Definition.Monument(MonumentId).Pharaoh : "le roi";
-        _finale.Init(new Finale.Stage(true, Sim.Config.Tomb.Name, king, Camera, () => _entities, () => Sim.IsComplete, () => Occupied, () => _judgement is { Pending: true },
+        _finale.Init(new Finale.Stage(Kind, Sim.Config.Tomb.Name, king, Camera, () => _entities, () => Sim.IsComplete, () => Occupied, () => _judgement is { Pending: true },
             on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { View.Select(-1); Sim.Speed = 1; }, () => Simulation.Judgement.Of(Sim),
-            () => $"{Sim.Stage.Length} m² creusés{Finale.Span(Sim.Supply)}", WholeTomb));
+            () => $"{(Sim.IsTemple ? "Quatre colosses de vingt mètres, " : "")}{Sim.Stage.Length} m² creusés{Finale.Span(Sim.Supply)}", WholeTomb));
         _finale.InTomb(this);
         _judgement!.Replay = () => _finale.Play();
         if (Sim.IsComplete) _finale.Skip();
@@ -184,7 +198,17 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     }
 
     /// <summary>Hommes que l'on ne dessine plus, pendant la scène de fin.</summary>
-    internal void HideFolk(Func<float, float, float, bool>? hidden) => _workers.Hidden = hidden;
+    internal void HideFolk(Func<float, float, float, bool>? hidden) =>
+        _workers.Hidden = !Sim.IsTemple ? hidden : (x, y, z) => Buried(x, y, z) || hidden != null && hidden(x, y, z);
+
+    /// <summary>Dans un temple, on ne voit pas les hommes à travers la montagne ; en coupe, ceux de la façade partent avec elle.</summary>
+    private bool Buried(float x, float y, float z) => View.Inside ? z > 1.5f : z < 0.1f && y < Sim.Plan.FacadeAt.Y - 0.2f;
+
+    /// <summary>Cet homme est caché par la montagne, ou parti avec elle.</summary>
+    internal bool Hides(int i) => Sim.IsTemple && Buried(Sim.Workers.X[i], Sim.Workers.Y[i], Sim.Workers.Z[i]);
+
+    /// <summary>Coupe la montagne au ras du sol, ou la referme.</summary>
+    internal void ShowInside(bool on) { if (View.Facade is { } f) f.Cut = on; }
 
     private ForemanScreen? _foreman;
     private bool ChoosingForeman => IsInstanceValid(_foreman);
@@ -238,6 +262,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Choisit une salle et l'amène au milieu de la vue laissée libre, à gauche d'un panneau large de « panel » pixels.</summary>
     public void FocusRoom(int room, float panel = 0)
     {
+        ShowInside(room >= 0);
+        if (room < 0) { View.Select(-1); FrameTomb(); return; } // la façade
         View.Select(room);
         Camera.TargetZoom = Math.Max(Camera.TargetZoom, Camera.Fitted(0.45f));
         var window = GetViewportRect().Size;
@@ -268,7 +294,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             case Key.C: FrameTomb(); break;
             case Key.F5: Save(); break;
             case Key.F9: if (TryLoad(MonumentId) is { } s) { Build(s); AddMoments(); } break;
-            case Key.V: ToValley(); break;
+            case Key.V when !Sim.IsTemple: ToValley(); break;
+            case Key.Tab when Sim.IsTemple: ShowInside(!View.Facade!.Cut); FrameTomb(); break;
             case Key.M: _rock?.Toggle(); break;
         }
     }

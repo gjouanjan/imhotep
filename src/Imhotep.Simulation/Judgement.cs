@@ -46,6 +46,11 @@ public sealed record Judgement
     [JsonPropertyName("coudee"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Bent { get; init; }
     [JsonPropertyName("tassements"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Settlings { get; init; }
 
+    /// <summary>Temple creusé vers le soleil : statues du sanctuaire qu'il éclaire (3 au mieux), les matins choisis, et si un colosse s'est brisé. Null pour les autres.</summary>
+    [JsonPropertyName("statues"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? LitStatues { get; init; }
+    [JsonPropertyName("matins"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Mornings { get; init; }
+    [JsonPropertyName("colosse_brise"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool ColossusBroken { get; init; }
+
     /// <summary>De combien les arêtes se manquent au sommet, en centimètres ; null quand personne ne les visait.</summary>
     [JsonPropertyName("aretes_cm"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? EdgeMiss { get; init; }
     /// <summary>Écart au-delà duquel la pointe se voit tordue d'en bas.</summary>
@@ -94,7 +99,8 @@ public sealed record Judgement
         {
             Men = sim.Workers.Count, Sketched = sim.SketchedRooms, WallFaults = string.Join(", ", sim.Faults),
             Hurt = sim.Register.Where(e => e.Kind == TombEventKind.RockFell).Sum(e => e.B),
-            RockFalls = sim.Config.Tomb.Incidents is { Count: > 0 } ? sim.Register.Count(e => e.Kind == TombEventKind.RockFell) : -1,
+            RockFalls = sim.Config.Tomb.Incidents is { Count: > 0 } ? sim.Register.Count(e => e.Kind == TombEventKind.RockFell && sim.IncidentRoom(e.Incident) >= 0) : -1,
+            LitStatues = sim.IsTemple ? sim.LitStatues : null, Mornings = sim.Mornings, ColossusBroken = sim.ColossusBroken,
         } : null;
 
     private static Judgement Dated(SupplyState supply, MonumentDefinition.ReignDef? reign)
@@ -122,13 +128,15 @@ public sealed record Judgement
             Promise.Kept => Year < Expected ? $"J'attendais l'ouvrage pour l'an {Expected}. Le voici dès l'an {Year}." : $"Tu avais promis l'ouvrage pour l'an {Expected}. Le voici.",
             Promise.Late when Year <= Expected + 2 => $"J'attendais l'ouvrage pour l'an {Expected}. Nous sommes en l'an {Year} : un roi aussi apprend la patience.",
             Promise.Late => $"J'attendais l'ouvrage pour l'an {Expected}. Nous sommes en l'an {Year}, et j'ai craint de ne jamais le voir.",
-            Promise.Successor => "Le souverain qui te l'a commandé n'a pas vu la fin de l'ouvrage. Sa demeure l'attend enfin.",
+            Promise.Successor => "Le souverain qui te l'a commandé n'a pas vu la fin de l'ouvrage. " + (LitStatues != null ? "Son visage, lui, regarde le fleuve." : "Sa demeure l'attend enfin."),
             _ => "Te voilà au bout de l'ouvrage.",
         };
         string work = Opened > 0 ? $" On me montre {(Opened > 1 ? "des fissures" : "une fissure")} que l'on a dû reprendre en hâte." : Damaged > 0 && Damaged > Men / 10 ? " Je vois des pierres ébréchées." : Wedged > 0 ? " Mon scribe me dit que des cales tiennent quelques pierres." : Quality >= 0 ? " Les pierres sont droites." : "";
         if (Height > 0) work += Bent ? $" Ses faces changent de pente en chemin : on la reconnaîtra entre toutes. Mais je la voulais plus haute que {Height} mètres." : $" Une seule pente du sol au ciel, et {Height} mètres : aucun roi n'est monté si haut.";
         if (Settlings > 2) work += " On me dit aussi que le sol a gémi sous elle.";
         if (EdgeMiss is { } miss) work += miss <= 3 ? " Les quatre arêtes se rejoignent en un seul point." : miss <= VisibleMiss ? " On me dit que les faces tournent d'un rien en montant : personne ne le verra d'en bas." : " Mais lève les yeux : près de la pointe, les arêtes se cherchent et ne se trouvent pas.";
+        if (ColossusBroken) work += " Quatre fois mon visage dans la montagne, et l'un d'eux gît dans le sable.";
+        if (LitStatues is { } lit) work += lit switch { 3 => $" Le soleil est venu jusqu'au sanctuaire, {Mornings}, et il a trouvé les dieux.", 2 => $" Le soleil est entré, {Mornings}, mais l'un des dieux l'a attendu en vain.", 1 => $" Le soleil est entré, {Mornings}, et n'a salué qu'un seul dieu.", _ => $" J'ai attendu le soleil dans le sanctuaire, {Mornings}. Il n'est pas venu." };
         if (RockFalls > 0) work += " On me dit que la roche s'est abattue sur tes hommes.";
         if (Sketched > 0) work += Sketched > 1 ? $" Et {Sketched} salles n'ont que leur dessin rouge : où sont mes couleurs ?" : " Et une salle n'a que son dessin rouge : où sont mes couleurs ?";
         if (WallFaults.Length > 0) work += $" Je vois {WallFaults}.";
@@ -150,6 +158,8 @@ public sealed record Judgement
         if (Height > 0) yield return ("Hauteur", $"{Height} m, {(Bent ? "deux pentes" : "une seule pente")}", true);
         if (Height > 0) yield return ("Tassements du sol", Settlings == 0 ? "aucun" : Settlings.ToString(), Settlings == 0);
         if (EdgeMiss is { } miss) yield return ("Arêtes au sommet", miss <= 1 ? "elles se rejoignent" : $"à {miss} cm près", miss <= VisibleMiss);
+        if (LitStatues is { } lit) yield return ("Dieux éclairés par le soleil", lit == 0 ? "aucun" : $"{lit} sur 3", lit >= 2);
+        if (LitStatues != null) yield return ("Colosses", ColossusBroken ? "trois debout, un brisé" : "quatre, entiers", !ColossusBroken);
         if (CountsHurt) yield return ("Blessés", Hurt == 0 ? "aucun" : $"{Hurt}, pour {Men} hommes", Hurt <= Men / 4);
         if (RockFalls >= 0) yield return ("Plafonds tombés", RockFalls == 0 ? "aucun" : RockFalls.ToString(), RockFalls == 0);
         if (RockFalls >= 0 || Sketched > 0) yield return ("Salles laissées en dessin", Sketched == 0 ? "aucune" : Sketched.ToString(), Sketched == 0);
@@ -169,6 +179,8 @@ public sealed record Judgement
             var facts = new List<string>();
             if (Height > 0) facts.Add($"{Height} m de haut");
             if (Quality >= 0) facts.Add($"pierres à {Quality} %");
+            if (LitStatues is { } lit) facts.Add(lit == 0 ? "le soleil n'atteint pas le sanctuaire" : $"le soleil éclaire {lit} dieu{(lit > 1 ? "x" : "")} sur 3");
+            if (ColossusBroken) facts.Add("un colosse brisé");
             if (CountsHurt) facts.Add(Hurt == 0 ? "aucun blessé" : $"{Hurt} blessé{S(Hurt)}");
             if (RockFalls > 0) facts.Add($"{RockFalls} plafond{S(RockFalls)} tombé{S(RockFalls)}");
             if (Sketched > 0) facts.Add($"{Sketched} salle{S(Sketched)} en dessin");

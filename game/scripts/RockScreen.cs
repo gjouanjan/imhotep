@@ -28,6 +28,9 @@ public partial class RockScreen : CanvasLayer
     /// <summary>La question affichée porte sur le décor, non sur la roche.</summary>
     public bool AboutDecor => Shown && _decor;
 
+    /// <summary>La question affichée porte sur l'axe du temple.</summary>
+    public bool AboutAxis => Shown && _aim;
+
     public override void _Ready()
     {
         Layer = 11;
@@ -41,7 +44,7 @@ public partial class RockScreen : CanvasLayer
         frame.AddChild(Tutorial.Mark(_panel, "roche"));
         _reminder = WoodStyle.Carve(new Button
         {
-            Text = "Une salle attend ton ordre (M)", Theme = WoodStyle.Theme, FocusMode = Control.FocusModeEnum.None, Visible = false,
+            Text = "Le chantier attend ton ordre (M)", Theme = WoodStyle.Theme, FocusMode = Control.FocusModeEnum.None, Visible = false,
             AnchorLeft = 0.5f, AnchorRight = 0.5f, GrowHorizontal = Control.GrowDirection.Both, OffsetTop = TopBar.Height + 24,
         }, true);
         _reminder.Pressed += Open;
@@ -59,9 +62,10 @@ public partial class RockScreen : CanvasLayer
         _panel.AddChild(_box);
         var def = _scene.Sim.Config.Tomb.Incidents![incident];
         WoodStyle.Caption(_box, def.Title, 24);
-        TombUi.Label(_box, 17, _scene.Sim.Config.Tomb.Rooms[_scene.Sim.IncidentRoom(incident)].Name);
+        TombUi.Label(_box, 17, _scene.Sim.PlaceOf(incident));
         _decor = def.Decor;
-        Text(_box, def.Text + (_decor ? " On ne peint plus dans cette salle avant ton ordre." : " On ne creuse plus dans cette salle avant ton ordre."), TombUi.Soft);
+        _aim = def.Aim;
+        Text(_box, def.Text + (def.OnFacade ? (_aim ? "" : " On ne taille plus de ce côté avant ton ordre.") : _decor ? " On ne peint plus dans cette salle avant ton ordre." : " On ne creuse plus dans cette salle avant ton ordre."), TombUi.Soft);
         var row = new HBoxContainer();
         _box.AddChild(row);
         TombUi.Label(row, 17, "Le contremaître tranchera dans", color: TombUi.Soft).SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
@@ -71,7 +75,7 @@ public partial class RockScreen : CanvasLayer
         var said = new HBoxContainer();
         said.AddThemeConstantOverride("separation", 12);
         _box.AddChild(said);
-        TombUi.Face(said, _decor ? Role.Painter : Role.Digger, 60, 48);
+        TombUi.Face(said, _decor ? Role.Painter : def.OnFacade ? Role.WallDresser : Role.Digger, 60, 48);
         Text(said, "« " + def.Advice + " »", TombUi.Ink, Wide - 80);
         foreach (var k in def.Known) Text(_box, $"{KnowledgeTheme.CertaintyLabel(k.Certainty)} : {(k.Text.StartsWith("Supposé : ") ? char.ToUpper(k.Text[10]) + k.Text[11..] : k.Text)}", TombUi.Soft, size: 14);
         var end = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
@@ -100,6 +104,10 @@ public partial class RockScreen : CanvasLayer
         if (order.Plaster > 0) price.Add($"{_scene.Sim.PlasterOf(order)} de plâtre");
         foreach (string p in price.DefaultIfEmpty("aucun retard")) Line(p, TombUi.Soft);
         if (_decor) Line(order.Fault != null ? "le roi le verra" : "rien ne se verra", order.Fault != null ? TombUi.Alert : TombUi.Soft);
+        else if (_aim)
+        {
+            if (order.Drift > 0) { var (gap, wide) = Gap(order.Drift); Line(gap, wide ? TombUi.Alert : TombUi.Soft); }
+        }
         else
         {
             var (danger, bad) = Danger(_scene.Sim.RiskOf(order));
@@ -109,6 +117,10 @@ public partial class RockScreen : CanvasLayer
         // Un geste appris ailleurs est déjà compté dans le prix ; un geste nouveau servira aux tombes suivantes.
         if (order.Teaches != null) Text(_box, _scene.Sim.Knows(order) ? "Geste déjà appris ailleurs : le prix en tient compte." : "Geste nouveau : il servira dans les tombes suivantes.", new Color("8fd0c4"), size: 15);
     }
+
+    /// <summary>Ce que l'axe du temple risque de perdre avec cette visée.</summary>
+    private static (string, bool) Gap(float drift) => drift switch { < 0.2f => ("axe presque sans écart", false), < 0.6f => ("petit écart possible", false), _ => ("grand écart possible", true) };
+    private bool _aim;
 
     private static (string, bool) Danger(float risk) => risk switch { < 0.1f => ("presque sans danger", false), < 0.25f => ("un peu de danger", false), < 0.5f => ("danger sérieux", true), _ => ("grand danger", true) };
 

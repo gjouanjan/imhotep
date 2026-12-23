@@ -41,6 +41,7 @@ public partial class WorkerRenderer : Node
         _tailorStand = C("tailleur_stand"), _porterStand = C("porteur_stand"), _diggerStand = C("excavateur_stand"), _painterStand = C("peintre_stand");
 
     public int VisibleCount { get; private set; }
+    private readonly HashSet<int> _high = new();
     public int AnimatedCount { get; private set; }
     public bool Underground { get; set; }
     /// <summary>Pixels par unité de hauteur : une assise de pierre, ou un mètre dans une tombe.</summary>
@@ -149,6 +150,8 @@ public partial class WorkerRenderer : Node
             case WorkerState.Filling: case WorkerState.LoadingRubble: return (role == Role.Digger ? _scoop : _load, 4f, -1);
             case WorkerState.Baking: return i % 4 == 0 ? (_load, 4f, -1) : (_knead, 5f, 1 + i % 2 * 6);
             case WorkerState.Leveling: return i % 3 == 0 ? (_chisel, 7f, 1) : (_pound, 6f, i % 3 == 1 ? 1 : 7);
+            case WorkerState.CliffWork: // face à la falaise, qui est au fond
+                return role switch { Role.WallDresser => (i % 2 == 0 ? _chisel : _pound, 7f, 3), Role.Painter => (_paint, 5f, 3), _ => (_dig, 7f, 3) };
             case WorkerState.TakingSupplies: return (_load, 4f, -1);
             case WorkerState.Tipping: case WorkerState.Unloading: case WorkerState.Dumping: return (_unload, 5f, -1);
             // Un essai : on soulève, on frappe, on tire, on attend le verdict.
@@ -196,6 +199,8 @@ public partial class WorkerRenderer : Node
                 continue;
             }
             if (!_shown[i]) { _shown[i] = true; s.Visible = true; }
+            bool high = w.State[i] is WorkerState.Climbing or WorkerState.OnCliff or WorkerState.CliffWork; // sur la falaise : devant les colosses, que l'on trie avec les hommes
+            if (_high.Contains(i) != high) { if (high) _high.Add(i); else _high.Remove(i); s.ZIndex = high ? 1 : 0; }
             float lift = z * (LayerPx + SortPerLayer);
             s.Position = ground + new Vector2(0, z * SortPerLayer);
             visible++;

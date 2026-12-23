@@ -12,6 +12,7 @@
 !game/assets/sprites/pyramides_reines.png.import
 !game/assets/habillage/portraits/*.import
 !game/assets/tutoriel/*.import
+!game/assets/abou_simbel/*.import
 export_credentials.cfg
 # .NET
 bin/

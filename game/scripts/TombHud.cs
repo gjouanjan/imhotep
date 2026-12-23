@@ -31,6 +31,7 @@ public partial class TombHud : CanvasLayer
 
     public void SetShown(bool on) => Visible = _top.Visible = MiniMap.Of(_scene).Visible = on;
 
+    private Button? _front;
     private Label? _granary, _paid, _oil, _plaster, _pigments;
     private RationChoice? _rations;
     private CheckBox? _noRest;
@@ -65,13 +66,14 @@ public partial class TombHud : CanvasLayer
 
         var build = _dock.Page("construction");
         var progress = SiteDock.Column(build, "Suivi des progrès", 200);
-        _whole = SiteDock.Gauge(progress, "echafaudage", "or", "Ensemble de la tombe");
-        _rock = SiteDock.Gauge(progress, "ciseau", "verte", "Roche creusée, en mètres carrés");
+        bool temple = Sim.IsTemple;
+        _whole = SiteDock.Gauge(progress, "echafaudage", "or", temple ? "Ensemble du temple" : "Ensemble de la tombe");
+        _rock = SiteDock.Gauge(progress, "ciseau", "verte", temple ? "Façade abattue, sculptée et peinte" : "Roche creusée, en mètres carrés");
         _decor = SiteDock.Gauge(progress, "tresor_vase", "bleue", "Salles achevées");
         var teams = SiteDock.Column(build, "Affectation des ouvriers", 214);
         foreach (var r in new[] { Role.Digger, Role.RubblePorter, Role.WallDresser }) AddCrew(teams, r, false);
         var work = SiteDock.Column(build, "Avancement", 208);
-        _dug = SiteDock.Entry(work, "construction", "Roche ôtée", 70);
+        _dug = SiteDock.Entry(work, "construction", temple ? "Salles creusées" : "Roche ôtée", 70);
         _baskets = SiteDock.Entry(work, "tool_basket", "Paniers sortis", 70);
         _delivery = SiteDock.Entry(work, "ane_pack_walk_e_0", "Livraison", 70);
 
@@ -83,6 +85,11 @@ public partial class TombHud : CanvasLayer
         grid.AddThemeConstantOverride("h_separation", 6);
         grid.AddThemeConstantOverride("v_separation", 3);
         scroll.AddChild(grid);
+        if (temple)
+        {
+            _front = TombUi.Button(grid, "", () => _scene.FocusRoom(-1), 15);
+            (_front.Alignment, _front.ClipText, _front.SizeFlagsHorizontal, _front.CustomMinimumSize) = (HorizontalAlignment.Left, true, Control.SizeFlags.ExpandFill, new Vector2(0, 27));
+        }
         for (int i = 0; i < def.Rooms.Count; i++)
         {
             int room = i;
@@ -101,7 +108,7 @@ public partial class TombHud : CanvasLayer
             _granary = SiteDock.Entry(food, "grain", "Grain au grenier", 118);
             _paid = SiteDock.Entry(food, "ane_pack_walk_e_0", "Dernier salaire", 118);
             _rations = new RationChoice(food, Sim.Supply, () => _refresh = 0);
-            var depot = SiteDock.Column(stores, "Dépôt de la tombe", 330);
+            var depot = SiteDock.Column(stores, temple ? "Dépôt du chantier" : "Dépôt de la tombe", 330);
             _oil = SiteDock.Entry(depot, "fx_lamp_niche_0", "Huile des lampes", 118);
             _plaster = SiteDock.Entry(depot, "tool_mortar_trough", "Plâtre", 118);
             _pigments = SiteDock.Entry(depot, "tresor_vase", "Pigments", 118);
@@ -130,7 +137,7 @@ public partial class TombHud : CanvasLayer
 
         SideTabs.Of(_scene).AddPages(_dock,
             (0, "construction", "Construction", "Avancement et équipes", "construction"),
-            (1, "tresor_malle", "Salles", "Toutes les salles de la tombe", "salles"),
+            (1, "tresor_malle", "Salles", temple ? "La façade et toutes les salles du temple" : "Toutes les salles de la tombe", "salles"),
             (2, "buste_ouvrier", "Ouvriers", "Répartir les ouvriers entre les métiers", "ouvriers"));
         if (Sim.Supply != null) SideTabs.Of(_scene).AddPages(_dock, (3, "grain", "Vivres", "Salaire de grain, rations et réserves", "vivres"));
         _toasts = Toasts.On(_frame);
@@ -189,12 +196,19 @@ public partial class TombHud : CanvasLayer
     {
         var def = Sim.Config.Tomb;
         var phase = Sim.Phase;
-        _dock.SetTitle($"Chantier : {def.Number}, {def.Name} ({(Sim.IsComplete ? phase.Name : $"phase {phase.Number}/{TombSimulation.PhaseCount} : {phase.Name}")})");
+        _dock.SetTitle($"Chantier : {def.Number}, {def.Name} ({(Sim.IsComplete ? phase.Name : $"phase {phase.Number}/{Sim.PhaseCount} : {phase.Name}")})");
         int done = Enumerable.Range(0, def.Rooms.Count).Count(Sim.RoomDone);
         _whole.Bar.Value = Sim.Progress;
         _whole.Value.Text = $"{Math.Floor(Sim.Progress * 100):0} %";
         _rock.Bar.Value = (double)Sim.DugCells / Sim.Stage.Length;
         _rock.Value.Text = $"{Sim.DugCells} / {Sim.Stage.Length}";
+        if (Sim.IsTemple)
+        {
+            float cut = Sim.FaceShare(FaceWork.Cut), carved = Sim.FaceShare(FaceWork.Carve), painted = Sim.FaceShare(FaceWork.Paint);
+            _rock.Bar.Value = (cut + carved + painted) / 3;
+            _rock.Value.Text = $"{Math.Floor(_rock.Bar.Value * 100):0} %";
+            _front!.Text = Sim.FacadeDone ? "Façade : achevée" : $"Façade : sculptée {Math.Floor(carved * 100):0} %, peinte {Math.Floor(painted * 100):0} %";
+        }
         _decor.Bar.Value = (double)done / def.Rooms.Count;
         _decor.Value.Text = $"{done} / {def.Rooms.Count}";
         if (Sim.Supply is { } food && _granary != null)
@@ -229,7 +243,7 @@ public partial class TombHud : CanvasLayer
         if (!over) _bannerUntil = Time.GetTicksMsec() + 14000; // puis la vue est rendue à l'ouvrage
         _banner.Visible = over && Time.GetTicksMsec() < _bannerUntil;
         if (Sim.IsComplete)
-            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{Sim.Stage.Length} m² creusés en {TopBar.Duration(_doneAt)}." : "") + (Sim.Supply != null ? "\nLe jugement du roi : touche J." : "");
+            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{(Sim.IsTemple ? "Une falaise de 33 mètres sculptée et " : "")}{Sim.Stage.Length} m² creusés en {TopBar.Duration(_doneAt)}." : "") + (Sim.Supply != null ? "\nLe jugement du roi : touche J." : "");
         foreach (var (r, row) in _roles) row.Update(Sim.CountRole(r), TombSimulation.Crew.Sum(Sim.CountRole), Sim.OpenTasks(r) is var n and > 0 ? $"{RoleName(r)} : {n} tâches à faire" : RoleName(r));
         for (int i = 0; i < _rooms.Count; i++)
         {
