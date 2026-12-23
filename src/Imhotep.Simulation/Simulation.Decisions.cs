@@ -5,9 +5,9 @@ using Imhotep.Simulation.World;
 
 namespace Imhotep.Simulation;
 
-public enum SiteEventKind : byte { RampDesigned = 0, RopeBroken = 1, RampSlumped = 2 }
+public enum SiteEventKind : byte { RampDesigned = 0, RopeBroken = 1, RampSlumped = 2, Exhausted = 3 }
 
-/// <summary>Ligne du registre du scribe. A et B dépendent du genre : bloc et blessés, ou assise et blessés.</summary>
+/// <summary>Ligne du registre du scribe. A et B dépendent du genre : bloc et blessés, assise et blessés, ou équipe et blessés.</summary>
 public readonly record struct SiteEvent(SiteEventKind Kind, long Tick, int A, int B);
 
 /// <summary>
@@ -25,7 +25,7 @@ public sealed partial class Simulation
     public bool PlayerDecides { get; private set; }
     /// <summary>Registre du scribe, du plus ancien au plus récent.</summary>
     public readonly List<SiteEvent> Register = new();
-    private readonly List<long> _healing = new();
+    private readonly List<(long Tick, Role Role)> _healing = new();
     /// <summary>Haleurs blessés, en réserve jusqu'à leur guérison.</summary>
     public int Wounded => _healing.Count;
 
@@ -115,7 +115,7 @@ public sealed partial class Simulation
         // La corde cède quelque part au-dessus du tiers de la montée ; plus bas, le traîneau n'a pas d'élan.
         float at = layer * (0.35f + 0.5f * Fate(b, 2));
         if (layer < 2 || sl.PrevZ[s] >= at || sl.Z[s] < at) return;
-        if (Fate(b, 1) >= RopeBreakChance(new RampDesign(Site.RampRun, Site.BandWidth, layer, 1f), Site.Design.Posts)) return;
+        if (Fate(b, 1) >= RopeBreakChance(new RampDesign(Site.RampRun, Site.BandWidth, layer, 1f), Site.Design.Posts) * TiredRope(s)) return;
         sl.Timer[s] = SiteTime(HeldSiteSeconds);
         Blocks.Quality[b] = (byte)(Blocks.Quality[b] / 2);
         Register.Add(new SiteEvent(SiteEventKind.RopeBroken, Tick, b, Hurt(Role.Hauler, 1 + (int)(Fate(b, 3) * 3f))));
@@ -126,7 +126,7 @@ public sealed partial class Simulation
     {
         int n = 0;
         while (n < count && RequestRoleChange(role, Role.Reserve)) n++;
-        for (int k = 0; k < n; k++) _healing.Add(Tick + (long)(SiteTime(HealingSiteSeconds) * Config.TickRate));
+        for (int k = 0; k < n; k++) _healing.Add((Tick + (long)(SiteTime(HealingSiteSeconds) * Config.TickRate), role));
         return n;
     }
 
@@ -134,7 +134,13 @@ public sealed partial class Simulation
     private void UpdateRampFate()
     {
         if (Config.Monument.Ramp.Choices == null) return;
-        while (_healing.Count > 0 && _healing[0] <= Tick) _healing.RemoveAt(0);
+        while (_healing.Count > 0 && _healing[0].Tick <= Tick)
+        {
+            // Guéri, il reprend son métier.
+            var role = _healing[0].Role;
+            _healing.RemoveAt(0);
+            if (role != Role.Reserve) RequestRoleChange(Role.Reserve, role);
+        }
         if (Site.SlumpPending)
         {
             for (int s = 0; s < Sledges.Count; s++) if (Site.InElevatedZone(Sledges.LeadX[s], Sledges.LeadY[s]) || Site.InElevatedZone(Sledges.X[s], Sledges.Y[s])) return;
@@ -155,19 +161,21 @@ public sealed partial class Simulation
         for (int g = 0; g < Plan.Stages.Count; g++) { var d = Site.DesignOf(g); w.Write(d.Run); w.Write(d.Width); w.Write(d.Posts); w.Write(d.Decided); }
         w.Write(Site.SlumpChecked); w.Write(Site.SlumpPending);
         w.Write(_healing.Count);
-        foreach (long t in _healing) w.Write(t);
+        foreach (var (tick, role) in _healing) { w.Write(tick); w.Write((byte)role); }
         w.Write(Register.Count);
         foreach (var e in Register) { w.Write((byte)e.Kind); w.Write(e.Tick); w.Write(e.A); w.Write(e.B); }
+        WritePhyles(w);
     }
 
-    internal void ReadDecisions(BinaryReader r)
+    internal void ReadDecisions(BinaryReader r, int version)
     {
         PlayerDecides = r.ReadBoolean();
         var designs = new RampChoice[Plan.Stages.Count];
         for (int g = 0; g < designs.Length; g++) designs[g] = new RampChoice(r.ReadInt32(), r.ReadInt32(), r.ReadBoolean(), r.ReadBoolean());
         Site.RestoreDesigns(designs);
         Site.SlumpChecked = r.ReadInt32(); Site.SlumpPending = r.ReadBoolean();
-        for (int n = r.ReadInt32(); n > 0; n--) _healing.Add(r.ReadInt64());
+        for (int n = r.ReadInt32(); n > 0; n--) _healing.Add((r.ReadInt64(), version >= 8 ? (Role)r.ReadByte() : Role.Reserve));
         for (int n = r.ReadInt32(); n > 0; n--) Register.Add(new SiteEvent((SiteEventKind)r.ReadByte(), r.ReadInt64(), r.ReadInt32(), r.ReadInt32()));
+        if (version >= 8) ReadPhyles(r); // partie plus ancienne : elle continue sans repos ni fatigue acquise
     }
 }

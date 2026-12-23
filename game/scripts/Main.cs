@@ -149,6 +149,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (args.TryGetValue("speed", out var speedArg)) Sim.Speed = int.Parse(speedArg, CultureInfo.InvariantCulture);
         if (args.TryGetValue("projet-rampe", out var plan) && plan.Split(':') is { Length: 3 } r) // pente:largeur:poteaux, pour les captures
             for (int g = 0; g < Sim.Plan.Stages.Count; g++) Sim.DesignRamp(g, int.Parse(r[0]), int.Parse(r[1]), r[2] == "1");
+        if (args.TryGetValue("repos", out var rest)) Sim.SetResting(int.Parse(rest));
         if (args.TryGetValue("advance", out var adv))
         {
             // Avance rapide sans rendu (captures, démonstrations) : N secondes de jeu.

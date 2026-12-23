@@ -85,6 +85,7 @@ public sealed partial class Simulation
         if (config.Skills != null) AttachSkills(config.Skills);
         SpawnWorkers();
         if (config.Supplied) AttachSupply();
+        StartPhyles();
         SpawnSledges();
         RefreshDiagnostics();
     }
@@ -412,19 +413,21 @@ public sealed partial class Simulation
 
         Site.CourseDelivered = CourseDelivered();
         UpdateRampFate();
+        UpdatePhyles(dt);
         Dispatch();
         float work = Vigorous(dt);
         UpdateSledges(work);
         for (int i = 0; i < w.Count; i++)
         {
-            if (UpdateDescent(i, work)) continue;
+            float own = work * PhylePace(PhyleOf(i));
+            if (UpdateDescent(i, own)) continue;
             switch (w.Role[i])
             {
-                case Role.Digger: UpdateDigger(i, work); break;
-                case Role.Quarryman: UpdateQuarryman(i, work); break;
-                case Role.Hauler: UpdateHauler(i, work); break;
-                case Role.Mason: UpdateMason(i, work); break;
-                case Role.RampBuilder: UpdateRampBuilder(i, work); break;
+                case Role.Digger: UpdateDigger(i, own); break;
+                case Role.Quarryman: UpdateQuarryman(i, own); break;
+                case Role.Hauler: UpdateHauler(i, own); break;
+                case Role.Mason: UpdateMason(i, own); break;
+                case Role.RampBuilder: UpdateRampBuilder(i, own); break;
                 case Role.Baker: UpdateBaker(i, work); break;
                 default: UpdateReserve(i, work); break;
             }

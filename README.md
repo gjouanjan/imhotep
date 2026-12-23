@@ -1,7 +1,7 @@
 # IMHOTEP : prototypes Djéser et Khéops
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
-de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; de 175 à 210 h en temps réel à ×1 selon tes rampes, environ 40 minutes à ×280). Moteur : **Godot 4.7 + C#**.
+de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 215 h en temps réel à ×1 avec les réglages de départ, un peu moins de 50 minutes à ×280). Moteur : **Godot 4.7 + C#**.
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
@@ -139,6 +139,14 @@ Avant chaque agrandissement de Djéser, le chantier attend ton projet de rampe :
 poteaux de retenue comme à Hatnoub. Touche `R`. Le tracé apparaît sur le terrain ; le panneau donne la longueur, les paniers de
 gravats, les haleurs, ce qui arrive si une corde cède et la tenue du remblai. Règles, sources et mesures :
 [docs/conception/decisions-du-batisseur.md](docs/conception/decisions-du-batisseur.md).
+
+### Le repos des équipes, deuxième décision
+
+![Repos des équipes](docs/captures/equipes.png)
+
+Le chantier de Djéser compte cinq équipes. Dans l'onglet **Ouvriers**, tu laisses zéro, une ou deux équipes souffler à chaque décade
+(dix jours), à tour de rôle. Chaque colonne montre la fatigue d'une équipe. Des hommes fatigués ralentissent, cassent plus de cordes,
+puis se blessent. Une partie commencée avant cette règle continue sans fatigue.
 
 ## Mini-jeu : l'atelier du tailleur
 

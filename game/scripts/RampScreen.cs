@@ -215,6 +215,7 @@ public partial class RampScreen : CanvasLayer
         {
             SiteEventKind.RopeBroken => ($"Une corde a cédé : {hurt}", "Le traîneau a dévalé la rampe. La pierre est abîmée et bloque le passage le temps d'être rechargée."),
             SiteEventKind.RampSlumped => ($"La rampe s'est éboulée à l'assise {e.A + 1} : {hurt}", "Trop haute pour sa largeur, elle a cédé. Il faut remonter le remblai avant de livrer d'autres pierres."),
+            SiteEventKind.Exhausted => ($"{RestChoice.Names[e.A]} est à bout : {hurt}", "Ces hommes travaillent depuis trop de décades sans souffler. Laisse des équipes au repos, onglet Ouvriers."),
             _ => ("Projet de rampe arrêté", ""),
         };
     }
@@ -234,7 +235,7 @@ public partial class RampScreen : CanvasLayer
             var e = sim.Register[_told];
             if (e.Kind == SiteEventKind.RampDesigned || !_main.HudShown) continue;
             var (title, text) = Line(e);
-            _toasts.Show(WoodStyle.Picture(e.Kind == SiteEventKind.RopeBroken ? "corde" : "stock_rubble_1x1_lvl3", new Vector2(72, 72)), title, text, false);
+            _toasts.Show(WoodStyle.Picture(e.Kind switch { SiteEventKind.RopeBroken => "corde", SiteEventKind.Exhausted => "ouvriers", _ => "stock_rubble_1x1_lvl3" }, new Vector2(72, 72)), title, text, false);
         }
         _refresh -= delta;
         if (_refresh > 0) return;
