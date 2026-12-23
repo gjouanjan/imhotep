@@ -1,5 +1,6 @@
 using Godot;
 using Imhotep.Simulation;
+using Imhotep.Simulation.Campaign;
 using Imhotep.Simulation.Monuments;
 
 namespace Imhotep.Game;
@@ -10,7 +11,8 @@ namespace Imhotep.Game;
 /// </summary>
 public partial class JudgementScreen : CanvasLayer
 {
-    private const int Wide = 700;
+    private const int Wide = 1010, Left = 540, Right = 440;
+    private static readonly Color Better = new("3f6b2a");
     /// <summary>Contremaître devant qui les serments ont été prêtés, ou null.</summary>
     public Func<Simulation.Campaign.Foreman?> Oaths = () => null;
     /// <summary>Rejoue la scène de fin du chantier ; null : pas de bouton.</summary>
@@ -84,19 +86,26 @@ public partial class JudgementScreen : CanvasLayer
         box.AddChild(signed);
         box.AddChild(new HSeparator());
 
-        box.AddChild(KnowledgeTheme.Label("Registre du scribe", 21, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
+        // Côte à côte : une pyramide a jusqu'à onze lignes de registre, qui ne laisseraient pas de place au reste.
+        var columns = new HBoxContainer();
+        columns.AddThemeConstantOverride("separation", Wide - Left - Right);
+        box.AddChild(columns);
+        var register = Column(columns, Left);
+        register.AddChild(KnowledgeTheme.Label("Registre du scribe", 21, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
         var sworn = CampaignSession.Oaths.SwornWith(Oaths()).Select(o => (o, broken: Simulation.Campaign.OathBook.Broken(o, _monument, j, true)))
             .Select(p => ($"Serment : {p.o.Name}", !p.broken ? "tenu" : j.Promise == Promise.Kept ? "rompu" : "rompu par le retard", !p.broken));
         foreach (var (name, value, good) in j.Lines().Concat(sworn))
         {
             var row = new HBoxContainer();
-            box.AddChild(row);
+            register.AddChild(row);
             var left = KnowledgeTheme.Label(name, 18, KnowledgeTheme.InkSoft);
             left.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             row.AddChild(left);
             row.AddChild(KnowledgeTheme.Label(value, 18, good ? KnowledgeTheme.Ink : KnowledgeTheme.Alert, KnowledgeTheme.BoldFont));
         }
-        if (j.Hidden > 0) box.AddChild(Wrapped("Le roi ne sait rien des défauts tus. Toi, si.", 17, KnowledgeTheme.Alert, KnowledgeTheme.ItalicFont));
+        if (j.Hidden > 0) register.AddChild(Wrapped("Le roi ne sait rien des défauts tus. Toi, si.", 17, KnowledgeTheme.Alert, KnowledgeTheme.ItalicFont, Left));
+
+        if (CampaignSession.Definition.Has(_monument) && CampaignSession.Progress.StateOf(_monument) != Simulation.Campaign.MonumentState.Locked) ShowRenown(Column(columns, Right), j);
 
         if (_reign()?.Judgement is { Known.Count: > 0 } def && j.Promise != Promise.None)
         {
@@ -126,10 +135,44 @@ public partial class JudgementScreen : CanvasLayer
         _panel.CreateTween().TweenProperty(_panel, "modulate", Colors.White, 0.5);
     }
 
-    private static Label Wrapped(string text, int size, Color color, Font font)
+    /// <summary>Ce que ce monument ajoute au renom ou lui ôte, raison à l'appui, et le titre qui en vient.</summary>
+    private void ShowRenown(VBoxContainer box, Judgement j)
+    {
+        int renown = Renown.Of(CampaignSession.Progress, (_monument, j));
+        var titles = CampaignSession.Foremen;
+        box.AddChild(KnowledgeTheme.Label("Ton renom", 21, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
+        foreach (var m in Renown.Marks(j))
+        {
+            var row = new HBoxContainer();
+            row.AddThemeConstantOverride("separation", 10);
+            box.AddChild(row);
+            var color = m.Value > 0 ? Better : m.Value < 0 ? KnowledgeTheme.Alert : KnowledgeTheme.InkSoft;
+            var sign = KnowledgeTheme.Label(m.Sign, 18, color, KnowledgeTheme.BoldFont);
+            sign.CustomMinimumSize = new Vector2(26, 0);
+            row.AddChild(sign);
+            row.AddChild(KnowledgeTheme.Label(m.Name, 18, KnowledgeTheme.Ink, KnowledgeTheme.BoldFont));
+            var why = KnowledgeTheme.Label(m.Why, 18, KnowledgeTheme.InkSoft);
+            why.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            why.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            row.AddChild(why);
+        }
+        box.AddChild(Wrapped($"Avec tes autres monuments : renom {renown}.", 18, KnowledgeTheme.Ink, KnowledgeTheme.BoldFont, Right));
+        box.AddChild(Wrapped($"Ton titre : {titles.Titles[titles.TitleAt(renown)].Name}", 21, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont, Right));
+        if (titles.TitleAfter(renown) is { } next) box.AddChild(Wrapped($"À {next.Renown} de renom : {next.Name}.", 17, KnowledgeTheme.InkSoft, KnowledgeTheme.ItalicFont, Right));
+    }
+
+    private static VBoxContainer Column(Node parent, int width)
+    {
+        var c = new VBoxContainer { CustomMinimumSize = new Vector2(width, 0) };
+        c.AddThemeConstantOverride("separation", 6);
+        parent.AddChild(c);
+        return c;
+    }
+
+    private static Label Wrapped(string text, int size, Color color, Font font, int width = Wide)
     {
         var l = KnowledgeTheme.Label(text, size, color, font, true);
-        l.CustomMinimumSize = new Vector2(Wide, 0);
+        l.CustomMinimumSize = new Vector2(width, 0);
         return l;
     }
 }

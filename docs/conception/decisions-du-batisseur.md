@@ -188,7 +188,19 @@ Rations maigres, jamais de repos, l'ordre le plus hâtif à chaque question (gra
 
 - **Djéser** : achevé en l'an 2 de Khaba au lieu de l'an 19 de Djéser, 225 blessés, 10 malfaçons, pierres à 78 %. Aucun serment tenu.
 - **Les dix tombes** : toutes à l'heure, trois avec un an d'avance, mais 38 blessés, 14 plafonds tombés, un défaut sur les murs dans sept d'entre elles et « Ramener tous les hommes » rompu neuf fois. La hâte se paie en hommes et en décor, pas en retard.
-- **Reste faible** : le titre du bâtisseur ne compte que les échéances. Ces tombes bâclées donnent donc le même titre que des tombes soignées.
+- **Ce que le titre en retient** : un renom de 3, donc « Chef des travaux ». Les deux campagnes bien menées arrivent à 35 et 36, au plus haut titre.
+
+### Le renom et le titre
+
+Chaque monument achevé compte sur trois points, de −1 à +1. La règle est la même pour les pyramides et les tombes (`Campaign/Renown.cs`), les paliers sont dans `contremaitres.json`.
+
+| | +1 | 0 | −1 |
+| --- | --- | --- | --- |
+| Le temps | année promise tenue | en retard | roi mort avant la fin |
+| Les hommes | au plus 1 blessé pour 100 hommes, ou un seul | entre les deux | plus de 5 pour 100 |
+| L'ouvrage | aucun défaut | un défaut | un défaut grave, ou deux différents |
+
+Défauts : malfaçon ouverte (grave dès trois), pierres abîmées au-delà d'un dixième des effectifs (grave au-delà des effectifs), qualité sous 80 %, plus de deux tassements du sol, salle en dessin (grave dès trois), défaut sur un mur. Un défaut tu ne compte pas : personne ne le sait, sauf le scribe. Le total ne descend pas sous zéro ; refaire un monument remplace son ancien bilan.
 
 ## Ce qui est attesté
 

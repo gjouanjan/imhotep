@@ -125,7 +125,7 @@
       { "id": "projet", "si": "nouveau_projet", "titre": "Le roi voit plus grand", "cible": "panneau", "bouton": "Compris",
         "texte": "Le monument va grandir **par-dessus** ce que tu viens de bâtir. La rampe est démontée, puis tu en dessineras une nouvelle. C'est normal : rien n'est perdu." },
       { "id": "jugement", "si": "jugement_rendu", "titre": "Le jugement du roi", "cible": "jugement", "bouton": "Compris",
-        "texte": "En haut, **ce que le roi voit**. Au milieu, **ce que le scribe a noté** : les deux ne disent pas toujours la même chose. Ce bilan reste sur la carte. La touche **J** le rouvre." },
+        "texte": "En haut, **ce que le roi voit**. Au milieu, **ce que le scribe a noté** : les deux ne disent pas toujours la même chose. En bas, **ce que ton renom y gagne ou y perd**. Ce bilan reste sur la carte. La touche **J** le rouvre." },
       { "id": "acheve", "si": "acheve", "titre": "Monument achevé !", "cible": "outil:carte", "bouton": "Merci",
         "texte": "Ton nom restera. Retourne à la **carte d'Égypte** avec ce bouton pour ouvrir le chantier suivant. Son histoire t'attend dans l'onglet **Savoir historique**." }
     ],
@@ -141,7 +141,7 @@
       { "id": "huile", "si": "huile_basse", "titre": "L'huile baisse", "cible": "stocks", "bouton": "Compris",
         "texte": "Moins d'hommes sous terre en brûlent moins. La prochaine **livraison** en apporte : son compte à rebours est dans l'onglet Construction." },
       { "id": "jugement", "si": "jugement_rendu", "titre": "Le jugement du roi", "cible": "jugement", "bouton": "Compris",
-        "texte": "Le roi, ou celui qui lui a succédé, reçoit la tombe. Ce bilan reste sur la carte. La touche **J** le rouvre." },
+        "texte": "Le roi, ou celui qui lui a succédé, reçoit la tombe. En bas, **ce que ton renom y gagne ou y perd**. Ce bilan reste sur la carte. La touche **J** le rouvre." },
       { "id": "acheve", "si": "acheve", "titre": "Tombe achevée !", "cible": "outil:carte", "bouton": "Merci",
         "texte": "Le roi repose en paix. Retourne à la carte ou à la vallée (**V**) pour ouvrir le chantier suivant." }
     ]
@@ -207,7 +207,9 @@
     { "id": "evenements", "titre": "Ce qui passe", "image": "carte",
       "texte": "De temps en temps, quelque chose passe : un vent de sable, un vol d'ibis, les feux des derniers jours de l'année, les barques du roi. Dans la Vallée, un orage, des chauves-souris, un scribe et sa liste, des porteurs d'eau, un garde. Une ligne l'annonce en bas, puis s'efface. **Rien à faire, rien à perdre.**\n\n**Attesté** : le voyage du roi tous les deux ans pour le recensement, les orages qui inondent la Vallée, la liste des absents, les porteurs d'eau du village et les Medjay. **Discuté** : les fêtes de lampes de fin d'année, connues à des époques plus récentes que les pyramides. **Imaginé** : le reste." },
     { "id": "jugement", "titre": "Le jugement du roi", "image": "role",
-      "texte": "Le roi attend son monument pour une année précise : la plaque du haut la montre, « An 7 sur 19 ». Rien ne s'arrête si tu la dépasses. S'il meurt avant la fin, **son successeur te garde à la tête du chantier**.\n\nÀ l'achèvement, le souverain juge le temps, l'ouvrage et les hommes. Il ne lit pas le registre du scribe, où sont notés les blessés et les défauts tus. Le bilan reste sur la carte, et la touche **J** le rouvre." },
+      "texte": "Le roi attend son monument pour une année précise : la plaque du haut la montre, « An 7 sur 19 ». Rien ne s'arrête si tu la dépasses. S'il meurt avant la fin, **son successeur te garde à la tête du chantier**.\n\nÀ l'achèvement, le souverain juge le temps, l'ouvrage et les hommes. Il ne lit pas le registre du scribe, où sont notés les défauts tus. **Ton titre** en dépend. Le bilan reste sur la carte, et la touche **J** le rouvre." },
+    { "id": "titre", "titre": "Ton renom et ton titre", "image": "role",
+      "texte": "Chaque monument de la campagne compte sur trois points, de **−1 à +1** chacun :\n**Le temps** : +1 dans l'année promise, 0 en retard, −1 si le roi meurt avant.\n**Les hommes** : +1 jusqu'à un blessé pour cent hommes, −1 au-delà de cinq.\n**L'ouvrage** : +1 sans défaut, 0 pour un défaut, −1 pour plusieurs ou pour un défaut grave : malfaçons ouvertes, pierres abîmées ou sous 80 %, salle en dessin, défaut sur un mur.\n\nLa somme est ton **renom** ; il donne ton **titre**, écrit en bas de la carte. Un monument refait remplace son ancien bilan : ton titre peut monter, ou redescendre. Un défaut tu ne coûte rien, tant qu'il ne s'ouvre pas." },
     { "id": "fin", "titre": "La fin du chantier", "image": "fin",
       "texte": "Le dernier jour, le jeu te rend ton ouvrage avant de le juger. Au pied d'une **pyramide**, le soir tombe et les équipes se retrouvent autour des feux. Dans une **tombe**, les lampes s'éteignent de la chambre funéraire à l'entrée. Le jugement du roi vient ensuite.\n\n**Échap** ou un clic passe la scène. Elle se revoit depuis le jugement, touche **J**.\n\n**Attesté** : les portes scellées. **Imaginé** : la fête du dernier soir et l'équipe réunie devant la porte." },
     { "id": "savoirs", "titre": "Apprendre et essayer", "image": "savoirs",
