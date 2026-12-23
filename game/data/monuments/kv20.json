@@ -22,6 +22,33 @@
       { "certitude": "hypothese", "texte": "L'échéance de l'an 20 est supposée." }
     ] } },
   "depots_de_fondation": { "nombre": 5, "secondes": 12, "texte": "Des offrandes et des outils miniatures sont enfouis devant l'entrée. Moment et déroulement du rite supposés." },
+  // La roche trahit : le front s'arrête dans la salle jusqu'à un ordre (voir docs/conception/decisions-du-batisseur.md). Durées et risques : réglages de jeu.
+  "incidents": [
+    { "salle": "C2a", "part": 0.2, "titre": "La roche change",
+      "texte": "Sous le calcaire, le pic entre dans un schiste gris qui part en feuilles. Le plafond ne tient plus tout seul.",
+      "avis": "J'ai mis le doigt dedans, chef : ça s'effeuille comme un oignon. Et il nous reste la moitié de la descente.",
+      "ordres": [
+        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 60, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Enduire à mesure", "texte": "Une couche de plâtre sur le schiste dès qu'il est à l'air, pour qu'il ne s'effrite pas. Le plâtre manquera ailleurs.", "arret_s": 15, "lenteur": 1.3, "platre": 60, "risque": 0.12 },
+        { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.65 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le calcaire laisse la place au schiste d'Esna environ deux mètres après le début du couloir C2 (Theban Mapping Project)." },
+        { "certitude": "hypothese", "texte": "Les gestes, les durées et les dangers sont des réglages du jeu." }
+      ] },
+    { "salle": "D2", "part": 0.35, "titre": "Le plafond se fend",
+      "texte": "Une longue fente court dans le plafond du couloir, et de la poussière en tombe à chaque coup de pic.",
+      "avis": "Le schiste est derrière nous, mais pas ses ennuis. Quarante-six mètres de couloir sous une fente, ça fait beaucoup de pas.",
+      "ordres": [
+        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.65 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le plafond du couloir D2 s'est effondré ; on ignore quand." },
+        { "certitude": "hypothese", "texte": "Que les carriers aient déjà vu la fente en creusant. Les gestes, les durées et les dangers sont des réglages du jeu." }
+      ] }
+  ],
   "palette": {
     "fond": "#dccba2",
     "style": "papyrus"

@@ -42,8 +42,8 @@ public partial class CampaignReturn : CanvasLayer
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        // Devant une malfaçon, M donne son ordre au lieu de quitter le chantier.
-        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.M } && GetParent() is not Main { FlawWaiting: true }) Leave();
+        // Devant une malfaçon ou une roche qui trahit, M donne son ordre au lieu de quitter le chantier.
+        if (@event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.M } && GetParent() is not (Main { FlawWaiting: true } or TombScene { RockWaiting: true })) Leave();
     }
 
     private void Leave()

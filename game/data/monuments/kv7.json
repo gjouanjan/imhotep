@@ -15,12 +15,38 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": 868.4,
-  "regne": { "premiere_annee": 2, "annees": 10, "duree_simulee_s": 3215,
+  "regne": { "premiere_annee": 2, "annees": 10, "duree_simulee_s": 3150,
     // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
     "jugement": { "attendu": 12, "dernier_an": 67, "successeurs": [{ "nom": "Mérenptah", "ans": 10 }, { "nom": "Séthi II", "ans": 6 }], "sait": [
       { "certitude": "atteste", "texte": "Ramsès II meurt au début de l'an 67. Son fils Mérenptah lui succède." },
       { "certitude": "hypothese", "texte": "L'échéance de l'an 12 est supposée." }
     ] } },
+  // La roche trahit : le front s'arrête dans la salle jusqu'à un ordre (voir docs/conception/decisions-du-batisseur.md). Durées et risques : réglages de jeu.
+  "incidents": [
+    { "salle": "Fa", "part": 0.5, "titre": "Le plafond se fend",
+      "texte": "Une fente part de l'angle de la salle annexe et file vers la grande salle.",
+      "avis": "Elle va d'une salle à l'autre, chef. Ce qui tombe ici fera peur là-bas.",
+      "ordres": [
+        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
+      ],
+      "sait": [
+        { "certitude": "hypothese", "texte": "Supposé : l'incident est imaginé pour cette tombe ; aucune trace connue ne le raconte. Les fissures sont courantes dans la roche de la vallée." }
+      ] },
+    { "salle": "J", "part": 0.35, "titre": "La roche change",
+      "texte": "Sous le calcaire, le pic entre dans un schiste gris qui part en feuilles. Le plafond ne tient plus tout seul.",
+      "avis": "Du schiste, sous huit piliers. Je ne dis rien. Je le regarde, c'est tout.",
+      "ordres": [
+        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 60, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Enduire à mesure", "texte": "Une couche de plâtre sur le schiste dès qu'il est à l'air, pour qu'il ne s'effrite pas. Le plâtre manquera ailleurs.", "arret_s": 15, "lenteur": 1.3, "platre": 60, "risque": 0.12 },
+        { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.65 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le schiste d'Esna, qui gonfle à l'humidité, a gravement abîmé la chambre funéraire de Ramsès II." },
+        { "certitude": "hypothese", "texte": "Que l'équipe s'en soit souciée en creusant. Les gestes, les durées et les dangers sont des réglages du jeu." }
+      ] }
+  ],
   "palette": {
     "fond": "#efe6cf",
     "style": "ramesside"

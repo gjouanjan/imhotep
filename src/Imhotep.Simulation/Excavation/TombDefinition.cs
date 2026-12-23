@@ -36,6 +36,8 @@ public sealed class TombDefinition
     [JsonPropertyName("regne"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MonumentDefinition.ReignDef? Reign { get; set; }
     /// <summary>Dépôts de fondation enfouis devant l'entrée avant le premier coup de pic ; null = aucun n'est connu.</summary>
     [JsonPropertyName("depots_de_fondation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DepositDef? Deposits { get; set; }
+    /// <summary>Endroits où la roche trahit et où le joueur décide ; null = le chantier se creuse sans surprise.</summary>
+    [JsonPropertyName("incidents"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<IncidentDef>? Incidents { get; set; }
     [JsonPropertyName("palette")] public PaletteDef Palette { get; set; } = new();
     [JsonPropertyName("salles")] public List<RoomDef> Rooms { get; set; } = new();
 
@@ -45,6 +47,57 @@ public sealed class TombDefinition
         /// <summary>Durée du rite pour chaque dépôt, en secondes de simulation.</summary>
         [JsonPropertyName("secondes")] public float Seconds { get; set; } = 12f;
         [JsonPropertyName("texte")] public string Text { get; set; } = "";
+    }
+
+    /// <summary>La roche change dans une salle : le front s'y arrête jusqu'à un ordre. Durées en secondes de simulation, réglages de jeu.</summary>
+    public sealed class IncidentDef
+    {
+        [JsonPropertyName("salle")] public string Room { get; set; } = "";
+        /// <summary>Part de la salle déjà creusée quand l'incident arrive.</summary>
+        [JsonPropertyName("part")] public float Part { get; set; } = 0.4f;
+        [JsonPropertyName("titre")] public string Title { get; set; } = "";
+        [JsonPropertyName("texte")] public string Text { get; set; } = "";
+        /// <summary>Ce que dit le contremaître. Il décrit, il ne choisit pas pour le joueur.</summary>
+        [JsonPropertyName("avis")] public string Advice { get; set; } = "";
+        /// <summary>Temps laissé au joueur avant que le contremaître ne tranche.</summary>
+        [JsonPropertyName("delai_s")] public float DelaySeconds { get; set; } = 90f;
+        /// <summary>Arrêt du front si le plafond tombe, en plus des déblais à sortir.</summary>
+        [JsonPropertyName("degager_s")] public float ClearSeconds { get; set; } = 75f;
+        [JsonPropertyName("ordres")] public List<RockOrderDef> Orders { get; set; } = new();
+        [JsonPropertyName("sait")] public List<Knowledge.MonumentSheet.KnowledgePoint> Known { get; set; } = new();
+    }
+
+    public sealed class RockOrderDef
+    {
+        [JsonPropertyName("nom")] public string Name { get; set; } = "";
+        [JsonPropertyName("texte")] public string Text { get; set; } = "";
+        /// <summary>Temps pendant lequel on ne creuse plus dans la salle.</summary>
+        [JsonPropertyName("arret_s")] public float HaltSeconds { get; set; }
+        /// <summary>Temps de creusement du reste de la salle : 2 = deux fois plus long.</summary>
+        [JsonPropertyName("lenteur")] public float Slowness { get; set; } = 1f;
+        [JsonPropertyName("platre")] public int Plaster { get; set; }
+        /// <summary>Chance que le plafond tombe avant la fin de la salle.</summary>
+        [JsonPropertyName("risque")] public float Risk { get; set; }
+        /// <summary>Des étais de bois soutiennent la salle jusqu'à ce qu'elle soit creusée et dégagée.</summary>
+        [JsonPropertyName("etais")] public bool Props { get; set; }
+        /// <summary>L'ordre que donne le contremaître si le joueur tarde. Il ne coûte pas de plâtre.</summary>
+        [JsonPropertyName("contremaitre")] public bool Foreman { get; set; }
+    }
+
+    private IEnumerable<string> IncidentErrors()
+    {
+        foreach (var i in Incidents ?? new())
+        {
+            string who = $"incident « {i.Room} »";
+            if (!Rooms.Any(r => r.Id == i.Room)) yield return $"{who} : salle inconnue.";
+            if (Incidents!.Count(o => o.Room == i.Room) > 1) yield return $"{who} : un seul incident par salle.";
+            if (i.Part is not (> 0 and < 1) || i.DelaySeconds <= 0 || i.ClearSeconds < 0) yield return $"{who} : « part » entre 0 et 1, délais positifs.";
+            if (i.Title.Length == 0 || i.Text.Length == 0) yield return $"{who} : titre et texte.";
+            if (i.Orders.Count is < 2 or > 4 || i.Orders.Any(o => o.Name.Length == 0 || o.HaltSeconds < 0 || o.Slowness < 1 || o.Plaster is < 0 or > (int)TombSimulation.StockMax || o.Risk is not (>= 0 and <= 1)))
+                yield return $"{who} : deux à quatre ordres, avec un nom, un arrêt positif, une lenteur d'au moins 1 et un risque entre 0 et 1.";
+            if (i.Orders.Count(o => o.Foreman) != 1 || i.Orders.Any(o => o.Foreman && o.Plaster > 0)) yield return $"{who} : le contremaître a un seul ordre, sans plâtre.";
+            if (i.Known.Any(k => !Knowledge.KnowledgeBase.Certainties.Contains(k.Certainty) || k.Text.Length == 0)) yield return $"{who} : certitude inconnue ou texte vide.";
+        }
     }
 
     public sealed class PaletteDef
@@ -150,6 +203,7 @@ public sealed class TombDefinition
             if (r.Pillars is { } p && (p.Length != 2 || p[0] < 1 || p[1] < 1)) e.Add($"{who} : « piliers » attend deux nombres.");
         }
         if (Rooms.Count(r => r.Type == "chambre_funeraire") != 1) e.Add("il faut exactement une chambre funéraire.");
+        e.AddRange(IncidentErrors());
         if (e.Count == 0) e.AddRange(new TombPlan(this).Errors);
         return e;
     }

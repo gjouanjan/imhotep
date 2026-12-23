@@ -21,6 +21,21 @@
       { "certitude": "atteste", "texte": "Le décor de la chambre funéraire est resté inachevé : on y voit encore les esquisses et les corrections." },
       { "certitude": "discute", "texte": "Les étiquettes de vin trouvées dans la tombe s'arrêtent à l'an 14, mais un bol de granit nomme un an 16. Le jeu retient l'an 16 comme dernière année." }
     ] } },
+  // La roche trahit : le front s'arrête dans la salle jusqu'à un ordre (voir docs/conception/decisions-du-batisseur.md). Durées et risques : réglages de jeu.
+  "incidents": [
+    { "salle": "G", "part": 0.3, "titre": "Un banc de silex",
+      "texte": "Le front bute sur un banc de silex en travers de la salle. Les ciseaux de cuivre s'y émoussent.",
+      "avis": "Du silex. On peut le contourner, le briser ou le prendre par la patience. Mes bras feront ce que tu diras.",
+      "ordres": [
+        { "nom": "Dégager les rognons un à un", "texte": "On creuse autour de chacun et on le sort entier. C'est long.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.02, "contremaitre": true },
+        { "nom": "Les briser au maillet de pierre", "texte": "Cela va plus vite, mais les coups ébranlent le plafond.", "arret_s": 0, "lenteur": 1.3, "platre": 0, "risque": 0.4 },
+        { "nom": "Les briser, puis boucher les trous", "texte": "On casse le banc, puis on rebouche au plâtre ce qui se détache.", "arret_s": 20, "lenteur": 1.3, "platre": 50, "risque": 0.08 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le calcaire de cette tombe est très fin et solide. La roche de la vallée contient des bancs de silex." },
+        { "certitude": "hypothese", "texte": "Que l'équipe en ait trouvé un dans ce couloir. Les gestes, les durées et les dangers sont des réglages du jeu." }
+      ] }
+  ],
   "palette": {
     "fond": "#8fa3b5",
     "style": "bleu"

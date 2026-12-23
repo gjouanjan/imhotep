@@ -124,6 +124,10 @@ public sealed partial class TombSimulation
         _roomRubble = new int[config.Tomb.Rooms.Count];
         Workers = new WorkerStore(config.Workers > 0 ? config.Workers : Math.Clamp(24 + n / 8, 36, 110));
         Supplies = new byte[Workers.Count];
+        _incidentRoom = Incidents.Select(i => config.Tomb.Rooms.FindIndex(r => r.Id == i.Room)).ToArray();
+        _rocks = Incidents.Select(_ => new Rock()).ToArray();
+        HurtUntil = new long[Workers.Count];
+        _sketched = new bool[config.Tomb.Rooms.Count];
         _astar = new AStar(Grid);
         RebuildRooms();
     }
@@ -171,7 +175,7 @@ public sealed partial class TombSimulation
     public CellStage TargetOf(int room)
     {
         var r = Config.Tomb.Rooms[room];
-        return !r.Decorated ? CellStage.Dressed : r.SketchOnly ? CellStage.Drafted : CellStage.Painted;
+        return !r.Decorated ? CellStage.Dressed : r.SketchOnly || _sketched[room] ? CellStage.Drafted : CellStage.Painted;
     }
 
     public bool RoomReached(int room, CellStage s) => _roomBelow[room * 6 + (int)s] == 0;
@@ -312,6 +316,7 @@ public sealed partial class TombSimulation
         PrevProcessionPos = ProcessionPos;
         UpdateSupplies(dt);
         UpdateFood(dt);
+        UpdateRocks();
         if (Tick % Config.TickRate == 0) CountOpenTasks();
         int below = 0;
         for (int i = 0; i < Workers.Count; i++)
@@ -357,7 +362,7 @@ public sealed partial class TombSimulation
 
     private bool CanDig(int k)
     {
-        if (Stage[k] != CellStage.Rock || ReservedBy[k] >= 0) return false;
+        if (Stage[k] != CellStage.Rock || ReservedBy[k] >= 0 || RoomHeld(Plan.Cells[k].Room)) return false;
         return StandFor(k) >= 0;
     }
 
@@ -516,7 +521,7 @@ public sealed partial class TombSimulation
                 break;
 
             case WorkerState.ToFace:
-                if (Follow(i, dt)) { w.State[i] = WorkerState.Digging; w.Timer[i] = 1.1f * Plan.Cells[w.Task[i]].Height * Hardness[w.Task[i]]; Face(i, w.Task[i]); }
+                if (Follow(i, dt)) { w.State[i] = WorkerState.Digging; w.Timer[i] = 1.1f * Plan.Cells[w.Task[i]].Height * Hardness[w.Task[i]] * DigSlowness(w.Task[i]); Face(i, w.Task[i]); }
                 break;
             case WorkerState.Digging:
                 if ((w.Timer[i] -= Vigorous(dt) * WorkRate(w.Task[i])) <= 0) CutCell(i);
@@ -576,6 +581,7 @@ public sealed partial class TombSimulation
             Supplies[i] = 0;
         }
         if (ProcessionActive || IsComplete || OnStrike) { LeaveTomb(i); return; }
+        if (HurtUntil[i] > Tick) { GoToApron(i); return; }
         var role = w.Role[i];
         int k = FindFor(role);
         if (k < 0) { LeaveTomb(i); return; }
@@ -613,6 +619,7 @@ public sealed partial class TombSimulation
         SetStage(k, CellStage.Cut);
         Release(i);
         Rest(i, 0.2f);
+        CheckRock(k);
     }
 
     private void TakeSupplies(int i)
@@ -738,6 +745,7 @@ public sealed partial class TombSimulation
         var list = new List<string>();
         if (IsComplete || ProcessionActive) return list;
         DiagnoseFood(list);
+        DiagnoseRocks(list);
         if (Oil <= 0) list.Add("Plus d'huile : sans lampes, le travail tourne au tiers de son rythme.");
         else if (Oil < 12) list.Add("L'huile des lampes baisse : moins d'hommes sous terre en consommeraient moins.");
         int clogged = 0;

@@ -72,6 +72,9 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         _judgement.Init(id, Sim.Config.Tomb.Name, () => Sim.Config.Tomb.Reign, () => Simulation.Judgement.Of(Sim), () => _knowledge.Reading || !_hud.Visible);
         if (Sim.IsComplete) _judgement.Skip();
         AddChild(_judgement);
+        _rock = new RockScreen { Name = "Roche" };
+        _rock.Init(this);
+        AddChild(_rock);
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         var knowledge = _knowledge;
         knowledge.Init(this, args);
@@ -127,6 +130,11 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Vrai de l'achèvement à la fermeture du jugement.</summary>
     public bool Judging => Sim.IsComplete && _judgement is { Pending: true };
     internal bool JudgementShown => _judgement is { Shown: true };
+    private RockScreen? _rock;
+    internal bool RockShown => _rock is { Shown: true };
+    internal bool RockWaiting => Sim.RockWaiting >= 0;
+    /// <summary>Un autre écran occupe la vue, ou l'interface est cachée : une décision attend son tour.</summary>
+    internal bool Occupied => _tutorial.Touring || _knowledge.Reading || !_hud.Visible || JudgementShown;
     private KnowledgeLayer _knowledge = null!;
     public void Tell(string story) => _knowledge.Tell(story);
     public void OpenTimeline() => _knowledge.OpenTimeline();
@@ -168,11 +176,15 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         Camera.Position = b.GetCenter() + (window / 2 - free.GetCenter()) / Camera.TargetZoom;
     }
 
-    public void FocusRoom(int room)
+    /// <summary>Choisit une salle et l'amène au milieu de la vue laissée libre, à gauche d'un panneau large de « panel » pixels.</summary>
+    public void FocusRoom(int room, float panel = 0)
     {
         View.Select(room);
         Camera.TargetZoom = Math.Max(Camera.TargetZoom, Camera.Fitted(0.45f));
-        Camera.Position = View.RoomCenter(room) + (GetViewportRect().Size / 2 - HudFrame.Free(GetViewportRect().Size).GetCenter()) / Camera.TargetZoom;
+        var window = GetViewportRect().Size;
+        var free = HudFrame.Free(window);
+        if (panel > 0) free.Size = new Vector2(window.X - free.Position.X - panel, free.Size.Y);
+        Camera.Position = View.RoomCenter(room) + (window / 2 - free.GetCenter()) / Camera.TargetZoom;
     }
 
     public override void _Process(double delta)
@@ -198,6 +210,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             case Key.F5: Save(); break;
             case Key.F9: if (TryLoad(MonumentId) is { } s) Build(s); break;
             case Key.V: ToValley(); break;
+            case Key.M: _rock?.Toggle(); break;
         }
     }
 

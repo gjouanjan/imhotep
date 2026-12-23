@@ -124,6 +124,10 @@
         "texte": "Ton nom restera. Retourne à la **carte d'Égypte** avec ce bouton pour ouvrir le chantier suivant. Son histoire t'attend dans l'onglet **Savoir historique**." }
     ],
     "tombe": [
+      { "id": "roche", "si": "roche_ouverte", "titre": "La roche trahit", "cible": "roche", "bouton": "Compris",
+        "texte": "Dans cette salle, **plus personne ne creuse avant ton ordre** ; ailleurs, le travail continue. Chaque ordre se paie en temps, en plâtre ou en danger. Un plafond qui tombe blesse des hommes et bouche la salle." },
+      { "id": "esquisse", "si": "decor_choisi", "titre": "Peindre ou non", "cible": "esquisse", "bouton": "Compris",
+        "texte": "Si le temps presse, tu peux laisser une salle **au dessin rouge** : l'équipe gagne des semaines, et tu peux changer d'avis tant que la tombe n'est pas finie. Le roi, lui, le verra." },
       { "id": "huile", "si": "huile_basse", "titre": "L'huile baisse", "cible": "stocks", "bouton": "Compris",
         "texte": "Moins d'hommes sous terre en brûlent moins. La prochaine **livraison** en apporte : son compte à rebours est dans l'onglet Construction." },
       { "id": "jugement", "si": "jugement_rendu", "titre": "Le jugement du roi", "cible": "jugement", "bouton": "Compris",
@@ -188,6 +192,8 @@
       "texte": "Touche **K**. Le chantier apprend en travaillant, ou en menant un **essai** avec des hommes de la réserve. Certaines étapes demandent un savoir-faire : sans essai, les équipes tâtonnent et perdent du temps.\n\nTouche **T** : l'atelier du tailleur, un mini-jeu facultatif. Touche **P** : le panthéon du savoir, l'histoire vraie des monuments." },
     { "id": "tombe", "titre": "Creuser une tombe", "image": "tombe",
       "texte": "Dans la Vallée des Rois, on creuse au lieu d'empiler. Les déblais sortent au panier, puis les parois sont dressées, plâtrées et peintes.\n\nVeille à l'**huile** des lampes et au **grain**, qui sert de salaire. Le contremaître peut répartir les hommes à ta place." },
+    { "id": "roche", "titre": "La roche et le décor", "image": "roche",
+      "texte": "Touche **M** quand une salle attend ton ordre : une fente, du schiste, un banc de silex, une autre tombe. **Étayer** arrête le front, **le petit ciseau** le ralentit, **le plâtre** manquera aux peintres, et **continuer** laisse le plafond décider. Un plafond tombé blesse des hommes et se dégage au panier. Si tu tardes, le contremaître tranche.\n\nClique sur une salle décorée pour **laisser son décor en dessin**. Plusieurs tombes de la vallée ont été laissées ainsi. Tu gagnes du temps, et le jugement du roi en tient compte." },
     { "id": "metiers_tombe", "titre": "Les métiers de la tombe", "metiers": ["creuseur", "porteur", "tailleur", "platrier", "peintre", "contremaitre"] },
     { "id": "carte", "titre": "La carte et les parties", "image": "carte",
       "texte": "Touche **M** : retour à la carte, le chantier est enregistré. Le jeu sauvegarde aussi tout seul toutes les deux minutes.",
@@ -198,6 +204,6 @@
         { "x": 0.103, "y": 0.92, "texte": "Avancement par époque" }
       ] },
     { "id": "touches", "titre": "Toutes les touches", "image": "travail",
-      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran" }
+      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon, roche ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran" }
   ]
 }

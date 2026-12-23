@@ -111,7 +111,56 @@ Chantiers complets de Djéser, même ordre chaque année, une équipe au repos, 
 
 Une seule partie par ligne. Ces durées comprennent la fatigue, quatre malfaçons traitées selon leur gravité, et les croisements au sol, qui ajoutent une dizaine d'heures aux tableaux précédents. Avec la graine 77, quatre bateaux donnent 231 h.
 
+## Les mêmes décisions à Khéops
+
+Khéops n'a pas de choix de rampe : son tracé est fixé par le fichier. Il a le repos des équipes, la malfaçon et la crue, réglés pour 46 assises d'un seul projet.
+
+- Un défaut attend plus longtemps qu'à Djéser avant de s'ouvrir : environ 20, 12 ou 6 assises s'il est tu, 60, 28 ou 14 s'il est calé.
+- Un bateau du jeu tient lieu des voyages de toute une équipe de quarante hommes, comme celle de Merer : 64 blocs par crue ordinaire, 6 par mois aux basses eaux.
+- L'écran de la crue revient à chaque cinquième du monument, puisqu'il n'y a qu'un projet.
+
+Chantiers complets de Khéops, graine 1234, une seule partie par ligne :
+
+| Conduite du chantier | Fin | Durée simulée | Défauts ouverts | Blessés |
+|---|---|---|---|---|
+| une équipe au repos, quatre bateaux, tout refaire | an 26 | 411 900 s | 0 sur 8 | 0 |
+| une équipe au repos, trois bateaux, tout caler | an 25 | 393 200 s | 4 sur 8 | 2 |
+| aucun repos, rations maigres, un bateau, ne rien dire | an 6 de Khéphren (43e année) | 700 500 s | 12 sur 18 | 178 |
+
+Avant ces décisions, un chantier sans faute durait 317 600 s. Les haleurs embarqués, l'équipe au repos et les reprises expliquent l'écart. Six bateaux au lieu de quatre l'allongent encore (437 500 s contre 408 300 s, mesuré avec 60 pierres par bateau) : la pierre ne manque pas, les haleurs si.
+
+## Dans les tombes
+
+### La roche qui trahit
+
+Une ou deux fois par tombe, le front rencontre une fente, du schiste, un banc de silex ou une autre tombe. Le lieu est fixé par le fichier de la tombe (`incidents`).
+
+- On ne creuse plus dans cette salle avant un ordre. Les autres métiers et les autres salles continuent.
+- Le jeu repasse à ×1. Sans ordre au bout d'une minute ou d'une minute et demie, le contremaître choisit l'ordre marqué `contremaitre`.
+- Chaque ordre se paie : un arrêt du front, un creusement plus lent, du plâtre pris aux enduits, ou un danger. L'écran donne le prix en mois du règne et le danger en mots.
+- Un plafond qui tombe remplit la salle de pierre, arrête le front, et blesse un à quatre terrassiers, au repos sur le parvis le temps de guérir.
+- La chute est fixée par la graine, la tombe et l'incident : recharger n'y change rien.
+- Les étais se voient dans la salle jusqu'à ce qu'elle soit creusée et dégagée.
+
+### Le décor laissé en dessin
+
+Un clic sur une salle décorée permet de la laisser au dessin rouge. L'équipe gagne le temps de la peinture, et le jugement du roi le note. On peut changer d'avis jusqu'au cortège.
+
+Chantiers complets, graines 1234 et 7, durée en secondes à ×1 :
+
+| Tombe | sans incident | premier ordre | deuxième | troisième | contremaître seul | tout en dessin |
+|---|---|---|---|---|---|---|
+| KV20 | 3671, 3770 | 3907, 3835 | 3971, 4244 | 3822, 4028 | 3974, 4072 | 3565, 3679 |
+| KV62 | 609, 611 | 637, 634 | 613, 608 | 693, 686 | 699, 691 | 580, 590 |
+| KV17 | 2948, 3073 | 3153, 2966 | 2992, 3104 | 2993, 3113 | 3231, 3231 | 2790, 2909 |
+| KV9 | 2828, 2913 | 2970, 3114 | 3155, 3038 | 3143, 3142 | 3094, 3187 | 2768, 2891 |
+
+Le troisième ordre (continuer, ou combler) a fait tomber au moins un plafond dans quatorze des vingt chantiers, avec deux à huit blessés. D'une graine à l'autre, une tombe varie déjà de 3 % : les petits écarts ne prouvent rien.
+
 ## Ce qui est attesté
+
+- Tombe de Ramsès III (KV11) : une salle annexe de KV10 percée, et l'axe décalé ; Ramsès V et VI (KV9) : la salle du fond de KV12 touchée, plafonds abaissés et sol en pente ([Theban Mapping Project](https://thebanmappingproject.com/)).
+- Le schiste d'Esna sous le calcaire, qui gonfle à l'humidité, a abîmé KV20, KV17 et KV7 ; les piliers de WV22 sont fissurés ; la roche du bas de KV11 est fracturée (même source). Pour KV34, KV35 et KV62, l'incident est inventé, et l'écran le dit.
 
 - Rampe de Hatnoub, temps de Khéops : 20 % ou plus, escaliers et trous de poteaux ([Live Science](https://www.livescience.com/63978-great-pyramid-ramp-discovered.html)). Le tracé des rampes de Djéser est inconnu.
 - Journal de Merer, temps de Khéops, juillet à novembre : une quarantaine de bateliers, deux ou trois voyages en dix jours, environ 200 blocs par mois ([Wikipédia](https://en.wikipedia.org/wiki/Diary_of_Merer)).
