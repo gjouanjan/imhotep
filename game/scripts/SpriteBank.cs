@@ -54,18 +54,17 @@ public static class SpriteBank
     private static Dictionary<string, SpriteCell>? _cells;
     private static readonly Dictionary<string, Clip> Clips = new();
     private static readonly Dictionary<string, SpriteCell[]> Sequences = new();
-    private static readonly Dictionary<string, ImageTexture> Textures = new();
+    private static readonly Dictionary<string, Texture2D> Textures = new();
 
     public static Texture2D Atlas => Mipmapped("entites");
 
-    /// <summary>Texture avec ses réductions successives, pour rester nette et stable en vue éloignée.</summary>
-    public static ImageTexture Mipmapped(string name)
-    {
-        if (Textures.TryGetValue(name, out var t)) return t;
-        var img = GD.Load<Texture2D>($"{Dir}{name}.png").GetImage();
-        img.GenerateMipmaps();
-        return Textures[name] = ImageTexture.CreateFromImage(img);
-    }
+    /// <summary>
+    /// Texture avec ses réductions successives, pour rester nette et stable en vue éloignée. Elles sont calculées à l'import
+    /// (fichiers « .import » versionnés, voir .gitignore) : les refaire ici obligeait à relire l'image depuis la carte
+    /// graphique, ce qui échouait sur un PC à court de mémoire.
+    /// </summary>
+    public static Texture2D Mipmapped(string name) =>
+        Textures.TryGetValue(name, out var t) ? t : Textures[name] = GD.Load<Texture2D>($"{Dir}{name}.png");
 
     private static Dictionary<string, SpriteCell> Cells
     {

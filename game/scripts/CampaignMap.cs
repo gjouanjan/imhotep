@@ -68,6 +68,20 @@ public partial class CampaignMap : Node2D
 
     public override void _Ready()
     {
+        try { Open(); }
+        catch (Exception e)
+        {
+            // Une carte à moitié construite serait un écran mort : on prévient et on revient à l'accueil.
+            GD.PushError($"Carte impossible à ouvrir : {e}");
+            ProcessMode = ProcessModeEnum.Disabled;
+            foreach (var child in GetChildren()) child.QueueFree();
+            HomeScreen.Notice = "La carte n'a pas pu s'ouvrir. Il manque peut-être de la mémoire : ferme quelques programmes, puis réessaie. Tes parties sont conservées.";
+            Callable.From(() => CampaignSession.ReturnHome(GetTree())).CallDeferred();
+        }
+    }
+
+    private void Open()
+    {
         var args = ParseArgs();
         Definition = CampaignSession.Definition;
         Progress = CampaignSession.Progress;
@@ -121,6 +135,7 @@ public partial class CampaignMap : Node2D
         if (args.ContainsKey("carte-ensemble")) Camera.Overview();
         Camera.Snap();
         if (args.TryGetValue("carte-capture", out var path)) Capture(path);
+        GD.Print($"Carte ouverte : {Places.Count} lieux");
     }
 
     public override void _ExitTree() => RenderingServer.SetDefaultClearColor(_clearColor);
@@ -148,10 +163,10 @@ public partial class CampaignMap : Node2D
 
         _revealTexture = ImageTexture.CreateFromImage(Image.CreateFromData(RevealSize, RevealSize, false, Image.Format.R8, _reveal));
         _mapMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/carte.gdshader") };
-        var color = LoadWithMipmaps("carte_couleur.png");
+        var color = Picture("carte_couleur.png");
         _mapMaterial.SetShaderParameter("couleur", color);
-        _mapMaterial.SetShaderParameter("papyrus", LoadWithMipmaps("carte_papyrus.png"));
-        _mapMaterial.SetShaderParameter("eau", GD.Load<Texture2D>(Assets + "carte_eau.png"));
+        _mapMaterial.SetShaderParameter("papyrus", Picture("carte_papyrus.png"));
+        _mapMaterial.SetShaderParameter("eau", Picture("carte_eau.png"));
         _mapMaterial.SetShaderParameter("eveil", _revealTexture);
         AddChild(new Sprite2D { Name = "Carte", Texture = color, Centered = false, Material = _mapMaterial });
 
@@ -159,7 +174,7 @@ public partial class CampaignMap : Node2D
         _marks.Draw += DrawMarks;
         AddChild(_marks);
 
-        var atlas = LoadWithMipmaps("vignettes.png");
+        var atlas = Picture("vignettes.png");
         var crisp = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/pixel_net.gdshader") };
         crisp.SetShaderParameter("atlas", atlas);
         var decors = new Node2D { Name = "Decors" };
@@ -215,14 +230,9 @@ public partial class CampaignMap : Node2D
         }
     }
 
-    /// <summary>Les mipmaps sont créées ici plutôt que dans les réglages d'import, qui ne sont pas versionnés.</summary>
-    private static ImageTexture LoadWithMipmaps(string file)
-    {
-        var img = GD.Load<Texture2D>(Assets + file).GetImage();
-        if (img.IsCompressed()) img.Decompress();
-        img.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(img);
-    }
+    /// <summary>Image de la carte ; une image absente ou illisible arrête la construction au lieu de laisser un vide.</summary>
+    private static Texture2D Picture(string file) =>
+        GD.Load<Texture2D>(Assets + file) ?? throw new InvalidOperationException($"Image de la carte illisible : {file}");
 
     // ------------------------------------------------------------------ états et éveil
 
