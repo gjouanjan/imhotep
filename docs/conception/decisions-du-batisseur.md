@@ -90,7 +90,26 @@ Sans aucune malfaçon, ce chantier dure 216 h. Une seule partie par ligne : les 
 
 ## 4. La crue
 
-Une fois l'an : nombre de bateaux pour Tourah, équipages pris sur les haleurs. Trop peu, le parement s'arrête avant la crue suivante ; trop, la pierre dort dans la cour. Dépend du calendrier et du ravitaillement.
+Le calcaire fin de Tourah n'arrive presque que pendant les quatre mois d'Akhet. Le joueur choisit le nombre de bateaux, de 1 à 8.
+
+- Chaque bateau prend quarante haleurs pour toute la crue et rapporte 24 blocs du jeu par une crue ordinaire, plus ou moins selon la hauteur du Nil (de 0,76 à 1,12).
+- La pierre s'entasse au quai et doit durer jusqu'à la crue suivante. Aux basses eaux, un bateau léger apporte trois blocs par mois.
+- Trop peu de bateaux : le parement s'arrête. Trop : la pierre dort au quai et les haleurs manquent sur la piste.
+- L'écran s'ouvre à la première crue de chaque projet, et le jeu repasse à ×1. Ensuite l'ordre se répète et se change quand on veut (touche N, ou onglet Logistique). Un écran à chaque crue aurait fait dix-huit interruptions.
+- Le joueur a dix jours pour décider ; ensuite la flotte part avec l'ordre en cours.
+- Les nombres sont des réglages de jeu (`crue` dans le JSON), sauf l'équipage, repris du journal de Merer.
+- Les haleurs qui restent se regroupent en attelages complets.
+
+Chantiers complets de Djéser, même ordre chaque année, une équipe au repos, graine 1234 :
+
+| Bateaux | Durée | Temps passé sans pierre de Tourah |
+|---|---|---|
+| 2 | 292 h | 43 % |
+| 4 (réglage de départ) | 233 h | 1 % |
+| 6 | 249 h | 0 % |
+| 8 | 271 h | 0 % |
+
+Une seule partie par ligne. Ces durées comprennent la fatigue, quatre malfaçons traitées selon leur gravité, et les croisements au sol, qui ajoutent une dizaine d'heures aux tableaux précédents. Avec la graine 77, quatre bateaux donnent 231 h.
 
 ## Ce qui est attesté
 

@@ -156,7 +156,7 @@ public partial class LogisticsRenderer : Node
             _boat.Position = Lerp(site.PrevBoatX, site.PrevBoatY, site.BoatX, site.BoatY, alpha);
             // Le bateau descend le fleuve (axe y) : c'est l'image sud-est en miroir. À vide, il repart à la voile.
             _boat.Position += new Vector2(0, 2f * Mathf.Sin(Time.GetTicksMsec() / 700f));
-            SpriteBank.Show(_boat, SpriteBank.Get(site.BoatCargo.Count > 0 ? "boat_barge_stone_se" : "boat_cargo_sail_se"), true);
+            SpriteBank.Show(_boat, SpriteBank.Get(site.BoatLoad > 0 ? "boat_barge_stone_se" : "boat_cargo_sail_se"), true);
         }
 
         for (int k = 0; k < _pits.Length; k++)

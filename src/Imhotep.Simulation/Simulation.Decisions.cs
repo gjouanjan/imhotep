@@ -169,6 +169,7 @@ public sealed partial class Simulation
         foreach (var e in Register) { w.Write((byte)e.Kind); w.Write(e.Tick); w.Write(e.A); w.Write(e.B); }
         WritePhyles(w);
         WriteFlaws(w);
+        WriteFlood(w);
     }
 
     internal void ReadDecisions(BinaryReader r, int version)
@@ -182,5 +183,6 @@ public sealed partial class Simulation
         for (int n = r.ReadInt32(); n > 0; n--) Register.Add(new SiteEvent((SiteEventKind)r.ReadByte(), r.ReadInt64(), r.ReadInt32(), r.ReadInt32()));
         if (version >= 8) ReadPhyles(r); // partie plus ancienne : elle continue sans repos ni fatigue acquise
         if (version >= 9) ReadFlaws(r);
+        if (version >= 11) ReadFlood(r);
     }
 }

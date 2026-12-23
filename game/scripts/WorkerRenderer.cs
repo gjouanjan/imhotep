@@ -134,7 +134,7 @@ public partial class WorkerRenderer : Node
         if (role == Role.Reserve && i % 11 == 0) return (_sleep, 2f, i % 2);
         return (role switch
         {
-            Role.Hauler => _pullStand, Role.Quarryman or Role.WallDresser => _tailorStand, Role.RampBuilder or Role.RubblePorter => _porterStand,
+            Role.Hauler or Role.Boatman => _pullStand, Role.Quarryman or Role.WallDresser => _tailorStand, Role.RampBuilder or Role.RubblePorter => _porterStand,
             Role.Digger => _diggerStand, Role.Painter => _painterStand, _ => _idle,
         }, 4f, -1);
     }
@@ -157,7 +157,7 @@ public partial class WorkerRenderer : Node
         for (int i = 0; i < w.Count; i++)
         {
             var s = _sprites[i];
-            if (w.Level[i] != level)
+            if (w.Level[i] != level || w.State[i] == WorkerState.Aboard) // embarqué : il n'est plus sur le chantier
             {
                 if (_shown[i]) { _shown[i] = false; s.Visible = false; }
                 continue;

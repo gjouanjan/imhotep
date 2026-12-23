@@ -16,6 +16,7 @@ public enum Role : byte
     Painter = 9,      // dessinateurs et peintres
     // Tous les chantiers à ciel ouvert
     Baker = 10,       // boulangers et brasseurs : préparent les rations au village
+    Boatman = 11,     // haleurs embarqués pour Tourah le temps de la crue
 }
 
 public enum WorkerState : byte
@@ -43,6 +44,8 @@ public enum WorkerState : byte
     Receiving = 30, Pushing = 31,
     // Boulangers et brasseurs
     ToBakery = 32, Baking = 33,
+    // Bateliers : ils marchent jusqu'au quai, puis ne sont plus sur le chantier
+    ToBoat = 34, Aboard = 35,
 }
 
 /// <summary>Personnages en structure de tableaux (voir <see cref="Movers"/>).</summary>
@@ -107,6 +110,7 @@ public sealed class WorkerStore : Movers
         Agents.Role.Plasterer => "Plâtriers",
         Agents.Role.Painter => "Dessinateurs et peintres",
         Agents.Role.Baker => "Boulangers et brasseurs",
+        Agents.Role.Boatman => "Bateliers",
         _ => r.ToString(),
     };
 
