@@ -16,7 +16,7 @@ public partial class Main
     private void AddTutorial(Dictionary<string, string> args) => _tutorial = Tutorial.On(this, new TutorialScene
     {
         Tour = "pyramide", Monument = Sim.Plan.Definition.Id, Camera = Camera, Is = GuideIs, Open = GuideOpen,
-        Look = (place, zoom) => { Camera.TargetZoom = zoom; Look(PlaceOf(place)); },
+        Look = (place, zoom) => { Camera.TargetZoom = Camera.Fitted(zoom); Look(PlaceOf(place)); },
         Covered = () => _workshop != null || _tools.SkillsOpen || _knowledge.Reading,
         Speed = () => Sim.Speed, SetSpeed = v => Sim.Speed = v,
     }, args);

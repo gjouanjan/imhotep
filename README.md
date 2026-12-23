@@ -36,6 +36,15 @@ la pyramide se bâtit assise par assise et la frise turquoise se remplit selon l
 - Sous le texte, une ligne d'histoire : `game/data/savoir/anecdotes.json`, tirée des fiches sourcées du panthéon. L'attente n'est jamais allongée pour la lire.
 - Essai automatique : `-- --accueil-ouvrir kheops`.
 
+### Plein écran et tailles d'écran
+
+- **F11** ou **Alt + Entrée**, partout et à tout moment, ou la case des réglages (`GameWindow.cs`). Le choix est gardé dans `user://reglages.cfg`, comme la fenêtre agrandie.
+- La première fenêtre fait 1600 × 900 à l'échelle de Windows, sans dépasser la place laissée par la barre des tâches.
+- Tout panneau se pose dans un `HudFrame` : dessiné pour 1600 × 900, il s'agrandit avec la fenêtre. Un zoom fixe s'écrit `Camera.Fitted(0.75f)`,
+  pour montrer la même étendue sur tous les écrans.
+- Contrôle d'un écran à plusieurs tailles, redimensionné en direct (une image par taille) :
+  `IMHOTEP_TAILLES="/tmp/carte;1280x720;1920x1080;3840x2160" godot --path game -- --carte-site saqqarah`. Sous Linux, il faut un gestionnaire de fenêtres.
+
 Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reglages`.
 
 ## Le tutoriel et le guide du bâtisseur

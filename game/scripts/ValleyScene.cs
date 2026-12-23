@@ -51,14 +51,16 @@ public partial class ValleyScene : Node2D
         AddChild(_camera);
         var kings = _map.Tombs.First(t => t.Id == "kv10");
         _camera.Position = EntrancePos(kings) + new Vector2(-60, 40);
+        _camera.TargetZoom = _camera.Fitted(_camera.TargetZoom);
         _camera.MakeCurrent();
 
         var layer = new CanvasLayer();
         AddChild(layer);
         _markers = new Markers { Valley = this, MouseFilter = Control.MouseFilterEnum.Ignore };
         _markers.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        layer.AddChild(_markers);
-        BuildPanels(layer);
+        var frame = HudFrame.On(layer);
+        frame.AddChild(_markers);
+        BuildPanels(frame);
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(new KnowledgeBrowser(on => { _camera.UserControl = on; SetProcessUnhandledInput(on); }), args);
         AddChild(_knowledge);
@@ -77,7 +79,7 @@ public partial class ValleyScene : Node2D
     private const int ScrollWidth = 420, TextWidth = 340, PictureHeight = 132;
 
     /// <summary>Même habillage que la carte d'Égypte : rouleau de papyrus à gauche, mosaïque à droite, frise du temps en bas.</summary>
-    private void BuildPanels(CanvasLayer layer)
+    private void BuildPanels(HudFrame layer)
     {
         _scroll = new PanelContainer { Theme = MapStyle.Theme, Position = new Vector2(10, 10), CustomMinimumSize = new Vector2(ScrollWidth, 0) };
         _scroll.AddThemeStyleboxOverride("panel", MapStyle.Framed("rouleau", 40, 44, (ScrollWidth - TextWidth) / 2, 46, 44));
@@ -131,7 +133,7 @@ public partial class ValleyScene : Node2D
     }
 
     /// <summary>Les dix tombes sur la ligne du temps, dans l'ordre et aux dates de la campagne.</summary>
-    private void BuildReigns(CanvasLayer layer)
+    private void BuildReigns(HudFrame layer)
     {
         var stack = new VBoxContainer { Theme = MapStyle.Theme, MouseFilter = Control.MouseFilterEnum.Ignore, AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 1, AnchorBottom = 1, GrowHorizontal = Control.GrowDirection.Both, GrowVertical = Control.GrowDirection.Begin, OffsetBottom = -10 };
         stack.AddThemeConstantOverride("separation", -8);
@@ -184,8 +186,8 @@ public partial class ValleyScene : Node2D
 
     private void Overview()
     {
-        _camera.TargetZoom = 0.3f;
-        _camera.Position = new Vector2(2210 - 40 / _camera.TargetZoom, 1330 + 40 / _camera.TargetZoom);
+        _camera.TargetZoom = _camera.Fitted(0.3f);
+        _camera.Position = new Vector2(2210 - 40 / 0.3f, 1330 + 40 / 0.3f);
     }
 
     private void Select(int i, bool center)
@@ -225,8 +227,8 @@ public partial class ValleyScene : Node2D
         // Le rouleau et la frise prennent la gauche et le bas : la tombe vient au centre de l'espace libre.
         if (any && center)
         {
-            _camera.TargetZoom = Math.Max(_camera.TargetZoom, 1.1f); // depuis la vue d'ensemble, on s'approche
-            _camera.Position = EntrancePos(e!) + new Vector2(-90, 60) / _camera.TargetZoom;
+            _camera.TargetZoom = Math.Max(_camera.TargetZoom, _camera.Fitted(1.1f)); // depuis la vue d'ensemble, on s'approche
+            _camera.Position = EntrancePos(e!) + new Vector2(-90, 60) * _camera.Fitted(1) / _camera.TargetZoom;
         }
         _scroll.ResetSize();
         _plans.QueueRedraw();
@@ -242,7 +244,7 @@ public partial class ValleyScene : Node2D
     private int Pick(Vector2 screen)
     {
         var xf = GetViewport().GetCanvasTransform();
-        int best = -1; float bestD = 18 * 18;
+        int best = -1; float bestD = Mathf.Pow(18 * _camera.Fitted(1), 2);
         for (int i = 0; i < _map.Tombs.Count; i++)
         {
             float d = (xf * EntrancePos(_map.Tombs[i])).DistanceSquaredTo(screen);
@@ -313,8 +315,8 @@ public partial class ValleyScene : Node2D
         public override void _Draw()
         {
             var v = Valley;
-            var xf = GetViewport().GetCanvasTransform();
-            float zoom = v._camera.Zoom.X;
+            float scale = HudFrame.Factor(GetViewportRect().Size), zoom = v._camera.Zoom.X / scale;
+            var xf = GetViewport().GetCanvasTransform().Scaled(Vector2.One / scale); // positions dans le cadre de l'interface, lui-même agrandi
             var font = MapStyle.Theme.DefaultFont;
             var taken = new List<Rect2>();
             // Flèche du nord : la vue est tournée, le nord n'est pas en haut.

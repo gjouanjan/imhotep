@@ -44,7 +44,7 @@ public partial class WorkshopScreen : CanvasLayer
         Layer = 60;
         _root = new Control { MouseFilter = Control.MouseFilterEnum.Stop };
         _root.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        AddChild(_root);
+        HudFrame.On(this).AddChild(_root);
         var back = new WorkshopBackdrop { MouseFilter = Control.MouseFilterEnum.Ignore };
         back.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _root.AddChild(back);

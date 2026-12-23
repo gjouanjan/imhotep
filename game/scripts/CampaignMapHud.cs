@@ -13,6 +13,7 @@ public partial class CampaignMapHud : CanvasLayer
     private const int PictureHeight = 132, RowHeight = 35, MaxRows = 4;
 
     private CampaignMap _map = null!;
+    private HudFrame _frame = null!;
     private Control _names = null!;
     private Label _progress = null!, _site = null!, _monument = null!, _facts = null!, _context = null!, _status = null!, _announce = null!;
     private PanelContainer _sitePanel = null!, _announcePanel = null!;
@@ -41,10 +42,11 @@ public partial class CampaignMapHud : CanvasLayer
 
     public override void _Ready()
     {
+        _frame = HudFrame.On(this);
         _names = new Control { MouseFilter = Control.MouseFilterEnum.Ignore, Theme = MapStyle.Theme };
         _names.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _names.Draw += DrawNames;
-        AddChild(_names);
+        _frame.AddChild(_names);
         BuildLeftColumn();
         BuildRegions();
         BuildEras();
@@ -62,7 +64,7 @@ public partial class CampaignMapHud : CanvasLayer
     private PanelContainer Panel()
     {
         var p = new PanelContainer { Theme = MapStyle.Theme };
-        AddChild(p);
+        _frame.AddChild(p);
         _panels.Add(p);
         return p;
     }
@@ -174,7 +176,7 @@ public partial class CampaignMapHud : CanvasLayer
         stack.GrowVertical = Control.GrowDirection.Begin;
         stack.OffsetBottom = -10;
         stack.AddThemeConstantOverride("separation", -8);          // l'onglet s'emboîte dans le bord doré
-        AddChild(stack);
+        _frame.AddChild(stack);
 
         var tab = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
         tab.AddThemeStyleboxOverride("panel", MapStyle.Framed("onglet", 22, 8, 36, 8, 4, tiled: false));
@@ -302,8 +304,9 @@ public partial class CampaignMapHud : CanvasLayer
 
     private void DrawNames()
     {
-        var xf = _map.GetViewport().CanvasTransform;
-        float zoom = _map.Camera.Zoom.X;
+        // Positions dans le cadre de l'interface, lui-même agrandi avec la fenêtre.
+        var xf = _map.GetViewport().CanvasTransform.Scaled(Vector2.One / _frame.Scale);
+        float zoom = _map.Camera.Zoom.X / _frame.Scale.X;
         var font = MapStyle.Theme.DefaultFont;
         // Les noms utiles d'abord ; un nom qui en recouvrirait un autre est omis (il revient au survol ou en zoomant).
         var taken = new List<Rect2>();
