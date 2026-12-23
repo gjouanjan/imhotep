@@ -150,7 +150,7 @@ public partial class Moments : Node2D
         var (veil, material) = Veil("lampes");
         var plan = _site!.Plan;
         // Pas de feu derrière le monument : sa lueur passerait au travers.
-        var homes = _site.Camp.Where(b => b.Kind != "pyramide" && !(b.X < plan.TileX0 + plan.TileW && b.Y < plan.TileY0 + plan.TileD)).Select(b => Iso.ToScreen(b.X + b.Width + 0.35f, b.Y + b.Depth + 0.35f)).ToList();
+        var homes = _site.Camp.Where(b => !b.Kind.StartsWith("pyramide") && !(b.X < plan.TileX0 + plan.TileW && b.Y < plan.TileY0 + plan.TileD)).Select(b => Iso.ToScreen(b.X + b.Width + 0.35f, b.Y + b.Depth + 0.35f)).ToList();
         // Des torches aussi autour du monument : c'est lui que l'on regarde.
         for (int k = 0; k <= 4; k++)
         {

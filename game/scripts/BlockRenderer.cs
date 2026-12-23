@@ -54,6 +54,7 @@ public partial class BlockRenderer : Node
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/blocs.gdshader") };
         _material.SetShaderParameter("atlas", new Vector2(BlockArt.Columns, _bonded ? BlockArt.RowsSmooth : BlockArt.RowsPlain) * BlockArt.Pitch);
         if (plan.Definition.Faces is { FineUnit: > 0 } fine) _material.SetShaderParameter("pente", new Vector3(fine.FineUnit, fine.Start, fine.Steep));
+        if (_granite >= 0) _material.SetShaderParameter("granit", new Vector3(_stoneTints[_granite].R, _stoneTints[_granite].G, _stoneTints[_granite].B));
         _quad = MakeQuad(Iso.BlockW, Iso.BlockSpriteH);
         blocks.MarkAllDirty();
         Refresh();
@@ -271,11 +272,15 @@ public partial class BlockRenderer : Node
         bool cut = bx == _cutColumn - 1;
         int dx = Side(bx, course.X0, course.X1), dy = Side(by, course.Y0, course.Y1);
         int slant = _plan.Definition.Faces is { } faces ? Slant(faces, course, bx, by) : 0;
+        // La face entame parfois le rang d'en dedans : elle garde la pierre et la taille du parement qui la porte.
+        int face = slant == 0 || _blocks.Casing[id] ? id : _plan.BlockIdAt(slant % 5 == 2 ? bx + 1 : slant % 5 == 4 ? bx - 1 : bx, slant % 5 is 2 or 4 ? by : slant / 5 % 5 == 2 ? by + 1 : by - 1, layer);
+        bool pink = slant > 0 && _blocks.Material[face] == _granite;
+        bool rough = pink && _plan.Definition.Granite is { } g && _plan.LeavesRough(_blocks, face, g.Face);
         if (slant > 0 && !cut)
         {
             var light = new Color(0.965f, 0.94f, 0.89f).Lerp(Colors.White, Mathf.Sqrt((layer + 1f) / _plan.Layers)).Darkened((1f - quality) * 0.05f);
-            if (_blocks.Material[id] == _granite) light *= _stoneTints[_granite];
-            _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), light, BlockArt.BondedStone(bx, by, layer, true, true, 0, 0), 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
+            if (pink) light *= _stoneTints[_granite];
+            _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), light, BlockArt.BondedStone(bx, by, layer, true, true, 0, 0), rough ? 3 : 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
             return;
         }
         if (finished && _blocks.Casing[id] && _plan.Definition.Faces == null)
@@ -290,7 +295,7 @@ public partial class BlockRenderer : Node
         bool granite = _blocks.Material[id] == _granite;
         if (!granite) tint *= _stoneTints[_blocks.Material[id]]; // la pierre brute de granit est déjà dessinée rose
         int cell = granite ? BlockArt.GraniteBeam(bx, by, layer) : BlockArt.BondedStone(bx, by, layer, _blocks.Casing[id], false, cut ? 0 : dx, dy);
-        _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, cut ? 2 : InShade(bx, by, layer) ? 1 : 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
+        _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, cut ? rough ? 5 : pink ? 4 : 2 : InShade(bx, by, layer) ? 1 : 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
     }
 
     /// <summary>

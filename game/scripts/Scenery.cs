@@ -125,6 +125,7 @@ public partial class Scenery : Node
             }
             if (b.Kind == Simulation.Simulation.TempleKind) { _temple = Place("djoser_temple_north_build02", cx, cy); continue; }
             if (b.Kind == "pyramide") { Queen(cx, cy); continue; }
+            if (b.Kind == "pyramide_degres") { _stepped.Add(SteppedPyramid.Add(_entities, _still, cx, cy)); continue; }
             string name = b.Kind switch
             {
                 "carpentry" => "carpentry_2x2_active", "ropewalk" => "ropewalk_3x1_active", "stone_workshop" => "stone_workshop_2x2_active",
@@ -202,6 +203,8 @@ public partial class Scenery : Node
         }
     }
 
+    private readonly List<SteppedPyramid> _stepped = new();
+
     /// <summary>Les reines suivent le roi avec du retard, l'une après l'autre.</summary>
     private void Queens()
     {
@@ -212,6 +215,7 @@ public partial class Scenery : Node
             _queens[k].SelfModulate = frame < 0 ? Colors.Transparent : Colors.White;
             _queens[k].Frame = Math.Clamp(frame, 0, 3);
         }
+        for (int k = 0; k < _stepped.Count; k++) _stepped[k].Built = _sim.IsComplete ? 1 : (done - 0.5f - (_queens.Count + k) * 0.11f) / 0.3f;
     }
 
     private void Quarry()

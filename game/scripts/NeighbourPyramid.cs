@@ -63,6 +63,15 @@ public partial class NeighbourPyramid : Node2D
                 shaded.Add(south.Lerp(southUp, t)); shaded.Add(east.Lerp(eastUp, t));
             }
         }
+        if (_shape.GraniteMeters > 0)
+        {
+            // Pied de granit rose : le bas des deux faces, repeint.
+            var (low, up) = (levels[0], levels[1]);
+            float t = _shape.GraniteMeters / up.Height;
+            var top = (Half: Mathf.Lerp(low.Half, up.Half, t), Height: _shape.GraniteMeters);
+            DrawColoredPolygon(new[] { Edge(low, -1, 1), Edge(low, 1, 1), Edge(top, 1, 1), Edge(top, -1, 1) }, new Color("cf9c8c"));
+            DrawColoredPolygon(new[] { Edge(low, 1, 1), Edge(low, 1, -1), Edge(top, 1, -1), Edge(top, 1, 1) }, new Color("8f675a"));
+        }
         DrawMultiline(joints.ToArray(), new Color("b99c66", 0.5f), 2);
         DrawMultiline(shaded.ToArray(), new Color("7d6442", 0.5f), 2);
         Vector2[] Line(int dx, int dy) => levels.Select(l => Edge(l, dx, dy)).ToArray();

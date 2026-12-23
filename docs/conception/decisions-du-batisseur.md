@@ -250,3 +250,7 @@ Prêter des hommes à un autre ouvrage, ou bâtir le temple en pierre ou en briq
 ## La visée des arêtes, à Khéphren
 
 Reprendre l'assise, tourner les faces en montant, ou laisser faire : règles, sources et mesures dans [khephren.md](khephren.md). Réglages : `aretes` dans le JSON du monument.
+
+## Le granit, à Mykérinos
+
+Jusqu'où le monter, puis faut-il le polir : règles, sources et mesures dans [mykerinos.md](mykerinos.md). Réglages : `granit` dans le JSON du monument.

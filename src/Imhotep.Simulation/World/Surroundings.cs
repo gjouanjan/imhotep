@@ -45,6 +45,8 @@ public sealed class Surroundings
         /// <summary>Hauteur du changement de pente, et côté de la pyramide à cet endroit ; 0 : une seule pente.</summary>
         [JsonPropertyName("coude_m")] public float BendMeters { get; set; }
         [JsonPropertyName("coude_largeur_m")] public float BendWidth { get; set; }
+        /// <summary>Hauteur du pied de granit rose, en mètres ; 0 : tout est blanc.</summary>
+        [JsonPropertyName("granit_m")] public float GraniteMeters { get; set; }
         /// <summary>Monument de la campagne : s'il a déjà été bâti par le joueur, il prend la forme que celui-ci lui a donnée.</summary>
         [JsonPropertyName("monument")] public string Monument { get; set; } = "";
 

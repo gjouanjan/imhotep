@@ -317,10 +317,10 @@ public partial class ProfileView : SectionView
 
         int courses = Mathf.RoundToInt(_built / _def.CourseMeters);
         bool smooth = Main.Sim.IsComplete;
-        void Stones(Vector2[] shape, Color tint)
+        void Stones(Vector2[] shape, Color tint, bool granite = false)
         {
             var corners = shape.Distinct().ToArray(); // la dernière assise finit en pointe
-            on.DrawPolygon(corners.Select(P).ToArray(), new[] { tint }, corners.Select(m => new Vector2(-m.X / CoreSpan.X, -m.Y / CoreSpan.Y)).ToArray(), _core);
+            on.DrawPolygon(corners.Select(P).ToArray(), new[] { tint }, corners.Select(m => granite ? new Vector2(m.X / 5.2f, -m.Y / 7.8f) : new Vector2(-m.X / CoreSpan.X, -m.Y / CoreSpan.Y)).ToArray(), granite ? _granite : _core);
         }
         for (int c = 0; c < courses; c++)
         {
@@ -334,10 +334,11 @@ public partial class ProfileView : SectionView
             uint h = (uint)(c * 2654435761u) >> 8;
             float tone = 0.40f + h % 17 / 700f + 0.10f * c / plan.Layers;
             Stones(new Vector2[] { new(-a, z0), new(a, z0), new(b, z1), new(-b, z1) }, new Color(tone, tone * 0.82f, tone * 0.62f));
-            // Parement de Tourah : une peau claire sur les deux faces.
+            // Parement : une peau claire de Tourah sur les deux faces, de granit au pied s'il y en a.
             const float skin = 3.2f;
+            bool granite = plan.Definition.Stones.LowCasing is { } foot && c < foot.Courses && foot.Material.StartsWith("granit");
             foreach (int side in new[] { -1, 1 })
-                if (b > skin) Stones(new Vector2[] { new(side * a, z0), new(side * b, z1), new(side * (b - skin), z1), new(side * (a - skin), z0) }, new Color("cdbf9d"));
+                if (b > skin) Stones(new Vector2[] { new(side * a, z0), new(side * b, z1), new(side * (b - skin), z1), new(side * (a - skin), z0) }, granite ? new Color("d39a8c") : new Color("cdbf9d"), granite);
         }
         // Contour des projets que la forme finale a enveloppés.
         for (int g = 0; g < plan.Stages.Count - 1; g++)

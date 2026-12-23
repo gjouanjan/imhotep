@@ -100,6 +100,7 @@ public sealed partial class Simulation
                 continue;
             }
             cursor = j;
+            if (GraniteHeld(j)) return -1;
             return ProductionAllowed(j, ref future) ? j : -1;
         }
         cursor = Blocks.Count;
@@ -732,7 +733,7 @@ public sealed partial class Simulation
             case WorkerState.ToBlock:
                 if (Move(w, i, w.Speed[i], dt))
                 {
-                    if (Blocks.IsInMonument(b)) { w.State[i] = WorkerState.Finishing; w.Timer[i] = PolishTime / Boost("dressage"); break; }
+                    if (Blocks.IsInMonument(b)) { w.State[i] = WorkerState.Finishing; w.Timer[i] = PolishTime * FaceWork(b) / Boost("dressage"); break; }
                     StartAdjusting(i, b);
                     w.Facing[i] = (sbyte)(w.X[i] < BlockTarget(Blocks, b).x ? 1 : -1);
                 }
@@ -1199,6 +1200,7 @@ public sealed partial class Simulation
         DiagnoseFlaws(Diagnostics);
         DiagnoseDemands(Diagnostics);
         DiagnoseEdges(Diagnostics);
+        DiagnoseGranite(Diagnostics);
         DiagnoseSupply(Diagnostics);
     }
 
@@ -1317,7 +1319,7 @@ public sealed partial class Simulation
             _ => Blocks.State[b] == BlockState.Hauling ? "sur un traîneau" : Blocks.IsInMonument(b) ? "dans le monument" : Blocks.Holder[b] == -2 ? "à bord du bateau" : "pas encore extrait",
         };
         string finish = !Blocks.Casing[b] ? "bloc de cœur, non visible" : !m.NeedsFinish ? "parement brut" :
-            Blocks.State[b] == BlockState.Finished ? "parement dressé" : Config.Monument.Smooth ? "brut, à tailler en biais à la fin" : "parement à dresser";
+            Blocks.State[b] == BlockState.Finished ? Config.Monument.Granite is { } g && Plan.LeavesRough(Blocks, b, g.Face) ? "granit laissé brut, avec ses bosses" : "parement dressé" : Config.Monument.Smooth ? "brut, à tailler en biais à la fin" : "parement à dresser";
         return $"Bloc n° {b + 1} / {Blocks.Count}\n" +
                $"Pierre : {m.Name} ({(Blocks.Casing[b] ? "parement" : "cœur")})\n" +
                $"Dimensions : {m.Dimensions}   poids : {Blocks.WeightTons[b]:F1} t\n" +

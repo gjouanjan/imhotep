@@ -1,0 +1,171 @@
+{
+  // Pyramide de Mykérinos, à Gizeh : la plus petite des trois, au pied de granit, à côté de Khéops et de Khéphren achevées. Mêmes clés que
+  // khephren.json, sans « aretes », plus « granit » (jusqu'où monter la pierre d'Assouan, puis faut-il la polir).
+  // Sources et choix : docs/conception/mykerinos.md.
+  "format": 1,
+  "id": "mykerinos",
+  "nom": "Pyramide de Mykérinos",
+  "periode": "IVe dynastie, vers 2510 av. J.-C.",
+  "lieu": "Gizeh",
+  "architecte": "inconnu",
+  "contexte": "« Mykérinos est divin ». Les deux géantes sont là, achevées, et il ne reste qu'un bout de plateau. Le petit-fils de Khéops bâtira dix fois moins gros, mais il veut du granit rose sur le quart de la hauteur.",
+  "echelle": "Un bloc du jeu mesure 5 m de côté et 3,2 m de haut. Base de 21 blocs pour 105,1 m, 21 assises pour 65,5 m, pente de 51,2°.",
+  // Khéphren est à 240 m à l'est et 385 m au nord, Khéops à 574 m et 739 m : la carte leur laisse leur vraie place.
+  "largeur_carte": 192,
+  "profondeur_carte": 188,
+
+  // La plus haute date connue est l'année qui suit un 11e recensement : environ 22 ans si l'on compte un an sur deux. Début et fin du
+  // chantier : choix du jeu. « duree_simulee_s » est mesurée sur des chantiers complets.
+  "regne": { "premiere_annee": 4, "annees": 16, "duree_simulee_s": 60000,
+    "jugement": { "attendu": 20, "dernier_an": 22, "successeurs": [{ "nom": "Chepseskaf", "ans": 5 }, { "nom": "Ouserkaf", "ans": 7 }], "sait": [
+      { "certitude": "atteste", "texte": "Mykérinos est mort avant la fin des travaux. Son fils Chepseskaf a terminé les temples : un décret retrouvé sur place porte son nom." },
+      { "certitude": "discute", "texte": "On lui donne de 18 à 28 ans de règne. Un graffiti cite l'année qui suit un 11e recensement du bétail, soit environ l'an 22 s'il avait lieu un an sur deux." },
+      { "certitude": "hypothese", "texte": "L'année promise au roi et l'année de sa mort sont des choix du jeu." }
+    ] } },
+
+  "forme": "lisse",
+  "base": { "largeur": 22, "profondeur": 22 },
+  "bloc_m": 5.007,
+
+  // La base réelle fait 21 blocs, un nombre impair : la face commence un demi-bloc en dedans. 46 quatre-vingt-dixièmes de bloc
+  // par assise donnent 51,2° et 65,5 m ; W. M. F. Petrie mesurait 51°10' sur le granit.
+  "faces": { "unite": 90, "recul_base": 45, "recul": 46 },
+
+  "effectifs": { "ouvriers": 520, "traineaux": 14, "haleurs": 320, "carriers": 36, "macons": 48, "remblayeurs": 72, "terrassiers": 10 },
+  "distance_nil": 80,
+
+  "equipes": { "au_repos": 1, "corde_et_fatigue": 4 },
+  "malfacons": { "chance": 0.1, "chance_fatigue": 0.6, "porte_sans_rien": [11, 6, 3], "porte_cale": [40, 15, 7] },
+  "crue": { "bateaux": 3, "bateaux_max": 6, "equipage": 30, "pierres_par_bateau": 30, "basses_eaux_par_mois": 2 },
+
+  "materiaux": {
+    "calcaire_local": {
+      "nom": "Calcaire de Gizeh", "origine": "carriere", "dimensions": "1,2 × 1,2 × 0,8 m",
+      "poids_min": 2, "poids_max": 4, "finition": false, "couleur": "#d8c49a"
+    },
+    "calcaire_tourah": {
+      "nom": "Calcaire fin de Tourah", "origine": "bateau", "dimensions": "1 × 1 × 0,7 m",
+      "poids_min": 1.8, "poids_max": 3.4, "finition": true, "couleur": "#f4ecd8"
+    },
+    "granit_assouan": {
+      "nom": "Granit rose d'Assouan", "origine": "bateau", "dimensions": "1 m de haut",
+      "poids_min": 5, "poids_max": 12, "finition": true, "renfort": 3, "couleur": "#c98a78", "teinte": "#dfb0a6"
+    }
+  },
+  // Seize assises réelles d'un mètre, soit 16,4 m : cinq assises du jeu.
+  "pierres": { "coeur": "calcaire_local", "parement": "calcaire_tourah", "soubassement": { "materiau": "granit_assouan", "assises": 5 } },
+
+  // Petrie a mesuré le granit et décrit ses blocs bruts. Les choix laissés au joueur, les durées et les prix sont des réglages de jeu.
+  "granit": {
+    "controle": 2, "hauteurs": [5, 3, 2], "polir": 6, "laisser": 0.4, "abords": 5, "delai_min": 300,
+    "sait": [
+      { "certitude": "atteste", "texte": "W. M. F. Petrie a compté seize assises de granit, jusqu'à 16,4 m : le quart de la hauteur. Au-dessus, le parement était en calcaire blanc." },
+      { "certitude": "atteste", "texte": "Le granit vient d'Assouan, à plus de 800 km au sud, par le fleuve." },
+      { "certitude": "discute", "texte": "On ne sait pas si le roi en voulait davantage. Selon certains, sa mort a arrêté le granit plus bas que prévu." },
+      { "certitude": "hypothese", "texte": "Les trois hauteurs proposées et leur prix sont inventés par le jeu." }
+    ],
+    "sait_polir": [
+      { "certitude": "atteste", "texte": "Le granit réel n'est lisse qu'autour de l'entrée, au nord, et au milieu de la face est, derrière le temple. Partout ailleurs, les blocs gardent leurs bosses." },
+      { "certitude": "discute", "texte": "On y voit d'ordinaire un travail arrêté par la mort du roi. Les bosses protégeaient la pierre pendant le voyage, et se taillaient une fois le bloc en place." },
+      { "certitude": "hypothese", "texte": "Polir demande ici six fois le temps du calcaire : c'est un réglage de jeu, faute de mesure ancienne." }
+    ]
+  },
+
+  // Aucune rampe n'est attestée jusqu'en haut. Choix du jeu : une rampe droite jusqu'à 41 m, puis le levier.
+  "rampe": {
+    "cote": "ouest", "largeur": 4, "pente": 3, "jusqu_a_assise": 13, "paniers_par_assise": 24, "gravats_par_bloc": 9,
+    "choix": { "pentes": [2, 3, 4], "largeurs": [2, 4, 6] }
+  },
+
+  "techniques": { "equipes_selon_poids": true, "equipage_traineau": 26, "tonnes_par_haleur": 1.0, "vitesse_en_montee": 0.55, "ravalement_h": 1.3, "bateau_periode_s": 4, "bateau_capacite": 24 },
+
+  // La roche n'est aplanie que sous les bords, et de gros blocs rehaussent le terrain au nord-est : attesté. Durées supposées.
+  "terrain": {
+    "marge": 0, "paniers_par_case": 16, "secondes_par_panier": 60, "secondes_de_nivellement": 600,
+    "socle": { "largeur": 2, "secondes_par_case": 480, "travail": "De gros blocs rehaussent le terrain à l'angle nord-est, jusqu'au niveau de la base" }
+  },
+
+  "demandes": [
+    { "id": "debehen", "nom": "Tombe de Debehen", "assise": 8, "jours": 60, "defaut": 0,
+      "titre": "Une tombe pour un ami du roi",
+      "texte": "Le roi est venu voir où en est sa pyramide. En chemin, il s'est arrêté devant une paroi de roche et a pensé à Debehen, qui le sert depuis l'enfance. Il veut lui offrir une tombe, et demande cinquante hommes : les tiens.",
+      "contremaitre": "Cinquante hommes, c'est un sur dix. Mais ils tailleront la roche tous les jours, et ceux qui rentreront auront la main plus sûre.",
+      "ordres": [
+        { "nom": "Donner cinquante hommes", "aide": "La tombe avance vite. Le chantier se passe d'eux pendant un an et demi.", "macons": 14, "haleurs": 36, "ans": 1.5, "lieu": "sud", "apprend": { "boules_dolerite": 0.6 },
+          "bilan": "taillée dans la roche, cinquante hommes", "bien": true, "roi": "Debehen a sa tombe, taillée par tes cinquante hommes. Il a fait écrire que je la lui ai donnée." },
+        { "nom": "Donner vingt hommes", "aide": "Moins de bras en moins, mais ils restent plus longtemps.", "macons": 6, "haleurs": 14, "ans": 2.5, "lieu": "sud", "apprend": { "boules_dolerite": 0.3 },
+          "bilan": "taillée dans la roche, plus lentement", "bien": true, "roi": "Debehen a attendu sa tombe, mais il l'a." },
+        { "nom": "Garder tous tes hommes", "aide": "Rien ne change ici. Le roi s'en souviendra.",
+          "bilan": "refusée", "roi": "J'avais promis une tombe à Debehen. Tu m'as fait mentir à un ami." }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Debehen l'a fait graver dans sa tombe, à Gizeh : le roi, venu inspecter les travaux de sa pyramide, ordonna de la lui bâtir et y envoya cinquante hommes." },
+        { "certitude": "hypothese", "texte": "La durée, le savoir-faire rapporté et ton droit de refuser sont inventés." }
+      ] },
+    { "id": "temple", "nom": "Temple de l'est", "assise": -1, "jours": 45, "defaut": 1,
+      "titre": "Le temple au pied de la face est",
+      "texte": "La dernière pierre est posée. Le roi veut un temple de blocs énormes, revêtus de granit noir. Les mêmes maçons doivent aussi descendre le long des faces pour les tailler, et le granit les attend tout en bas.",
+      "contremaitre": "Certains blocs du temple pèseraient plus que cent traîneaux. La brique, elle, sèche en trois semaines, mais on verra que c'est de la brique.",
+      "ordres": [
+        { "nom": "Le grand temple de pierre", "aide": "Des murs de blocs géants. Le monument n'est achevé qu'avec lui.", "macons": 20, "haleurs": 90, "ans": 2.5, "lieu": "temple",
+          "bilan": "en gros blocs de calcaire", "bien": true, "roi": "Et devant elle, un temple dont les pierres feront peur aux voleurs." },
+        { "nom": "Un temple de brique crue", "aide": "Murs de brique, enduits et blanchis. Vite bâtis.", "macons": 8, "haleurs": 40, "ans": 0.75, "lieu": "temple", "brique": true,
+          "bilan": "en brique crue, blanchie", "bien": true, "roi": "Mon temple est de brique, mais il est debout, et l'on y apporte mon pain." },
+        { "nom": "Laisser ce soin à son fils", "aide": "Personne ne quitte les faces. Pas de temple à l'achèvement.",
+          "bilan": "laissé au successeur", "roi": "Où apportera-t-on mes offrandes ? Mon fils devra bâtir ce que tu as laissé." }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le temple fut commencé en blocs de calcaire, dont l'un pèse jusqu'à 220 tonnes selon G. Reisner, et le granit n'y fut posé qu'en partie. Chepseskaf l'a fini en brique crue." },
+        { "certitude": "hypothese", "texte": "Les durées et le choix laissé au joueur sont inventés. Le jeu ne montre pas les blocs géants." }
+      ] }
+  ],
+
+  // Coupe nord-sud, en mètres : y vers le sud depuis le centre, z vers le haut depuis la base. Attesté : entrée à 4,2 m du sol au nord,
+  // descente de 31,7 m à 26°, antichambre aux panneaux, trois herses, chambre haute de 14,2 × 3,9 m, chambre de granit de 6,6 × 2,6 m.
+  // Les couloirs du fond tournent en réalité vers l'ouest : le jeu les ramène dans le plan de la coupe.
+  "profil": {
+    "bloc_m": 5.007, "assise_m": 3.187, "sous_sol_m": 24,
+    "creusement": { "x": 0, "distance_nord": 2, "longueur": 6, "chambre_largeur": 3, "chambre_profondeur": 2, "secondes_par_case": 120, "nom": "la chambre funéraire" },
+    "salles": [
+      { "id": "descenderie", "nom": "Descenderie", "genre": "couloir", "y0": -48.8, "z0": 4.6, "y1": -20.3, "z1": -9.3, "hauteur": 1.2,
+        "texte": "Elle s'ouvre dans la quatrième assise de granit, à un peu plus de 4 m du sol. Près de trente-deux mètres en pente : les premiers sont bâtis en granit, le reste est taillé dans la roche." },
+      { "id": "panneaux", "nom": "Antichambre aux panneaux", "genre": "chambre", "y0": -20.3, "z0": -9.3, "y1": -16.4, "z1": -9.3, "hauteur": 2.1, "dans_la_roche": true,
+        "texte": "Une petite salle aux murs sculptés de hauts panneaux, comme une façade de palais. C'est le premier décor taillé dans une pyramide depuis Djéser." },
+      { "id": "herses", "nom": "Couloir aux trois herses", "genre": "couloir", "y0": -16.4, "z0": -9.3, "y1": -1.9, "z1": -10.4, "hauteur": 1.8, "dans_la_roche": true,
+        "texte": "Trois dalles de granit descendaient dans ces rainures pour fermer le passage. Ensuite, le couloir continue presque à plat." },
+      { "id": "haute", "nom": "Chambre haute", "genre": "chambre", "y0": -1.9, "z0": -10.6, "y1": 1.95, "z1": -10.6, "hauteur": 4.9, "dans_la_roche": true,
+        "texte": "14,2 m d'est en ouest, 3,9 m du nord au sud. Elle devait sans doute recevoir le roi, avant que l'on décide de creuser plus bas." },
+      { "id": "aveugle", "nom": "Couloir aveugle", "genre": "couloir", "y0": -1.9, "z0": -7.2, "y1": -20.5, "z1": -0.6, "hauteur": 1.2, "dans_la_roche": true,
+        "texte": "Il part du haut de la chambre, monte vers le nord, et s'arrête contre la maçonnerie. Trace d'un premier projet, plus petit, selon Petrie." },
+      { "id": "descente", "nom": "Descente de granit", "genre": "granit", "y0": -0.5, "z0": -11.9, "y1": 2.6, "z1": -15.9, "hauteur": 1.1, "dans_la_roche": true,
+        "texte": "Un second couloir, doublé de granit, plonge depuis le sol de la chambre haute. En réalité, il descend vers l'ouest." },
+      { "id": "granit", "nom": "Chambre de granit", "genre": "granit", "y0": 2.6, "z0": -15.9, "y1": 9.2, "z1": -15.9, "hauteur": 3.4, "dans_la_roche": true,
+        "texte": "6,6 m sur 2,6 m, entièrement en granit. Son plafond semble voûté : ce sont des dalles en chevron, creusées par-dessous. Le sarcophage trouvé là en 1837 a coulé avec le navire qui l'emportait en Angleterre." }
+    ]
+  },
+
+  // À l'est, le temple. Au sud, les trois petites pyramides : la plus à l'est est lisse, les deux autres sont restées à degrés. Elles sont
+  // en réalité plus près de la grande : le jeu les recule pour laisser passer la piste du quai.
+  "annexes": [
+    { "genre": "temple_est", "x": 12, "y": 4, "largeur": 2, "profondeur": 2 },
+    { "genre": "pyramide", "x": 6, "y": 17, "largeur": 5, "profondeur": 5 },
+    { "genre": "pyramide_degres", "x": 1, "y": 18, "largeur": 4, "profondeur": 4 },
+    { "genre": "pyramide_degres", "x": -4, "y": 18, "largeur": 4, "profondeur": 4 }
+  ],
+
+  "phases": [
+    { "id": "terrain", "nom": "Dégager le bout du plateau", "type": "terrain",
+      "description": "La roche est aplanie sous les bords, et de gros blocs comblent le creux du nord-est. Les deux géantes occupent déjà le reste du plateau." },
+    { "id": "granit", "nom": "Le pied de granit", "type": "assises", "jusqu_a_assise": 4, "exige": ["voute_creusee"],
+      "description": "Le parement du bas vient d'Assouan. Chaque bloc arrive avec ses bosses, qui protègent la pierre pendant le voyage." },
+    { "id": "coeur", "nom": "Du calcaire au-dessus du granit", "type": "assises", "jusqu_a_assise": 12, "exige": ["rampe_gravats"],
+      "description": "Le cœur est en gros blocs du plateau. Le parement passe au calcaire blanc de Tourah." },
+    { "id": "sommet", "nom": "Vers la pointe", "type": "assises", "jusqu_a_assise": 20, "exige": ["face_en_biais", "leviers"],
+      "description": "La rampe s'arrête à 41 m ; les dernières assises montent au levier, de gradin en gradin." },
+    { "id": "ravalement", "nom": "Le ravalement, du sommet vers le granit", "type": "demontage_rampe",
+      "description": "Les maçons taillent le calcaire en descendant. En bas les attend une pierre que le cuivre n'entame pas." },
+    { "id": "temple", "nom": "Le temple de l'est", "type": "temple",
+      "description": "Les faces sont prêtes. Il ne manque que le temple où l'on nourrira le roi." },
+    { "id": "acheve", "nom": "Mykérinos est divin", "type": "acheve", "description": "C'est le nom antique de la pyramide. Trois rois, trois montagnes : le plateau de Gizeh est complet." }
+  ]
+}

@@ -323,6 +323,7 @@ public sealed partial class Simulation
         }
         SkipSlope();
         SkipEdges();
+        SkipGranite();
         if (n > 0) SkipGroundwork(Blocks.Course[n - 1]);
         if (Site.CurrentStage != Site.RampStage) Site.SetRampStage(Site.CurrentStage);
         int h = Site.AllPlaced ? 0 : Plan.Courses[Site.CurrentCourse].Layer;
@@ -437,6 +438,7 @@ public sealed partial class Simulation
         UpdateFlaws();
         UpdateSlope();
         UpdateEdges();
+        UpdateGranite();
         UpdateDemands();
         Dispatch();
         float work = Vigorous(dt);

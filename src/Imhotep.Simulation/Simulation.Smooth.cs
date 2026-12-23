@@ -419,7 +419,7 @@ public sealed partial class Simulation
     {
         int top = PolishLayer;
         for (int layer = top; layer >= 0 && layer > top - PolishDepth; layer--)
-            foreach (int b in Casing[layer])
+            foreach (int b in GraniteFaceHeld(layer) ? new List<int>() : Casing[layer])
             {
                 if (pool.Count == 0) return;
                 if (Blocks.State[b] != BlockState.Placed || Blocks.Holder[b] != -1 || !Reachable(b)) continue;

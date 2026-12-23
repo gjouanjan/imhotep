@@ -49,6 +49,10 @@ public static class TestData
     public static SkillCatalogue KhephrenSkills => SkillCatalogue.FromJson(File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "connaissances_khephren.json")));
     public static SimConfig KhephrenSite => new SimConfig { Monument = Khephren, Skills = KhephrenSkills, Seed = 42 }.WithMonumentCrew();
 
+    public static MonumentDefinition Mykerinos => MonumentDefinition.FromJson(MonumentJson("mykerinos"));
+    public static SkillCatalogue MykerinosSkills => SkillCatalogue.FromJson(File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "connaissances_mykerinos.json")));
+    public static SimConfig MykerinosSite => new SimConfig { Monument = Mykerinos, Skills = MykerinosSkills, Seed = 42 }.WithMonumentCrew();
+
     /// <summary>Le Djéser du jeu, à l'échelle réelle, avec ses effectifs.</summary>
     public static SimConfig DjeserSite(uint seed, float prebuilt = 0) => new SimConfig { Monument = Djeser, Skills = Skills, Seed = seed, PrebuiltFraction = prebuilt }.WithMonumentCrew();
 

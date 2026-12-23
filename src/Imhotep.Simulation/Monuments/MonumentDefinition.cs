@@ -109,6 +109,8 @@ public sealed class MonumentDefinition
     [JsonPropertyName("crue"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FloodDef? Flood { get; set; }
     /// <summary>Visée des quatre arêtes, qui doivent se rejoindre au sommet ; absente : elles tombent toujours juste.</summary>
     [JsonPropertyName("aretes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public EdgesDef? Edges { get; set; }
+    /// <summary>Hauteur du granit au pied du parement, et état de ses faces ; absent : « pierres.soubassement » s'applique tel quel.</summary>
+    [JsonPropertyName("granit"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public GraniteDef? Granite { get; set; }
     /// <summary>Ce que le roi demande en cours de route ; absent : rien.</summary>
     [JsonPropertyName("demandes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<RoyalDemandDef>? Demands { get; set; }
 
@@ -491,6 +493,7 @@ public sealed class MonumentDefinition
         Groundwork?.Validate(e, this);
         Profile?.Validate(e, Steps.Sum(s => s.Courses));
         Edges?.Validate(e, this);
+        Granite?.Validate(e, this);
         if (Demands != null) RoyalDemandDef.Validate(Demands, this, e);
         if (Phases.Count == 0) e.Add("« phases » : au moins une phase.");
         int courses = CourseCount;
