@@ -368,7 +368,7 @@ public partial class PantheonScreen : Control
         Clear(_gallery);
         var s = _kb.Sheet(m.Id);
         bool open = Unlocked(m.Id);
-        var t = new StringBuilder($"[font=res://fonts/Titre.tres][font_size=36]{Esc(m.Name)}[/font_size][/font]\n");
+        var t = new StringBuilder($"{KnowledgeTheme.TitleTag}[font_size=36]{Esc(m.Name)}[/font_size][/font]\n");
         t.Append(Color(KnowledgeTheme.InkSoft, $"{Esc(m.Place)}, {KnowledgeBase.FormatSpan(m.Start, m.End)}")).Append("\n\n");
         if (s == null)
         {
