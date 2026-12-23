@@ -42,6 +42,7 @@ public static class CampaignSession
             if (_progress != null) return _progress;
             _progress = new CampaignProgress(Definition, IsPlayable);
             ProgressWasDamaged = !_progress.LoadFromFile(ProgressPath);
+            _progress.AdoptOpened(Definition.Monuments.Select(m => m.Id).Where(HasSavedSite));
             return _progress;
         }
     }
@@ -116,6 +117,7 @@ public static class CampaignSession
     public static void OpenSite(SceneTree tree, string monumentId)
     {
         CurrentMonument = monumentId;
+        if (Progress.Open(monumentId)) Progress.SaveToFile(ProgressPath);
         string scene = SceneOf(monumentId) ?? SiteScene;
         var art = new List<string> { "entites.png", "sols.png" };
         if (scene == SiteScene) art.AddRange(new[] { "blocs_lisse.png", "pistes.png" });

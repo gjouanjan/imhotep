@@ -134,6 +134,24 @@ public class CampaignTests
     }
 
     [Fact]
+    public void Un_chantier_ouvert_le_reste_quand_un_monument_s_ajoute_avant_lui()
+    {
+        var before = new CampaignProgress(Chain, id => id != "b"); // « b » n'existe pas encore dans le jeu
+        Assert.False(before.Open("c")); // essai hors campagne : rien n'est noté
+        before.Complete("a");
+        Assert.True(before.Open("c"));
+        var after = new CampaignProgress(Chain, _ => true);
+        after.LoadJson(before.ToJson());
+        Assert.Equal(MonumentState.Available, after.StateOf("b"));
+        Assert.Equal(MonumentState.Available, after.StateOf("c"));
+        after.AdoptOpened(new[] { "b" }); // progression récente : on s'en tient à ce qu'elle note
+        after.LoadJson("""{ "format": 1, "acheves": ["a"] }""");
+        Assert.Equal(MonumentState.Locked, after.StateOf("c"));
+        after.AdoptOpened(new[] { "c", "inconnu" });
+        Assert.Equal(MonumentState.Available, after.StateOf("c"));
+    }
+
+    [Fact]
     public void Definition_incoherente_refusee()
     {
         Assert.Contains("inconnu ou déclaré après", Assert.Throws<CampaignDefinitionException>(() => Mini(M("a", -10, "z"))).Message);
