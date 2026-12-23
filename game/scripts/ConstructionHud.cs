@@ -238,7 +238,7 @@ public partial class ConstructionHud : CanvasLayer
         if (sim.Supply is { } food)
         {
             var date = food.Date;
-            _top.SetReign(TopBar.Reign(def.Id, date.Year), $"{def.Period}\nLes années se comptaient par règne. \nSous l'Ancien Empire, on les nommait souvent d'après le recensement du bétail,\ntenu tous les deux ans : {date.CountText}.\nLa place du chantier dans le règne est une hypothèse.");
+            _top.SetReign(TopBar.Reign(def.Id, date.Year, def.Reign), $"{def.Period}{TopBar.Promise(date.Year, def.Reign)}\nLes années se comptaient par règne. \nSous l'Ancien Empire, on les nommait souvent d'après le recensement du bétail,\ntenu tous les deux ans : {(date with { Year = def.Reign?.RulerIn(date.Year).Year ?? date.Year }).CountText}.\nLa place du chantier dans le règne est une hypothèse.");
             _granary.Text = $"{food.MonthsLeft(sim.Workers.Count):0.0} mois".Replace('.', ',');
             _granary.TooltipText = $"Dernière livraison : {food.LastDelivery:0} sacs. Le grenier contient au plus {SupplyState.GranaryMonths:0} mois de grain.\nAllure du travail : {food.Vigor * 100:0} %.";
             _rations?.Mark(food.Ration);
@@ -280,9 +280,9 @@ public partial class ConstructionHud : CanvasLayer
             _bannerText.Text = $"Nouveau projet : {plan.StageName(_stage)}\n{plan.StageAnnouncement(_stage)}";
         }
         _announce -= 0.25;
-        _banner.Visible = (complete || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
+        _banner.Visible = (complete && !_main.Judging && !_main.JudgementShown || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
         if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = (float)sim.SiteSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
-            _bannerText.Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {TopBar.Duration(_doneAt)} de chantier.";
+            _bannerText.Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {TopBar.Duration(_doneAt)} de chantier." + (sim.Supply != null ? "\nLe jugement du roi : touche J." : "");
     }
 }

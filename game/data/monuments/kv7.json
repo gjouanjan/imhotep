@@ -15,7 +15,12 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": 868.4,
-  "regne": { "premiere_annee": 2, "annees": 10, "duree_simulee_s": 3215 },
+  "regne": { "premiere_annee": 2, "annees": 10, "duree_simulee_s": 3215,
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 12, "dernier_an": 67, "successeurs": [{ "nom": "Mérenptah", "ans": 10 }, { "nom": "Séthi II", "ans": 6 }], "sait": [
+      { "certitude": "atteste", "texte": "Ramsès II meurt au début de l'an 67. Son fils Mérenptah lui succède." },
+      { "certitude": "hypothese", "texte": "L'échéance de l'an 12 est supposée." }
+    ] } },
   "palette": {
     "fond": "#efe6cf",
     "style": "ramesside"

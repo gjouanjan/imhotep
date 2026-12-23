@@ -133,11 +133,12 @@ public static class CampaignSession
         }
     }
 
-    public static void MarkCompleted(string id)
+    public static void MarkCompleted(string id, Simulation.Judgement? judgement)
     {
-        if (Progress.StateOf(id) == MonumentState.Locked || !Progress.Complete(id)) return; // essayé hors campagne : rien à enregistrer
-        JustCompleted = id;
-        Progress.SaveToFile(ProgressPath);
+        if (Progress.StateOf(id) == MonumentState.Locked) return; // essayé hors campagne : rien à enregistrer
+        bool first = Progress.Complete(id), judged = judgement != null && Progress.Judge(id, judgement);
+        if (first) JustCompleted = id;
+        if (first || judged) Progress.SaveToFile(ProgressPath);
     }
 
     /// <summary>La Vallée des Rois, d'où s'ouvrent les tombes.</summary>

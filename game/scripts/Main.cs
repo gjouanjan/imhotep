@@ -126,7 +126,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (campaignId != null)
         {
             var back = new CampaignReturn { Name = "RetourCarte" };
-            back.Init(campaignId, () => Sim.IsComplete, () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
+            back.Init(campaignId, () => Sim.IsComplete, () => Simulation.Judgement.Of(Sim), () => SaveSystem.SaveToFile(Sim, CampaignSession.SitePath(campaignId)));
             AddChild(back);
         }
         if (Sim.Config.Monument.Ramp.Choices != null)
@@ -147,6 +147,10 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             _flood.Init(this);
             AddChild(_flood);
         }
+        _judgement = new JudgementScreen { Name = "Jugement" };
+        _judgement.Init(monumentId, Sim.Plan.Definition.Name, () => Sim.Config.Monument.Reign, () => Simulation.Judgement.Of(Sim), () => Occupied || !HudShown);
+        if (Sim.IsComplete) _judgement.Skip();
+        AddChild(_judgement);
         _knowledge = new KnowledgeLayer { Name = "Savoir" };
         _knowledge.Init(this, args);
         AddChild(_knowledge);
@@ -481,6 +485,10 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     internal float DockTop => _construction.DockTop;
 
     private RampScreen? _ramp;
+    private JudgementScreen? _judgement;
+    /// <summary>Vrai de l'achèvement à la fermeture du jugement.</summary>
+    public bool Judging => Sim.IsComplete && _judgement is { Pending: true };
+    internal bool JudgementShown => _judgement is { Shown: true };
     private FlawScreen? _flaw;
     private FloodScreen? _flood;
     internal void PrepareFlood() => _flood?.Toggle();

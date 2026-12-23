@@ -111,7 +111,10 @@ public sealed partial class Simulation
     private void UpdateSupply(float dt)
     {
         // Monument achevé : la date reste celle de la fin du chantier.
-        if (Supply != null && !IsComplete) Supply.Advance(dt, Workers.Count, BakersAtWork);
+        if (Supply == null || IsComplete) return;
+        int year = Supply.Date.Year;
+        Supply.Advance(dt, Workers.Count, BakersAtWork);
+        if (Supply.Date.Year != year) Judgement.TellYear(Supply, Config.Monument.Reign);
     }
 
     /// <summary>Ce qui manque à table, en tête des ralentissements quand c'est grave.</summary>

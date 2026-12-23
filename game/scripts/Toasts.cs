@@ -12,8 +12,12 @@ public partial class Toasts : VBoxContainer
         return t;
     }
 
-    public void Show(Imhotep.Simulation.Supply.SupplyNews word) =>
-        Show(WoodStyle.Picture(word.Icon ?? (word.Bad ? "grain" : "stock_grain_1x1_lvl4"), new Vector2(72, 72)), word.Title, word.Text, !word.Bad);
+    public void Show(Imhotep.Simulation.Supply.SupplyNews word)
+    {
+        var picture = WoodStyle.Picture(word.Icon ?? (word.Bad ? "grain" : "stock_grain_1x1_lvl4"), new Vector2(72, 72));
+        if (word.Icon != null) picture.SelfModulate = KnowledgeTheme.GoldDark; // signe clair, dessiné pour le bois : il se perdrait sur le papyrus
+        Show(picture, word.Title, word.Text, !word.Bad);
+    }
 
     public void Show(Control picture, string title, string text, bool good)
     {

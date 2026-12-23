@@ -1,0 +1,148 @@
+using System.Text.Json.Serialization;
+using Imhotep.Simulation.Excavation;
+using Imhotep.Simulation.Monuments;
+using Imhotep.Simulation.Supply;
+
+namespace Imhotep.Simulation;
+
+/// <summary>Le roi a-t-il vu son monument à temps ? Sans échéance pour un chantier commencé avant cette règle.</summary>
+public enum Promise : byte { None = 0, Kept = 1, Late = 2, Successor = 3 }
+
+/// <summary>
+/// Bilan d'un chantier achevé : l'année, la qualité, les blessés et les défauts cachés. Il n'y a ni note ni défaite ;
+/// chaque ligne dit une chose, et le roi ne sait pas tout. La campagne garde ce bilan (voir <see cref="Campaign.CampaignProgress"/>).
+/// </summary>
+public sealed record Judgement
+{
+    /// <summary>Année d'achèvement, comptée dans le règne du premier roi.</summary>
+    [JsonPropertyName("an")] public int Year { get; init; }
+    [JsonPropertyName("attendu")] public int Expected { get; init; }
+    [JsonPropertyName("promesse")] public Promise Promise { get; init; }
+    /// <summary>Roi qui reçoit le monument à la place du premier, ou vide, et l'année de son propre règne.</summary>
+    [JsonPropertyName("successeur")] public string Successor { get; init; } = "";
+    [JsonPropertyName("an_du_successeur")] public int SuccessorYear { get; init; }
+    /// <summary>Qualité moyenne des pierres, en pour cent ; -1 pour une tombe, où rien ne la mesure.</summary>
+    [JsonPropertyName("qualite")] public int Quality { get; init; } = -1;
+    /// <summary>Pierres abîmées par une chute ou par une assise qui s'est ouverte.</summary>
+    [JsonPropertyName("abimees")] public int Damaged { get; init; }
+    [JsonPropertyName("blesses")] public int Hurt { get; init; }
+    [JsonPropertyName("hommes")] public int Men { get; init; }
+    /// <summary>Le scribe contrôlait-il les assises ? Sinon, les trois nombres suivants ne veulent rien dire.</summary>
+    [JsonPropertyName("controle")] public bool Inspected { get; init; }
+    [JsonPropertyName("tus")] public int Hidden { get; init; }
+    [JsonPropertyName("cales")] public int Wedged { get; init; }
+    [JsonPropertyName("ouverts")] public int Opened { get; init; }
+
+    /// <summary>En dessous de cette qualité, une pierre porte la marque d'un accident : la taille seule ne descend jamais si bas.</summary>
+    private const byte DamagedBelow = 128;
+
+    /// <summary>Le bilan du chantier, ou null tant qu'il n'est pas achevé.</summary>
+    public static Judgement? Of(Simulation sim)
+    {
+        if (!sim.IsComplete || sim.Supply is not { } supply) return null;
+        var states = Enumerable.Range(0, sim.Plan.Courses.Count).Select(sim.FlawOf).ToList();
+        double quality = 0;
+        int damaged = 0;
+        for (int b = 0; b < sim.Blocks.Count; b++)
+        {
+            quality += sim.Blocks.Quality[b];
+            if (sim.Blocks.Quality[b] < DamagedBelow) damaged++;
+        }
+        return Dated(supply, sim.Config.Monument.Reign) with
+        {
+            Quality = (int)Math.Round(quality / Math.Max(1, sim.Blocks.Count) / 2.55), Damaged = damaged,
+            Hurt = sim.Register.Where(e => e.Kind is SiteEventKind.RopeBroken or SiteEventKind.RampSlumped or SiteEventKind.Exhausted or SiteEventKind.FlawOpened).Sum(e => e.B),
+            Men = sim.Workers.Count, Inspected = sim.Config.Monument.Flaws != null,
+            Hidden = states.Count(f => f == FlawState.Silent), Wedged = states.Count(f => f == FlawState.Wedged), Opened = states.Count(f => f == FlawState.Opened),
+        };
+    }
+
+    public static Judgement? Of(TombSimulation sim) =>
+        sim.IsComplete && sim.Supply is { } supply ? Dated(supply, sim.Config.Tomb.Reign) with { Men = sim.Workers.Count } : null;
+
+    private static Judgement Dated(SupplyState supply, MonumentDefinition.ReignDef? reign)
+    {
+        int year = supply.Date.Year;
+        if (reign?.Judgement is not { } j) return new Judgement { Year = year };
+        var (successor, own) = reign.RulerIn(year);
+        return new Judgement
+        {
+            Year = year, Expected = j.Expected, Successor = successor, SuccessorYear = successor.Length > 0 ? own : 0,
+            Promise = successor.Length > 0 ? Promise.Successor : year > j.Expected ? Promise.Late : Promise.Kept,
+        };
+    }
+
+    // ------------------------------------------------------------------ ce qu'on en dit
+
+    /// <summary>
+    /// Ce que dit le souverain qui reçoit le monument : le temps, l'ouvrage, les hommes. Les défauts tus lui échappent ;
+    /// ils ne sont que dans le registre.
+    /// </summary>
+    public string Speech()
+    {
+        string time = Promise switch
+        {
+            Promise.Kept => Year < Expected ? $"J'attendais l'ouvrage pour l'an {Expected}. Le voici dès l'an {Year}." : $"Tu avais promis l'ouvrage pour l'an {Expected}. Le voici.",
+            Promise.Late when Year <= Expected + 2 => $"J'attendais l'ouvrage pour l'an {Expected}. Nous sommes en l'an {Year} : un roi aussi apprend la patience.",
+            Promise.Late => $"J'attendais l'ouvrage pour l'an {Expected}. Nous sommes en l'an {Year}, et j'ai craint de ne jamais le voir.",
+            Promise.Successor => "Le souverain qui te l'a commandé n'a pas vu la fin de l'ouvrage. Sa demeure l'attend enfin.",
+            _ => "Te voilà au bout de l'ouvrage.",
+        };
+        string work = Opened > 0 ? $" On me montre {(Opened > 1 ? "des fissures" : "une fissure")} que l'on a dû reprendre en hâte." : Damaged > 0 && Damaged > Men / 10 ? " Je vois des pierres ébréchées." : Wedged > 0 ? " Mon scribe me dit que des cales tiennent quelques pierres." : Quality >= 0 ? " Les pierres sont droites." : "";
+        string men = !CountsHurt ? "" : Hurt == 0 ? " Et aucun homme n'a été blessé." : Hurt > Men / 4 ? " Trop de tes hommes portent encore leurs blessures." : "";
+        return time + work + men;
+    }
+
+    /// <summary>Un chantier sans accident possible n'a pas à se vanter de n'avoir blessé personne.</summary>
+    private bool CountsHurt => Inspected || Hurt > 0;
+
+    /// <summary>« An 19, attendu pour l'an 19 ».</summary>
+    public string YearLine => (Promise == Promise.Successor ? $"an {SuccessorYear} de {Successor}" : $"an {Year}") + (Promise == Promise.None ? "" : $", attendu pour l'an {Expected}");
+
+    /// <summary>Les lignes du bilan, nom puis valeur.</summary>
+    public IEnumerable<(string Name, string Value, bool Good)> Lines()
+    {
+        yield return ("Achevé", YearLine, Promise is Promise.Kept or Promise.None);
+        if (Quality >= 0) yield return ("Qualité des pierres", $"{Quality} %" + (Damaged > 0 ? $", {Damaged} abîmée{S(Damaged)}" : ""), Damaged <= Men / 10);
+        if (CountsHurt) yield return ("Blessés", Hurt == 0 ? "aucun" : $"{Hurt}, pour {Men} hommes", Hurt <= Men / 4);
+        if (!Inspected) yield break;
+        yield return ("Malfaçons ouvertes", Opened == 0 ? "aucune" : Opened.ToString(), Opened == 0);
+        yield return ("Défauts cachés", Hidden + Wedged == 0 ? "aucun" : string.Join(", ", new[] { Hidden > 0 ? $"{Hidden} tu{S(Hidden)}" : "", Wedged > 0 ? $"{Wedged} calé{S(Wedged)}" : "" }.Where(t => t.Length > 0)), Hidden == 0);
+    }
+
+    /// <summary>Le bilan en deux phrases, pour la carte.</summary>
+    public string Summary
+    {
+        get
+        {
+            var facts = new List<string>();
+            if (Quality >= 0) facts.Add($"pierres à {Quality} %");
+            if (CountsHurt) facts.Add(Hurt == 0 ? "aucun blessé" : $"{Hurt} blessé{S(Hurt)}");
+            if (Inspected && Opened > 0) facts.Add($"{Opened} malfaçon{S(Opened)}");
+            if (Inspected && Hidden > 0) facts.Add($"{Hidden} défaut{S(Hidden)} tu{S(Hidden)}");
+            string rest = string.Join(", ", facts);
+            return $"Achevé en l'{YearLine}." + (rest.Length > 0 ? $" {char.ToUpper(rest[0])}{rest[1..]}." : "");
+        }
+    }
+
+    private static string S(int n) => n > 1 ? "s" : "";
+
+    // ------------------------------------------------------------------ pendant le chantier
+
+    /// <summary>Une année commence : l'échéance approche ou passe, ou le roi meurt. Rien d'autre ne change sur le chantier.</summary>
+    internal static void TellYear(SupplyState supply, MonumentDefinition.ReignDef? reign)
+    {
+        if (reign?.Judgement is not { } j) return;
+        int year = supply.Date.Year;
+        var (now, own) = reign.RulerIn(year);
+        string before = reign.RulerIn(year - 1).Successor;
+        if (now != before)
+            supply.News.Enqueue(new SupplyNews(before.Length == 0 ? "Le roi est mort" : $"{before} est mort", $"{now} lui succède et te confirme à la tête du chantier. Les années se comptent maintenant selon son règne : an {own}.", true, Icon: "calendrier"));
+        else if (year == j.Expected)
+            supply.News.Enqueue(new SupplyNews("L'année promise", $"Le roi attend son monument pour l'an {j.Expected} : cette année commence.", false, Icon: "calendrier"));
+        else if (year == j.Expected - 2)
+            supply.News.Enqueue(new SupplyNews("Le roi compte les années", $"Il attend son monument pour l'an {j.Expected}. Il te reste cette année et les deux suivantes.", false, Icon: "calendrier"));
+        else if (year == j.Expected + 1)
+            supply.News.Enqueue(new SupplyNews("L'échéance est passée", "Le roi attend toujours. Le chantier continue, mais nul ne sait combien d'années il lui reste.", true, Icon: "calendrier"));
+    }
+}

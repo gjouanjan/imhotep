@@ -139,6 +139,18 @@ public partial class TopBar : CanvasLayer
 
     /// <summary>« An 14 - Règne de Djéser », pour un chantier qui suit le calendrier.</summary>
     /// <param name="ruler">Roi dont on compte les années, si la carte en nomme plusieurs.</param>
+    /// <param name="reign">Règne du chantier : passé sa dernière année, c'est le successeur que l'on compte.</param>
+    public static string Reign(string monumentId, int year, Simulation.Monuments.MonumentDefinition.ReignDef? reign)
+    {
+        if (reign?.Judgement is not { } j) return Reign(monumentId, year, reign?.Ruler ?? "");
+        var (successor, own) = reign.RulerIn(year);
+        return successor.Length > 0 ? Reign(monumentId, own, successor) : Reign(monumentId, year, reign.Ruler).Replace($"An {year} -", year <= j.Expected ? $"An {year} sur {j.Expected} -" : $"An {year} -");
+    }
+
+    /// <summary>Ce que le roi attend, pour l'aide de la plaque.</summary>
+    public static string Promise(int year, Simulation.Monuments.MonumentDefinition.ReignDef? reign) =>
+        reign?.Judgement is not { } j ? "" : reign.RulerIn(year).Successor.Length > 0 ? $"\nLe monument était attendu pour l'an {j.Expected} du règne précédent." : $"\nLe roi attend le monument pour l'an {j.Expected}.";
+
     public static string Reign(string monumentId, int year, string ruler = "") =>
         ruler.Length > 0 ? $"An {year} - {ReignOf(ruler)}" : CampaignSession.Definition.Has(monumentId) && CampaignSession.Definition.Monument(monumentId).Pharaoh is { Length: > 0 } p ? $"An {year} - {ReignOf(p)}" : $"An {year}";
 

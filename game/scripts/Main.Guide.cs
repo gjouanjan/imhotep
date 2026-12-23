@@ -59,14 +59,15 @@ public partial class Main
         "malfacon_ouverte" => _flaw is { Shown: true },
         "savoir_manque" => Sim.BlockingSkill >= 0,
         "nouveau_projet" => Sim.Site.CurrentStage > 0,
-        "acheve" => Sim.IsComplete && CampaignSession.CurrentMonument != null,
+        "jugement_rendu" => JudgementShown,
+        "acheve" => Sim.IsComplete && !Judging && CampaignSession.CurrentMonument != null,
         "terrain_pret" => Sim.GroundReady(0),
         "caveau_bati" => Sim.GroundReady(0) && Sim.PitReady,
         "pierre" => Sim.Blocks.PlacedCount > 0,
         "assise" => Sim.Site.CurrentCourse > 0,
         "rampe_dessinee" => Sim.Site.CurrentStage > 0 || Sim.Site.DesignOf(0).Decided,
         "place_prise" => !HudShown || Opened || Cutaway is { View: not SiteView.Outside } || Logistics.SelectedBlock >= 0 || Workers.Selected >= 0
-            || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true },
+            || JudgementShown || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true },
         _ => false,
     };
 

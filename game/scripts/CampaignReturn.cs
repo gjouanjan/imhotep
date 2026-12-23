@@ -9,6 +9,7 @@ namespace Imhotep.Game;
 public partial class CampaignReturn : CanvasLayer
 {
     private string _monument = "";
+    private Func<Simulation.Judgement?> _judgement = () => null;
     private Func<bool> _isComplete = () => false;
     private Action _save = () => { };
     private Button _button = null!;
@@ -16,7 +17,7 @@ public partial class CampaignReturn : CanvasLayer
     private bool _done;
 
     /// <param name="save">Enregistre le chantier en cours (voir <see cref="CampaignSession.SitePath"/>) avant de quitter la scène.</param>
-    public void Init(string monument, Func<bool> isComplete, Action save) => (_monument, _isComplete, _save) = (monument, isComplete, save);
+    public void Init(string monument, Func<bool> isComplete, Func<Simulation.Judgement?> judgement, Action save) => (_monument, _isComplete, _judgement, _save) = (monument, isComplete, judgement, save);
 
     public override void _Ready()
     {
@@ -24,17 +25,17 @@ public partial class CampaignReturn : CanvasLayer
         var menu = SiteMenu.Of(GetParent());
         menu.Add(10, "Carte d'Égypte", Leave);
         menu.Add(50, "Menu principal", () => { _save(); CampaignSession.ReturnHome(GetTree()); });
-        _done = CampaignSession.Progress.IsCompleted(_monument);
     }
 
     public override void _Process(double delta)
     {
         _timer -= delta;
-        if (_done || _timer > 0) return;
+        if (_timer > 0) return;
         _timer = 0.5;
-        if (!_isComplete()) return;
+        if (!_isComplete()) { _done = false; return; } // sauvegarde plus ancienne rechargée : une autre fin aura son propre bilan
+        if (_done) return;
         _done = true;
-        CampaignSession.MarkCompleted(_monument);
+        CampaignSession.MarkCompleted(_monument, _judgement());
         _button.TooltipText = "Monument achevé : revenir à la carte (M)";
         _button.AddThemeStyleboxOverride("normal", WoodStyle.Plate("turquoise"));
     }

@@ -225,7 +225,7 @@ public partial class Tutorial : CanvasLayer
             if (_advance >= 0 && (_advance -= delta) < 0) { Next(); return; }
         }
         // Un conseil suit son écran : l'écran fermé, il n'a plus lieu d'être.
-        if (!_tour && !_demo && step.When.EndsWith("_ouverte") && !_scene.Is(step.When)) { Finish(); return; }
+        if (!_tour && !_demo && (step.When.EndsWith("_ouverte") || step.When == "jugement_rendu") && !_scene.Is(step.When)) { Finish(); return; }
 
         var target = Locate(step.Target);
         bool lost = target == null && step.Target.Length > 0 && step.Opens.Length > 0;

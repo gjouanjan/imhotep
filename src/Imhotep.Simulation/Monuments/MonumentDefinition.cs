@@ -289,6 +289,52 @@ public sealed class MonumentDefinition
         [JsonPropertyName("souverain")] public string Ruler { get; set; } = "";
         /// <summary>Année où les livraisons de grain s'effondrent ; 0 = jamais.</summary>
         [JsonPropertyName("disette")] public int ShortageYear { get; set; }
+        /// <summary>Ce que le roi attend et jusqu'où va son règne ; null pour un chantier sans échéance.</summary>
+        [JsonPropertyName("jugement"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public JudgementDef? Judgement { get; set; }
+
+        /// <summary>Qui règne cette année-là, compté en années du premier roi : son nom s'il s'agit d'un successeur, et l'année de son propre règne.</summary>
+        public (string Successor, int Year) RulerIn(int year)
+        {
+            if (Judgement is not { } j || year <= j.LastYear) return ("", year);
+            int left = year - j.LastYear;
+            foreach (var s in j.Successors)
+            {
+                if (left <= s.Years || s == j.Successors[^1]) return (s.Name, left + s.CountFrom - 1);
+                left -= s.Years;
+            }
+            return ("", year);
+        }
+
+        internal IEnumerable<string> Errors()
+        {
+            if (FirstYear < 1 || Years <= 0 || SiteSeconds <= 0 || ShortageYear < 0) yield return "« regne » : première année à partir de 1, durées positives.";
+            if (Judgement is not { } j) yield break;
+            if (j.Expected <= FirstYear || j.LastYear < j.Expected) yield return "« regne.jugement » : l'échéance vient après la première année, et avant la fin du règne.";
+            if (j.Successors.Count == 0 || j.Successors.Any(s => s.Name.Length == 0 || s.Years < 1 || s.CountFrom < 1)) yield return "« regne.jugement » : au moins un successeur, avec un nom et des années de règne.";
+            if (j.Known.Any(k => !Knowledge.KnowledgeBase.Certainties.Contains(k.Certainty) || k.Text.Length == 0)) yield return "« regne.jugement.sait » : certitude inconnue ou texte vide.";
+        }
+    }
+
+    /// <summary>
+    /// Jugement du roi. Deux dates, en années de son règne : celle pour laquelle il attend le monument, et la dernière où il vit.
+    /// Au-delà, son successeur reprend le chantier et compte ses propres années ; le joueur ne perd jamais son site.
+    /// </summary>
+    public sealed class JudgementDef
+    {
+        [JsonPropertyName("attendu")] public int Expected { get; set; }
+        [JsonPropertyName("dernier_an")] public int LastYear { get; set; }
+        [JsonPropertyName("successeurs")] public List<SuccessorDef> Successors { get; set; } = new();
+        /// <summary>D'où viennent ces dates, et ce que l'on suppose.</summary>
+        [JsonPropertyName("sait")] public List<Knowledge.MonumentSheet.KnowledgePoint> Known { get; set; } = new();
+    }
+
+    public sealed class SuccessorDef
+    {
+        [JsonPropertyName("nom")] public string Name { get; set; } = "";
+        /// <summary>Années de règne ; le dernier de la liste règne aussi longtemps qu'il le faut.</summary>
+        [JsonPropertyName("ans")] public int Years { get; set; } = 1;
+        /// <summary>Première année comptée : 23 pour Thoutmosis III, qui comptait déjà les siennes du temps d'Hatchepsout.</summary>
+        [JsonPropertyName("des")] public int CountFrom { get; set; } = 1;
     }
 
     public sealed class TechniquesDef
@@ -404,7 +450,7 @@ public sealed class MonumentDefinition
             if (!Materials.ContainsKey(s.Material)) e.Add($"« pierres.particulieres » : matériau « {s.Material} » absent du catalogue.");
         if (Ramp.Wrap == null && Ramp.Width > Base.Depth - 2 * off) e.Add("« rampe.largeur » : la rampe doit tenir dans la largeur du gradin sommital.");
         if (Techniques.SledgeCrew < 1 || Techniques.SledgeCrew > 60) e.Add("« techniques.equipage_traineau » : entre 1 et 60.");
-        if (Reign is { } r && (r.FirstYear < 1 || r.Years <= 0 || r.SiteSeconds <= 0)) e.Add("« regne » : première année à partir de 1, durées positives.");
+        if (Reign is { } r) e.AddRange(r.Errors());
         if (Techniques.TonsPerHauler <= 0) e.Add("« techniques.tonnes_par_haleur » : doit être positif.");
         if (Techniques.PolishHours < 0) e.Add("« techniques.ravalement_h » : ne peut pas être négatif.");
         if (Techniques.UphillFactor <= 0 || Techniques.UphillFactor > 1) e.Add("« techniques.vitesse_en_montee » : entre 0 et 1.");

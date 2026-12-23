@@ -15,7 +15,12 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": 649.04,
-  "regne": { "premiere_annee": 2, "annees": 9, "duree_simulee_s": 2930 },
+  "regne": { "premiere_annee": 2, "annees": 9, "duree_simulee_s": 2930,
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 11, "dernier_an": 11, "successeurs": [{ "nom": "Ramsès II", "ans": 66 }], "sait": [
+      { "certitude": "discute", "texte": "La durée du règne de Séthi Ier est discutée : 9 ou 11 ans. Le jeu retient 11." },
+      { "certitude": "hypothese", "texte": "L'échéance se confond ici avec la fin du règne : aucune date d'achèvement n'est connue." }
+    ] } },
   "palette": {
     "fond": "#efe6cf",
     "style": "ramesside"

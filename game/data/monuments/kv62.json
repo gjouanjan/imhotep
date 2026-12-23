@@ -15,7 +15,13 @@
   "cap_depart": 0,
   "angles_reels": false,
   "aire_reelle_m2": 109.83,
-  "regne": { "premiere_annee": 7, "annees": 2.5, "duree_simulee_s": 604 },
+  "regne": { "premiere_annee": 7, "annees": 2.5, "duree_simulee_s": 604,
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 9, "dernier_an": 10, "successeurs": [{ "nom": "Aÿ", "ans": 4 }, { "nom": "Horemheb", "ans": 14 }], "sait": [
+      { "certitude": "discute", "texte": "Toutânkhamon a régné neuf ans environ. Sa tombe, très petite pour un roi, était sans doute prévue pour un autre." },
+      { "certitude": "atteste", "texte": "Aÿ, son successeur, est peint sur le mur de la chambre funéraire, en train de lui rouvrir la bouche." },
+      { "certitude": "hypothese", "texte": "L'échéance de l'an 9 est supposée." }
+    ] } },
   "palette": {
     "fond": "#d9a93f",
     "style": "ocre"

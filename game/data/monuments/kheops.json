@@ -12,7 +12,13 @@
 
   // Le journal de Merer, qui livre le calcaire de Tourah, date de l'an 26 (« l'année après le 13e recensement ») : le chantier
   // s'achève alors. Son début, l'an 2, est une hypothèse. « duree_simulee_s » est mesurée.
-  "regne": { "premiere_annee": 2, "annees": 24, "duree_simulee_s": 328000 },
+  "regne": { "premiere_annee": 2, "annees": 24, "duree_simulee_s": 328000,
+    // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
+    "jugement": { "attendu": 27, "dernier_an": 29, "successeurs": [{ "nom": "Djédefrê", "ans": 8 }, { "nom": "Khéphren", "ans": 26 }], "sait": [
+      { "certitude": "atteste", "texte": "Les papyrus du Ouadi el-Jarf montrent des bateliers qui livrent encore du calcaire vers l'an 26 ou 27 de Khéops. Ses dernières dates connues sont de l'an 28 ou 29." },
+      { "certitude": "atteste", "texte": "Djédefrê, son fils, lui succède : son nom est inscrit sur les blocs qui fermaient les fosses à barques." },
+      { "certitude": "hypothese", "texte": "L'année d'achèvement est supposée : aucun texte ne la donne." }
+    ] } },
 
   "forme": "lisse",
   "base": { "largeur": 46, "profondeur": 46 },
