@@ -35,7 +35,19 @@ public class KnowledgeTests
         foreach (var i in Kb.Images) Assert.True(File.Exists(Path.Combine(DataDir, "images", i.File)), i.File);
     }
 
+    [Fact]
+    public void The_story_opened_by_the_strike_exists_and_can_be_read_again_in_its_sheets()
+    {
+        var story = Kb.Story(Excavation.TombSimulation.StrikeStory);
+        Assert.NotNull(story);
+        Assert.NotNull(Kb.Image(story.Image));
+        Assert.All(story.Monuments, m => Assert.NotNull(Kb.Sheet(m)));
+        Assert.Contains("kv11", story.Monuments);
+    }
+
     [Theory]
+    [InlineData("recits.json", "\"image\": \"ramesseum_belzoni\"", "\"image\": \"absente\"", "absente")]
+    [InlineData("recits.json", "\"deir_el_medineh\"", "\"nulle_part\"", "nulle_part")]
     [InlineData("personnages.json", "\"id\": \"nimaathap\", \"certitude\": \"hypothese\"", "\"id\": \"inconnue\", \"certitude\": \"hypothese\"", "inconnue")]
     [InlineData("personnages.json", "\"certitude\": \"hypothese\"", "\"certitude\": \"certain\"", "certitude")]
     [InlineData("catalogue.json", "\"imhotep\"", "\"imotep\"", "imotep")]

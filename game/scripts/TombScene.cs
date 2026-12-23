@@ -114,6 +114,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     }
 
     private KnowledgeLayer _knowledge = null!;
+    public void Tell(string story) => _knowledge.Tell(story);
     public void OpenTimeline() => _knowledge.OpenTimeline();
     private void GlideTo(Vector2 target) => CreateTween().TweenProperty(Camera, "position", target, 0.6).SetTrans(Tween.TransitionType.Sine);
 

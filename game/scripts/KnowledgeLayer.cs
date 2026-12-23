@@ -34,7 +34,7 @@ public sealed class KnowledgeBrowser : IMonumentScene
 /// Relie le savoir au jeu : contexte présenté avant de poser la première pierre, déblocage quand le
 /// monument est achevé, et panthéon consultable à tout moment (touche P), partie en cours ou en pause (§27.3).
 ///
-/// Arguments de démonstration : --savoir contexte|frise|familles|monuments[:id] --unlock all|id1,id2
+/// Arguments de démonstration : --savoir contexte|frise|familles|monuments[:id]|recit:id --unlock all|id1,id2
 /// (avec --unlock, rien n'est enregistré).
 /// </summary>
 public partial class KnowledgeLayer : CanvasLayer
@@ -45,6 +45,9 @@ public partial class KnowledgeLayer : CanvasLayer
     private PantheonProgress _progress = null!;
     private PantheonScreen _pantheon = null!;
     private BriefingScreen? _briefing;
+    private StoryScreen? _story;
+    private string _waiting = "";
+    private readonly HashSet<string> _told = new();
     private PanelContainer? _toast;
     private bool _demo;
     private string _handled = "";
@@ -76,6 +79,7 @@ public partial class KnowledgeLayer : CanvasLayer
         _pantheon = new PantheonScreen { Visible = false };
         _pantheon.Init(_kb, _progress);
         _pantheon.Closed += ClosePantheon;
+        _pantheon.StoryChosen += ShowStory;
         AddChild(_pantheon);
 
         string monument = _main.MonumentId;
@@ -84,6 +88,7 @@ public partial class KnowledgeLayer : CanvasLayer
         {
             var parts = view.Split(':');
             if (parts[0] == "contexte") ShowBriefing(parts.Length > 1 ? parts[1] : monument);
+            else if (parts[0] == "recit") ShowStory(parts[1]);
             else { OpenPantheon(); _pantheon.CallDeferred(PantheonScreen.MethodName.Go, parts[0], parts.Length > 1 ? parts[1] : ""); }
         }
         else if (!automated && !_main.MonumentResumed) ShowBriefing(monument);
@@ -111,6 +116,30 @@ public partial class KnowledgeLayer : CanvasLayer
         AddChild(_briefing);
     }
 
+    /// <summary>Raconte un fait historique au moment où le chantier le rejoint, une fois par partie et dès qu'aucun écran ne le gêne.</summary>
+    public void Tell(string story)
+    {
+        if (!_quiet && _kb.Story(story) != null && _told.Add(story)) _waiting = story;
+    }
+
+    private void ShowStory(string id)
+    {
+        if (_story != null || _kb.Story(id) is not { } story) return;
+        // Relu depuis le panthéon, le récit se pose par-dessus et laisse le chantier dans l'état où il est.
+        bool pause = !_pantheon.Visible;
+        int speed = _main.GameSpeed;
+        if (pause) { _main.GameSpeed = 0; _main.CameraControl = false; }
+        _story = new StoryScreen();
+        _story.Init(story, _kb.Image(story.Image)!, pause ? "Reprendre le chantier" : "Fermer");
+        _story.Closed += () =>
+        {
+            _story!.QueueFree();
+            _story = null;
+            if (pause) { _main.CameraControl = true; _main.GameSpeed = speed; }
+        };
+        AddChild(_story);
+    }
+
     public void OpenPantheon(string monumentId = "")
     {
         _toast?.QueueFree();
@@ -136,6 +165,7 @@ public partial class KnowledgeLayer : CanvasLayer
 
     public override void _Process(double delta)
     {
+        if (_waiting.Length > 0 && _briefing == null && !_pantheon.Visible) { ShowStory(_waiting); _waiting = ""; }
         string id = _main.MonumentId;
         if (!_main.MonumentComplete || _handled == id) return;
         _handled = id;
@@ -179,7 +209,12 @@ public partial class KnowledgeLayer : CanvasLayer
     public override void _UnhandledInput(InputEvent e)
     {
         if (e is not InputEventKey { Pressed: true, Echo: false } key) return;
-        if (_briefing != null)
+        if (_story != null)
+        {
+            if (key.Keycode is Key.Enter or Key.KpEnter or Key.Escape) _story.Closed?.Invoke();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (_briefing != null)
         {
             if (key.Keycode is Key.Enter or Key.KpEnter or Key.Escape) _briefing.Started?.Invoke();
             // Tant que le contexte est affiché, aucune touche ne doit lancer ou charger la partie derrière.

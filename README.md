@@ -50,6 +50,13 @@ Les dix tombes ont aussi leur calendrier et leurs vivres (onglet « Vivres »). 
 versé au village le 28 du mois, qui nourrit les familles et sert de monnaie. Trois ânes l'apportent au dépôt.
 Dans la tombe de Ramsès III, les livraisons s'effondrent en l'an 29. Si le grenier n'a pas été rempli à temps, l'équipe a faim et pose ses outils jusqu'au retour du grain.
 
+Quand cette grève éclate, le jeu se met en pause et raconte la vraie, d'après le [papyrus conservé à Turin](https://collezionepapiri.museoegizio.it/en-GB/section/Papyrus-Collection/History-and-content/Highlights-Turin-Strike-Papyrus/) :
+
+![Le récit de la première grève connue](docs/captures/recit_greve.png)
+
+Le récit se relit ensuite dans le panthéon du savoir (tombe de Ramsès III et Deir el-Médineh). Pour en ajouter un : `game/data/savoir/recits.json`,
+puis son identifiant dans l'annonce qui l'ouvre (`SupplyNews.Story`). Les phases du récit suivent la [traduction de P. J. Frandsen](https://libcom.org/article/records-strike-egypt-under-ramses-iii-c1157bce).
+
 - Attesté : cinq sacs et demi par mois pour un ouvrier (papyrus de la grève, Turin 1880, et ostracon Varille 39,
   [textes](https://scholarlypublications.universiteitleiden.nl/access/item%3A2976998/download)) ; paie le 28 et [grève de l'an 29](https://en.wikipedia.org/wiki/Deir_el-Medina_strikes) ;
   huit jours de travail puis [deux de repos](https://en.wikipedia.org/wiki/Deir_el-Medina) ; sac de [76,88 litres](https://encyclopedia.com/history/news-wires-white-papers-and-books/prices-commodities).
