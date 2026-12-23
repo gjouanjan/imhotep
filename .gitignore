@@ -10,6 +10,7 @@
 !game/assets/sprites/entites.png.import
 !game/assets/sprites/pistes.png.import
 !game/assets/sprites/pyramides_reines.png.import
+!game/assets/habillage/portraits/*.import
 export_credentials.cfg
 # .NET
 bin/

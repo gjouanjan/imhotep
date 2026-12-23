@@ -256,7 +256,7 @@ public partial class BriefingScreen : Control
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 0);
         panel.AddChild(row);
-        row.AddChild(new MonumentPortrait { Silhouette = _entry.Silhouette, CustomMinimumSize = new Vector2(400, 0) });
+        row.AddChild(Portrait());
 
         var margin = new MarginContainer();
         foreach (var side in new[] { "left", "right" }) margin.AddThemeConstantOverride($"margin_{side}", 40);
@@ -283,5 +283,23 @@ public partial class BriefingScreen : Control
         start.SizeFlagsHorizontal = SizeFlags.ShrinkBegin;
         start.Pressed += () => Started?.Invoke();
         box.AddChild(start);
+    }
+
+    /// <summary>Scène peinte du monument, ou de son genre (tombe), bordée d'un filet d'or ; à défaut, la silhouette dessinée.</summary>
+    private Control Portrait()
+    {
+        var size = new Vector2(400, 0);
+        string? path = new[] { _entry.Id, _entry.Silhouette }.Select(n => $"res://assets/habillage/portraits/{n}.jpg").FirstOrDefault(p => ResourceLoader.Exists(p));
+        if (path == null) return new MonumentPortrait { Silhouette = _entry.Silhouette, CustomMinimumSize = size };
+        var image = new TextureRect
+        {
+            Texture = GD.Load<Texture2D>(path), CustomMinimumSize = size, TextureFilter = TextureFilterEnum.LinearWithMipmaps,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+        };
+        var edge = new ColorRect { Color = KnowledgeTheme.Gold, MouseFilter = MouseFilterEnum.Ignore };
+        edge.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide);
+        edge.OffsetLeft = -4;
+        image.AddChild(edge);
+        return image;
     }
 }
