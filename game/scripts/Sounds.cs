@@ -39,6 +39,7 @@ public partial class Sounds : Node
     private readonly Dictionary<string, double> _next = new();
     private readonly Random _rng = new();
     private Playlist? _list;
+    private string _playing = "";
     private Node? _scene;
     private int _piece;
     private double _time, _look, _musicAt;
@@ -194,7 +195,7 @@ public partial class Sounds : Node
     {
         if (list == _list) return;
         // La Vallée et ses tombes partagent leurs morceaux : en descendant, celui qui joue continue.
-        bool keep = list != null && _music.Playing && _music.Stream is { } now && list.Pieces.Any(p => _streams.GetValueOrDefault("musique/" + p) == now) && !list.Loop && _list is { Loop: false };
+        bool keep = list != null && _music.Playing && list.Pieces.Contains(_playing) && !list.Loop && _list is { Loop: false };
         _list = list;
         _piece = 0;
         if (keep) return;
@@ -209,11 +210,32 @@ public partial class Sounds : Node
         // Fondu de sortie d'environ une seconde et demie ; l'entrée est franche, les morceaux commencent doucement.
         _music.VolumeDb = Mathf.MoveToward(_music.VolumeDb, goal, step * (_leaving ? 40 : 18));
         if (_leaving && _music.VolumeDb <= Silent + 1) { _music.Stop(); _leaving = false; }
-        if (_music.Playing || _leaving || _list == null) return;
+        if (_music.Playing || _leaving) return;
+        // Un seul morceau en mémoire à la fois, et aucun pendant les silences.
+        _music.Stream = null;
+        if (_list == null) return;
         if (_musicAt < 0) _musicAt = _time + 60 + 120 * _rng.NextDouble(); // le morceau vient de finir : place au chantier
         if (_time < _musicAt) return;
-        Play(_music, "musique/" + _list.Pieces[_piece++ % _list.Pieces.Length], busy ? -10 : 0, _list.Loop);
+        _playing = _list.Pieces[_piece++ % _list.Pieces.Length];
+        string file = "musique/" + _playing + Stage();
+        Play(_music, file, busy ? -10 : 0, _list.Loop);
+        if (_music.Stream != null) _streams.Remove(file);
         _musicAt = -1;
+    }
+
+    /// <summary>
+    /// La musique s'étoffe avec le chantier : peu d'instruments aux débuts (« _1 »), davantage quand le monument monte (« _2 »),
+    /// puis le morceau entier. Le changement se fait d'un morceau au suivant, jamais au milieu.
+    /// </summary>
+    private string Stage()
+    {
+        float done = _scene switch
+        {
+            Main { Sim: { } sim } => sim.Blocks.PlacedCount / (float)Math.Max(1, sim.Blocks.Count),
+            TombScene { Sim: { } tomb } => tomb.Progress,
+            _ => 1,
+        };
+        return done < 0.25f ? "_1" : done < 0.6f ? "_2" : "";
     }
 
     // ------------------------------------------------------------------ chantier de pierre
