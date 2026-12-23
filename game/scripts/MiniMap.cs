@@ -89,6 +89,7 @@ public partial class MiniMap : CanvasLayer
         _world = null;
         var b = scene.MiniMapBounds;
         float k = Math.Min(Map.X / b.Size.X, Map.Y / b.Size.Y);
+        _view.Reach = b;
         _view.Shown = new Rect2(b.GetCenter() - Map / k / 2, Map / k);
         if (scene.MiniMapGround(_view.Shown) is { } ground)
         {
@@ -114,6 +115,8 @@ public partial class MiniMap : CanvasLayer
     {
         public MiniMap Host = null!;
         public Rect2 Shown;
+        /// <summary>Partie demandée par la scène ; le reste, ajouté pour remplir le cadre, est voilé.</summary>
+        public Rect2 Reach;
         public Texture2D? Ground;
         private bool _held;
 
@@ -124,6 +127,10 @@ public partial class MiniMap : CanvasLayer
             float k = Size.X / Shown.Size.X;
             Vector2 At(Vector2 world) => (world - Shown.Position) * k;
             Host._scene.DrawMiniMap(this, At, k);
+            var reach = new Rect2(At(Reach.Position), Reach.Size * k);
+            var veil = new Color("2c1d13", 0.62f);
+            if (reach.Position.Y > 1) { DrawRect(new Rect2(0, 0, Size.X, reach.Position.Y), veil); DrawRect(new Rect2(0, reach.End.Y, Size.X, Size.Y - reach.End.Y), veil); }
+            if (reach.Position.X > 1) { DrawRect(new Rect2(0, 0, reach.Position.X, Size.Y), veil); DrawRect(new Rect2(reach.End.X, 0, Size.X - reach.End.X, Size.Y), veil); }
             var seen = Host._scene.MiniMapCamera.VisibleWorldRect();
             var r = new Rect2(At(seen.Position), seen.Size * k).Intersection(area.Grow(-2));
             if (!r.HasArea()) return;

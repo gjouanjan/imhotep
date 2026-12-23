@@ -40,6 +40,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 
     private GroundRenderer _ground = null!;
     private GroundworkRenderer? _works;
+    private Surroundings? _around;
     private Node2D _entities = null!;
     private PerfHud _hud = null!;
     private ConstructionHud _construction = null!;
@@ -104,8 +105,13 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 
         Camera = new IsoCamera { Name = "Camera" };
         AddChild(Camera);
-        Camera.Position = Iso.ToScreen(Sim.Site.EntryX + 2f, Sim.Site.EntryY + 3f);
-        Camera.TargetZoom = bench ? 0.5f : Camera.Fitted(0.75f);
+        // On ouvre sur le monument, au milieu de ce que les panneaux laissent voir.
+        var window = GetViewportRect().Size;
+        Camera.TargetZoom = Camera.Fitted(0.45f);
+        Camera.Position = MonumentCenter.Lerp(Iso.ToScreen(Sim.Site.EntryX, Sim.Site.EntryY), 0.08f) + (window / 2 - HudFrame.Free(window).GetCenter()) / Camera.TargetZoom;
+        bool free = bench || args.ContainsKey("libre"); // « --libre » : caméra sans cadre, pour les captures
+        Camera.Frame = () => free || _underground || Cutaway is { View: not SiteView.Outside } or { Moving: true } ? null : _frame;
+        Camera.Widest = WidestView;
         Camera.MakeCurrent();
 
         _hud = new PerfHud { Name = "Hud", ExtraLines = HudLines, Visible = bench };
@@ -157,6 +163,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
                 "rampe" => Iso.ToScreen(Sim.Plan.TileX0 - 4f, Sim.Site.BandCenterY),
                 "village" => Iso.ToScreen(Sim.Site.EntryX - 3f, Sim.Site.YardTiles.Y1 + 17f),
                 "entrepot" => Iso.ToScreen(Sim.Site.YardTiles.X1 - 3f, Sim.Site.YardTiles.Y0 + 3f),
+                _ when focus.Split(',') is { Length: 2 } at => Iso.ToScreen(float.Parse(at[0], CultureInfo.InvariantCulture), float.Parse(at[1], CultureInfo.InvariantCulture)), // case « x,y »
                 _ => Camera.Position,
             };
 
@@ -234,6 +241,14 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         return MonumentDefinition.FromJson(Godot.FileAccess.GetFileAsString(path));
     }
 
+    /// <summary>Abords du monument (data/abords/&lt;id&gt;.json), sinon le décor par défaut. Un ancien banc d'essai, sans échelle réelle, n'en a pas.</summary>
+    private static Surroundings? LoadSurroundings(Simulation.Simulation sim)
+    {
+        if (sim.Plan.Definition.BlockMeters == null) return null;
+        string own = $"res://data/abords/{sim.Plan.Definition.Id}.json";
+        return Surroundings.FromJson(Godot.FileAccess.GetFileAsString(Godot.FileAccess.FileExists(own) ? own : "res://data/abords/defaut.json"), sim);
+    }
+
     /// <summary>(Re)construit les couches de rendu pour une simulation (au démarrage et au chargement).</summary>
     internal void Rebuild(float prebuilt) => Build(new Simulation.Simulation(_config with { PrebuiltFraction = prebuilt }));
 
@@ -257,7 +272,8 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         Iso.UseMonument(sim.Plan.Definition.Smooth, sim.Plan.Definition.BlockMeters);
         _ground = new GroundRenderer { Name = "Sol", ZIndex = -10 };
         AddChild(_ground);
-        _ground.Init(sim);
+        _around = LoadSurroundings(sim);
+        _ground.Init(sim, _around);
         Loading.At(0.35f);
 
         _entities = new Node2D { Name = "Entites", YSortEnabled = true };
@@ -281,7 +297,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         Loading.At(0.6f);
         Scenery = new Scenery { Name = "Decor" };
         AddChild(Scenery);
-        Scenery.Init(sim, _entities);
+        Scenery.Init(sim, _entities, _around);
         if (sim.GroundSpots.Count > 0)
         {
             _works = new GroundworkRenderer { Name = "Terrain", ZIndex = -6 };
@@ -299,6 +315,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         }
         Loading.At(0.75f);
         SetUnderground(_underground);
+        _frame = SiteFrame();
         MiniMap.Of(this).Init(this);
     }
 
@@ -377,26 +394,44 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 
     private Vector2 MonumentCenter => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW / 2f, Sim.Plan.TileY0 + Sim.Plan.TileD / 2f);
 
+    // ------------------------------------------------------------------ cadre de la caméra
+
+    /// <summary>Recul maximal : le monument achevé tient à l'aise dans l'écran, sans que ses abords prennent toute la place.</summary>
+    private float WidestView => Math.Max(5600, Sim.Plan.TileW * Iso.TileW * 1.9f);
+    private Rect2 _frame;
+
+    /// <summary>Tout ce qui fait vivre le chantier : monument, entrepôt, village, front de carrière et quai. La caméra n'en sort pas.</summary>
+    private Rect2 SiteFrame()
+    {
+        var (site, plan) = (Sim.Site, Sim.Plan);
+        var c = MonumentCenter;
+        var view = new Vector2(WidestView, WidestView * 9 / 16);
+        var frame = new Rect2(c - view / 2, view); // le monument peut toujours se placer au milieu
+        void Add(float x, float y) => frame = frame.Expand(Iso.ToScreen(x, y));
+        foreach (var b in Sim.Camp) { Add(b.X, b.Y); Add(b.X + b.Width, b.Y + b.Depth); }
+        Add(site.YardTiles.X0, site.YardTiles.Y1 + 1); Add(site.HeapTiles.X0, site.HeapTiles.Y0);
+        Add(16, site.EntryY - 6); Add(16, site.EntryY + 6);
+        Add(site.NileX0 + 11, site.EntryY - 4); Add(site.NileX0 + 11, site.EntryY + 4);
+        foreach (var n in _around?.Neighbours ?? new())
+        {
+            float h = n.BaseMeters / 20f, x = plan.TileX0 + plan.TileW / 2f + n.X, y = plan.TileY0 + plan.TileD / 2f + n.Y;
+            Add(x - h, y - h); Add(x + h, y - h); Add(x + h, y + h); Add(x - h, y + h);
+            frame = frame.Expand(Iso.ToScreen(x, y) - new Vector2(0, n.HeightMeters * (Iso.PxPerMeter ?? 7.84f)));
+        }
+        return frame.Grow(260);
+    }
+
     // ------------------------------------------------------------------ mini-carte
 
     IsoCamera IMiniMapScene.MiniMapCamera => Camera;
 
-    Rect2 IMiniMapScene.MiniMapBounds
-    {
-        get
-        {
-            // Du front de carrière à la rive opposée du Nil, le monument au milieu de la hauteur.
-            float left = Iso.ToScreen(Sim.Site.YardTiles.X0, Sim.Site.YardTiles.Y1).X, right = Iso.ToScreen(Sim.Site.NileX0 + 10, Sim.Site.EntryY - 12).X;
-            var c = MonumentCenter;
-            float w = Math.Clamp(right - left, Sim.Plan.TileW * Iso.TileW * 1.6f, Sim.Plan.TileW * Iso.TileW * 4.2f);
-            return new Rect2(c.X - w * 0.52f, c.Y - w * 0.45f, w, w * 0.9f);
-        }
-    }
+    /// <summary>La mini-carte montre exactement ce que la caméra peut atteindre.</summary>
+    Rect2 IMiniMapScene.MiniMapBounds => _frame;
 
     Node2D IMiniMapScene.MiniMapGround(Rect2 shown)
     {
         var ground = new GroundRenderer();
-        ground.Init(Sim);
+        ground.Init(Sim, _around);
         ground.Refresh(0, shown, 0.1f, 0);
         return ground;
     }
@@ -404,6 +439,22 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     void IMiniMapScene.DrawMiniMap(CanvasItem canvas, Func<Vector2, Vector2> at, float scale)
     {
         var plan = Sim.Plan;
+        // Quartiers et pyramides voisines, sous le monument.
+        foreach (var p in _around?.Places ?? Array.Empty<Surroundings.Placed>())
+        {
+            Color? ink = p.District.Kind switch { "necropole" => new Color("8f7748"), "palmeraie" => new Color("3f6b33"), "enclos" or "briqueterie" or "troupeau" or "halte" or "port" or "champs" => null, _ => new Color("8a5230") };
+            if (ink is not { } dot) continue;
+            for (float y = p.Y0 + 0.7f; y < p.Y1 + 1; y += 1.6f)
+                for (float x = p.X0 + 0.7f; x < p.X1 + 1; x += 1.6f)
+                    if (p.Covers(x, y)) canvas.DrawRect(new Rect2(at(Iso.ToScreen(x, y)) - Vector2.One, new Vector2(2, 1.6f)), dot);
+        }
+        foreach (var n in _around?.Neighbours ?? new())
+        {
+            float h = n.BaseMeters / 20f, x = plan.TileX0 + plan.TileW / 2f + n.X, y = plan.TileY0 + plan.TileD / 2f + n.Y;
+            Vector2 peak = at(Iso.ToScreen(x, y) - new Vector2(0, n.HeightMeters * (Iso.PxPerMeter ?? 7.84f))), foot = at(Iso.ToScreen(x + h, y + h));
+            canvas.DrawColoredPolygon(new[] { at(Iso.ToScreen(x - h, y + h)), foot, peak }, new Color("e8d8b0"));
+            canvas.DrawColoredPolygon(new[] { foot, at(Iso.ToScreen(x + h, y - h)), peak }, new Color("a5895c"));
+        }
         Color top = new("f0e2bf"), west = new("cbb283"), east = new("a5895c");
         var bottom = Iso.ToScreen(plan.TileX0, plan.TileY0);
         canvas.DrawPolyline(new[] { bottom, Iso.ToScreen(plan.TileX0 + plan.TileW, plan.TileY0), Iso.ToScreen(plan.TileX0 + plan.TileW, plan.TileY0 + plan.TileD), Iso.ToScreen(plan.TileX0, plan.TileY0 + plan.TileD), bottom }.Select(at).ToArray(), new Color("6b4a2a", 0.7f), 1);

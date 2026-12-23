@@ -16,6 +16,7 @@ uniform bool souterrain = false;
 uniform vec4 dalle = vec4(0.0);          // vue en coupe : cases gardées (x0, y0, x1, y1)
 uniform float coupe = 0.0;               // 0 = tout le désert, 1 = la dalle seule
 uniform float opacite = 1.0;
+uniform vec2 saison = vec2(0.0);          // champs : part d'inondation (Akhet), part de moisson (Chémou) ; verts sinon
 uniform float finesse = 1.0;             // > 1 à l'échelle réelle : de près, le sol montre un grain à la mesure des hommes
 
 const int SILT = 5;
@@ -111,7 +112,15 @@ void fragment() {
 		float moyen = texture(bruit, p / 760.0 + 0.2).r;
 		if (t.r <= 1) col *= mix(vec3(0.93, 0.89, 0.86), vec3(1.05, 1.04, 1.0), large * 0.65 + moyen * 0.35);
 		else col *= 0.92 + 0.14 * moyen;
-		if (t.r == 6) col *= vec3(1.12, 1.24, 1.08);
+		if (t.r == 6) {
+			col *= vec3(1.12, 1.24, 1.08);
+			float clarte = dot(col, vec3(0.35, 0.5, 0.15));
+			col = mix(col, clarte * vec3(1.95, 1.5, 0.72) + vec3(0.1, 0.06, 0.0), saison.y * 0.85);
+			vec2 nappe = p / vec2(128.0, 64.0) + vec2(-0.5, 0.5) * temps * 0.04;
+			float onde = dot(tuile(nappe, 9, int(temps * 1.5) % 4, lod), vec3(0.3, 0.45, 0.25));
+			vec3 crue = onde * vec3(0.98, 1.0, 0.88) * (0.85 + 0.3 * moyen); // eau chargée de limon, sans le turquoise du fleuve
+			col = mix(col, crue, saison.x * 0.8);
+		}
 		// Terre humide au bord de l'eau.
 		float berge = min(abs(g.x - nil.x), abs(g.x - nil.y));
 		if (t.r == SILT) col *= mix(0.8, 1.0, smoothstep(0.0, 0.8, berge));

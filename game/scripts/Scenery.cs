@@ -50,18 +50,22 @@ public partial class Scenery : Node
         {
             _underground = value;
             foreach (var s in _all) s.Visible = !value;
+            _still.Visible = !value;
             _sky.Visible = !value;
             _deep.Visible = value;
         }
     }
 
-    /// <summary>Opacité des oiseaux, qui passent au-dessus de tout.</summary>
-    public float Sky { set => _sky.Modulate = new Color(1, 1, 1, value); }
+    /// <summary>Opacité des oiseaux, qui passent au-dessus de tout, et des abords : la coupe ne garde que le monument.</summary>
+    public float Sky { set => _sky.Modulate = _still.Modulate = new Color(1, 1, 1, value); }
 
-    public void Init(Simulation.Simulation sim, Node2D entities)
+    public void Init(Simulation.Simulation sim, Node2D entities, Surroundings? around = null)
     {
         _sim = sim;
         _entities = entities;
+        _around = around;
+        _still = new ScenicBatch { Name = "Abords" };
+        entities.AddChild(_still);
         _sky = new Node2D { Name = "Ciel", ZIndex = 50, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps };
         AddChild(_sky);
         _deep = new Node2D { Name = "Torches", ZIndex = 1, Visible = false };
@@ -69,9 +73,12 @@ public partial class Scenery : Node
         Camp();
         Quarry();
         Props();
+        Districts();
+        if (_around != null) { QuayLife(); Fields(); }
         Plants();
         Animals();
         People();
+        _still.Build();
         Refresh(0, new Rect2(), 1, 1f);
     }
 
@@ -79,23 +86,8 @@ public partial class Scenery : Node
 
     private static uint Hash(int x, int y) => (uint)(x * 668265263 + y * 374761393) * 2246822519u >> 7;
 
-    // Vraie hauteur (en mètres) et hauteur du dessin (en pixels) de ce qui n'a pas été dessiné à la taille des hommes.
-    private static readonly (string prefix, float meters, float px)[] Heights =
-    {
-        ("palm_small", 5, 98), ("palm_medium", 10, 130), ("palm_large", 16, 142), ("doum", 11, 117), ("acacia", 7, 94), ("tamarisk", 4, 92),
-        ("papyrus", 3.5f, 104), ("reeds", 3, 99), ("scrub", 1.2f, 68), ("boat_barge", 9, 126), ("boat_cargo", 11, 127), ("boat_skiff", 4, 96),
-        // Bâtiments : portes et murs à la mesure d'un homme.
-        ("house_lvl1", 4.2f, 72), ("house_lvl2", 7, 142), ("house_lvl3", 9, 153), ("bakery", 5, 101), ("granary", 6, 110), ("brewery", 5, 101), ("kitchen", 5, 101),
-    };
-
-    internal static float SizeOf(string name)
-    {
-        if (Iso.Figure >= 1f) return 1f;
-        // Front de carrière et temples occupent leurs cases entières.
-        if (name.StartsWith("quarry_1x1_wall") || name.StartsWith("djoser_")) return 1f;
-        foreach (var (prefix, meters, px) in Heights) if (name.StartsWith(prefix)) return Iso.Sized(meters, px);
-        return Iso.Figure;
-    }
+    /// <summary>Les fronts de carrière et les temples occupent leurs cases entières ; le reste a la taille que donne data/proportions.json.</summary>
+    internal static float SizeOf(string name) => name.StartsWith("quarry_1x1_wall") || name.StartsWith("djoser_") && !name.Contains("serdab") ? 1f : SpriteBank.ScaleOf(name);
 
     private Sprite2D Place(string name, float x, float y, bool flip = false)
     {
@@ -158,7 +150,7 @@ public partial class Scenery : Node
                 if (outside && (At(tx, ty) != Terrain.Sand || !_lots.Add((tx * 2 + (int)((b.X + x - tx) * 2), ty * 2 + (int)((b.Y + y - ty) * 2))))) continue;
                 string kind = h % 11 == 1 ? "house_lvl2_2x2" : "house_lvl1_1x1";
                 int look = 1 + (int)(h / 16 % (kind.Contains("lvl2") ? 3 : 4));
-                Place($"{kind}_idle{look}", b.X + x + (h / 64 % 9 - 4) / 80f, b.Y + y + (h / 640 % 9 - 4) / 80f, (h & 1) == 0);
+                Still($"{kind}_idle{look}", b.X + x + (h / 64 % 9 - 4) / 80f, b.Y + y + (h / 640 % 9 - 4) / 80f, (h & 1) == 0);
             }
     }
 
@@ -218,16 +210,16 @@ public partial class Scenery : Node
     {
         int h = _sim.Config.MapHeight, y0 = h / 2 - 24, y1 = h / 2 + 24;
         // Gradins taillés sur les deux bords du fond, éboulis à leur pied.
-        for (int y = y0 + 1; y <= y1; y++) Place("quarry_1x1_wall_straight", 6.5f, y + 0.5f, flip: true);
-        for (int x = 7; x <= 18; x++) Place("quarry_1x1_wall_straight", x + 0.5f, y0 + 0.5f);
-        Place("quarry_1x1_wall_corner", 6.5f, y0 + 0.5f);
+        for (int y = y0 + 1; y <= y1; y++) Still("quarry_1x1_wall_straight", 6.5f, y + 0.5f, flip: true);
+        for (int x = 7; x <= 18; x++) Still("quarry_1x1_wall_straight", x + 0.5f, y0 + 0.5f);
+        Still("quarry_1x1_wall_corner", 6.5f, y0 + 0.5f);
         for (int y = y0 + 3; y < y1; y += 4)
         {
             uint n = Hash(3, y);
             float x = 8.5f + n % 5;
-            if (n % 3 == 0) Place("quarry_1x1_rubble", x, y + 0.5f);
-            else if (n % 3 == 1) Place($"stock_limestone_1x1_lvl{1 + n % 4}", x, y + 0.5f);
-            else Place(n % 2 == 0 ? "rock_large" : "rock_medium", x, y + 0.5f);
+            if (n % 3 == 0) Still("quarry_1x1_rubble", x, y + 0.5f);
+            else if (n % 3 == 1) Still($"stock_limestone_1x1_lvl{1 + n % 4}", x, y + 0.5f);
+            else Still(n % 2 == 0 ? "rock_large" : "rock_medium", x, y + 0.5f);
         }
     }
 
@@ -297,13 +289,13 @@ public partial class Scenery : Node
                 if (At(x, y) == Terrain.Water)
                 {
                     // Papyrus et roseaux les pieds dans l'eau, sauf devant le quai.
-                    bool bank = x == n0 || x == n1;
+                    bool bank = (x == n0 || x == n1) && !_taken.Contains((x, y));
                     if (bank && !(x == n0 && Math.Abs(y - _sim.Site.EntryY) < 8) && h % 100 < 46)
                         for (int k = 0; k < clump; k++)
                         {
                             uint r = Hash(x * 16 + k, y * 16 + 5);
                             float edge = clump == 1 ? 0.35f : 0.12f + r % 30 / 100f;
-                            Place(r % 3 == 0 ? $"reeds_f0{1 + r / 8 % 3}" : $"papyrus_f0{1 + r / 8 % 3}", x + (x == n0 ? edge : 1 - edge), clump == 1 ? y + oy : y + r / 64 % 100 / 100f, (r & 1) == 0);
+                            Still(r % 3 == 0 ? $"reeds_f0{1 + r / 8 % 3}" : $"papyrus_f0{1 + r / 8 % 3}", x + (x == n0 ? edge : 1 - edge), clump == 1 ? y + oy : y + r / 64 % 100 / 100f, (r & 1) == 0);
                         }
                     continue;
                 }
@@ -314,19 +306,20 @@ public partial class Scenery : Node
                     for (int k = 0; k < 3; k++) // une palmeraie plutôt qu'un arbre tous les dix mètres
                     {
                         uint r = Hash(x * 16 + k, y * 16 + 9);
-                        Place($"palm_{(r % 4 == 0 ? "small" : r % 4 == 1 ? "large" : "medium")}_f0{1 + r / 8 % 3}", x + r / 32 % 100 / 100f, y + r / 4096 % 100 / 100f, (r & 1) == 0);
+                        Still($"palm_{(r % 4 == 0 ? "small" : r % 4 == 1 ? "large" : "medium")}_f0{1 + r / 8 % 3}", x + r / 32 % 100 / 100f, y + r / 4096 % 100 / 100f, (r & 1) == 0);
                     }
-                if (nile == 0) { if (roll < 220) Place($"palm_{(v == 1 ? "small" : "large")}_f0{v}", x + ox, y + oy, flip); else if (roll < 420) Place($"reeds_f0{v}", x + ox, y + oy, flip); }
-                else if (nile is 5 or 6) { if (roll < 210) Place(v == 2 ? $"doum_f0{v}" : $"palm_{(v == 1 ? "medium" : "large")}_f0{v}", x + ox, y + oy, flip); }
-                else if (nile < 5) { if (Mathf.PosMod(y, 7) == 3 && roll < 130) Place($"palm_medium_f0{v}", x + ox, y + oy, flip); }
+                if (nile == 0) { if (roll < 220) Still($"palm_{(v == 1 ? "small" : "large")}_f0{v}", x + ox, y + oy, flip); else if (roll < 420) Still($"reeds_f0{v}", x + ox, y + oy, flip); }
+                else if (_around != null && nile < (x < n0 ? _around.Cultivated.West : _around.Cultivated.East)) { if (Mathf.PosMod(y, 7) == 3 && roll < 160) Still($"palm_medium_f0{v}", x + ox, y + oy, flip); }
+                else if (nile is 5 or 6) { if (roll < 210) Still(v == 2 ? $"doum_f0{v}" : $"palm_{(v == 1 ? "medium" : "large")}_f0{v}", x + ox, y + oy, flip); }
+                else if (nile < 5) { if (Mathf.PosMod(y, 7) == 3 && roll < 130) Still($"palm_medium_f0{v}", x + ox, y + oy, flip); }
                 else
                 {
                     int village = centers.Min(c => Math.Max(Math.Abs(c.X - x), Math.Abs(c.Y - y)));
-                    if (village is >= 2 and <= 4 && roll < 75) Place($"palm_{(v == 1 ? "small" : v == 2 ? "medium" : "large")}_f0{v}", x + ox, y + oy, flip);
-                    else if (roll < 5) Place($"acacia_f0{v}", x + ox, y + oy, flip);
-                    else if (roll < 14) Place($"tamarisk_f0{v}", x + ox, y + oy, flip);
-                    else if (roll < 30) Place($"scrub_f0{v}", x + ox, y + oy, flip);
-                    else if (roll < 38) Place(v == 1 ? "rock_large" : v == 2 ? "rock_medium" : "rock_small", x + ox, y + oy, flip);
+                    if (village is >= 2 and <= 4 && roll < 75) Still($"palm_{(v == 1 ? "small" : v == 2 ? "medium" : "large")}_f0{v}", x + ox, y + oy, flip);
+                    else if (roll < 5) Still($"acacia_f0{v}", x + ox, y + oy, flip);
+                    else if (roll < 14) Still($"tamarisk_f0{v}", x + ox, y + oy, flip);
+                    else if (roll < 30) Still($"scrub_f0{v}", x + ox, y + oy, flip);
+                    else if (roll < 38) Still(v == 1 ? "rock_large" : v == 2 ? "rock_medium" : "rock_small", x + ox, y + oy, flip);
                 }
             }
     }
@@ -343,12 +336,14 @@ public partial class Scenery : Node
         for (int k = 0; k < kinds.Length; k++)
         {
             var s = SpriteBank.NewSprite();
+            s.Scale = Vector2.One * SizeOf("fx_bird_" + kinds[k]);
             _sky.AddChild(s);
             var origin = Iso.ToScreen(_sim.Config.MapWidth / 2f, _sim.Config.MapHeight / 2f);
             _birds.Add(new Bird { Sprite = s, Frames = SpriteBank.Frames("fx_bird_" + kinds[k]), Phase = k * 1.7f, At = origin + new Vector2(-3000 + k * 1300, -1100 + k * 470), Velocity = new Vector2(120 + k * 9, 14 - k * 9) * Iso.Figure });
         }
         // Barques de pêche et voiliers, au large de la voie du bateau de Tourah.
-        foreach (var (name, x, y, v) in new[] { ("skiff", 7.9f, 20f, -0.5f), ("cargo_sail", 8.2f, 80f, -0.9f), ("skiff", 2.8f, 104f, 0.45f), ("cargo_sail", 3f, 8f, 0.7f) })
+        foreach (var (name, x, y, v) in new[] { ("skiff", 7.9f, 20f, -0.5f), ("cargo_sail", 8.2f, 80f, -0.9f), ("skiff", 2.8f, 104f, 0.45f), ("cargo_sail", 3f, 8f, 0.7f),
+                     ("cargo_rowing", 7.4f, 50f, -0.7f), ("cargo_rowing", 3.4f, 48f, 0.6f), ("cargo_sail", 8.6f, 112f, -0.8f), ("skiff", 8.8f, 66f, -0.4f) })
         {
             var s = Place($"boat_{name}_se", site.NileX0 + x, y, true);
             _boats.Add(new Drifter { Sprite = s, X = site.NileX0 + x, Y = y, Speed = v, Name = v > 0 ? $"boat_{name}_se" : $"boat_{name}_ne", Flip = v > 0 });
@@ -382,6 +377,7 @@ public partial class Scenery : Node
     private void Walker(string walk, string rest, float speed, float pause, int restDir, params (float x, float y)[] path)
     {
         var s = SpriteBank.NewSprite();
+        s.Scale = Vector2.One * SizeOf(walk);
         _entities.AddChild(s);
         _all.Add(s);
         _strollers.Add(new Stroller
@@ -408,7 +404,8 @@ public partial class Scenery : Node
             SpriteBank.Show(l.Sprite, l.Frames[f], l.Flip);
         }
         float moved = (float)delta * Math.Min(pace, 3f);
-        foreach (var w in _strollers) Stroll(w, moved);
+        // Les passants hors de vue s'arrêtent : seuls ceux qu'on regarde coûtent.
+        foreach (var w in _strollers) if (w.Shown.clip == null || near.HasPoint(w.Sprite.Position)) Stroll(w, moved);
         foreach (var b in _birds)
         {
             b.At += b.Velocity * dt;
