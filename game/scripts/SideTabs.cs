@@ -72,6 +72,7 @@ public partial class SideTabs : CanvasLayer
         // L'onglet choisi est celui dont le contenu est affiché : c'est la scène qui le dit (voir Select).
         b.Pressed += () => { b.SetPressedNoSignal(false); pressed(); };
         _tabs.Add((order, b));
+        Tutorial.Mark(b, "onglet:" + text.ToLowerInvariant().Replace('\n', ' '));
         _column.AddChild(b);
         int k = 0;
         foreach (var (_, tab) in _tabs.OrderBy(t => t.Order)) _column.MoveChild(tab, k++);

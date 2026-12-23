@@ -72,7 +72,7 @@ jobs:
         run: |
           essai() {
             nom=$1; shift
-            timeout 180 ./Imhotep.exe --headless --quit-after 300 --log-file "$PWD/$nom.log" "$@" || { cat "$nom.log"; exit 1; }
+            timeout 180 ./Imhotep.exe --headless --quit-after 900 --log-file "$PWD/$nom.log" "$@" || { cat "$nom.log"; exit 1; }
             cat "$nom.log"
             ! grep -qE "ERROR|Exception" "$nom.log" || exit 1
           }

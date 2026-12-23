@@ -53,6 +53,9 @@ public partial class WorkerRenderer : Node
     public Crowd Crowd { get; private set; } = null!;
     /// <summary>Chantier achevé : les ouvriers libres font la fête.</summary>
     public bool Celebrate { get; set; }
+    /// <summary>Ouvrier choisi d'un clic, -1 sinon ; une pointe dorée le suit.</summary>
+    public int Selected { get; set; } = -1;
+    private Polygon2D _mark = null!;
 
     public void Init(WorkerStore workers, Node2D ySortParent, SledgeStore? sledges = null, float spread = 0.6f, Func<int, bool>? elevated = null)
     {
@@ -72,7 +75,30 @@ public partial class WorkerRenderer : Node
             _sprites[i].Visible = false;
             ySortParent.AddChild(_sprites[i]);
         }
+        _mark = new Polygon2D { Polygon = new Vector2[] { new(-9, -15), new(9, -15), new(0, 0) }, Color = new Color("f7c948"), ZIndex = 50, Visible = false };
+        _mark.AddChild(new Line2D { Points = new Vector2[] { new(-9, -15), new(9, -15), new(0, 0) }, Closed = true, Width = 3, DefaultColor = WoodStyle.Dark });
+        ySortParent.AddChild(_mark);
     }
+
+    /// <summary>L'ouvrier affiché le plus près de ce point, ou -1. De loin, on peut viser à « slack » près.</summary>
+    public int At(Vector2 world, float alpha, float slack)
+    {
+        int best = -1;
+        float nearest = float.MaxValue;
+        var body = new Vector2(20, Tall / 2) * Iso.Figure + new Vector2(slack, slack);
+        for (int i = 0; i < _workers.Count; i++)
+        {
+            if (!_shown[i]) continue;
+            var (ground, z) = Interpolated(i, alpha);
+            var d = world - ground + new Vector2(0, z * LayerPx + Tall / 2 * Iso.Figure);
+            if (Mathf.Abs(d.X) > body.X || Mathf.Abs(d.Y) > body.Y || d.LengthSquared() >= nearest) continue;
+            (best, nearest) = (i, d.LengthSquared());
+        }
+        return best;
+    }
+
+    /// <summary>Hauteur d'un ouvrier dessiné au pixel près.</summary>
+    private const float Tall = 76;
 
     /// <summary>Position écran interpolée d'un ouvrier : (point au sol projeté, hauteur en assises).</summary>
     public (Vector2 ground, float z) Interpolated(int i, float alpha)
@@ -192,6 +218,13 @@ public partial class WorkerRenderer : Node
                 _lift[i] = lift;
                 SpriteBank.Show(s, shown.Frame(_image[i].dir, _image[i].frame), Clip.Mirrored(_image[i].dir), lift);
             }
+        }
+        _mark.Visible = Selected >= 0 && _shown[Selected];
+        if (_mark.Visible)
+        {
+            var (ground, z) = Interpolated(Selected, alpha);
+            _mark.Position = ground - new Vector2(0, z * LayerPx + (Tall + 4) * Iso.Figure);
+            _mark.Scale = Vector2.One / zoom; // même taille à l'écran à tous les zooms
         }
         VisibleCount = visible;
         AnimatedCount = animated;

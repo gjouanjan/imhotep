@@ -79,7 +79,7 @@ public partial class CampaignMapHud : CanvasLayer
 
     private void BuildLeftColumn()
     {
-        _sitePanel = Panel();
+        _sitePanel = Tutorial.Mark(Panel(), "fiche");
         _sitePanel.Position = new Vector2(10, 10);
         _sitePanel.CustomMinimumSize = new Vector2(PanelWidth, 0);
         _sitePanel.AddThemeStyleboxOverride("panel", MapStyle.Framed("rouleau", 40, 44, (int)(PanelWidth - InnerWidth) / 2, 46, 44));
@@ -104,12 +104,12 @@ public partial class CampaignMapHud : CanvasLayer
         MapStyle.Carve(_action, gold: true);
         _action.AddThemeFontSizeOverride("font_size", 23);
         _action.Pressed += () => { if (_chosen != null) _map.Launch(_chosen); };
-        site.AddChild(_action);
+        site.AddChild(Tutorial.Mark(_action, "ouvrir"));
         _restart = AddButton(site, "Recommencer depuis le début", () => { if (_chosen != null) _map.Launch(_chosen, restart: true); });
         _restart.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         _restart.TooltipText = "Ouvre un chantier neuf. L'ancien est mis de côté dans le dossier des sauvegardes.";
         MapStyle.Carve(_restart);
-        _enter = AddButton(site, "Entrer sur le site", () => { if (_scene.Length > 0) GetTree().ChangeSceneToFile(_scene); });
+        _enter = AddButton(site, "Entrer sur le site", () => { if (_scene == ValleyScene.ScenePath) CampaignSession.OpenValley(GetTree()); else if (_scene.Length > 0) Loading.Open(GetTree(), _scene, "En route"); });
         MapStyle.Carve(_enter);
     }
 
@@ -147,6 +147,7 @@ public partial class CampaignMapHud : CanvasLayer
         }
         box.AddChild(new HSeparator());
         MapStyle.Carve(AddButton(box, "Panthéon du savoir (P)", () => _map.OpenPantheon()));
+        MapStyle.Carve(AddButton(box, "Guide du bâtisseur (H)", () => GuideScreen.Open(GetTree())));
         _colorButton = AddButton(box, "", _map.ToggleColor);
         MapStyle.Carve(_colorButton);
         MapStyle.Carve(AddButton(box, "Menu principal", () => CampaignSession.ReturnHome(GetTree())));

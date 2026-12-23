@@ -51,6 +51,7 @@ public partial class ConstructionHud : CanvasLayer
     public void SetShown(bool on) => Visible = _top.Visible = SideTabs.Of(_main).Visible = MiniMap.Of(_main).Visible = on;
 
     public void ShowPage(string name) => _dock.Show(name);
+    public string Page => _dock.Shown;
     public void ToggleDock() => _dock.ToggleLast();
 
     private static int Used(int[] slots) => slots.Count(v => v >= 0);
@@ -155,7 +156,7 @@ public partial class ConstructionHud : CanvasLayer
 
         _inspector = TombUi.Panel();
         _inspector.CustomMinimumSize = new Vector2(360, 0);
-        _inspectorText = TombUi.Label(_inspector, 17);
+        _inspectorText = TombUi.Label(_inspector, 17, "", true);
         _inspector.Visible = false;
         _frame.AddChild(_inspector);
         _banner = TombUi.Banner(_frame, out _bannerText);
@@ -250,9 +251,11 @@ public partial class ConstructionHud : CanvasLayer
 
         _rest?.Refresh();
         int sel = _main.Logistics.SelectedBlock;
-        _inspector.Visible = sel >= 0;
+        int man = _main.Workers.Selected;
+        _inspector.Visible = sel >= 0 || man >= 0;
         TombUi.AboveDock(_inspector, DockTop);
-        if (sel >= 0) _inspectorText.Text = sim.DescribeBlock(sel);
+        if (man >= 0) _inspectorText.Text = _main.DescribeWorker(man);
+        else if (sel >= 0) _inspectorText.Text = sim.DescribeBlock(sel);
 
         bool complete = sim.IsComplete;
         // Le roi voit plus grand : le nouveau projet est annoncé quelques secondes.
