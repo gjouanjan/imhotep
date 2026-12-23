@@ -189,7 +189,11 @@ public partial class TombHud : CanvasLayer
             _paid.TooltipText = $"Par homme. Il en faut {food.Diet.SacksPerMonth:0.0} par mois, comme sur le papyrus de la grève (Turin 1880).".Replace("5.5", "5,5");
             _rations!.Mark(food.Ration);
             (_oil!.Text, _plaster!.Text, _pigments!.Text) = ($"{Sim.Oil:F0}", $"{Sim.Plaster:F0}", $"{Sim.Pigments:F0}");
-            if (Visible) while (food.News.TryDequeue(out var word)) _toasts!.Show(word);
+            if (Visible) while (food.News.TryDequeue(out var word))
+                {
+                    _toasts!.Show(word);
+                    if (word.Story != null) _scene.Tell(word.Story);
+                }
         }
         _dug.Text = $"{Sim.DugCells} m²";
         _baskets.Text = Sim.DumpedBaskets.ToString();

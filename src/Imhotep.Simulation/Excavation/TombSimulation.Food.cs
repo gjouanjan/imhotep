@@ -13,6 +13,9 @@ public sealed partial class TombSimulation
     /// <summary>En dessous, les hommes ont trop faim pour descendre travailler. Des rations maigres (0,75) suffisent à l'éviter.</summary>
     private const float StrikeBelow = 0.7f;
 
+    /// <summary>Le récit de la vraie grève : il n'accompagne que la disette historique, pas une équipe mal nourrie par le joueur.</summary>
+    public const string StrikeStory = "greve_an_29";
+
     /// <summary>Null si la tombe se joue sans vivres.</summary>
     public SupplyState? Supply { get; internal set; }
     public ReignDate? Date => Supply?.Date;
@@ -50,7 +53,8 @@ public sealed partial class TombSimulation
         else if (!OnStrike && !paid && s.Fed < StrikeBelow && !ProcessionActive && !AllDone())
         {
             OnStrike = true;
-            s.News.Enqueue(new SupplyNews("L'équipe pose ses outils", "« Nous avons faim. » Plus personne ne travaille tant que le grain n'est pas livré.", true));
+            s.News.Enqueue(new SupplyNews("L'équipe pose ses outils", "« Nous avons faim. » Plus personne ne travaille tant que le grain n'est pas livré.", true,
+                s.Shortage(s.Date) ? StrikeStory : null));
         }
     }
 

@@ -64,6 +64,20 @@ public class TombSupplyTests
     }
 
     [Fact]
+    public void Le_recit_de_la_greve_n_accompagne_que_la_disette_historique()
+    {
+        static SupplyNews Strike(int day)
+        {
+            var sim = Start("kv11");
+            sim.Supply!.Days = day;
+            while (!sim.OnStrike) { sim.Supply.Grain = sim.Supply.Bread = sim.Supply.Beer = 0; sim.Supply.LastDelivery = 0; sim.Supply.News.Clear(); sim.Step(); }
+            return sim.Supply.News.Last();
+        }
+        Assert.Equal(TombSimulation.StrikeStory, Strike(14 * 365 + 122).Story); // an 29, Péret
+        Assert.Null(Strike(5 * 365).Story); // an 20 : une équipe affamée par le joueur
+    }
+
+    [Fact]
     public void En_greve_plus_personne_ne_creuse()
     {
         var sim = Start("kv11");

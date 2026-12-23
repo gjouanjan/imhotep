@@ -1,0 +1,26 @@
+[
+  {
+    "id": "greve_an_29",
+    "titre": "La première grève connue de l'histoire",
+    "date": "An 29 de Ramsès III, vers 1155 av. J.-C.",
+    "accroche": "« Nous avons faim. » Ces mots, un scribe les a vraiment notés.",
+    "etapes": [
+      { "date": "2e mois de Péret, jour 10", "texte": "Le salaire de grain n'est pas arrivé. Les ouvriers de la tombe franchissent les postes de garde et vont s'asseoir derrière le temple de Thoutmosis III." },
+      { "date": "Les jours suivants", "texte": "Ils vont de temple en temple et passent une nuit au Ramesseum. « La faim et la soif nous ont poussés ici », disent-ils. Ils demandent qu'on écrive à Pharaon." },
+      { "date": "Jours 12 et 17", "texte": "On leur verse la ration du mois d'avant, puis celle du mois en cours. Le travail reprend, mais pas pour longtemps." },
+      { "date": "Les mois suivants", "texte": "Les retards recommencent, les arrêts de travail aussi. Le vizir ne trouve qu'une demi-ration : les greniers sont presque vides." }
+    ],
+    "certitudes": [
+      { "certitude": "atteste", "texte": "Le récit vient d'un papyrus de l'époque, attribué au scribe Amennakht et conservé à Turin." },
+      { "certitude": "simplification", "texte": "Dans le jeu, l'équipe s'assoit devant la tombe et reprend dès que le grain revient." }
+    ],
+    "image": "ramesseum_belzoni",
+    "legende": "Le Ramesseum, où les grévistes ont passé une nuit. Trois mille ans plus tard, on y hale une statue de Ramsès II.",
+    "monuments": ["kv11", "deir_el_medineh"],
+    "sources": [
+      "Museo Egizio, Turin, papyrus de la grève (Cat. 1880)",
+      "P. J. Frandsen, « Editing Reality: The Turin Strike Papyrus », 1990 (traduction lue en ligne)",
+      "Papyrus Stories, « The First Recorded Strike in History »"
+    ]
+  }
+]
