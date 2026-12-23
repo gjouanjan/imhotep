@@ -258,7 +258,7 @@ public sealed partial class Simulation
         if (!anyReadyTeam) return;
 
         int course = Site.CurrentCourse;
-        bool rampOk = Site.CurrentCourseServed && MissingSkillFor(course) < 0;
+        bool rampOk = Site.CurrentCourseServed && MissingSkillFor(course) < 0 && !FlawAwaitsOrders;
         _readyForSite.Clear();
         _waitingCut.Clear();
         foreach (int b in LooseBlocks)
@@ -554,7 +554,7 @@ public sealed partial class Simulation
     private void StartAdjusting(int i, int b)
     {
         Workers.State[i] = WorkerState.Adjusting;
-        Workers.Timer[i] = (2f + Blocks.WeightTons[b] * 0.6f) / Boost("pose");
+        Workers.Timer[i] = _rework.TryGetValue(b, out float siteSeconds) ? SiteTime(siteSeconds) : (2f + Blocks.WeightTons[b] * 0.6f) / Boost("pose");
     }
 
     private void FinishDelivery(int s)
@@ -736,6 +736,8 @@ public sealed partial class Simulation
         LooseBlocks.Remove(b);
         _recentPlacements.Enqueue(Tick);
         Skills?.Observe("bloc_pose");
+        _rework.Remove(b);
+        if (Site.CurrentCourse > Blocks.Course[b]) Inspect(Blocks.Course[b]);
     }
 
     private bool AnyFinishingPending()
@@ -1116,6 +1118,7 @@ public sealed partial class Simulation
         if (IsComplete) return;
         DiagnoseSite(Diagnostics);
         DiagnosePhyles(Diagnostics);
+        DiagnoseFlaws(Diagnostics);
         DiagnoseSupply(Diagnostics);
     }
 

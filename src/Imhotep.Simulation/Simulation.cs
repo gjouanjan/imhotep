@@ -414,6 +414,7 @@ public sealed partial class Simulation
         Site.CourseDelivered = CourseDelivered();
         UpdateRampFate();
         UpdatePhyles(dt);
+        UpdateFlaws();
         Dispatch();
         float work = Vigorous(dt);
         UpdateSledges(work);

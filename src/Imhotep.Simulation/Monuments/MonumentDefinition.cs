@@ -97,6 +97,7 @@ public sealed class MonumentDefinition
 
     /// <summary>Tour de repos des cinq équipes. Une absence, et le chantier se joue sans fatigue.</summary>
     [JsonPropertyName("equipes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public PhylesDef? Phyles { get; set; }
+    [JsonPropertyName("malfacons"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FlawsDef? Flaws { get; set; }
 
     public sealed class PhylesDef
     {
@@ -116,6 +117,25 @@ public sealed class MonumentDefinition
         /// <summary>Accidents : fatigue à partir de laquelle ils arrivent, et chance par décade et par équipe pour chaque point de plus.</summary>
         [JsonPropertyName("accident_des")] public float AccidentFrom { get; set; } = 0.3f;
         [JsonPropertyName("accident")] public float Accident { get; set; } = 0.05f;
+    }
+
+    /// <summary>Malfaçons d'une assise (voir docs/conception/decisions-du-batisseur.md). Réglages de jeu.</summary>
+    public sealed class FlawsDef
+    {
+        /// <summary>Chance qu'une assise achevée ait un défaut, et chance en plus à fatigue entière.</summary>
+        [JsonPropertyName("chance")] public float Chance { get; set; } = 0.1f;
+        [JsonPropertyName("chance_fatigue")] public float TiredChance { get; set; } = 0.6f;
+        /// <summary>Assises encore à poser au-dessus, dans le même projet, pour que le scribe s'en inquiète.</summary>
+        [JsonPropertyName("assises_dessus_min")] public int MinAbove { get; set; } = 3;
+        /// <summary>Assises que porte le défaut avant de s'ouvrir, selon sa gravité (léger, net, grave).</summary>
+        [JsonPropertyName("porte_sans_rien")] public float[] BearsSilent { get; set; } = { 12f, 7f, 4f };
+        [JsonPropertyName("porte_cale")] public float[] BearsWedged { get; set; } = { 40f, 14f, 8f };
+        /// <summary>Part de l'assise à reprendre, et minutes de chantier par bloc : démonter, caler, puis redresser le sommet.</summary>
+        [JsonPropertyName("refaire")] public float[] Rebuild { get; set; } = { 0.15f, 180f };
+        [JsonPropertyName("caler")] public float[] Wedge { get; set; } = { 0.08f, 30f };
+        [JsonPropertyName("redresser")] public float[] Straighten { get; set; } = { 0.4f, 240f };
+        /// <summary>Minutes de chantier laissées au joueur avant que le contremaître ne tranche.</summary>
+        [JsonPropertyName("delai_min")] public float DelayMinutes { get; set; } = 60f;
     }
 
     public sealed class CrewDef
@@ -353,6 +373,9 @@ public sealed class MonumentDefinition
         }
         if (Phyles is { } ph && (ph.Resting is < 0 or > 2 || ph.Tiring < 0 || ph.Recovery <= 0 || ph.Worst is <= 0 or >= 1 || ph.Slowing is < 0 or > 1 || ph.RopeRisk < 0 || ph.Accident < 0))
             e.Add("« equipes » : 0 à 2 équipes au repos, fatigue maximale entre 0 et 1, réglages positifs.");
+        if (Flaws is { } fl && (Smooth || fl.Chance is < 0 or > 1 || fl.TiredChance < 0 || fl.MinAbove < 1 || fl.BearsSilent.Length != 3 || fl.BearsWedged.Length != 3 || fl.DelayMinutes <= 0
+            || new[] { fl.Rebuild, fl.Wedge, fl.Straighten }.Any(a => a.Length != 2 || a[0] is <= 0 or > 1 || a[1] <= 0)))
+            e.Add("« malfacons » : monument à gradins, trois gravités, et pour chaque travail une part de l'assise puis des minutes par bloc.");
         if (Ramp.LoadsPerCourse is < 1 or > 200) e.Add("« rampe.paniers_par_assise » : entre 1 et 200.");
         if (Ramp.RubblePerBlock < 1) e.Add("« rampe.gravats_par_bloc » : au moins 1.");
         foreach (var s in Stones.Special ?? new())

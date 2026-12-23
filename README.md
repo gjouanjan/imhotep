@@ -155,6 +155,15 @@ Le chantier de Djéser compte cinq équipes. Dans l'onglet **Ouvriers**, tu lais
 (dix jours), à tour de rôle. Chaque colonne montre la fatigue d'une équipe. Des hommes fatigués ralentissent, cassent plus de cordes,
 puis se blessent. Une partie commencée avant cette règle continue sans fatigue.
 
+### La malfaçon, troisième décision
+
+![Une assise s'enfonce](docs/captures/malfacon.png)
+
+Le scribe contrôle chaque assise. Quand un coin s'enfonce, le chantier attend ton ordre (touche `M`) : démonter et refaire, caler au
+mortier, ou continuer sans rien dire. C'est le poids posé ensuite qui juge. Un défaut qui s'ouvre fend le parement et fait pencher le sommet.
+
+![Fissures d'un chantier où l'on s'est tu](docs/captures/fissures.png)
+
 ## Mini-jeu : l'atelier du tailleur
 
 Touche `T`, facultatif. Dresser une face de calcaire : pointerolle, ciseau plat, polissoir, règle enduite d'ocre rouge qui marque ce
@@ -265,6 +274,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | Espace, 1 à 7 | Pause et vitesses : ×1 à ×20, ou ×1 (temps réel), ×5, ×14, ×30, ×70, ×140, ×280 à l’échelle réelle |
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
 | R | Dessiner la rampe du prochain agrandissement |
+| M | Donner son ordre devant une malfaçon |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
 
