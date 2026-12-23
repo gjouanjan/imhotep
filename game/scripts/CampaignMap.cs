@@ -112,8 +112,8 @@ public partial class CampaignMap : Node2D
 
         string? justCompleted = CampaignSession.JustCompleted;
         CampaignSession.JustCompleted = null;
-        string promoted = CampaignSession.JustPromoted is { } title ? $"\nTon nouveau titre : {title}." : "";
-        CampaignSession.JustPromoted = null;
+        string title = CampaignSession.NewTitle is { } t ? t.Higher ? $"Ton nouveau titre : {t.Title}." : $"Ton renom baisse. Ton titre : {t.Title}." : "";
+        CampaignSession.NewTitle = null;
         RefreshStates();
         foreach (var p in Places.Where(p => p.IsSite))
             _awake[p.Id] = justCompleted != null && Definition.Monument(justCompleted).Site == p.Id ? 0 : AwakeTarget(p);
@@ -121,7 +121,8 @@ public partial class CampaignMap : Node2D
         var start = Site(justCompleted != null ? Definition.Monument(justCompleted).Site : StartSite());
         _boatAt = _boatTarget = NearestNile(start.Ground);
         Select(start, travel: false);
-        if (justCompleted != null) _hud.Announce($"{Definition.Monument(justCompleted).Name} : monument achevé !{promoted}");
+        if (justCompleted != null) _hud.Announce($"{Definition.Monument(justCompleted).Name} : monument achevé !{(title.Length > 0 ? "\n" + title : "")}");
+        else if (title.Length > 0) _hud.Announce(title); // un monument refait remplace son ancien bilan
         else if (CampaignSession.ProgressWasDamaged) _hud.Announce("Progression illisible : l'ancien fichier est conservé, la campagne repart du début.");
 
         PlaceBoat(sailing: false);

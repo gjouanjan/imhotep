@@ -33,7 +33,7 @@ public sealed class ForemanBook
 
     [JsonPropertyName("rangs")] public List<StepDef> Ranks { get; set; } = new();
     [JsonPropertyName("maisons")] public List<HouseDef> Houses { get; set; } = new();
-    [JsonPropertyName("titres")] public List<StepDef> Titles { get; set; } = new();
+    [JsonPropertyName("titres")] public List<TitleDef> Titles { get; set; } = new();
     [JsonPropertyName("sait")] public List<Knowledge.MonumentSheet.KnowledgePoint> Known { get; set; } = new();
 
     /// <summary>Un palier : son nom, et les chantiers qu'il faut pour l'atteindre.</summary>
@@ -41,6 +41,13 @@ public sealed class ForemanBook
     {
         [JsonPropertyName("nom")] public string Name { get; set; } = "";
         [JsonPropertyName("chantiers")] public int Sites { get; set; }
+    }
+
+    /// <summary>Un titre du bâtisseur, et le renom qu'il demande (voir <see cref="Renown"/>).</summary>
+    public sealed class TitleDef
+    {
+        [JsonPropertyName("nom")] public string Name { get; set; } = "";
+        [JsonPropertyName("renom")] public int Renown { get; set; }
     }
 
     public sealed class HouseDef
@@ -70,8 +77,8 @@ public sealed class ForemanBook
     public List<string> Validate()
     {
         var e = new List<string>();
-        foreach (var (steps, name) in new[] { (Ranks, "rangs"), (Titles, "titres") })
-            if (steps.Count == 0 || steps[0].Sites != 0 || steps.Zip(steps.Skip(1)).Any(p => p.Second.Sites <= p.First.Sites)) e.Add($"« {name} » : le premier palier à 0 chantier, puis de plus en plus.");
+        foreach (var (steps, name) in new[] { (Ranks.Select(r => r.Sites).ToList(), "rangs"), (Titles.Select(t => t.Renown).ToList(), "titres") })
+            if (steps.Count == 0 || steps[0] != 0 || steps.Zip(steps.Skip(1)).Any(p => p.Second <= p.First)) e.Add($"« {name} » : le premier palier à 0, puis de plus en plus.");
         if (Houses.Count < 2 || Houses.Select(h => h.Id).Distinct().Count() != Houses.Count) e.Add("« maisons » : au moins deux, sans doublon.");
         foreach (var h in Houses)
         {
@@ -87,8 +94,14 @@ public sealed class ForemanBook
 
     private static int Step(List<StepDef> steps, int sites) => steps.FindLastIndex(s => s.Sites <= sites);
 
-    /// <summary>Titre du bâtisseur : seuls comptent les monuments achevés dans l'année promise.</summary>
-    public string TitleOf(CampaignProgress progress) => Titles[Step(Titles, progress.Completed.Count(id => progress.JudgementOf(id) is { Promise: Promise.Kept }))].Name;
+    /// <summary>Rang du titre que donne ce renom, à partir de 0.</summary>
+    public int TitleAt(int renown) => Titles.FindLastIndex(t => t.Renown <= renown);
+
+    /// <summary>Titre du bâtisseur, d'après son renom.</summary>
+    public string TitleOf(CampaignProgress progress) => Titles[TitleAt(Renown.Of(progress))].Name;
+
+    /// <summary>Le titre suivant, ou null au plus haut.</summary>
+    public TitleDef? TitleAfter(int renown) => Titles.Find(t => t.Renown > renown);
 
     /// <summary>Le contremaître que cette maison enverrait aujourd'hui.</summary>
     public Foreman Send(HouseDef house, bool tomb, CampaignProgress progress)

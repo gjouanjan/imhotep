@@ -44,15 +44,49 @@ public class ForemanTests
         Assert.Empty(copy.Skills);
     }
 
+    [Theory]
+    [InlineData(Promise.Kept, 0, 0, "", 3)]
+    [InlineData(Promise.Kept, 1, 0, "", 3)]           // un seul blessé reste un chantier prudent
+    [InlineData(Promise.Kept, 5, 0, "", 2)]
+    [InlineData(Promise.Kept, 6, 0, "un trait faux", 0)]
+    [InlineData(Promise.Late, 0, 1, "", 1)]
+    [InlineData(Promise.Kept, 0, 1, "un trait faux", 1)] // deux défauts différents
+    [InlineData(Promise.Successor, 40, 4, "", -3)]
+    public void Une_tombe_compte_par_le_temps_les_hommes_et_l_ouvrage(Promise promise, int hurt, int sketched, string walls, int renown)
+    {
+        var j = new Judgement { Promise = promise, Hurt = hurt, Men = 100, Sketched = sketched, WallFaults = walls };
+        Assert.Equal(renown, Renown.Of(j));
+        Assert.All(Renown.Marks(j), m => Assert.NotEmpty(m.Why));
+    }
+
+    [Theory]
+    [InlineData(83, 0, 0, 0, 1)]
+    [InlineData(79, 0, 0, 0, 0)]
+    [InlineData(83, 0, 2, 0, 0)]
+    [InlineData(83, 0, 3, 0, -1)]
+    [InlineData(78, 278, 0, 0, -1)]
+    [InlineData(83, 0, 0, 3, 0)]
+    public void Une_pyramide_compte_par_ses_pierres(int quality, int damaged, int opened, int settlings, int work) =>
+        Assert.Equal(work, Renown.Marks(new Judgement { Promise = Promise.Kept, Men = 876, Quality = quality, Damaged = damaged, Opened = opened, Settlings = settlings, Hidden = 4 })[2].Value);
+
     [Fact]
-    public void Le_titre_ne_compte_que_les_monuments_rendus_a_temps()
+    public void Le_titre_vient_du_renom_et_peut_redescendre()
     {
         var (book, p) = (Book, Progress());
+        var fine = new Judgement { Promise = Promise.Kept, Men = 876, Quality = 83 };
+        var poor = new Judgement { Promise = Promise.Successor, Men = 876, Quality = 78, Damaged = 278, Hurt = 225, Opened = 10 };
         p.Complete("djeser");
-        p.Judge("djeser", new Judgement { Promise = Promise.Late });
-        Assert.Equal(book.Titles[0].Name, book.TitleOf(p));
-        p.Judge("djeser", new Judgement { Promise = Promise.Kept });
+        Assert.Equal(book.Titles[0].Name, book.TitleOf(p)); // achevé avant l'arrivée du jugement : rien ne compte
+        Assert.Equal(3, Renown.Of(p, ("djeser", fine)));
+        p.Judge("djeser", fine);
         Assert.Equal(book.Titles[1].Name, book.TitleOf(p));
+        Assert.Equal(3, Renown.Of(p, ("djeser", fine))); // jamais compté deux fois
+        p.Judge("djeser", poor);
+        Assert.Equal(0, Renown.Of(p)); // jamais sous zéro
+        Assert.Equal(book.Titles[0].Name, book.TitleOf(p));
+        // Le plus haut titre demande une campagne soignée, pas une campagne parfaite.
+        Assert.InRange(book.Titles[^1].Renown, 20, 30);
+        Assert.Null(book.TitleAfter(99));
     }
 
     [Fact]

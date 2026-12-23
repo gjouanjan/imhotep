@@ -84,9 +84,25 @@ public sealed class CampaignProgress
         return true;
     }
 
+    private readonly HashSet<string> _opened = new();
+
+    /// <summary>
+    /// Note qu'un chantier permis s'ouvre : il le reste, même si une version plus récente du jeu place un nouveau monument avant lui.
+    /// Renvoie faux pour un essai hors campagne, ou si rien ne change.
+    /// </summary>
+    public bool Open(string id) => StateOf(id) == MonumentState.Available && _opened.Add(id);
+
+    /// <summary>
+    /// Une progression écrite avant que l'on note les chantiers ouverts : dès qu'un monument est achevé, ceux qui sont déjà
+    /// commencés sont tenus pour permis. Sans effet sur une progression plus récente.
+    /// </summary>
+    public void AdoptOpened(IEnumerable<string> started) { if (_openedUnknown && _completed.Count > 0) _opened.UnionWith(started.Where(_def.Has)); }
+    private bool _openedUnknown;
+
     public MonumentState StateOf(string id)
     {
         if (IsCompleted(id)) return MonumentState.Completed;
+        if (_opened.Contains(id) && _playable(id)) return MonumentState.Available;
         if (MissingFor(id).Count > 0) return MonumentState.Locked;
         return _playable(id) ? MonumentState.Available : MonumentState.ComingSoon;
     }
@@ -137,9 +153,10 @@ public sealed class CampaignProgress
         [JsonPropertyName("contremaitres")] public Dictionary<string, string>? Foremen { get; set; }
         [JsonPropertyName("savoirs")] public List<string>? Skills { get; set; }
         [JsonPropertyName("serments")] public Dictionary<string, List<string>>? Oaths { get; set; }
+        [JsonPropertyName("ouverts")] public List<string>? Opened { get; set; }
     }
 
-    public string ToJson() => JsonSerializer.Serialize(new FileFormat { Format = CurrentFormat, Completed = _completed, Judgements = _judgements, Foremen = _foremen, Skills = _skills.ToList(), Oaths = _oaths });
+    public string ToJson() => JsonSerializer.Serialize(new FileFormat { Format = CurrentFormat, Completed = _completed, Judgements = _judgements, Foremen = _foremen, Skills = _skills.ToList(), Oaths = _oaths, Opened = _opened.ToList() });
 
     /// <summary>Recharge une progression. Les monuments inconnus (renommés ou retirés) sont ignorés.</summary>
     public void LoadJson(string json)
@@ -153,11 +170,14 @@ public sealed class CampaignProgress
         _foremen.Clear();
         _skills.Clear();
         _oaths.Clear();
+        _opened.Clear();
         foreach (var id in f.Completed) Complete(id);
         foreach (var (id, j) in f.Judgements ?? new()) if (j != null) Judge(id, j);
         foreach (var (id, house) in f.Foremen ?? new()) Remember(id, house, Array.Empty<string>());
         foreach (string s in f.Skills ?? new()) _skills.Add(s);
         foreach (var (id, kept) in f.Oaths ?? new()) if (kept != null) KeepOaths(id, kept);
+        _openedUnknown = f.Opened == null;
+        _opened.UnionWith((f.Opened ?? new()).Where(_def.Has));
     }
 
     public void SaveToFile(string path) => SaveSystem.WriteAtomic(Encoding.UTF8.GetBytes(ToJson()), path);

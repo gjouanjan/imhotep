@@ -346,8 +346,9 @@ Au début de chaque chantier de la campagne, le joueur choisit la maison qui le 
 
 - Une maison monte en rang avec les monuments achevés ensemble (`rangs`) : le talent est multiplié par lui-même à chaque rang.
 - Des savoir-faire passent d'un chantier à l'autre : `herite` dans `connaissances_kheops.json` donne la part déjà apprise.
-- Le titre du bâtisseur, montré sur la carte, compte les monuments rendus dans l'année promise (`titres`).
+- Le titre du bâtisseur, montré sur la carte, vient de son renom (`titres`, `Campaign/Renown.cs`) : chaque monument vaut de −1 à +1 sur le temps, les hommes et l'ouvrage. Le bilan du chantier et la carte disent pourquoi. Refaire un monument remplace son ancien bilan, donc le titre peut redescendre.
 - Les chantiers hors campagne et les anciennes sauvegardes n'ont pas de contremaître : rien n'y change.
+- Un chantier ouvert dans la campagne le reste (`ouverts` dans la progression), même si une version plus récente place un nouveau monument avant lui.
 - Des chantiers complets ont montré que poser ou tailler plus vite ne déplace presque pas la date de fin. Les talents portent donc
   sur les risques et la qualité. Au rang le plus haut, à Djéser : 23 équipes épuisées au lieu de 52 sans aucun repos (Lotus),
   2 malfaçons au lieu de 5 (Niveau), qualité de 86,5 % au lieu de 80,1 % (Ciseau) ; dès le deuxième rang, 15 cordes rompues
