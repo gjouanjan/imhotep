@@ -17,6 +17,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+import abords
+
 SRC = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parents[2] / "game/assets/sprites"
 DIRS = ["s", "se", "e", "ne", "n"]
@@ -53,14 +55,15 @@ ANIMS = {
     "chien": {"trot": 6},
 }
 STANDS = ["tailleur", "porteur", "tireur", "excavateur", "contremaitre", "scribe", "architecte", "porteur_eau",
-          "peintre", "sculpteur", "artisan_deir", "pretre"]
+          "peintre", "sculpteur", "artisan_deir", "pretre", "paysan", "batelier", "brasseuse", "garde"]
 # animations dessinées dans quelques directions seulement
 PARTIAL = [("ouvrier_eat", ["s", "se"], 6), ("ouvrier_sleep", ["s", "se"], 4), ("ouvrier_celebrate", ["se"], 4),
            ("duo_chat", ["se"], 6), ("chien_sit", ["se"], 2), ("chat_sleep", ["se"], 2), ("chevre_graze", ["se"], 6),
-           ("mouton_graze", ["se"], 6), ("oie_walk", ["se"], 4), ("ibis_wade", ["se"], 6), ("canard_swim", ["se"], 4)]
+           ("mouton_graze", ["se"], 6), ("oie_walk", ["se"], 4), ("ibis_wade", ["se"], 6), ("canard_swim", ["se"], 4),
+           ("boeuf_pull", ["se", "ne"], 8), ("chevre_walk", ["se"], 6), ("boulanger_oven", ["se"], 4)]
 FX = {"campfire": 6, "smoke": 6, "dust": 6, "chips": 6, "sandtrail": 6, "torch_stand": 6, "brazier": 6, "sparkle": 6,
       "bird_ibis": 6, "bird_heron": 6, "bird_kite": 6, "lamp_niche": 6, "bubble_sleep": 6, "splash": 6}
-OBJ = [f"stock_{m}_1x1_lvl{k}" for m in ("limestone", "cedar", "rope", "rubble", "sand", "grain", "beer", "mudbrick") for k in (1, 2, 3, 4)]
+OBJ = [f"stock_{m}_1x1_lvl{k}" for m in ("limestone", "cedar", "rope", "rubble", "sand", "grain", "beer", "mudbrick", "breadmould") for k in (1, 2, 3, 4)]
 OBJ += ["lever_idle", "beams_lashed", "rope_coils", "packing_stones", "wedges", "tool_basket", "tool_water_jar", "tool_mortar_trough",
         "tool_aframe_level", "balance_idle", "cradle_idle", "mudbrick_stack12"]
 TER = [f"deco_{p}_f0{k}" for p in ("palm_small", "palm_medium", "palm_large", "doum", "acacia", "tamarisk", "papyrus", "reeds", "scrub") for k in (1, 2, 3)]
@@ -68,10 +71,10 @@ TER += ["deco_rock_small", "deco_rock_medium", "deco_rock_large", "deco_palm_tru
         "quarry_1x1_wall_straight", "quarry_1x1_wall_corner", "quarry_1x1_rubble"] + [f"quarry_1x1_extract0{k}" for k in (1, 2, 3, 4)]
 BLD = ["bakery_2x2_active", "brewery_2x2_active", "carpentry_2x2_active", "granary_2x2_idle", "kitchen_2x2_active", "physician_tent_2x2_idle",
        "rest_shelter_2x2_idle", "scribes_office_2x2_idle", "stone_workshop_2x2_active", "storehouse_3x3_idle", "ropewalk_3x1_active",
-       "landing_stage_3x2_active"] + [f"house_lvl1_1x1_idle@{k}" for k in (1, 2, 3, 4)] + [f"house_lvl2_2x2_idle@{k}" for k in (1, 2, 3)] + ["house_lvl3_2x2_idle@1"]
+       "landing_stage_3x2_active"] + [f"house_lvl1_1x1_idle@{k}" for k in (1, 2, 3, 4)] + [f"house_lvl2_2x2_idle@{k}" for k in (1, 2, 3)] + [f"house_lvl3_2x2_idle@{k}" for k in (1, 2)] + ["house_lvl4_4x4_idle"]
 MON = [f"djoser_{a}_{s}" for a in ("temple_north", "serdab", "south_tomb", "hebsed_chapels") for s in ("build02", "idle")]
 STR = ["scaffold_1x1_ladder_full", "scaffold_1x1_walkway_full", "scaffold_1x1_straight_full"]
-BOATS = [(b, d) for b in ("barge_stone", "cargo_sail", "skiff") for d in DIRS]
+BOATS = [(b, d) for b in ("barge_stone", "cargo_sail", "cargo_rowing", "skiff") for d in DIRS]
 
 # Mobilier funéraire, détouré dans les salles meublées de KV62 : (salle, contour, point d'appui, contour déjà exact).
 TREASURE = {
@@ -106,6 +109,33 @@ def add(name, im, ax, ay, shadow=None):
     sprites.append((name, im.crop(box), ax - box[0], ay - box[1]))
 
 
+def without_water(im):
+    """Retire le carré d'eau peint sous un ponton : le Nil du jeu passe dessous."""
+    a = np.asarray(im).copy()
+    c = a[..., :3].astype(int)
+    a[(c[..., 2] > c[..., 0] + 12), 3] = 0
+    return Image.fromarray(a)
+
+
+def empty_barge():
+    """Grand chaland qui repart à vide : la coque à voile, dont on ôte le pilote, dessiné pour un bateau bien plus petit."""
+    im = find("veh", "veh_boat_cargo_sail_se")
+    a = np.asarray(im).copy()
+    x0, y0 = im.getchannel("A").getbbox()[0], im.getchannel("A").getbbox()[1] + 10
+    for y in range(30, 82):
+        for x in range(45, 74):
+            if x < 64 and y >= 61:  # le bordage et le fond, à la place du pagne et des jambes
+                if x >= 50 and y > 74 + (x - 50) * .55:
+                    continue
+                if x >= 50:
+                    a[y0 + y, x0 + x] = (*((150, 98, 58) if y < 63 else (96, 56, 40) if (x + y // 2) % 5 else (74, 42, 34)), 255)
+            elif y < 50 + (x - 36) * .55:
+                a[y0 + y, x0 + x] = 0
+    for y in range(46, 64):  # l'écoute que tenait sa main
+        a[y0 + y, x0 + 75 - (y - 46) // 2] = (150, 92, 60, 255)
+    return Image.fromarray(a), im.width // 2, int(im.height * .74)
+
+
 def bottom(ims):
     return max(i.getchannel("A").getbbox()[3] for i in ims)
 
@@ -138,8 +168,13 @@ def entities():
         wide = (62, 20) if key == "ane" else (40, 13) if key == "chien" else (34, 13)
         for anim, n in anims.items():
             character(key, anim, DIRS, n, (52, 17) if anim in ("chisel", "pound", "lever", "trowel", "mortar", "knead", "saw", "pull") else wide)
+    for d in ("s", "se", "e"):
+        im = find("chr", f"chr_boeuf_stand_{d}")
+        add(f"boeuf_stand_{d}_0", im, im.width // 2, bottom([im]) - 5, (62, 20))
     for key in STANDS:
         for d in DIRS:
+            if key in ("paysan", "batelier", "garde") and d in ("ne", "n"):
+                continue  # non dessiné : le jeu prend la direction la plus proche
             im = find("chr", f"chr_{key}_stand_{d}")
             add(f"{key}_stand_{d}_0", im, im.width // 2, bottom([im]) - 5, (34, 13))
     for full, dirs, n in PARTIAL:
@@ -168,6 +203,8 @@ def entities():
     for name in BLD:
         base, _, v = name.partition("@")
         im = load(f"x3/bld/bld_{base}_v0{v}.png") if v else find("bld", f"bld_{base}")
+        if base.startswith("landing_stage"):
+            im = without_water(im)
         add(name.replace("@", ""), im, im.width // 2, im.height - im.width // 4)
     for name in MON:
         im = find("mon", f"mon_{name}")
@@ -178,6 +215,9 @@ def entities():
     for b, d in BOATS:
         im = find("veh", f"veh_boat_{b}_{d}")
         add(f"boat_{b}_{d}", im, im.width // 2, int(im.height * .74))
+    add("boat_barge_empty_se", *empty_barge())
+    for name, im, ax, ay in abords.all_sprites():
+        add(name, im, ax, ay)
     for name, (room, outline, at, *exact) in TREASURE.items():
         im, x0, y0 = cutout(load(f"hd/ter/ter_kv62_{room}_furnished_v01.png"), outline, bool(exact))
         w = im.width

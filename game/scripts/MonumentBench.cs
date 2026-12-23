@@ -59,6 +59,9 @@ public partial class MonumentBench : Node
         var inv = CultureInfo.InvariantCulture;
         _report.AppendLine(string.Format(inv, "\n## {0:P0} : {1} blocs posés sur {2}, {3} dessinés en {4} tranches, {5} personnages, {6} traîneaux\n", _fractions[_stage], sim.Blocks.PlacedCount, sim.Blocks.Count, _main.Blocks.DrawnVoxels, _main.Blocks.SliceCount, sim.Workers.Count, sim.Sledges.Count));
         _report.AppendLine(string.Format(inv, "Construction de la scène {0:F1} s, un pas de simulation {1:F3} ms\n", built, tick));
+        _report.AppendLine(string.Format(inv, "Mémoire : {0:F0} Mo pour le jeu, {1:F0} Mo de textures, {2:F0} Mo de tampons ; {3} nœuds\n",
+            Process.GetCurrentProcess().WorkingSet64 / 1048576.0, Performance.GetMonitor(Performance.Monitor.RenderTextureMemUsed) / 1048576, Performance.GetMonitor(Performance.Monitor.RenderBufferMemUsed) / 1048576,
+            Performance.GetMonitor(Performance.Monitor.ObjectNodeCount)));
         _report.AppendLine("| Vue | Vitesse | FPS moyen | FPS 1 % bas | Image max (ms) | C# (ms) | dont simulation | pierres | personnages | charges | Rendu CPU | Rendu GPU | Pas par s (voulu) | Dessins | Visibles |");
         _report.AppendLine("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
         int top = sim.SpeedLevels[^1], mid = sim.SpeedLevels[sim.SpeedLevels.Length / 2];
@@ -68,7 +71,7 @@ public partial class MonumentBench : Node
         _shots = new()
         {
             new("Ensemble 0,15", all, 0.15f, 1), new("Ensemble 0,15", all, 0.15f, mid), new("Ensemble 0,15", all, 0.15f, top),
-            new("Monument 0,5", monument, 0.5f, 1), new("Monument 0,5", monument, 0.5f, top),
+            new("Recul permis 0,29", monument, 0.29f, 1), new("Monument 0,5", monument, 0.5f, 1), new("Monument 0,5", monument, 0.5f, top),
             new("Rampe 1,2", ramp, 1.2f, 1), new("Rampe 1,2", ramp, 1.2f, top),
             new("Entrepôt 4", yard, 4f, 1), new("Entrepôt 4", yard, 4f, top),
         };

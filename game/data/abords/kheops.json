@@ -1,0 +1,39 @@
+{
+  // Abords du chantier de Khéops, à Gizeh, vers 2570 avant notre ère. Mode d'emploi : README, « Les abords des chantiers ».
+  // Positions en cases de 10 m depuis l'ancre ; aucun quartier ne touche les pistes, la rampe ni le monument (SurroundingsTests).
+  "cultures": { "ouest": 7, "est": 12 },
+  "quartiers": [
+    { "nom": "Cimetière de l'ouest", "genre": "necropole", "ancre": "monument", "x": -10, "y": -21, "largeur": 24, "profondeur": 19, "variante": "pierre", "densite": 0.85,
+      "certitude": "attesté", "source": "Mastabas de pierre alignés dès le règne de Khéops, G. Reisner, cimetières 1200, 2100 et 4000. Décalé au nord pour laisser passer la rampe." },
+    { "nom": "Halte des caravanes", "genre": "halte", "ancre": "monument", "x": 17, "y": -12, "largeur": 9, "profondeur": 8,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Palmeraie du nord", "genre": "palmeraie", "ancre": "rive_ouest", "x": -15, "y": -32, "largeur": 7, "profondeur": 20,
+      "certitude": "supposé", "source": "Bord de la vallée cultivée." },
+    { "nom": "Quartier des carriers", "genre": "maisons", "ancre": "village", "x": 22, "y": 0, "largeur": 11, "profondeur": 8,
+      "certitude": "supposé", "source": "Logement proche de la carrière, restitution libre." },
+    { "nom": "Enclos à bétail", "genre": "enclos", "ancre": "village", "x": 2, "y": 12, "largeur": 9, "profondeur": 6,
+      "certitude": "attesté", "source": "Bœufs, moutons et chèvres livrés par milliers, R. Redding (AERA) ; emplacement supposé." },
+    { "nom": "Troupeau du sud", "genre": "troupeau", "ancre": "village", "x": -6, "y": 20, "largeur": 16, "profondeur": 8,
+      "certitude": "supposé", "source": "Pâtures en bordure du désert." },
+    { "nom": "Galeries des équipes", "genre": "baraquements", "ancre": "sud", "x": 4, "y": 2, "largeur": 16, "profondeur": 12, "densite": 1,
+      "certitude": "supposé", "source": "Heit el-Ghourab, M. Lehner (AERA) : ville fouillée, datée surtout de Khéphren et de Mykérinos ; prêtée ici à Khéops." },
+    { "nom": "Boulangeries et brasseries", "genre": "boulangeries", "ancre": "sud", "x": 22, "y": 2, "largeur": 12, "profondeur": 7,
+      "certitude": "supposé", "source": "Boulangeries de Heit el-Ghourab, M. Lehner et Z. Hawass, 1991." },
+    { "nom": "Ville de l'est", "genre": "maisons", "ancre": "sud", "x": 22, "y": 11, "largeur": 15, "profondeur": 13, "variante": "ville", "densite": 0.9,
+      "certitude": "supposé", "source": "Quartier oriental de Heit el-Ghourab, maisons serrées et ruelles (AERA)." },
+    { "nom": "Ateliers et réserves", "genre": "ateliers", "ancre": "sud", "x": 4, "y": 16, "largeur": 14, "profondeur": 7,
+      "certitude": "supposé", "source": "Enclos royal et silos de Heit el-Ghourab (AERA), plan simplifié." },
+    { "nom": "Port du Lac de Khéops", "genre": "port", "ancre": "rive_ouest", "x": -3, "y": 24, "largeur": 3, "profondeur": 10,
+      "certitude": "attesté", "source": "« She-Khoufou », papyrus de Merer, P. Tallet, Ouadi el-Jarf ; un bassin relié au Nil, simplifié en quai." },
+    { "nom": "Jardins et palmiers", "genre": "palmeraie", "ancre": "village", "x": 22, "y": 10, "largeur": 11, "profondeur": 7,
+      "certitude": "supposé", "source": "Bord de la vallée cultivée." },
+    { "nom": "Hameau de la rive orientale", "genre": "maisons", "ancre": "rive_est", "x": 6, "y": -3, "largeur": 7, "profondeur": 6,
+      "certitude": "supposé", "source": "Habitat rural du Nil, restitution libre." },
+    { "nom": "Hameau du bac", "genre": "maisons", "ancre": "rive_est", "x": 5, "y": 13, "largeur": 6, "profondeur": 6,
+      "certitude": "supposé", "source": "Habitat rural du Nil, restitution libre." },
+    { "nom": "Débarcadère du bac", "genre": "port", "ancre": "rive_est", "x": 0, "y": 14, "largeur": 3, "profondeur": 4,
+      "certitude": "supposé", "source": "Traversée du fleuve, restitution libre." }
+  ],
+  // Pyramides déjà achevées : { "nom", "x", "y" (cases, de centre à centre), "base_m", "hauteur_m" }.
+  "voisins": []
+}

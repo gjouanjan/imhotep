@@ -1,0 +1,27 @@
+{
+  // Abords du chantier : décor par défaut d'un monument qui n'a pas encore son fichier. Mode d'emploi : README, « Les abords des chantiers ».
+  // Positions en cases de 10 m depuis l'ancre ; aucun quartier ne touche les pistes, la rampe ni le monument (SurroundingsTests).
+  "cultures": { "ouest": 6, "est": 11 },
+  "quartiers": [
+    { "nom": "Nécropole voisine", "genre": "necropole", "ancre": "monument", "x": -6, "y": -22, "largeur": 20, "profondeur": 13, "variante": "pierre", "densite": 0.7,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Quartier des équipes", "genre": "maisons", "ancre": "village", "x": 22, "y": 0, "largeur": 8, "profondeur": 9,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Enclos à bétail", "genre": "enclos", "ancre": "village", "x": 2, "y": 12, "largeur": 9, "profondeur": 6,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Boulangeries et brasseries", "genre": "boulangeries", "ancre": "sud", "x": 2, "y": 1, "largeur": 12, "profondeur": 6,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Bourg de la vallée", "genre": "maisons", "ancre": "sud", "x": 2, "y": 9, "largeur": 13, "profondeur": 12, "variante": "ville",
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Port", "genre": "port", "ancre": "rive_ouest", "x": -3, "y": 24, "largeur": 3, "profondeur": 8,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Hameau de la rive orientale", "genre": "maisons", "ancre": "rive_est", "x": 6, "y": -3, "largeur": 7, "profondeur": 6,
+      "certitude": "supposé", "source": "Habitat rural du Nil, restitution libre." },
+    { "nom": "Hameau du bac", "genre": "maisons", "ancre": "rive_est", "x": 5, "y": 13, "largeur": 6, "profondeur": 6,
+      "certitude": "supposé", "source": "Habitat rural du Nil, restitution libre." },
+    { "nom": "Débarcadère du bac", "genre": "port", "ancre": "rive_est", "x": 0, "y": 14, "largeur": 3, "profondeur": 4,
+      "certitude": "supposé", "source": "Traversée du fleuve, restitution libre." }
+  ],
+  // Pyramides déjà achevées : { "nom", "x", "y" (cases, de centre à centre), "base_m", "hauteur_m" }.
+  "voisins": []
+}

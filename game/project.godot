@@ -1,18 +1,24 @@
-; Fichier de configuration du projet Godot 4.7 (.NET).
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
 
 config/name="Imhotep"
-; Dossier des sauvegardes d'avant le changement de nom : ne pas y toucher, les parties des joueurs y sont.
-config/use_custom_user_dir=true
-config/custom_user_dir_name="Godot/app_userdata/Imhotep - prototype technique"
-config/icon="res://assets/habillage/icone.png"
-boot_splash/image="res://assets/habillage/lancement.png"
-boot_splash/bg_color=Color(0.11, 0.059, 0.027, 1)
 config/description="Prototype Djéser : construction pierre par pierre, rampe, traîneaux, carrière et bateau de Tourah."
 run/main_scene="res://scenes/Boot.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Imhotep - prototype technique"
 config/features=PackedStringArray("4.7", "C#")
+boot_splash/bg_color=Color(0.11, 0.059, 0.027, 1)
+boot_splash/image="res://assets/habillage/lancement.png"
+config/icon="res://assets/habillage/icone.png"
 
 [display]
 
@@ -26,9 +32,7 @@ project/assembly_name="Imhotep"
 
 [rendering]
 
-; Pixel art : pas de lissage des textures.
 textures/canvas_textures/default_texture_filter=0
-; Rendu « Compatibility » (OpenGL 3.3) : le plus stable sur puces Intel intégrées (Iris Xe).
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 2d/snap/snap_2d_transforms_to_pixel=true

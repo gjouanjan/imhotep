@@ -22,6 +22,27 @@ public partial class IsoCamera : Camera2D
     public bool UserControl = true;
     private bool _dragging;
 
+    /// <summary>Partie du monde où la vue doit rester, pour garder les yeux sur le monument ; null quand la caméra est libre (coupe, tombes, mesures).</summary>
+    public Func<Rect2?> Frame = () => null;
+    /// <summary>Largeur de monde visible au plus fort recul, sur un écran 16:9 ; un autre format en voit la même surface.</summary>
+    public float Widest = 5600;
+
+    /// <summary>Recul maximal permis à cet instant : la vue tient dans le cadre et n'est jamais plus vaste que « Widest ».</summary>
+    private float Floor(Rect2 frame)
+    {
+        var view = GetViewportRect().Size;
+        return Mathf.Max(Mathf.Sqrt(view.X * view.Y / (Widest * Widest * 9 / 16)), Mathf.Max(view.X / frame.Size.X, view.Y / frame.Size.Y));
+    }
+
+    private void KeepInFrame()
+    {
+        if (!UserControl || Frame() is not { } frame) return;
+        TargetZoom = Mathf.Max(TargetZoom, Floor(frame));
+        var half = GetViewportRect().Size / Zoom / 2;
+        float Fit(float at, float from, float to, float h) => to - from <= 2 * h ? (from + to) / 2 : Mathf.Clamp(at, from + h, to - h);
+        Position = new Vector2(Fit(Position.X, frame.Position.X, frame.End.X, half.X), Fit(Position.Y, frame.Position.Y, frame.End.Y, half.Y));
+    }
+
     public override void _Ready()
     {
         Zoom = new Vector2(TargetZoom, TargetZoom);
@@ -40,11 +61,12 @@ public partial class IsoCamera : Camera2D
         if (Input.IsKeyPressed(Key.A) || Input.IsKeyPressed(Key.Q) || Input.IsKeyPressed(Key.Left)) move.X -= 1;
         if (Input.IsKeyPressed(Key.D) || Input.IsKeyPressed(Key.Right)) move.X += 1;
         Position += move * 900f * GameSettings.CameraFactor * (float)delta / z;
+        KeepInFrame();
     }
 
     /// <summary>Un cran de zoom : 1 pour approcher, -1 pour reculer.</summary>
     public void Step(int way) => TargetZoom = way > 0
-        ? Math.Min(Closest, Steps.FirstOrDefault(s => s > TargetZoom + 0.001f, Closest)) : Steps.LastOrDefault(s => s >= Farthest && s < TargetZoom - 0.001f, Farthest);
+        ? Math.Min(Closest, Steps.FirstOrDefault(s => s > TargetZoom + 0.001f, Closest)) : Steps.LastOrDefault(s => s >= Farthest && s < TargetZoom - 0.001f, Farthest); // le cadre, s'il y en a un, retient ensuite
 
     public override void _UnhandledInput(InputEvent @event)
     {

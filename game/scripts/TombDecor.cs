@@ -51,8 +51,9 @@ public sealed partial class TombDecor
         "tresor_jarre" => 0.9f,
         "tresor_lit" => 0.82f,    // lit : environ 1,80 m de long
         "rock_large" => 0.6f, "rock_medium" => 0.5f, "rock_small" => 0.4f,
+        _ when name.StartsWith("scrub") => 0.55f, // touffes rabougries
         "tresor_sarcophage" => 1.1f,
-        _ => name.StartsWith("scrub") ? 0.55f : name.StartsWith("stock_beer") || name.StartsWith("stock_grain") || name.StartsWith("stock_rope") ? 0.75f : 1f,
+        _ => SpriteBank.Proportions.RelativeToWorker(name), // le reste suit data/proportions.json
     };
 
     private Sprite2D Place(string name, float x, float y, float depth = 0, bool flip = false)
@@ -112,6 +113,10 @@ public sealed partial class TombDecor
             Animate("duo_chat_se", t.X + 1.6f, t.Y + 0.9f, 3f);
             free.RemoveAll(c => Center(c).DistanceTo(t) < 2.4f);
         }
+        // Medjay en faction de part et d'autre de l'entrée : la nécropole royale était gardée.
+        foreach (float side in new[] { -1f, 1f })
+            if (plan.Apron.Select(Center).Where(p => p.DistanceTo(gate) is > 1.6f and < 3.2f && (p.X - gate.X) * side > 0.4f && Path(p, gate, dump) > 0.7f && Path(p, gate, store) > 0.7f).OrderBy(p => p.DistanceTo(gate)).Cast<Vector2?>().FirstOrDefault() is { } post)
+                Place("garde_stand_s_0", post.X, post.Y);
         Animate("contremaitre_order_se", gate.X + (dump.X > store.X ? 1.6f : -1.6f) * 0.8f, gate.Y - 1.9f, 3f);
         Deposits(gate, free, c => Center(c));
         foreach (int c in free)
@@ -121,7 +126,7 @@ public sealed partial class TombDecor
             var p = Center(c) + new Vector2(h % 50 / 100f - 0.25f, h / 64 % 50 / 100f - 0.25f);
             uint roll = h / 7 % 100;
             string? name = Rim(c)
-                ? roll < 16 ? v == 1 ? "rock_large" : v == 2 ? "rock_medium" : "rock_small" : roll < 27 ? $"scrub_f0{v}" : roll < 34 ? $"tamarisk_f0{v}" : roll < 39 ? $"acacia_f0{v}" : null
+                ? roll < 16 ? v == 1 ? "rock_large" : v == 2 ? "rock_medium" : "rock_small" : roll < 27 ? $"scrub_f0{v}" : null // vallée sans eau : ni acacia ni tamaris
                 : roll < 3 ? "rock_small" : roll < 5 ? $"scrub_f0{v}" : null;
             if (name != null) Place(name, p.X, p.Y, flip: (h & 1) == 0);
         }

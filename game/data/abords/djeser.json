@@ -1,0 +1,41 @@
+{
+  // Abords du chantier de Djéser, à Saqqarah, vers 2650 avant notre ère. Mode d'emploi : README, « Les abords des chantiers ».
+  // Positions en cases de 10 m depuis l'ancre ; aucun quartier ne touche les pistes, la rampe ni le monument (SurroundingsTests).
+  "cultures": { "ouest": 7, "est": 12 },
+  "quartiers": [
+    { "nom": "Cimetière des deux premières dynasties", "genre": "necropole", "ancre": "monument", "x": -16, "y": -25, "largeur": 26, "profondeur": 16, "densite": 0.8,
+      "certitude": "attesté", "source": "Grands mastabas de brique à façade à redans, W. B. Emery, Saqqarah nord. Nombre et place adaptés à la carte." },
+    { "nom": "Halte des caravanes du Fayoum", "genre": "halte", "ancre": "monument", "x": -28, "y": -16, "largeur": 9, "profondeur": 7,
+      "certitude": "supposé", "source": "Le cuivre et l'albâtre arrivaient à dos d'âne ; emplacement inventé." },
+    { "nom": "Troupeau du plateau", "genre": "troupeau", "ancre": "monument", "x": -27, "y": -26, "largeur": 8, "profondeur": 7,
+      "certitude": "supposé", "source": "Élevage de chèvres et de moutons en bordure du désert." },
+    { "nom": "Palmeraie du nord", "genre": "palmeraie", "ancre": "rive_ouest", "x": -13, "y": -32, "largeur": 6, "profondeur": 19,
+      "certitude": "supposé", "source": "Bord de la vallée cultivée." },
+    { "nom": "Quartier des carriers", "genre": "maisons", "ancre": "village", "x": 22, "y": 0, "largeur": 14, "profondeur": 9,
+      "certitude": "supposé", "source": "Logement des équipes sous Djéser : non retrouvé." },
+    { "nom": "Boulangeries et brasseries", "genre": "boulangeries", "ancre": "village", "x": 22, "y": 11, "largeur": 12, "profondeur": 6,
+      "certitude": "supposé", "source": "Pain et bière de la ration ; fours connus à Gizeh, un siècle plus tard." },
+    { "nom": "Enclos à bétail", "genre": "enclos", "ancre": "village", "x": 2, "y": 12, "largeur": 9, "profondeur": 6,
+      "certitude": "supposé", "source": "Viande des jours de fête, restitution libre." },
+    { "nom": "Troupeau du sud", "genre": "troupeau", "ancre": "village", "x": -6, "y": 20, "largeur": 16, "profondeur": 8,
+      "certitude": "supposé", "source": "Pâtures en bordure du désert." },
+    { "nom": "Briqueterie", "genre": "briqueterie", "ancre": "sud", "x": -7, "y": 1, "largeur": 9, "profondeur": 6,
+      "certitude": "attesté", "source": "La brique crue est partout à Saqqarah ; emplacement supposé près du limon." },
+    { "nom": "Ateliers et réserves", "genre": "ateliers", "ancre": "sud", "x": 4, "y": 1, "largeur": 7, "profondeur": 6,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Faubourg de Mennéfer", "genre": "maisons", "ancre": "sud", "x": 0, "y": 9, "largeur": 17, "profondeur": 15, "variante": "ville", "densite": 0.9,
+      "certitude": "supposé", "source": "Ville de Mennéfer (Memphis) dans la vallée, à l'est du plateau : carottages de D. Jeffreys. Tracé inventé." },
+    { "nom": "Port de Mennéfer", "genre": "port", "ancre": "rive_ouest", "x": -3, "y": 24, "largeur": 3, "profondeur": 10,
+      "certitude": "supposé", "source": "Ville de Mennéfer (Memphis) dans la vallée, à l'est du plateau : carottages de D. Jeffreys. Tracé inventé." },
+    { "nom": "Jardins et palmiers", "genre": "palmeraie", "ancre": "sud", "x": -9, "y": 10, "largeur": 8, "profondeur": 9,
+      "certitude": "supposé", "source": "Bord de la vallée cultivée." },
+    { "nom": "Hameau de la rive orientale", "genre": "maisons", "ancre": "rive_est", "x": 6, "y": -3, "largeur": 7, "profondeur": 6,
+      "certitude": "supposé", "source": "Habitat rural du Nil, restitution libre." },
+    { "nom": "Hameau du bac", "genre": "maisons", "ancre": "rive_est", "x": 5, "y": 13, "largeur": 6, "profondeur": 6,
+      "certitude": "supposé", "source": "Habitat rural du Nil, restitution libre." },
+    { "nom": "Débarcadère du bac", "genre": "port", "ancre": "rive_est", "x": 0, "y": 14, "largeur": 3, "profondeur": 4,
+      "certitude": "supposé", "source": "Traversée du fleuve, restitution libre." }
+  ],
+  // Pyramides déjà achevées : { "nom", "x", "y" (cases, de centre à centre), "base_m", "hauteur_m" }.
+  "voisins": []
+}
