@@ -166,7 +166,7 @@ public partial class FlawScreen : CanvasLayer
         if (c >= 0 && _asked != c)
         {
             if (sim.Speed > 1) sim.Speed = 1;
-            if (!_main.Occupied && _main.HudShown) { _asked = c; Open(); }
+            if (!_main.Occupied && _main.HudShown) { _asked = c; Sounds.Announce("decision"); Open(); }
         }
         if (c < 0) Close();
         _marks.Refresh(sim, _main.Cutaway is null or { View: SiteView.Outside } && !_main.Opened);

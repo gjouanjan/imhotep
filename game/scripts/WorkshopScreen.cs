@@ -335,6 +335,7 @@ public partial class StoneFace : Control
     private ColorRect _face = null!;
     private Overlay _overlay = null!;
     private int _version = -1;
+    private float _rubSound;
     private float _charge = -1, _shake, _sweep = 2;
     private bool _rubbing;
     private Vector2 _mouse;
@@ -403,6 +404,7 @@ public partial class StoneFace : Control
         var at = ToStone(_mouse);
         var r = _game.Strike(Tool, at.X, at.Y, power);
         if (r.Removed <= 0 && !r.Chipped) return;
+        Sounds.Gesture("chantier/burin", 5, 0.4f + 0.6f * power);
         _shake = r.Chipped ? 9 : 2 + 4 * power;
         int n = (int)Math.Min(r.Chipped ? 60 : 34, 5 + r.Removed / 14);
         for (int k = 0; k < n; k++)
@@ -421,7 +423,10 @@ public partial class StoneFace : Control
         if (_rubbing)
         {
             var at = ToStone(_mouse);
-            if (_game.Polish(at.X, at.Y, dt) > 0.4f && _rng.NextDouble() < 0.6)
+            float rubbed = _game.Polish(at.X, at.Y, dt);
+            _rubSound -= dt;
+            if (rubbed > 0 && _rubSound <= 0) { Sounds.Gesture("chantier/polir", 2, 0.6f); _rubSound = 0.7f; }
+            if (rubbed > 0.4f && _rng.NextDouble() < 0.6)
                 _chips.Add((_mouse + new Vector2(_rng.Next(-40, 40), _rng.Next(-30, 30)), new Vector2(_rng.Next(-16, 16), -14), 0.7f, 9, new Color("f6ecd6", 0.22f)));
         }
         for (int k = _chips.Count - 1; k >= 0; k--)

@@ -20,6 +20,9 @@ public partial class Boot : Node
         SizeTour.On(GetTree().Root);
         // Mesures et captures choisissent leur fenêtre : les réglages du joueur ne valent que pour le jeu lancé normalement.
         if (args.Count == 0) GameSettings.Load();
+        // Mesures et captures restent muettes, sauf demande.
+        if (args.Count == 0 || args.ContainsKey("son")) Sounds.Start(GetTree());
+        args.Remove("son");
         string scene = args.Count == 0 || args.Keys.Any(k => k.StartsWith("accueil")) ? HomeScreen.ScenePath
             : args.Keys.All(k => k.StartsWith("carte")) ? CampaignSession.MapScene : CampaignSession.SiteScene;
         if (scene == HomeScreen.ScenePath && args.Count == 0) CampaignSession.ReturnHome(GetTree(), "Bienvenue en Égypte");

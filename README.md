@@ -47,6 +47,15 @@ la pyramide se bâtit assise par assise et la frise turquoise se remplit selon l
 
 Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reglages`.
 
+### Le son et la musique
+
+- Trois volumes (musique, chantier, annonces) et une case « Couper le son » dans les réglages ; **F10** coupe ou remet le son partout. Le tout est gardé dans `user://reglages.cfg`.
+- `game/scripts/Sounds.cs` fait tout : la musique de chaque lieu, avec de longs silences entre deux morceaux, l'ambiance selon le zoom, et les bruits des ouvriers visibles à l'écran.
+- **Changer un son** : remplacer son fichier `.ogg` dans `game/assets/sons`, sous le même nom, puis laisser Godot le réimporter.
+- **Refaire les sons** : `python3 outils/sons/musique.py` (musique, composée pour le jeu) et `python3 outils/sons/bruitages.py DOSSIER_SOURCES` (bruitages). Sources et licences : `outils/sons/SOURCES.md`.
+- Aucune partition de l'Égypte ancienne n'existe : ces musiques sont des interprétations. Seuls les instruments suivent l'époque, par exemple pas de harpe à Djéser, attestée à partir de la IVe dynastie.
+- Lancé directement sur un chantier (mesures, captures), le jeu reste muet, sauf avec `--son`.
+
 ## Le tutoriel et le guide du bâtisseur
 
 ![Première visite du chantier](docs/captures/tutoriel.jpg)
@@ -357,6 +366,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | M | Donner son ordre devant une malfaçon, sinon retour à la carte (campagne) |
 | N | Préparer la crue |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
+| F10 | Couper ou remettre le son, partout dans le jeu |
 | F3 | Afficher ou masquer le panneau de mesures |
 
 ## Le panthéon du savoir
