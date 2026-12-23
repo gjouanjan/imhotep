@@ -21,7 +21,7 @@ Première salle à colonnes du jeu (`game/data/monuments/karnak_hypostyle.json`)
 - **Simplifié** : colonnes à pas régulier ; une seule rampe, au sud, par une brèche du mur ; une charge tirée en vaut plusieurs vraies ; seule l'allée de la nef est dallée à l'écran.
 - **Supposé** : cour des tailleurs, port, magasins, quartiers. Autour, ce qui existait vers 1290 : pylônes, obélisques, lac sacré. Pas le premier pylône ni les colonnades plus tardives.
 - 312 personnes, dont huit équipes de vingt haleurs. Une fois le toit posé, ils prennent un panier.
-- Pendant le chantier, le deuxième pylône est coupé à hauteur d'homme ou presque : il cacherait la salle. **Tab** le remet.
+- Pendant le chantier, le deuxième pylône est coupé à la hauteur de la terre : entier, il cacherait la salle. **Tab** le remet.
 
 ## Les décisions (touche M)
 
