@@ -169,10 +169,14 @@ public partial class Scenery : Node
         _queens.Add(s);
     }
 
+    /// <summary>Le soir de la scène de fin : plus de soleil à accrocher.</summary>
+    public bool Dusk { get; set; }
+
     /// <summary>Le calcaire de Tourah fraîchement poli accroche le soleil.</summary>
     private void Sparkles()
     {
         if (!_sim.Config.Monument.Smooth || !_sim.IsComplete) return;
+        if (Dusk) { foreach (var s in _sparkles) s.Visible = false; return; }
         var frames = SpriteBank.Frames("fx_sparkle");
         if (_sparkles.Count == 0)
             for (int k = 0; k < 14; k++) { var s = SpriteBank.NewSprite(); _sky.AddChild(s); _sparkles.Add(s); }

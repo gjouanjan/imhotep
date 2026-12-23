@@ -50,6 +50,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         if (CampaignSession.CurrentMonument != null && !TombSession.Fresh && CampaignSession.HasSavedSite(id)) sim = Loading.Compute(() => TryLoad(id));
         TombSession.Fresh = false;
         bool fresh = sim == null;
+        if (args.TryGetValue("partie", out var file)) { sim = TombSave.LoadFromFile(file); sim.AttachSupply(sim.Config.Tomb.Reign); } // pour les captures
         if (sim == null) { sim = new TombSimulation(new TombConfig { Tomb = LoadDefinition(id) }); sim.AttachSupply(); }
         Loading.At(0.1f);
         Build(sim);
@@ -142,8 +143,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     }
 
     private JudgementScreen? _judgement;
-    /// <summary>Vrai de l'achèvement à la fermeture du jugement, scène de fin comprise.</summary>
-    public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true });
+    /// <summary>Vrai de l'achèvement à la fermeture du jugement, scène de fin comprise, puis le temps que le jour revienne.</summary>
+    public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true } or { Lit: true });
     internal bool JudgementShown => _judgement is { Shown: true };
     private RockScreen? _rock;
     internal bool RockShown => _rock is { Shown: true };
@@ -168,9 +169,9 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     {
         _finale = new Finale { Name = "Fin" };
         string king = Sim.Config.Tomb.Reign?.Ruler is { Length: > 0 } r ? r : CampaignSession.Definition.Has(MonumentId) ? CampaignSession.Definition.Monument(MonumentId).Pharaoh : "le roi";
-        _finale.Init(new Finale.Stage(true, Sim.Config.Tomb.Name, king, Camera, () => _entities, () => Sim.IsComplete, () => Occupied, () => Judging,
+        _finale.Init(new Finale.Stage(true, Sim.Config.Tomb.Name, king, Camera, () => _entities, () => Sim.IsComplete, () => Occupied, () => _judgement is { Pending: true },
             on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { View.Select(-1); Sim.Speed = 1; }, () => Simulation.Judgement.Of(Sim),
-            () => $"{Sim.Stage.Length} m² creusés, {Sim.Workers.Count} hommes", WholeTomb));
+            () => $"{Sim.Stage.Length} m² creusés{Finale.Span(Sim.Supply)}", WholeTomb));
         _finale.InTomb(this);
         _judgement!.Replay = () => _finale.Play();
         if (Sim.IsComplete) _finale.Skip();

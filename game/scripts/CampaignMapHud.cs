@@ -268,16 +268,17 @@ public partial class CampaignMapHud : CanvasLayer
             b.SetPressedNoSignal(m == first);
         }
         _scroll.Visible = monuments.Count > 1;
-        _scroll.CustomMinimumSize = new Vector2(0, Math.Min(monuments.Count, MaxRows + 0.5f) * RowHeight);   // une demi-ligne visible invite à défiler
         _scroll.ScrollVertical = 0;
-        if (monuments.IndexOf(first) >= MaxRows) Callable.From(() => _scroll.EnsureControlVisible(_list.GetChild<Control>(monuments.IndexOf(first)))).CallDeferred();
+        // La liste a pu changer entre-temps, si l'on passe vite d'un site à l'autre.
+        if (monuments.IndexOf(first) is var row and >= MaxRows && _list.GetChild<Control>(row) is var line)
+            Callable.From(() => { if (IsInstanceValid(line) && line.GetParent() == _list) _scroll.EnsureControlVisible(line); }).CallDeferred();
         ShowMonument(first);
     }
 
     private string LedBy(string id) => CampaignSession.Foremen.Houses.Find(h => h.Id == _map.Progress.ForemanOf(id)) is { } house ? $" Avec la {char.ToLower(house.Name[0])}{house.Name[1..]}." : "";
 
-    private string OathsOf(string id) => CampaignSession.Oaths.Oaths.Where(o => _map.Progress.OathsKept(id).Contains(o.Id)).Select(o => $"« {o.Name} »").ToList() is { Count: > 0 } kept
-        ? $" Serment{(kept.Count > 1 ? "s" : "")} tenu{(kept.Count > 1 ? "s" : "")} : {string.Join(", ", kept)}." : "";
+    private string OathsOf(string id) => CampaignSession.Oaths.Oaths.Where(o => _map.Progress.OathsKept(id).Contains(o.Id)).Select(o => o.Name).ToList() is { Count: > 0 } kept
+        ? $" {kept.Count} serment{(kept.Count > 1 ? "s" : "")} tenu{(kept.Count > 1 ? "s" : "")}." : "";
 
     private void ShowMonument(CampaignMonument m)
     {
@@ -300,6 +301,7 @@ public partial class CampaignMapHud : CanvasLayer
         _action.TooltipText = state == MonumentState.Locked ? "Pour découvrir le chantier dès maintenant. L'achever ainsi ne compte pas dans la campagne." : "";
         _action.Text = state == MonumentState.Completed ? "Revoir le chantier" : CampaignSession.HasSavedSite(m.Id) ? "Reprendre le chantier" : state == MonumentState.Locked ? "Essayer hors campagne" : "Ouvrir le chantier";
         _restart.Visible = _action.Visible && CampaignSession.CanRestart(m.Id);
+        _scroll.CustomMinimumSize = new Vector2(0, Math.Min(_list.GetChildCount(), MaxRows + 0.5f) * RowHeight);   // une demi-ligne visible invite à défiler
         // Le conteneur ne rétrécit pas seul quand le nouveau texte est plus court.
         _sitePanel.ResetSize();
     }
@@ -309,6 +311,14 @@ public partial class CampaignMapHud : CanvasLayer
     public override void _Process(double delta)
     {
         _names.QueueRedraw();
+        // Une fiche longue raccourcit sa liste plutôt que de passer sous le bandeau du bas, qui cacherait les boutons.
+        float over = _sitePanel.Position.Y + _sitePanel.Size.Y - (_frame.Size.Y - 102);
+        if (_sitePanel.Visible && over > 0 && _scroll.CustomMinimumSize.Y > 1.5f * RowHeight)
+        {
+            _scroll.CustomMinimumSize = new Vector2(0, Math.Max(1.5f * RowHeight, _scroll.CustomMinimumSize.Y - over));
+            _sitePanel.ResetSize();
+            if (_list.GetChildren().OfType<Button>().FirstOrDefault(b => b.ButtonPressed) is { } line) Callable.From(() => { if (IsInstanceValid(line) && line.GetParent() == _list) _scroll.EnsureControlVisible(line); }).CallDeferred();
+        }
         if (_announceTime > 0 && (_announceTime -= delta) <= 0) _announcePanel.Visible = false;
     }
 

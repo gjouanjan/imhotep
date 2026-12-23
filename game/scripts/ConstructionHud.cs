@@ -37,7 +37,7 @@ public partial class ConstructionHud : CanvasLayer
     private const double AnnounceSeconds = 14;
     private Simulation.Simulation? _stageSim;
     private int _stage;
-    private double _announce;
+    private double _announce, _finished = AnnounceSeconds;
     private float _doneAt;
 
     private static readonly Role[] Assignable = { Role.Quarryman, Role.Hauler, Role.Mason, Role.RampBuilder, Role.Digger };
@@ -280,7 +280,9 @@ public partial class ConstructionHud : CanvasLayer
             _bannerText.Text = $"Nouveau projet : {plan.StageName(_stage)}\n{plan.StageAnnouncement(_stage)}";
         }
         _announce -= 0.25;
-        _banner.Visible = (complete && !_main.Judging && !_main.JudgementShown || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
+        if (!complete) _finished = AnnounceSeconds;
+        bool over = complete && !_main.Judging && !_main.JudgementShown && (_finished -= 0.25) > 0; // puis la vue est rendue à l'ouvrage
+        _banner.Visible = (over || _announce > 0) && _main.Cutaway is not { View: not SiteView.Outside };
         if (complete && _doneSim != sim) { _doneSim = sim; _doneAt = (float)sim.SiteSeconds; } // le chronomètre s'arrête à l'achèvement
         if (complete)
             _bannerText.Text = $"{def.Name} : chantier achevé !\n{sim.Blocks.Count} blocs posés en {TopBar.Duration(_doneAt)} de chantier." + (sim.Supply != null ? "\nLe jugement du roi : touche J." : "");

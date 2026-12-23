@@ -503,8 +503,8 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 
     private RampScreen? _ramp;
     private JudgementScreen? _judgement;
-    /// <summary>Vrai de l'achèvement à la fermeture du jugement, scène de fin comprise.</summary>
-    public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true });
+    /// <summary>Vrai de l'achèvement à la fermeture du jugement, scène de fin comprise, puis le temps que le jour revienne.</summary>
+    public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true } or { Lit: true });
     internal bool JudgementShown => _judgement is { Shown: true };
     private FlawScreen? _flaw;
     private FloodScreen? _flood;
@@ -532,11 +532,21 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         _finale = new Finale { Name = "Fin" };
         string king = Sim.Config.Monument.Reign?.Ruler is { Length: > 0 } r ? r : CampaignSession.Definition.Has(Sim.Plan.Definition.Id) ? CampaignSession.Definition.Monument(Sim.Plan.Definition.Id).Pharaoh : "le roi";
         _finale.Init(new Finale.Stage(false, Sim.Plan.Definition.Name, king, Camera, () => _entities, () => Sim.IsComplete && !_measuring, () => Occupied || !HudShown || Cutaway is { Moving: true },
-            () => Judging, FinaleHud, CalmForFinale, () => Simulation.Judgement.Of(Sim), () => $"{French(Sim.Blocks.Count)} pierres, {French(Sim.Workers.Count)} hommes", WholeMonument, () => new Rect2(Sim.Plan.TileX0, Sim.Plan.TileY0, Sim.Plan.TileW, Sim.Plan.TileD)));
+            () => _judgement is { Pending: true }, FinaleHud, CalmForFinale, () => Simulation.Judgement.Of(Sim), () => $"{French(Sim.Blocks.Count)} pierres{Finale.Span(Sim.Supply)}", WholeMonument, () => new Rect2(Sim.Plan.TileX0, Sim.Plan.TileY0, Sim.Plan.TileW, Sim.Plan.TileD), BehindAnnex));
         _judgement!.Replay = () => _finale.Play();
         if (Sim.IsComplete) _finale.Skip();
         AddChild(_finale);
     }
+
+    /// <summary>Dans l'emprise d'un bâtiment du chantier, ou derrière la silhouette d'une pyramide de reine.</summary>
+    private bool BehindAnnex(Vector2 p) => Sim.Camp.Any(b =>
+    {
+        if (new Rect2(b.X, b.Y, b.Width, b.Depth).Grow(0.6f).HasPoint(p)) return true;
+        if (b.Kind != "pyramide" || p.X > b.X + b.Width || p.Y > b.Y + b.Depth) return false;
+        const float margin = 0.8f; // la lueur déborde du feu
+        Vector2 west = Iso.ToScreen(b.X - margin, b.Y + b.Depth + margin), east = Iso.ToScreen(b.X + b.Width + margin, b.Y - margin), middle = (west + east) / 2;
+        return Geometry2D.IsPointInPolygon(Iso.ToScreen(p.X, p.Y), new[] { west, Iso.ToScreen(b.X + b.Width, b.Y + b.Depth), east, middle - new Vector2(0, (east.X - west.X) * 0.4f) });
+    });
 
     /// <summary>« 4 800 », avec l'espace qui ne se coupe pas.</summary>
     private static string French(int n) => n.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '\u00A0');
@@ -634,6 +644,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         double loads = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         Costs = (steps, blocks - steps, workers - blocks, loads - workers);
         _water.UpdateSprites(_alpha, delta, view, !_underground, Sim.Pace);
+        Scenery.Dusk = _finale is { Lit: true };
         Scenery.Refresh(delta, view, Sim.Speed, Sim.Pace);
         _ground.Refresh(delta, view, zoom, Sim.Speed);
         _works?.Refresh();
