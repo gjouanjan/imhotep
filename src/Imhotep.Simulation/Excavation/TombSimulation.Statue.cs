@@ -18,9 +18,11 @@ public enum HaulPhase : byte { Waiting = 0, Loaded = 1, Setting = 2, Back = 3 }
 public sealed partial class TombSimulation
 {
     public TombDefinition.StatueDef? Carved => Front?.Statue;
+    /// <summary>Les traîneaux et leurs hommes, autour d'une statue ou d'une salle à colonnes.</summary>
+    public TombDefinition.StatueDef? Yard => Front?.Yard;
     public bool IsStatue => Carved != null;
     /// <summary>Un temple creusé dans la falaise, avec sa façade : Abou Simbel.</summary>
-    public bool IsRockTemple => IsTemple && !IsStatue;
+    public bool IsRockTemple => IsTemple && Yard == null;
 
     // La butte d'origine : les mêmes nombres que outils/sphinx/statue.py (crete et butte).
     private static readonly float[] RidgeX = { -60, -50, -38, -20, 0, 6, 13, 20, 25, 32, 38, 46, 54 };
@@ -91,21 +93,23 @@ public sealed partial class TombSimulation
     private readonly List<TempleStone> _stones = new();
     public int StonesLaid { get; private set; }
     private int _dispatched;
-    private int Trips => IsStatue ? (_stones.Count + Carved!.StonesPerTrip - 1) / Carved.StonesPerTrip : 0;
-    public bool StonesDone => !IsStatue || StonesLaid >= _stones.Count;
+    /// <summary>Pierres du temple, ou rangs de colonnes d'une salle hypostyle.</summary>
+    public int StonesInAll => IsHall ? _lots.Count : _stones.Count;
+    private int Trips => Yard is { } y ? (StonesInAll + y.StonesPerTrip - 1) / y.StonesPerTrip : 0;
+    public bool StonesDone => Yard == null || StonesLaid >= StonesInAll;
 
     /// <summary>Voie des traîneaux, en mètres depuis le pied de la statue : le long du fossé, puis vers la pierre à poser.</summary>
     private const float LaneY = 24.6f;
     /// <summary>Chaque équipe a sa place dans la carrière : deux files, à bonne distance l'une de l'autre.</summary>
     private static (float X, float Y) Quarry(int team) => (-5f - 15f * (team / 2) - 6f * (team % 2), team % 2 == 0 ? 23f : 30f);
     /// <summary>Le retour se fait à côté des traîneaux chargés ; on s'écarte et on se rabat en quelques mètres.</summary>
-    private static float Aside(float at, float length) => 3.6f * Math.Clamp(Math.Min(at, length - at) / 5f, 0, 1);
+    private float Aside(float at, float length) => (IsHall ? -5.9f : 3.6f) * Math.Clamp(Math.Min(at, length - at) / 5f, 0, 1);
     private const float Spacing = 34f;
 
     internal sealed class Team { public HaulPhase Phase; public int Trip = -1; public float At, Timer; }
     internal readonly List<Team> Teams = new();
     /// <summary>Rang du premier haleur : ils sont à part, le contremaître ne les prête pas.</summary>
-    internal int HaulersFrom => Workers.Count - (Carved is { } s ? s.Teams * s.Men : 0);
+    internal int HaulersFrom => Workers.Count - (Yard is { } s ? s.Teams * s.Men : 0);
 
     private void SetUpStatue()
     {
@@ -156,6 +160,7 @@ public sealed partial class TombSimulation
     /// <summary>Le chemin d'un trajet : quatre points, de la carrière à la pierre.</summary>
     private (float X, float Y)[] Lane(int trip, int team)
     {
+        if (IsHall) return HallLane(trip, team);
         var s = _stones[Math.Clamp(trip * Carved!.StonesPerTrip, 0, _stones.Count - 1)];
         float x = s.X + s.Wide / 2, y = s.Y + s.Deep / 2;
         if (s.Pillar) return new[] { Quarry(team), (4f, LaneY), (62f, 28.5f), (Math.Max(58f, x - 3), 28.5f) };           // de là, on les descend à bras et au levier
@@ -206,13 +211,13 @@ public sealed partial class TombSimulation
 
     public int SledgeCount => Teams.Count;
     /// <summary>Les hommes d'un traîneau, de l'avant vers l'arrière.</summary>
-    public IEnumerable<int> MenOf(int team) => Enumerable.Range(HaulersFrom + team * Carved!.Men, Carved.Men);
+    public IEnumerable<int> MenOf(int team) => Enumerable.Range(HaulersFrom + team * Yard!.Men, Yard.Men);
 
-    private const float SettingSeconds = 26f, LoadedSpeed = 0.5f, EmptySpeed = 1.15f;
+    private const float SettingSeconds = 26f, LoadedSpeed = 0.5f, PackedSpeed = 0.6f, EmptySpeed = 1.15f;
 
     private void UpdateTeams(float dt)
     {
-        if (!IsStatue || IsComplete) return;
+        if (Yard == null || IsComplete) return;
         for (int k = 0; k < Teams.Count; k++)
         {
             var t = Teams[k];
@@ -220,17 +225,17 @@ public sealed partial class TombSimulation
                 switch (t.Phase)
                 {
                     case HaulPhase.Waiting:
-                        if ((t.Timer -= dt) > 0 || _dispatched >= Math.Min(Trips, TripsReady) || !CanSet(_dispatched) || Teams.Any(o => o.Phase == HaulPhase.Loaded && o.At < Spacing)) break;
+                        if ((t.Timer -= dt) > 0 || (IsHall ? !HallTripReady(k) : _dispatched >= Math.Min(Trips, TripsReady) || !CanSet(_dispatched) || Teams.Any(o => o.Phase == HaulPhase.Loaded && o.At < Spacing))) break;
                         (t.Trip, t.At, t.Phase) = (_dispatched++, 0, HaulPhase.Loaded);
                         break;
                     case HaulPhase.Loaded:
-                        t.At += LoadedSpeed * dt * (Supply?.Vigor ?? 1);
+                        t.At += (IsHall ? PackedSpeed : LoadedSpeed) * dt * (Supply?.Vigor ?? 1);
                         Along(Lane(t.Trip, k), t.At, 0, out float length);
                         if (t.At >= length) (t.At, t.Phase, t.Timer) = (length, HaulPhase.Setting, SettingSeconds);
                         break;
                     case HaulPhase.Setting:
-                        if ((t.Timer -= dt) > 0) break;
-                        StonesLaid = Math.Min(_stones.Count, StonesLaid + Carved!.StonesPerTrip);
+                        if (!CanLay(t.Trip) || (t.Timer -= dt) > 0) break;
+                        StonesLaid = Math.Min(StonesInAll, StonesLaid + Yard!.StonesPerTrip);
                         FacadeChanged = true;
                         t.Phase = HaulPhase.Back;
                         break;
@@ -282,16 +287,18 @@ public sealed partial class TombSimulation
 
     internal void WriteStatue(BinaryWriter w)
     {
-        if (!IsStatue) return;
+        if (Yard == null) return;
         w.Write(StonesLaid); w.Write(_dispatched);
         foreach (var t in Teams) { w.Write((byte)t.Phase); w.Write(t.Trip); w.Write(t.At); w.Write(t.Timer); }
+        WriteHall(w);
     }
 
     internal void ReadStatue(BinaryReader r)
     {
-        if (!IsStatue) return;
+        if (Yard == null) return;
         (StonesLaid, _dispatched) = (r.ReadInt32(), r.ReadInt32());
         foreach (var t in Teams) (t.Phase, t.Trip, t.At, t.Timer) = ((HaulPhase)r.ReadByte(), r.ReadInt32(), r.ReadSingle(), r.ReadSingle());
+        ReadHall(r);
     }
 
     // ------------------------------------------------------------------ ce qu'on en dit
