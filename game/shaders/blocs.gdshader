@@ -38,6 +38,7 @@ void fragment() {
 	float right_face = stone * step(32.0, local.x) * step(48.0 - local.x * 0.5, local.y);
 	float shade = max(dominated, right_face);
 	if (faces.x + faces.y > 0.0) {
+		// Un pixel de débord à chaque bord, pour ne pas laisser de jour entre deux assises.
 		// Le point vu d'un pixel monte le long du regard : x et y croissent avec z. On garde le premier plan touché.
 		float a = (local.x - 32.0) / 32.0, b = (local.y - LAYER) / 16.0;
 		vec2 at = vec2(b + a, b - a) * 0.5;
@@ -46,8 +47,9 @@ void fragment() {
 		vec2 back = -at / rise; // le bloc commence à x = 0, y = 0
 		low = max(low, max(back.x, back.y));
 		vec2 front = (1.0 - at) / rise;
-		if (front.x < top) { top = front.x; hit = 1.0; }
-		if (front.y < top) { top = front.y; hit = 2.0; }
+		// Là où passe une face taillée, le flanc du bloc a disparu.
+		if (front.x < top && (faces.x == 0.0 || faces.x > 2.5)) { top = front.x; hit = 1.0; }
+		if (front.y < top && (faces.y == 0.0 || faces.y > 2.5)) { top = front.y; hit = 2.0; }
 		for (int k = 0; k < 2; k++) {
 			float side = k == 0 ? faces.x : faces.y, p = k == 0 ? at.x : at.y;
 			if (side == 0.0) continue;
@@ -55,13 +57,14 @@ void fragment() {
 			if (side < 2.5) { float z = (1.0 - r - p) / (rise + s); if (z < top) { top = z; hit = 3.0 + float(k); } }
 			else low = max(low, (r - p) / (rise - s));
 		}
-		if (top < low - 0.02) COLOR.a = 0.0;
+		if (top < low - 0.07) COLOR.a = 0.0;
 		else if (hit > 2.5) {
 			// Même pierre que la grande pente de Khéops, lue à la même place de la face.
-			float along = hit < 3.5 ? at.y + rise * top : at.x + rise * top;
-			float away = 1.0 - top * 0.5;
+			// En deçà des bords de l'image, pour ne pas en ramener un liseré.
+			float z = clamp(top, 0.05, 0.96), along = clamp(hit < 3.5 ? at.y + rise * top : at.x + rise * top, 0.02, 0.98);
+			float away = 1.0 - z * 0.5;
 			vec2 p = hit < 3.5 ? vec2(away, along) : vec2(along, away);
-			vec2 px = clamp(vec2(32.0 + 32.0 * (p.x - p.y), 16.0 * (p.x + p.y) + (1.0 - top) * LAYER), 0.5, 63.5);
+			vec2 px = clamp(vec2(32.0 + 32.0 * (p.x - p.y), 16.0 * (p.x + p.y) + (1.0 - z) * LAYER), 0.5, 63.5);
 			float n = hit < 3.5 ? slope_cell.x + 16.0 : slope_cell.x;
 			vec2 c = vec2(mod(n, 16.0), floor(n / 16.0));
 			vec4 face = textureGrad(TEXTURE, (c * 66.0 + 1.0 + px) / atlas, dFdx(UV), dFdy(UV));

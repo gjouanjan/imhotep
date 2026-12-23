@@ -108,7 +108,7 @@ public partial class ConstructionHud : CanvasLayer
         _rampGauge = SiteDock.Gauge(progress, "stock_rubble_1x1_lvl3", "bleue", "Rampe : assise desservie, sur l'assise à atteindre");
         var teams = SiteDock.Column(build, "Affectation des ouvriers", 214);
         foreach (var r in new[] { Role.Quarryman, Role.Hauler, Role.Mason }) AddCrew(teams, r, false);
-        var stones = SiteDock.Column(build, "Blocs posés", 208);
+        var stones = SiteDock.Column(build, "Blocs posés", 222);
         for (int m = 0; m < Math.Min(3, plan.MaterialKeys.Count); m++)
             _stones.Add(SiteDock.Entry(stones, StoneIcon(plan.MaterialKeys[m]), StoneName(plan.Material(m).Name), plan.TotalBlocks > 9999 ? 112 : 84));
         if (plan.MaterialKeys.Count < 3) _paces.Add(SiteDock.Entry(stones, "construction", "Par minute", 84));

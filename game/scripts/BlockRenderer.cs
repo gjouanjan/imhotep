@@ -267,8 +267,8 @@ public partial class BlockRenderer : Node
         var course = _plan.Courses[_blocks.Course[id]];
         bool cut = bx == _cutColumn - 1;
         int dx = Side(bx, course.X0, course.X1), dy = Side(by, course.Y0, course.Y1);
-        int slant = _plan.Definition.Faces is { } faces && !cut ? Slant(faces, course, bx, by) : 0;
-        if (slant > 0)
+        int slant = _plan.Definition.Faces is { } faces ? Slant(faces, course, bx, by) : 0;
+        if (slant > 0 && !cut)
         {
             var light = new Color(0.965f, 0.94f, 0.89f).Lerp(Colors.White, Mathf.Sqrt((layer + 1f) / _plan.Layers)).Darkened((1f - quality) * 0.05f);
             _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), light, BlockArt.BondedStone(bx, by, layer, true, true, 0, 0), 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
@@ -282,8 +282,9 @@ public partial class BlockRenderer : Node
             return;
         }
         var tint = Colors.White.Darkened((1f - quality) * (cut ? 0.22f : 0.12f));
+        if (cut && _plan.Stages.Count > 1) tint *= StageTint(course.Stage, _plan.Stages.Count);
         int cell = _blocks.Material[id] == _granite ? BlockArt.GraniteBeam(bx, by, layer) : BlockArt.BondedStone(bx, by, layer, _blocks.Casing[id], false, cut ? 0 : dx, dy);
-        _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, cut ? 2 : InShade(bx, by, layer) ? 1 : 0));
+        _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), tint, cell, cut ? 2 : InShade(bx, by, layer) ? 1 : 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
     }
 
     /// <summary>
@@ -302,7 +303,7 @@ public partial class BlockRenderer : Node
             if (phase + slope <= FacesDef.Unit) return 0;
             return at == to - 2 && cut(to - 1) ? 2 : at == from + 1 && cut(from) ? 4 : 0;
         }
-        int x = Side(bx, c.X0, c.X1, k => Cut(k, by)), y = Side(by, c.Y0, c.Y1, k => Cut(bx, k));
+        int x = bx == _cutColumn - 1 ? 0 : Side(bx, c.X0, c.X1, k => Cut(k, by)), y = Side(by, c.Y0, c.Y1, k => Cut(bx, k));
         return x + y == 0 ? 0 : x + 5 * y + 25 * phase + (slope == faces.Soft ? 225 : 0);
     }
 
