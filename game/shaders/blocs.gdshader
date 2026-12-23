@@ -3,7 +3,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-const vec2 ATLAS = vec2(1056.0, 198.0);
+uniform vec2 atlas = vec2(1056.0, 198.0);
 const vec3 SHADE = vec3(0.74, 0.68, 0.70);
 
 uniform float opacite = 1.0;
@@ -15,9 +15,10 @@ varying flat float stone;
 void vertex() {
 	vec2 cell = vec2(mod(INSTANCE_CUSTOM.x, 16.0), floor(INSTANCE_CUSTOM.x / 16.0));
 	local = UV * 64.0;
-	dominated = INSTANCE_CUSTOM.y;
-	stone = step(INSTANCE_CUSTOM.x, 11.5);
-	UV = (cell * 66.0 + 1.0 + UV * 64.0) / ATLAS;
+	// y : 0 = plein soleil, 1 = dominé par le gradin voisin, 2 = tranche d'une coupe, éclairée de face.
+	dominated = step(0.5, INSTANCE_CUSTOM.y) * step(INSTANCE_CUSTOM.y, 1.5);
+	stone = max(step(INSTANCE_CUSTOM.x, 11.5), step(191.5, INSTANCE_CUSTOM.x)) * step(INSTANCE_CUSTOM.y, 1.5);
+	UV = (cell * 66.0 + 1.0 + UV * 64.0) / atlas;
 }
 
 void fragment() {

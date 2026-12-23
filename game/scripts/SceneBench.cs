@@ -46,6 +46,10 @@ public partial class SceneBench : Node
         _phases.Add(("Djéser, coupe", site, () => Site.Show(SiteView.Cutaway), null));
         _phases.Add(("Djéser, appartements", site, () => Site.Show(SiteView.Inside), null));
         _phases.Add(("Djéser, passages d'une vue à l'autre", site, () => { }, t => { if (Site.Cutaway is { Moving: false } c) Site.Show((SiteView)(((int)c.View + 1) % 3)); }));
+        const string kheops = "kheops";
+        _phases.Add(("Khéops, chantier", kheops, () => Focus(0.5f), null));
+        _phases.Add(("Khéops, coupe", kheops, () => Site.Show(SiteView.Cutaway), null));
+        _phases.Add(("Khéops, chambres", kheops, () => Site.Show(SiteView.Inside), null));
         _phases.Add(("Atelier du tailleur, polissage", site, () => { Site.ToggleWorkshop(); Site.Workshop!.Play(2, 20, false, true, false); }, t => Site.Workshop!.BenchPolish(t)));
         Next();
     }
@@ -68,7 +72,9 @@ public partial class SceneBench : Node
         if (p.Scene == _scene) return;
         _scene = p.Scene;
         _settle = -3; // la nouvelle scène arrive à la fin de l'image
-        GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, p.Scene);
+        bool built = p.Scene == "kheops";
+        Main.Forced = built ? ("kheops", 0.9f) : null;
+        GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, built ? CampaignSession.SiteScene : p.Scene);
     }
 
     public override void _Process(double delta)

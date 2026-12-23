@@ -36,7 +36,7 @@ public partial class SiteTools : CanvasLayer
             row.AddThemeConstantOverride("separation", 0);
             _column.AddChild(row);
             string[] names = { "Extérieur", "Coupe", "Intérieur" };
-            string[] tips = { "Le chantier vu du dehors", "Le monument et ses appartements, l'un au-dessus de l'autre", "Les appartements souterrains à leur vraie taille" };
+            string[] tips = { "Le chantier vu du dehors", _main.Cutaway.Tips.cutaway, _main.Cutaway.Tips.inside };
             var group = new ButtonGroup();
             for (int k = 0; k < 3; k++)
             {
@@ -48,7 +48,7 @@ public partial class SiteTools : CanvasLayer
                 _views[k].Pressed += () => _main.Show(view);
                 row.AddChild(_views[k]);
             }
-            _open = Add("Ouvrir la pyramide (C)", "Retire la moitié avant pour voir les projets emboîtés", () => _main.Opened = !_main.Opened);
+            _open = Add("Ouvrir la pyramide (C)", _main.Cutaway.Tips.open, _main.ToggleOpened);
         }
         if (_main.Sim.Skills != null) _skills = Add("Connaissances (K)", "Ce que le chantier sait faire, et ce qu'il peut essayer", ToggleSkills);
 
@@ -147,7 +147,7 @@ public partial class SiteTools : CanvasLayer
         if (_main.Cutaway != null) _views[(int)view].SetPressedNoSignal(true);
         if (_open != null)
         {
-            _open.Visible = view != SiteView.Inside;
+            _open.Visible = view == SiteView.Outside || _main.Cutaway is CutawayView { View: SiteView.Cutaway };
             _open.Text = _main.Opened ? "Refermer la pyramide (C)" : "Ouvrir la pyramide (C)";
         }
         _legend.Visible = _main.Opened && view != SiteView.Inside && _main.Sim.Plan.Stages.Count > 1;
@@ -158,23 +158,11 @@ public partial class SiteTools : CanvasLayer
 
     private void ShowRoom()
     {
-        int r = _main.Cutaway is { Mix: > 0.5f } cut ? cut.Interior.SelectedRoom : -1;
+        int r = _main.Cutaway is { Mix: > 0.5f } cut ? cut.SelectedRoom : -1;
         _room.Visible = r >= 0;
         if (r < 0) return;
-        var sim = _main.Sim;
-        var def = sim.Config.Monument.Substructure!;
-        bool ramp = r == def.Rooms.Count;
-        _roomTitle.Text = ramp ? def.Entrance.Name : def.Rooms[r].Name;
-        _roomText.Text = ramp ? def.Entrance.Text : def.Rooms[r].Text;
-        var (dug, adorned) = sim.RoomState(r);
-        bool fine = !ramp && def.Rooms[r].Adorned;
-        _roomDug.Value = fine ? (dug + adorned) / 2 : dug;
-        string id = ramp ? "" : def.Rooms[r].Requires;
-        int k = id.Length > 0 && sim.Skills != null ? sim.Skills.Catalogue.IndexOf(id) : -1;
-        _roomState.Text = dug < 1 ? $"Creusement : {dug * 100:F0} % de la roche enlevée."
-            : k >= 0 && !sim.Skills!.Has(k) ? $"Creusée. Pour la parer, le chantier doit d'abord maîtriser : {sim.Skills.Catalogue.Skills[k].Name}."
-            : !fine ? "Creusée ; ce passage reste en roche nue."
-            : adorned < 1 ? $"Creusée. Décor posé à {adorned * 100:F0} %." : "Creusée et parée.";
+        var card = _main.Cutaway!.Card(r);
+        (_roomTitle.Text, _roomText.Text, _roomDug.Value, _roomState.Text) = (card.Title, card.Text, card.Progress, card.State);
     }
 
     private void Announce(SkillState skills, SkillNews news)

@@ -97,7 +97,7 @@ public partial class WorkerRenderer : Node
         var (ground, z) = Interpolated(i, alpha);
         int dir = _dir[i];
         var p = (_image[i].clip == _pull ? PullShoulder : StandShoulder)[dir > 4 ? 8 - dir : dir];
-        return ground + new Vector2(Clip.Mirrored(dir) ? -p.X : p.X, p.Y - z * LayerPx);
+        return ground + new Vector2(Clip.Mirrored(dir) ? -p.X : p.X, p.Y) * Iso.Figure - new Vector2(0, z * LayerPx);
     }
 
     /// <summary>Animation, cadence (images par seconde) et direction imposée (-1 = garder celle de la marche).</summary>
@@ -146,10 +146,10 @@ public partial class WorkerRenderer : Node
     {
         _time += (float)delta * Math.Min(gameSpeed, 3);
         _frameIndex++;
-        bool farView = zoom < 0.35f;
+        bool farView = zoom * Iso.Figure < (Iso.Figure < 1f ? 0.12f : 0.35f);
         int visible = 0, animated = 0;
         var w = _workers;
-        var cull = visibleWorldRect.Grow(96);
+        var cull = visibleWorldRect.Grow(96 * Math.Max(1f, Iso.Figure));
         int level = Underground ? Grid.Underground : Grid.Surface;
         if (gameSpeed > 0) Crowd.Update((float)delta * (pace ?? gameSpeed), level);
 

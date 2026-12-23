@@ -26,7 +26,7 @@ public sealed partial class Simulation
     {
         if (!ByWeight) return Sledges.CrewSize;
         float heaviest = 0f;
-        foreach (var m in Config.Monument.Materials.Values) heaviest = MathF.Max(heaviest, m.WeightMax);
+        foreach (var m in Config.Monument.Materials.Values) heaviest = MathF.Max(heaviest, m.WeightMax / m.Helpers); // les pierres hors norme reçoivent du renfort
         return Math.Min(Sledges.CrewSize, Hauling.TeamSize(heaviest, ClimbsRamp(s) ? RampSlope : 0f, WetTrack));
     }
 
@@ -60,7 +60,8 @@ public sealed partial class Simulation
     {
         var tech = Config.Monument.Techniques;
         float climb = uphill ? tech.UphillFactor * Boost("montee") : 1f;
-        if (ByWeight) return climb * Hauling.Pace(Sledges.CrewCount(s), Blocks.WeightTons[b], uphill ? RampSlope : 0f, WetTrack);
-        return climb * Boost("traineau") * MathF.Min(1f, Sledges.CrewSize * tech.TonsPerHauler / MathF.Max(0.1f, Blocks.WeightTons[b]));
+        float helpers = Plan.Material(Blocks.Material[b]).Helpers;
+        if (ByWeight) return climb * Hauling.Pace((int)(Sledges.CrewCount(s) * helpers), Blocks.WeightTons[b], uphill ? RampSlope : 0f, WetTrack);
+        return climb * Boost("traineau") * MathF.Min(1f, Sledges.CrewSize * tech.TonsPerHauler * helpers / MathF.Max(0.1f, Blocks.WeightTons[b]));
     }
 }

@@ -358,7 +358,7 @@ public class SimulationTests
     public void Les_grandes_equipes_a_l_echelle_reelle_ne_se_superposent_pas()
     {
         var plan = TestData.Djeser;
-        plan.BlockMeters = 5.007f;
+        plan.BlockMetersOwn = 5.007f;
         plan.Techniques.TeamsByWeight = true;
         plan.Techniques.SledgeCrew = 26;
         var sim = new Simulation(new SimConfig { Monument = plan, Seed = 7, Workers = 800, HaulerShare = 0.6f, DiggerShare = 0.03f, QuarrymanShare = 0.1f, MasonShare = 0.08f, RampBuilderShare = 0.14f });
@@ -389,7 +389,7 @@ public class SimulationTests
     public void A_l_echelle_reelle_la_vitesse_1_est_le_temps_reel()
     {
         var plan = TestData.Djeser;
-        plan.BlockMeters = 5.007f;
+        plan.BlockMetersOwn = 5.007f;
         var sim = new Simulation(new SimConfig { Monument = plan, Seed = 7 });
         for (int image = 0; image < 60 * 60; image++) sim.Advance(1 / 60.0);
         Assert.InRange(sim.SiteSeconds, 58, 62);                                    // une minute devant l'écran, une minute de chantier

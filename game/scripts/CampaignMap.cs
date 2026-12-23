@@ -327,7 +327,7 @@ public partial class CampaignMap : Node2D
 
     public void Launch(string monument, bool restart = false)
     {
-        if (!CampaignSession.IsPlayable(monument) || Progress.StateOf(monument) == MonumentState.Locked) return;
+        if (!CampaignSession.IsPlayable(monument)) return;
         if (restart) CampaignSession.ShelveSite(monument);
         CampaignSession.OpenSite(GetTree(), monument);
     }

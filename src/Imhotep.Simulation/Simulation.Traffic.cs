@@ -94,6 +94,7 @@ public sealed partial class Simulation
         switch (from)
         {
             case Place.High:
+                DescendWrap(s, legs);
                 To(Site.EntryCenterX + 0.8f, down);
                 To(Site.EntryCenterX - 1.2f, down);
                 break;
@@ -138,6 +139,7 @@ public sealed partial class Simulation
             case Place.High:
                 To(Site.EntryCenterX - 0.4f, up + 1.6f);
                 To(Site.EntryCenterX + 0.8f, up);
+                ClimbWrap(s, legs);
                 To(tx, ty);
                 break;
             case Place.Yard:
@@ -160,6 +162,7 @@ public sealed partial class Simulation
             case Place.Quay:
                 if (west) { To(WestGate, RoadRow); To(EastGate, RoadRow); }
                 if (from != Place.Park) To(EastGate + 2f, roadEast);
+                else if (roadEast > Plan.TileY0 + Plan.TileD) To(Plan.TileX0 - 2f, roadEast); // sans couper l'angle du monument
                 To(q.X0 - 1f, roadEast);
                 To(q.X0 - 0.6f, q.Y1 + 0.2f);
                 To(QuayLane, q.Y1 + 0.2f);
@@ -203,7 +206,7 @@ public sealed partial class Simulation
             if (slot < 0) // entrepôt plein : la livraison repart du stationnement
             {
                 sl.State[s] = SledgeState.ToDrop;
-                Drive(s, Berth.x, Berth.y);
+                Drive(s, Berth(s).X, Berth(s).Y);
                 continue;
             }
             Site.YardSlotBlock[slot] = b;

@@ -29,8 +29,10 @@ public sealed partial class Simulation
     /// <summary>Longueur de la corde tendue de l'attelage s, du milieu du traîneau aux haleurs de tête, en tuiles.</summary>
     public float RopeLength(int s) => ShortRope + RowGap * (CrewRows(s) - 1);
     private const float LaneShift = 0.5f;        // chaque sens roule de son côté de la piste
+    /// <summary>Corde du plus grand attelage : c'est elle qui fixe la place à prévoir.</summary>
+    private float LongestRope => ShortRope + RowGap * ((Sledges.CrewSize + 1) / 2 - 1);
     private const float TurnRate = 5f;           // radians par seconde
-    private const float Patience = 2.5f, LastResort = 9f, ForcedTime = 2.5f; // secondes d'attente avant de contourner, puis de forcer
+    private const float Patience = 2.5f, LastResort = 9f, ForcedTime = 2.5f, ReplanEvery = 20f, DitherLimit = 3f; // secondes d'attente avant de contourner, puis de forcer
     private static readonly float[] Detours = { 0f, 0.45f, -0.45f, 0.9f, -0.9f, 1.4f, -1.4f, 2f, -2f };
 
     /// <summary>Fait avancer un attelage sur son itinéraire ; true quand il est arrivé.</summary>
@@ -79,15 +81,17 @@ public sealed partial class Simulation
             }
             bool last = sl.LegPos[s] == sl.Legs[s].Count - 2;
             if (last && Distance(sl.X[s], sl.Y[s], leg.X, leg.Y) < 0.4f) { sl.LegPos[s] += 2; return true; } // déjà sur place
-            if (Distance(lx, ly, leg.X, leg.Y) < 0.3f || !last && Distance(sl.X[s], sl.Y[s], leg.X, leg.Y) < 0.6f) { sl.LegPos[s]++; continue; }
+            if (Distance(lx, ly, leg.X, leg.Y) < 0.3f || !last && Distance(sl.X[s], sl.Y[s], leg.X, leg.Y) < 0.6f * Body) { sl.LegPos[s]++; continue; }
             gx = leg.X; gy = leg.Y;
             // Sur la rampe, chacun reste dans sa voie.
-            if (onRamp) gx = lx + Math.Clamp(gx - lx, -0.8f, 0.8f);
+            if (onRamp && !OnWrapWay(lx, ly)) gx = lx + Math.Clamp(gx - lx, -0.8f, 0.8f);
             break;
         }
 
         sl.Blocker[s] = -1;
-        if (sl.Block[s] >= 0 && sl.Job[s] == SledgeJob.ToSite && BerthTaken(s)) return false;
+        bool rescued = Rescued(s, dt);
+        if (!rescued && Plan.Wrap != null && !MayCross(s, dt)) return false;
+        if (!rescued && sl.Block[s] >= 0 && sl.Job[s] == SledgeJob.ToSite && sl.State[s] == SledgeState.ToDrop && BerthTaken(s)) return false;
 
         float dx = gx - sl.LeadX[s], dy = gy - sl.LeadY[s], dist = MathF.Sqrt(dx * dx + dy * dy);
         if (dist < 0.02f)
@@ -97,12 +101,23 @@ public sealed partial class Simulation
         }
         dx /= dist; dy /= dist;
         step = MathF.Min(step, dist);
+        if (rescued) { Advance(s, dx, dy, step, dt); return false; }
 
         if (sl.Forcing[s] > 0f) sl.Forcing[s] -= dt;
+        if (sl.Replan[s] > 0f) sl.Replan[s] -= dt;
         bool forced = sl.Forcing[s] > 0f;
         int ahead = -1;
         foreach (float angle in Detours)
         {
+            // Au bord du vide, inutile de chercher à tâtons : on reprend son chemin depuis l'endroit où l'on est.
+            if (angle != 0f && ahead < 0 && high && Plan.Wrap != null && sl.Waited[s] > Patience && sl.Replan[s] <= 0f && !pullIn && !Site.InElevatedZone(sl.Legs[s][^1].X, sl.Legs[s][^1].Y))
+            {
+                // Pas plus d'une fois de temps en temps : sinon la patience retombe sans cesse et l'interblocage n'est jamais reconnu.
+                sl.Replan[s] = ReplanEvery;
+                var goal = sl.Legs[s][^1];
+                Drive(s, goal.X, goal.Y);
+                return false;
+            }
             // On ne contourne un attelage qu'après avoir laissé le temps à la file d'avancer ; l'obstacle fixe, lui, n'attend pas.
             float ca = MathF.Cos(angle), sa = MathF.Sin(angle);
             float vx = dx * ca - dy * sa, vy = dx * sa + dy * ca;
@@ -113,21 +128,59 @@ public sealed partial class Simulation
                 Advance(s, vx, vy, step, dt);
                 // La voie est libre : la patience revient. Pendant un contournement, elle continue de s'user, moins vite.
                 sl.Waited[s] = angle == 0f ? MathF.Max(0f, sl.Waited[s] - dt * 2f) : sl.Waited[s] + dt * 0.5f;
-                if (pullIn && sl.Waited[s] > 4f) { sl.LegPos[s]++; sl.Waited[s] = 0f; return true; } // tout près : inutile de tourner autour du but
+                // Deux attelages face à face peuvent avancer et reculer d'un cheveu sans fin : bouger sans progresser use une autre patience.
+                if (Distance(sl.LeadX[s], sl.LeadY[s], sl.MarkX[s], sl.MarkY[s]) > 0.3f) { sl.MarkX[s] = sl.LeadX[s]; sl.MarkY[s] = sl.LeadY[s]; sl.Dither[s] = 0f; }
+                else if (angle != 0f && (sl.Dither[s] += dt) > (Plan.Wrap != null && high ? 5f : 1f) * DitherLimit) { sl.Dither[s] = 0f; sl.Waited[s] = 0f; sl.Forcing[s] = ForcedTime; }
+                if (pullIn && angle != 0f && sl.Waited[s] > 4f) { sl.LegPos[s]++; sl.Waited[s] = 0f; return true; } // tout près : inutile de tourner autour du but
                 if (angle != 0f && sl.Waited[s] > LastResort) { sl.Waited[s] = 0f; sl.Forcing[s] = ForcedTime; }
                 return false;
             }
             // Seul un attelage à l'arrêt se contourne ; derrière un attelage en route, on attend son tour.
-            if (hurdle == Obstacle.Team && (onRamp || sl.Waited[s] < Patience || sl.HasRoute(who) && !high)) break;
+            if (hurdle == Obstacle.Team && (onRamp || sl.Waited[s] < Patience || sl.HasRoute(who) && (!high || sl.HeadX[s] * sl.HeadX[who] + sl.HeadY[s] * sl.HeadY[who] > 0.3f))) break;
             if (pullIn && hurdle == Obstacle.Ground) break; // au bord de l'assise : on s'arrête là, le bloc finit au levier
         }
         sl.Waited[s] += dt;
         sl.Blocker[s] = ahead;
         if (pullIn && (sl.Waited[s] > 1f && Hurdle(s, dx, dy, step, true, out _) == Obstacle.Ground || sl.Waited[s] > 4f)) { sl.LegPos[s]++; sl.Waited[s] = 0f; return true; }
         // On attend son tour aussi longtemps qu'il faut ; seuls des attelages qui s'attendent en rond finissent par se frôler.
+        // Dans la file du poste de déchargement, on ne force jamais : c'est à celui qui repart de se dégager.
+        if (Plan.Wrap != null && ahead >= 0 && high && sl.Waited[s] < HeldLimit) return false;
         if (sl.Waited[s] > Patience && (Interlocked(s) || sl.Waited[s] > LastResort && (ahead < 0 || sl.State[ahead] == SledgeState.Idle))) { sl.Waited[s] = 0f; sl.Forcing[s] = ForcedTime; }
         return false;
     }
+
+    private const float RescueAfter = 300f, RescueTime = 12f;
+    private int _lastPlaced = -1;
+    private float _quiet;
+
+    /// <summary>Secondes écoulées depuis la dernière pierre posée.</summary>
+    private void WatchProgress(float dt)
+    {
+        if (Blocks.PlacedCount != _lastPlaced) { _lastPlaced = Blocks.PlacedCount; _quiet = 0f; }
+        else _quiet += dt;
+    }
+
+    /// <summary>
+    /// Filet de sécurité : si plus rien ne se pose et qu'un attelage piétine depuis cinq minutes, il reprend son chemin à pied,
+    /// droit vers sa prochaine étape, sans céder à personne. Un seul à la fois, le plus haut d'abord : c'est lui qui bouche la file.
+    /// </summary>
+    private bool Rescued(int s, float dt)
+    {
+        var sl = Sledges;
+        if (sl.Rescue[s] > 0f) { sl.Rescue[s] -= dt; return true; }
+        if (Distance(sl.LeadX[s], sl.LeadY[s], sl.StillX[s], sl.StillY[s]) > 0.6f) { sl.StillX[s] = sl.LeadX[s]; sl.StillY[s] = sl.LeadY[s]; sl.Still[s] = 0f; }
+        else sl.Still[s] += dt;
+        if (_quiet < RescueAfter || sl.Still[s] < RescueAfter) return false;
+        for (int o = 0; o < sl.Count; o++)
+            if (o != s && sl.HasRoute(o) && (sl.Rescue[o] > 0f || sl.Still[o] >= RescueAfter && (sl.Z[o] > sl.Z[s] || sl.Z[o] == sl.Z[s] && o < s))) return false;
+        sl.Rescue[s] = RescueTime;
+        sl.Still[s] = 0f;
+        Rescues++;
+        return true;
+    }
+
+    /// <summary>Nombre de fois où le filet de sécurité a servi : il doit rester à zéro sur un chantier normal.</summary>
+    internal int Rescues { get; private set; }
 
     /// <summary>L'attelage s attend-il quelqu'un qui, de proche en proche, l'attend lui-même ?</summary>
     private bool Interlocked(int s)
@@ -160,26 +213,40 @@ public sealed partial class Simulation
     /// Poste de déchargement, en haut de la rampe : l'assise est trop étroite pour qu'un attelage y tourne. Le traîneau
     /// s'arrête là, les maçons prennent le bloc et le poussent jusqu'à sa place.
     /// </summary>
-    private (float x, float y) Berth => (Site.PlatformEdgeX() - 1.3f, Site.BandCenterY + Site.LaneOffset);
+    private BerthSpot Berth(int s) => SpotFor(Sledges.Block[s]);
 
     /// <summary>Un seul attelage au poste : le suivant attend juste derrière, sans gêner la manœuvre.</summary>
     private bool BerthTaken(int s)
     {
         var sl = Sledges;
-        var (bx, by) = Berth;
-        float hold = bx + RopeLength(s) - 2.9f; // corde courte, grands personnages : 1,75 tuile avant le poste
-        if (sl.LeadX[s] < hold || sl.LeadX[s] > hold + 0.55f || MathF.Abs(sl.LeadY[s] - by) > 0.4f) return false;
+        if (!Site.InElevatedZone(sl.LeadX[s], sl.LeadY[s])) return false;
+        var spot = Berth(s);
+        if (!spot.Shared) return false;
+        var (along, right) = spot.Local(sl.LeadX[s], sl.LeadY[s]);
+        float hold = RopeLength(s) - 2.9f; // corde courte, grands personnages : 1,75 tuile avant le poste
+        // Sur la rampe enveloppante, l'approche peut commencer après un virage : on s'y arrête où l'on est.
+        float until = spot.Column < 0 ? hold + 0.55f : -1.2f * Body;
+        if (along < hold || along > until || MathF.Abs(right) > 0.4f) return false;
         for (int o = 0; o < sl.Count; o++)
-            if (o != s && sl.CrewCount(o) > 0 && Site.InElevatedZone(sl.X[o], sl.Y[o])
-                && (sl.X[o] > bx - 0.7f || sl.Block[o] >= 0 && sl.LeadX[o] > hold + 0.55f && sl.LeadX[o] > sl.LeadX[s])) return true;
+        {
+            if (o == s || sl.CrewCount(o) == 0 || !Site.InElevatedZone(sl.X[o], sl.Y[o])) continue;
+            var (oa, or) = spot.Local(sl.X[o], sl.Y[o]);
+            // L'autre côté de la pyramide ne compte pas.
+            if (spot.Column >= 0 && (oa > 3f || MathF.Abs(or) > 1.3f || MathF.Abs(sl.Z[o] - sl.Z[s]) > 2f)) continue;
+            float lead = spot.Local(sl.LeadX[o], sl.LeadY[o]).along;
+            if (oa > -0.7f || sl.Block[o] >= 0 && lead > hold + 0.55f && lead > along) return true;
+        }
         return false;
     }
 
     private bool OnRampWay(float x, float y)
     {
         var c = Site.CorridorTiles;
-        return x >= c.X0 && x < MathF.Max(c.X1 + 1, Site.PlatformEdgeX() - 0.8f) && y >= c.Y0 && y < c.Y1 + 1;
+        return OnWrapWay(x, y) || x >= c.X0 && x < MathF.Max(c.X1 + 1, Site.PlatformEdgeX() - 0.8f) && y >= c.Y0 && y < c.Y1 + 1;
     }
+
+    /// <summary>Attelage chargé en route vers l'assise.</summary>
+    private bool GoesUp(int s) => Sledges.Block[s] >= 0 && Sledges.State[s] == SledgeState.ToDrop && Sledges.Job[s] == SledgeJob.ToSite;
 
     private enum Obstacle { None, Team, Ground }
 
@@ -189,25 +256,41 @@ public sealed partial class Simulation
         who = -1;
         var sl = Sledges;
         float lx = sl.LeadX[s], ly = sl.LeadY[s], nx = lx + vx * step, ny = ly + vy * step;
-        float px = lx + vx * 0.3f, py = ly + vy * 0.3f;
+        float look = MathF.Max(0.3f * Body, step), px = lx + vx * look, py = ly + vy * look;
         int cx = (int)MathF.Floor(px), cy = (int)MathF.Floor(py);
         if (!Grid.InBounds(cx, cy)) return Obstacle.Ground;
         bool high = Site.InElevatedZone(px, py);
         if (!high && !Grid.Walkable(cx, cy, Grid.Surface)) return Obstacle.Ground;
-        if (MathF.Abs(Site.SurfaceHeight(px, py) - Site.SurfaceHeight(lx, ly)) > 1.2f || InOldCore(px, py) && !InOldCore(lx, ly)) return Obstacle.Ground;
+        if (MathF.Abs(Site.SurfaceHeight(px, py) - Site.SurfaceHeight(lx, ly)) > 1.2f || InOldCore(px, py) && !InOldCore(lx, ly) || high && OverEdge(px, py) && !OverEdge(lx, ly)) return Obstacle.Ground;
         if (Nearing(lx, ly, nx, ny, sl.X[s], sl.Y[s], OwnSledge)) return Obstacle.Ground;
 
         var (tx, ty) = Towed(s, sl.X[s], sl.Y[s], nx, ny);
         for (int o = 0; o < sl.Count; o++)
         {
-            if (o == s || ignoreTeams && (sl.Waited[o] > 0f || !sl.HasRoute(o))) continue; // en force, on ne frôle que des attelages arrêtés
+            if (o == s) continue;
+            bool together = sl.Pass[s] is Passage.In or Passage.Out && sl.Pass[s] == sl.Pass[o]; // même sens sur l'assise
+            bool file = Plan.Wrap != null && GoesUp(s) == GoesUp(o) && (together || OnRampWay(lx, ly));
+            if (!file && ignoreTeams && (sl.Waited[o] > 0f || !sl.HasRoute(o))) continue; // en force, on ne frôle que des attelages arrêtés
             if (MathF.Abs(sl.X[o] - sl.X[s]) > 4f || MathF.Abs(sl.Y[o] - sl.Y[s]) > 4f || MathF.Abs(sl.Z[o] - sl.Z[s]) > 2.5f) continue;
             // Sur la rampe, on se croise en tenant chacun sa voie.
-            if (sl.HeadX[s] * sl.HeadX[o] < 0f && MathF.Abs(ly - sl.LeadY[o]) > 0.6f && MathF.Abs(ly - sl.Y[o]) > 0.6f && OnRampWay(lx, ly) && OnRampWay(sl.LeadX[o], sl.LeadY[o])) continue;
+            if (sl.HeadX[s] * sl.HeadX[o] + sl.HeadY[s] * sl.HeadY[o] < 0f
+                && MathF.Abs((ly - sl.LeadY[o]) * sl.HeadX[s] - (lx - sl.LeadX[o]) * sl.HeadY[s]) > 0.6f
+                && MathF.Abs((ly - sl.Y[o]) * sl.HeadX[s] - (lx - sl.X[o]) * sl.HeadY[s]) > 0.6f
+                && OnRampWay(lx, ly) && OnRampWay(sl.LeadX[o], sl.LeadY[o])) continue;
             // Même sens et derrière nous : c'est à lui d'attendre.
             float headings = sl.HeadX[s] * sl.HeadX[o] + sl.HeadY[s] * sl.HeadY[o];
             // Comparés le long de leur direction commune, pour que l'un des deux exactement cède le passage.
             float ahead = (sl.X[o] + sl.LeadX[o] - sl.X[s] - lx) * (sl.HeadX[s] + sl.HeadX[o]) + (sl.Y[o] + sl.LeadY[o] - sl.Y[s] - ly) * (sl.HeadY[s] + sl.HeadY[o]);
+            // Sur la rampe enroulée et celle qui y mène, une file par sens : on ne remonte jamais le long de l'équipe qui précède.
+            if (file && (together || OnRampWay(sl.X[o], sl.Y[o]) || OnRampWay(sl.LeadX[o], sl.LeadY[o])))
+            {
+                float higher = (sl.Z[o] - sl.Z[s]) * (GoesUp(s) ? 1f : -1f);
+                if (MathF.Abs(higher) < 1.2f) higher = ahead; // les rampes montent par paliers
+                if (higher < 0f || higher == 0f && o > s) continue;
+                if (SegmentGap((nx, ny), (nx, ny), (sl.X[o], sl.Y[o]), (sl.LeadX[o], sl.LeadY[o])) >= PassGap) continue;
+                who = o;
+                return Obstacle.Team;
+            }
             if (headings > 0.3f && ahead < 0f && sl.HasRoute(o)) continue;
             // Trop près de celui qui précède et qui avance : on le laisse reprendre ses distances.
             if (headings > 0.3f && sl.HasRoute(o) && sl.Waited[o] <= 0f && TooClose(lx, ly, o)) { who = o; return Obstacle.Team; }
@@ -300,12 +383,28 @@ public sealed partial class Simulation
     private void SwapEnds(int s)
     {
         var sl = Sledges;
-        float rope = RopeLength(s), side = Site.BandCenterY - Site.LaneOffset - sl.Y[s];
-        side = Math.Clamp(side, -0.87f * rope, 0.87f * rope);
-        sl.LeadX[s] = sl.X[s] - MathF.Sqrt(rope * rope - side * side);
-        sl.LeadY[s] = sl.Y[s] + side;
-        sl.HeadX[s] = -1f; sl.HeadY[s] = 0f;
-        sl.DirX[s] = -1f; sl.DirY[s] = 0f;
+        var spot = Berth(s);
+        float rope = RopeLength(s), ux = spot.Ux, uy = spot.Uy;
+        float lanes = 2f * (spot.Column >= 0 ? Plan.Wrap!.LaneOffset : spot.Shared ? Site.LaneOffset : WideSwap / 2f);
+        // Écart vers la voie descendante, à gauche quand on monte.
+        float side = Math.Clamp(lanes + spot.Local(sl.X[s], sl.Y[s]).right, -0.87f * rope, 0.87f * rope);
+        // Contre la butte de roche, on cherche de quel côté l'équipe tient, corde tendue.
+        if (!spot.Shared)
+        {
+            bool Clear(float to)
+            {
+                float along = MathF.Sqrt(rope * rope - to * to);
+                for (float t = 0.25f; t <= 1f; t += 0.25f)
+                    if (InOldCore(sl.X[s] + (uy * to - ux * along) * t, sl.Y[s] - (ux * to + uy * along) * t)) return false;
+                return true;
+            }
+            foreach (float to in new[] { side, 0f, -side, 0.87f * rope, -0.87f * rope, rope, -rope }) if (Clear(to)) { side = to; break; }
+        }
+        float back = MathF.Sqrt(rope * rope - side * side);
+        sl.LeadX[s] = sl.X[s] - ux * back + uy * side;
+        sl.LeadY[s] = sl.Y[s] - uy * back - ux * side;
+        sl.HeadX[s] = -ux; sl.HeadY[s] = -uy;
+        sl.DirX[s] = -ux; sl.DirY[s] = -uy;
         for (int k = 0; k + 1 < sl.CrewSize; k += 2) // chacun garde son côté, sans croiser son voisin
         {
             int left = sl.CrewOf(s, k);
@@ -321,7 +420,7 @@ public sealed partial class Simulation
         {
             int i = Sledges.CrewOf(s, k);
             if (i < 0 || Workers.State[i] != WorkerState.InTeam) continue;
-            var (fx, fy) = CrewSpot(s, k);
+            var (fx, fy) = OutOfCore(Sledges.X[s], Sledges.Y[s], CrewSpot(s, k)); // au bord de la roche, on se serre
             if (Distance(Workers.X[i], Workers.Y[i], fx, fy) > 0.7f * Body) return false;
         }
         return true;
@@ -337,7 +436,7 @@ public sealed partial class Simulation
         float t = Math.Clamp((ax * bx + ay * by) / length, 0f, 1f);
         if (Distance(x + bx * t, y + by * t, sl.X[s], sl.Y[s]) >= room - margin / 2f) return (fx, fy);
         // En haut de la rampe, on passe du côté de la voie descendante : l'autre bord est au maçon.
-        if (Site.InElevatedZone(sl.X[s], sl.Y[s])) return (sl.X[s] - margin, sl.Y[s] - room - margin);
+        if (Site.InElevatedZone(sl.X[s], sl.Y[s])) return (sl.X[s] + sl.DirX[s] * margin - sl.DirY[s] * (room + margin), sl.Y[s] + sl.DirY[s] * margin + sl.DirX[s] * (room + margin));
         float side = MathF.CopySign(room + margin, ax * sl.DirY[s] - ay * sl.DirX[s]);
         return (sl.X[s] - sl.DirY[s] * side - sl.DirX[s] * margin, sl.Y[s] + sl.DirX[s] * side - sl.DirY[s] * margin);
     }
