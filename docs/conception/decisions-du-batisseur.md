@@ -246,3 +246,7 @@ Adoucir, garder, ou étayer puis garder : règles, sources et mesures dans [rhom
 ## Les demandes du roi, à la pyramide rouge
 
 Prêter des hommes à un autre ouvrage, ou bâtir le temple en pierre ou en brique : règles, sources et mesures dans [pyramide_rouge.md](pyramide_rouge.md). Réglages : `demandes` dans le JSON du monument.
+
+## La visée des arêtes, à Khéphren
+
+Reprendre l'assise, tourner les faces en montant, ou laisser faire : règles, sources et mesures dans [khephren.md](khephren.md). Réglages : `aretes` dans le JSON du monument.

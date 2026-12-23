@@ -17,6 +17,8 @@ public sealed class GroundworkDef
     [JsonPropertyName("secondes_de_nivellement")] public float LevelSeconds { get; set; } = 240f;
     /// <summary>Dallage posé sur la roche nivelée, au pourtour ; null = les blocs reposent sur la roche.</summary>
     [JsonPropertyName("socle"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public PavementDef? Pavement { get; set; }
+    /// <summary>Paroi laissée par le nivellement d'un plateau en pente, au nord et à l'ouest de la base ; null = terrain déjà presque plat.</summary>
+    [JsonPropertyName("entaille"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public TerraceDef? Terrace { get; set; }
     /// <summary>Puits secondaires creusés avant un agrandissement, qui les recouvre ; null = aucun.</summary>
     [JsonPropertyName("puits"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SideShaftsDef? Shafts { get; set; }
 
@@ -28,6 +30,12 @@ public sealed class GroundworkDef
         [JsonPropertyName("secondes_par_case")] public float Seconds { get; set; } = 600f;
         /// <summary>Ce travail, dit au joueur.</summary>
         [JsonPropertyName("travail")] public string Work { get; set; } = "Le socle de calcaire fin se pose sur la roche nivelée";
+    }
+
+    public sealed class TerraceDef
+    {
+        /// <summary>Distance entre la base et la paroi, en tuiles.</summary>
+        [JsonPropertyName("recul")] public int Gap { get; set; } = 3;
     }
 
     public sealed class SideShaftsDef
@@ -47,6 +55,7 @@ public sealed class GroundworkDef
     {
         if (Margin < 0 || Baskets is < 1 or > 200 || BasketSeconds <= 0 || LevelSeconds <= 0) e.Add("« terrain » : marge positive ou nulle, 1 à 200 paniers par case, durées positives.");
         if (Pavement is { } s && (s.Width < 1 || s.Seconds <= 0)) e.Add("« terrain.socle » : largeur d'au moins un bloc et durée positive.");
+        if (Terrace is { Gap: < 3 or > 8 }) e.Add("« terrain.entaille » : entre 3 et 8 tuiles de la base, pour laisser le puits et les hommes au pied.");
         if (Shafts is not { } p) return;
         int stages = (def.Projects?.Count ?? 0) + 1;
         if (p.Count is < 1 or > 40 || p.Baskets is < 1 or > 200 || p.Length <= 0) e.Add("« terrain.puits » : 1 à 40 puits, 1 à 200 paniers chacun, longueur positive.");

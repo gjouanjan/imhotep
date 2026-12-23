@@ -46,6 +46,11 @@ public sealed record Judgement
     [JsonPropertyName("coudee"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Bent { get; init; }
     [JsonPropertyName("tassements"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int Settlings { get; init; }
 
+    /// <summary>De combien les arêtes se manquent au sommet, en centimètres ; null quand personne ne les visait.</summary>
+    [JsonPropertyName("aretes_cm"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? EdgeMiss { get; init; }
+    /// <summary>Écart au-delà duquel la pointe se voit tordue d'en bas.</summary>
+    public const int VisibleMiss = 8;
+
     /// <summary>Réponses aux demandes du roi : une ligne par demande, « nom|résultat|1 si le roi s'en réjouit ». Puis ce qu'il en dit.</summary>
     [JsonPropertyName("demandes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Demands { get; init; }
     [JsonPropertyName("parole"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? KingOnDemands { get; init; }
@@ -78,6 +83,7 @@ public sealed record Judgement
             Hidden = states.Count(f => f == FlawState.Silent), Wedged = states.Count(f => f == FlawState.Wedged), Opened = states.Count(f => f == FlawState.Opened),
             Height = sim.Config.Monument is { Faces: { CanBend: true } faces, Profile: { } profile } def ? (int)Math.Round(faces.HeightFor(def.Base.Width, faces.Bend) * profile.CourseMeters) : 0,
             Bent = sim.Config.Monument.Faces is { Bend: > 0 }, Settlings = sim.Settlings,
+            EdgeMiss = sim.HasEdges ? (int)Math.Round(sim.EdgeMiss) : null,
             Demands = asked.Count == 0 ? null : string.Join('\n', asked.Select(a => $"{a.Def.Name}|{a.Order.Result}|{(a.Order.Good ? 1 : 0)}")),
             KingOnDemands = asked.Count == 0 ? null : string.Join(' ', asked.Select(a => a.Order.King)),
         };
@@ -122,6 +128,7 @@ public sealed record Judgement
         string work = Opened > 0 ? $" On me montre {(Opened > 1 ? "des fissures" : "une fissure")} que l'on a dû reprendre en hâte." : Damaged > 0 && Damaged > Men / 10 ? " Je vois des pierres ébréchées." : Wedged > 0 ? " Mon scribe me dit que des cales tiennent quelques pierres." : Quality >= 0 ? " Les pierres sont droites." : "";
         if (Height > 0) work += Bent ? $" Ses faces changent de pente en chemin : on la reconnaîtra entre toutes. Mais je la voulais plus haute que {Height} mètres." : $" Une seule pente du sol au ciel, et {Height} mètres : aucun roi n'est monté si haut.";
         if (Settlings > 2) work += " On me dit aussi que le sol a gémi sous elle.";
+        if (EdgeMiss is { } miss) work += miss <= 3 ? " Les quatre arêtes se rejoignent en un seul point." : miss <= VisibleMiss ? " On me dit que les faces tournent d'un rien en montant : personne ne le verra d'en bas." : " Mais lève les yeux : près de la pointe, les arêtes se cherchent et ne se trouvent pas.";
         if (RockFalls > 0) work += " On me dit que la roche s'est abattue sur tes hommes.";
         if (Sketched > 0) work += Sketched > 1 ? $" Et {Sketched} salles n'ont que leur dessin rouge : où sont mes couleurs ?" : " Et une salle n'a que son dessin rouge : où sont mes couleurs ?";
         if (WallFaults.Length > 0) work += $" Je vois {WallFaults}.";
@@ -142,6 +149,7 @@ public sealed record Judgement
         if (Quality >= 0) yield return ("Qualité des pierres", $"{Quality} %" + (Damaged > 0 ? $", {Damaged} abîmée{S(Damaged)}" : ""), Damaged <= Men / 10);
         if (Height > 0) yield return ("Hauteur", $"{Height} m, {(Bent ? "deux pentes" : "une seule pente")}", true);
         if (Height > 0) yield return ("Tassements du sol", Settlings == 0 ? "aucun" : Settlings.ToString(), Settlings == 0);
+        if (EdgeMiss is { } miss) yield return ("Arêtes au sommet", miss <= 1 ? "elles se rejoignent" : $"à {miss} cm près", miss <= VisibleMiss);
         if (CountsHurt) yield return ("Blessés", Hurt == 0 ? "aucun" : $"{Hurt}, pour {Men} hommes", Hurt <= Men / 4);
         if (RockFalls >= 0) yield return ("Plafonds tombés", RockFalls == 0 ? "aucun" : RockFalls.ToString(), RockFalls == 0);
         if (RockFalls >= 0 || Sketched > 0) yield return ("Salles laissées en dessin", Sketched == 0 ? "aucune" : Sketched.ToString(), Sketched == 0);

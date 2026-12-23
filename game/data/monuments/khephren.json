@@ -1,0 +1,173 @@
+{
+  // Pyramide de Khéphren, à Gizeh : la plus raide des trois grandes, à côté de Khéops achevée. Mêmes clés que pyramide_rouge.json, plus
+  // « aretes » (la visée des quatre angles), « faces.unite » et « faces.recul_base », « pierres.soubassement » et « terrain.entaille ».
+  // Sources et choix : docs/conception/khephren.md.
+  "format": 1,
+  "id": "khephren",
+  "nom": "Pyramide de Khéphren",
+  "periode": "IVe dynastie, vers 2540 av. J.-C.",
+  "lieu": "Gizeh",
+  "architecte": "inconnu",
+  "contexte": "« Khéphren est grand ». Le fils de Khéops revient sur le plateau de son père. Sa pyramide est un peu plus petite, mais plus raide et posée plus haut : de loin, c'est elle qui semble dominer.",
+  "echelle": "Un bloc du jeu mesure 5 m de côté et 3,2 m de haut. Base de 43 blocs pour 215,3 m, 45 assises pour 143,5 m, pente de 53,1°.",
+  // Khéops est à 340 m à l'est et 360 m au nord : la carte lui laisse sa vraie place.
+  "largeur_carte": 192,
+  "profondeur_carte": 160,
+
+  // La plus haute date connue du règne est l'année du 13e recensement : 24 à 26 ans de règne. Début et fin du chantier : choix du jeu.
+  // « duree_simulee_s » est mesurée sur des chantiers complets.
+  "regne": { "premiere_annee": 2, "annees": 20, "duree_simulee_s": 400000,
+    "jugement": { "attendu": 22, "dernier_an": 26, "successeurs": [{ "nom": "Mykérinos", "ans": 28 }, { "nom": "Chepseskaf", "ans": 5 }], "sait": [
+      { "certitude": "atteste", "texte": "La plus haute date connue de Khéphren est l'année du 13e recensement, peinte au dos d'une pierre de mastaba à Gizeh." },
+      { "certitude": "discute", "texte": "On lui donne 24 à 26 ans de règne. Un roi mal connu, Bikhéris, a peut-être régné un peu avant Mykérinos : le jeu passe directement à celui-ci." },
+      { "certitude": "hypothese", "texte": "L'année promise au roi et l'année de sa mort sont des choix du jeu." }
+    ] } },
+
+  "forme": "lisse",
+  "base": { "largeur": 44, "profondeur": 44 },
+  "bloc_m": 5.007,
+
+  // La base réelle fait 43 blocs, un nombre impair : la face commence un demi-bloc en dedans. 43 quatre-vingt-dixièmes de bloc
+  // par assise donnent 53,1° et 45 assises ; W. M. F. Petrie mesurait 53°10'.
+  "faces": { "unite": 90, "recul_base": 45, "recul": 43 },
+
+  "effectifs": { "ouvriers": 900, "traineaux": 26, "haleurs": 560, "carriers": 84, "macons": 80, "remblayeurs": 116, "terrassiers": 16 },
+  "distance_nil": 50,
+
+  "equipes": { "au_repos": 1, "corde_et_fatigue": 4 },
+  "malfacons": { "chance": 0.08, "chance_fatigue": 0.6, "porte_sans_rien": [20, 12, 6], "porte_cale": [60, 28, 14] },
+  "crue": { "bateaux": 4, "bateaux_max": 8, "equipage": 40, "pierres_par_bateau": 72, "basses_eaux_par_mois": 5 },
+
+  "materiaux": {
+    "calcaire_local": {
+      "nom": "Calcaire de Gizeh", "origine": "carriere", "dimensions": "1 × 1 × 0,8 m",
+      "poids_min": 1.6, "poids_max": 2.8, "finition": false, "couleur": "#d8c49a"
+    },
+    "calcaire_tourah": {
+      "nom": "Calcaire fin de Tourah", "origine": "bateau", "dimensions": "1 × 1 × 0,7 m",
+      "poids_min": 1.8, "poids_max": 3.4, "finition": true, "couleur": "#f4ecd8"
+    },
+    "granit_assouan": {
+      "nom": "Granit rose d'Assouan", "origine": "bateau", "dimensions": "1,05 m de haut",
+      "poids_min": 4, "poids_max": 9, "finition": true, "renfort": 3, "couleur": "#c98a78", "teinte": "#dfb0a6"
+    }
+  },
+  // Le granit réel ne couvre qu'une ou deux assises d'un mètre : une seule assise du jeu, de 3,2 m, les remplace.
+  "pierres": { "coeur": "calcaire_local", "parement": "calcaire_tourah", "soubassement": { "materiau": "granit_assouan", "assises": 1 } },
+
+  // Aucune rampe n'est attestée jusqu'en haut. Choix du jeu : une rampe droite jusqu'à 76 m, puis le levier.
+  "rampe": {
+    "cote": "ouest", "largeur": 4, "pente": 3, "jusqu_a_assise": 24, "paniers_par_assise": 24, "gravats_par_bloc": 6,
+    "choix": { "pentes": [2, 3, 4], "largeurs": [2, 4, 6] }
+  },
+
+  "techniques": { "equipes_selon_poids": true, "equipage_traineau": 26, "tonnes_par_haleur": 1.0, "vitesse_en_montee": 0.55, "ravalement_h": 1.3, "bateau_periode_s": 4, "bateau_capacite": 24 },
+
+  // Le plateau penche. L'angle nord-ouest est taillé de dix mètres dans la roche, l'angle sud-est rehaussé de gros blocs : attesté.
+  // Le jeu montre la paroi du nord et de l'ouest ; durées supposées.
+  "terrain": {
+    "marge": 0, "paniers_par_case": 16, "secondes_par_panier": 60, "secondes_de_nivellement": 600,
+    "socle": { "largeur": 3, "secondes_par_case": 480, "travail": "De gros blocs rehaussent l'angle sud-est, jusqu'au niveau de la roche taillée" },
+    "entaille": { "recul": 4 }
+  },
+
+  // Petrie a mesuré que les faces tournent un peu en montant : 1'40" en moyenne, soit environ 5 cm au bout de chaque face. Le reste (écart
+  // par assise, contrôles, ordres et prix) est un réglage de jeu.
+  "aretes": {
+    "controles": [10, 19, 28, 37],
+    "derive_cm": [0.3, 1.1], "derive_fatigue": 1.5, "ecart_min_cm": 1.5, "savoir": "visee_aretes", "savoir_reste": 0.5,
+    "reprendre": [0.25, 240], "reprendre_cm": 3,
+    "tourner_cm": 0.8, "tourner_assises": 8, "tourner_pose": 2, "tourner_qualite": 0.92,
+    "delai_min": 60,
+    "sait": [
+      { "certitude": "atteste", "texte": "W. M. F. Petrie a mesuré la pyramide vers 1881 : ses faces tournent d'environ 1'40\" entre le bas et le haut. Au bout d'une face de la base, cela fait environ 5 cm." },
+      { "certitude": "hypothese", "texte": "Les bâtisseurs auraient vu leurs arêtes dévier, et les auraient fait tourner exprès pour les réunir à la pointe." },
+      { "certitude": "hypothese", "texte": "Les quatre contrôles, les écarts et les trois ordres sont inventés par le jeu." }
+    ]
+  },
+
+  "demandes": [
+    { "id": "statues", "nom": "Statues du roi", "assise": 14, "jours": 60, "defaut": 1,
+      "titre": "Une pierre du bout du monde",
+      "texte": "Khéphren veut son visage dans une pierre sombre aux reflets bleus. On ne la trouve que dans un désert, loin au sud, au-delà de la première cataracte. Il faudra des bras pour la tirer jusqu'au fleuve.",
+      "contremaitre": "C'est un voyage de plusieurs saisons, sans ombre et sans puits en chemin. Ceux qui rentreront sauront dresser n'importe quelle pierre.",
+      "ordres": [
+        { "nom": "Envoyer une grande expédition", "aide": "Vingt-trois statues pour le temple de la vallée. Beaucoup d'hommes manqueront longtemps.", "macons": 20, "haleurs": 140, "ans": 2, "lieu": "quai", "apprend": { "granit_poli": 0.6 },
+          "bilan": "vingt-trois, en pierre sombre", "bien": true, "roi": "Vingt-trois fois mon visage, et la lumière glisse de l'un à l'autre." },
+        { "nom": "Envoyer une petite expédition", "aide": "Quelques statues sombres ; les autres seront d'albâtre et de calcaire.", "macons": 8, "haleurs": 60, "ans": 2, "lieu": "quai", "apprend": { "granit_poli": 0.3 },
+          "bilan": "quelques-unes, en pierre sombre", "bien": true, "roi": "Mes statues ne sont pas toutes de la même pierre, mais toutes me ressemblent." },
+        { "nom": "Garder tous tes hommes", "aide": "Rien ne change ici. Le roi s'en souviendra.",
+          "bilan": "aucune expédition", "roi": "J'avais demandé mon visage dans la pierre sombre. Je ne vois que des socles vides." }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Dans le temple de la vallée, vingt-trois creux du sol portaient des statues du roi. Mariette en a retrouvé neuf en 1860, dont celle au faucon." },
+        { "certitude": "atteste", "texte": "La pierre sombre vient de Gebel el-Asr, dans le désert à l'ouest d'Abou Simbel." },
+        { "certitude": "hypothese", "texte": "Rien ne dit que des hommes de la pyramide y soient allés. Leur nombre, la durée et ton droit de refuser sont inventés." }
+      ] },
+    { "id": "temple", "nom": "Temple haut", "assise": -1, "jours": 45, "defaut": 0,
+      "titre": "Le temple au pied de la face est",
+      "texte": "La dernière pierre est posée. Khéphren veut un temple plus grand que ceux d'avant lui : une entrée, une cour bordée de statues, cinq niches, des magasins et un sanctuaire. Les mêmes maçons doivent aussi tailler le parement.",
+      "contremaitre": "Un grand temple, c'est deux ans de bras en moins sur le parement. Un petit, on le finira vite, mais tout le monde verra qu'il est petit.",
+      "ordres": [
+        { "nom": "Le grand temple", "aide": "Les cinq parties, en calcaire. Le monument n'est achevé qu'avec lui.", "macons": 30, "haleurs": 50, "ans": 2, "lieu": "temple",
+          "bilan": "cinq parties, en calcaire", "bien": true, "roi": "Et mon temple a cinq parties : ceux qui viendront après moi le copieront." },
+        { "nom": "Une simple chapelle", "aide": "Un sanctuaire et une cour. Vite bâtis.", "macons": 14, "haleurs": 24, "ans": 0.75, "lieu": "temple",
+          "bilan": "une chapelle et sa cour", "bien": true, "roi": "Mon temple est petit pour une si grande pyramide, mais on y apporte mon pain." },
+        { "nom": "Laisser ce soin à son fils", "aide": "Personne ne quitte le parement. Pas de temple à l'achèvement.",
+          "bilan": "laissé au successeur", "roi": "Où apportera-t-on mes offrandes ? Je ne vois pas de temple." }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Ce temple réunit le premier les cinq parties que l'on retrouve ensuite : entrée, cour, cinq niches à statues, magasins et sanctuaire." },
+        { "certitude": "hypothese", "texte": "La durée du travail, la chapelle et le choix laissé au joueur sont inventés. Le vrai temple avait aussi un revêtement de granit, que le jeu ne montre pas." }
+      ] }
+  ],
+
+  // Coupe nord-sud, en mètres : y vers le sud depuis le centre, z vers le haut depuis la base. Attesté : deux entrées au nord (l'une à 11,54 m
+  // du sol, l'autre au pied), la chambre de 14,15 m sur 5 m, une chambre annexe. Longueurs et profondeurs des couloirs arrondies pour le jeu.
+  // Les vrais couloirs passent une douzaine de mètres à l'est du centre.
+  "profil": {
+    "bloc_m": 5.007, "assise_m": 3.187, "sous_sol_m": 26,
+    "creusement": { "x": 0, "distance_nord": 2, "longueur": 11, "chambre_largeur": 4, "chambre_profondeur": 2, "secondes_par_case": 170, "avant_la_pierre": true, "nom": "la fosse de la chambre funéraire" },
+    "salles": [
+      { "id": "couloir_haut", "nom": "Descenderie haute", "genre": "couloir", "y0": -98.6, "z0": 11.5, "y1": -66, "z1": -4.4, "hauteur": 1.2,
+        "texte": "Son entrée s'ouvre à onze mètres et demi du sol. Les murs du haut sont doublés de granit rose. Belzoni l'a retrouvée en 1818." },
+      { "id": "couloir_plat", "nom": "Couloir horizontal", "genre": "couloir", "y0": -66, "z0": -4.4, "y1": -1.2, "z1": -4.4, "hauteur": 1.8, "dans_la_roche": true,
+        "texte": "Une herse de granit barrait ce couloir. Il court à plat, dans la roche, jusqu'à la chambre." },
+      { "id": "couloir_bas", "nom": "Descenderie basse", "genre": "couloir", "y0": -113, "z0": 0, "y1": -84, "z1": -12, "hauteur": 1.2, "dans_la_roche": true,
+        "texte": "Une seconde entrée, presque au ras du sol, au pied de la face nord. Pourquoi deux entrées ? Peut-être un changement de projet." },
+      { "id": "couloir_bas_plat", "nom": "Couloir de l'annexe", "genre": "couloir", "y0": -84, "z0": -12, "y1": -62, "z1": -12, "hauteur": 1.8, "dans_la_roche": true,
+        "texte": "Tout ce passage est taillé dans la roche. Il descend, court à plat, puis remonte." },
+      { "id": "annexe", "nom": "Chambre annexe", "genre": "chambre_chevrons", "y0": -75.4, "z0": -14.6, "y1": -72.2, "z1": -14.6, "hauteur": 2.6, "dans_la_roche": true,
+        "texte": "Une salle étroite, de la longueur de la chambre du roi de Khéops. Première chambre prévue, magasin ou cachette pour les statues : on ne sait pas." },
+      { "id": "remontee", "nom": "Couloir de jonction", "genre": "couloir", "y0": -62, "z0": -12, "y1": -44, "z1": -4.4, "hauteur": 1.2, "dans_la_roche": true,
+        "texte": "Les deux chemins se rejoignent ici : le couloir bas remonte vers le couloir horizontal." },
+      { "id": "chambre", "nom": "Chambre funéraire", "genre": "chambre_chevrons", "y0": -1.2, "z0": -4.4, "y1": 3.8, "z1": -4.4, "hauteur": 6.8,
+        "texte": "14,15 m d'est en ouest, 5 m du nord au sud. La fosse est creusée dans la roche ; seul le toit de grandes dalles inclinées est bâti. Le sarcophage de granit est à moitié enfoncé dans le sol." }
+    ]
+  },
+
+  // À l'est, le temple haut. La petite pyramide du sud, dont il ne reste presque rien, n'est pas montrée.
+  "annexes": [
+    { "genre": "temple_est", "x": 23, "y": 10, "largeur": 2, "profondeur": 2 }
+  ],
+
+  "phases": [
+    { "id": "terrain", "nom": "Tailler et niveler le plateau", "type": "terrain",
+      "description": "Le plateau penche vers le sud-est. On taille la roche à l'angle nord-ouest et on rehausse l'angle opposé, jusqu'à obtenir une base plane." },
+    { "id": "fosse", "nom": "La fosse de la chambre", "type": "souterrain",
+      "description": "La chambre funéraire est une fosse ouverte dans la roche. Il faut la creuser avant que la première assise ne la recouvre." },
+    { "id": "granit", "nom": "L'assise de granit rose", "type": "assises", "jusqu_a_assise": 0,
+      "description": "Le pied du parement est en granit d'Assouan. Le reste sera en calcaire blanc." },
+    { "id": "chambre", "nom": "Couvrir la chambre", "type": "assises", "jusqu_a_assise": 5, "exige": ["chevrons"],
+      "description": "De grandes dalles inclinées, appuyées l'une contre l'autre, ferment la chambre et renvoient le poids sur la roche." },
+    { "id": "coeur", "nom": "Quatre arêtes, un seul sommet", "type": "assises", "jusqu_a_assise": 23, "exige": ["rampe_gravats"],
+      "description": "La pente est la plus raide de Gizeh. À intervalles réguliers, on vise les quatre angles : ils doivent tous regarder le même point." },
+    { "id": "sommet", "nom": "Vers la pointe", "type": "assises", "jusqu_a_assise": 44, "exige": ["face_en_biais", "leviers"],
+      "description": "La rampe s'arrête à 76 m ; les dernières assises montent au levier, de gradin en gradin." },
+    { "id": "ravalement", "nom": "Le ravalement, du sommet vers la base", "type": "demontage_rampe",
+      "description": "Les maçons taillent le parement en descendant. Près de la pointe, une partie de cette peau blanche est encore en place aujourd'hui." },
+    { "id": "temple", "nom": "Le temple haut", "type": "temple",
+      "description": "La pyramide est lisse. Il ne manque que le temple où l'on nourrira le roi." },
+    { "id": "acheve", "nom": "Khéphren est grand", "type": "acheve", "description": "C'est le nom antique de la pyramide. Elle semble dominer Khéops, alors qu'elle est plus basse de trois mètres." }
+  ]
+}

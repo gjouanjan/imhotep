@@ -5,12 +5,12 @@ using Imhotep.Simulation.World;
 
 namespace Imhotep.Simulation;
 
-public enum SiteEventKind : byte { RampDesigned = 0, RopeBroken = 1, RampSlumped = 2, Exhausted = 3, FlawFound = 4, FlawOrdered = 5, FlawOpened = 6, SlopeOrdered = 7, Settled = 8, DemandAnswered = 9 }
+public enum SiteEventKind : byte { RampDesigned = 0, RopeBroken = 1, RampSlumped = 2, Exhausted = 3, FlawFound = 4, FlawOrdered = 5, FlawOpened = 6, SlopeOrdered = 7, Settled = 8, DemandAnswered = 9, EdgesOrdered = 10 }
 
 /// <summary>
 /// Ligne du registre du scribe. A et B dépendent du genre : bloc et blessés, assise et blessés, équipe et blessés ;
 /// pour une malfaçon ou un tassement, rang de l'assise puis gravité, ordre donné ou blessés ; pour la pente, assise et ordre ;
-/// pour une demande du roi, son rang et l'ordre donné.
+/// pour une demande du roi, son rang et l'ordre donné ; pour les arêtes, assise et ordre.
 /// </summary>
 public readonly record struct SiteEvent(SiteEventKind Kind, long Tick, int A, int B);
 
@@ -37,7 +37,7 @@ public sealed partial class Simulation
     public void LetPlayerDecide()
     {
         var m = Config.Monument;
-        if (PlayerDecides || m.Ramp.Choices == null && m.Flaws == null && m.Faces == null && !HasFlood && !HasDemands) return;
+        if (PlayerDecides || m.Ramp.Choices == null && m.Flaws == null && m.Faces == null && m.Edges == null && !HasFlood && !HasDemands) return;
         PlayerDecides = true;
         if (m.Ramp.Choices == null) return; // tracé fixé par le fichier : rien à dessiner
         for (int g = Site.RampStage; g < Plan.Stages.Count; g++)
@@ -163,6 +163,7 @@ public sealed partial class Simulation
         WriteFlaws(w);
         WriteFlood(w);
         WriteDemands(w);
+        WriteEdges(w);
     }
 
     internal void ReadDecisions(BinaryReader r, int version)
@@ -178,5 +179,6 @@ public sealed partial class Simulation
         if (version >= 9) ReadFlaws(r);
         if (version >= 11) ReadFlood(r);
         if (version >= 14) ReadDemands(r);
+        if (version >= 15) ReadEdges(r);
     }
 }

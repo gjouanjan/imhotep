@@ -207,6 +207,7 @@ public sealed partial class Simulation
             }
 
         PlanGroundwork();
+        CutTerrace();
         LayRoads();
         PlaceCamp();
 
@@ -321,6 +322,7 @@ public sealed partial class Simulation
             Site.OnPlaced(Blocks.BX[i], Blocks.BY[i], Blocks.Layer[i], Blocks.Course[i]);
         }
         SkipSlope();
+        SkipEdges();
         if (n > 0) SkipGroundwork(Blocks.Course[n - 1]);
         if (Site.CurrentStage != Site.RampStage) Site.SetRampStage(Site.CurrentStage);
         int h = Site.AllPlaced ? 0 : Plan.Courses[Site.CurrentCourse].Layer;
@@ -434,6 +436,7 @@ public sealed partial class Simulation
         UpdatePhyles(dt);
         UpdateFlaws();
         UpdateSlope();
+        UpdateEdges();
         UpdateDemands();
         Dispatch();
         float work = Vigorous(dt);

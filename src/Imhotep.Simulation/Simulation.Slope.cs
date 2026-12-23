@@ -28,7 +28,7 @@ public sealed partial class Simulation
     {
         var f = Faces!;
         int width = Config.Monument.Base.Width, all = f.CoursesFor(width, bend), blocks = 0, from = Site.AllPlaced ? all : Plan.Courses[Site.CurrentCourse].Layer;
-        for (int k = from; k < all; k++) { int side = width - 2 * (f.RecessAt(k, bend) / FacesDef.Unit); blocks += side * side; }
+        for (int k = from; k < all; k++) { int side = width - 2 * (f.RecessAt(k, bend) / f.Grain); blocks += side * side; }
         return (all, blocks);
     }
 
