@@ -196,9 +196,9 @@ public class KhephrenTests
             int goal = (int)(cuts[k + 1] * sim.Blocks.Count), idle = 0, minutes = 0;
             for (; sim.Blocks.PlacedCount < goal && idle < 30; minutes++)
             {
-                var last = (sim.Blocks.PlacedCount, sim.GroundVersion, sim.Site.RampFillUnits());
+                var last = (sim.Blocks.PlacedCount, sim.GroundVersion, sim.DugCells, sim.Site.RampFillUnits());
                 for (int t = 0; t < 1200; t++) sim.Step();
-                idle = last == (sim.Blocks.PlacedCount, sim.GroundVersion, sim.Site.RampFillUnits()) ? idle + 1 : 0;
+                idle = last == (sim.Blocks.PlacedCount, sim.GroundVersion, sim.DugCells, sim.Site.RampFillUnits()) ? idle + 1 : 0;
             }
             report[k] = $"{cuts[k]:P0} à {cuts[k + 1]:P0} : {minutes} min, {sim.Blocks.PlacedCount}/{goal}, {sim.Rescues} dégagements{(idle > 0 || sim.Rescues > 0 ? ", COINCÉ à l'assise " + (sim.Site.CurrentCourse + 1) + " " + string.Join(" | ", sim.Diagnostics) : "")}";
         });

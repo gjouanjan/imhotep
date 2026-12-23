@@ -451,6 +451,8 @@ Le fils de Khéops, vers 2540 avant notre ère : base de 215,3 m, 143,5 m de hau
 
 ![La visée des arêtes](docs/captures/khephren_aretes.jpg)
 
+![Khéphren achevée](docs/captures/khephren_acheve.jpg)
+
 Sources, choix et mesures : [docs/conception/khephren.md](docs/conception/khephren.md).
 
 ## Ajouter un monument

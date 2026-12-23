@@ -53,7 +53,15 @@ La rotation est attestée ; qu'elle soit un rattrapage voulu est une hypothèse 
 
 ## Chantiers complets mesurés
 
-Mesures en cours : elles seront écrites avant la fusion.
+| Conduite | Arêtes | Graine | Dernière pierre | Fini | Écart à la pointe | Qualité | Blessés |
+|---|---|---|---|---|---|---|---|
+| Bien | tourner, ou reprendre un petit écart | 1 | an 19 | an 21 | 3 cm | 85 % | 59 |
+| Moyen | toujours reprendre | 2 | an 20 | an 21 | 9 cm | 82 % | 334 |
+| Tout de travers | laisser faire | 3 | an 24 | an 26 | 20 cm | 82 % | 495 |
+
+Le roi attend sa pyramide en l'an 22 ; il meurt en l'an 26 du jeu. Trois parties seulement : une par conduite.
+
+Ces mesures ont révélé une lenteur commune à toutes les pyramides : pendant la taille du parement, chaque remblayeur cherchait à chaque instant si quelqu'un était encore en haut. La recherche n'a plus lieu que lorsqu'il y a une charge à ôter.
 
 ## Réutilisable pour Mykérinos
 

@@ -17,7 +17,7 @@
   // La plus haute date connue du règne est l'année du 13e recensement : 24 à 26 ans de règne. Début et fin du chantier : choix du jeu.
   // « duree_simulee_s » est mesurée sur des chantiers complets.
   "regne": { "premiere_annee": 2, "annees": 20, "duree_simulee_s": 400000,
-    "jugement": { "attendu": 23, "dernier_an": 26, "successeurs": [{ "nom": "Mykérinos", "ans": 28 }, { "nom": "Chepseskaf", "ans": 5 }], "sait": [
+    "jugement": { "attendu": 22, "dernier_an": 26, "successeurs": [{ "nom": "Mykérinos", "ans": 28 }, { "nom": "Chepseskaf", "ans": 5 }], "sait": [
       { "certitude": "atteste", "texte": "La plus haute date connue de Khéphren est l'année du 13e recensement, peinte au dos d'une pierre de mastaba à Gizeh." },
       { "certitude": "discute", "texte": "On lui donne 24 à 26 ans de règne. Un roi mal connu, Bikhéris, a peut-être régné un peu avant Mykérinos : le jeu passe directement à celui-ci." },
       { "certitude": "hypothese", "texte": "L'année promise au roi et l'année de sa mort sont des choix du jeu." }
