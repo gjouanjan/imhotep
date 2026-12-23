@@ -11,6 +11,9 @@ public static class BlockArt
     private const int Bedrock = 48, Granite = 52, Slopes = 64, Wrap = 128, WrapMore = 240, Bonded = 192, BondedPerKind = 16, RampSteep = 240, RampGentle = 256;
     /// <summary>Poteau de retenue au bord nord de la rampe ; la case suivante, au bord sud.</summary>
     public const int Post = 288;
+    private const int Scaffolding = 404;
+    /// <summary>Échafaudage dressé sur un gradin, contre la face sud ou contre la face est.</summary>
+    public static int Scaffold(bool east, int along) => Scaffolding + (east ? 2 : 0) + (along & 1);
     public const int RowsPlain = 3, RowsSmooth = 26;
 
     public static int Rock(int bx, int by, int layer) => Bedrock + Variant(bx, by, layer);

@@ -18,10 +18,11 @@ Cases (16 par ligne, 66 px de pas, un pixel de marge, le tout × K) :
           0-7 en plein mur, 8-10 angle sud-est, 11-12 sud-ouest, 13-14 nord-est, 15 nord-ouest
   240-287 rampe droite plus raide (2 blocs par assise : 16 cases) et plus douce (4 blocs : 32 cases)
   288-289 poteau de retenue, au bord nord puis au bord sud de la rampe
+  404-407 échafaudage léger dressé sur un gradin : contre la face sud (2 variantes), puis contre la face est
 """
 from pathlib import Path
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from appareil import BEDS, LONG, SHORT, check, layout, stones
 
@@ -404,6 +405,48 @@ def wrap_pieces():
     return out
 
 
+def scaffold(east, variant):
+    """Échafaudage léger : perches liées à la corde, plancher au ras du lit suivant. Des échafaudages de ce genre sont peints dans la
+    tombe de Rekhmirê, bien après Khéops. u : le long du mur, o : écart au mur, z : hauteur, le tout en blocs et en assises."""
+    n, rng = 2, np.random.default_rng(70 + 2 * east + variant)  # dessiné deux fois plus grand, puis réduit : bords doux
+    im = Image.new("RGBA", (64 * K * n, 64 * K * n))
+    d = ImageDraw.Draw(im)
+    light = SHADE if east else np.ones(3)
+    def at(u, o, z):
+        x, y = (o, 1 - u) if east else (u, o)
+        return ((x - y) * 32 + 32) * K * n, ((x + y) * 16 + (1 - z) * H) * K * n
+    def ink(rgb, tone=1.):
+        return tuple(int(v) for v in np.clip(np.array(rgb) * tone * light, 0, 255)) + (255,)
+    def pole(a, b, width, tone=1.):
+        p, q, w = at(*a), at(*b), width * 32 * K * n
+        d.line([p, q], ink((96, 62, 38), tone), round(w))
+        d.line([(p[0] - w * .15, p[1] - w * .1), (q[0] - w * .15, q[1] - w * .1)], ink((172, 124, 78), tone), round(w * .55))
+    def rope(u, o, z):
+        x, y = at(u, o, z)
+        r = .034 * 32 * K * n
+        d.ellipse([x - r, y - r, x + r, y + r], ink((214, 184, 128)))
+        d.line([(x - r, y - r * .3), (x + r, y + r * .3)], ink((142, 108, 66)), n)
+    near, far, deck = .1, .56, .97
+    for u in (.25, .75): pole((u, near, 0), (u, near, 1), .05, .8)
+    pole((0, near, deck - .05), (1, near, deck - .05), .042, .8)
+    for u in (.25, .75): pole((u, near - .04, deck - .04), (u, far + .06, deck - .04), .042, .9)
+    planks = 5
+    for k in range(planks):
+        a, b = near + (far - near) * k / planks, near + (far - near) * (k + .9) / planks
+        d.polygon([at(0, a, deck), at(1, a, deck), at(1, b, deck), at(0, b, deck)], ink((176, 130, 84), rng.uniform(.86, 1.1)))
+        j = rng.uniform(.15, .85)
+        d.line([at(j, a, deck), at(j, b, deck)], ink((92, 60, 38)), n)
+    d.polygon([at(0, far, deck), at(1, far, deck), at(1, far, deck - .03), at(0, far, deck - .03)], ink((112, 74, 46)))
+    pole((0, far, deck - .06), (1, far, deck - .06), .046)
+    pole(*(((.25, far, .04), (.75, far, .9)) if variant == 0 else ((.75, far, .04), (.25, far, .9))), .04, .92)
+    for u in (.25, .75):
+        pole((u, far, 0), (u, far, 1), .056)
+        rope(u, far, deck - .06)
+    pole((0, far, .36), (1, far, .36), .036)  # garde-corps du plancher d'en dessous
+    for u in (.25, .75): rope(u, far, .36)
+    return np.asarray(im.resize((64 * K, 64 * K), Image.BOX))
+
+
 def main():
     pieces = {}
     for k in range(4):
@@ -423,6 +466,7 @@ def main():
         piece = n - 240
         cells[n] = frontal(piece // 8, piece % 8, 2) if piece < 16 else frontal(piece // 8 - 2, piece % 8, 4)
     cells[288], cells[289] = post(.1), post(.9)
+    for n in range(4): cells[404 + n] = scaffold(n > 1, n % 2)
     hit, *_ = cast(CUBE)
     ring = np.zeros((*xx.shape, 4), "uint8")
     inner = np.abs(xx - 32) / 32 + np.abs(yy - 16) / 16
