@@ -89,7 +89,8 @@ pendant la partie et reprend dans l'état exact où on l'a laissé.
 
 ## La Grande Pyramide de Khéops
 
-Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 16 h de chantier à ×1.
+Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°. À ×1, le chantier avance en temps réel :
+environ 1 000 h du premier bloc au dernier. Les paliers montent jusqu'à ×280, soit un peu plus de 3 h 30.
 Tout y est à l'échelle d'un ouvrier de 1,70 m : la pyramide mesure 86 hommes de haut, et la molette approche jusqu'à ×7,5 pour les voir
 travailler. Un bloc du jeu (5 × 5 × 3,2 m) représente environ 68 vraies pierres ; le traîneau n'en montre qu'une.
 Sur la carte, elle s'ouvre dans l'ordre de la campagne ; « Essayer hors campagne » permet de la bâtir tout de suite, sans compter
@@ -98,11 +99,13 @@ dans la progression. En ligne de commande : `-- --monument kheops`.
 - Une butte de roche naturelle reste au cœur de la première assise.
 - La rampe est droite jusqu'à la chambre du roi, puis s'enroule autour de la pyramide. Les dernières pierres montent au levier.
   La forme des vraies rampes est discutée : c'est un choix du jeu.
+- Les équipes dépendent du poids : 20 haleurs pour un bloc courant sur la rampe. Sur l'assise, une équipe attend que son trajet
+  soit libre avant de s'engager, et les pierres se posent en joints décalés, avec des pierres d'angle.
 - Les poutres de granit d'Assouan forment la chambre du roi et les chambres de décharge.
 - Une fois le sommet posé, les maçons taillent le parement en biais en descendant, et la rampe disparaît sous eux.
 - « Coupe » tranche la pyramide du nord au sud ; « Intérieur » la présente de face, où les couloirs ont leur vraie pente.
 
-![Une équipe de haleurs au pied de la rampe, à l'échelle](docs/captures/kheops_echelle.png)
+![Trois équipes de 20 haleurs sur la rampe enroulée, à l'échelle](docs/captures/kheops_echelle.png)
 ![La rampe s'enroule autour de la pyramide](docs/captures/kheops_chantier.png)
 ![Le parement est taillé du sommet vers la base](docs/captures/kheops_ravalement.png)
 ![La pyramide achevée et celles des reines](docs/captures/kheops_acheve.png)
@@ -185,7 +188,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | C | Ouvrir ou refermer la pyramide |
 | K | Connaissances du chantier |
 | T | Atelier du tailleur (mini-jeu) |
-| Espace, 1 à 6 | Pause et vitesses ×1, ×2, ×3, ×5, ×10, ×20 |
+| Espace, 1 à 6 | Pause et vitesses ×1, ×2, ×3, ×5, ×10, ×20 (Khéops : 1 à 7, ×1, ×5, ×14, ×30, ×70, ×140, ×280) |
 | Clic gauche, clic droit | Fiche d'un bloc, fermer la fiche |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F3 | Afficher ou masquer le panneau de mesures |
