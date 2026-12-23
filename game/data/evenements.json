@@ -1,0 +1,33 @@
+{
+  // Courts événements du décor. Ils ne changent rien au chantier : ni gêne, ni bonus, ni choix. Une ligne s'affiche en bas, puis s'efface.
+  // Leur date est fixée par la graine de la partie : recharger ne change pas le calendrier.
+  // « visuel » : vent, nuit, anes, barques, ibis (pyramides) ; chauves_souris, souffle, orage (tombes).
+  // « saison » : Akhet, Peret, Shemu ou Epagomenal ; « mois » de 1 à 4. « chance » par mois cité. « recensement » : une année sur deux.
+  "ecart_min_s": 150,
+  "evenements": [
+    { "id": "sothis", "visuel": "nuit", "pour": "pyramide", "saison": "Epagomenal", "chance": 0.6, "duree_s": 32,
+      "texte": "Derniers jours de l'année. Ce soir, on allume les feux en attendant la crue.",
+      "certitude": "discute", "sait": "Des fêtes de lampes marquaient les cinq jours ajoutés à la fin de l'année. Elles sont connues à des époques plus récentes que les pyramides." },
+    { "id": "vent", "visuel": "vent", "pour": "pyramide", "saison": "Shemu", "mois": [1, 2], "chance": 0.35, "duree_s": 34,
+      "texte": "Le vent du désert se lève. Les hommes se couvrent le visage et continuent.",
+      "certitude": "hypothese", "sait": "Un vent chargé de sable souffle encore au printemps en Égypte. Aucun texte n'en parle pour ces chantiers." },
+    { "id": "ibis", "visuel": "ibis", "pour": "pyramide", "saison": "Peret", "mois": [1, 2], "chance": 0.35, "duree_s": 26,
+      "texte": "L'eau se retire des champs. Les ibis arrivent.",
+      "certitude": "hypothese", "sait": "L'ibis sacré vivait alors dans la vallée. Ce vol au-dessus du chantier est imaginé." },
+    { "id": "roi", "visuel": "barques", "pour": "pyramide", "saison": "Akhet", "mois": [2, 3, 4], "recensement": true, "chance": 0.35, "duree_s": 80,
+      "texte": "Des voiles sur le fleuve : le roi et sa cour descendent le Nil pour le recensement.",
+      "certitude": "atteste", "sait": "Depuis la deuxième dynastie, le roi parcourait le pays tous les deux ans, au moment du recensement du bétail." },
+    { "id": "cuivre", "visuel": "anes", "pour": "pyramide", "saison": "Peret", "mois": [3, 4], "chance": 0.35, "duree_s": 150,
+      "texte": "Une file d'ânes quitte le quai : du cuivre pour les ciseaux.",
+      "certitude": "hypothese", "sait": "Les ciseaux de cuivre s'usaient vite et il fallait les remplacer. Ce convoi est imaginé." },
+    { "id": "chauves_souris", "visuel": "chauves_souris", "pour": "tombe", "saison": "Peret", "mois": [1, 2, 3, 4], "chance": 0.12, "duree_s": 9,
+      "texte": "Des chauves-souris sortent de la descente. Quelqu'un, en bas, a crié.",
+      "certitude": "hypothese", "sait": "Les chauves-souris ont habité bien des tombes ouvertes. Cette scène est imaginée." },
+    { "id": "souffle", "visuel": "souffle", "pour": "tombe", "saison": "Akhet", "mois": [1, 2, 3, 4], "chance": 0.12, "duree_s": 9,
+      "texte": "Un souffle d'air descend l'escalier. Les lampes vacillent, puis tiennent.",
+      "certitude": "hypothese", "sait": "Les ouvriers travaillaient à la lampe à huile. Ce courant d'air est imaginé." },
+    { "id": "orage", "visuel": "orage", "pour": "tombe", "saison": "Shemu", "mois": [1, 2, 3, 4], "chance": 0.1, "duree_s": 24,
+      "texte": "Il pleut sur la Vallée. Le scribe lève les yeux : cela n'arrive pas tous les ans.",
+      "certitude": "atteste", "sait": "De rares orages inondent la Vallée. Vers la fin de la XVIIIe dynastie, une crue y a recouvert des tombes sous les débris. La saison choisie ici est supposée." }
+  ]
+}

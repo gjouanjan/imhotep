@@ -89,6 +89,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             _foreman = new ForemanScreen { Name = "Contremaître" };
             _foreman.Init(id, Sim.Config.Tomb.Reign?.Judgement?.Expected ?? 0, true, "", () => _knowledge.Reading, v => Sim.Speed = v, man => Sim.Lead(man));
         }
+        AddMoments();
         AddTutorial(args);
         if (_foreman != null) AddChild(_foreman);
         Loading.At(1);
@@ -113,6 +114,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         if (args.TryGetValue("page", out var page)) _hud.ShowPage(page);
         if (args.ContainsKey("menu")) SiteMenu.Of(this).Toggle();
         if (args.ContainsKey("nohud")) { _hud.SetShown(false); tabs.Visible = false; knowledge.HideHud(); }
+        if (args.TryGetValue("evenement", out var seen)) _moments!.Show(seen, args.TryGetValue("evenement-t", out var since) ? float.Parse(since, CultureInfo.InvariantCulture) : 8);
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
     }
 
@@ -145,6 +147,18 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     internal bool RockShown => _rock is { Shown: true };
     internal bool RockWaiting => Sim.RockWaiting >= 0;
     /// <summary>Un autre écran occupe la vue, ou l'interface est cachée : une décision attend son tour.</summary>
+    private Moments? _moments;
+
+    /// <summary>Un nœud neuf à chaque chantier ouvert : ce que l'ancien avait posé part avec l'ancienne scène.</summary>
+    private void AddMoments()
+    {
+        _moments?.QueueFree();
+        _moments = new Moments { Name = "Événements" };
+        _moments.Init(new Moments.Stage(Sim.Config.Seed, true, () => Sim.IsComplete ? null : Sim.Supply?.Date, () => Sim.Speed, () => 1, Camera.VisibleWorldRect, () => Occupied, _entities),
+            Sim.Plan.Apron.Select(View.CellCenter).ToArray(), View.CellCenter(Sim.Plan.Cells[Sim.Plan.RoomCells[0][0]].Cell));
+        AddChild(_moments);
+    }
+
     private ForemanScreen? _foreman;
     private bool ChoosingForeman => IsInstanceValid(_foreman);
     internal bool Occupied => ChoosingForeman || _tutorial.Touring || _knowledge.Reading || !_hud.Visible || JudgementShown;
@@ -221,7 +235,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             case Key.Escape: SiteMenu.Of(this).Toggle(); break;
             case Key.C: FrameTomb(); break;
             case Key.F5: Save(); break;
-            case Key.F9: if (TryLoad(MonumentId) is { } s) Build(s); break;
+            case Key.F9: if (TryLoad(MonumentId) is { } s) { Build(s); AddMoments(); } break;
             case Key.V: ToValley(); break;
             case Key.M: _rock?.Toggle(); break;
         }
