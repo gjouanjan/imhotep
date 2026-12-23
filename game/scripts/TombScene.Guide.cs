@@ -12,7 +12,9 @@ public partial class TombScene
         {
             "vite" => Sim.Speed >= 14,
             "huile_basse" => Sim.Oil < 12 && !Sim.IsComplete,
-            "roche_ouverte" => RockShown,
+            "roche_ouverte" => RockShown && _rock is { AboutDecor: false },
+            "decor_ouvert" => _rock is { AboutDecor: true },
+            "serment_avance" => Sim.Foreman?.Oaths.Contains("avance") == true && Sim.Progress > 0.08f && !Sim.IsComplete,
             "decor_choisi" => View.SelectedRoom >= 0 && !RockShown && Sim.CanSketch(View.SelectedRoom) && Sim.RoomReached(View.SelectedRoom, Simulation.Excavation.CellStage.Cut),
             "jugement_rendu" => JudgementShown,
             "acheve" => Sim.IsComplete && !Judging && CampaignSession.CurrentMonument != null,

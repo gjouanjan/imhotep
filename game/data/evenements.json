@@ -1,7 +1,7 @@
 {
   // Courts événements du décor. Ils ne changent rien au chantier : ni gêne, ni bonus, ni choix. Une ligne s'affiche en bas, puis s'efface.
   // Leur date est fixée par la graine de la partie : recharger ne change pas le calendrier.
-  // « visuel » : vent, nuit, anes, barques, ibis (pyramides) ; chauves_souris, souffle, orage (tombes).
+  // « visuel » : vent, nuit, anes, barques, ibis (pyramides) ; chauves_souris, souffle, orage, scribe, porteurs_eau, garde (tombes).
   // « saison » : Akhet, Peret, Shemu ou Epagomenal ; « mois » de 1 à 4. « chance » par mois cité. « recensement » : une année sur deux.
   "ecart_min_s": 150,
   "evenements": [
@@ -28,7 +28,16 @@
       "certitude": "hypothese", "sait": "Les ouvriers travaillaient à la lampe à huile. Ce courant d'air est imaginé." },
     { "id": "orage", "visuel": "orage", "pour": "tombe", "saison": "Shemu", "mois": [1, 2, 3, 4], "chance": 0.1, "duree_s": 24,
       "texte": "Il pleut sur la Vallée. Le scribe lève les yeux : cela n'arrive pas tous les ans.",
-      "certitude": "atteste", "sait": "De rares orages inondent la Vallée. Vers la fin de la XVIIIe dynastie, une crue y a recouvert des tombes sous les débris. La saison choisie ici est supposée." }
+      "certitude": "atteste", "sait": "De rares orages inondent la Vallée. Vers la fin de la XVIIIe dynastie, une crue y a recouvert des tombes sous les débris. La saison choisie ici est supposée." },
+    { "id": "scribe", "visuel": "scribe", "pour": "tombe", "saison": "Peret", "mois": [1, 2, 3, 4], "chance": 0.14, "duree_s": 26,
+      "texte": "Le scribe note les absents : deux malades, et un homme parti lui porter des pierres.",
+      "certitude": "atteste", "sait": "Un ostracon du temps de Ramsès II tient ce registre pour une quarantaine d'hommes. La maladie y revient souvent, et l'un d'eux porte des pierres pour le scribe." },
+    { "id": "eau", "visuel": "porteurs_eau", "pour": "tombe", "saison": "Shemu", "mois": [1, 2, 3, 4], "chance": 0.14, "duree_s": 34,
+      "texte": "Les porteurs d'eau arrivent. Ici, chaque goutte est montée à dos d'homme.",
+      "certitude": "atteste", "sait": "Le village des ouvriers n'avait pas d'eau à portée : des porteurs le ravitaillaient. Leur venue jusqu'à la tombe est supposée." },
+    { "id": "garde", "visuel": "garde", "pour": "tombe", "saison": "Akhet", "mois": [1, 2, 3, 4], "chance": 0.14, "duree_s": 30,
+      "texte": "Un Medjay s'arrête devant l'entrée avec son chien, regarde, et repart.",
+      "certitude": "atteste", "sait": "Les Medjay gardaient l'accès aux tombes de la Vallée. Le chien est imaginé." }
   ],
   // La fin d'un chantier, avant le jugement du roi. Les lignes se partagent la durée, moins les huit dernières secondes où s'affiche le nom de l'ouvrage.
   "fins": [

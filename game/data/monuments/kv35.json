@@ -15,7 +15,7 @@
   "cap_depart": 90,
   "angles_reels": false,
   "aire_reelle_m2": null,
-  "regne": { "premiere_annee": 2, "annees": 12, "duree_simulee_s": 1315,
+  "regne": { "premiere_annee": 2, "annees": 12, "duree_simulee_s": 1400,
     // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
     "jugement": { "attendu": 14, "dernier_an": 26, "successeurs": [{ "nom": "Thoutmosis IV", "ans": 10 }, { "nom": "Amenhotep III", "ans": 38 }], "sait": [
       { "certitude": "atteste", "texte": "La date la plus haute connue d'Amenhotep II est l'an 26, sur une jarre à vin de son temple funéraire." },
@@ -28,12 +28,24 @@
       "texte": "Le plafond sonne creux au-dessus des futurs piliers.",
       "avis": "Tape là, chef, et là. Tu entends la différence ? Moi aussi.",
       "ordres": [
-        { "nom": "Étayer avant d'avancer", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
-        { "nom": "Avancer au petit ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
+        { "nom": "Étayer avant d'avancer", "apprend": "etais", "texte": "Des pièces de bois sous le plafond, puis on reprend. Le front s'arrête le temps de les poser.", "arret_s": 50, "lenteur": 1.15, "platre": 0, "risque": 0.06, "etais": true, "contremaitre": true },
+        { "nom": "Avancer au petit ciseau", "apprend": "petit_ciseau", "texte": "On détache la roche par petits éclats, sans l'ébranler. Le reste de la salle prend plus longtemps.", "arret_s": 0, "lenteur": 2.2, "platre": 0, "risque": 0.18 },
         { "nom": "Continuer comme avant", "texte": "Rien ne s'arrête. Les hommes, eux, regardent le plafond.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0.6 }
       ],
       "sait": [
         { "certitude": "hypothese", "texte": "Supposé : l'incident est imaginé pour cette tombe ; aucune trace connue ne le raconte. Les fissures sont courantes dans la roche de la vallée." }
+      ] },
+    { "salle": "J", "etape": "decor", "part": 0.3, "titre": "Le rouleau est troué",
+      "texte": "Le décor suit un rouleau de papyrus, trait pour trait. Il y a un trou, et une partie de la nuit du soleil manque.",
+      "avis": "Je peux inventer. Mais quelqu'un, un jour, saura lire.",
+      "ordres": [
+        { "nom": "Faire venir un autre rouleau", "texte": "Un messager part chercher une copie. On ne peint plus en l'attendant.", "arret_s": 45, "lenteur": 1, "platre": 0, "risque": 0, "contremaitre": true },
+        { "nom": "Recomposer d'après les autres salles", "texte": "Le dessinateur retrace le passage à partir de ce qu'il connaît, puis on suit ses lignes.", "arret_s": 20, "lenteur": 1.5, "platre": 0, "risque": 0, "apprend": "reprise" },
+        { "nom": "Laisser le passage vide", "texte": "On peint autour. Le mur dira que le modèle était abîmé.", "arret_s": 0, "lenteur": 1, "platre": 0, "risque": 0, "defaut": "un passage laissé vide" }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Les figures sont tracées d'un trait rapide, comme sur un papyrus, dans le style de la tombe de Thoutmôsis III." },
+        { "certitude": "hypothese", "texte": "Le rouleau troué est imaginé, comme les ordres et les durées." }
       ] }
   ],
   "palette": {

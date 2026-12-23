@@ -77,7 +77,7 @@ public sealed class OathBook
         {
             "sans_blesse" => facts.Hurt > 0,
             "sans_defaut" => facts.Hidden + facts.Wedged + facts.Opened > 0,
-            "en_couleurs" => facts.Sketched > 0,
+            "en_couleurs" => facts.Sketched > 0 || facts.WallFaults.Length > 0,
             "avance" => facts.Year > facts.Expected - oath.LimitOn(monument),
             _ => complete && facts.Quality < oath.LimitOn(monument),
         };

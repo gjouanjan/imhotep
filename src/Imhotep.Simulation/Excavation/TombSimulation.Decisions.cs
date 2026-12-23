@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Imhotep.Simulation.Agents;
 using Imhotep.Simulation.Supply;
 
@@ -15,6 +16,8 @@ public readonly record struct TombEvent(TombEventKind Kind, long Tick, int Incid
 /// Décisions propres aux tombes. La première : la roche qui trahit. En un point connu de la tombe, le front rencontre une
 /// fissure, du schiste ou une autre tombe ; on ne creuse plus dans cette salle avant un ordre, les autres métiers continuent.
 /// La seconde : laisser le décor d'une salle à l'état de dessin, comme les anciens l'ont fait quand le temps manquait.
+///
+/// La troisième : une question sur le décor arrête les peintres d'une salle. La quatrième, sans écran : renoncer aux jours de repos.
 ///
 /// Rien n'est tiré au fil du jeu : la chute d'un plafond est fixée par la graine et l'incident (voir <see cref="Fate"/>).
 /// </summary>
@@ -49,10 +52,54 @@ public sealed partial class TombSimulation
 
     private float Led(string effect) => Foreman?.Factor(effect) ?? 1f;
     /// <summary>Chance que le plafond tombe après cet ordre, avec ce contremaître.</summary>
-    public float RiskOf(TombDefinition.RockOrderDef order) => order.Risk * Led("danger");
+    public float RiskOf(TombDefinition.RockOrderDef order) => MathF.Min(0.95f, order.Risk * Led("danger") * Known(order, k => k.Risk) * (1f + Fatigue));
 
     /// <summary>Arrêt du front que demande cet ordre, en secondes de simulation, avec ce contremaître.</summary>
-    public float HaltOf(TombDefinition.RockOrderDef order) => order.HaltSeconds * Led("arret");
+    public float HaltOf(TombDefinition.RockOrderDef order) => order.HaltSeconds * Led("arret") * Known(order, k => k.Halt);
+    /// <summary>Lenteur du travail qui reste dans la salle après cet ordre : 1 = rien ne change.</summary>
+    public float SlownessOf(TombDefinition.RockOrderDef order) => 1f + (order.Slowness - 1f) * Known(order, k => k.Slowness);
+    public int PlasterOf(TombDefinition.RockOrderDef order) => (int)MathF.Round(order.Plaster * Known(order, k => k.Plaster));
+
+    // ------------------------------------------------------------------ savoirs de l'équipe
+
+    /// <summary>Ce que l'équipe a appris dans d'autres tombes, dans l'état où le joueur l'a apporté.</summary>
+    public IReadOnlyList<TombLore> Lore => _lore;
+    private readonly List<TombLore> _lore = new();
+
+    /// <summary>Apporte des savoirs, une fois pour toutes, avant la première heure de travail.</summary>
+    public void Inherit(IEnumerable<TombLore> lore)
+    {
+        if (Tick == 0 && _lore.Count == 0) _lore.AddRange(lore);
+    }
+
+    public bool Knows(TombDefinition.RockOrderDef order) => order.Teaches != null && _lore.Any(k => k.Id == order.Teaches);
+    private float Known(TombDefinition.RockOrderDef order, Func<TombLore, float> factor) => _lore.Find(k => k.Id == order.Teaches) is { } k ? factor(k) : 1f;
+
+    /// <summary>Savoirs que cette tombe a donnés : les gestes que l'on y a vraiment ordonnés.</summary>
+    public IEnumerable<string> Learnt => _rocks.Select((r, i) => r.Order >= 0 ? Incidents[i].Orders[r.Order].Teaches : null).OfType<string>().Distinct();
+
+    // ------------------------------------------------------------------ jours de repos
+
+    /// <summary>L'équipe travaille aussi les deux jours de repos de chaque décade : le calendrier avance moins vite que l'ouvrage.</summary>
+    public bool NoRest { get; set; }
+    /// <summary>De 0 à 1. Elle ronge ce que l'on gagne sans repos, et rend chaque plafond plus dangereux.</summary>
+    public float Fatigue { get; private set; }
+    /// <summary>Années de travail sans repos pour épuiser l'équipe, et années à l'ordinaire pour la remettre.</summary>
+    private const float TiringYears = 3f, RecoveryYears = 1.2f;
+    /// <summary>Fatigue à partir de laquelle l'équipe s'en plaint.</summary>
+    public const float Weary = 0.65f;
+
+    /// <summary>Jours de calendrier que coûte un jour d'ouvrage ordinaire : huit au lieu de dix pour une équipe fraîche qui ne se repose pas.</summary>
+    public float DayCost => NoRest ? 1f - 0.2f * (1f - Fatigue) : 1f;
+
+    private void Tire(float dt)
+    {
+        if (Supply is not { } s || IsComplete || OnStrike) return;
+        float years = (float)(dt * s.DaysPerSecond) / ReignDate.DaysPerYear;
+        float before = Fatigue;
+        Fatigue = Math.Clamp(Fatigue + (NoRest ? years / TiringYears : -years / RecoveryYears), 0f, 1f);
+        if (before < Weary && Fatigue >= Weary) s.News.Enqueue(new SupplyNews("L'équipe n'en peut plus", "Sans jours de repos, les bras pèsent et l'on regarde moins le plafond. On ne gagne presque plus de temps.", true, Icon: "buste_ouvrier"));
+    }
 
     /// <summary>Incident qui attend un ordre, ou -1.</summary>
     public int RockWaiting => Array.FindIndex(_rocks, r => r.State == RockState.Waiting);
@@ -64,19 +111,50 @@ public sealed partial class TombSimulation
     public double ForemanDecidesIn => RockWaiting is var i and >= 0 ? Math.Max(0, _rocks[i].Until - Tick) * TickSeconds : 0;
     public int Wounded => HurtUntil.Count(t => t > Tick);
     /// <summary>L'ordre demande du plâtre que le dépôt n'a pas.</summary>
-    public bool CanAfford(TombDefinition.RockOrderDef order) => Plaster >= order.Plaster;
+    public bool CanAfford(TombDefinition.RockOrderDef order) => Plaster >= PlasterOf(order);
 
-    private int IncidentIn(int room) => Array.IndexOf(_incidentRoom, room);
+    private int IncidentIn(int room, bool decor = false)
+    {
+        for (int i = 0; i < _incidentRoom.Length; i++) if (_incidentRoom[i] == room && Incidents[i].Decor == decor) return i;
+        return -1;
+    }
+
     private int DugIn(int room) => Plan.RoomCells[room].Count - _roomBelow[room * 6 + 1];
 
     /// <summary>On ne creuse pas dans une salle qui attend un ordre, que l'on étaye ou que l'on dégage.</summary>
-    private bool RoomHeld(int room) => IncidentIn(room) is var i and >= 0 && (_rocks[i].State == RockState.Waiting || _rocks[i].State != RockState.Ahead && Tick < _rocks[i].Until);
+    private bool RoomHeld(int room, bool decor = false) => IncidentIn(room, decor) is var i and >= 0 && (_rocks[i].State == RockState.Waiting || DecorDue(i) || _rocks[i].State != RockState.Ahead && Tick < _rocks[i].Until);
 
     /// <summary>Des étais tiennent le plafond ; on les retire quand la salle est creusée et dégagée.</summary>
     public bool Propped(int room) => IncidentIn(room) is var i and >= 0 && _rocks[i].Order is var o and >= 0 && Incidents[i].Orders[o].Props && !(RoomReached(room, CellStage.Cut) && _roomRubble[room] == 0);
 
     /// <summary>Lenteur du creusement qui reste à faire dans la salle, d'après l'ordre donné.</summary>
-    private float DigSlowness(int k) => IncidentIn(Plan.Cells[k].Room) is var i and >= 0 && _rocks[i].Order is var o and >= 0 ? Incidents[i].Orders[o].Slowness : 1f;
+    private float DigSlowness(int k) => IncidentIn(Plan.Cells[k].Room) is var i and >= 0 && _rocks[i].Order is var o and >= 0 ? SlownessOf(Incidents[i].Orders[o]) : 1f;
+
+    /// <summary>Lenteur de la peinture qui reste à faire dans la salle, d'après l'ordre donné.</summary>
+    private float PaintSlowness(int k) => Stage[k] == CellStage.Drafted && IncidentIn(Plan.Cells[k].Room, true) is var i and >= 0 && _rocks[i].Order is var o and >= 0 ? SlownessOf(Incidents[i].Orders[o]) : 1f;
+
+    /// <summary>La peinture de la salle en est au point où sa question se pose.</summary>
+    private bool DecorDue(int i)
+    {
+        if (!Incidents[i].Decor || _rocks[i].State != RockState.Ahead || _sketched[_incidentRoom[i]]) return false;
+        int room = _incidentRoom[i], all = Plan.RoomCells[room].Count, left = _roomBelow[room * 6 + 5];
+        if (left == 0) return false;
+        // Les murs déjà pris par un peintre comptent : dans une petite salle, tous seraient commencés avant la question.
+        int begun = all - left;
+        foreach (int k in Plan.RoomCells[room]) if (Stage[k] == CellStage.Drafted && ReservedBy[k] >= 0) begun++;
+        return begun >= Incidents[i].Part * all;
+    }
+
+    /// <summary>Une question à la fois : si une autre salle attend déjà un ordre, les peintres s'arrêtent et celle-ci vient après.</summary>
+    private void AskDecor()
+    {
+        if (RockWaiting >= 0 || Enumerable.Range(0, _rocks.Length).Where(DecorDue).DefaultIfEmpty(-1).First() is not (>= 0 and var i)) return;
+        (_rocks[i].State, _rocks[i].Until) = (RockState.Waiting, Tick + Ticks(Incidents[i].DelaySeconds));
+        Register.Add(new TombEvent(TombEventKind.RockFound, Tick, i, 0));
+    }
+
+    /// <summary>Ce que le roi verra d'imparfait sur les murs, salle par salle.</summary>
+    public IEnumerable<string> Faults => _rocks.Select((r, i) => r.Order >= 0 && !_sketched[_incidentRoom[i]] ? Incidents[i].Orders[r.Order].Fault : null).OfType<string>();
 
     /// <summary>Le joueur, ou à défaut le contremaître, dit comment continuer.</summary>
     public bool OrderRock(int order) => OrderRock(order, false);
@@ -87,10 +165,10 @@ public sealed partial class TombSimulation
         if (i < 0 || order < 0 || order >= Incidents[i].Orders.Count) return false;
         var chosen = Incidents[i].Orders[order];
         if (!CanAfford(chosen)) return false;
-        Plaster -= chosen.Plaster;
+        Plaster -= PlasterOf(chosen);
         (_rocks[i].State, _rocks[i].Order, _rocks[i].Until) = (RockState.Ordered, order, Tick + Ticks(HaltOf(chosen)));
         Register.Add(new TombEvent(TombEventKind.RockOrdered, Tick, i, order));
-        if (foreman) Supply?.News.Enqueue(new SupplyNews("Le contremaître a tranché", $"{Config.Tomb.Rooms[_incidentRoom[i]].Name} : {char.ToLower(chosen.Name[0])}{chosen.Name[1..]}.", false, Icon: "ciseau"));
+        if (foreman) Supply?.News.Enqueue(new SupplyNews("Le contremaître a tranché", $"{Config.Tomb.Rooms[_incidentRoom[i]].Name} : {char.ToLower(chosen.Name[0])}{chosen.Name[1..]}.", false, Icon: Incidents[i].Decor ? "tresor_vase" : "ciseau"));
         return true;
     }
 
@@ -99,6 +177,7 @@ public sealed partial class TombSimulation
     private void UpdateRocks()
     {
         if (RockWaiting is var i and >= 0 && Tick >= _rocks[i].Until) OrderRock(Incidents[i].Orders.FindIndex(o => o.Foreman), true);
+        if (Tick % Config.TickRate == 0) AskDecor();
     }
 
     /// <summary>Une case vient d'être abattue : le front rencontre-t-il la mauvaise roche, ou le plafond cède-t-il ?</summary>
@@ -182,8 +261,9 @@ public sealed partial class TombSimulation
         for (int i = 0; i < _rocks.Length; i++)
         {
             string room = Config.Tomb.Rooms[_incidentRoom[i]].Name;
-            if (_rocks[i].State == RockState.Waiting) into.Insert(0, $"{room} : la roche inquiète les hommes. On n'y creuse plus avant ton ordre.");
-            else if (!RoomHeld(_incidentRoom[i])) continue;
+            if (_rocks[i].State == RockState.Waiting) into.Insert(0, Incidents[i].Decor ? $"{room} : le décor attend ta décision. On n'y peint plus." : $"{room} : la roche inquiète les hommes. On n'y creuse plus avant ton ordre.");
+            else if (_rocks[i].State == RockState.Ahead || !RoomHeld(_incidentRoom[i], Incidents[i].Decor)) continue;
+            else if (Incidents[i].Decor) into.Insert(0, $"{room} : le décor est repris. Les peintres attendent.");
             else into.Insert(0, _rocks[i].State == RockState.Collapsed ? $"{room} : on dégage la roche tombée." : $"{room} : on met le plafond en sûreté avant de creuser.");
         }
         if (Wounded is var n and > 0) into.Add(n == 1 ? "Un terrassier blessé se repose sur le parvis." : $"{n} terrassiers blessés se reposent sur le parvis.");
@@ -196,6 +276,7 @@ public sealed partial class TombSimulation
         foreach (bool s in _sketched) w.Write(s);
         w.Write(Register.Count);
         w.Write(Foreman?.ToJson() ?? "");
+        w.Write(JsonSerializer.Serialize(_lore)); w.Write(NoRest); w.Write(Fatigue);
         foreach (var e in Register) { w.Write((byte)e.Kind); w.Write(e.Tick); w.Write(e.Incident); w.Write(e.B); }
     }
 
@@ -206,6 +287,11 @@ public sealed partial class TombSimulation
         for (int i = 0; i < _sketched.Length; i++) _sketched[i] = r.ReadBoolean();
         int events = r.ReadInt32();
         if (version >= 4) Foreman = Campaign.Foreman.FromJson(r.ReadString());
+        if (version >= 5)
+        {
+            _lore.AddRange(JsonSerializer.Deserialize<List<TombLore>>(r.ReadString())!);
+            (NoRest, Fatigue) = (r.ReadBoolean(), r.ReadSingle());
+        }
         for (int n = events; n > 0; n--) Register.Add(new TombEvent((TombEventKind)r.ReadByte(), r.ReadInt64(), r.ReadInt32(), r.ReadInt32()));
     }
 }

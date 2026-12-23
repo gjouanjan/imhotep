@@ -53,7 +53,10 @@ public sealed class TombDefinition
     public sealed class IncidentDef
     {
         [JsonPropertyName("salle")] public string Room { get; set; } = "";
-        /// <summary>Part de la salle déjà creusée quand l'incident arrive.</summary>
+        /// <summary>« creusement » : la roche arrête le front ; « decor » : une question arrête les peintres. Le reste du chantier continue.</summary>
+        [JsonPropertyName("etape")] public string Step { get; set; } = "creusement";
+        [JsonIgnore] public bool Decor => Step == "decor";
+        /// <summary>Part de la salle déjà creusée, ou déjà peinte ou prise par un peintre, quand l'incident arrive.</summary>
         [JsonPropertyName("part")] public float Part { get; set; } = 0.4f;
         [JsonPropertyName("titre")] public string Title { get; set; } = "";
         [JsonPropertyName("texte")] public string Text { get; set; } = "";
@@ -80,6 +83,10 @@ public sealed class TombDefinition
         [JsonPropertyName("risque")] public float Risk { get; set; }
         /// <summary>Des étais de bois soutiennent la salle jusqu'à ce qu'elle soit creusée et dégagée.</summary>
         [JsonPropertyName("etais")] public bool Props { get; set; }
+        /// <summary>Savoir que l'équipe retire de ce geste (data/savoirs_tombes.json), ou vide.</summary>
+        [JsonPropertyName("apprend"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Teaches { get; set; }
+        /// <summary>Ce que le roi verra sur les murs après cet ordre, dit en quelques mots ; null si rien ne se voit.</summary>
+        [JsonPropertyName("defaut"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Fault { get; set; }
         /// <summary>L'ordre que donne le contremaître si le joueur tarde. Il ne coûte pas de plâtre.</summary>
         [JsonPropertyName("contremaitre")] public bool Foreman { get; set; }
     }
@@ -90,7 +97,10 @@ public sealed class TombDefinition
         {
             string who = $"incident « {i.Room} »";
             if (!Rooms.Any(r => r.Id == i.Room)) yield return $"{who} : salle inconnue.";
-            if (Incidents!.Count(o => o.Room == i.Room) > 1) yield return $"{who} : un seul incident par salle.";
+            if (Incidents!.Count(o => o.Room == i.Room && o.Decor == i.Decor) > 1) yield return $"{who} : un seul incident par salle pour le creusement, et un pour le décor.";
+            if (i.Step is not ("creusement" or "decor")) yield return $"{who} : « etape » vaut creusement ou decor.";
+            if (i.Decor && (Rooms.Find(r => r.Id == i.Room) is { Decorated: false } or { SketchOnly: true } || i.Orders.Any(o => o.Risk > 0 || o.Props))) yield return $"{who} : un incident de décor va dans une salle peinte, sans danger ni étais.";
+            if (!i.Decor && i.Orders.Any(o => o.Fault != null)) yield return $"{who} : « defaut » ne concerne que le décor.";
             if (i.Part is not (> 0 and < 1) || i.DelaySeconds <= 0 || i.ClearSeconds < 0) yield return $"{who} : « part » entre 0 et 1, délais positifs.";
             if (i.Title.Length == 0 || i.Text.Length == 0) yield return $"{who} : titre et texte.";
             if (i.Orders.Count is < 2 or > 4 || i.Orders.Any(o => o.Name.Length == 0 || o.HaltSeconds < 0 || o.Slowness < 1 || o.Plaster is < 0 or > (int)TombSimulation.StockMax || o.Risk is not (>= 0 and <= 1)))
