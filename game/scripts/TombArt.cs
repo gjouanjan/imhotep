@@ -10,7 +10,8 @@ namespace Imhotep.Game;
 /// </summary>
 public static class TombArt
 {
-    public const int WallW = 64, WallH = 96;
+    /// <summary>Un mètre de paroi en largeur ; la hauteur de la texture suit celle de la salle.</summary>
+    public const int WallW = 64;
     public const int Variants = 8;
 
     private static readonly Color Red = new("a83a22"), Blue = new("2f6b8f"), Green = new("4c8a5b"), Yellow = new("e0ab3a"),
@@ -19,10 +20,10 @@ public static class TombArt
     private static RandomNumberGenerator Rng(int seed) => new() { Seed = (ulong)seed };
     private static Color Shade(Color c, float d) => new(Mathf.Clamp(c.R + d, 0, 1), Mathf.Clamp(c.G + d, 0, 1), Mathf.Clamp(c.B + d, 0, 1), c.A);
 
-    /// <summary>Paroi à une étape donnée ; toute la texture couvre la hauteur de la salle.</summary>
-    public static ImageTexture Wall(CellStage stage, int variant, string style, Color background)
+    /// <summary>Paroi à une étape donnée ; « height » est la hauteur dessinée de la salle, en pixels.</summary>
+    public static ImageTexture Wall(CellStage stage, int variant, string style, Color background, int height)
     {
-        var img = Image.CreateEmpty(WallW, WallH, false, Image.Format.Rgba8);
+        var img = Image.CreateEmpty(WallW, height, false, Image.Format.Rgba8);
         var rng = Rng(100 + variant * 7 + (int)stage);
         if (stage <= CellStage.Cut) Rough(img, rng);
         else if (stage == CellStage.Dressed) Smooth(img, rng);
@@ -32,9 +33,9 @@ public static class TombArt
             Fill(img, stage == CellStage.Painted ? background : plaster, rng, 0.018f);
             if (stage >= CellStage.Drafted)
             {
-                var art = Image.CreateEmpty(WallW, WallH, false, Image.Format.Rgba8);
+                var art = Image.CreateEmpty(WallW, height, false, Image.Format.Rgba8);
                 Scene(art, variant, style);
-                if (stage == CellStage.Painted) img.BlendRect(art, new Rect2I(0, 0, WallW, WallH), Vector2I.Zero);
+                if (stage == CellStage.Painted) img.BlendRect(art, new Rect2I(0, 0, WallW, height), Vector2I.Zero);
                 else Draft(img, art);
             }
         }
@@ -49,25 +50,27 @@ public static class TombArt
 
     private static void Rough(Image img, RandomNumberGenerator rng)
     {
+        int height = img.GetHeight();
         var bed = new[] { new Color("b08d62"), new Color("a07c55"), new Color("bb996d"), new Color("967350") };
-        for (int y = 0; y < WallH; y++)
+        for (int y = 0; y < height; y++)
             for (int x = 0; x < WallW; x++)
                 img.SetPixel(x, y, Shade(bed[((y + (int)(Mathf.Sin(x * 0.098f) * 2)) / 13 + 4) % 4], rng.RandfRange(-0.03f, 0.03f)));
         // Coups de pic : éclats clairs soulignés d'ombre.
-        for (int i = 0; i < 46; i++)
+        for (int i = 0; i < height / 2; i++)
         {
-            int x = rng.RandiRange(1, WallW - 8), y = rng.RandiRange(1, WallH - 5), l = rng.RandiRange(3, 7);
+            int x = rng.RandiRange(1, WallW - 8), y = rng.RandiRange(1, height - 5), l = rng.RandiRange(3, 7);
             for (int k = 0; k < l; k++) { Px(img, x + k, y + k / 2, new Color("cfb083")); Px(img, x + k, y + k / 2 + 1, new Color("6f5239")); }
         }
         // Lit de silex.
-        int fy = rng.RandiRange(20, 70);
+        int fy = rng.RandiRange(20, height - 26);
         for (int x = 0; x < WallW; x += rng.RandiRange(7, 13)) Rect(img, x, fy + rng.RandiRange(-1, 1), rng.RandiRange(2, 5), 2, new Color("4a4038"));
     }
 
     private static void Smooth(Image img, RandomNumberGenerator rng)
     {
+        int height = img.GetHeight();
         Fill(img, new Color("d3b88c"), rng, 0.012f);
-        for (int y = 0; y < WallH; y += 3)
+        for (int y = 0; y < height; y += 3)
             for (int x = (y * 7) % 11; x < WallW; x += 11) { Px(img, x, y, new Color("bfa277")); Px(img, x + 1, y + 1, new Color("bfa277")); }
         for (int x = 0; x < WallW; x++) Px(img, x, 31 + (x / 23), new Color("c4a87c"));
     }
@@ -75,10 +78,11 @@ public static class TombArt
     /// <summary>Dessin préparatoire : quadrillage rouge pâle, contours rouges des figures à venir.</summary>
     private static void Draft(Image img, Image art)
     {
-        for (int y = 0; y < WallH; y++)
+        int height = img.GetHeight();
+        for (int y = 0; y < height; y++)
             for (int x = 0; x < WallW; x++)
                 if (x % 8 == 0 || y % 8 == 0) img.SetPixel(x, y, img.GetPixel(x, y).Lerp(new Color("c9543a"), 0.22f));
-        for (int y = 1; y < WallH - 1; y++)
+        for (int y = 1; y < height - 1; y++)
             for (int x = 1; x < WallW - 1; x++)
             {
                 var c = art.GetPixel(x, y);
@@ -91,6 +95,8 @@ public static class TombArt
     private static void Scene(Image a, int v, string style)
     {
         // Frise de khékérou, bande étoilée, soubassement.
+        int height = a.GetHeight(), foot = height - 14;
+        const int head = 23;
         for (int x = 0; x < WallW; x += 8)
         {
             Rect(a, x + 2, 2, 4, 9, (x / 8) % 2 == 0 ? Blue : Green);
@@ -101,28 +107,48 @@ public static class TombArt
         Rect(a, 0, 13, WallW, 7, new Color("23466e"));
         for (int x = 4; x < WallW; x += 10) { Px(a, x, 16, Yellow); Px(a, x - 1, 16, Yellow); Px(a, x + 1, 16, Yellow); Px(a, x, 15, Yellow); Px(a, x, 17, Yellow); }
         Rect(a, 0, 20, WallW, 1, Black);
-        Rect(a, 0, 84, WallW, 2, Yellow);
-        Rect(a, 0, 86, WallW, 3, Red);
-        Rect(a, 0, 89, WallW, 7, Black);
+        Rect(a, 0, height - 12, WallW, 2, Yellow);
+        Rect(a, 0, height - 10, WallW, 3, Red);
+        Rect(a, 0, height - 7, WallW, 7, Black);
 
         if (style == "papyrus")
         {
-            // Amdouat en figures cursives, sur trois registres.
-            for (int reg = 0; reg < 3; reg++)
+            // Amdouat en figures cursives : autant de registres que la paroi peut en porter.
+            for (int reg = 0; head + reg * 21 + 19 < height - 12; reg++)
             {
-                int y0 = 23 + reg * 21;
+                int y0 = head + reg * 21;
                 Rect(a, 0, y0 + 19, WallW, 1, Red);
                 if ((v + reg) % 4 == 0) { StickBoat(a, 8, y0 + 4); continue; }
                 for (int k = 0; k < 6; k++) Stick(a, 5 + k * 10, y0 + 2, (v * 3 + reg + k) % 4);
             }
             return;
         }
+        // Figures grandeur nature ou registres superposés, colonnes de texte sur toute la hauteur.
+        int room = foot - head;
         switch (v % 4)
         {
-            case 0: Figure(a, 18, 82, v + 0); Figure(a, 45, 82, v + 1); break;
-            case 1: Glyphs(a, 2, 23, 3, v); Figure(a, 45, 82, v + 2); break;
-            case 2: Glyphs(a, 1, 23, 8, v); break;
-            default: Figure(a, 18, 82, v + 3); Offering(a, 36, 82); Glyphs(a, 47, 23, 2, v); break;
+            case 0 when room >= 116:
+                var big = Image.CreateEmpty(WallW / 2, 64, false, Image.Format.Rgba8);
+                Figure(big, 14, 63, v / 4 * 3);
+                big.Resize(WallW, 128, Image.Interpolation.Nearest);
+                int top = foot - 126, cut = Math.Max(0, head - top);
+                a.BlendRect(big, new Rect2I(0, cut, WallW, 128 - cut), new Vector2I(0, top + cut));
+                if (top - head > 26) { Glyphs(a, 0, head, 7, v, top - head - 4); Rect(a, 0, top - 3, WallW, 1, Red); }
+                break;
+            case 2: Glyphs(a, 1, head, 7, v, room); break;
+            default:
+                int n = Math.Max(1, room / 60), band = room / n;
+                if (v % 4 == 1) Glyphs(a, 2, head, 3, v, room);
+                for (int reg = 0; reg < n; reg++)
+                {
+                    int y = foot - reg * band;
+                    if (reg > 0) Rect(a, v % 4 == 1 ? 28 : 0, y + 1, WallW, 1, Red);
+                    if (v % 4 == 1) { Figure(a, 45, y, v + 2 + reg); continue; }
+                    Figure(a, 18, y, v + 3 + reg);
+                    if (v % 4 == 0) Figure(a, 45, y, v + 1 + reg);
+                    else { Offering(a, 36, y); Glyphs(a, 47, y - 58, 2, v + reg, 57); }
+                }
+                break;
         }
     }
 
@@ -164,15 +190,15 @@ public static class TombArt
         Rect(a, x, foot - 28, 3, 4, Yellow); Rect(a, x + 4, foot - 30, 4, 6, Green); Rect(a, x + 1, foot - 32, 6, 2, Blue);
     }
 
-    private static void Glyphs(Image a, int x, int y, int columns, int v)
+    private static void Glyphs(Image a, int x, int y, int columns, int v, int tall)
     {
         var rng = Rng(900 + v);
         var inks = new[] { Black, Blue, Red, Green };
         for (int c = 0; c < columns; c++)
         {
             int gx = x + c * 8;
-            Rect(a, gx, y, 1, 58, Black);
-            for (int r = 0; r < 7; r++)
+            Rect(a, gx, y, 1, tall, Black);
+            for (int r = 0; r < (tall - 1) / 8; r++)
             {
                 var ink = inks[rng.RandiRange(0, 3)];
                 int gy = y + 2 + r * 8;
@@ -188,7 +214,7 @@ public static class TombArt
                 }
             }
         }
-        Rect(a, x + columns * 8, y, 1, 58, Black);
+        Rect(a, x + columns * 8, y, 1, tall, Black);
     }
 
     private static void Stick(Image a, int x, int y, int kind)

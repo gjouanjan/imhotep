@@ -40,10 +40,10 @@ public partial class TombScene : Node2D, IMonumentScene
 
     public override void _Ready()
     {
-        Iso.UseMonument(false); // une tombe a sa propre échelle
+        Iso.UseScale(TombRenderer.DepthPx); // une case vaut 1 m
         var args = Main.ParseArgs(OS.GetCmdlineUserArgs());
         string id = CampaignSession.CurrentMonument ?? args.GetValueOrDefault("monument", "kv62");
-        Camera = new IsoCamera { Name = "Camera" };
+        Camera = new IsoCamera { Name = "Camera", Closest = 2f };
         AddChild(Camera);
         TombSimulation? sim = null;
         if (CampaignSession.CurrentMonument != null && !TombSession.Fresh && CampaignSession.HasSavedSite(id)) sim = TryLoad(id);
@@ -68,7 +68,7 @@ public partial class TombScene : Node2D, IMonumentScene
         if (args.TryGetValue("focus", out var focus) && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == focus) is var room and >= 0)
         {
             Camera.Position = View.RoomCenter(room);
-            Camera.TargetZoom = 1f;
+            Camera.TargetZoom = 0.5f;
         }
         if (args.ContainsKey("select") && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == args["select"]) is var sel and >= 0) View.Select(sel);
         Camera.TargetZoom = Num("zoom", Camera.TargetZoom);
@@ -98,16 +98,18 @@ public partial class TombScene : Node2D, IMonumentScene
     /// <summary>Cadre toute la tombe dans la partie de l'écran que le panneau laisse libre.</summary>
     public void FrameTomb()
     {
-        var b = View.WorldBounds().Grow(130);
+        var b = View.WorldBounds().Grow(200);
         var free = GetViewportRect().Size - new Vector2(TombHud.PanelWidth + 20, 30);
-        Camera.TargetZoom = Mathf.Clamp(Math.Min(free.X / b.Size.X, free.Y / b.Size.Y), IsoCamera.MinZoom, 1f);
+        float fit = Math.Min(free.X / b.Size.X, free.Y / b.Size.Y);
+        Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
+        Camera.TargetZoom = Math.Min(fit, 1f);
         Camera.Position = b.GetCenter() + new Vector2((TombHud.PanelWidth + 20) / 2f / Camera.TargetZoom, 0);
     }
 
     public void FocusRoom(int room)
     {
         View.Select(room);
-        Camera.TargetZoom = Math.Max(Camera.TargetZoom, 0.7f);
+        Camera.TargetZoom = Math.Max(Camera.TargetZoom, 0.45f);
         Camera.Position = View.RoomCenter(room) + new Vector2(TombHud.PanelWidth / 2f / Camera.TargetZoom, 0);
     }
 
@@ -117,7 +119,7 @@ public partial class TombScene : Node2D, IMonumentScene
         View.Refresh(delta, alpha);
         _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X, Sim.Speed);
         _workers.Celebrate = Sim.IsComplete;
-        View.TextureFilter = _entities.TextureFilter = SpriteBank.FilterFor(Camera.Zoom.X);
+        View.TextureFilter = _entities.TextureFilter = SpriteBank.FilterFor(Camera.Zoom.X * Iso.Figure);
     }
 
     public override void _UnhandledInput(InputEvent e)
@@ -128,10 +130,7 @@ public partial class TombScene : Node2D, IMonumentScene
         switch (key.Keycode)
         {
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
-            case Key.Key1: Sim.Speed = 1; break;
-            case Key.Key2: Sim.Speed = 2; break;
-            case Key.Key3: Sim.Speed = 5; break;
-            case Key.Key4: Sim.Speed = 10; break;
+            case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < TombSimulation.SpeedLevels.Length: Sim.Speed = TombSimulation.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
             case Key.C: FrameTomb(); break;
             case Key.F5: Save(); break;
             case Key.F9: if (TryLoad(MonumentId) is { } s) Build(s); break;

@@ -35,6 +35,10 @@ public sealed record TombConfig
 public sealed class TombSimulation
 {
     public const int ProcessionCrew = 8;
+    /// <summary>Marche d'un ouvrier, en mètres (donc en cases) par seconde : 5 km/h en moyenne, chacun à son pas.</summary>
+    internal const float WalkSpread = 0.28f, WalkMin = GamePace.WalkMetersPerSecond - WalkSpread / 2f;
+    /// <summary>Le sarcophage avance au pas lent des haleurs, en mètres par seconde.</summary>
+    private const float HaulSpeed = 0.7f;
     private const int SuppliesPerTrip = 5;
     /// <summary>Paniers tolérés au pied du front avant que les terrassiers ne s'arrêtent.</summary>
     private const int RubbleLimit = 5;
@@ -50,6 +54,8 @@ public sealed class TombSimulation
     public Rng Rng { get; }
     public long Tick { get; internal set; }
     public int Speed { get; set; } = 1;
+    /// <summary>Paliers communs à tous les chantiers ; ×1 est le temps réel, et ×30 suffit à une tombe (environ deux minutes pour la plus longue).</summary>
+    public static readonly int[] SpeedLevels = GamePace.RealTimeLevels[..4];
     /// <summary>Le contremaître réaffecte les ouvriers sans tâche. Désactivé, le joueur décide seul.</summary>
     public bool AutoAssign { get; set; } = true;
     public float TickSeconds => 1f / Config.TickRate;
@@ -256,7 +262,7 @@ public sealed class TombSimulation
             {
                 int c = Plan.Apron[Rng.Range(0, Plan.Apron.Count)];
                 Workers.Teleport(i, c % Grid.Width + 0.5f, c / Grid.Width + 0.5f);
-                Workers.Speed[i] = 2.0f + Rng.NextFloat() * 0.6f;
+                Workers.Speed[i] = WalkMin + Rng.NextFloat() * WalkSpread;
                 Workers.Role[i] = Crew[r];
             }
         }
@@ -285,8 +291,8 @@ public sealed class TombSimulation
     {
         if (Speed <= 0) return 1f;
         _accumulator += realDelta * Speed;
-        int steps = 0;
-        while (_accumulator >= TickSeconds && steps < 12) { Step(); _accumulator -= TickSeconds; steps++; }
+        int steps = 0, maxSteps = GamePace.MaxSteps(Speed);
+        while (_accumulator >= TickSeconds && steps < maxSteps) { Step(); _accumulator -= TickSeconds; steps++; }
         if (_accumulator > TickSeconds * 4) _accumulator = 0;
         return (float)(_accumulator / TickSeconds);
     }
@@ -693,13 +699,14 @@ public sealed class TombSimulation
 
     private void UpdateProcession(float dt)
     {
-        ProcessionPos = Math.Min(ProcessionPath.Count - 1, ProcessionPos + 1.2f * dt);
+        ProcessionPos = Math.Min(ProcessionPath.Count - 1, ProcessionPos + HaulSpeed * dt);
         bool arrived = ProcessionPos >= ProcessionPath.Count - 1;
         for (int i = 0; i < Math.Min(ProcessionCrew, Workers.Count); i++)
         {
             if (Workers.State[i] != WorkerState.InTeam) continue;
             // Moitié de l'équipe tire devant, l'autre retient derrière.
-            float offset = i % 2 == 0 ? 1.2f + i * 0.45f : -1.0f - i * 0.45f;
+            // Le sarcophage mesure environ 2,70 m : le premier homme de chaque file se tient à son extrémité.
+            float offset = i % 2 == 0 ? 2.0f + i * 0.45f : -1.5f - i * 0.45f;
             var (x, y) = ProcessionPoint(ProcessionPos + offset);
             float dx = x - Workers.X[i], dy = y - Workers.Y[i];
             if (MathF.Abs(dx - dy) > 0.005f) Workers.Facing[i] = (sbyte)(dx - dy > 0 ? 1 : -1);
