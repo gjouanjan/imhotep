@@ -68,7 +68,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Imhotep-Windows
-      - name: Lancer un chantier de pierre, une tombe et la carte
+      - name: Lancer un chantier de pierre, une tombe, la carte et l'accueil
         shell: bash
         run: |
           essai() {
@@ -82,7 +82,8 @@ jobs:
           essai lisse -- --monument kheops
           grep -q "32908 blocs" lisse.log
           essai tombe -- --monument kv62
-          essai carte
+          essai carte -- --carte
+          essai accueil
 
   publier:
     needs: essayer

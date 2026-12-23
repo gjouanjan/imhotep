@@ -10,7 +10,7 @@ namespace Imhotep.Game;
 /// Chantier d'une tombe creusée dans la roche. Ouverte depuis la vallée, ou seule :
 /// godot --path game res://scenes/Tombe.tscn -- --monument kv62 [--advance s] [--speed n] [--focus salle] [--zoom z] [--screenshot fichier]
 /// </summary>
-public partial class TombScene : Node2D, IMonumentScene
+public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
 {
     public const string ScenePath = "res://scenes/Tombe.tscn";
 
@@ -26,6 +26,7 @@ public partial class TombScene : Node2D, IMonumentScene
     // Ce que le panthéon du savoir attend d'un chantier.
     public string MonumentId => Sim.Config.Tomb.Id;
     public bool MonumentComplete => Sim.IsComplete;
+    public bool MonumentResumed => Sim.Tick > 0;
     public int GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
     public bool CameraControl { set => Camera.UserControl = value; }
 
@@ -53,7 +54,19 @@ public partial class TombScene : Node2D, IMonumentScene
         var back = new CampaignReturn { Name = "RetourCarte" };
         back.Init(id, () => Sim.IsComplete, Save);
         AddChild(back);
-        var knowledge = new KnowledgeLayer { Name = "Savoir" };
+        var tabs = SideTabs.Of(this);
+        SiteMenu.Of(this).Add(20, "Vallée des Rois", ToValley);
+        var map = MiniMap.Of(this);
+        map.AddView("salles", "Voir toute la tombe (C)", FrameTomb);
+        map.AddView("pyramide", "Centrer sur l'entrée", () => GlideTo(View.CellCenter(Sim.Plan.Apron[Sim.Plan.Apron.Count / 2])));
+        map.AddView("oeil", "Centrer sur la chambre funéraire", () => GlideTo(View.RoomCenter(Sim.Plan.BurialRoom)));
+        map.AddView("vallee", "Vallée des Rois (V). Le chantier est enregistré.", ToValley);
+        map.AddTool("plus", "Approcher (molette)", () => Camera.Step(1));
+        map.AddTool("moins", "Reculer (molette)", () => Camera.Step(-1));
+        map.AddTool("sauver", "Sauvegarder (F5)", Save);
+        map.AddTool("liste", "Montrer ou cacher le panneau du bas", () => _hud.ToggleDock());
+        _knowledge = new KnowledgeLayer { Name = "Savoir" };
+        var knowledge = _knowledge;
         knowledge.Init(this, args);
         AddChild(knowledge);
 
@@ -73,7 +86,9 @@ public partial class TombScene : Node2D, IMonumentScene
         if (args.ContainsKey("select") && Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == args["select"]) is var sel and >= 0) View.Select(sel);
         Camera.TargetZoom = Num("zoom", Camera.TargetZoom);
         Camera.Zoom = new Vector2(Camera.TargetZoom, Camera.TargetZoom);
-        if (args.ContainsKey("nohud")) { _hud.Visible = back.Visible = false; knowledge.HideHud(); }
+        if (args.TryGetValue("page", out var page)) _hud.ShowPage(page);
+        if (args.ContainsKey("menu")) SiteMenu.Of(this).Toggle();
+        if (args.ContainsKey("nohud")) { _hud.SetShown(false); tabs.Visible = false; knowledge.HideHud(); }
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
     }
 
@@ -93,24 +108,54 @@ public partial class TombScene : Node2D, IMonumentScene
         _hud = new TombHud { Name = "Panneau" };
         _hud.Init(this);
         AddChild(_hud);
+        MiniMap.Of(this).Init(this);
     }
 
-    /// <summary>Cadre toute la tombe dans la partie de l'écran que le panneau laisse libre.</summary>
+    private KnowledgeLayer _knowledge = null!;
+    public void OpenTimeline() => _knowledge.OpenTimeline();
+    private void GlideTo(Vector2 target) => CreateTween().TweenProperty(Camera, "position", target, 0.6).SetTrans(Tween.TransitionType.Sine);
+
+    // ------------------------------------------------------------------ mini-carte : le plan de la tombe
+
+    IsoCamera IMiniMapScene.MiniMapCamera => Camera;
+    Rect2 IMiniMapScene.MiniMapBounds => View.WorldBounds().Grow(View.WorldBounds().Size.X * 0.06f);
+    Node2D? IMiniMapScene.MiniMapGround(Rect2 shown) => null;
+
+    void IMiniMapScene.DrawMiniMap(CanvasItem canvas, Func<Vector2, Vector2> at, float scale)
+    {
+        // Une case est un losange ; dessinée un rien plus grande, elle touche ses voisines.
+        var half = new Vector2(Iso.TileW, Iso.TileH) / 2 * scale * 1.08f;
+        void Cell(int cell, Color c)
+        {
+            var p = at(View.CellCenter(cell));
+            canvas.DrawColoredPolygon(new[] { p - new Vector2(half.X, 0), p - new Vector2(0, half.Y), p + new Vector2(half.X, 0), p + new Vector2(0, half.Y) }, c);
+        }
+        foreach (int c in Sim.Plan.Apron) Cell(c, new Color("d9b67a"));
+        for (int k = 0; k < Sim.Plan.Cells.Count; k++)
+            Cell(Sim.Plan.Cells[k].Cell, Sim.Plan.Cells[k].Room == View.SelectedRoom ? new Color("3fb0a8")
+                : Sim.Stage[k] switch { CellStage.Rock => new Color("4e3524"), CellStage.Cut => new Color("8d6a44"), _ => Sim.RoomDone(Sim.Plan.Cells[k].Room) ? new Color("f0cf85") : new Color("bd9660") });
+        var w = Sim.Workers;
+        for (int i = 0; i < w.Count; i++)
+            canvas.DrawRect(new Rect2(at(Iso.ToScreen(w.X[i], w.Y[i]) + new Vector2(0, Sim.DepthAt(w.X[i], w.Y[i]) * TombRenderer.DepthPx)) - Vector2.One, new Vector2(2, 2)), new Color("fff3d6"));
+    }
+
+    /// <summary>Cadre toute la tombe dans la partie de l'écran que l'interface laisse libre.</summary>
     public void FrameTomb()
     {
-        var b = View.WorldBounds().Grow(200);
-        var free = GetViewportRect().Size - new Vector2(TombHud.PanelWidth + 20, 30);
-        float fit = Math.Min(free.X / b.Size.X, free.Y / b.Size.Y);
+        var b = View.WorldBounds().Grow(120);
+        var window = GetViewportRect().Size;
+        var free = HudFrame.Free(window);
+        float fit = Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y);
         Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
         Camera.TargetZoom = Math.Min(fit, 1f);
-        Camera.Position = b.GetCenter() + new Vector2((TombHud.PanelWidth + 20) / 2f / Camera.TargetZoom, 0);
+        Camera.Position = b.GetCenter() + (window / 2 - free.GetCenter()) / Camera.TargetZoom;
     }
 
     public void FocusRoom(int room)
     {
         View.Select(room);
         Camera.TargetZoom = Math.Max(Camera.TargetZoom, 0.45f);
-        Camera.Position = View.RoomCenter(room) + new Vector2(TombHud.PanelWidth / 2f / Camera.TargetZoom, 0);
+        Camera.Position = View.RoomCenter(room) + (GetViewportRect().Size / 2 - HudFrame.Free(GetViewportRect().Size).GetCenter()) / Camera.TargetZoom;
     }
 
     public override void _Process(double delta)
@@ -131,6 +176,7 @@ public partial class TombScene : Node2D, IMonumentScene
         {
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
             case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < TombSimulation.SpeedLevels.Length: Sim.Speed = TombSimulation.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
+            case Key.Escape: SiteMenu.Of(this).Toggle(); break;
             case Key.C: FrameTomb(); break;
             case Key.F5: Save(); break;
             case Key.F9: if (TryLoad(MonumentId) is { } s) Build(s); break;

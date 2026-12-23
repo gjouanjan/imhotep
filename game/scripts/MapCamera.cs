@@ -57,7 +57,7 @@ public partial class MapCamera : Camera2D
         if (Input.IsKeyPressed(Key.S) || Input.IsKeyPressed(Key.Down)) move.Y += 1;
         if (Input.IsKeyPressed(Key.A) || Input.IsKeyPressed(Key.Q) || Input.IsKeyPressed(Key.Left)) move.X -= 1;
         if (Input.IsKeyPressed(Key.D) || Input.IsKeyPressed(Key.Right)) move.X += 1;
-        _target = Clamp(_target + move * 900f * (float)delta / z, TargetZoom);
+        _target = Clamp(_target + move * 900f * GameSettings.CameraFactor * (float)delta / z, TargetZoom);
         Position = Position.Lerp(_target, _pressed ? 1f : k);
     }
 
