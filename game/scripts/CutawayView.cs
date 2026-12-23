@@ -40,6 +40,7 @@ public partial class CutawayView : SectionView
         string id = ramp ? "" : def.Rooms[r].Requires;
         int k = id.Length > 0 && sim.Skills != null ? sim.Skills.Catalogue.IndexOf(id) : -1;
         string state = dug < 1 ? $"Creusement : {dug * 100:F0} % de la roche enlevée."
+            : r == 0 && sim.VaultBuilt < sim.VaultStones ? $"Creusé. Le caveau de granit se bâtit : {sim.VaultBuilt * 100 / sim.VaultStones} %."
             : k >= 0 && !sim.Skills!.Has(k) ? $"Creusée. Pour la parer, le chantier doit d'abord maîtriser : {sim.Skills.Catalogue.Skills[k].Name}."
             : !fine ? "Creusée ; ce passage reste en roche nue."
             : adorned < 1 ? $"Creusée. Décor posé à {adorned * 100:F0} %." : "Creusée et parée.";

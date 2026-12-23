@@ -46,6 +46,8 @@ public enum WorkerState : byte
     ToBakery = 32, Baking = 33,
     // Bateliers : ils marchent jusqu'au quai, puis ne sont plus sur le chantier
     ToBoat = 34, Aboard = 35,
+    // Préparation du terrain : remblayeurs qui dégagent le sable, maçons qui nivellent la roche
+    ToGround = 36, Clearing = 37, ToLevel = 38, Leveling = 39,
 }
 
 /// <summary>Personnages en structure de tableaux (voir <see cref="Movers"/>).</summary>
@@ -90,12 +92,14 @@ public sealed class WorkerStore : Movers
         or WorkerState.ToSledge or WorkerState.ToBlock or WorkerState.ToHeap or WorkerState.ToRampColumn
         or WorkerState.ToRampDig or WorkerState.ToHeapReturn or WorkerState.Walking
         or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall or WorkerState.ToTrial or WorkerState.ToBakery
+        or WorkerState.ToGround or WorkerState.ToLevel
         || State[i] == WorkerState.Receiving && HasRoute(i);
 
     public bool IsWorking(int i) => State[i] is WorkerState.Digging or WorkerState.Dumping or WorkerState.Extracting
         or WorkerState.Dressing or WorkerState.Adjusting or WorkerState.Finishing or WorkerState.Filling
         or WorkerState.Tipping or WorkerState.Excavating or WorkerState.Unloading
-        or WorkerState.LoadingRubble or WorkerState.TakingSupplies or WorkerState.WallWork or WorkerState.Trial or WorkerState.Baking;
+        or WorkerState.LoadingRubble or WorkerState.TakingSupplies or WorkerState.WallWork or WorkerState.Trial or WorkerState.Baking
+        or WorkerState.Clearing or WorkerState.Leveling;
 
     public static string RoleLabel(Role r) => r switch
     {
@@ -149,6 +153,10 @@ public sealed class WorkerStore : Movers
         WorkerState.ToTrial => "rejoint l'aire d'essai",
         WorkerState.Trial => "mène un essai",
         WorkerState.ToBakery => "va aux fours du village",
+        WorkerState.ToGround => "va dégager le terrain",
+        WorkerState.Clearing => "remplit un panier de déblais",
+        WorkerState.ToLevel => "va niveler la roche",
+        WorkerState.Leveling => "nivelle la roche",
         WorkerState.Baking => "prépare le pain et la bière",
         _ => s.ToString(),
     };

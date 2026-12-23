@@ -25,7 +25,10 @@
     { "certitude": "atteste", "texte": "La pyramide a connu plusieurs agrandissements : les différentes maçonneries sont visibles dans ses flancs." },
     { "certitude": "atteste", "texte": "Imhotep a vécu sous Djéser : son nom et ses titres sont gravés sur la base d'une statue du roi." },
     { "certitude": "hypothese", "texte": "Imhotep est l'architecte du monument. C'est très plausible, mais aucun texte de son époque ne le dit explicitement." },
-    { "certitude": "simplification", "texte": "Dans le jeu, une rampe unique dessert tous les gradins et le nombre de blocs est très réduit. Le tracé des vraies rampes est inconnu." }
+    { "certitude": "simplification", "texte": "Dans le jeu, une rampe unique dessert tous les gradins et le nombre de blocs est très réduit. Le tracé des vraies rampes est inconnu." },
+    { "certitude": "atteste", "texte": "Sous la pyramide, un puits de 7 m de côté descend à 28 m, jusqu'à un caveau de granit. À l'est, onze puits de 33 m s'ouvrent au pied du premier mastaba et ont été recouverts par ses agrandissements." },
+    { "certitude": "hypothese", "texte": "Le grand puits a été creusé avant le premier mastaba, qui le recouvre : c'est l'ordre du jeu, mais il reste discuté. Le dégagement et le nivellement du terrain sont déduits du bon sens, aucune fouille ne les décrit." },
+    { "certitude": "simplification", "texte": "Lauer place les onze puits au dernier agrandissement du mastaba. Le jeu omet cette étape et les creuse juste avant les quatre gradins." }
   ],
   "sources": [ "J.-P. Lauer, « La Pyramide à degrés », 1936-1939", "M. Lehner, « The Complete Pyramids », 1997", "Wikipedia (en), « Pyramid of Djoser » et « Imhotep »", "World History Encyclopedia, « The Step Pyramid of Djoser at Saqqara »" ],
   "images": ["djeser_bonfils"]

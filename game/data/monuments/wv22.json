@@ -16,6 +16,7 @@
   "angles_reels": false,
   "aire_reelle_m2": null,
   "regne": { "premiere_annee": 2, "annees": 14, "duree_simulee_s": 1820 },
+  "depots_de_fondation": { "nombre": 5, "secondes": 12, "texte": "Des offrandes au nom de Thoutmosis IV, père du roi, sont enfouies devant l'entrée. Déroulement du rite supposé." },
   "palette": {
     "fond": "#dcb24a",
     "style": "ocre"

@@ -16,6 +16,7 @@
   "angles_reels": false,
   "aire_reelle_m2": 310.92,
   "regne": { "premiere_annee": 23, "annees": 10, "duree_simulee_s": 1450 },
+  "depots_de_fondation": { "nombre": 5, "secondes": 12, "texte": "Des offrandes et des outils miniatures sont enfouis devant l'entrée. Moment et déroulement du rite supposés." },
   "palette": {
     "fond": "#e6d3a3",
     "style": "papyrus"

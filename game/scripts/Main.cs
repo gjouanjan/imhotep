@@ -39,6 +39,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     private SimConfig _config = null!;
 
     private GroundRenderer _ground = null!;
+    private GroundworkRenderer? _works;
     private Node2D _entities = null!;
     private PerfHud _hud = null!;
     private ConstructionHud _construction = null!;
@@ -189,6 +190,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         {
             // Captures : appartements creusés et parés sans attendre.
             foreach (int c in Sim.DigPlan.Take((int)(Sim.DigPlan.Count * float.Parse(dig, CultureInfo.InvariantCulture)))) Sim.Grid.Cells[c] = Terrain.Gallery;
+            if (dig == "1") Sim.FinishPit();
             if (dig == "1") foreach (int c in Sim.FinishPlan) Sim.Grid.Cells[c] = Terrain.Adorned;
             Sim.Grid.LevelVersion[Grid.Underground]++;
         }
@@ -244,6 +246,8 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         Logistics?.QueueFree();
         _water?.QueueFree();
         Scenery?.QueueFree();
+        _works?.QueueFree();
+        _works = null;
         Cutaway?.QueueFree();
         Cutaway = null;
 
@@ -278,6 +282,12 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         Scenery = new Scenery { Name = "Decor" };
         AddChild(Scenery);
         Scenery.Init(sim, _entities);
+        if (sim.GroundSpots.Count > 0)
+        {
+            _works = new GroundworkRenderer { Name = "Terrain", ZIndex = -6 };
+            AddChild(_works);
+            _works.Init(sim, _entities);
+        }
         Loading.At(0.7f);
         if (sim.Config.Monument is { Substructure: not null } or { Profile: not null })
         {
@@ -346,6 +356,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         _entities.Material = Logistics.GroundMaterial = material;
         _ground.Cut(slab, cut, opacity);
         _ground.Visible = _entities.Visible = !hidden;
+        if (_works != null) _works.Modulate = new Color(1, 1, 1, hidden ? 0 : opacity);
         Blocks.Opacity = opacity;
         Scenery.Sky = 1 - cut;
     }
@@ -462,6 +473,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         _underground = on;
         _ground.Underground = on;
         Scenery.Underground = on;
+        if (_works != null) _works.Visible = !on;
         Blocks.SetVisible(!on);
         Workers.Underground = on;
         Logistics.Underground = on;
@@ -488,6 +500,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         _water.UpdateSprites(_alpha, delta, view, !_underground, Sim.Pace);
         Scenery.Refresh(delta, view, Sim.Speed, Sim.Pace);
         _ground.Refresh(delta, view, zoom, Sim.Speed);
+        _works?.Refresh();
         Cutaway?.Refresh(delta, _alpha, Sim.Speed);
         LogicMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 

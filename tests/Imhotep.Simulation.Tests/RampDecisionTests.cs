@@ -23,7 +23,8 @@ public class RampDecisionTests
     [Fact]
     public void Le_chantier_attend_le_projet_de_rampe_du_joueur()
     {
-        var sim = new Simulation(TestData.DjeserSite(1234));
+        // Les fondations sont faites et les premières pierres posées : la rampe ne sert qu'à partir de la deuxième assise.
+        var sim = new Simulation(TestData.DjeserSite(1234, 0.005f));
         sim.LetPlayerDecide();
         Run(sim, 4000, () => sim.RampAwaitsOrders);
         Assert.True(sim.RampAwaitsOrders);

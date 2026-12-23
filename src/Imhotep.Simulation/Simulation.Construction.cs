@@ -297,7 +297,7 @@ public sealed partial class Simulation
         if (!anyReadyTeam) return;
 
         int course = Site.CurrentCourse;
-        bool rampOk = Site.CurrentCourseServed && MissingSkillFor(course) < 0 && !FlawAwaitsOrders;
+        bool rampOk = Site.CurrentCourseServed && MissingSkillFor(course) < 0 && !FlawAwaitsOrders && FoundationsReady;
         _readyForSite.Clear();
         _waitingCut.Clear();
         foreach (int b in LooseBlocks)
@@ -393,6 +393,7 @@ public sealed partial class Simulation
         if (pool.Count == 0) return;
         if (Polishing) { DispatchPolishers(pool); return; }
         DispatchReceivers(pool);
+        DispatchLevelers(pool);
         foreach (int b in LooseBlocks)
         {
             if (pool.Count == 0) return;
@@ -715,6 +716,12 @@ public sealed partial class Simulation
         int b = w.Task[i];
         switch (w.State[i])
         {
+            case WorkerState.Walking: // une fois sa case nivelée, le maçon va attendre au bord du chantier
+                if (Move(w, i, w.Speed[i], dt)) w.State[i] = WorkerState.Idle;
+                break;
+            case WorkerState.ToLevel: case WorkerState.Leveling:
+                UpdateLeveler(i, dt);
+                break;
             case WorkerState.ToBlock:
                 if (Move(w, i, w.Speed[i], dt))
                 {
@@ -927,6 +934,7 @@ public sealed partial class Simulation
                     _dismantleStarted = true;
                     Array.Clear(Site.RampProgress);
                 }
+                if (!dismantle && !OnBreak(i) && w.Carry[i] == -1 && StartClearing(i)) break;
                 int col = OnBreak(i) ? -1 : ChooseRampColumn(dismantle);
                 if (col < 0)
                 {
@@ -999,6 +1007,9 @@ public sealed partial class Simulation
                     Site.RampAssigned[c]--;
                     BecomeIdle(i);
                 }
+                break;
+            case WorkerState.ToGround: case WorkerState.Clearing:
+                UpdateClearing(i, speed, dt);
                 break;
             case WorkerState.ToRampDig:
                 if (Move(w, i, speed, dt)) { w.State[i] = WorkerState.Excavating; w.Timer[i] = ExcavateTime; }
@@ -1128,6 +1139,7 @@ public sealed partial class Simulation
             if (Workers.Role[i] == Role.RampBuilder && Workers.Task[i] >= 0 && Workers.State[i] is WorkerState.ToHeap
                     or WorkerState.Filling or WorkerState.ToRampColumn or WorkerState.Tipping or WorkerState.ToRampDig or WorkerState.Excavating)
                 Site.RampAssigned[Workers.Task[i]]++;
+        RebuildGroundwork();
     }
 
     internal (int quarry, int boat, bool dismantle) Cursors => (_nextQuarryBlock, _nextBoatBlock, _dismantleStarted);
@@ -1150,6 +1162,9 @@ public sealed partial class Simulation
         var phases = Config.Monument.Phases;
         if (!Site.AllPlaced)
         {
+            for (int k = 0; k < phases.Count; k++)
+                if (phases[k].Type == "terrain" && phases[k].Stage == Site.CurrentStage && !GroundReady(Site.CurrentStage)
+                    || phases[k].Type == "souterrain" && !PitReady) return (k, phases[k]);
             for (int k = 0; k < phases.Count; k++)
                 if (phases[k].Type == "assises" && phases[k].UntilCourse >= Site.CurrentCourse) return (k, phases[k]);
         }
@@ -1200,6 +1215,7 @@ public sealed partial class Simulation
             d.Add($"Phase bloquée : il faut maîtriser « {need.Name} ». " + (Skills.Trial == missing ? "L'essai est en cours." : "Lancez un essai (K) ; en attendant, les équipes tâtonnent."));
         }
         if (Site.RampRemoval) d.Add("Nouveau projet : la rampe est démontée avant d'être rebâtie.");
+        else if (!FoundationsReady) DiagnoseGroundwork(d);
         else if (RampAwaitsOrders) d.Add("La rampe attend ton projet : choisis sa pente et sa largeur (R).");
         else if (missing < 0 && !Site.CurrentCourseServed)
             d.Add($"La rampe n'atteint pas encore l'assise {Plan.Courses[course].Layer + 1} : les remblayeurs l'élèvent.");

@@ -17,6 +17,7 @@ namespace Imhotep.Simulation;
 /// - Simulation.Navigation.cs : itinéraires (champs de flux, rampe, plateforme) et hauteur des personnages ;
 /// - Simulation.Construction.cs : construction pierre par pierre (carrière, bateau, traîneaux, maçons, rampe) ;
 /// - Simulation.Digging.cs : creusement des galeries souterraines ;
+/// - Simulation.Groundwork.cs : terrain dégagé et nivelé, puis puits et caveau, avant la première pierre ;
 /// - Simulation.Supply.cs : pain, bière et calendrier de règne.
 /// </summary>
 public sealed partial class Simulation
@@ -192,6 +193,7 @@ public sealed partial class Simulation
                 DigPlan.Add(Grid.Index(x, ShaftY + RowY(row), Grid.Underground));
             }
 
+        PlanGroundwork();
         LayRoads();
         PlaceCamp();
 
@@ -305,6 +307,7 @@ public sealed partial class Simulation
             if ((!Config.Monument.Smooth || n == Blocks.Count) && Blocks.Casing[i] && Plan.Material(Blocks.Material[i]).NeedsFinish) Blocks.Finish(i);
             Site.OnPlaced(Blocks.BX[i], Blocks.BY[i], Blocks.Layer[i], Blocks.Course[i]);
         }
+        if (n > 0) SkipGroundwork(Blocks.Course[n - 1]);
         if (Site.CurrentStage != Site.RampStage) Site.SetRampStage(Site.CurrentStage);
         int h = Site.AllPlaced ? 0 : Plan.Courses[Site.CurrentCourse].Layer;
         for (int c = 0; c < Site.RampColumns; c++) Site.RampTop[c] = (short)Site.RampProfile(Math.Min(h, Plan.FrontalTop(Site.RampStage)), Site.RampMinX + c);

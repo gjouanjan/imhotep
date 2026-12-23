@@ -11,6 +11,11 @@ public sealed class SubstructureDef
     /// <summary>Temps de creusement d'une case, en secondes de simulation.</summary>
     [JsonPropertyName("secondes_par_case")] public float DigSeconds { get; set; } = 2.5f;
 
+    /// <summary>Le puits est creusé et son caveau bâti avant la première pierre du monument, qui les recouvre.</summary>
+    [JsonPropertyName("puits_avant_la_pierre"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool PitFirst { get; set; }
+    /// <summary>Temps de pose d'une pierre du caveau, en secondes de simulation (seulement si le puits passe d'abord).</summary>
+    [JsonPropertyName("secondes_par_pierre_du_caveau"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public float VaultSeconds { get; set; }
+
     public static readonly string[] Kinds = { "puits", "couloir", "faience", "steles", "vases", "magasin" };
 
     [JsonPropertyName("entree")] public EntranceDef Entrance { get; set; } = new();
@@ -45,6 +50,7 @@ public sealed class SubstructureDef
     internal void Validate(List<string> e)
     {
         if (Rooms.Count == 0 || Rooms[0].Kind != "puits") { e.Add("« souterrain » : la première salle doit être le puits."); return; }
+        if (PitFirst && (VaultSeconds <= 0 || Rooms[0].Width < 4 || Rooms[0].Depth < 4)) e.Add("« souterrain » : un puits creusé d'abord demande au moins 4 cases de côté et « secondes_par_pierre_du_caveau ».");
         if (Entrance.North < 1) e.Add("« souterrain.entree » : elle doit être hors du monument.");
         if (Entrance.X < Rooms[0].X || Entrance.X >= Rooms[0].X + Rooms[0].Width) e.Add("« souterrain.entree » : la descenderie doit déboucher dans le puits.");
         var cells = new HashSet<(int, int)>();

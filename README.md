@@ -1,7 +1,7 @@
 # IMHOTEP : prototypes Djéser et Khéops
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
-de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 233 h en temps réel à ×1 avec les réglages de départ, un peu moins de 50 minutes à ×280). Moteur : **Godot 4.7 + C#**.
+de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 270 h en temps réel à ×1 avec les réglages de départ, un peu moins d'une heure à ×280). Moteur : **Godot 4.7 + C#**.
 
 ![Chantier : entrepôt à gauche, rampe, pyramide, quai du Nil](docs/captures/chantier.png)
 
@@ -142,6 +142,26 @@ par métier. Un clic gauche sur un bloc ouvre sa fiche (pierre, poids, destinati
 
 ![Rampe et fiche d'un bloc](docs/captures/rampe.png)
 
+## Avant la première pierre
+
+Un monument ne se pose plus sur le sable. L'ordre des travaux est le suivant :
+
+- **Djéser** : le tracé est tendu au cordeau, les remblayeurs dégagent le sable, les maçons nivellent la roche (environ 3 h de chantier).
+  Les terrassiers creusent alors le grand puits et y bâtissent le caveau de granit ; la première pierre se pose vers la 20e heure.
+  Les autres galeries se creusent pendant que le mastaba monte. Avant les quatre gradins, la bande neuve est préparée et les onze puits
+  de l'est sont creusés, puis recouverts.
+- **Khéops** : la roche est nivelée autour de la butte gardée au centre, puis couverte au pourtour d'un socle de calcaire fin (environ 48 h).
+
+Ce qui est attesté : le puits, le caveau, les onze puits et leur recouvrement, le socle de Khéops (52 cm, M. Lehner, JARCE 20, 1983).
+Ce qui est supposé, et signalé comme tel dans le jeu : la préparation du terrain à Saqqarah, le puits creusé avant le mastaba, la méthode
+de nivellement et toutes les durées. Lauer place les onze puits à l'étape M3, omise ici.
+
+Tout cela est décrit par le bloc facultatif `terrain` (et `souterrain.puits_avant_la_pierre`). Une partie commencée avant cette version garde son ancien début.
+
+![Le terrain de Djéser : cordeau, sable dégagé, roche mise au jour](docs/captures/terrain.png)
+![Les onze puits de l'est, avant les quatre gradins](docs/captures/puits_est.png)
+![Le socle de Khéops autour de la butte de roche](docs/captures/kheops_socle.png)
+
 ## Trois projets successifs
 
 Comme sur le vrai chantier (étapes M1, P1 et P2 de J.-Ph. Lauer), Imhotep change d'avis en cours de route : un mastaba,
@@ -217,7 +237,7 @@ pendant la partie et reprend dans l'état exact où on l'a laissé.
 
 ## La Grande Pyramide de Khéops
 
-Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 1 200 h de chantier
+Deuxième monument constructible : 32 908 blocs, 46 assises, pente réelle de 51,8°, environ 1 250 h de chantier
 en temps réel à ×1 (dont 110 h de ravalement), environ 4 h 20 à ×280.
 Tout y est à l'échelle d'un ouvrier de 1,70 m : la pyramide mesure 86 hommes de haut, et la molette approche jusqu'à ×7,5 pour les voir
 travailler. Un bloc du jeu (5 × 5 × 3,2 m) représente environ 68 vraies pierres ; le traîneau n'en montre qu'une.
@@ -437,7 +457,7 @@ gratuits) et lancer `build/windows/Imhotep.exe -- --bench 40`.
 dotnet test tests/Imhotep.Simulation.Tests
 ```
 
-175 tests, dont : connaissances et essais, règles du mini-jeu, construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
+Plus de 200 tests, dont : ordre des fondations, connaissances et essais, règles du mini-jeu, construction de Djéser du premier bloc au démontage de la rampe, files de traîneaux sans blocage, réaffectation des ouvriers, validation
 des fichiers JSON, déterminisme, sauvegarde exacte et reprise identique, refus d'un fichier corrompu, budget de performance.
 Ils tournent aussi automatiquement sur GitHub à chaque push.
 

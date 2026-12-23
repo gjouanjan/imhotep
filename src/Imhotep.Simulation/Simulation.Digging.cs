@@ -26,6 +26,7 @@ public sealed partial class Simulation
     /// <summary>Case praticable voisine de la case à creuser ; -1 si aucune (il faut attendre).</summary>
     private int StandCellFor(int k)
     {
+        if (IsVaultTask(k)) return VaultSpot(k);
         if (k >= DigPlan.Count) return FinishPlan[k - DigPlan.Count];
         var (x, y, l) = Grid.Coords(DigPlan[k]);
         for (int dy = -1; dy <= 1; dy++)
@@ -51,6 +52,7 @@ public sealed partial class Simulation
                 if (FollowPath(i, dt))
                 {
                     if (w.State[i] == WorkerState.ToDump) { w.State[i] = WorkerState.Dumping; w.Timer[i] = 0.8f; }
+                    else if (IsVaultTask(w.Task[i])) { w.State[i] = WorkerState.WallWork; w.Timer[i] = Config.Monument.Substructure!.VaultSeconds; }
                     else if (w.Task[i] >= DigPlan.Count && IsNextTo(i, FinishPlan[w.Task[i] - DigPlan.Count])) { w.State[i] = WorkerState.WallWork; w.Timer[i] = AdornTime; }
                     else if (w.Task[i] < DigPlan.Count && IsNextTo(i, DigPlan[w.Task[i]])) { w.State[i] = WorkerState.Digging; w.Timer[i] = (Config.Monument.Profile?.Dig.Seconds ?? Config.Monument.Substructure?.DigSeconds ?? 2.5f) / Boost("creusement"); }
                     else { w.State[i] = WorkerState.Idle; w.Timer[i] = 1f; } // front pas encore accessible : attente au puits
@@ -70,8 +72,12 @@ public sealed partial class Simulation
             case WorkerState.WallWork:
                 if ((w.Timer[i] -= dt) <= 0)
                 {
-                    var (x, y, l) = Grid.Coords(FinishPlan[w.Task[i] - DigPlan.Count]);
-                    Grid.Set(x, y, l, Terrain.Adorned);
+                    if (IsVaultTask(w.Task[i])) { VaultBuilt++; Grid.LevelVersion[Grid.Underground]++; }
+                    else
+                    {
+                        var (x, y, l) = Grid.Coords(FinishPlan[w.Task[i] - DigPlan.Count]);
+                        Grid.Set(x, y, l, Terrain.Adorned);
+                    }
                     if (w.PendingRole[i] != NoPendingRole) { w.Task[i] = -1; w.State[i] = WorkerState.ToDump; RequestPath(i); }
                     else StartDigTask(i);
                 }

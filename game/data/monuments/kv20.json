@@ -16,6 +16,7 @@
   "angles_reels": true,
   "aire_reelle_m2": 513.29,
   "regne": { "premiere_annee": 7, "annees": 13, "duree_simulee_s": 3780, "souverain": "Hatchepsout" },
+  "depots_de_fondation": { "nombre": 5, "secondes": 12, "texte": "Des offrandes et des outils miniatures sont enfouis devant l'entrée. Moment et déroulement du rite supposés." },
   "palette": {
     "fond": "#dccba2",
     "style": "papyrus"

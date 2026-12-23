@@ -7,7 +7,7 @@ namespace Imhotep.Game;
 /// Décor d'une tombe : abris, réserves et végétation du parvis, tas de déblais qui grandit, sarcophage tiré par le
 /// cortège, puis mobilier funéraire déposé dans les salles quand le chantier est achevé. N'agit pas sur la simulation.
 /// </summary>
-public sealed class TombDecor
+public sealed partial class TombDecor
 {
     private readonly TombSimulation _sim;
     private readonly Node2D _entities;
@@ -22,6 +22,8 @@ public sealed class TombDecor
     private Vector2 _from, _to;
     private int _deliveries, _grainLevel = -1;
     private float _caravan = float.PositiveInfinity;
+    private readonly List<Deposit> _deposits = new();
+    private Sprite2D? _priest;
     private bool _furnished, _coffinFlip;
     private float _time;
 
@@ -111,6 +113,7 @@ public sealed class TombDecor
             free.RemoveAll(c => Center(c).DistanceTo(t) < 2.4f);
         }
         Animate("contremaitre_order_se", gate.X + (dump.X > store.X ? 1.6f : -1.6f) * 0.8f, gate.Y - 1.9f, 3f);
+        Deposits(gate, free, c => Center(c));
         foreach (int c in free)
         {
             uint h = Hash(c % w, c / w);
@@ -121,6 +124,63 @@ public sealed class TombDecor
                 ? roll < 16 ? v == 1 ? "rock_large" : v == 2 ? "rock_medium" : "rock_small" : roll < 27 ? $"scrub_f0{v}" : roll < 34 ? $"tamarisk_f0{v}" : roll < 39 ? $"acacia_f0{v}" : null
                 : roll < 3 ? "rock_small" : roll < 5 ? $"scrub_f0{v}" : null;
             if (name != null) Place(name, p.X, p.Y, flip: (h & 1) == 0);
+        }
+    }
+
+    // ------------------------------------------------------------------ dépôts de fondation
+
+    /// <summary>Petites fosses devant l'entrée, hors des passages : ouvertes et garnies pendant le rite, puis rebouchées.</summary>
+    private void Deposits(Vector2 gate, List<int> free, Func<int, Vector2> center)
+    {
+        if (_sim.Config.Tomb.Deposits is not { } def) return;
+        for (int k = 0; k < def.Count && free.Count > 0; k++)
+        {
+            int c = free.OrderBy(o => center(o).DistanceTo(gate)).First();
+            var p = center(c);
+            free.RemoveAll(o => center(o).DistanceTo(p) < 1.3f);
+            var pit = new Deposit { Position = Iso.ToScreen(p.X, p.Y) - new Vector2(0, 14) };
+            _entities.AddChild(pit);
+            _deposits.Add(pit);
+            pit.Gifts.Add(Place("tresor_vase", p.X - 0.12f, p.Y + 0.02f));
+            pit.Gifts.Add(Place("tresor_jarre", p.X + 0.16f, p.Y - 0.1f, flip: k % 2 == 0));
+            pit.At = p;
+        }
+        _priest = Place("pretre_stand_s_0", gate.X, gate.Y);
+        ShowDeposits();
+    }
+
+    private void ShowDeposits()
+    {
+        if (_priest == null) return;
+        int buried = _sim.DepositsBuried;
+        for (int k = 0; k < _deposits.Count; k++) _deposits[k].Set(k < buried ? 2 : k == buried ? 1 : 0);
+        _priest.Visible = buried < _deposits.Count;
+        if (_priest.Visible) Pose(_priest, "pretre_stand_s_0", _deposits[buried].At.X - 0.5f, _deposits[buried].At.Y - 0.5f, 0, false);
+    }
+
+    private partial class Deposit : Node2D
+    {
+        public Vector2 At;
+        public readonly List<Sprite2D> Gifts = new();
+        private int _state = -1;
+
+        /// <summary>0 = rien encore, 1 = fosse ouverte et garnie, 2 = rebouchée.</summary>
+        public void Set(int state)
+        {
+            if (state == _state) return;
+            _state = state;
+            foreach (var g in Gifts) g.Visible = state == 1;
+            QueueRedraw();
+        }
+
+        public override void _Draw()
+        {
+            if (_state <= 0) return;
+            Vector2[] Oval(float size, float dy) => Enumerable.Range(0, 20).Select(k => new Vector2(Mathf.Cos(k * Mathf.Tau / 20) * 46 * size, Mathf.Sin(k * Mathf.Tau / 20) * 23 * size + 14 + dy)).ToArray();
+            if (_state == 2) { DrawColoredPolygon(Oval(1, 0), new Color("a9814f", 0.55f)); DrawColoredPolygon(Oval(0.7f, -3), new Color("d8b47c", 0.7f)); return; }
+            DrawColoredPolygon(Oval(1.12f, 0), new Color("e2c391", 0.8f));
+            DrawColoredPolygon(Oval(1, 0), new Color("6d4a2c"));
+            DrawColoredPolygon(Oval(0.86f, 3), new Color("3d281a"));
         }
     }
 
@@ -170,6 +230,7 @@ public sealed class TombDecor
 
     public void Refresh(double delta, float alpha)
     {
+        ShowDeposits();
         _time += (float)delta * Math.Min(_sim.Speed, 3);
         for (int i = 0; i < _loops.Count; i++)
         {

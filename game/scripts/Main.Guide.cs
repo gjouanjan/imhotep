@@ -60,6 +60,8 @@ public partial class Main
         "savoir_manque" => Sim.BlockingSkill >= 0,
         "nouveau_projet" => Sim.Site.CurrentStage > 0,
         "acheve" => Sim.IsComplete && CampaignSession.CurrentMonument != null,
+        "terrain_pret" => Sim.GroundReady(0),
+        "caveau_bati" => Sim.GroundReady(0) && Sim.PitReady,
         "pierre" => Sim.Blocks.PlacedCount > 0,
         "assise" => Sim.Site.CurrentCourse > 0,
         "rampe_dessinee" => Sim.Site.CurrentStage > 0 || Sim.Site.DesignOf(0).Decided,

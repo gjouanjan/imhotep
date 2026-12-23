@@ -33,6 +33,7 @@ public sealed partial class Simulation
                     VaultCells.Add(c);
                     Grid.Cells[c] = Terrain.Building;
                 }
+        VaultStones = def.PitFirst ? VaultCells.Count * StonesPerVaultCell : 0;
 
         var ramp = new List<int>();
         for (int y = ShaftY + 1; y < cy + pit.Y; y++) ramp.Add(Cell(ShaftX, y));
@@ -55,6 +56,7 @@ public sealed partial class Simulation
                 todo.RemoveAt(k);
             }
         }
+        PitCells = def.PitFirst ? ramp.Count + RoomCells[0].Count : 0;
         for (int r = 0; r < def.Rooms.Count; r++)
             if (def.Rooms[r].Adorned)
                 foreach (int c in RoomCells[r]) { FinishPlan.Add(c); _finishRoom.Add(r); }
@@ -64,6 +66,8 @@ public sealed partial class Simulation
     /// <summary>Prochaine case à creuser, puis à parer ; -1 s'il n'y a rien à faire pour l'instant.</summary>
     private int NextUndergroundTask()
     {
+        if (PitCells > 0 && !GroundReady(0)) return -1; // le terrain d'abord
+        if (VaultNext < VaultStones && PitDug) return DigPlan.Count + FinishPlan.Count + VaultNext++;
         if (DigPlanNext < DigPlan.Count) return DigPlanNext++;
         if (FinishNext >= FinishPlan.Count || RoomLock(_finishRoom[FinishNext]) >= 0) return -1;
         return DigPlan.Count + FinishNext++;

@@ -38,13 +38,14 @@ public class DjeserTests
     private void Build(uint seed, float from, float to)
     {
         var sim = new Simulation(TestData.DjeserSite(seed, from));
-        int goal = (int)(to * sim.Blocks.Count), placed = -1, ramp = -1;
+        int goal = (int)(to * sim.Blocks.Count), placed = -1, ramp = -1, ground = -1;
+        float pit = -1;
         double last = 0;
         while (to < 1f ? sim.Blocks.PlacedCount < goal : !sim.IsComplete)
         {
             sim.Step();
-            // Élever ou démonter la rampe entre deux projets, c'est aussi avancer.
-            if (sim.Blocks.PlacedCount != placed || sim.Site.RampVersion != ramp) { placed = sim.Blocks.PlacedCount; ramp = sim.Site.RampVersion; last = sim.GameSeconds; }
+            // Élever ou démonter la rampe entre deux projets, préparer le terrain, creuser le puits : c'est aussi avancer.
+            if (sim.Blocks.PlacedCount != placed || sim.Site.RampVersion != ramp || sim.GroundVersion != ground || !sim.PitReady && sim.PitProgress != pit) { ground = sim.GroundVersion; pit = sim.PitProgress; placed = sim.Blocks.PlacedCount; ramp = sim.Site.RampVersion; last = sim.GameSeconds; }
             Assert.True(sim.GameSeconds - last < 2500, $"plus rien depuis 2 500 s : {placed}/{sim.Blocks.Count}, assise {sim.Site.CurrentCourse}");
         }
         _out.WriteLine($"graine {seed}, de {from:P0} à {to:P0} : {sim.GameSeconds:F0} s de simulation, {sim.SiteSeconds / 3600:F0} h de chantier");

@@ -357,7 +357,7 @@ public class SimulationTests
     [Fact]
     public void Les_grandes_equipes_a_l_echelle_reelle_ne_se_superposent_pas()
     {
-        var sim = new Simulation(TestData.DjeserSite(7));
+        var sim = new Simulation(TestData.DjeserOnReadyGround(7));
         var w = sim.Workers;
         long pairs = 0, seconds = 0;
         float near = 0.3f * sim.Body;

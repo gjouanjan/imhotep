@@ -71,12 +71,13 @@ public class KheopsTests
         Parallel.For(0, cuts.Length - 1, k =>
         {
             var sim = new Simulation(TestData.KheopsSite with { PrebuiltFraction = cuts[k] });
-            int goal = (int)(cuts[k + 1] * sim.Blocks.Count), last = -1, idle = 0, minutes = 0;
-            for (; sim.Blocks.PlacedCount < goal && idle < 15; minutes++)
+            int goal = (int)(cuts[k + 1] * sim.Blocks.Count), last = -1, ground = -1, idle = 0, minutes = 0;
+            // Niveler et daller le plateau, c'est aussi avancer ; une dalle demande 15 min, trajet non compris.
+            for (; sim.Blocks.PlacedCount < goal && idle < (sim.FoundationsReady ? 15 : 20); minutes++)
             {
-                last = sim.Blocks.PlacedCount;
+                (last, ground) = (sim.Blocks.PlacedCount, sim.GroundVersion);
                 for (int t = 0; t < 1200; t++) sim.Step();
-                idle = sim.Blocks.PlacedCount == last ? idle + 1 : 0;
+                idle = sim.Blocks.PlacedCount == last && sim.GroundVersion == ground ? idle + 1 : 0;
             }
             report[k] = $"{cuts[k]:P0} à {cuts[k + 1]:P0} : {minutes} min, {sim.Blocks.PlacedCount}/{goal}{(idle > 0 ? ", COINCÉ à l'assise " + (sim.Site.CurrentCourse + 1) : "")}";
         });
@@ -130,7 +131,7 @@ public class KheopsTests
     [Fact]
     public void Les_equipes_ne_se_croisent_pas_aux_carrefours()
     {
-        var sites = new[] { TestData.KheopsSite with { PrebuiltFraction = 0.1f }, TestData.KheopsSite with { PrebuiltFraction = 0.6f }, TestData.DjeserSite(7), TestData.DjeserSite(3) };
+        var sites = new[] { TestData.KheopsSite with { PrebuiltFraction = 0.1f }, TestData.KheopsSite with { PrebuiltFraction = 0.6f }, TestData.DjeserOnReadyGround(7), TestData.DjeserOnReadyGround(3) };
         var share = new float[sites.Length];
         var copies = new bool[sites.Length];
         Parallel.For(0, sites.Length, k =>

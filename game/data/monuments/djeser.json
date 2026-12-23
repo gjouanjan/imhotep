@@ -12,7 +12,7 @@
 
   // Le chantier occupe une bonne part du règne (19 ans d'après le papyrus de Turin, 28 d'après les annales royales).
   // Son début et sa durée exacts ne sont pas connus : l'an 2 et 17 ans sont une hypothèse. « duree_simulee_s » est mesurée.
-  "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 52000 },
+  "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 71000 },
 
   // Emprise au sol en blocs (4 blocs par tuile). Djéser est plus large d'est en ouest (121 m) que du nord au sud (109 m).
   "base": { "largeur": 24, "profondeur": 22 },
@@ -92,11 +92,21 @@
     "bateau_capacite": 24
   },
 
+  // Avant la première pierre : dégager le sable, niveler la roche, puis creuser le puits et y bâtir le caveau. Aucune fouille ne décrit
+  // la préparation du terrain ; l'ordre « puits, puis mastaba » est logique mais discuté. Les quantités sont des réglages de jeu.
+  // Les onze puits de l'est (33 m) datent, eux, du dernier agrandissement du mastaba (M3, d'après Lauer) ; il est omis ici : on les creuse
+  // juste avant les quatre gradins, qui les recouvrent. x, y et longueur : alignement en blocs depuis le coin nord-ouest de l'emprise finale.
+  "terrain": {
+    "marge": 1, "paniers_par_case": 8, "secondes_par_panier": 60, "secondes_de_nivellement": 240,
+    "puits": { "nombre": 11, "projet": 1, "x": 23, "y": 5, "longueur": 12, "paniers": 40 }
+  },
+
   // Appartements souterrains, en tuiles par rapport au centre du monument (x vers l'est, y vers le sud).
   // Plan simplifié et agrandi : le vrai réseau compte près de 6 km de galeries autour d'un puits de 7 m de côté et 28 m de fond.
   // Une case y mesure un peu moins de 2 m : l'ensemble tient dans une quarantaine de mètres, comme les vrais appartements.
   "souterrain": {
     "secondes_par_case": 240,
+    "puits_avant_la_pierre": true, "secondes_par_pierre_du_caveau": 600,
     "entree": { "x": -1, "distance_nord": 5, "nom": "Descenderie",
       "texte": "L'entrée s'ouvre au nord de la pyramide. Un couloir en pente rejoint le grand puits." },
     "salles": [
@@ -124,8 +134,14 @@
   // Phases de construction (§5.1) adaptées à Djéser. Les assises sont comptées à partir de 0, dans l'ordre de pose :
   // 3 pour le mastaba, 13 pour les quatre gradins, 20 pour les six gradins.
   "phases": [
+    { "id": "terrain", "nom": "Préparer le terrain", "type": "terrain", "projet": 0,
+      "description": "Le tracé est tendu au cordeau. Les remblayeurs dégagent le sable, les maçons nivellent la roche. Hypothèse : aucune fouille ne raconte cette étape à Saqqarah." },
+    { "id": "puits", "nom": "Le grand puits et le caveau", "type": "souterrain",
+      "description": "Un puits de 28 m, et au fond un caveau de granit d'Assouan. Le mastaba le recouvrira : il a donc sans doute été creusé d'abord." },
     { "id": "mastaba", "nom": "Projet 1, le mastaba", "type": "assises", "jusqu_a_assise": 2,
       "description": "Une tombe basse et carrée, comme celles des rois précédents, mais tout en pierre taillée." },
+    { "id": "puits_est", "nom": "Les onze puits de l'est", "type": "terrain", "projet": 1,
+      "description": "Onze puits de 33 m, au pied est du mastaba, mènent aux galeries de la famille royale. Elles ont livré des dizaines de milliers de vases." },
     { "id": "quatre_gradins", "nom": "Projet 2, quatre gradins", "type": "assises", "jusqu_a_assise": 15, "exige": ["rampe_gravats", "lits_inclines"],
       "description": "Les traîneaux contournent le mastaba, qui disparaît dans une pyramide à quatre gradins." },
     { "id": "six_gradins", "nom": "Projet 3, six gradins", "type": "assises", "jusqu_a_assise": 29, "exige": ["cordages"],

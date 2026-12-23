@@ -28,8 +28,11 @@
     { "certitude": "atteste", "texte": "Des ouvriers égyptiens nourris, logés et soignés ont bâti la pyramide : on a retrouvé leur ville et leurs tombes." },
     { "certitude": "atteste", "texte": "Le calcaire fin arrivait de Tourah par bateau : le journal de Merer le raconte jour après jour." },
     { "certitude": "hypothese", "texte": "Hémiounou a dirigé le chantier. Ses titres et sa position le rendent très probable." },
-    { "certitude": "discute", "texte": "La forme des rampes : frontale, en zigzag, en spirale ou combinée. Aucune théorie ne fait l'unanimité." }
+    { "certitude": "discute", "texte": "La forme des rampes : frontale, en zigzag, en spirale ou combinée. Aucune théorie ne fait l'unanimité." },
+    { "certitude": "atteste", "texte": "La pyramide repose sur un socle de calcaire fin d'environ 52 cm, presque parfaitement de niveau, posé autour d'une butte de roche gardée au centre." },
+    { "certitude": "discute", "texte": "La méthode de nivellement : tranchées d'eau, équerres à fil à plomb ou piquets alignés. Les relevés ne permettent pas de trancher." }
   ],
-  "sources": [ "M. Lehner et Z. Hawass, « Giza and the Pyramids », 2017", "P. Tallet, « Les papyrus de la mer Rouge I », 2017", "F. Petrie, « The Pyramids and Temples of Gizeh », 1883", "Wikipedia (en), « Great Pyramid of Giza »" ],
+  "sources": [ "M. Lehner, « Some Observations on the Layout of the Khufu and Khafre Pyramids », JARCE 20, 1983",
+    "M. Lehner et Z. Hawass, « Giza and the Pyramids », 2017", "P. Tallet, « Les papyrus de la mer Rouge I », 2017", "F. Petrie, « The Pyramids and Temples of Gizeh », 1883", "Wikipedia (en), « Great Pyramid of Giza »" ],
   "images": ["kheops_ascension", "kheops_entree"]
 }

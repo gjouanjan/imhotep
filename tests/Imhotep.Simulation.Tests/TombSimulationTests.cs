@@ -32,6 +32,19 @@ public class TombSimulationTests
         Assert.Equal(expected, sim.DumpedBaskets);
     }
 
+    [Theory]
+    [InlineData("kv20"), InlineData("kv34"), InlineData("kv35"), InlineData("wv22")]
+    public void Les_depots_de_fondation_precedent_le_premier_coup_de_pic(string id)
+    {
+        var sim = Start(id);
+        int count = sim.Config.Tomb.Deposits!.Count;
+        while (sim.Founding) { Assert.Equal(0, sim.DugCells); Assert.Equal("Dépôts de fondation", sim.Phase.Name); sim.Step(); }
+        Assert.Equal(count, sim.DepositsBuried);
+        Run(sim, 120);
+        Assert.True(sim.DugCells > 0);
+        Assert.False(Start("kv62").Founding); // aucun dépôt n'y est connu
+    }
+
     [Fact]
     public void On_ne_creuse_que_depuis_une_case_ouverte_et_on_ne_decore_qu_une_salle_degagee()
     {
