@@ -153,7 +153,7 @@ public partial class RampScreen : CanvasLayer
         free.Size = new Vector2(window.X - free.Position.X - (Wide + 60) * k, free.Size.Y);
         // Cadrée sur la rampe la plus longue : la vue ne saute pas quand on compare.
         var shape = RampGhost.Bounds(_main.Sim, _stage, _main.Sim.Config.Monument.Ramp.LongestRun);
-        float zoom = Math.Clamp(Math.Min(free.Size.X / shape.Size.X, free.Size.Y / shape.Size.Y) * 0.9f, 0.2f, 1f);
+        float zoom = Math.Clamp(Math.Min(free.Size.X / shape.Size.X, free.Size.Y / shape.Size.Y) * 0.9f, 0.2f, _main.Camera.Fitted(1));
         _main.Camera.TargetZoom = zoom;
         _main.Look(shape.GetCenter() - (free.GetCenter() - window / 2f) / zoom);
     }

@@ -105,7 +105,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         Camera = new IsoCamera { Name = "Camera" };
         AddChild(Camera);
         Camera.Position = Iso.ToScreen(Sim.Site.EntryX + 2f, Sim.Site.EntryY + 3f);
-        Camera.TargetZoom = bench ? 0.5f : 0.75f;
+        Camera.TargetZoom = bench ? 0.5f : Camera.Fitted(0.75f);
         Camera.MakeCurrent();
 
         _hud = new PerfHud { Name = "Hud", ExtraLines = HudLines, Visible = bench };

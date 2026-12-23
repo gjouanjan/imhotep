@@ -198,6 +198,6 @@
         { "x": 0.103, "y": 0.92, "texte": "Avancement par époque" }
       ] },
     { "id": "touches", "titre": "Toutes les touches", "image": "travail",
-      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide" }
+      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F11** plein écran" }
   ]
 }

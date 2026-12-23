@@ -45,6 +45,7 @@ public partial class KnowledgeLayer : CanvasLayer
     private Dictionary<string, string> _args = null!;
     private KnowledgeBase _kb = null!;
     private PantheonProgress _progress = null!;
+    private HudFrame _frame = null!;
     private PantheonScreen _pantheon = null!;
     private BriefingScreen? _briefing;
     private StoryScreen? _story;
@@ -82,7 +83,8 @@ public partial class KnowledgeLayer : CanvasLayer
         _pantheon.Init(_kb, _progress);
         _pantheon.Closed += ClosePantheon;
         _pantheon.StoryChosen += ShowStory;
-        AddChild(_pantheon);
+        _frame = HudFrame.On(this);
+        _frame.AddChild(_pantheon);
 
         string monument = _main.MonumentId;
         bool automated = _args.Keys.Any(k => k.StartsWith("bench")) || _args.ContainsKey("screenshot") || _args.ContainsKey("advance");
@@ -117,7 +119,7 @@ public partial class KnowledgeLayer : CanvasLayer
             _main.CameraControl = true;
             _main.GameSpeed = speed;
         };
-        AddChild(_briefing);
+        _frame.AddChild(_briefing);
     }
 
     /// <summary>Raconte un fait historique au moment où le chantier le rejoint, une fois par partie et dès qu'aucun écran ne le gêne.</summary>
@@ -188,7 +190,7 @@ public partial class KnowledgeLayer : CanvasLayer
         _toast.AnchorTop = _toast.AnchorBottom = 1;
         _toast.GrowHorizontal = Control.GrowDirection.Both;
         _toast.GrowVertical = Control.GrowDirection.Begin;
-        _toast.OffsetTop = _toast.OffsetBottom = -(SiteDock.Tall + 20) * HudFrame.Factor(GetViewport().GetVisibleRect().Size);
+        _toast.OffsetTop = _toast.OffsetBottom = -(SiteDock.Tall + 20);
         var box = new VBoxContainer();
         box.AddThemeConstantOverride("separation", 8);
         box.AddChild(KnowledgeTheme.Label("Le panthéon du savoir s'enrichit", 24, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
@@ -206,8 +208,8 @@ public partial class KnowledgeLayer : CanvasLayer
         row.AddChild(later);
         box.AddChild(row);
         _toast.AddChild(box);
-        AddChild(_toast);
-        MoveChild(_toast, _pantheon.GetIndex());
+        _frame.AddChild(_toast);
+        _frame.MoveChild(_toast, _pantheon.GetIndex());
     }
 
     public override void _UnhandledInput(InputEvent e)

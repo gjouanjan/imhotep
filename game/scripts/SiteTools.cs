@@ -101,7 +101,7 @@ public partial class SiteTools : CanvasLayer
         if (_main.Sim.Skills == null) return;
         if (_screen != null)
         {
-            _screen.GetParent().QueueFree();
+            _screen.GetParent().GetParent().QueueFree();
             _screen = null;
             _main.Camera.UserControl = true;
             return;
@@ -109,8 +109,8 @@ public partial class SiteTools : CanvasLayer
         _screen = new SkillsScreen();
         _screen.Init(_main, ToggleSkills);
         var layer = new CanvasLayer { Layer = 55 };
-        layer.AddChild(_screen);
         AddChild(layer);
+        HudFrame.On(layer).AddChild(_screen);
         _main.Camera.UserControl = false;
     }
 

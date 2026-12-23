@@ -111,13 +111,13 @@ public partial class FlawScreen : CanvasLayer
         MiniMap.Of(_main).Visible = false;
         var zone = sim.FlawZone(c, FlawOrder.Rebuild);
         _marks.Point(sim, zone);
-        _main.Camera.TargetZoom = 0.75f;
+        float zoom = _main.Camera.TargetZoom = _main.Camera.Fitted(0.75f);
         var window = GetViewport().GetVisibleRect().Size;
         float k = HudFrame.Factor(window);
         var free = HudFrame.Free(window);
         free.Size = new Vector2(window.X - free.Position.X - (Wide + 60) * k, free.Size.Y);
         var middle = zone.Aggregate(Vector2.Zero, (sum, b) => sum + FlawMarks.At(sim.Blocks.BX[b] + 0.5f, sim.Blocks.BY[b] + 0.5f, sim.Blocks.Layer[b] + 1)) / zone.Count;
-        _main.Look(middle - (free.GetCenter() - window / 2f) / 0.75f);
+        _main.Look(middle - (free.GetCenter() - window / 2f) / zoom);
         Update();
     }
 
