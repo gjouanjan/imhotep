@@ -43,6 +43,7 @@ public sealed partial class TombSimulation
             for (int k = 0; k < 3; k++) _emptyByKind[k] += FaceRows[b * 3 + k];
         }
         EmptyRows = _emptyByKind.Sum();
+        for (int m = 6; m < GateShape.Monoliths.Length; m++) Stock(m, Terrain.Rock);
         for (int k = 0; k < def.Teams; k++) Teams.Add(new Team { Timer = k * 4 });
     }
 
@@ -152,6 +153,14 @@ public sealed partial class TombSimulation
         }
     }
 
+    /// <summary>Les obélisques, couchés près du quai depuis le premier jour : on les contourne, jusqu'à ce qu'ils partent.</summary>
+    private void Stock(int m, Terrain ground)
+    {
+        float y = GateShape.StockY(m);
+        foreach (int c in Plan.Apron)
+            if (c % Grid.Width + 0.5f - Plan.FacadeAt.X is > GateShape.StockX - 1 and < GateShape.StockX + GateShape.ObeliskHigh + 2 && MathF.Abs(c / Grid.Width + 0.5f - Plan.FacadeAt.Y - y) < 1.8f) Grid.Cells[c] = ground;
+    }
+
     private void Fence(int m)
     {
         var s = GateShape.Monoliths[m];
@@ -170,10 +179,20 @@ public sealed partial class TombSimulation
             var s = GateShape.Monoliths[_fenced];
             if (Clear((x, y) => MathF.Abs(x - s.X) < 3.2f && MathF.Abs(y - s.Y) < 4)) Fence(_fenced++);
         }
-        if (!MonolithsDone || ProcessionActive) return;
-        // Les obélisques debout, les haleurs prennent un panier ou une charge.
+        if (MonolithsDone) Unhitch();
+    }
+
+    /// <summary>Les obélisques debout, les haleurs lâchent les cordes et dégagent l'allée avant que le dieu ne passe.</summary>
+    private void Unhitch()
+    {
         for (int i = HaulersFrom; i < Workers.Count; i++)
-            if (Workers.State[i] == WorkerState.InTeam) { Workers.Role[i] = Role.RubblePorter; Rest(i, Rng.NextFloat() * 4); }
+        {
+            if (Workers.State[i] != WorkerState.InTeam || Workers.Role[i] != Role.Hauler) continue;
+            Workers.Role[i] = Role.RubblePorter;
+            // Moitié à l'est, moitié à l'ouest de l'allée, au large des statues.
+            int to = CellAt((i % 2 == 0 ? -1 : 1) * (9 + 36 * Rng.NextFloat()), 19 + 18 * Rng.NextFloat());
+            if (Grid.Cells[to] == Terrain.Rock || !GoTo(i, to, WorkerState.Walking)) Rest(i, Rng.NextFloat() * 4);
+        }
     }
 
     // ------------------------------------------------------------------ les pierres du pylône
@@ -226,7 +245,7 @@ public sealed partial class TombSimulation
             return (x, y, RampAt(x));
         }
         float z = Math.Max(0, LineAt(band, kind) - 1.3f);
-        if (!GateShape.Wall(band)) return (GateShape.BandX(band) + (worker % 5 - 2) * 0.7f, kind == FaceWork.Carve ? 1.15f : 1.75f, z);
+        if (!GateShape.Wall(band)) return (GateShape.BandX(band) + (worker % 5 - 2) * 0.7f, (kind == FaceWork.Carve ? 1.15f : 1.75f) - GateShape.Lean * z, z);
         float along = ((worker * 5 + FaceRows[job] * 2) % 9 - 4) * 2.9f;
         return (GateShape.WallOut + (kind == FaceWork.Carve ? 0.85f : 1.45f), GateShape.WallY(band) + along, z);
     }
@@ -234,7 +253,8 @@ public sealed partial class TombSimulation
     private int GateFoot(int i, int job)
     {
         var p = GatePost(job, i);
-        return CellAt(p.X, p.Y);
+        // Le mur penche en arrière : le pied de l'échafaudage reste devant lui.
+        return (FaceWork)(job % 3) != FaceWork.Cut && !GateShape.Wall(job / 3) ? CellAt(p.X, 1.15f) : CellAt(p.X, p.Y);
     }
 
     /// <summary>La terre ôtée d'une tranche tombe devant la rampe, au bord du parvis.</summary>
@@ -250,7 +270,7 @@ public sealed partial class TombSimulation
     private bool ObeliskStrained => MonolithsSet == GateShape.Monoliths.Length - 1 && _convoy == HaulPhase.Setting && ConvoyShare > 0.5f;
     public bool ObeliskCracked => IsGate && Yielded("obelisque");
 
-    private const float ConvoySpeed = 0.5f, ObeliskSpeed = 0.4f, ConvoyFrom = 80, ObeliskFrom = 58;
+    private const float ConvoySpeed = 0.5f, ObeliskSpeed = 0.4f, ConvoyFrom = 90, ObeliskFrom = GateShape.StockX;
 
     private Monolith Hauled => GateShape.Monoliths[Math.Min(MonolithsSet, GateShape.Monoliths.Length - 1)];
     private float RaiseSecondsOf(Monolith m) => Gate!.RaiseSeconds[(int)m.Kind] * (m.Kind == MonolithKind.Obelisk ? FaceSlowness(ObeliskPlace) : 1);
@@ -264,6 +284,8 @@ public sealed partial class TombSimulation
             var m = Hauled;
             bool obelisk = m.Kind == MonolithKind.Obelisk;
             float x = (obelisk ? ObeliskFrom : ConvoyFrom) - _convoyAt, y = obelisk ? m.Y : GateShape.StatueLane;
+            // Le second obélisque attendait à côté du premier : il rejoint l'axe en chemin.
+            if (MonolithsSet == GateShape.Monoliths.Length - 1) y = GateShape.StockY(MonolithsSet) + (y - GateShape.StockY(MonolithsSet)) * Math.Clamp(_convoyAt / 14, 0, 1);
             // Un colosse arrivé devant sa place y est poussé de côté, au levier.
             if (_convoy == HaulPhase.Setting && !obelisk) y += (m.Y - y) * Math.Clamp(ConvoyShare / 0.55f, 0, 1);
             return (MonolithsSet, _convoy, x, y, ConvoyShare);
@@ -303,6 +325,7 @@ public sealed partial class TombSimulation
         {
             case HaulPhase.Waiting:
                 (_convoyAt, _convoy) = (0, HaulPhase.Loaded);
+                if (obelisk) Stock(MonolithsSet, Terrain.Sand);
                 break;
             case HaulPhase.Loaded:
                 float length = (obelisk ? ObeliskFrom : ConvoyFrom) - m.X;
@@ -314,6 +337,7 @@ public sealed partial class TombSimulation
                 MonolithsSet++;
                 (_convoy, _convoyAt, _convoyTimer) = (HaulPhase.Waiting, 0, 0);
                 FacadeChanged = true;
+                if (MonolithsDone) Unhitch();
                 break;
         }
     }
@@ -367,5 +391,6 @@ public sealed partial class TombSimulation
         (MonolithsSet, int fenced, _convoy, _convoyAt, _convoyTimer) = (r.ReadInt32(), r.ReadInt32(), (HaulPhase)r.ReadByte(), r.ReadSingle(), r.ReadSingle());
         if (doors != GateDoors.Trench) SetDoors(doors);
         for (_fenced = 0; _fenced < fenced; _fenced++) Fence(_fenced);
+        for (int m = 6; m < MonolithsSet + (_convoy == HaulPhase.Waiting ? 0 : 1); m++) if (m < GateShape.Monoliths.Length) Stock(m, Terrain.Sand);
     }
 }

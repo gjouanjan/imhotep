@@ -101,7 +101,8 @@ public partial class RockScreen : CanvasLayer
         var price = new List<string>();
         if (order.HaltSeconds > 0) price.Add($"arrêt de {Span(_scene.Sim.HaltOf(order))}");
         float slow = _scene.Sim.SlownessOf(order);
-        if (slow > 1.12f) price.Add((_decor ? "peinture " : _scene.Sim.IsStatue || _scene.Sim.IsHall ? "travail " : "creusement ") + (slow >= 1.7f ? "bien plus long" : slow >= 1.25f ? "plus long" : "un peu plus long") + (_decor ? "ue" : ""));
+        if (slow > 1.12f) price.Add((_decor ? "peinture " : _scene.Sim.IsStatue || _scene.Sim.IsBuilt ? "travail " : "creusement ") + (slow >= 1.7f ? "bien plus long" : slow >= 1.25f ? "plus long" : "un peu plus long") + (_decor ? "ue" : ""));
+        if (_scene.Sim.IsGate && order.Look is ("debout" or "leviers")) price.Add("pose plus lente"); // voir TombSimulation.SettingSlowness
         if (order.Plaster > 0) price.Add($"{_scene.Sim.PlasterOf(order)} de plâtre");
         foreach (string p in price.DefaultIfEmpty("aucun retard")) Line(p, TombUi.Soft);
         if (_decor) Line(order.Fault != null ? "le roi le verra" : "rien ne se verra", order.Fault != null ? TombUi.Alert : TombUi.Soft);
@@ -109,7 +110,7 @@ public partial class RockScreen : CanvasLayer
         {
             if (order.Drift > 0) { var (gap, wide) = Gap(order.Drift); Line(gap, wide ? TombUi.Alert : TombUi.Soft); }
         }
-        else if ((_scene.Sim.IsStatue || _scene.Sim.IsHall) && !_risky)
+        else if ((_scene.Sim.IsStatue || _scene.Sim.IsBuilt) && !_risky)
         {
             if (order.Fault != null) Line("le roi le verra", TombUi.Alert); // un choix d'aspect, sans danger
         }

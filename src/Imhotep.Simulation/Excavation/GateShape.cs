@@ -4,7 +4,7 @@ namespace Imhotep.Simulation.Excavation;
 public enum MonolithKind : byte { Standing = 0, Seated = 1, Obelisk = 2 }
 
 /// <summary>Un monolithe à sa place définitive, en mètres depuis le milieu de la porte.</summary>
-/// <param name="Weight">Part du travail qu'il représente, à peu près son poids en tonnes.</param>
+/// <param name="Weight">Part du travail qu'il représente. Un obélisque pesait environ deux cent vingt tonnes.</param>
 public readonly record struct Monolith(MonolithKind Kind, float X, float Y, int Weight);
 
 /// <summary>
@@ -30,6 +30,12 @@ public static class GateShape
     /// <summary>Voies des monolithes : devant les obélisques pour les colosses, dans leur axe pour les obélisques.</summary>
     public const float StatueLane = 21, ObeliskY = 14;
     public const float ObeliskHigh = 23, ObeliskBase = 1.4f;
+
+    /// <summary>Retrait du mur par mètre de hauteur : une façade de pylône penche en arrière.</summary>
+    public const float Lean = 0.075f;
+    /// <summary>Là où les deux obélisques attendent, couchés, le pied vers le temple.</summary>
+    public const float StockX = 58;
+    public static float StockY(int monolith) => monolith == 6 ? ObeliskY : ObeliskY - 5;
 
     /// <summary>Dans l'ordre où on les dresse, du plus loin du fleuve au plus proche ; les obélisques viennent en dernier.</summary>
     public static readonly Monolith[] Monoliths =

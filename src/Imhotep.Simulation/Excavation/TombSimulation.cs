@@ -290,6 +290,7 @@ public sealed partial class TombSimulation
             for (int k = 0; k < count; k++, i++)
             {
                 int c = Plan.Apron[Rng.Range(0, Plan.Apron.Count)];
+                while (Grid.Cells[c] == Terrain.Rock) c = Plan.Apron[Rng.Range(0, Plan.Apron.Count)]; // une place déjà occupée
                 Workers.Teleport(i, c % Grid.Width + 0.5f, c / Grid.Width + 0.5f);
                 Workers.Speed[i] = WalkMin + Rng.NextFloat() * WalkSpread;
                 Workers.Role[i] = Crew[r];

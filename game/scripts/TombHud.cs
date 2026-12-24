@@ -51,7 +51,7 @@ public partial class TombHud : CanvasLayer
             _top.AddStock("pain", $"Pains cuits au village. {per}", () => TopBar.Count(Sim.Supply!.Bread));
             _top.AddStock("tool_water_jar", $"Cruches de bière. {per}", () => TopBar.Count(Sim.Supply!.Beer));
         }
-        if (!Sim.IsStatue && !Sim.IsHall) _top.AddStock("fx_lamp_niche_0", "Huile pour les lampes", () => $"{Sim.Oil:F0}");
+        if (!Sim.IsStatue && !Sim.IsBuilt) _top.AddStock("fx_lamp_niche_0", "Huile pour les lampes", () => $"{Sim.Oil:F0}");
         _top.AddStock("tool_mortar_trough", "Plâtre", () => $"{Sim.Plaster:F0}");
         _top.AddStock("tresor_vase", "Pigments", () => $"{Sim.Pigments:F0}");
         if (Sim.Supply == null) _top.AddStock("tool_basket", "Paniers de déblais sortis", () => Sim.DumpedBaskets.ToString());
@@ -66,9 +66,9 @@ public partial class TombHud : CanvasLayer
 
         var build = _dock.Page("construction");
         var progress = SiteDock.Column(build, "Suivi des progrès", 200);
-        bool temple = Sim.IsRockTemple, statue = Sim.IsStatue, hall = Sim.IsHall;
+        bool temple = Sim.IsRockTemple, statue = Sim.IsStatue, hall = Sim.IsBuilt, gate = Sim.IsGate;
         _whole = SiteDock.Gauge(progress, "echafaudage", "or", statue || hall ? "Ensemble du chantier" : temple ? "Ensemble du temple" : "Ensemble de la tombe");
-        _rock = SiteDock.Gauge(progress, "ciseau", "verte", hall ? "Terre retirée, colonnes sculptées et peintes" : statue ? "Butte abattue, sculptée et peinte" : temple ? "Façade abattue, sculptée et peinte" : "Roche creusée, en mètres carrés");
+        _rock = SiteDock.Gauge(progress, "ciseau", "verte", gate ? "Rampe retirée, façade sculptée et peinte" : hall ? "Terre retirée, colonnes sculptées et peintes" : statue ? "Butte abattue, sculptée et peinte" : temple ? "Façade abattue, sculptée et peinte" : "Roche creusée, en mètres carrés");
         _decor = SiteDock.Gauge(progress, "tresor_vase", "bleue", hall ? "Pierres posées, assise par assise" : statue ? "Pierres posées au temple" : "Salles achevées");
         var teams = SiteDock.Column(build, "Affectation des ouvriers", 214);
         foreach (var r in new[] { Role.Digger, Role.RubblePorter, Role.WallDresser }) AddCrew(teams, r, false);
@@ -78,7 +78,7 @@ public partial class TombHud : CanvasLayer
         _delivery = SiteDock.Entry(work, "ane_pack_walk_e_0", "Livraison", 70);
 
         var places = _dock.Page("salles");
-        var list = SiteDock.Column(places, hall ? "La salle et ses accès" : statue ? "Le Sphinx et son temple" : "Salles", 680);
+        var list = SiteDock.Column(places, gate ? "La porte, l'allée et le reposoir" : hall ? "La salle et ses accès" : statue ? "Le Sphinx et son temple" : "Salles", 680);
         var scroll = new ScrollContainer { SizeFlagsVertical = Control.SizeFlags.ExpandFill, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         list.AddChild(scroll);
         var grid = new GridContainer { Columns = 2, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
@@ -185,6 +185,12 @@ public partial class TombHud : CanvasLayer
         Update();
     }
 
+    /// <summary>L'entrée de Louxor : le pylône d'abord, puis les monolithes et la façade ensemble.</summary>
+    private string Front(float carved, float painted) =>
+        !Sim.Raised ? $"Pylône : {Sim.BuiltOf(GateShape.Rows - 1)} m sur {GateShape.High}" :
+        !Sim.MonolithsDone ? $"Colosses : {Math.Min(6, Sim.MonolithsSet)} sur 6, obélisques : {Math.Max(0, Sim.MonolithsSet - 6)} sur 2" :
+        Sim.FacadeDone ? "Façade : achevée" : $"Façade : sculptée {Math.Floor(carved * 100):0} %, peinte {Math.Floor(painted * 100):0} %";
+
     public override void _Process(double delta)
     {
         if ((_refresh -= delta) > 0) return;
@@ -208,12 +214,12 @@ public partial class TombHud : CanvasLayer
             _rock.Bar.Value = (cut + carved + painted) / 3;
             _rock.Value.Text = $"{Math.Floor(_rock.Bar.Value * 100):0} %";
             string what = Sim.IsStatue ? "Sphinx" : Sim.IsHall ? "Colonnes" : "Façade";
-            _front!.Text = Sim.IsHall ? Sim.FacadeDone ? "Colonnes : achevées" : !Sim.Raised ? $"Terre : {Sim.FillZ:0} m, pierres : {Sim.BuiltOf(7)} m" : $"Colonnes : sculptées {Math.Floor(carved * 100):0} %, peintes {Math.Floor(painted * 100):0} %" : Sim.FacadeDone ? $"{what} : {(Sim.IsStatue ? "achevé" : "achevée")}" : $"{what} : sculpté{(Sim.IsStatue ? "" : "e")} {Math.Floor(carved * 100):0} %, peint{(Sim.IsStatue ? "" : "e")} {Math.Floor(painted * 100):0} %";
+            _front!.Text = Sim.IsGate ? Front(carved, painted) : Sim.IsHall ? Sim.FacadeDone ? "Colonnes : achevées" : !Sim.Raised ? $"Terre : {Sim.FillZ:0} m, pierres : {Sim.BuiltOf(7)} m" : $"Colonnes : sculptées {Math.Floor(carved * 100):0} %, peintes {Math.Floor(painted * 100):0} %" : Sim.FacadeDone ? $"{what} : {(Sim.IsStatue ? "achevé" : "achevée")}" : $"{what} : sculpté{(Sim.IsStatue ? "" : "e")} {Math.Floor(carved * 100):0} %, peint{(Sim.IsStatue ? "" : "e")} {Math.Floor(painted * 100):0} %";
         }
         _decor.Bar.Value = (double)done / def.Rooms.Count;
         _decor.Value.Text = $"{done} / {def.Rooms.Count}";
         if (Sim.IsStatue) (_decor.Bar.Value, _decor.Value.Text) = ((double)Sim.StonesLaid / Sim.Stones.Count, $"{Sim.StonesLaid} / {Sim.Stones.Count}");
-        if (Sim.IsHall) (_decor.Bar.Value, _decor.Value.Text) = ((double)Sim.StonesLaid / Sim.Courses.Count, $"{Math.Floor(100.0 * Sim.StonesLaid / Sim.Courses.Count):0} %");
+        if (Sim.IsBuilt) (_decor.Bar.Value, _decor.Value.Text) = ((double)Sim.StonesLaid / Sim.Courses.Count, $"{Math.Floor(100.0 * Sim.StonesLaid / Sim.Courses.Count):0} %");
         if (Sim.Supply is { } food && _granary != null)
         {
             var date = food.Date;
@@ -247,7 +253,7 @@ public partial class TombHud : CanvasLayer
         if (!over) _bannerUntil = Time.GetTicksMsec() + 14000; // puis la vue est rendue à l'ouvrage
         _banner.Visible = over && Time.GetTicksMsec() < _bannerUntil;
         if (Sim.IsComplete)
-            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{(Sim.IsHall ? "Cent trente-quatre colonnes" : Sim.IsStatue ? "Un lion de 72 mètres et son temple" : (Sim.IsRockTemple ? "Une falaise de 33 mètres sculptée et " : "") + $"{Sim.Stage.Length} m² creusés")} en {TopBar.Duration(_doneAt)}." : "") + (Sim.Supply != null ? "\nLe jugement du roi : touche J." : "");
+            _bannerText.Text = $"{def.Name} : chantier achevé !" + (_sawWork ? $"\n{(Sim.IsGate ? "Un pylône, six colosses et deux obélisques" : Sim.IsHall ? "Cent trente-quatre colonnes" : Sim.IsStatue ? "Un lion de 72 mètres et son temple" : (Sim.IsRockTemple ? "Une falaise de 33 mètres sculptée et " : "") + $"{Sim.Stage.Length} m² creusés")} en {TopBar.Duration(_doneAt)}." : "") + (Sim.Supply != null ? "\nLe jugement du roi : touche J." : "");
         foreach (var (r, row) in _roles) row.Update(Sim.CountRole(r), TombSimulation.Crew.Sum(Sim.CountRole), Sim.OpenTasks(r) is var n and > 0 ? $"{RoleName(r)} : {n} tâches à faire" : RoleName(r));
         for (int i = 0; i < _rooms.Count; i++)
         {
@@ -262,7 +268,7 @@ public partial class TombHud : CanvasLayer
             var r = def.Rooms[s];
             string dims = string.Create(System.Globalization.CultureInfo.GetCultureInfo("fr-FR"), $"{r.Width:0.##} × {r.Length:0.##} m, hauteur {r.Height:0.##} m") + (r.Dimensions == "estime" ? " (estimé)" : " (relevé)");
             bool left = Sim.LeftAsSketch(s);
-            _room.Text = $"{r.Name}\n{dims}\n{(r.Decorated ? r.Decoration : Sim.IsHall ? "Dallé de grès, sous les plus hautes colonnes d'Égypte" : Sim.IsStatue ? "À ciel ouvert, creusé dans le roc" : "Salle sans décor : parois simplement dressées")}." + (left ? "\nLes peintres n'y toucheront pas : elle gardera son dessin rouge." : "");
+            _room.Text = $"{r.Name}\n{dims}\n{(r.Decorated ? r.Decoration : Sim.IsGate ? "À ciel ouvert, dallé de grès" : Sim.IsHall ? "Dallé de grès, sous les plus hautes colonnes d'Égypte" : Sim.IsStatue ? "À ciel ouvert, creusé dans le roc" : "Salle sans décor : parois simplement dressées")}." + (left ? "\nLes peintres n'y toucheront pas : elle gardera son dessin rouge." : "");
             _sketch.Visible = Sim.CanSketch(s);
             _sketch.Text = left ? "Y mettre finalement les couleurs" : "Laisser le décor en dessin";
             _sketch.TooltipText = left ? "Les peintres reviendront dans cette salle." : "Les dessinateurs tracent les figures en rouge, puis l'équipe passe à la suite. Le roi le verra.";

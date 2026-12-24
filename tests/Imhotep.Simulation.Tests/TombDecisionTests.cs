@@ -44,6 +44,14 @@ public class TombDecisionTests
                 Assert.All(i.Orders.Where(o => o.Fault != null), o => Assert.True(o.HaltSeconds == 0 && o.Slowness <= 1f, o.Name));
                 continue;
             }
+            if (def.Facade?.Gate != null && i.Orders.All(o => o.Risk == 0))
+            {
+                // Une porte : ce que le roi regrettera coûte toujours moins que l'ordre le plus soigné.
+                float Price(TombDefinition.RockOrderDef o) => o.HaltSeconds + 100 * o.Slowness;
+                Assert.Contains(i.Orders, o => o.Fault != null);
+                Assert.All(i.Orders.Where(o => o.Fault != null), o => Assert.True(Price(o) < i.Orders.Where(x => x.Fault == null).Max(Price), o.Name));
+                continue;
+            }
             Assert.True(i.Orders.Count >= 3);
             if (i.Decor)
             {

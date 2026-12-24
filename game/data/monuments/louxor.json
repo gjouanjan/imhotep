@@ -22,14 +22,14 @@
   "angles_reels": false,
 
   // Dix-huit tranches de deux « colonnes » de façade : huit par tour, deux pour le mur de la cour ; vingt-quatre rangs d'un mètre. Durées : réglages de jeu, mesurés sur des chantiers complets.
-  "facade": { "largeur": 36, "hauteur": 24, "parvis": 14, "demi_parvis": 60, "abattre_s": 30, "sculpter_s": 170, "peindre_s": 75,
+  "facade": { "largeur": 36, "hauteur": 24, "parvis": 14, "demi_parvis": 60, "abattre_s": 30, "sculpter_s": 130, "peindre_s": 75,
     "porte": {
       "esplanade": [[-112, 0, 92, 42], [27, -70, 92, 0], [-112, -14, -100, 0]],
       "rampe": [0, 0], "deblais": [-88, 13], "depot": [32, 34],
       "equipes": 8, "tireurs": 20, "pierres_par_trajet": 16, "premiere_pierre": 0, "temple_a": 0,
       "paniers_par_metre": 30, "equarrir_s": 240, "dresser_s": [70, 90, 150]
     } },
-  "regne": { "souverain": "Ramsès II", "premiere_annee": 3, "annees": 8, "duree_simulee_s": 6640,
+  "regne": { "souverain": "Ramsès II", "premiere_annee": 3, "annees": 8, "duree_simulee_s": 6920,
     "jugement": { "attendu": 11, "dernier_an": 66, "successeurs": [{ "nom": "Mérenptah", "ans": 10 }, { "nom": "Séthi II", "ans": 6 }], "sait": [
       { "certitude": "atteste", "texte": "Ramsès II a bâti le pylône et la cour qui le suit, et il y a fait graver la bataille de Qadech, livrée en l'an 5 de son règne." },
       { "certitude": "hypothese", "texte": "Les années du chantier dans le jeu, de l'an 3 à l'an 11 environ, sont un choix : elles laissent le temps à la bataille d'avoir lieu avant qu'on ne la sculpte." }
@@ -65,9 +65,9 @@
       "texte": "Les deux tours sont nues : trente mètres de pierre de chaque côté de la porte. Tout Thèbes passera devant. Les dessinateurs attendent un sujet.",
       "avis": "Un roi géant se voit de l'autre rive. Une bataille, il faut s'approcher pour la lire, mais on s'en souvient.",
       "ordres": [
-        { "nom": "La bataille de Qadech", "aspect": "qadech", "texte": "Des chars par centaines, le camp, le fleuve, la ville, et le poème entier dessous. C'est de loin le plus long à graver.", "arret_s": 0, "lenteur": 1.5, "contremaitre": true },
-        { "nom": "Le roi qui frappe ses ennemis", "aspect": "massacre", "texte": "Une seule figure par tour, haute de quinze mètres, le bras levé devant Amon.", "arret_s": 0, "lenteur": 1, "defaut": "une façade muette sur Qadech" },
-        { "nom": "Le roi qui offre à Amon", "aspect": "offrande", "texte": "Le roi et les dieux sur trois registres, comme à l'intérieur du temple.", "arret_s": 0, "lenteur": 1.25 }
+        { "nom": "La bataille de Qadech", "aspect": "qadech", "texte": "Des chars par centaines, le camp, le fleuve, la ville, et le poème entier dessous. C'est de loin le plus long à graver.", "arret_s": 0, "lenteur": 1.95, "contremaitre": true },
+        { "nom": "Le roi qui frappe ses ennemis", "aspect": "massacre", "texte": "Une seule figure par tour, haute de quinze mètres, le bras levé devant Amon. Rien ne se grave plus vite.", "arret_s": 0, "lenteur": 1, "defaut": "une façade muette sur Qadech" },
+        { "nom": "Le roi qui offre à Amon", "aspect": "offrande", "texte": "Le roi et les dieux sur trois registres, comme à l'intérieur du temple.", "arret_s": 0, "lenteur": 1.6 }
       ],
       "sait": [
         { "certitude": "atteste", "texte": "La bataille de Qadech, de l'an 5, couvre les deux tours : le camp et le conseil d'un côté, le roi sur son char de l'autre, et le long poème dessous." },

@@ -12,15 +12,13 @@ public enum HallLook { Open, Nave, Outside }
 /// viennent. Les colonnes et les pylônes sont des images calculées (outils/karnak) ; terre, murs, architraves et rampe sont dessinés ici
 /// d'après l'avancement. Mesures en mètres depuis le milieu de la porte ouest, comme dans HallShape.
 /// </summary>
-public partial class HallView : Node2D
+public partial class HallView : BuiltView
 {
     private const string Dir = "res://assets/karnak/";
     /// <summary>Hauteur à laquelle la vue ouverte coupe les murs du côté du spectateur, une fois la salle vide.</summary>
     private const float CutAt = 1.1f;
     private const float PylonDeep = 14;
 
-    private TombSimulation _sim = null!;
-    private Vector2 _foot;
     private Backdrop _back = null!;
     private Mass _mass = null!;
     private KarnakDecor _around = null!;
@@ -28,14 +26,11 @@ public partial class HallView : Node2D
     private readonly List<Column> _columns = new();
     private readonly List<Beam> _beams = new();
     private readonly List<Scaffold> _scaffolds = new();
-    private readonly List<Sledge> _sledges = new();
     private readonly List<Block> _blocks = new();
     private readonly float[] _fill = new float[HallShape.Rows], _shownFill = new float[HallShape.Rows];
     private float _redraw;
     private static Dictionary<string, float[]>? _plan;
 
-    /// <summary>Épaule d'un haleur, à l'écran : là où passe la corde.</summary>
-    public Func<int, Vector2>? Shoulder;
     private HallLook _look;
     public HallLook Look { get => _look; set { if (_look == value) return; _look = value; Show(); } }
 
@@ -91,12 +86,7 @@ public partial class HallView : Node2D
             entities.AddChild(block);
             _blocks.Add(block);
         }
-        for (int k = 0; k < sim.SledgeCount; k++)
-        {
-            var s = new Sledge { View = this, Team = k };
-            entities.AddChild(s);
-            _sledges.Add(s);
-        }
+        AddSledges(entities);
         Choices();
         Show();
     }
@@ -111,25 +101,17 @@ public partial class HallView : Node2D
 
     private static Vector4 Vector(Rect2 r) => new(r.Position.X, r.Position.Y, r.Size.X, r.Size.Y);
 
-    /// <summary>Point de l'écran d'un endroit du chantier, en mètres depuis la porte ouest.</summary>
-    public Vector2 At(float x, float y, float z) => Position + P(x, y, z);
     internal static Vector2 P(float x, float y, float z) => Iso.ToScreen(x, y) - new Vector2(0, z * TombRenderer.DepthPx);
 
     /// <summary>La salle et sa rampe.</summary>
-    public Rect2 Site() => Around((-54, 14, 0), (-54, -52, 17), (-27, -60, 28), (27, -60, 30), (118, -14, 0), (54, 30, 0), (40, 46, 0), (0, -52, 26));
+    public override Rect2 Site() => Around((-54, 14, 0), (-54, -52, 17), (-27, -60, 28), (27, -60, 30), (118, -14, 0), (54, 30, 0), (40, 46, 0), (0, -52, 26));
     /// <summary>La salle seule.</summary>
-    public Rect2 Hall() => Around((-27, -60, 28), (27, -60, 30), (-54, 14, 0), (-54, -52, 17), (55, -52, 8), (55, 14, 0), (0, -52, 26));
+    public override Rect2 Close() => Around((-27, -60, 28), (27, -60, 30), (-54, 14, 0), (-54, -52, 17), (55, -52, 8), (55, 14, 0), (0, -52, 26));
     /// <summary>La nef, vue de près.</summary>
     public Rect2 Nave() => Around((-14, 4, 0), (-8, -48, 24), (22, 2, 0), (22, -46, 0));
-    private Rect2 Around(params (float X, float Y, float Z)[] points)
-    {
-        var r = new Rect2(At(points[0].X, points[0].Y, points[0].Z), Vector2.Zero);
-        foreach (var (x, y, z) in points) r = r.Expand(At(x, y, z));
-        return r;
-    }
 
     /// <summary>Quelqu'un dedans, ou derrière la rampe, que l'on ne peut pas voir de ce côté.</summary>
-    public bool Hides(float x, float y, float z)
+    public override bool Hides(float x, float y, float z)
     {
         (x, y) = (x - _foot.X, y - _foot.Y);
         if (Look == HallLook.Outside)
@@ -190,10 +172,10 @@ public partial class HallView : Node2D
 
     private int _given = -1;
 
-    public void Refresh(double delta)
+    public override void Refresh(double delta)
     {
         _around.Refresh((float)delta);
-        foreach (var s in _sledges) s.Move();
+        MoveSledges();
         if ((_redraw -= (float)delta) > 0 || !_sim.FacadeChanged) return;
         (_redraw, _sim.FacadeChanged) = (0.15f, false);
         int given = (_sim.Looks("creux") ? 1 : 0) + (_sim.Looks("leve") ? 2 : 0) + (_sim.Looks("cartouches") ? 4 : 0) + (_sim.Looks("ensemble") ? 8 : 0);
@@ -201,8 +183,17 @@ public partial class HallView : Node2D
         Show();
     }
 
-    /// <summary>Hauteur du sol sous un homme perché : il se range devant son échafaudage, pas plus près.</summary>
-    public float GroundUnder(int i) => Math.Max(0, _sim.HallGround(_sim.Workers.X[i] - _foot.X, _sim.Workers.Y[i] - _foot.Y));
+    public override bool Outside => Look == HallLook.Outside;
+    public override void NextLook() => Look = (HallLook)(((int)Look + 1) % 3);
+    public override void OpenUp() { if (Look == HallLook.Outside) Look = HallLook.Open; }
+
+    protected override void Load(Sledge s)
+    {
+        // Des demi-tambours tant que les colonnes montent, puis des architraves et des dalles.
+        int level = _sim.Courses[Math.Min(_sim.StonesLaid, _sim.Courses.Count - 1)].Level;
+        if (level is HallShape.SmallColumn or > HallShape.WingTop - 1) s.Body(0, 0, 3.4f, 1.3f, 0.4f, 1.4f, Fresh);
+        else foreach (float a in s.Away ? new[] { -0.75f, 0.75f } : new[] { 0.75f, -0.75f }) Drum(s, s.Q(a, 0, 0.4f), 0.95f, 0.95f, Fresh);
+    }
 
     // ------------------------------------------------------------------ dessin commun
 
@@ -457,73 +448,6 @@ public partial class HallView : Node2D
         }
     }
 
-    private partial class Sledge : Node2D
-    {
-        public HallView View = null!;
-        public int Team;
-        private (float X, float Y, float Dx, float Dy, bool Loaded, bool Moving) _at;
-
-        public void Move()
-        {
-            _at = View._sim.SledgeOf(Team);
-            float z = Math.Max(0, View._sim.HallGround(_at.X, _at.Y));
-            Position = Iso.ToScreen(View._foot.X + _at.X, View._foot.Y + _at.Y) + new Vector2(0, z * WorkerRenderer.SortPerLayer);
-            Visible = !View._sim.Raised && !View.Hides(View._foot.X + _at.X, View._foot.Y + _at.Y, z);
-            if (Visible) QueueRedraw();
-        }
-
-        public override void _Draw()
-        {
-            var foot = View._foot;
-            Vector2 way = new(_at.Dx, _at.Dy), across = new(-way.Y, way.X), at = new(_at.X, _at.Y), zero = Iso.ToScreen(foot.X, foot.Y) - Position;
-            // Le traîneau suit la pente : chaque point est posé sur la terre qui le porte.
-            float before = Math.Max(0, View._sim.HallGround(at.X + way.X * 1.6f, at.Y + way.Y * 1.6f)), after = Math.Max(0, View._sim.HallGround(at.X - way.X * 1.6f, at.Y - way.Y * 1.6f));
-            Vector2 Q(float along, float side, float z) => zero + P(at.X + way.X * along + across.X * side, at.Y + way.Y * along + across.Y * side, z + Mathf.Lerp(after, before, along / 3.2f + 0.5f));
-            void Body(float mid, float off, float length, float wide, float low, float high, Color c)
-            {
-                (float A, float S)[] f = { (mid - length / 2, off - wide / 2), (mid + length / 2, off - wide / 2), (mid + length / 2, off + wide / 2), (mid - length / 2, off + wide / 2) };
-                for (int k = 0; k < 4; k++)
-                {
-                    var (a, b) = (f[k], f[(k + 1) % 4]);
-                    var n = way * ((k == 1 ? 1 : 0) - (k == 3 ? 1 : 0)) + across * ((k == 2 ? 1 : 0) - (k == 0 ? 1 : 0));
-                    if (n.X + n.Y <= 0.01f) continue;
-                    float light = Mathf.Lerp(0.6f, 0.92f, Mathf.Clamp(n.Y - n.X * 0.5f + 0.5f, 0, 1));
-                    DrawColoredPolygon(new[] { Q(a.A, a.S, low), Q(b.A, b.S, low), Q(b.A, b.S, high), Q(a.A, a.S, high) }, new Color(c.R * light, c.G * light * 0.97f, c.B * light * 0.94f));
-                }
-                var top = f.Select(p => Q(p.A, p.S, high)).ToArray();
-                DrawColoredPolygon(top, c.Lightened(0.1f));
-                DrawPolyline(top.Append(top[0]).ToArray(), new Color("4d331d", 0.7f), 3);
-            }
-            bool left = across.X + across.Y > 0;
-            Body(0, left ? -0.62f : 0.62f, 3.7f, 0.22f, 0, 0.26f, Masonry.Wood);
-            Body(0, left ? 0.62f : -0.62f, 3.7f, 0.22f, 0, 0.26f, Masonry.Wood);
-            foreach (float bar in new[] { -1.3f, 0f, 1.3f }) Body(bar, 0, 0.24f, 1.5f, 0.26f, 0.4f, Masonry.Wood);
-            if (_at.Loaded)
-            {
-                // Des demi-tambours tant que les colonnes montent, puis des architraves et des dalles.
-                int level = View._sim.Courses[Math.Min(View._sim.StonesLaid, View._sim.Courses.Count - 1)].Level;
-                if (level is HallShape.SmallColumn or > HallShape.WingTop - 1) Body(0, 0, 3.4f, 1.3f, 0.4f, 1.4f, Fresh);
-                else foreach (float a in way.X + way.Y > 0 ? new[] { -0.75f, 0.75f } : new[] { 0.75f, -0.75f }) Drum(this, Q(a, 0, 0.4f), 0.95f, 0.95f, Fresh);
-            }
-            if (View.Shoulder is not { } shoulder) return;
-            var sim = View._sim;
-            Vector2[] last = { Q(1.85f, 0.5f, 0.35f), Q(1.85f, -0.5f, 0.35f) };
-            int n2 = 0;
-            foreach (int i in sim.MenOf(Team))
-            {
-                if (sim.Workers.State[i] != Simulation.Agents.WorkerState.InTeam) continue;
-                var to = shoulder(i) - Position;
-                int side = n2++ % 2;
-                if (to.DistanceTo(last[side]) < 420)
-                {
-                    DrawLine(last[side], to, new Color("5b4226"), 7);
-                    DrawLine(last[side], to, new Color("d8bd86"), 4);
-                }
-                last[side] = to;
-            }
-        }
-    }
-
     // ------------------------------------------------------------------ ce qui est derrière tout le monde
 
     /// <summary>Un mur debout, vu de face : ses trois états se partagent la hauteur.</summary>
@@ -637,22 +561,8 @@ public partial class HallView : Node2D
         public HallView View = null!;
         public override void _Ready() => TextureRepeat = TextureRepeatEnum.Enabled;
 
-        private void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color tone, Texture2D? grain) => Quad(a, b, c, d, new[] { tone, tone, tone, tone }, grain);
-        private void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color[] tones, Texture2D? grain)
-        {
-            var points = new[] { a, b, c, d };
-            if (Math.Abs((b - a).Cross(c - a)) + Math.Abs((c - a).Cross(d - a)) < 40) return;
-            // Une pente vue par la tranche croise ses propres bords : deux triangles, sinon Godot refuse le dessin.
-            float turn = Mathf.Sign((b - a).Cross(c - b));
-            if (turn != Mathf.Sign((c - b).Cross(d - c)) || turn != Mathf.Sign((d - c).Cross(a - d)) || turn != Mathf.Sign((a - d).Cross(b - a)))
-            {
-                foreach (var t in new[] { new[] { 0, 1, 2 }, new[] { 0, 2, 3 } })
-                    if (Math.Abs((points[t[1]] - points[t[0]]).Cross(points[t[2]] - points[t[0]])) > 30)
-                        DrawPolygon(t.Select(k => points[k]).ToArray(), t.Select(k => tones[k]).ToArray(), grain == null ? null : t.Select(k => points[k] / new Vector2(512, 256)).ToArray(), grain);
-                return;
-            }
-            if (grain == null) DrawPolygon(points, tones); else DrawPolygon(points, tones, points.Select(p => p / new Vector2(512, 256)).ToArray(), grain);
-        }
+        private void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color tone, Texture2D? grain) => BuiltView.Quad(this, a, b, c, d, tone, grain);
+        private void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d, Color[] tones, Texture2D? grain) => BuiltView.Quad(this, a, b, c, d, tones, grain);
 
         public override void _Draw()
         {

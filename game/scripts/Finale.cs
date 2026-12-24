@@ -78,7 +78,7 @@ public partial class Finale : Node2D
         _stage.Camera.UserControl = false;
         _from = (_stage.Camera.Position, _stage.Camera.Zoom.X);
         AddChild(_scene = new Node2D());
-        _play = _stage.Kind switch { SiteMoments.Tomb => LampsOut(), SiteMoments.Temple => Sunrise(), SiteMoments.Statue => Sunset(), SiteMoments.Hall => Procession(), _ => Evening() };
+        _play = _stage.Kind switch { SiteMoments.Tomb => LampsOut(), SiteMoments.Temple => Sunrise(), SiteMoments.Statue => Sunset(), SiteMoments.Hall => Procession(), SiteMoments.Gate => Entrance(), _ => Evening() };
         Write();
         Show(age);
     }
@@ -440,6 +440,54 @@ public partial class Finale : Node2D
             Cover(veil);
             dusk.SetShaderParameter("soir", (outside ? 0.62f * Smooth(age - reveal + 1, 5) + 0.12f : 0.12f * Smooth(age, 3)) * shown);
             for (int k = 0; k < groups.Count; k++) groups[k](shown * (outside ? Smooth(age - reveal, 1.5f) : 0), 1 + 1.4f * Smooth(age - reveal - 1, 5));
+        };
+    }
+
+    // ------------------------------------------------------------------ l'entrée d'un temple
+
+    /// <summary>La barque d'Amon vient de l'allée du nord, passe entre les obélisques et les colosses, et disparaît sous la porte ; puis le temple au soir.</summary>
+    private Action<float, float> Entrance()
+    {
+        var (veil, dusk) = Veil("couchant");
+        var gate = _tomb.View.Gate!;
+        var foot = new Vector2(_tomb.Sim.Plan.FacadeAt.X, _tomb.Sim.Plan.FacadeAt.Y);
+        var before = gate.Look;
+        _tomb.ShowGate(GateLook.Front);
+        Gone = () => { _tomb.HideBarque = false; _tomb.ShowGate(before); };
+        _tomb.HideBarque = true;
+        var god = Prop(new Sprite2D { TextureFilter = TextureFilterEnum.LinearWithMipmaps });
+        FacadeView.Show(god, "barque_y");
+        var men = Enumerable.Range(0, 8).Select(_ => Prop(SpriteBank.NewSprite())).ToArray();
+        var walk = SpriteBank.Clip("tireur_pull");
+        // La foule borde l'allée des deux côtés, hors du passage.
+        var fires = new[] { (-20f, 25f), (20f, 25f), (-31f, 30f), (31f, 30f), (-17f, 38f), (18f, 38f), (-43f, 26f), (44f, 27f), (-55f, 31f), (57f, 32f) };
+        var groups = fires.Select((f, k) => Gathering(foot + new Vector2(f.Item1, f.Item2), 9, 1.7f, k, p => (Iso.ToScreen(p.X, p.Y), 0))).ToList();
+        float reveal = _end.Seconds - TitleSeconds - 3;
+        var whole = _stage.Whole();
+        float near = Math.Max(whole.Zoom * 1.7f, _stage.Camera.Fitted(0.2f));
+        return (age, shown) =>
+        {
+            float y = Mathf.Lerp(44, -5, Mathf.Clamp((age - 1) / (reveal - 1), 0, 1));
+            god.Visible = y > -0.5f;                    // l'ombre de la porte la prend
+            god.Position = Iso.ToScreen(foot.X, foot.Y + y);
+            for (int k = 0; k < men.Length; k++)
+            {
+                float back = -3.6f - k / 2 * 1.2f, x = k % 2 == 0 ? -0.6f : 0.6f;
+                men[k].Visible = y + back > -0.5f;
+                men[k].Position = Iso.ToScreen(foot.X + x, foot.Y + y + back);
+                int dir = Clip.Direction(0, -1);
+                SpriteBank.Show(men[k], walk.Frame(dir, (int)(age * 7 + k) % walk.Length), Clip.Mirrored(dir));
+            }
+            if (Playing)
+            {
+                var follow = (At: gate.At(0, y * 0.75f + 2, 8), Zoom: near);
+                if (age < 4) Look(_from, follow, Smooth(age, 4));
+                else if (age < reveal) Look(follow, follow, 1);
+                else Look((gate.At(0, -1.75f, 8), near), whole, Smooth(age - reveal, 6));
+            }
+            Cover(veil);
+            dusk.SetShaderParameter("soir", (0.14f * Smooth(age, 3) + 0.48f * Smooth(age - reveal + 4, 8)) * shown);
+            for (int k = 0; k < groups.Count; k++) groups[k](shown * Smooth(age - 0.4f, 1.5f), 1 + 1.4f * Smooth(age - reveal - 1, 5));
         };
     }
 

@@ -15,6 +15,7 @@
 !game/assets/abou_simbel/*.import
 !game/assets/sphinx/*.import
 !game/assets/karnak/*.import
+!game/assets/louxor/*.import
 export_credentials.cfg
 # .NET
 bin/

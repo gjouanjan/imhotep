@@ -525,6 +525,26 @@ Cent trente-quatre colonnes, dont douze de vingt et un mètres, sans machine pou
 
 Sources, choix et mesures : [docs/conception/karnak.md](docs/conception/karnak.md).
 
+## Le temple de Louxor
+
+![Le pylône monte avec sa rampe, la cour grandit derrière lui](docs/captures/louxor_montee.jpg)
+
+L'entrée que Ramsès II ajoute au temple d'Aménophis III : un pylône de 24 mètres, une cour, six colosses et deux obélisques. Le pylône monte avec sa rampe, la rampe redescend, puis cent soixante hommes s'attellent ensemble à chaque géant. Lancement direct : `res://scenes/Tombe.tscn -- --monument louxor`.
+
+**Tab** ouvre le pylône et montre la cour. **M** rouvre la question en cours : vieille chapelle, haut de la rampe, sujet de la façade, levage des obélisques.
+
+![Toutes les équipes tirent le même colosse](docs/captures/louxor_colosse.jpg)
+
+![Un obélisque se redresse au-dessus de sa fosse de sable](docs/captures/louxor_obelisque.jpg)
+
+![La cour, pylône coupé](docs/captures/louxor_cour.jpg)
+
+![La barque d'Amon passe entre les obélisques](docs/captures/louxor_barque.jpg)
+
+![L'entrée achevée](docs/captures/louxor_acheve.jpg)
+
+Sources, choix et mesures : [docs/conception/louxor.md](docs/conception/louxor.md).
+
 ## Ajouter un monument
 
 Copier `game/data/monuments/djeser.json` (gradins) ou `kheops.json` (`"forme": "lisse"`), changer les valeurs et lancer avec
