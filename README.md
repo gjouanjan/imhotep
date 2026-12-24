@@ -705,6 +705,7 @@ Les autres écrans (carte, Vallée des Rois, coupe, appartements, atelier) se me
 
 La mémoire se mesure monument par monument avec `-- --memoire`, ou `-- --memoire kheops,sphinx,karnak_hypostyle` pour quelques-uns :
 le jeu les ouvre l'un après l'autre et affiche les images gardées en mémoire vidéo. Elle doit redescendre en quittant un grand monument.
+La planche des pierres (`blocs_lisse.png`) est importée en BC7 : 39 Mo au lieu de 154 en mémoire vidéo.
 
 Un vrai monument se mesure à plusieurs avancements, de près et de loin, à ×1 et aux vitesses élevées, avec
 `-- --monument kheops --bench-avancements 0.02,0.45,0.7,0.95 --bench-duree 2.5`.
