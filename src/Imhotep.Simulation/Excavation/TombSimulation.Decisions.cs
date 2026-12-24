@@ -107,7 +107,7 @@ public sealed partial class TombSimulation
     public int OrderOf(int incident) => _rocks[incident].Order;
     public int IncidentRoom(int incident) => _incidentRoom[incident];
     /// <summary>Le lieu d'un incident, avec les mots du joueur.</summary>
-    public string PlaceOf(int incident) => _incidentRoom[incident] is var r and >= 0 ? Config.Tomb.Rooms[r].Name : IsHall ? "La grande salle" : IsStatue ? "Le Sphinx" : "La façade";
+    public string PlaceOf(int incident) => _incidentRoom[incident] is var r and >= 0 ? Config.Tomb.Rooms[r].Name : IsHall ? "La grande salle" : IsGate ? IsObelisk(incident) ? "Les obélisques" : "Le pylône" : IsStatue ? "Le Sphinx" : "La façade";
     private readonly int[] _incidentRoom;
     /// <summary>Secondes de simulation avant que le contremaître ne tranche.</summary>
     public double ForemanDecidesIn => RockWaiting is var i and >= 0 ? Math.Max(0, _rocks[i].Until - Tick) * TickSeconds : 0;
@@ -264,11 +264,11 @@ public sealed partial class TombSimulation
         for (int i = 0; i < _rocks.Length; i++)
         {
             string room = PlaceOf(i);
-            if (_rocks[i].State == RockState.Waiting) into.Insert(0, Incidents[i].Aim ? $"{room} : les prêtres attendent ta décision pour tracer l'axe du temple." : Incidents[i].Decor ? $"{room} : le décor attend ta décision. On n'y peint plus." : IsHall ? $"{room} : le chantier attend ta décision." : IsStatue ? $"{room} : les tailleurs attendent ta décision." : $"{room} : la roche inquiète les hommes. On n'y creuse plus avant ton ordre.");
+            if (_rocks[i].State == RockState.Waiting) into.Insert(0, Incidents[i].Aim ? $"{room} : les prêtres attendent ta décision pour tracer l'axe du temple." : Incidents[i].Decor ? $"{room} : le décor attend ta décision. On n'y peint plus." : IsBuilt ? $"{room} : le chantier attend ta décision." : IsStatue ? $"{room} : les tailleurs attendent ta décision." : $"{room} : la roche inquiète les hommes. On n'y creuse plus avant ton ordre.");
             else if (_rocks[i].State == RockState.Ahead || Tick >= _rocks[i].Until) continue;
             else if (Incidents[i].Decor) into.Insert(0, $"{room} : le décor est repris. Les peintres attendent.");
             else if (Incidents[i].Aim) into.Insert(0, $"{room} : on vérifie l'axe au cordeau avant de creuser plus loin.");
-            else into.Insert(0, _rocks[i].State == RockState.Collapsed ? $"{room} : on {(IsHall ? "répare ce qui a cédé" : "dégage la roche tombée")}." : IsStatue || IsHall ? $"{room} : on prépare ce que tu as demandé avant de continuer." : $"{room} : on met le plafond en sûreté avant de creuser.");
+            else into.Insert(0, _rocks[i].State == RockState.Collapsed ? $"{room} : on {(IsBuilt ? "répare ce qui a cédé" : "dégage la roche tombée")}." : IsStatue || IsBuilt ? $"{room} : on prépare ce que tu as demandé avant de continuer." : $"{room} : on met le plafond en sûreté avant de creuser.");
         }
         if (Wounded is var n and > 0) into.Add(n == 1 ? "Un homme blessé se repose sur le parvis." : $"{n} hommes blessés se reposent sur le parvis.");
     }

@@ -30,7 +30,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     public int GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
     public bool CameraControl { set => Camera.UserControl = value; }
 
-    private string Kind => Sim.IsHall ? Simulation.World.SiteMoments.Hall : Sim.IsStatue ? Simulation.World.SiteMoments.Statue : Sim.IsRockTemple ? Simulation.World.SiteMoments.Temple : Simulation.World.SiteMoments.Tomb;
+    private string Kind => Sim.IsGate ? Simulation.World.SiteMoments.Gate : Sim.IsHall ? Simulation.World.SiteMoments.Hall : Sim.IsStatue ? Simulation.World.SiteMoments.Statue : Sim.IsRockTemple ? Simulation.World.SiteMoments.Temple : Simulation.World.SiteMoments.Tomb;
 
     public static bool IsTomb(string id)
     {
@@ -82,6 +82,12 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             map.AddView("pyramide", "Voir tout le chantier (C)", FrameTomb);
             map.AddView("salles", "Changer de vue : salle ouverte, nef, dehors (Tab)", NextLook);
             map.AddView("oeil", "Voir la nef de près", () => { ShowHall(HallLook.Nave); Frame(View.Hall!.Nave()); });
+        }
+        else if (Sim.IsGate)
+        {
+            map.AddView("pyramide", "Voir tout le chantier (C)", () => { ShowGate(GateLook.Front); FrameTomb(); });
+            map.AddView("salles", "Couper le pylône pour voir la cour, ou le refermer (Tab)", NextLook);
+            map.AddView("oeil", "Voir les colosses et les obélisques de près", () => { ShowGate(GateLook.Front); Frame(View.Gate!.Giants()); });
         }
         else
         {
@@ -140,7 +146,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             Camera.Position = View.RoomCenter(room);
             Camera.TargetZoom = 0.5f;
         }
-        if (args.TryGetValue("vue", out var look) && Sim.IsHall) { ShowHall(look == "nef" ? HallLook.Nave : look == "dehors" ? HallLook.Outside : HallLook.Open); Frame(look == "nef" ? View.Hall!.Nave() : View.Hall!.Hall()); }
+        if (args.TryGetValue("vue", out var look) && Sim.IsHall) { ShowHall(look == "nef" ? HallLook.Nave : look == "dehors" ? HallLook.Outside : HallLook.Open); Frame(look == "nef" ? View.Hall!.Nave() : View.Hall!.Close()); }
+        if (args.TryGetValue("vue", out look) && Sim.IsGate) { ShowGate(look == "cour" ? GateLook.Court : GateLook.Front); Frame(look == "cour" ? View.Gate!.Court() : look == "colosses" ? View.Gate!.Giants() : View.Gate!.Close()); }
         if (args.ContainsKey("plateau") && Sim.IsStatue) ShowPlateau();
         if (focus == "sphinx" && View.Statue is { } seenStatue) Frame(seenStatue.Statue());
         if (focus == "parvis") Camera.Position = Sim.Plan.Apron.Select(View.CellCenter).Aggregate((a, b) => a + b) / Sim.Plan.Apron.Count + new Vector2(0, 90);
@@ -170,7 +177,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         _workers.LayerPx = TombRenderer.DepthPx;
         _workers.Init(sim.Workers, _entities, spread: 0.3f);
         HideFolk(null);
-        if (View.Hall is { } hall) _workers.Perch = hall.GroundUnder;
+        if (View.Built is { } hall) _workers.Perch = hall.GroundUnder;
         Loading.At(0.5f);
         _hud = new TombHud { Name = "Panneau" };
         _hud.Init(this);
@@ -207,7 +214,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         string king = Sim.Config.Tomb.Reign?.Ruler is { Length: > 0 } r ? r : CampaignSession.Definition.Has(MonumentId) ? CampaignSession.Definition.Monument(MonumentId).Pharaoh : "le roi";
         _finale.Init(new Finale.Stage(Kind, Sim.Config.Tomb.Name, king, Camera, () => _entities, () => Sim.IsComplete, () => Occupied, () => _judgement is { Pending: true },
             on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { View.Select(-1); Sim.Speed = 1; }, () => Simulation.Judgement.Of(Sim),
-            () => Sim.IsHall ? $"Cent trente-quatre colonnes, 5 400 m²{Finale.Span(Sim.Supply)}" : Sim.IsStatue ? $"Un lion de 72 mètres, un temple de {Sim.Plan.Pillars.Count / 4} piliers{Finale.Span(Sim.Supply)}" : $"{(Sim.IsRockTemple ? "Quatre colosses de vingt mètres, " : "")}{Sim.Stage.Length} m² creusés{Finale.Span(Sim.Supply)}", WholeTomb));
+            () => Sim.IsGate ? $"Un pylône de 24 mètres, six colosses, deux obélisques{Finale.Span(Sim.Supply)}" : Sim.IsHall ? $"Cent trente-quatre colonnes, 5 400 m²{Finale.Span(Sim.Supply)}" : Sim.IsStatue ? $"Un lion de 72 mètres, un temple de {Sim.Plan.Pillars.Count / 4} piliers{Finale.Span(Sim.Supply)}" : $"{(Sim.IsRockTemple ? "Quatre colosses de vingt mètres, " : "")}{Sim.Stage.Length} m² creusés{Finale.Span(Sim.Supply)}", WholeTomb));
         _finale.InTomb(this);
         _judgement!.Replay = () => _finale.Play();
         if (Sim.IsComplete) _finale.Skip();
@@ -216,19 +223,20 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
 
     /// <summary>Hommes que l'on ne dessine plus, pendant la scène de fin.</summary>
     internal void HideFolk(Func<float, float, float, bool>? hidden) =>
-        _workers.Hidden = View.Hall is { } hall ? (x, y, z) => hall.Hides(x, y, z) || hidden != null && hidden(x, y, z) : !Sim.IsRockTemple ? hidden : (x, y, z) => Buried(x, y, z) || hidden != null && hidden(x, y, z);
+        _workers.Hidden = View.Built is { } hall ? (x, y, z) => hall.Hides(x, y, z) || hidden != null && hidden(x, y, z) : !Sim.IsRockTemple ? hidden : (x, y, z) => Buried(x, y, z) || hidden != null && hidden(x, y, z);
 
     /// <summary>Dans un temple, on ne voit pas les hommes à travers la montagne ; en coupe, ceux de la façade partent avec elle.</summary>
     private bool Buried(float x, float y, float z) => View.Inside ? z > 1.5f : z < 0.1f && y < Sim.Plan.FacadeAt.Y - 0.2f;
 
     /// <summary>Cet homme est caché par la montagne, ou parti avec elle.</summary>
-    internal bool Hides(int i) => View.Hall is { } hall ? hall.Hides(Sim.Workers.X[i], Sim.Workers.Y[i], Sim.Workers.Z[i]) : Sim.IsRockTemple && Buried(Sim.Workers.X[i], Sim.Workers.Y[i], Sim.Workers.Z[i]);
+    internal bool Hides(int i) => View.Built is { } hall ? hall.Hides(Sim.Workers.X[i], Sim.Workers.Y[i], Sim.Workers.Z[i]) : Sim.IsRockTemple && Buried(Sim.Workers.X[i], Sim.Workers.Y[i], Sim.Workers.Z[i]);
 
     /// <summary>La scène de fin fait avancer sa propre barque.</summary>
     internal bool HideBarque { set => View.HideBarque = value; }
 
     /// <summary>La salle ouverte, puis la nef, puis le dehors ; on reste où l'on est.</summary>
-    private void NextLook() { if (View.Hall is { } h) ShowHall((HallLook)(((int)h.Look + 1) % 3)); }
+    private void NextLook() { if (View.Built is { } h) { h.NextLook(); View.FloorsChanged(); } }
+    internal void ShowGate(GateLook look) { if (View.Gate is { } g && g.Look != look) { g.Look = look; View.FloorsChanged(); } }
     internal void ShowHall(HallLook look) { if (View.Hall is { } h && h.Look != look) { h.Look = look; View.FloorsChanged(); } }
 
     /// <summary>Coupe la montagne au ras du sol, ou la referme.</summary>
@@ -284,6 +292,17 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
                 if (Sim.BuiltOf(b) > 0) foreach (float y in HallShape.ColumnsY(b)) Block(HallShape.RowX[b] - r, y - r, 2 * r, 2 * r, Sim.RowsDone(b, FaceWork.Paint) >= HallShape.NaveTop ? new Color("3fb0a8") : new Color("f6e2b0"));
             }
         }
+        if (View.Gate is { } gate)
+        {
+            // Pylône, rampe, cour, vieux temple et monolithes, vus du ciel.
+            void Block(float x, float y, float wide, float deep, Color c) => canvas.DrawColoredPolygon(Masonry.Box(x, y, wide, deep).Select(p => at(gate.At(p.X, p.Y, 0))).ToArray(), c);
+            Color pale = new("e6c990"), wall = new("a98455");
+            Block(-27, -67, 54, 57, new Color("c9a56c")); Block(-10, -119, 20, 52, pale); Block(-27, -164, 54, 45, wall);
+            if (Sim.EarthBaskets > 0 && !Sim.HallEmptied) Block(-100, -10, 67, 10, new Color("8f6c42"));
+            for (int b = 0; b < GateShape.Rows; b++)
+                if (Sim.BuiltOf(b) > 0) Block(GateShape.BandX(b) - 1.9f, -10, 3.8f, 10, Sim.RowsDone(b, FaceWork.Paint) >= GateShape.High ? new Color("3fb0a8") : new Color("a98455").Lerp(new Color("f6e2b0"), Sim.BuiltOf(b) / (float)GateShape.High));
+            foreach (var m in GateShape.Monoliths.Take(Sim.MonolithsSet)) Block(m.X - 2, m.Y - 2, 4, 4, new Color("c8694a"));
+        }
         var w = Sim.Workers;
         for (int i = 0; i < w.Count; i++)
             canvas.DrawRect(new Rect2(at(Iso.ToScreen(w.X[i], w.Y[i]) + new Vector2(0, Sim.DepthAt(w.X[i], w.Y[i]) * TombRenderer.DepthPx)) - Vector2.One, new Vector2(2, 2)), new Color("fff3d6"));
@@ -313,7 +332,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     }
 
     /// <summary>Hors de la vue du plateau, la caméra reste autour du Sphinx et de son temple.</summary>
-    private Rect2? Around() => View.Hall is { } h ? Finishing ? null : h.Site().Grow(2200) : View.Statue is not { } s || Finishing ? null : _plateau ? s.Plateau().Grow(70000) : s.Site().Grow(1500);
+    private Rect2? Around() => View.Built is { } h ? Finishing ? null : h.Site().Grow(2200) : View.Statue is not { } s || Finishing ? null : _plateau ? s.Plateau().Grow(70000) : s.Site().Grow(1500);
     private bool Finishing => _finale is { Playing: true };
 
     /// <summary>Position et zoom qui montrent tout l'ouvrage ; pour la fin du Sphinx, avec les pyramides derrière lui.</summary>
@@ -325,7 +344,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         var window = GetViewportRect().Size;
         var free = HudFrame.Free(window);
         float fit = Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y);
-        if (View.Hall != null) (Camera.Frame, Camera.Widest) = (Around, 20000);
+        if (View.Built != null) (Camera.Frame, Camera.Widest) = (Around, 20000);
         if (View.Statue != null) (Camera.Frame, Camera.Widest) = (Around, _plateau ? 200000 : 15500);
         Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
         float zoom = Math.Min(fit, Camera.Fitted(1));
@@ -336,8 +355,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     public void FocusRoom(int room, float panel = 0)
     {
         ShowInside(room >= 0);
-        if (room < 0) { View.Select(-1); if (View.Statue is { } lion) Frame(lion.Statue()); else if (View.Hall is { } hall) Frame(hall.Hall()); else FrameTomb(); return; }
-        if (View.Hall is { Look: HallLook.Outside }) ShowHall(HallLook.Open);
+        if (room < 0) { View.Select(-1); if (View.Statue is { } lion) Frame(lion.Statue()); else if (View.Built is { } hall) Frame(hall.Close()); else FrameTomb(); return; }
+        if (View.Built is { Outside: true } shut) { shut.OpenUp(); View.FloorsChanged(); }
         _plateau = false; // la façade
         View.Select(room);
         Camera.TargetZoom = Math.Max(Camera.TargetZoom, Camera.Fitted(0.45f));
@@ -351,7 +370,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     {
         float alpha = Sim.Advance(delta);
         if (View.Statue is { } statue) statue.Shoulder = i => _workers.RopeShoulder(i, alpha);
-        if (View.Hall is { } hall) hall.Shoulder = i => _workers.RopeShoulder(i, alpha);
+        if (View.Built is { } hall) hall.Shoulder = i => _workers.RopeShoulder(i, alpha);
         View.Refresh(delta, alpha);
         _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X, Sim.Speed);
         _workers.Celebrate = Sim.IsComplete && _finale is not { Playing: true };
@@ -374,7 +393,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             case Key.V when !Sim.IsTemple: ToValley(); break;
             case Key.Tab when Sim.IsRockTemple: ShowInside(!View.Facade!.Cut); FrameTomb(); break;
             case Key.Tab when Sim.IsStatue: ShowPlateau(); break;
-            case Key.Tab when Sim.IsHall: NextLook(); break;
+            case Key.Tab when Sim.IsBuilt: NextLook(); break;
             case Key.M: _rock?.Toggle(); break;
         }
     }

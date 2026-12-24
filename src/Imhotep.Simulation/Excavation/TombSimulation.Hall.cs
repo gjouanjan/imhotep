@@ -17,6 +17,9 @@ public sealed partial class TombSimulation
 {
     public TombDefinition.HallDef? Hall => Front?.Hall;
     public bool IsHall => Hall != null;
+    /// <summary>Ouvrage bâti de pierres et de terre : une salle à colonnes, ou un pylône.</summary>
+    public TombDefinition.WorksDef? Works => Front?.Works;
+    public bool IsBuilt => Works != null;
 
     /// <summary>Tâches de la salle, à la suite de celles de la façade : porter la terre, équarrir une pierre.</summary>
     internal const int EarthTask = 3_000_000, YardTask = 4_000_000;
@@ -40,14 +43,14 @@ public sealed partial class TombSimulation
     public int EarthBaskets { get; private set; }
 
     /// <summary>Le toit est posé : la terre peut redescendre.</summary>
-    public bool Raised => IsHall && StonesLaid >= _lots.Count;
+    public bool Raised => IsBuilt && StonesLaid >= _lots.Count;
     /// <summary>Il ne reste plus de terre entre les colonnes.</summary>
-    public bool HallEmptied => IsHall && Raised && FaceShare(FaceWork.Cut) >= 1;
+    public bool HallEmptied => IsBuilt && Raised && FaceShare(FaceWork.Cut) >= 1 && (!IsGate || _doors == GateDoors.Open);
     /// <summary>Avancement du gros œuvre, de 0 à 1 : la montée jusqu'à 0,5, puis la descente de la terre.</summary>
-    public float HallShare => IsHall ? 0.5f * StonesLaid / _lots.Count + 0.5f * FaceShare(FaceWork.Cut) : 0;
+    public float HallShare => IsGate ? GateShare : IsHall ? 0.5f * StonesLaid / _lots.Count + 0.5f * FaceShare(FaceWork.Cut) : 0;
     private bool Trenched => Plan.RoomCells.Select((_, r) => r).All(r => RoomReached(r, CellStage.Cut) && _roomRubble[r] == 0);
     /// <summary>La première pierre peut partir.</summary>
-    public bool Raising => IsHall && !Raised && (StonesLaid > 0 || _dispatched > 0 || Trenched);
+    public bool Raising => IsBuilt && !Raised && (StonesLaid > 0 || _dispatched > 0 || (IsGate ? RoomReached(0, CellStage.Cut) : Trenched));
 
     private void SetUpHall()
     {
@@ -79,13 +82,14 @@ public sealed partial class TombSimulation
 
     // ------------------------------------------------------------------ la terre
 
-    private float BasketsFor(float metres) => Hall!.BasketsPerMetre * (Math.Min(metres, HallShape.WingTop) + NaveShare * Math.Max(0, metres - HallShape.WingTop));
+    private float BasketsFor(float metres) => IsGate ? GateBaskets(metres) : Works!.BasketsPerMetre * (Math.Min(metres, HallShape.WingTop) + NaveShare * Math.Max(0, metres - HallShape.WingTop));
     /// <summary>Jusqu'où l'on peut enterrer : la terre suit les pierres déjà posées, un peu plus bas qu'elles.</summary>
     private float FillAllowed
     {
         get
         {
             if (StonesLaid >= _lots.Count) return FillTop;
+            if (IsGate) return Math.Clamp(StonesLaid / (float)GateShape.Rows + 0.8f, 0, FillTop);
             int level = _lots[StonesLaid].Level, first = StonesLaid;
             while (first > 0 && _lots[first - 1].Level == level) first--;
             return Math.Clamp(level + (StonesLaid - first) / (float)(level < HallShape.WingTop ? HallShape.Rows : 2) - 0.4f, 0, FillTop);
@@ -97,8 +101,9 @@ public sealed partial class TombSimulation
     {
         get
         {
+            if (IsGate) return GateFill;
             float wings = BasketsFor(HallShape.WingTop);
-            return EarthBaskets <= wings ? EarthBaskets / (float)Hall!.BasketsPerMetre : HallShape.WingTop + (EarthBaskets - wings) / (NaveShare * Hall!.BasketsPerMetre);
+            return EarthBaskets <= wings ? EarthBaskets / (float)Works!.BasketsPerMetre : HallShape.WingTop + (EarthBaskets - wings) / (NaveShare * Works!.BasketsPerMetre);
         }
     }
 
@@ -110,6 +115,7 @@ public sealed partial class TombSimulation
     /// <summary>Hauteur du sol, en mètres, à un point donné depuis la porte de l'ouest : la terre, la rampe, ou la tranchée des fondations.</summary>
     public float HallGround(float x, float y)
     {
+        if (IsGate) return GateGround(x, y);
         if (y <= -HallShape.Deep || y >= 0 || x <= -HallShape.HalfWidth || x >= HallShape.RampFoot) return 0;
         if (EarthBaskets == 0)
         {
@@ -136,7 +142,7 @@ public sealed partial class TombSimulation
         return ground;
     }
 
-    private bool InHall(int i) => IsHall && Workers.X[i] - Plan.FacadeAt.X is > -HallShape.HalfWidth and < HallShape.RampFoot && Workers.Y[i] - Plan.FacadeAt.Y is > -HallShape.Deep and < 0
+    private bool InHall(int i) => IsGate ? OnGate(i) : IsHall && Workers.X[i] - Plan.FacadeAt.X is > -HallShape.HalfWidth and < HallShape.RampFoot && Workers.Y[i] - Plan.FacadeAt.Y is > -HallShape.Deep and < 0
         && HallGround(Workers.X[i] - Plan.FacadeAt.X, Workers.Y[i] - Plan.FacadeAt.Y) != 0;
 
     private bool InHallFloor(int cell) => cell / Grid.Width < Plan.FacadeAt.Y && cell % Grid.Width + 0.5f - Plan.FacadeAt.X is > -HallShape.HalfWidth and < HallShape.HalfWidth;
@@ -167,7 +173,7 @@ public sealed partial class TombSimulation
 
     private void CountHallTasks()
     {
-        if (!IsHall) return;
+        if (!IsBuilt) return;
         // Tant que la salle monte, toute main libre peut prendre un panier.
         _open[(int)Role.RubblePorter] += EarthWanted > 0 ? EarthWanted + 40 : 0;
         // Une charge d'avance sur chaque traîneau : au-delà, les tailleurs seraient mieux ailleurs.
@@ -182,7 +188,7 @@ public sealed partial class TombSimulation
         {
             int c = Plan.HallFloor[Rng.Range(0, Plan.HallFloor.Count)];
             float x = c % Grid.Width + 0.5f - Plan.FacadeAt.X, y = c / Grid.Width + 0.5f - Plan.FacadeAt.Y;
-            if (x > HallShape.HalfWidth - 1 || FillAllowed >= HallShape.WingTop && MathF.Abs(x) > 8.5f || MathF.Abs(y - HallShape.CrossLane) < 1.6f) continue;
+            if (IsGate ? !GateDump(x, y) : x > HallShape.HalfWidth - 1 || FillAllowed >= HallShape.WingTop && MathF.Abs(x) > 8.5f || MathF.Abs(y - HallShape.CrossLane) < 1.6f) continue;
             if (GoTo(i, c, WorkerState.ToDump)) return;
         }
         w.Carry[i] = -1;
@@ -203,8 +209,8 @@ public sealed partial class TombSimulation
     // ------------------------------------------------------------------ les pierres
 
     /// <summary>Charges déjà équarries ; on ne garde que quelques pierres d'avance.</summary>
-    public int BlocksReady => IsHall ? Math.Max(0, (int)(_dressed / Hall!.DressSeconds) - _dispatched) : 0;
-    private bool BlocksWanted => Hall is { } h && !Founding && _dispatched < Trips && (int)(_dressed / h.DressSeconds) < Math.Min(Trips, _dispatched + 5);
+    public int BlocksReady => IsBuilt ? Math.Max(0, (int)(_dressed / Works!.DressSeconds) - _dispatched) : 0;
+    private bool BlocksWanted => Works is { } h && !Founding && _dispatched < Trips && (int)(_dressed / h.DressSeconds) < Math.Min(Trips, _dispatched + 5);
     private int FreeBlock()
     {
         int best = Array.IndexOf(_yardMen, 0);
@@ -213,7 +219,7 @@ public sealed partial class TombSimulation
 
     /// <summary>Les pierres qui attendent, en deux files près du quai.</summary>
     public (float X, float Y) BlockAt(int spot) => (Yard!.Store[0] + 8 + 5f * (spot % (BlockPlaces / 2)), Yard.Store[1] + 5.5f * (spot / (BlockPlaces / 2)));
-    public int BlockCount => IsHall ? BlockPlaces : 0;
+    public int BlockCount => IsBuilt ? BlockPlaces : 0;
 
     private void DressBlock(int i, float dt)
     {
@@ -230,6 +236,7 @@ public sealed partial class TombSimulation
     /// <summary>Du dépôt au pied de la rampe, puis sur la terre jusqu'à la rangée où se pose la charge.</summary>
     private (float X, float Y)[] HallLane(int trip, int team)
     {
+        if (IsGate) return GateLane(trip, team);
         var c = _lots[Math.Clamp(trip * Yard!.StonesPerTrip, 0, _lots.Count - 1)];
         float x = 118.5f - 7.5f * team, to = HallShape.Nave(c.Row) || c.Level >= HallShape.WingTop ? HallShape.AisleX[7] : Math.Min(45f, HallShape.AisleX[c.Row]);
         return new[] { (x, 26f), (x, 6f), Gathering, (124.5f, HallShape.CrossLane), (to, HallShape.CrossLane), (to, trip % 2 == 0 ? -9f : -38f) };
@@ -256,16 +263,17 @@ public sealed partial class TombSimulation
 
     private int LevelOf(int trip) => _lots[Math.Min(_lots.Count - 1, trip * Yard!.StonesPerTrip)].Level;
     /// <summary>La terre porte la charge à la hauteur où elle se pose, à une assise près.</summary>
-    private bool CanLay(int trip) => !IsHall || FillZ >= Math.Min(FillTop, LevelOf(trip)) - 1.5f;
+    private bool CanLay(int trip) => !IsBuilt || (!IsGate || _doors == GateDoors.Raising) && FillZ >= Math.Min(FillTop, LevelOf(trip)) - 1.5f;
 
     /// <summary>Une question ou une réparation arrête les traîneaux.</summary>
     private bool HaulHeld => FaceHeld(0);
 
     private void UpdateHall(float dt)
     {
-        if (!IsHall || IsComplete) return;
+        if (!IsBuilt || IsComplete) return;
         if (Tick % Config.TickRate != 0) return;
         CheckFace();
+        if (IsGate) { TurnGateDoors(); return; }
         if (_dispatched < Trips) return;
         // Les dernières pierres posées, les haleurs prennent un panier : la terre est longue à sortir.
         for (int k = 0; k < Teams.Count; k++)
@@ -359,6 +367,9 @@ public sealed partial class TombSimulation
     /// <summary>Où les porteurs trouvent la terre ôtée d'une rangée.</summary>
     private int HallHeap(int row) => CellAt(HallShape.AisleX[row], row % 2 == 0 ? -12.2f : -34.3f);
 
+    /// <summary>Tourné vers son ouvrage : les colonnes et le mur de la cour sont à gauche de l'image, la façade du pylône à droite.</summary>
+    private sbyte Toward(int job) => (sbyte)(IsGate && !GateShape.Wall(job / 3) ? 1 : -1);
+
     private void UpdateOnScaffold(int i, float dt)
     {
         var w = Workers;
@@ -378,7 +389,7 @@ public sealed partial class TombSimulation
                     var post = Post(w.Task[i] - FaceTask, i);
                     // D'abord l'aplomb du poste, à pied, puis l'échelle.
                     if (MathF.Abs(post.X - x) + MathF.Abs(post.Y - y) > 0.05f) { StepTo(i, (post.X, post.Y, ground), step); break; }
-                    if (StepTo(i, post, post.Z > w.Z[i] + 0.3f ? step * ScaffoldSpeed : step)) { w.State[i] = WorkerState.CliffWork; w.Facing[i] = -1; }
+                    if (StepTo(i, post, post.Z > w.Z[i] + 0.3f ? step * ScaffoldSpeed : step)) { w.State[i] = WorkerState.CliffWork; w.Facing[i] = Toward(w.Task[i] - FaceTask); }
                 }
                 else if (w.Z[i] <= ground + 0.02f) { w.Z[i] = ground; Rest(i, 0.2f); }
                 else w.Z[i] = Math.Max(ground, w.Z[i] - step * ScaffoldSpeed);
@@ -386,7 +397,7 @@ public sealed partial class TombSimulation
             }
             case WorkerState.OnCliff:
                 if (w.Task[i] < 0) { if ((w.Timer[i] -= dt) <= 0) NextFace(i); }
-                else if (StepTo(i, Post(w.Task[i] - FaceTask, i), step * 0.7f)) { w.State[i] = WorkerState.CliffWork; w.Facing[i] = -1; }
+                else if (StepTo(i, Post(w.Task[i] - FaceTask, i), step * 0.7f)) { w.State[i] = WorkerState.CliffWork; w.Facing[i] = Toward(w.Task[i] - FaceTask); }
                 break;
             case WorkerState.CliffWork:
             {
@@ -419,7 +430,7 @@ public sealed partial class TombSimulation
     public const int WeakRow = 13, WeakColumn = 2;
     private bool Yielded(string what) => FaceIncidents.Any(i => Incidents[i].Yields == what && _rocks[i].State == RockState.Collapsed);
     public bool ColumnFell => IsHall && Yielded("colonne");
-    public bool RampSlid => IsHall && Yielded("rampe");
+    public bool RampSlid => IsBuilt && Yielded("rampe");
 
     private void HallFalls(int i)
     {
@@ -464,16 +475,18 @@ public sealed partial class TombSimulation
 
     private void WriteHall(BinaryWriter w)
     {
-        if (!IsHall) return;
+        if (!IsBuilt) return;
         w.Write(EarthBaskets); w.Write(_earthClaimed); w.Write(_dressed); w.Write(_closed);
         foreach (int n in _yardMen) w.Write(n);
+        WriteGate(w);
     }
 
     private void ReadHall(BinaryReader r)
     {
-        if (!IsHall) return;
+        if (!IsBuilt) return;
         (EarthBaskets, _earthClaimed, _dressed, bool closed) = (r.ReadInt32(), r.ReadInt32(), r.ReadSingle(), r.ReadBoolean());
         for (int k = 0; k < _yardMen.Length; k++) _yardMen[k] = r.ReadInt32();
         if (closed) CloseBreach();
+        ReadGate(r);
     }
 }

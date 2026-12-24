@@ -5,11 +5,11 @@
     "texte": [
       "Chaque année, pendant la crue, la statue d'Amon quitte Karnak. Prêtres, soldats et musiciens l'accompagnent vers le sud : c'est la fête d'Opet.",
       "Amenhotep III veut une demeure digne de ce voyage. Il bâtit un sanctuaire, une cour et une colonnade aux chapiteaux en fleurs de papyrus.",
-      "Un siècle plus tard, Ramsès II ajoutera une cour, un pylône, des colosses et deux obélisques."
+      "Un siècle plus tard, Ramsès II lui donne une entrée : une cour, un pylône de vingt-quatre mètres, six colosses et deux obélisques, tournés vers Karnak. C'est ce chantier que tu mènes."
     ],
-    "defi": "Construire en grès, au bord du fleuve, une colonnade de géants alignée sur la procession."
+    "defi": "Dresser devant la porte deux aiguilles de granit de plus de deux cents tonnes, d'un seul morceau, sans rien casser."
   },
-  "reperes": { "Longueur": "plus de 260 m", "Fête": "Opet, pendant la crue", "Obélisques": "un sur place, l'autre à Paris", "Bâtisseurs principaux": "Amenhotep III et Ramsès II" },
+  "reperes": { "Longueur": "plus de 260 m", "Pylône": "24 m de haut, 65 m de large", "Fête": "Opet, pendant la crue", "Obélisques": "un sur place, l'autre à Paris", "Bâtisseurs principaux": "Amenhotep III et Ramsès II" },
   "decouverte": [
     { "annee": 1836, "date": "25 octobre 1836", "titre": "Un obélisque à Paris", "texte": "Offert à la France, l'obélisque ouest est dressé place de la Concorde. Champollion l'avait choisi." },
     { "annee": 1884, "date": "à partir de 1884", "titre": "Le temple sous le village", "texte": "Gaston Maspero commence à dégager le monument, enfoui sous les maisons." },
@@ -22,6 +22,8 @@
   ],
   "certitudes": [
     { "certitude": "atteste", "texte": "L'axe du temple n'est pas droit : la cour de Ramsès II s'oriente autrement que celle d'Amenhotep III." },
+    { "certitude": "atteste", "texte": "Les deux tours du pylône racontent la bataille de Qadech, livrée par Ramsès II en l'an 5 de son règne." },
+    { "certitude": "discute", "texte": "Comment dressait-on un obélisque ? Rampe et fosse de sable, leviers et remblai : aucun texte ne le décrit clairement." },
     { "certitude": "hypothese", "texte": "Le temple aurait servi à renouveler chaque année la part divine du roi." },
     { "certitude": "discute", "texte": "Pourquoi enterrer les statues ? Pour faire de la place, ou pour les protéger." }
   ],

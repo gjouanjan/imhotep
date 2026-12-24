@@ -1,4 +1,5 @@
 using Godot;
+using Imhotep.Simulation.Excavation;
 using Imhotep.Simulation.Agents;
 using Imhotep.Simulation.Construction;
 
@@ -313,7 +314,7 @@ public partial class Sounds : Node
         if (_sim != tomb.Sim) (_sim, _complete) = (tomb.Sim, tomb.Sim.IsComplete);
         var view = tomb.Camera.VisibleWorldRect();
         // Un temple vu du dehors, ou une statue : le plein air, la rumeur du parvis et le fleuve.
-        bool outside = !tomb.View.Inside || tomb.Sim.IsStatue || tomb.Sim.IsHall;
+        bool outside = !tomb.View.Inside || tomb.Sim.IsStatue || tomb.Sim.IsBuilt;
         if (outside)
         {
             float near = Near(tomb.Camera.Zoom.X);
@@ -336,12 +337,14 @@ public partial class Sounds : Node
             else Sort(w.State[i], at, stone, rubble, pit);
         }
         float far = Mathf.Lerp(-12, 0, Near(tomb.Camera.Zoom.X));
-        // Karnak : huit équipes sur la rampe, les mêmes bruits de halage que sur les pyramides.
-        if (tomb.Sim.IsHall)
+        // Karnak et Louxor : huit équipes sur la rampe, les mêmes bruits de halage que sur les pyramides.
+        if (tomb.Sim.IsBuilt)
         {
             var hauled = new Pick(_rng);
             for (int k = 0; k < tomb.Sim.SledgeCount; k++)
                 if (tomb.Sim.SledgeOf(k) is { Moving: true, Loaded: true } s && Iso.ToScreen(s.X, s.Y) + new Vector2(0, tomb.Sim.DepthAt(s.X, s.Y) * TombRenderer.DepthPx) is var on && view.HasPoint(on)) hauled.Offer(on);
+            // Cent soixante hommes et un colosse : un seul traîneau, mais on n'entend que lui.
+            if (tomb.Sim.IsGate && tomb.Sim.Convoy is { Phase: not HaulPhase.Waiting } big && Iso.ToScreen(big.X + tomb.Sim.Plan.FacadeAt.X, big.Y + tomb.Sim.Plan.FacadeAt.Y) is var load && view.HasPoint(load)) for (int k = 0; k < 4; k++) hauled.Offer(load);
             if (hauled.Count > 0) Bed("traineau", -6 + far * 1.6f + Math.Min(4, hauled.Count - 1));
             Work("chantier/effort", 4, hauled, 0.09f, 0.35f, -11 + far, view);
             Work("chantier/eau", 2, hauled, 0.05f, 0.15f, -10 + far, view);

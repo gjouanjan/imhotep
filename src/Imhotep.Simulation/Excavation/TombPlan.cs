@@ -232,6 +232,13 @@ public sealed class TombPlan
                     for (int x = -(int)HallShape.HalfWidth; x < HallShape.RampFoot; x++)
                         if ((HallShape.Floor(x + 0.5f, y + 0.5f) || HallShape.Ramp(x + 0.5f, y + 0.5f)) && !raw.ContainsKey((ox + x, oy + y))) floor.Add((ox + x, oy + y));
             }
+            if (Definition.Facade.Gate != null)
+            {
+                apron.RemoveWhere(c => GateShape.Pylon(c.x - ox + 0.5f, c.y - oy + 0.5f) || GateShape.Ramp(c.x - ox + 0.5f, c.y - oy + 0.5f) || GateShape.Barred(c.x - ox + 0.5f, c.y - oy + 0.5f));
+                for (int y = -(int)GateShape.Deep; y < 0; y++)
+                    for (int x = (int)GateShape.RampFoot; x < GateShape.Half; x++)
+                        if (!raw.ContainsKey((ox + x, oy + y))) floor.Add((ox + x, oy + y));
+            }
         }
 
         var paced = apron.Concat(floor).ToList();
