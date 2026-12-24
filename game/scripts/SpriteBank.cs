@@ -67,6 +67,12 @@ public static class SpriteBank
     public static Texture2D Mipmapped(string name) =>
         Textures.TryGetValue(name, out var t) ? t : Textures[name] = GD.Load<Texture2D>($"{Dir}{name}.png");
 
+    /// <summary>Rend les images propres à un genre de chantier (blocs, pistes, pyramides de reines) ; l'atlas commun reste. La scène suivante relit ce qu'il lui faut.</summary>
+    public static void Release()
+    {
+        foreach (string name in Textures.Keys.Where(n => n != "entites").ToList()) Textures.Remove(name);
+    }
+
     private static Dictionary<string, SpriteCell> Cells
     {
         get

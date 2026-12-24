@@ -1245,8 +1245,6 @@ public sealed partial class Simulation
         foreach (int b in LooseBlocks) if (Blocks.State[b] == BlockState.Positioning && Blocks.Holder[b] == -1) positioning++;
         if (!HasFlood && boatBlocks > 0 && Site.Boat == BoatState.Away && Site.BoatCargo.Count == 0)
             d.Add($"{boatBlocks} blocs de parement de cette assise attendent le prochain bateau de Tourah.");
-        if (Config.Monument.Profile != null && HasShaft && PitReady && DigPlanNext >= DigPlan.Count && CountRole(Role.Digger) > 0)
-            d.Add("Chambre souterraine terminée : les terrassiers peuvent rejoindre un autre métier.");
         if (quarrymen == 0) d.Add("Aucun carrier : plus aucun bloc n'est extrait.");
         if (Array.IndexOf(Site.QuarrySlotBlock, -1) < 0) d.Add("Front de carrière encombré : les traîneaux n'enlèvent pas les blocs assez vite.");
         if (Array.IndexOf(Site.YardSlotBlock, -1) < 0) d.Add("Entrepôt plein : les blocs s'accumulent en carrière.");
@@ -1263,6 +1261,9 @@ public sealed partial class Simulation
         if (positioning > 0 && idleMasons == 0) d.Add($"{positioning} blocs attendent un maçon.");
         if (idleTeams == 0 && incomplete == 0 && LooseBlocks.Count > 0 && positioning == 0)
             d.Add("Toutes les équipes de traîneau sont en mission : le transport limite le rythme.");
+        // En dernier : vrai pendant tout le reste du chantier, ce conseil cacherait les autres.
+        if (Config.Monument.Profile != null && HasShaft && PitReady && DigPlanNext >= DigPlan.Count && CountRole(Role.Digger) > 0)
+            d.Add("Chambre souterraine terminée : les terrassiers peuvent rejoindre un autre métier.");
     }
 
     // ------------------------------------------------------------------ fiche d'un bloc

@@ -16,6 +16,11 @@ public partial class Boot : Node
             GetTree().Root.CallDeferred(Node.MethodName.AddChild, new SceneBench(float.TryParse(seconds, System.Globalization.CultureInfo.InvariantCulture, out float s) ? s : 5));
             return;
         }
+        if (args.TryGetValue("memoire", out var visited))
+        {
+            GetTree().Root.CallDeferred(Node.MethodName.AddChild, new MemoryBench(visited));
+            return;
+        }
         GetTree().Root.CallDeferred(Node.MethodName.AddChild, new GameWindow { Name = "Fenetre" });
         SizeTour.On(GetTree().Root);
         // Mesures et captures choisissent leur fenêtre : les réglages du joueur ne valent que pour le jeu lancé normalement.

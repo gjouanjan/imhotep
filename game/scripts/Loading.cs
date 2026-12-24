@@ -27,6 +27,8 @@ public partial class Loading : CanvasLayer
     private const float ReadingShare = 0.4f;
 
     private static Loading? _current;
+    /// <summary>Vrai tant que l'écran de chargement est là.</summary>
+    public static bool Busy => _current != null;
 
     private readonly List<Sprite2D> _stones = new(), _tiles = new();
     private readonly List<Resource> _kept = new(); // garde les images en mémoire jusqu'à ce que la scène les ait prises
@@ -238,12 +240,28 @@ public partial class Loading : CanvasLayer
         _screen.Modulate = new Color(1, 1, 1, (float)Math.Max(0, _fade));
     }
 
+    /// <summary>
+    /// Rend la mémoire du chantier que l'on quitte. Une image reste sur la carte graphique tant qu'un objet C# la tient, même oublié :
+    /// sans ce ménage, celles du Sphinx ou d'Abou Simbel (jusqu'à 200 Mo) suivaient le joueur dans les chantiers d'après.
+    /// </summary>
+    private static void LetGo()
+    {
+        SpriteBank.Release();
+        HallView.Release();
+        for (int pass = 0; pass < 2; pass++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+    }
+
     private void Read()
     {
         if (_frames < 2) return; // l'ancienne scène a fini de partir
         if (!_requested)
         {
             _requested = true;
+            LetGo();
             _files = _files.Where(f => ResourceLoader.Exists(f)).ToArray();
             foreach (var f in _files) ResourceLoader.LoadThreadedRequest(f);
             return;

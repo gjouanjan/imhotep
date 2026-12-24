@@ -85,7 +85,9 @@ public class ForemanTests
         Assert.Equal(0, Renown.Of(p)); // jamais sous zéro
         Assert.Equal(book.Titles[0].Name, book.TitleOf(p));
         // Le plus haut titre demande une campagne soignée, pas une campagne parfaite.
-        Assert.InRange(book.Titles[^1].Renown, 20, 30);
+        // Il suit donc le nombre de monuments jouables, trois points chacun : à revoir chaque fois que la campagne grandit.
+        int best = 3 * TestData.PlayableMonuments.Count();
+        Assert.InRange(book.Titles[^1].Renown, (int)(best * 0.55f), (int)(best * 0.75f));
         Assert.Null(book.TitleAfter(99));
     }
 

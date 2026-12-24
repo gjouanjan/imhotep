@@ -115,6 +115,16 @@ def debout(x, y, z, h, genre):
 
 # ---------------------------------------------------------------- un colosse assis
 
+@njit(**FM)
+def tour_blanche(z):
+    """Rayon de la couronne blanche à la hauteur z : une quille qui s'affine sans angle, puis un petit bulbe."""
+    if z < 19.45:
+        t = min(1.0, max(0.0, (z - 15.6) / 3.85))
+        return 0.47 + 1.08 * (1 - t ** 2.3) ** 0.95
+    t = (z - 19.85) / 0.57
+    return max(0.52 * math.sqrt(max(0.0, 1 - t * t)), 0.47 - 0.4 * max(0.0, z - 19.45))
+
+
 @njit(**F)
 def colosse(x, y, z, etat):
     """x, y, z depuis le milieu du dos, au sol. etat : 0 entier, 1 buste tombé."""
@@ -161,7 +171,12 @@ def colosse(x, y, z, etat):
         c = smin(c, oeuf(x, y, z, 2.85, 1.75, 10.75, 1.05, 1.1, 1.0), 0.5)
         a = os_(x, y, z, 3.2, 1.75, 10.6, 3.3, 1.95, 7.55, 0.88, 0.72)
         a = smin(a, os_(x, y, z, 3.28, 2.0, 7.45, 2.0, 5.0, 7.35, 0.72, 0.48), 0.35)
-        a = smin(a, boite(x, y, z, 1.62, 5.55, 7.2, 0.55, 0.95, 0.2, 0.18), 0.3)
+        a = smin(a, boite(x, y, z, 1.62, 5.2, 7.2, 0.53, 0.55, 0.19, 0.16), 0.3)       # paume à plat sur la cuisse
+        a = smin(a, os_(x, y, z, 1.14, 4.95, 7.18, 0.94, 5.6, 7.02, 0.16, 0.12), 0.1)  # pouce
+        for i in range(4):                                                            # quatre doigts, le majeur un peu plus long
+            u = 1.2 + 0.28 * i
+            f = 6.42 if i == 1 or i == 2 else 6.24
+            a = smin(a, os_(x, y, z, u, 5.6, 7.24, u, f, 7.04, 0.145, 0.115), 0.05)
         c = smin(c, a, 0.18)
         if casse:
             c = max(c, coupe)
@@ -209,12 +224,13 @@ def colosse(x, y, z, etat):
         n = cone(x, y, z, 0, 3.15, 9.9, 12.3, 0.48, 0.34)
         if n < d:
             d, m = n, BARBE
-        # Double couronne
-        n = cone(x, y, z, 0, 1.75, 15.2, 17.4, 1.55, 1.95)
-        n = min(n, boite(x, y, z, 0, 0.25, 17.3, 0.75, 0.32, 1.7, 0.15))
+        # Double couronne : la rouge, évasée, au dossier dressé ; la blanche, plus haute, en sort et finit par un bulbe
+        r = math.sqrt(x * x + (y - 1.75) ** 2)
+        n = max(cone(x, y, z, 0, 1.75, 15.0, 17.35, 1.62, 2.02), -max(r - 1.72, 16.9 - z))
+        n = min(n, max(boite(x, y, z, 0, 0.12, 17.6, 0.95 - 0.12 * max(0.0, z - 17.3), 0.2, 1.75, 0.12), 15.6 - z))
         if n < d:
             d, m = n, ROUGE
-        n = smin(oeuf(x, y, z, 0, 1.75, 16.8, 1.42, 1.42, 2.7), oeuf(x, y, z, 0, 1.75, 19.55, 0.5, 0.5, 0.62), 0.5)
+        n = max((r - tour_blanche(z)) * 0.75, z - 20.42)
         if n < d:
             d, m = n, BLANC
     # Famille royale contre les jambes, jamais plus haute que les genoux

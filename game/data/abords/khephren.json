@@ -3,6 +3,17 @@
   // Khéops est achevée, et son plateau est devenu un cimetière habité par des prêtres. Positions en cases de 10 m.
   "cultures": { "ouest": 7, "est": 12 },
   "quartiers": [
+    // Au plus près du monument, dans ce que montre la caméra à l'ouverture.
+    { "nom": "Atelier du granit", "genre": "ateliers", "ancre": "monument", "x": -14, "y": -13, "largeur": 12, "profondeur": 8,
+      "certitude": "supposé", "source": "Le granit d'Assouan du pied et des temples est fini sur place ; emplacement supposé." },
+    { "nom": "Maisons des artisans", "genre": "maisons", "ancre": "monument", "x": 2, "y": -14, "largeur": 10, "profondeur": 8,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Jardin des prêtres", "genre": "palmeraie", "ancre": "monument", "x": 26, "y": -13, "largeur": 8, "profondeur": 8,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Maisons des haleurs", "genre": "maisons", "ancre": "sud", "x": -12, "y": 2, "largeur": 14, "profondeur": 9,
+      "certitude": "supposé", "source": "Les haleurs dorment près de la rampe et de la piste ; aucun quartier n'est fouillé à cet endroit." },
+    { "nom": "Réserves de grain", "genre": "ateliers", "ancre": "sud", "x": 6, "y": 17, "largeur": 14, "profondeur": 6,
+      "certitude": "supposé", "source": "Restitution libre." },
     { "nom": "Cimetière de l'ouest", "genre": "necropole", "ancre": "monument", "x": 9, "y": -37, "largeur": 24, "profondeur": 21, "variante": "pierre", "densite": 0.95,
       "certitude": "attesté", "source": "Mastabas de pierre alignés à l'ouest de Khéops, G. Reisner, cimetières 1200, 2100 et 4000 ; ils se remplissent encore sous Khéphren." },
     { "nom": "Magasins et ateliers de l'ouest", "genre": "ateliers", "ancre": "monument", "x": -34, "y": -24, "largeur": 26, "profondeur": 10,

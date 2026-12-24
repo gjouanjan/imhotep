@@ -47,6 +47,24 @@ public class CampaignTests
         }
     }
 
+    /// <summary>Un ouvrage de l'an 2 ne peut pas attendre la fin d'un autre que le même roi n'ouvrira qu'en l'an 15.</summary>
+    [Fact]
+    public void Un_monument_ne_demande_jamais_un_chantier_plus_tardif_du_meme_regne()
+    {
+        // Le premier roi nommé sur la carte ouvre le chantier : « Séthi Ier et Ramsès II » compte pour Séthi.
+        string King(string id) => Egypt.Monument(id).Pharaoh.Split(new[] { " et ", ",", " (" }, StringSplitOptions.None)[0];
+        int Opening(string id)
+        {
+            using var doc = JsonDocument.Parse(TestData.MonumentJson(id), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            return doc.RootElement.GetProperty("regne").GetProperty("premiere_annee").GetInt32();
+        }
+        var playable = TestData.PlayableMonuments.ToHashSet();
+        Assert.InRange(playable.Count, 19, 60);
+        foreach (string id in playable)
+            foreach (string before in Egypt.Monument(id).After.Where(b => playable.Contains(b) && King(b) == King(id)))
+                Assert.True(Opening(before) <= Opening(id), $"{id} (an {Opening(id)}) demande {before} (an {Opening(before)}), du même roi.");
+    }
+
     /// <summary>La carte affiche les dates du panthéon : un monument absent du catalogue garderait une date à lui.</summary>
     [Fact]
     public void Chaque_monument_de_la_carte_a_ses_dates_dans_le_pantheon()

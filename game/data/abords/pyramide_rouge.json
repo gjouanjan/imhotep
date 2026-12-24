@@ -3,6 +3,17 @@
   // Un plateau de désert, loin de la vallée : les vivres et le calcaire fin montent du port. Positions en cases de 10 m.
   "cultures": { "ouest": 6, "est": 12 },
   "quartiers": [
+    // Au plus près du monument, dans ce que montre la caméra à l'ouverture.
+    { "nom": "Atelier des traîneaux et des cordes", "genre": "ateliers", "ancre": "monument", "x": -16, "y": -13, "largeur": 12, "profondeur": 8,
+      "certitude": "supposé", "source": "Traîneaux, cordes et leviers se réparent sur place ; emplacement supposé." },
+    { "nom": "Puits et palmiers", "genre": "palmeraie", "ancre": "monument", "x": 2, "y": -21, "largeur": 8, "profondeur": 5,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Maisons des tailleurs", "genre": "maisons", "ancre": "monument", "x": 25, "y": -15, "largeur": 8, "profondeur": 8,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Maisons des haleurs", "genre": "maisons", "ancre": "sud", "x": -14, "y": 0, "largeur": 12, "profondeur": 5,
+      "certitude": "supposé", "source": "Les haleurs dorment près de la rampe et de la piste ; aucun quartier n'est fouillé à cet endroit." },
+    { "nom": "Réserves du chantier", "genre": "ateliers", "ancre": "sud", "x": 4, "y": 13, "largeur": 14, "profondeur": 7,
+      "certitude": "supposé", "source": "Restitution libre." },
     { "nom": "Ateliers des carriers", "genre": "ateliers", "ancre": "monument", "x": -4, "y": -34, "largeur": 14, "profondeur": 7,
       "certitude": "supposé", "source": "Des carrières de calcaire local sont connues au sud-ouest ; abris de taille supposés." },
     { "nom": "Cimetière de l'est", "genre": "necropole", "ancre": "monument", "x": 14, "y": -30, "largeur": 14, "profondeur": 10, "variante": "pierre", "densite": 0.6,

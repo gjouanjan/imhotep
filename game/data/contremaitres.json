@@ -21,7 +21,7 @@
   // Titres du bâtisseur, d'après son renom : chaque monument vaut de -3 à +3 (temps, hommes, ouvrage ; voir Renown.cs).
   "titres": [
     { "nom": "Scribe du chantier", "renom": 0 }, { "nom": "Chef des travaux", "renom": 2 },
-    { "nom": "Directeur de tous les travaux du roi", "renom": 10 }, { "nom": "Maître des secrets de la Demeure d'éternité", "renom": 24 }
+    { "nom": "Directeur de tous les travaux du roi", "renom": 15 }, { "nom": "Maître des secrets de la Demeure d'éternité", "renom": 38 }
   ],
   "sait": [
     { "certitude": "atteste", "texte": "À Deir el-Médina, la charge de chef d'équipe est souvent passée de père en fils." },

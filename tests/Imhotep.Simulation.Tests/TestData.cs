@@ -25,6 +25,10 @@ public static class TestData
 
     public static string MonumentJson(string id) => File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "monuments", id + ".json"));
 
+    /// <summary>Monuments de la campagne qui ont un chantier : ceux dont la définition existe.</summary>
+    public static IEnumerable<string> PlayableMonuments => Campaign.CampaignDefinition.FromJson(File.ReadAllText(Path.Combine(RepoRoot, "game", "data", "campagne", "egypte.json")))
+        .Monuments.Select(m => m.Id).Where(id => File.Exists(Path.Combine(RepoRoot, "game", "data", "monuments", id + ".json")));
+
     public static MonumentDefinition Djeser => MonumentDefinition.FromJson(MonumentJson("djeser"));
     /// <summary>Première maquette de Djéser (1 328 blocs, sans échelle) : rapide à bâtir, elle sert aux règles générales du chantier.</summary>
     public static string ModelJson => File.ReadAllText(Path.Combine(RepoRoot, "tests", "Imhotep.Simulation.Tests", "maquettes", "djeser_maquette.json"));

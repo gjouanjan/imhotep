@@ -107,8 +107,9 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         AddChild(Camera);
         // On ouvre sur le monument, au milieu de ce que les panneaux laissent voir.
         var window = GetViewportRect().Size;
-        Camera.TargetZoom = Camera.Fitted(0.45f);
-        Camera.Position = MonumentCenter.Lerp(Iso.ToScreen(Sim.Site.EntryX, Sim.Site.EntryY), 0.08f) + (window / 2 - HudFrame.Free(window).GetCenter()) / Camera.TargetZoom;
+        var (zoom, middle) = OpeningView(HudFrame.Free(window).Size);
+        Camera.TargetZoom = Math.Min(Camera.Fitted(0.45f), zoom);
+        Camera.Position = middle + (window / 2 - HudFrame.Free(window).GetCenter()) / Camera.TargetZoom;
         bool free = bench || args.ContainsKey("libre"); // « --libre » : caméra sans cadre, pour les captures
         Camera.Frame = () => free || _underground || Cutaway is { View: not SiteView.Outside } or { Moving: true } ? null : _frame;
         Camera.Widest = WidestView;
@@ -464,6 +465,17 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     }
 
     private Vector2 MonumentCenter => Iso.ToScreen(Sim.Plan.TileX0 + Sim.Plan.TileW / 2f, Sim.Plan.TileY0 + Sim.Plan.TileD / 2f);
+
+    /// <summary>Le monument entier tel qu'il est bâti ce jour-là, du coin le plus bas au sommet, avec un peu de sable autour.</summary>
+    private (float Zoom, Vector2 Middle) OpeningView(Vector2 room)
+    {
+        var plan = Sim.Plan;
+        int top = 0;
+        for (int b = 0; b < Sim.Blocks.Count; b++) if (Sim.Blocks.IsInMonument(b)) top = Math.Max(top, Sim.Blocks.Layer[b] + 1);
+        float high = Iso.ToScreen(plan.TileX0, plan.TileY0).Y - top * Iso.BlockLayerH, low = Iso.ToScreen(plan.TileX0 + plan.TileW, plan.TileY0 + plan.TileD).Y;
+        float wide = (plan.TileW + plan.TileD) * Iso.TileW / 2f;
+        return (Math.Min(room.X / wide, room.Y / (low - high)) * 0.92f, new Vector2(MonumentCenter.X, (high + low) / 2));
+    }
 
     // ------------------------------------------------------------------ cadre de la caméra
 

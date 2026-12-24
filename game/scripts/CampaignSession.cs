@@ -116,8 +116,14 @@ public static class CampaignSession
 
     public static void OpenSite(SceneTree tree, string monumentId)
     {
-        CurrentMonument = monumentId;
         if (Progress.Open(monumentId)) Progress.SaveToFile(ProgressPath);
+        Visit(tree, monumentId);
+    }
+
+    /// <summary>Ouvre la scène d'un chantier sans rien noter dans la progression (mesures).</summary>
+    internal static void Visit(SceneTree tree, string monumentId)
+    {
+        CurrentMonument = monumentId;
         string scene = SceneOf(monumentId) ?? SiteScene;
         var art = new List<string> { "entites.png", "sols.png" };
         if (scene == SiteScene) art.AddRange(new[] { "blocs_lisse.png", "pistes.png" });
