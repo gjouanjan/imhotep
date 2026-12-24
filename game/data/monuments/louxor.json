@@ -78,13 +78,15 @@
       "texte": "Les obélisques attendent sur le quai. Vingt-trois mètres de granit d'un seul morceau, à dresser sur un socle à peine plus large que leur pied. Celui de l'ouest porte une vieille fente près de sa base.",
       "avis": "Couché, il se plie. Debout, il ne bouge plus. Tout se joue entre les deux.",
       "ordres": [
-        { "nom": "Une rampe et une fosse de sable", "aspect": "sable", "texte": "On le hale sur une rampe, le pied au-dessus d'une fosse pleine de sable. On vide le sable par le bas, et il se redresse sans secousse.", "arret_s": 260, "risque": 0.06, "contremaitre": true },
-        { "nom": "Des leviers et du remblai", "aspect": "cales", "texte": "On soulève la pointe d'une main, on bourre dessous, on recommence. Il faut peu de bois et beaucoup de patience.", "arret_s": 40, "lenteur": 2.3, "risque": 0.22 },
-        { "nom": "Une chèvre de bois et des cordes", "aspect": "chevre", "texte": "Deux grands mâts renvoient les cordes vers le haut. Tous les hommes tirent d'un coup.", "arret_s": 90, "risque": 0.55 }
+        { "nom": "Deux rampes et une fosse de sable", "aspect": "sable", "texte": "On le hale le pied devant jusqu'au bord d'une fosse pleine de sable. Les cordes redescendent par l'autre rampe. On vide le sable par le bas, et il se redresse sans secousse.", "arret_s": 260, "risque": 0.06, "contremaitre": true },
+        { "nom": "Une seule rampe et des contrepoids", "aspect": "pivot", "texte": "Il monte la rampe, puis bascule sur une arête de pierre arrondie. En face, des filets de pierres descendent et tirent la pointe ; derrière, des hommes la retiennent.", "arret_s": 150, "lenteur": 1.6, "risque": 0.2 },
+        { "nom": "Une chèvre de bois et des cordes", "aspect": "chevre", "texte": "Pas de rampe. Deux grands mâts renvoient les cordes vers le haut, et tous les hommes tirent d'un coup.", "arret_s": 90, "risque": 0.55 }
       ],
       "sait": [
         { "certitude": "atteste", "texte": "L'obélisque de l'ouest, aujourd'hui place de la Concorde, porte une fente ancienne, bridée dès l'Antiquité par deux queues-d'aronde en bois." },
-        { "certitude": "discute", "texte": "Aucun texte ne décrit clairement le levage. Engelbach a proposé en 1923 une fosse de sable au bout d'une rampe. Un papyrus parle bien d'un magasin plein de sable à vider sous un monument." },
+        { "certitude": "discute", "texte": "Aucun texte ne décrit clairement le levage. En 1923, Engelbach propose une grande rampe et un puits de sable, le pied de l'obélisque descendant à mesure qu'on vide. La seconde rampe, pour ceux qui tirent, vient de ses lecteurs." },
+        { "certitude": "discute", "texte": "L'autre théorie se passe de sable : une seule rampe, un point de bascule en pierre, des cordes sur un rouleau graissé et des contrepoids. Le volume de terre est moindre, mais rien ne prouve ces contrepoids." },
+        { "certitude": "atteste", "texte": "Une rainure creusée dans le socle recevait l'arête du pied et l'empêchait de glisser. On la voit encore sous plusieurs obélisques." },
         { "certitude": "atteste", "texte": "En 1999, une équipe a dressé un obélisque de vingt-cinq tonnes avec une rampe, du sable et des cordes, après des essais manqués." },
         { "certitude": "hypothese", "texte": "Les risques de chaque méthode, et le moment où la fente s'ouvre, sont des réglages du jeu." }
       ] }

@@ -28,6 +28,7 @@ public partial class GateView : BuiltView
     private readonly List<Scaffold> _scaffolds = new();
     private readonly List<Block> _blocks = new();
     private readonly List<Giant> _giants = new();
+    private readonly List<Hoist> _hoists = new();
     private float _redraw;
     private static Dictionary<string, float[]>? _plan;
     private static readonly Dictionary<string, Texture2D> _images = new();
@@ -90,6 +91,12 @@ public partial class GateView : BuiltView
             var g = new Giant { View = this, Index = m, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
             entities.AddChild(g);
             _giants.Add(g);
+        }
+        for (int k = 0; k < Hoist.Count; k++)
+        {
+            var h = new Hoist { View = this, Slice = k, Visible = false };
+            entities.AddChild(h);
+            _hoists.Add(h);
         }
         Show();
     }
@@ -168,6 +175,7 @@ public partial class GateView : BuiltView
         MoveSledges();
         int now = _sim.MonolithsSet;
         if (now < _giants.Count && _sim.Convoy.Phase != HaulPhase.Waiting) _giants[now].Set();
+        foreach (var h in _hoists) h.Set();
         if ((_redraw -= (float)delta) > 0 || !_sim.FacadeChanged) return;
         (_redraw, _sim.FacadeChanged) = (0.15f, false);
         Show();
@@ -532,9 +540,13 @@ public partial class GateView : BuiltView
             if (state == _drawn && !here) return;
             _drawn = state;
             float x = here ? sim.Convoy.X : set ? Stone.X : GateShape.StockX, y = here ? sim.Convoy.Y : set ? Stone.Y : GateShape.StockY(Index);
-            Position = Iso.ToScreen(View._foot.X + x, View._foot.Y + y);
+            // Un obélisque en route passe devant la rampe qui le porte, jusque sous sa pointe.
+            _ahead = here && Stone.Kind == MonolithKind.Obelisk ? 26 * Iso.TileH / 2f : 0;
+            Position = Iso.ToScreen(View._foot.X + x, View._foot.Y + y) + new Vector2(0, _ahead);
             QueueRedraw();
         }
+
+        private float _ahead;
 
         public override void _Draw()
         {
@@ -542,7 +554,7 @@ public partial class GateView : BuiltView
             var c = sim.Convoy;
             bool here = sim.MonolithsSet == Index && c.Phase != HaulPhase.Waiting, set = sim.MonolithsSet > Index;
             float share = set ? 1 : here && c.Phase == HaulPhase.Setting ? c.Share : 0;
-            if (Stone.Kind == MonolithKind.Obelisk) { Needle(here, share); return; }
+            if (Stone.Kind == MonolithKind.Obelisk) { DrawSetTransform(new Vector2(0, -_ahead)); Needle(here, share); return; }
             float high = Stone.Kind == MonolithKind.Seated ? 9 : 6;
             // L'ombre part vers la cour et s'arrête au pied du mur.
             float w = Stone.Kind == MonolithKind.Seated ? 2.5f : 1.2f, run = set ? Math.Min(high * 0.6f, Stone.Y - 0.6f) : 2;
@@ -591,23 +603,31 @@ public partial class GateView : BuiltView
         }
 
         /// <summary>Quatre cordes, une par file d'hommes, d'épaule en épaule.</summary>
-        private void Ropes(Vector2 hook)
+        private void Ropes(Vector2 hook) => Ropes(Enumerable.Repeat(new[] { hook }, 4).ToArray(), Array.Empty<Vector2[]>());
+
+        /// <summary>Une corde par file. Chacune part de son amarre et passe par ses renvois ; les derniers hommes tiennent les cordes de retenue.</summary>
+        private void Ropes(Vector2[][] pull, Vector2[][] hold)
         {
             if (View.Shoulder is not { } shoulder) return;
             var sim = View._sim;
-            var last = new[] { hook, hook, hook, hook };
-            int n = 0;
-            for (int t = 0; t < sim.SledgeCount; t++)
-                foreach (int i in sim.MenOf(t))
+            var origin = Position - new Vector2(0, _ahead);
+            var men = Enumerable.Range(0, sim.SledgeCount).SelectMany(sim.MenOf).Where(i => sim.Workers.State[i] == WorkerState.InTeam).Select(i => shoulder(i) - origin).ToList();
+            int front = hold.Length > 0 ? men.Count - TombSimulation.Holders : men.Count;
+            void Line(Vector2 a, Vector2 b, float w) { DrawLine(a, b, new Color("5b4226"), w + 3); DrawLine(a, b, new Color("d8bd86"), w); }
+            void File(Vector2[] path, IEnumerable<Vector2> file)
+            {
+                for (int k = 1; k < path.Length; k++) Line(path[k - 1], path[k], 6);
+                var last = path[^1];
+                bool first = true;
+                foreach (var to in file)
                 {
-                    if (sim.Workers.State[i] != WorkerState.InTeam) continue;
-                    int file = n++ % 4;
-                    var to = shoulder(i) - Position;
-                    if (n > 4 && to.DistanceTo(last[file]) > 420) { last[file] = to; continue; }
-                    DrawLine(last[file], to, new Color("5b4226"), 8);
-                    DrawLine(last[file], to, new Color("d8bd86"), 5);
-                    last[file] = to;
+                    // Un homme encore loin de sa place ne tient rien.
+                    if (first || to.DistanceTo(last) < 420) Line(last, to, first ? 6 : 5);
+                    (last, first) = (to, false);
                 }
+            }
+            for (int k = 0; k < pull.Length; k++) File(pull[k], men.Take(front).Where((_, i) => i % pull.Length == k));
+            for (int k = 0; k < hold.Length; k++) File(hold[k], men.Skip(front).Where((_, i) => i % hold.Length == k));
         }
 
         // -------------------------------------------------------------- un obélisque
@@ -615,24 +635,24 @@ public partial class GateView : BuiltView
         private const float Wide = 1.25f, Narrow = 0.8f, Body = 20.8f, Tip = GateShape.ObeliskHigh;
 
         /// <summary>
-        /// Le grand prisme de granit. Couché, sa pointe regarde le Nil ; il pivote sur l'arête de son pied. Dessiné face par face, à l'angle voulu.
+        /// Le grand prisme de granit, dessiné face par face à l'angle voulu. Couché, sa pointe regarde le Nil. Avec une rampe, il monte le pied
+        /// devant, dépasse l'arête, puis bascule autour d'elle ; sans rampe, il pivote sur l'arête de son pied.
         /// </summary>
         private void Needle(bool here, float share)
         {
             var sim = View._sim;
-            bool set = sim.MonolithsSet > Index;
-            float a = set ? Mathf.Pi / 2 : Mathf.Pi / 2 * Mathf.SmoothStep(0, 1, Mathf.Clamp((share - 0.06f) / 0.9f, 0, 1));
-            float ground = Mathf.Lerp(0.46f, GateShape.ObeliskBase, set ? 1 : Mathf.Clamp(share / 0.12f, 0, 1));
+            bool set = sim.MonolithsSet > Index, raising = here && share > 0, climbs = here && sim.ObeliskClimbs;
+            var (fx, fz, a) = set ? (Wide, GateShape.ObeliskBase, Mathf.Pi / 2) : climbs ? Hoist.Pose(sim, share) : Flat(share);
             float ca = Mathf.Cos(a), sa = Mathf.Sin(a);
             // s le long de l'aiguille, v depuis la face du dessous, y en travers.
-            Vector2 At(float s, float v, float y) => P(Wide + s * ca - v * sa, y, ground + s * sa + v * ca);
+            Vector2 At(float s, float v, float y) => P(fx + s * ca - v * sa, y, fz + s * sa + v * ca);
             float Half(float s) => s <= Body ? Mathf.Lerp(Wide, Narrow, s / Body) : Mathf.Lerp(Narrow, 0.02f, (s - Body) / (Tip - Body));
-            if (!set) BuiltView.Quad(this, P(-1.2f, -1.2f, 0), P(1.3f + Tip * ca, -1.6f, 0), P(1.3f + Tip * ca, 0.9f, 0), P(-1.2f, 1.2f, 0), new Color(HallView.Shade, 0.22f), null);
-            else Shadow(1.5f, 11, 0.2f);
-            bool raising = here && share > 0;
-            if (raising || set) Base(set);
-            if (!set && !raising) Runners(1.3f, Tip + 1, 3f);
-            if (raising) Machine(share, a, ground, At);
+            if (set) Shadow(1.5f, 11, 0.2f);
+            else if (!climbs) BuiltView.Quad(this, P(-1.2f, -1.2f, 0), P(1.3f + Tip * ca, -1.6f, 0), P(1.3f + Tip * ca, 0.9f, 0), P(-1.2f, 1.2f, 0), new Color(HallView.Shade, 0.22f), null);
+            if (set || raising && !climbs) Base(set);
+            // Le traîneau reste sous l'aiguille tant qu'elle n'a pas basculé.
+            if (!set && (climbs ? a < 0.05f : !raising)) Sledge(At);
+            if (raising && !climbs) for (float z = 0, top = fz + Tip * 0.35f * sa; z < top; z += 0.34f) Pole(this, P(Mathf.Lerp(Wide, Wide + Tip * 0.35f * ca, Mathf.Clamp((z - fz) / Math.Max(0.1f, top - fz), 0, 1)) + 0.2f, 1.5f, z), P(Wide + Tip * 0.35f * ca + 0.8f, 1.5f, z), 9);
             var image = Image("obelisque");
             const int parts = 8;
             void Side(Func<float, float, Vector2> at, float light)
@@ -648,22 +668,64 @@ public partial class GateView : BuiltView
                 DrawPolyline(new[] { at(0, -1), at(Body, -1), at(Tip, 0), at(Body, 1), at(0, 1), at(0, -1) }, new Color("5a2f22", 0.65f), 4);
             }
             // La face tournée vers le Nil et celle du dessus se remplacent quand l'aiguille passe 39 degrés.
-            if (sa * 0.6125f > ca * 0.5f) Side((s, e) => At(s, Wide - Half(s), -e * Half(s)), 0.78f);
+            bool nile = sa * 0.6125f > ca * 0.5f;
+            if (nile) Side((s, e) => At(s, Wide - Half(s), -e * Half(s)), 0.78f);
             else Side((s, e) => At(s, Wide + Half(s), -e * Half(s)), 1.06f);
             Side((s, e) => At(s, Wide - e * Half(s), Half(s)), 0.97f);
             if (Index == GateShape.Monoliths.Length - 1) Crack(At, Half, sim.ObeliskCracked && (set || share > 0.5f));
             if (!here) return;
-            bool frame = raising && sim.Looks("chevre");
-            var hook = raising ? At(Body * 0.86f, Wide, 0) : P(1, 0, 0.8f);
-            if (frame)
+            if (climbs) Hoist.Front(this, sim, share, fz);
+            if (share >= 0.97f) return;
+
+            // Les cordes font plusieurs tours du fût, sur des nattes qui protègent la gravure, à deux hauteurs près de la pointe et une près du pied.
+            void Lash(float s)
+            {
+                Vector2 Edge(float t, float e, float g) => At(t, nile ? Wide - Half(t) - g : Wide + Half(t) + g, e * Half(t));
+                Vector2 Low(float t) => At(t, nile ? Wide + Half(t) : Wide - Half(t), Half(t));
+                DrawColoredPolygon(new[] { Low(s - 0.75f), Edge(s - 0.75f, 1, 0.05f), Edge(s + 0.75f, 1, 0.05f), Low(s + 0.75f) }, new Color("b99a62"));
+                DrawColoredPolygon(new[] { Edge(s - 0.75f, 1, 0.05f), Edge(s - 0.75f, -1, 0.05f), Edge(s + 0.75f, -1, 0.05f), Edge(s + 0.75f, 1, 0.05f) }, nile ? new Color("8f7344") : new Color("cdb079"));
+                for (int k = 0; k < 4; k++)
+                {
+                    float t = s - 0.48f + 0.32f * k;
+                    var turn = new[] { Low(t), Edge(t, 1, 0.12f), Edge(t, -1, 0.12f) };
+                    DrawPolyline(turn, new Color("4a331c"), 15); DrawPolyline(turn, new Color("d8bd86"), 10);
+                }
+            }
+            const float high = 17.2f, low = 12.4f, foot = 3.2f;
+            Lash(foot); Lash(low); Lash(high);
+            // Le départ des cordes : sur la face tournée vers ceux qui tirent.
+            Vector2 Grip(float s, float y) => At(s, Wide + Half(s), Mathf.Clamp(y, -Half(s), Half(s)));
+            bool tipping = share > 0.14f;
+            var pull = new Vector2[TombSimulation.ObeliskRopes][];
+            for (int k = 0; k < pull.Length; k++)
+            {
+                float y = (k % 2 == 0 ? -1 : 1) * (0.35f + 0.42f * (k / 2));
+                var grip = tipping ? Grip(k / 2 % 2 == 0 ? high : low, y) : Grip(foot, y);
+                pull[k] = climbs ? new[] { grip, Hoist.Roller(sim, share, y) } : raising ? new[] { grip, P(-6, y * 0.3f, 15) } : new[] { grip };
+            }
+            if (raising && !climbs)
             {
                 Vector2 apex = P(-6, 0, 15);
                 Pole(this, P(-6, -4.6f, 0), apex, 15); Pole(this, P(-6, 4.6f, 0), apex, 15);
                 Pole(this, P(-6, -2.2f, 7.8f), P(-6, 2.2f, 7.8f), 8);
-                for (int k = 0; k < 4; k++) { var o = new Vector2(k * 5 - 8, 0); DrawLine(hook + o, apex + o, new Color("5b4226"), 7); DrawLine(hook + o, apex + o, new Color("d8bd86"), 4); }
-                hook = apex;
             }
-            if (share < 0.97f) Ropes(hook);
+            // Avec les contrepoids, la moitié des cordes portent les filets de pierres.
+            var hold = Enumerable.Range(0, TombSimulation.HoldingRopes).Select(k => new[] { At(tipping ? k % 2 == 0 ? high : low : high, nile ? Wide - Half(low) : Wide + Half(low), (k - 1.5f) * 0.45f) }).ToArray();
+            Ropes(pull, hold);
+        }
+
+        private (float X, float Z, float Angle) Flat(float share) => (Wide, Mathf.Lerp(0.46f, GateShape.ObeliskBase, Mathf.Clamp(share / 0.12f, 0, 1)), Mathf.Pi / 2 * Mathf.SmoothStep(0, 1, Mathf.Clamp((share - 0.06f) / 0.9f, 0, 1)));
+
+        /// <summary>Le traîneau d'un obélisque : deux longs patins, leurs traverses, et les rondins dessous.</summary>
+        private void Sledge(Func<float, float, float, Vector2> at)
+        {
+            for (float s = -0.6f; s < Tip - 1; s += 1.5f) Pole(this, at(s, -0.42f, -1.9f), at(s, -0.42f, 1.9f), 11);
+            foreach (float y in new[] { -1.15f, 1.15f })
+            {
+                DrawColoredPolygon(new[] { at(-1.4f, -0.3f, y), at(Tip - 1.2f, -0.3f, y), at(Tip - 1.2f, 0, y), at(-1.8f, 0.12f, y) }, Wood);
+                DrawPolyline(new[] { at(-1.4f, -0.3f, y), at(Tip - 1.2f, -0.3f, y), at(Tip - 1.2f, 0, y), at(-1.8f, 0.12f, y), at(-1.4f, -0.3f, y) }, Dark, 3);
+            }
+            for (float s = -0.8f; s < Tip - 1; s += 2.6f) Pole(this, at(s, -0.02f, -1.4f), at(s, -0.02f, 1.4f), 8);
         }
 
         /// <summary>Le socle : en place dès qu'on approche l'obélisque, caché en partie par ce qui sert à le lever.</summary>
@@ -680,41 +742,6 @@ public partial class GateView : BuiltView
             }
         }
 
-        /// <summary>Ce que le joueur a choisi pour lever : la rampe et sa fosse de sable, le remblai, ou les mâts.</summary>
-        private void Machine(float share, float a, float ground, Func<float, float, float, Vector2> at)
-        {
-            var sim = View._sim;
-            float ca = Mathf.Cos(a), sa = Mathf.Sin(a), reach = sim.Looks("chevre") ? 0.35f : 0.62f;
-            float x0 = Wide, x1 = Wide + Tip * reach * ca, z1 = ground + Tip * reach * sa;
-            if (sim.Looks("sable"))
-            {
-                // La rampe de terre, puis la fosse de brique dont le sable descend.
-                float foot = x1 + 1.5f + 0.75f * z1;
-                BuiltView.Quad(this, P(x1, 1.6f, z1), P(foot, 2.2f, 0), P(foot, -2.2f, 0), P(x1, -1.6f, z1), Bricks.Darkened(0.14f), TombArt.Ground(0, 0.8f));
-                for (float t = 0.08f; t < 1; t += 0.45f / Math.Max(1, z1)) DrawLine(P(Mathf.Lerp(foot, x1, t), 2.1f, z1 * t), P(Mathf.Lerp(foot, x1, t), -2.1f, z1 * t), new Color("6f4c2c", 0.4f), 4);
-                BuiltView.Quad(this, P(x0, 1.6f, ground), P(x1, 1.6f, z1), P(foot, 2.2f, 0), P(x0, 2.2f, 0), Bricks, TombArt.Ground(0, 0.8f));
-                for (float z = 0.45f; z < z1; z += 0.45f) DrawLine(P(Mathf.Lerp(x0, x1, Mathf.Clamp((z - ground) / Math.Max(0.1f, z1 - ground), 0, 1)), 1.9f, z), P(Mathf.Lerp(foot, x1, z / z1), 1.9f, z), new Color("6f4c2c", 0.35f), 3);
-                float sand = 3.2f * (1 - share);
-                if (sand > 0.2f)
-                {
-                    Masonry.Prism(this, Masonry.Box(-3.2f, -2.6f, 0.5f, 5.2f), 0, 3.4f, Bricks, null, 3);
-                    Masonry.Prism(this, Masonry.Box(-2.7f, -2.1f, 4, 4.2f), 0, sand, new Color("ecd6a4"), null, 0);
-                    Masonry.Prism(this, Masonry.Box(-3.2f, 2.1f, 4.6f, 0.5f), 0, 2.2f, Bricks, null, 3);
-                }
-                return;
-            }
-            if (sim.Looks("cales"))
-            {
-                // Remblai et rondins, rang après rang, sous la pointe que l'on soulève.
-                BuiltView.Quad(this, P(x0 + 1, 1.7f, ground), P(x1, 1.7f, z1), P(x1 + 2.6f, 2.1f, 0), P(x0 + 1, 2.1f, 0), Bricks.Darkened(0.05f), TombArt.Ground(0, 0.8f));
-                BuiltView.Quad(this, P(x1, 1.7f, z1), P(x1 + 2.6f, 2.1f, 0), P(x1 + 2.6f, -2.1f, 0), P(x1, -1.7f, z1), Bricks.Darkened(0.2f), TombArt.Ground(0, 0.8f));
-                for (float z = 0.5f; z < z1; z += 0.62f) Pole(this, P(Mathf.Lerp(x0 + 1, x1, Mathf.Clamp((z - ground) / Math.Max(0.1f, z1 - ground), 0, 1)), 1.95f, z), P(x1 + 2.4f * (1 - z / Math.Max(z1, 0.1f)), 1.95f, z), 8);
-                for (int k = 0; k < 5; k++) { var tip = at(Tip * (0.45f + 0.11f * k), 0, 1.4f); Pole(this, tip - new Vector2(20, -8), tip + new Vector2(120, 104), 7); }
-                return;
-            }
-            for (float z = 0; z < z1; z += 0.34f) Pole(this, P(Mathf.Lerp(x0, x1, Mathf.Clamp((z - ground) / Math.Max(0.1f, z1 - ground), 0, 1)) + 0.2f, 1.5f, z), P(x1 + 0.8f, 1.5f, z), 9);
-        }
-
         /// <summary>La vieille fente de l'obélisque de l'ouest ; ouverte par une secousse, elle est bridée par deux queues-d'aronde.</summary>
         private void Crack(Func<float, float, float, Vector2> at, Func<float, float> half, bool open)
         {
@@ -727,6 +754,235 @@ public partial class GateView : BuiltView
                 DrawColoredPolygon(new[] { Q(-0.3f, -0.6f), Q(-0.1f, 0.05f), Q(0.1f, 0.05f), Q(0.3f, -0.6f) }, Wood);
                 DrawColoredPolygon(new[] { Q(-0.1f, 0.05f), Q(-0.3f, 0.7f), Q(0.3f, 0.7f), Q(0.1f, 0.05f) }, Wood);
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ les rampes d'un obélisque
+
+    /// <summary>
+    /// Ce que l'on bâtit pour lever un obélisque, par tranches rangées avec les hommes : la montée côté Nil, la fosse ou le vide au-dessus du
+    /// socle, puis, en face, la seconde rampe ou le portique des contrepoids. La fosse est ouverte du côté du spectateur, pour y suivre le sable.
+    /// Le tout monte avant l'arrivée de l'obélisque et redescend quand il est debout.
+    /// </summary>
+    private partial class Hoist : Node2D
+    {
+        public GateView View = null!;
+        public int Slice;
+        private const int Behind = 6, Climb = 14;
+        public const int Count = Behind + 1 + Climb;
+        private const float Half = 2.4f, Top = GateShape.HoistHigh, Crest = GateShape.HoistCrest, Far = GateShape.HoistPit;
+        private static readonly Color Brick = new("b98c5f"), Earth = new("cfa873"), Sand = new(1.25f, 1.14f, 0.92f);
+        private float _drawn = -1;
+
+        public override void _Ready() => TextureRepeat = TextureRepeatEnum.Enabled;
+
+        /// <summary>Part bâtie : elle monte pendant que l'obélisque quitte le quai, et descend quand il tient debout.</summary>
+        private static float Built(TombSimulation sim, float share)
+        {
+            if (share > 0) return 1 - Mathf.Clamp((share - 0.9f) / 0.09f, 0, 1);
+            float x = GateShape.Monoliths[sim.Convoy.Index].X, room = GateShape.StockX - x - GateShape.HoistFoot;
+            return Mathf.SmoothStep(0, 1, Mathf.Clamp((GateShape.StockX - sim.Convoy.X) / (room * 0.7f), 0, 1));
+        }
+
+        private static float Slope => Mathf.Atan(Top / (GateShape.HoistFoot - Crest));
+        private static float Ground(float x) => x >= GateShape.HoistFoot ? 0 : Top * (GateShape.HoistFoot - x) / (GateShape.HoistFoot - Crest);
+
+        /// <summary>Le pied et l'inclinaison de l'obélisque, comptés depuis lui en chemin, depuis son socle ensuite.</summary>
+        public static (float X, float Z, float Angle) Pose(TombSimulation sim, float share)
+        {
+            const float wide = 1.25f, sledge = 0.55f;
+            if (share <= 0)
+            {
+                float at = sim.Convoy.X - GateShape.Monoliths[sim.Convoy.Index].X + Crest, tip = at + GateShape.ObeliskHigh * Mathf.Cos(Slope);
+                float z0 = Ground(at), z1 = Ground(tip);
+                return (Crest, z0 + sledge, Mathf.Atan2(z1 - z0, tip - at));
+            }
+            // Il glisse jusqu'à son point d'équilibre, bascule à mesure que le sable ou les contrepoids descendent, puis on l'achève aux cordes.
+            float slide = Mathf.SmoothStep(0, 1, Mathf.Clamp(share / 0.18f, 0, 1)), sink = Mathf.SmoothStep(0, 1, Mathf.Clamp((share - 0.18f) / 0.52f, 0, 1)), last = Mathf.SmoothStep(0, 1, Mathf.Clamp((share - 0.72f) / 0.14f, 0, 1));
+            float a = Mathf.Lerp(Mathf.Lerp(-Slope, Mathf.DegToRad(74), sink), Mathf.Pi / 2, last);
+            float gone = GateShape.ObeliskBalance * slide, rest = Mathf.Lerp(gone, (Top - GateShape.ObeliskBase) / Mathf.Sin(Mathf.DegToRad(74)), sink);
+            rest = Mathf.Lerp(rest, Top - GateShape.ObeliskBase, last);
+            float lift = sledge * (1 - sink);
+            return (Mathf.Lerp(Crest, wide, last) - rest * Mathf.Cos(a), Top + lift - rest * Mathf.Sin(a), a);
+        }
+
+        /// <summary>Le rouleau par-dessus lequel passent les cordes, de l'autre côté de la fosse.</summary>
+        public static Vector2 Roller(TombSimulation sim, float share, float y)
+        {
+            float back = share > 0 ? 0 : GateShape.Monoliths[sim.Convoy.Index].X - sim.Convoy.X, high = (!sim.Looks("sable") ? Top + 3.6f : Top + 0.55f) * Built(sim, share);
+            return P(back + (!sim.Looks("sable") ? -12.2f : Far - 0.5f), y, high + 0.2f);
+        }
+
+        /// <summary>Le bord de la fosse, qui suit l'arc décrit par le pied.</summary>
+        private static float Bowl(float z) => z < GateShape.ObeliskBase ? -3 : Crest - 0.3f - Mathf.Sqrt(Math.Max(0, 10.6f * 10.6f - (Top - z) * (Top - z)));
+        private static float SandAt(float share, float foot) => Math.Min(Top - 0.4f, foot + 0.8f) * (1 - Mathf.Clamp((share - 0.62f) / 0.16f, 0, 1));
+
+        public void Set()
+        {
+            var sim = View._sim;
+            var c = sim.Convoy;
+            bool here = sim.ObeliskClimbs && !sim.MonolithsDone && c.Phase != HaulPhase.Waiting && GateShape.Monoliths[c.Index].Kind == MonolithKind.Obelisk;
+            Visible = here;
+            if (!here) { _drawn = -1; return; }
+            float built = Built(sim, c.Share), now = Slice == Behind ? c.Share + c.X : built;
+            var stone = GateShape.Monoliths[c.Index];
+            // Une tranche se range à son bord caché : les hommes de devant passent devant elle, ceux de derrière sont cachés.
+            Position = Iso.ToScreen(View._foot.X + stone.X, View._foot.Y + stone.Y) + new Vector2(0, Ahead);
+            if (Mathf.Abs(now - _drawn) < 0.002f) return;
+            _drawn = now;
+            QueueRedraw();
+        }
+
+        private float From => Slice < Behind ? GateShape.HoistEnd + (Far - GateShape.HoistEnd) / Behind * Slice : Slice == Behind ? Far : Crest + (GateShape.HoistFoot - Crest) / Climb * (Slice - Behind - 1);
+        private float To => Slice < Behind ? GateShape.HoistEnd + (Far - GateShape.HoistEnd) / Behind * (Slice + 1) : Slice == Behind ? Crest : Crest + (GateShape.HoistFoot - Crest) / Climb * (Slice - Behind);
+        private float Ahead => (From + Half) * Iso.TileH / 2;
+
+        public override void _Draw()
+        {
+            DrawSetTransform(new Vector2(0, -Ahead));
+            var sim = View._sim;
+            float share = sim.Convoy.Share, built = Built(sim, share);
+            if (built < 0.01f) return;
+            bool pivot = !sim.Looks("sable");
+            if (Slice == Behind) { Pit(sim, share, built, pivot); return; }
+            if (Slice < Behind) { if (pivot) { if (Slice == Behind - 1) Portico(share, built); } else Bank(this, From, To, built * Top * (From - GateShape.HoistEnd) / (Far - GateShape.HoistEnd), built * Top * (To - GateShape.HoistEnd) / (Far - GateShape.HoistEnd), built * Top, false); return; }
+            Bank(this, From, To, built * Ground(From), built * Ground(To), built * Top, true);
+            if (Slice != Behind + 1) return;
+            // L'arête : une pierre dure, arrondie et graissée.
+            float z = built * Top;
+            for (int k = 0; k < 5; k++)
+            {
+                float a0 = k * 0.3f, a1 = a0 + 0.3f;
+                DrawColoredPolygon(new[] { P(Crest + 0.75f * (1 - Mathf.Cos(a0)) * 2, -1.7f, z + 0.5f * Mathf.Sin(a0)), P(Crest + 0.75f * (1 - Mathf.Cos(a1)) * 2, -1.7f, z + 0.5f * Mathf.Sin(a1)), P(Crest + 0.75f * (1 - Mathf.Cos(a1)) * 2, 1.7f, z + 0.5f * Mathf.Sin(a1)), P(Crest + 0.75f * (1 - Mathf.Cos(a0)) * 2, 1.7f, z + 0.5f * Mathf.Sin(a0)) }, new Color("a48f7e").Lightened(0.05f * k));
+            }
+        }
+
+        /// <summary>Une tranche de rampe : le flanc de briques crues, ses lits, ses chaînages de bois, puis le chemin de terre et de rondins.</summary>
+        private static void Bank(CanvasItem on, float x0, float x1, float z0, float z1, float all, bool road)
+        {
+            BuiltView.Quad(on, P(x0, -Half, z0), P(x1, -Half, z1), P(x1, Half, z1), P(x0, Half, z0), Earth, TombArt.Ground(0, 0.8f));
+            BuiltView.Quad(on, P(x0, Half, z0), P(x1, Half, z1), P(x1, Half, 0), P(x0, Half, 0), Brick, TombArt.Ground(0, 0.6f));
+            Courses(on, x0, x1, x => Mathf.Lerp(z0, z1, (x - x0) / (x1 - x0)));
+            // Un petit parapet de briques de chaque côté du chemin.
+            foreach (float y in new[] { -Half, Half - 0.35f })
+            {
+                BuiltView.Quad(on, P(x0, y, z0 + 0.3f), P(x1, y, z1 + 0.3f), P(x1, y + 0.35f, z1 + 0.3f), P(x0, y + 0.35f, z0 + 0.3f), Brick.Lightened(0.16f), null);
+                BuiltView.Quad(on, P(x0, y + 0.35f, z0 + 0.3f), P(x1, y + 0.35f, z1 + 0.3f), P(x1, y + 0.35f, z1), P(x0, y + 0.35f, z0), Brick.Darkened(0.05f), null);
+            }
+            if (!road) return;
+            for (float x = x0 + 0.4f; x < x1; x += 1.2f)
+            {
+                float z = Mathf.Lerp(z0, z1, (x - x0) / (x1 - x0)) + 0.04f;
+                if (z > 0.1f) Pole(on, P(x, -1.9f, z), P(x, 1.9f, z), 7);
+            }
+        }
+
+        /// <summary>Les lits de briques du flanc tourné vers le spectateur, joints décalés, et un lit de roseaux tous les deux mètres.</summary>
+        private static void Courses(CanvasItem on, float x0, float x1, Func<float, float> top)
+        {
+            const float lit = 0.4f, brick = 0.9f;
+            var joint = new Color("6f4c2c", 0.38f);
+            float most = Math.Max(top(x0), top(x1));
+            for (int k = 1; k * lit < most; k++)
+            {
+                float z = k * lit, a = x0, b = x1;
+                // Où ce lit coupe le chemin en pente.
+                while (a < b && (z > top(a))) a += 0.1f;
+                while (b > a && (z > top(b))) b -= 0.1f;
+                if (b - a < 0.1f) continue;
+                on.DrawLine(P(a, Half, z), P(b, Half, z), k % 5 == 0 ? new Color("4f3319", 0.7f) : joint, k % 5 == 0 ? 6 : 3);
+                for (float x = Mathf.Ceil(x0 / brick) * brick + (k % 2) * brick / 2; x < b; x += brick)
+                    if (x > a) on.DrawLine(P(x, Half, z - lit), P(x, Half, z), joint, 2.5f);
+            }
+        }
+
+        /// <summary>Le socle qui attend, et l'intérieur de la fosse derrière lui.</summary>
+        private void Pit(TombSimulation sim, float share, float built, bool pivot)
+        {
+            float level = pivot ? 0 : SandAt(share, share > 0 ? Pose(sim, share).Z : Top) * built, high = Top * built;
+            if (!pivot)
+            {
+                var wall = new List<Vector2> { P(Crest, -Half, high) };
+                wall.AddRange(Enumerable.Range(0, 13).Select(k => high * (1 - k / 12f)).Select(z => P(Bowl(z), -Half, z)));
+                wall.Add(P(Crest, -Half, 0));
+                DrawColoredPolygon(wall.ToArray(), Brick.Darkened(0.32f));
+                for (int k = 0; k < 12; k++)
+                {
+                    float z0 = high * (1 - k / 12f), z1 = high * (1 - (k + 1) / 12f);
+                    BuiltView.Quad(this, P(Bowl(z0), -Half, z0), P(Bowl(z0), Half, z0), P(Bowl(z1), Half, z1), P(Bowl(z1), -Half, z1), Brick.Darkened(0.12f + 0.012f * k), null);
+                }
+                BuiltView.Quad(this, P(Far, -Half, high), P(Far, Half, high), P(Bowl(high), Half, high), P(Bowl(high), -Half, high), Earth, null);
+            }
+            else BuiltView.Quad(this, P(-4, -3, 0), P(Crest, -3, 0), P(Crest, 2, 0), P(-4, 2, 0), new Color(HallView.Shade, 0.3f), null);
+            Masonry.Prism(this, Masonry.Box(-1.95f, -1.95f, 3.9f, 3.9f), 0, GateShape.ObeliskBase, new Color("d6a088"), TombArt.Ground(3, 0.5f), 4);
+            // La rainure où l'arête du pied vient se caler.
+            if (level < GateShape.ObeliskBase) DrawLine(P(1.05f, -1.25f, GateShape.ObeliskBase), P(1.05f, 1.25f, GateShape.ObeliskBase), new Color("5a2f22"), 8);
+            if (level > 0.05f) BuiltView.Quad(this, P(Bowl(level), -Half, level), P(Crest, -Half, level), P(Crest, Half, level), P(Bowl(level), Half, level), Sand, TombArt.Ground(0, 0.5f));
+            if (!pivot && share <= 0) Cut(this, high, level);
+            if (!pivot) Pole(this, P(Far - 0.5f, -Half, high + 0.3f), P(Far - 0.5f, Half, high + 0.3f), 24);
+        }
+
+        /// <summary>Devant l'obélisque : la fosse en coupe, son sable et l'orifice par où il s'écoule.</summary>
+        public static void Front(CanvasItem on, TombSimulation sim, float share, float foot)
+        {
+            if (!sim.Looks("sable") || share <= 0) return;
+            float built = Built(sim, share), high = Top * built, level = SandAt(share, foot) * built;
+            if (built < 0.01f) return;
+            Cut(on, high, level);
+            // Le sable vidé s'entasse devant, puis on l'emporte.
+            float heap = Mathf.Clamp((share - 0.2f) / 0.4f, 0, 1) * built;
+            if (heap < 0.05f) return;
+            for (int k = 0; k < 5; k++)
+            {
+                float r = 2.6f * heap * (1 - k / 5f), z = 1.5f * heap * k / 5f;
+                on.DrawColoredPolygon(Enumerable.Range(0, 20).Select(i => i * Mathf.Tau / 20).Select(t => P(-1.2f + r * 1.5f * Mathf.Cos(t), Half + 2.2f + r * Mathf.Sin(t), z)).ToArray(), new Color("e2c892").Darkened(0.12f - 0.03f * k));
+            }
+        }
+
+        private static void Cut(CanvasItem on, float high, float level)
+        {
+            const int n = 14;
+            for (int k = 0; k < n; k++)
+            {
+                float z0 = high * k / n, z1 = high * (k + 1) / n;
+                BuiltView.Quad(on, P(Far, Half, z1), P(Bowl(z1), Half, z1), P(Bowl(z0), Half, z0), P(Far, Half, z0), Brick, TombArt.Ground(0, 0.6f));
+                if (z0 < level && Math.Min(z1, level) is var t) BuiltView.Quad(on, P(Bowl(t), Half, t), P(Crest, Half, t), P(Crest, Half, z0), P(Bowl(z0), Half, z0), Sand.Darkened(0.06f + 0.012f * (n - k)), TombArt.Ground(0, 0.5f));
+            }
+            for (float z = 0.4f; z < high; z += 0.4f) on.DrawLine(P(Far, Half, z), P(Bowl(z), Half, z), new Color("6f4c2c", 0.4f), 3);
+            on.DrawPolyline(Enumerable.Range(0, n + 1).Select(k => high * k / n).Select(z => P(Bowl(z), Half, z)).ToArray(), Dark, 5);
+        }
+
+        /// <summary>Le portique de la rampe simple : quatre mâts étrésillonnés, un rouleau graissé, et trois filets de pierres qui descendent.</summary>
+        private void Portico(float share, float built)
+        {
+            const float x0 = -14, x1 = -10.6f, y = 2.7f;
+            float high = (Top + 3.6f) * built;
+            Pole(this, P(x0, -y, 0), P(x0, -y, high), 20); Pole(this, P(x1, -y, 0), P(x1, -y, high), 20);
+            Pole(this, P(x0, -y, 0), P(x1, -y, high * 0.5f), 9); Pole(this, P(x0, -y, high * 0.5f), P(x1, -y, high), 9);
+            if (built > 0.99f)
+            {
+                float drop = Mathf.SmoothStep(0, 1, Mathf.Clamp((share - 0.18f) / 0.6f, 0, 1));
+                foreach (float at in new[] { -1.6f, 0, 1.6f }) Net(-12.3f, at, Mathf.Lerp(high - 3.4f, 1.1f, drop), high);
+            }
+            Pole(this, P(x0, y, 0), P(x0, y, high), 20); Pole(this, P(x1, y, 0), P(x1, y, high), 20);
+            Pole(this, P(x0, y, 0), P(x1, y, high * 0.5f), 9); Pole(this, P(x1, y, 0), P(x0, y, high * 0.5f), 9);
+            Pole(this, P(x0, y, high * 0.5f), P(x1, y, high), 9); Pole(this, P(x1, y, high * 0.5f), P(x0, y, high), 9);
+            foreach (float z in new[] { high * 0.5f, high }) { Pole(this, P(x0, -y, z), P(x0, y, z), 13); Pole(this, P(x0, y, z), P(x1, y, z), 13); Pole(this, P(x1, -y, z), P(x1, y, z), 13); }
+            Pole(this, P(-12.2f, -y - 0.4f, high + 0.15f), P(-12.2f, y + 0.4f, high + 0.15f), 26);
+        }
+
+        /// <summary>Un filet plein de pierres, pendu à deux cordes.</summary>
+        private void Net(float x, float y, float z, float high)
+        {
+            Vector2 at = P(x, y, z), up = P(x, y, high);
+            foreach (float o in new[] { -14f, 14f }) { DrawLine(at + new Vector2(o * 2, -40), up + new Vector2(o * 0.4f, 0), new Color("5b4226"), 9); DrawLine(at + new Vector2(o * 2, -40), up + new Vector2(o * 0.4f, 0), new Color("d8bd86"), 6); }
+            DrawColoredPolygon(Enumerable.Range(0, 18).Select(k => k * Mathf.Tau / 18).Select(t => at + new Vector2(50 * Mathf.Cos(t), 62 * Mathf.Sin(t))).ToArray(), new Color("6e5b45"));
+            for (int k = 0; k < 9; k++)
+            {
+                var c = at + new Vector2((k % 3 - 1) * 28 + (k / 3 % 2) * 7 - 3, (k / 3 - 1) * 34);
+                DrawColoredPolygon(Enumerable.Range(0, 7).Select(i => i * Mathf.Tau / 7 + k).Select(t => c + new Vector2(16 * Mathf.Cos(t), 14 * Mathf.Sin(t))).ToArray(), new Color("a89272").Lightened(0.04f * (k % 4)));
+            }
+            for (int k = -2; k <= 2; k++) { DrawLine(at + new Vector2(k * 22 - 26, -52 + Math.Abs(k) * 10), at + new Vector2(k * 22 + 26, 52 - Math.Abs(k) * 10), new Color("d8bd86"), 3); DrawLine(at + new Vector2(k * 22 + 26, -52 + Math.Abs(k) * 10), at + new Vector2(k * 22 - 26, 52 - Math.Abs(k) * 10), new Color("d8bd86"), 3); }
         }
     }
 }

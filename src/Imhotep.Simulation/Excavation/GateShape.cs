@@ -30,6 +30,14 @@ public static class GateShape
     /// <summary>Voies des monolithes : devant les obélisques pour les colosses, dans leur axe pour les obélisques.</summary>
     public const float StatueLane = 21, ObeliskY = 14;
     public const float ObeliskHigh = 23, ObeliskBase = 1.4f;
+    /// <summary>
+    /// La rampe d'un obélisque, comptée depuis son socle : le pied de la montée côté Nil, l'arête où il bascule, le fond de la fosse, puis le bas
+    /// de la seconde rampe, que descendent les cordes. Hauteur : un peu plus que la distance du pied au centre de gravité, comme chez Engelbach.
+    /// Longueur : raccourcie, faute de place entre les deux socles ; elle est supposée.
+    /// </summary>
+    public const float HoistHigh = 11, HoistFoot = 35, HoistCrest = 1.3f, HoistPit = -10.5f, HoistEnd = -25;
+    /// <summary>Distance du pied de l'obélisque au point où il bascule.</summary>
+    public const float ObeliskBalance = 10;
 
     /// <summary>Retrait du mur par mètre de hauteur : une façade de pylône penche en arrière.</summary>
     public const float Lean = 0.075f;
