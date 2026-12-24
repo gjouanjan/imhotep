@@ -143,7 +143,7 @@ def buste(x, y, z, barbe, s, sz):
 
 # Profil et face de la coiffe, en mètres : relevés sur des photos (profil sud, trois quarts de Bonfils) et sur le relevé de M. Lehner
 # (Cambridge Archaeological Journal 2, 1992) : plan de 20 coudées sur 20, un peu moins de 12 coudées de haut, dessus presque plat.
-COIFFE_Z = (13.4, 14.2, 15.2, 17.0, 18.4, 19.2, 19.75, 20.05, 20.3)
+COIFFE_Z = (14.2, 14.7, 15.2, 17.0, 18.4, 19.2, 19.75, 20.05, 20.3)
 COIFFE_L = (4.95, 5.0, 4.85, 4.25, 3.6, 3.05, 2.4, 1.7, 0.5)          # demi-largeur, de face
 COIFFE_D = (6.0, 6.3, 6.7, 6.5, 5.6, 4.6, 3.6, 2.6, 1.0)             # profondeur derrière les oreilles, de profil
 
@@ -167,18 +167,18 @@ def tete(x, y, z, barbe):
         return math.sqrt((x - 10.5) ** 2 + a * a + (z - 15.5) ** 2) - 11.5, NEMES
     # Visage
     v = oeuf(x, a, z, 11.5, 0, 16.7, 2.45, 2.5, 2.75)
-    v = smin(v, boite(x, a, z, 11.5, 0, 15.8, 1.8, 2.42, 1.65, 1.2), 0.8)                      # mâchoire carrée
-    v = smin(v, oeuf(x, a, z, 12.5, 1.3, 16.0, 1.25, 1.1, 1.05), 0.8)                       # joues pleines
-    v = smin(v, oeuf(x, a, z, 12.9, 0, 15.35, 1.35, 1.35, 0.9), 0.6)                           # bas du visage, en avant
-    v = smin(v, oeuf(x, a, z, 12.7, 0, 14.6, 1.3, 1.25, 0.55), 0.6)                          # menton
+    v = smin(v, boite(x, a, z, 11.5, 0, 15.65, 2.0, 2.55, 1.6, 0.95), 0.6)                      # mâchoire carrée
+    v = smin(v, oeuf(x, a, z, 12.6, 1.35, 16.1, 1.3, 1.1, 1.0), 0.8)                       # joues pleines
+    v = smin(v, oeuf(x, a, z, 13.1, 0, 15.35, 1.35, 1.6, 0.95), 0.7)                           # bas du visage, en avant
+    v = smin(v, boite(x, a, z, 12.7, 0, 14.55, 1.35, 1.4, 0.55, 0.5), 0.7)                          # menton
     v = smin(v, os_(x, a, z, 13.45, 0.3, 18.2, 13.0, 1.85, 18.2, 0.24, 0.18), 0.35)              # arcade
     v = -smin(-v, oeuf(x, a, z, 13.95, 1.1, 17.72, 0.62, 0.78, 0.42), 0.3)                     # orbite
     v = smin(v, oeuf(x, a, z, 12.75, 1.12, 17.72, 0.72, 0.85, 0.5), 0.12)                      # œil
     v = smin(v, os_(x, a, z, 13.4, 0, 18.1, 14.3, 0, 16.6, 0.24, 0.33), 0.35)                 # nez droit et large
     v = smin(v, oeuf(x, a, z, 13.95, 0.42, 16.45, 0.42, 0.27, 0.22), 0.2)
-    v = smin(v, oeuf(x, a, z, 13.72, 0, 15.60 + 0.05 * a * a, 0.55, 1.15, 0.19), 0.2)                        # lèvres : 2,3 m de large
-    v = smin(v, oeuf(x, a, z, 13.68, 0, 15.22 + 0.05 * a * a, 0.55, 1.0, 0.21), 0.2)
-    v = -smin(-v, oeuf(x, a, z, 14.35, 0, 15.42 + 0.05 * a * a, 0.35, 1.25, 0.05), 0.08)
+    v = smin(v, oeuf(x, a, z, 13.95, 0, 15.62 + 0.05 * a * a, 0.55, 1.2, 0.21), 0.16)                        # lèvres : 2,3 m de large
+    v = smin(v, oeuf(x, a, z, 13.9, 0, 15.18 + 0.05 * a * a, 0.55, 1.05, 0.24), 0.16)
+    v = -smin(-v, oeuf(x, a, z, 14.55, 0, 15.41 + 0.05 * a * a, 0.35, 1.25, 0.05), 0.08)
     m = PEAU
     if x > 12.2:
         r = math.sqrt(((a - 1.12) / 0.74) ** 2 + ((z - 17.72 - 0.05 * (a - 1.12)) / 0.25) ** 2)
@@ -196,7 +196,8 @@ def tete(x, y, z, barbe):
     if e < d:
         d, m = e, PEAU
     # Cou épais, qui s'élargit vers les épaules
-    c = os_(x, a, z, 10.6, 0, 15.2, 10.2, 0, 10.6, 2.15, 2.9)
+    c = os_(x, a, z, 10.9, 0, 15.2, 10.4, 0, 10.6, 2.35, 3.1)
+    c = smin(c, os_(x, a, z, 8.0, 0, 15.2, 7.6, 0, 10.6, 2.2, 3.0), 0.8)
     if c < d:
         d, m = c, PEAU
     d = min(d, smin(v, c, 0.5))
@@ -204,12 +205,12 @@ def tete(x, y, z, barbe):
     f = 0.03 * math.cos(z * 10.0)
     l, p = table(COIFFE_L, z), table(COIFFE_D, z)
     q = ((a / l) ** 2.3 + (max(0.0, 11.4 - x) / p) ** 2.3) ** (1 / 2.3) - 1.0
-    n = max(max(q * min(l, p) * 0.7, x - 11.4), max(13.4 + 0.12 * (5.0 - a) - z, z - 20.22))
+    n = max(max(q * min(l, p) * 0.7, x - 11.4), max(14.2 + 0.10 * (5.0 - a) - z, z - 20.22))
     n = smin(n, max(oeuf(x, a, z, 10.9, 0, 18.5, 2.7, 2.95, 1.95), max(18.75 - z, z - 20.22)), 0.35)     # le devant, au-dessus du bandeau
-    n = smin(n, os_(x, a, z, 5.6, 0, 14.4, 2.4, 0, 11.8, 1.5, 0.75), 0.6)                                # natte sur le dos
+    n = smin(n, os_(x, a, z, 5.8, 0, 15.0, 3.4, 0, 12.2, 1.3, 0.95), 0.6)                                # natte sur le dos
     # Les pans descendent des oreilles sur le poitrail
-    s = 11.55 + 0.62 * max(0.0, 14.6 - z)
-    n = smin(n, boite((x - s) * 0.85, a, z, 0, 2.75 - 0.10 * (14.0 - z), 12.3, 0.3, 1.08, 2.4, 0.15), 0.25) + f
+    s = 11.55 + 0.62 * max(0.0, 15.0 - z)
+    n = smin(n, boite((x - s) * 0.85, a, z, 0, 2.75 - 0.10 * (14.0 - z), 12.7, 0.3, 1.08, 2.8, 0.15), 0.25) + f
     if n < d:
         d, m = n, NEMES
     n = max(max(math.sqrt(((x - 10.9) * 1.07) ** 2 + a * a) - 2.93, abs(z - 18.72) - 0.24), 10.9 - x)
