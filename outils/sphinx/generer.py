@@ -72,18 +72,18 @@ def couleur(g, etat, peint, pas, habille=False):
             nonlocal c
             c = np.where(ou[..., None], c * (1 - f) + H(h) * f * (.92 + .1 * grain)[..., None], c)
         met(m == S.PEAU, 'c4744a', .6)
-        bande = (z - 20.25) / S.TAILLE_TETE + 15.9
+        bande = (z - 20.25) / S.HAUT_TETE + 15.9
         # Sur le dessus, les raies partent en éventail du bandeau vers la nuque ; sur les côtés, elles descendent à plat.
-        raie = np.where((n[..., 2] > .55) & (z > 17.0) & (np.abs(y) < 4.3), np.sin(np.arctan2(y, 17.5 - x) * 15), np.sin(bande * 13.5)) > 0
+        raie = np.where((n[..., 2] > .55) & (z > 17.8) & (np.abs(y) < 3.7), np.sin(np.arctan2(y, 17.5 - x) * 15), np.sin(bande * 13.5)) > 0
         met((m == S.NEMES) & raie, '2f6f95', .72); met((m == S.NEMES) & ~raie, 'e6b23f', .74)
         met(m == S.OR, 'e8b032', .82); met(m == S.BARBE, '2c4a66', .75)
         if not habille:
             met(corps, 'ab5730', .62)
         # Le large collier du roi, à cheval sur les épaules : supposé, d'après les rendus de référence.
-        r = np.sqrt((x - 10.5) ** 2 + y ** 2 + (z - 13.2) ** 2)
-        collier = corps & (x > 3) & (r < 9.6)
+        r = np.sqrt((x - 10.5) ** 2 + y ** 2 + (z - 12.6) ** 2)
+        collier = corps & (x > 3) & (r < 8.0)
         met(collier, 'e6b23f', .8)
-        met(collier & (np.mod(r, 1.1) < .55) & (r < 9.0), '2f7f8c', .8)
+        met(collier & (np.mod(r, 1.0) < .5) & (r < 7.5), '2f7f8c', .8)
     c = np.where((m == S.NOIR)[..., None], H('20140f'), c)
     c = np.where((m == S.FAILLE)[..., None] & (not habille), c * .5, c)
     c = np.where(trait[..., None], c * .74, c)
