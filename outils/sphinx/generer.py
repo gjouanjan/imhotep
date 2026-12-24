@@ -54,7 +54,7 @@ def couleur(g, etat, peint, pas, habille=False):
     if etat == 1:
         h = np.sin((x + y) * 7 + z * 11 + 5 * large) > .55
         c = np.where((h & taille)[..., None], c * .9, c)
-    c = np.where((m == S.MACON)[..., None], H('ece0c2'), c)
+    c = np.where((m == S.MACON)[..., None] & peint, H('ece0c2'), c)
     trait = np.zeros(m.shape, bool)
     corps = np.isin(m, (S.CORPS, S.FAILLE))
     if habille:
@@ -72,19 +72,18 @@ def couleur(g, etat, peint, pas, habille=False):
             nonlocal c
             c = np.where(ou[..., None], c * (1 - f) + H(h) * f * (.92 + .1 * grain)[..., None], c)
         met(m == S.PEAU, 'c4744a', .6)
-        bande = (z - 20.25) / S.TAILLE_TETE + 15.9
-        # Sur le dessus, les raies partent en éventail du bandeau vers la nuque ; sur les côtés, elles descendent à plat.
-        raie = np.where((n[..., 2] > .55) & (z > 17.0) & (np.abs(y) < 4.3), np.sin(np.arctan2(y, 17.5 - x) * 15), np.sin(bande * 13.5)) > 0
+        # Sur le dessus, les raies partent en éventail du bandeau vers la nuque ; sur les côtés, elles suivent les plis, à plat.
+        raie = np.where((z > 18.9) & (n[..., 2] > .35), np.sin(np.arctan2(y, 15.6 - x) * 13), np.cos(z * 10.0)) > 0
         met((m == S.NEMES) & raie, '2f6f95', .72); met((m == S.NEMES) & ~raie, 'e6b23f', .74)
         met(m == S.OR, 'e8b032', .82); met(m == S.BARBE, '2c4a66', .75)
         if not habille:
             met(corps, 'ab5730', .62)
         # Le large collier du roi, à cheval sur les épaules : supposé, d'après les rendus de référence.
-        r = np.sqrt((x - 10.5) ** 2 + y ** 2 + (z - 13.2) ** 2)
-        collier = corps & (x > 3) & (r < 9.6)
+        r = np.sqrt((x - 10.5) ** 2 + y ** 2 + (z - 12.6) ** 2)
+        collier = corps & (x > 3) & (r < 8.0)
         met(collier, 'e6b23f', .8)
-        met(collier & (np.mod(r, 1.1) < .55) & (r < 9.0), '2f7f8c', .8)
-    c = np.where((m == S.NOIR)[..., None], H('20140f'), c)
+        met(collier & (np.mod(r, 1.0) < .5) & (r < 7.5), '2f7f8c', .8)
+    c = np.where((m == S.NOIR)[..., None] & peint, H('20140f'), c)
     c = np.where((m == S.FAILLE)[..., None] & (not habille), c * .5, c)
     c = np.where(trait[..., None], c * .74, c)
     # Sol : sable tassé et poussière de taille
@@ -133,6 +132,7 @@ def rend(nom, boite, pas, etat, taille, peint=False, dans=None, fin=1, habille=F
 
 VUS = {}
 IMAGES = {
+    # « gros » : la tête de près, pour l'œil seulement ; à demander par son nom, avec « essai ».
     "gros": lambda p: rend("gros", FOSSE, 1.5 * p, 2, 2, True, dans=TETE, fin=2),
     "gros_barbe": lambda p: rend("gros_barbe", FOSSE, 1.5 * p, 3, 2, True, dans=TETE, fin=2),
     "loin": lambda p: rend("loin", LOIN, 9.0 * p, 5, 0, fin=2),
@@ -154,7 +154,7 @@ if __name__ == "__main__":
     chemin = os.path.join(SORTIE, "plan.json")
     if os.path.exists(chemin):
         plan = json.load(open(chemin))
-    for nom in [a for a in sys.argv[1:] if a != "essai"] or list(IMAGES):
+    for nom in [a for a in sys.argv[1:] if a != "essai"] or [n for n in IMAGES if not n.startswith("gros")]:
         IMAGES[nom](4 if ESSAI else 1)
     if not ESSAI:
         json.dump(plan, open(chemin, "w"), indent=1)
