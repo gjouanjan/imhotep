@@ -16,7 +16,7 @@ Première statue du jeu (`game/data/monuments/sphinx.json`). On abat une butte d
 ## Ce que le jeu a choisi
 
 - Chantier de l'an 16 à l'an 24 de Khéphren. Khéops et ses trois pyramides de reines sont achevées, à leur vraie taille et à leur vraie distance. Celle de Khéphren monte encore : les trois quarts des pierres sont posés en l'an 16, le cœur est fini deux ans avant le parement, soit vers l'an 19, ou d'après l'année où le joueur l'a achevée. Mykérinos n'existe pas encore. **Tab** recule jusqu'à elles, puis revient.
-- **Proportions** : longueur, hauteur et largeur aux hanches sont celles du vrai Sphinx. Le modelé suit les rendus de référence du projet : tête un quart plus grande que la vraie, qui est petite pour ce corps, retombées du némès sur le poitrail, reins minces, pattes fortes, corps rouge.
+- **Proportions** : longueur, hauteur et largeur aux hanches sont celles du vrai Sphinx. Le profil est réglé sur une photo du flanc sud : dos presque plat, un peu plus haut aux épaules, croupe basse, cou dégagé sous le menton. Le némès, le collier et le corps rouge suivent les rendus de référence du projet.
 - **Supposé** : le large collier et la couleur du corps, la forme de la butte, la rampe, le campement, le port et le bourg de l'est. Le temple de la vallée est décalé d'une dizaine de mètres vers le sud pour laisser passer les traîneaux ; sa cour de toit à piliers, comme les champs de l'autre rive, est une restitution libre.
 - **Simplifié** : la cour est creusée de 2,5 m et ramenée au mètre ; une pierre tirée en vaut plusieurs vraies ; le temple s'achève, alors que le vrai est resté en plan.
 - Une pierre ne part que si la roche dont elle vient est abattue. Les piliers attendent que la cour soit creusée.
