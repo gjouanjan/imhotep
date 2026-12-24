@@ -1,0 +1,98 @@
+{
+  // L'entrée du temple de Louxor, celle de Ramsès II. Une tombe « excavation » dont la façade est un pylône bâti (bloc « porte »).
+  // Sources, choix et mesures : docs/conception/louxor.md. Plan : Excavation/GateShape.cs. Images : outils/louxor.
+  "format": 1,
+  "genre": "excavation",
+  "id": "louxor",
+  "numero": "Thèbes",
+  "nom": "Temple de Louxor",
+  "occupant": "Ramsès II",
+  "periode": "XIXe dynastie, vers 1275 av. J.-C.",
+  "lieu": "Louxor",
+  "contexte": "Aménophis III a laissé ici une colonnade, une cour et un sanctuaire où Amon vient chaque année en barque. Ramsès II veut leur donner une entrée : une cour neuve, un pylône de vingt-quatre mètres, six colosses et deux obélisques, face à Karnak.",
+  "precision": "Longueur et hauteur du pylône, dimensions de la cour, compte des colosses et des obélisques, matériaux, sujet des reliefs : publiés. Rampe unique, écarts entre les statues, hauteur des colosses debout, cadence et méthode de levage : supposés. La cour monte derrière le pylône sans être jouée.",
+  "sources": [
+    "University of Chicago, Epigraphic Survey, travaux de Chicago House à Louxor",
+    "Université de Memphis, « A Tour of the Temple of Luxor »",
+    "R. Engelbach, « The Problem of the Obelisks », 1923",
+    "NOVA, « Secrets of Lost Empires: Obelisk », essais de levage de 1999",
+    "W. H. J. Toonen et al., 2018, sur le cours du Nil devant Thèbes"
+  ],
+  "cap_depart": 270,
+  "angles_reels": false,
+
+  // Dix-huit tranches de deux « colonnes » de façade : huit par tour, deux pour le mur de la cour ; vingt-quatre rangs d'un mètre. Durées : réglages de jeu, mesurés sur des chantiers complets.
+  "facade": { "largeur": 36, "hauteur": 24, "parvis": 14, "demi_parvis": 60, "abattre_s": 30, "sculpter_s": 170, "peindre_s": 75,
+    "porte": {
+      "esplanade": [[-112, 0, 92, 42], [27, -70, 92, 0], [-112, -14, -100, 0]],
+      "rampe": [0, 0], "deblais": [-88, 13], "depot": [32, 34],
+      "equipes": 8, "tireurs": 20, "pierres_par_trajet": 16, "premiere_pierre": 0, "temple_a": 0,
+      "paniers_par_metre": 30, "equarrir_s": 240, "dresser_s": [70, 90, 150]
+    } },
+  "regne": { "souverain": "Ramsès II", "premiere_annee": 3, "annees": 8, "duree_simulee_s": 6640,
+    "jugement": { "attendu": 11, "dernier_an": 66, "successeurs": [{ "nom": "Mérenptah", "ans": 10 }, { "nom": "Séthi II", "ans": 6 }], "sait": [
+      { "certitude": "atteste", "texte": "Ramsès II a bâti le pylône et la cour qui le suit, et il y a fait graver la bataille de Qadech, livrée en l'an 5 de son règne." },
+      { "certitude": "hypothese", "texte": "Les années du chantier dans le jeu, de l'an 3 à l'an 11 environ, sont un choix : elles laissent le temps à la bataille d'avoir lieu avant qu'on ne la sculpte." }
+    ] } },
+  "depots_de_fondation": { "nombre": 4, "secondes": 12, "texte": "Le roi tend le cordeau et verse le sable propre dans l'angle du futur pylône. Le rite est gravé sur les murs de nombreux temples ; ici, on le suppose." },
+  "incidents": [
+    { "salle": "facade", "part": 0.004, "delai_s": 120, "titre": "Une vieille chapelle sur le chemin",
+      "texte": "À l'endroit de la nouvelle cour se dresse un petit reposoir de granit : trois chambres où les barques d'Amon, de Mout et de Khonsou s'arrêtent depuis le temps des Thoutmosis. Il gêne les traîneaux et le mur.",
+      "avis": "On ne touche pas à la maison d'un dieu sans y réfléchir. Mais on ne tourne pas non plus autour sans que cela se paie.",
+      "ordres": [
+        { "nom": "Le laisser debout", "aspect": "debout", "texte": "La cour l'enfermera dans son angle. D'ici là, chaque charge le contourne et se met en place plus lentement.", "arret_s": 0 },
+        { "nom": "Le démonter et le rebâtir", "aspect": "rebati", "texte": "On marque les blocs, on les range près du quai, et l'on remonte les trois chambres dans l'angle de la cour.", "arret_s": 260, "contremaitre": true },
+        { "nom": "En bâtir un neuf en grès", "aspect": "neuf", "texte": "Les vieux blocs partent dans les fondations. Le grès neuf arrive avec celui du pylône.", "arret_s": 90, "defaut": "une chapelle sans les noms des anciens rois" }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le triple reposoir se trouve encore dans l'angle nord-ouest de la cour, avec des éléments de granit du temps d'Hatchepsout et de Thoutmosis III." },
+        { "certitude": "discute", "texte": "Ramsès II l'aurait reconstruit avec les anciens blocs. On a aussi pensé que la cour avait été placée de biais pour le garder." },
+        { "certitude": "hypothese", "texte": "Ce que chaque choix coûte en temps est un réglage du jeu." }
+      ] },
+    { "salle": "facade", "part": 0.27, "delai_s": 120, "cede": "rampe", "cede_a": 0.28, "degager_s": 170, "titre": "Le haut de la rampe",
+      "texte": "Le pylône dépasse seize mètres. Pour l'élever encore de huit, il faudrait doubler la terre de la rampe : plus elle monte, plus elle s'élargit et s'allonge.",
+      "avis": "Le plus dur d'une rampe, c'est toujours le dernier tiers. Il pèse autant que les deux autres.",
+      "ordres": [
+        { "nom": "L'élargir jusqu'en haut", "aspect": "large", "texte": "Des milliers de paniers en plus à monter, puis à redescendre. La pente reste douce.", "arret_s": 200 },
+        { "nom": "La raidir", "aspect": "raide", "texte": "On garde sa largeur et l'on accepte une pente plus forte sous les derniers traîneaux.", "arret_s": 0, "risque": 0.5, "contremaitre": true },
+        { "nom": "Finir au levier", "aspect": "leviers", "texte": "Les charges s'arrêtent plus bas. On les hisse sur des piles de bois, une cale après l'autre.", "arret_s": 45, "risque": 0.08 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "À Karnak, une rampe de brique crue est restée adossée au premier pylône, jamais terminé." },
+        { "certitude": "hypothese", "texte": "À Louxor, aucune trace de rampe n'est connue. Une seule rampe, du côté des terres, est un choix du jeu." }
+      ] },
+    { "salle": "facade", "part": 0.399, "delai_s": 120, "titre": "Que raconter sur la façade ?",
+      "texte": "Les deux tours sont nues : trente mètres de pierre de chaque côté de la porte. Tout Thèbes passera devant. Les dessinateurs attendent un sujet.",
+      "avis": "Un roi géant se voit de l'autre rive. Une bataille, il faut s'approcher pour la lire, mais on s'en souvient.",
+      "ordres": [
+        { "nom": "La bataille de Qadech", "aspect": "qadech", "texte": "Des chars par centaines, le camp, le fleuve, la ville, et le poème entier dessous. C'est de loin le plus long à graver.", "arret_s": 0, "lenteur": 1.5, "contremaitre": true },
+        { "nom": "Le roi qui frappe ses ennemis", "aspect": "massacre", "texte": "Une seule figure par tour, haute de quinze mètres, le bras levé devant Amon.", "arret_s": 0, "lenteur": 1, "defaut": "une façade muette sur Qadech" },
+        { "nom": "Le roi qui offre à Amon", "aspect": "offrande", "texte": "Le roi et les dieux sur trois registres, comme à l'intérieur du temple.", "arret_s": 0, "lenteur": 1.25 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "La bataille de Qadech, de l'an 5, couvre les deux tours : le camp et le conseil d'un côté, le roi sur son char de l'autre, et le long poème dessous." },
+        { "certitude": "atteste", "texte": "Le roi qui frappe ses ennemis devant un dieu orne bien d'autres pylônes, comme ceux de Médinet Habou." },
+        { "certitude": "hypothese", "texte": "Les deux autres sujets, à Louxor, et la préférence du roi sont imaginés." }
+      ] },
+    { "salle": "facade", "part": 0.6, "de": 100, "a": 200, "delai_s": 120, "cede": "obelisque", "cede_a": 0.9, "degager_s": 120, "titre": "Lever deux cent vingt tonnes",
+      "texte": "Les obélisques attendent sur le quai. Vingt-trois mètres de granit d'un seul morceau, à dresser sur un socle à peine plus large que leur pied. Celui de l'ouest porte une vieille fente près de sa base.",
+      "avis": "Couché, il se plie. Debout, il ne bouge plus. Tout se joue entre les deux.",
+      "ordres": [
+        { "nom": "Une rampe et une fosse de sable", "aspect": "sable", "texte": "On le hale sur une rampe, le pied au-dessus d'une fosse pleine de sable. On vide le sable par le bas, et il se redresse sans secousse.", "arret_s": 260, "risque": 0.06, "contremaitre": true },
+        { "nom": "Des leviers et du remblai", "aspect": "cales", "texte": "On soulève la pointe d'une main, on bourre dessous, on recommence. Il faut peu de bois et beaucoup de patience.", "arret_s": 40, "lenteur": 2.3, "risque": 0.22 },
+        { "nom": "Une chèvre de bois et des cordes", "aspect": "chevre", "texte": "Deux grands mâts renvoient les cordes vers le haut. Tous les hommes tirent d'un coup.", "arret_s": 90, "risque": 0.55 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "L'obélisque de l'ouest, aujourd'hui place de la Concorde, porte une fente ancienne, bridée dès l'Antiquité par deux queues-d'aronde en bois." },
+        { "certitude": "discute", "texte": "Aucun texte ne décrit clairement le levage. Engelbach a proposé en 1923 une fosse de sable au bout d'une rampe. Un papyrus parle bien d'un magasin plein de sable à vider sous un monument." },
+        { "certitude": "atteste", "texte": "En 1999, une équipe a dressé un obélisque de vingt-cinq tonnes avec une rampe, du sable et des cordes, après des essais manqués." },
+        { "certitude": "hypothese", "texte": "Les risques de chaque méthode, et le moment où la fente s'ouvre, sont des réglages du jeu." }
+      ] }
+  ],
+  "palette": { "fond": "#efe2c2", "style": "ramesside" },
+  "salles": [
+    {"id": "A", "nom": "Passage du pylône", "type": "entree", "ciel_ouvert": true, "depuis": "", "cote": "avant", "largeur": 6, "longueur": 10, "hauteur": 1.2, "descente": 0},
+    {"id": "C", "nom": "Allée de la cour", "type": "salle", "ciel_ouvert": true, "depuis": "A", "cote": "avant", "largeur": 8, "longueur": 34, "hauteur": 1.2, "descente": 0, "porte_largeur": 6, "porte_hauteur": 1.2, "cotes": "estime"},
+    {"id": "S", "nom": "Reposoir des barques", "type": "sanctuaire", "ciel_ouvert": true, "depuis": "C", "cote": "droite", "position": 8, "largeur": 8, "longueur": 14, "hauteur": 1.2, "descente": 0, "porte_largeur": 2, "porte_hauteur": 1.2, "cotes": "estime"}
+  ]
+}

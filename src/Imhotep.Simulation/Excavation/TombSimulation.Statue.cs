@@ -94,7 +94,7 @@ public sealed partial class TombSimulation
     public int StonesLaid { get; private set; }
     private int _dispatched;
     /// <summary>Pierres du temple, ou rangs de colonnes d'une salle hypostyle.</summary>
-    public int StonesInAll => IsHall ? _lots.Count : _stones.Count;
+    public int StonesInAll => IsBuilt ? _lots.Count : _stones.Count;
     private int Trips => Yard is { } y ? (StonesInAll + y.StonesPerTrip - 1) / y.StonesPerTrip : 0;
     public bool StonesDone => Yard == null || StonesLaid >= StonesInAll;
 
@@ -103,7 +103,7 @@ public sealed partial class TombSimulation
     /// <summary>Chaque équipe a sa place dans la carrière : deux files, à bonne distance l'une de l'autre.</summary>
     private static (float X, float Y) Quarry(int team) => (-5f - 15f * (team / 2) - 6f * (team % 2), team % 2 == 0 ? 23f : 30f);
     /// <summary>Le retour se fait à côté des traîneaux chargés ; on s'écarte et on se rabat en quelques mètres.</summary>
-    private float Aside(float at, float length) => (IsHall ? -5.9f : 3.6f) * Math.Clamp(Math.Min(at, length - at) / 5f, 0, 1);
+    private float Aside(float at, float length) => (IsBuilt ? -5.9f : 3.6f) * Math.Clamp(Math.Min(at, length - at) / 5f, 0, 1);
     private const float Spacing = 34f;
 
     internal sealed class Team { public HaulPhase Phase; public int Trip = -1; public float At, Timer; }
@@ -160,7 +160,7 @@ public sealed partial class TombSimulation
     /// <summary>Le chemin d'un trajet : quatre points, de la carrière à la pierre.</summary>
     private (float X, float Y)[] Lane(int trip, int team)
     {
-        if (IsHall) return HallLane(trip, team);
+        if (IsBuilt) return HallLane(trip, team);
         var s = _stones[Math.Clamp(trip * Carved!.StonesPerTrip, 0, _stones.Count - 1)];
         float x = s.X + s.Wide / 2, y = s.Y + s.Deep / 2;
         if (s.Pillar) return new[] { Quarry(team), (4f, LaneY), (62f, 28.5f), (Math.Max(58f, x - 3), 28.5f) };           // de là, on les descend à bras et au levier
@@ -218,6 +218,7 @@ public sealed partial class TombSimulation
     private void UpdateTeams(float dt)
     {
         if (Yard == null || IsComplete) return;
+        if (Convoying) { UpdateConvoy(dt); return; }
         for (int k = 0; k < Teams.Count; k++)
         {
             var t = Teams[k];
@@ -225,13 +226,15 @@ public sealed partial class TombSimulation
                 switch (t.Phase)
                 {
                     case HaulPhase.Waiting:
-                        if ((t.Timer -= dt) > 0 || (IsHall ? !HallTripReady(k) : _dispatched >= Math.Min(Trips, TripsReady) || !CanSet(_dispatched) || Teams.Any(o => o.Phase == HaulPhase.Loaded && o.At < Spacing))) break;
+                        if ((t.Timer -= dt) > 0 || (IsBuilt ? !HallTripReady(k) : _dispatched >= Math.Min(Trips, TripsReady) || !CanSet(_dispatched) || Teams.Any(o => o.Phase == HaulPhase.Loaded && o.At < Spacing))) break;
                         (t.Trip, t.At, t.Phase) = (_dispatched++, 0, HaulPhase.Loaded);
                         break;
+                    case HaulPhase.Loaded when AtTrench(k):
+                        break;
                     case HaulPhase.Loaded:
-                        t.At += (IsHall ? PackedSpeed : LoadedSpeed) * dt * (Supply?.Vigor ?? 1);
+                        t.At += (IsBuilt ? PackedSpeed : LoadedSpeed) * dt * (Supply?.Vigor ?? 1);
                         Along(Lane(t.Trip, k), t.At, 0, out float length);
-                        if (t.At >= length) (t.At, t.Phase, t.Timer) = (length, HaulPhase.Setting, SettingSeconds);
+                        if (t.At >= length) (t.At, t.Phase, t.Timer) = (length, HaulPhase.Setting, SettingSeconds * SettingSlowness(t.Trip));
                         break;
                     case HaulPhase.Setting:
                         if (!CanLay(t.Trip) || (t.Timer -= dt) > 0) break;
