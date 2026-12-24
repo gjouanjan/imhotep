@@ -36,7 +36,19 @@ Mesurées de la face est de la pyramide jusqu'au bord de la vallée, sur le reli
 - **Dahchour** : le relief met la plaine bien plus loin, mais un bras du fleuve remontait vers les pyramides (Ghoneim et al., « Dahshur Inlet ») jusqu'au bassin du temple bas. Le jeu met la rive à ce bassin ; sa distance exacte est une **estimation**. La pyramide rouge partage la même rive : aucun port n'y est fouillé.
 - **Le trajet est plus long**, les années promises au roi restent tenables : voir les chantiers complets ci-dessous.
 
-CHANTIERS
+Un chantier complet par ligne, bien conduit, avec le fleuve à sa nouvelle place :
+
+| Pyramide | Attendue par le roi | Finie |
+|---|---|---|
+| Djéser | an 19 | an 18 |
+| Rhomboïdale, pente adoucie | an 30 | an 29 |
+| Pyramide rouge, petites équipes au loin, temple de brique | an 41 | an 40 |
+| Pyramide rouge, grandes équipes au loin, temple de calcaire | an 41 | an 42 |
+| Khéops | an 27 | an 24 |
+| Khéphren | an 22 | an 22 |
+| Mykérinos | an 20 | an 20 |
+
+À la pyramide rouge, trois autres conduites (moyenne, demandes refusées, grandes équipes et temple de brique) finissent aussi en l'an 40. La dernière pierre s'y pose la même année qu'avant : c'est le temple de calcaire qui coûte les deux ans, pas le fleuve.
 
 Une partie commencée avant ce changement garde le fleuve là où il était ; les quartiers qui tomberaient dans l'eau ne sont pas dessinés.
 
