@@ -87,7 +87,7 @@ def fosse(x, y, z):
 
 @njit(**F)
 def buste(x, y, z, barbe, s, sz):
-    """Tête royale coiffée du némès, d'après le colosse d'Abou Simbel mis à l'échelle ; sans double couronne."""
+    """Petite tête royale coiffée du némès, d'après le colosse d'Abou Simbel : elle ne sert plus qu'à la statue de Khéphren (roi.py)."""
     Y = (x - 9.6) / s            # avant, dans le repère du colosse
     z = (z - 20.25) / sz + 15.9
     x = abs(y) / s
@@ -141,13 +141,92 @@ def buste(x, y, z, barbe, s, sz):
     return d * min(s, sz), m
 
 
-# Cotes de la vraie tête : bouche de 2,3 m, coiffe de 10 à 11 m de large. Moins haute que large, elle laisse voir le cou, comme sur les photos.
-TAILLE_TETE, HAUT_TETE = 1.9, 1.62
+# Profil et face de la coiffe, en mètres : relevés sur des photos (profil sud, trois quarts de Bonfils) et sur le relevé de M. Lehner
+# (Cambridge Archaeological Journal 2, 1992) : plan de 20 coudées sur 20, un peu moins de 12 coudées de haut, dessus presque plat.
+COIFFE_Z = (13.4, 14.2, 15.2, 17.0, 18.4, 19.2, 19.75, 20.05, 20.3)
+COIFFE_L = (4.95, 5.0, 4.85, 4.25, 3.6, 3.05, 2.4, 1.7, 0.5)          # demi-largeur, de face
+COIFFE_D = (6.0, 6.3, 6.7, 6.5, 5.6, 4.6, 3.6, 2.6, 1.0)             # profondeur derrière les oreilles, de profil
+
+
+@njit(**FM)
+def table(t, z):
+    if z <= COIFFE_Z[0]:
+        return t[0]
+    for k in range(len(COIFFE_Z) - 1):
+        if z < COIFFE_Z[k + 1]:
+            return t[k] + (t[k + 1] - t[k]) * (z - COIFFE_Z[k]) / (COIFFE_Z[k + 1] - COIFFE_Z[k])
+    return t[-1]
 
 
 @njit(**F)
 def tete(x, y, z, barbe):
-    return buste(x, y, z, barbe, TAILLE_TETE, HAUT_TETE)
+    """La tête du Sphinx : visage large et court, mâchoire carrée, grandes oreilles, coiffe évasée et profonde, cou épais."""
+    x -= 1.0
+    a = abs(y)
+    if (x - 10.5) ** 2 + a * a + (z - 15.5) ** 2 > 1500.0:
+        return math.sqrt((x - 10.5) ** 2 + a * a + (z - 15.5) ** 2) - 11.5, NEMES
+    # Visage
+    v = oeuf(x, a, z, 11.5, 0, 16.7, 2.45, 2.5, 2.75)
+    v = smin(v, boite(x, a, z, 11.5, 0, 15.8, 1.8, 2.42, 1.65, 1.2), 0.8)                      # mâchoire carrée
+    v = smin(v, oeuf(x, a, z, 12.5, 1.3, 16.0, 1.25, 1.1, 1.05), 0.8)                       # joues pleines
+    v = smin(v, oeuf(x, a, z, 12.9, 0, 15.35, 1.35, 1.35, 0.9), 0.6)                           # bas du visage, en avant
+    v = smin(v, oeuf(x, a, z, 12.7, 0, 14.6, 1.3, 1.25, 0.55), 0.6)                          # menton
+    v = smin(v, os_(x, a, z, 13.45, 0.3, 18.2, 13.0, 1.85, 18.2, 0.24, 0.18), 0.35)              # arcade
+    v = -smin(-v, oeuf(x, a, z, 13.95, 1.1, 17.72, 0.62, 0.78, 0.42), 0.3)                     # orbite
+    v = smin(v, oeuf(x, a, z, 12.75, 1.12, 17.72, 0.72, 0.85, 0.5), 0.12)                      # œil
+    v = smin(v, os_(x, a, z, 13.4, 0, 18.1, 14.3, 0, 16.6, 0.24, 0.33), 0.35)                 # nez droit et large
+    v = smin(v, oeuf(x, a, z, 13.95, 0.42, 16.45, 0.42, 0.27, 0.22), 0.2)
+    v = smin(v, oeuf(x, a, z, 13.72, 0, 15.60 + 0.05 * a * a, 0.55, 1.15, 0.19), 0.2)                        # lèvres : 2,3 m de large
+    v = smin(v, oeuf(x, a, z, 13.68, 0, 15.22 + 0.05 * a * a, 0.55, 1.0, 0.21), 0.2)
+    v = -smin(-v, oeuf(x, a, z, 14.35, 0, 15.42 + 0.05 * a * a, 0.35, 1.25, 0.05), 0.08)
+    m = PEAU
+    if x > 12.2:
+        r = math.sqrt(((a - 1.12) / 0.74) ** 2 + ((z - 17.72 - 0.05 * (a - 1.12)) / 0.25) ** 2)
+        v -= 0.05 * math.exp(-((r - 1.12) / 0.16) ** 2)                                         # paupières
+        if r < 1.0:
+            m = NOIR if (a - 1.08) ** 2 + (z - 17.75) ** 2 < 0.10 else MACON
+        elif r < 1.22 or (1.7 < a < 2.45 and abs(z - 17.73) < 0.055):
+            m = NOIR
+        elif 0.35 < a < 2.1 and abs(z - 18.32 + 0.16 * (a - 1.0) ** 2) < 0.07:
+            m = NOIR
+    d = v
+    # Oreilles, tournées vers l'avant
+    e = oeuf(x, a, z, 11.75, 2.95, 17.05, 0.34, 0.62, 1.08)
+    e = -smin(-e, oeuf(x, a, z, 12.12, 3.0, 17.2, 0.26, 0.34, 0.68), 0.1)
+    if e < d:
+        d, m = e, PEAU
+    # Cou épais, qui s'élargit vers les épaules
+    c = os_(x, a, z, 10.6, 0, 15.2, 10.2, 0, 10.6, 2.15, 2.9)
+    if c < d:
+        d, m = c, PEAU
+    d = min(d, smin(v, c, 0.5))
+    # Coiffe : évasée de face, profonde de profil, coupée net devant les oreilles
+    f = 0.03 * math.cos(z * 10.0)
+    l, p = table(COIFFE_L, z), table(COIFFE_D, z)
+    q = ((a / l) ** 2.3 + (max(0.0, 11.4 - x) / p) ** 2.3) ** (1 / 2.3) - 1.0
+    n = max(max(q * min(l, p) * 0.7, x - 11.4), max(13.4 + 0.12 * (5.0 - a) - z, z - 20.22))
+    n = smin(n, max(oeuf(x, a, z, 10.9, 0, 18.5, 2.7, 2.95, 1.95), max(18.75 - z, z - 20.22)), 0.35)     # le devant, au-dessus du bandeau
+    n = smin(n, os_(x, a, z, 5.6, 0, 14.4, 2.4, 0, 11.8, 1.5, 0.75), 0.6)                                # natte sur le dos
+    # Les pans descendent des oreilles sur le poitrail
+    s = 11.55 + 0.62 * max(0.0, 14.6 - z)
+    n = smin(n, boite((x - s) * 0.85, a, z, 0, 2.75 - 0.10 * (14.0 - z), 12.3, 0.3, 1.08, 2.4, 0.15), 0.25) + f
+    if n < d:
+        d, m = n, NEMES
+    n = max(max(math.sqrt(((x - 10.9) * 1.07) ** 2 + a * a) - 2.93, abs(z - 18.72) - 0.24), 10.9 - x)
+    if n < d:
+        d, m = n, OR
+    n = min(os_(x, a, z, 13.6, 0, 18.7, 13.35, 0, 19.7, 0.17, 0.32), oeuf(x, a, z, 13.62, 0, 20.05, 0.4, 0.2, 0.2))
+    if n < d:
+        d, m = n, OR
+    if barbe:                      # barbe divine, tressée, relevée au bout, portée par un pilier contre la poitrine
+        t = min(1.0, max(0.0, (14.5 - z) / 4.2))
+        b = max(math.sqrt((x - 13.6 - 1.5 * t * t) ** 2 + a * a) - (0.55 + 0.12 * t), max(z - 14.6, 10.2 - z)) * 0.9 + 0.04 * math.cos(z * 9)
+        if b < d:
+            d, m = b, BARBE
+        b = boite(x, a, z, 12.6, 0, 12.4, 1.1 , 0.3, 2.1, 0.03)
+        if b < d:
+            d, m = b, PIERRE
+    return d * 0.85, m
 
 
 @njit(**F)

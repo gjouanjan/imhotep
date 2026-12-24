@@ -54,7 +54,7 @@ def couleur(g, etat, peint, pas, habille=False):
     if etat == 1:
         h = np.sin((x + y) * 7 + z * 11 + 5 * large) > .55
         c = np.where((h & taille)[..., None], c * .9, c)
-    c = np.where((m == S.MACON)[..., None], H('ece0c2'), c)
+    c = np.where((m == S.MACON)[..., None] & peint, H('ece0c2'), c)
     trait = np.zeros(m.shape, bool)
     corps = np.isin(m, (S.CORPS, S.FAILLE))
     if habille:
@@ -72,9 +72,8 @@ def couleur(g, etat, peint, pas, habille=False):
             nonlocal c
             c = np.where(ou[..., None], c * (1 - f) + H(h) * f * (.92 + .1 * grain)[..., None], c)
         met(m == S.PEAU, 'c4744a', .6)
-        bande = (z - 20.25) / S.HAUT_TETE + 15.9
-        # Sur le dessus, les raies partent en éventail du bandeau vers la nuque ; sur les côtés, elles descendent à plat.
-        raie = np.where((n[..., 2] > .55) & (z > 17.8) & (np.abs(y) < 3.7), np.sin(np.arctan2(y, 17.5 - x) * 15), np.sin(bande * 13.5)) > 0
+        # Sur le dessus, les raies partent en éventail du bandeau vers la nuque ; sur les côtés, elles suivent les plis, à plat.
+        raie = np.where((z > 18.9) & (n[..., 2] > .35), np.sin(np.arctan2(y, 15.6 - x) * 13), np.cos(z * 10.0)) > 0
         met((m == S.NEMES) & raie, '2f6f95', .72); met((m == S.NEMES) & ~raie, 'e6b23f', .74)
         met(m == S.OR, 'e8b032', .82); met(m == S.BARBE, '2c4a66', .75)
         if not habille:
@@ -84,7 +83,7 @@ def couleur(g, etat, peint, pas, habille=False):
         collier = corps & (x > 3) & (r < 8.0)
         met(collier, 'e6b23f', .8)
         met(collier & (np.mod(r, 1.0) < .5) & (r < 7.5), '2f7f8c', .8)
-    c = np.where((m == S.NOIR)[..., None], H('20140f'), c)
+    c = np.where((m == S.NOIR)[..., None] & peint, H('20140f'), c)
     c = np.where((m == S.FAILLE)[..., None] & (not habille), c * .5, c)
     c = np.where(trait[..., None], c * .74, c)
     # Sol : sable tassé et poussière de taille
