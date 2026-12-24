@@ -313,7 +313,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     {
         if (sim.Plan.Definition.BlockMeters == null) return null;
         string own = $"res://data/abords/{sim.Plan.Definition.Id}.json";
-        var around = Surroundings.FromJson(Godot.FileAccess.GetFileAsString(Godot.FileAccess.FileExists(own) ? own : "res://data/abords/defaut.json"), sim);
+        var around = Surroundings.FromJson(Godot.FileAccess.GetFileAsString(Godot.FileAccess.FileExists(own) ? own : "res://data/abords/defaut.json"), sim).Fitted();
         // Dans la campagne, une pyramide voisine a la forme que le joueur lui a donnée.
         if (CampaignSession.CurrentMonument != null)
             foreach (var n in around.Neighbours) if (n.Monument.Length > 0 && CampaignSession.Progress.JudgementOf(n.Monument) is { } built) n.Take(LoadMonument(n.Monument), built);

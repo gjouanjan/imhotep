@@ -9,7 +9,7 @@
   "architecte": "inconnu",
   "contexte": "« Snéfrou apparaît ». Après deux essais difficiles, le roi recommence à deux kilomètres au nord : base très large, pente douce, pierres posées bien à plat.",
   "echelle": "Un bloc du jeu mesure 5 m de côté et 3,2 m de haut. Base de 44 blocs pour 219 à 220 m, 33 assises pour 105 m, pente de 43,7°.",
-  "largeur_carte": 160,
+  "largeur_carte": 220,
   // La rhomboïdale achevée est au sud : il lui faut de la place.
   "profondeur_carte": 152,
 
@@ -30,7 +30,7 @@
   "faces": { "recul": 6 },
 
   "effectifs": { "ouvriers": 880, "traineaux": 24, "haleurs": 540, "carriers": 84, "macons": 76, "remblayeurs": 116, "terrassiers": 0 },
-  "distance_nil": 24,
+  "distance_nil": 91,
 
   "equipes": { "au_repos": 1, "corde_et_fatigue": 4 },
   "malfacons": { "chance": 0.08, "chance_fatigue": 0.6, "porte_sans_rien": [16, 10, 5], "porte_cale": [50, 22, 11] },

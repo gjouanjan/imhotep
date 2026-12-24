@@ -144,7 +144,7 @@ public sealed partial class Simulation
         return new MonumentPlan(def, x0 * 2, y0 * 2);
     }
 
-    /// <summary>Le Nil coule à l'est, à 14 tuiles du monument : le quai de Tourah est tout proche du chantier.</summary>
+    /// <summary>Le Nil coule à l'est, à « distance_nil » cases du monument : docs/conception/nil.md donne les mesures.</summary>
     private static int NileX0For(MonumentPlan plan, SimConfig config) => Math.Min(plan.TileX0 + plan.TileW + plan.Definition.RiverGap, config.MapWidth - 12);
 
     // ------------------------------------------------------------------ carte

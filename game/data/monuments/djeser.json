@@ -12,6 +12,7 @@
 
   // Le chantier occupe une bonne part du règne (19 ans d'après le papyrus de Turin, 28 d'après les annales royales).
   // Son début et sa durée exacts ne sont pas connus : l'an 2 et 17 ans sont une hypothèse. « duree_simulee_s » est mesurée.
+  "largeur_carte": 196,
   "regne": { "premiere_annee": 2, "annees": 17, "duree_simulee_s": 78000,
     // Jugement du roi : année attendue, dernière année du règne, puis les rois qui reprennent le chantier. À ajuster ici.
     "jugement": { "attendu": 19, "dernier_an": 28, "successeurs": [{ "nom": "Sekhemkhet", "ans": 6 }, { "nom": "Khaba", "ans": 6 }, { "nom": "Houni", "ans": 24 }], "sait": [
@@ -29,6 +30,7 @@
   // La crue porte la pierre de Tourah quatre mois par an. Quarante hommes par bateau, comme l'équipage de Merer sous Khéops ;
   // les pierres par bateau sont un réglage de jeu.
   "crue": { "bateaux": 4, "bateaux_max": 8, "equipage": 40, "pierres_par_bateau": 26, "basses_eaux_par_mois": 3 },
+  "distance_nil": 80,
   "effectifs": { "ouvriers": 876, "traineaux": 24, "haleurs": 530, "carriers": 80, "macons": 64, "remblayeurs": 112, "terrassiers": 24 },
 
   // Projets successifs d'Imhotep (J.-Ph. Lauer) : le mastaba M1 (63 m de côté, 8,4 m de haut), la pyramide P1 à quatre

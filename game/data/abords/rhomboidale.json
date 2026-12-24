@@ -45,7 +45,18 @@
     { "nom": "Hameau du bac", "genre": "maisons", "ancre": "rive_est", "x": 5, "y": 13, "largeur": 6, "profondeur": 6,
       "certitude": "supposé", "source": "Habitat rural du Nil, restitution libre." },
     { "nom": "Débarcadère du bac", "genre": "port", "ancre": "rive_est", "x": 0, "y": 14, "largeur": 3, "profondeur": 4,
-      "certitude": "supposé", "source": "Traversée du fleuve, restitution libre." }
+      "certitude": "supposé", "source": "Traversée du fleuve, restitution libre." },
+    // Entre le plateau et le fleuve.
+    { "nom": "Village du port", "genre": "maisons", "ancre": "rive_ouest", "x": -22, "y": 17, "largeur": 12, "profondeur": 9,
+      "certitude": "supposé", "source": "Habitat rural du Nil, restitution libre." },
+    { "nom": "Jardin du temple bas", "genre": "palmeraie", "ancre": "monument", "x": 62, "y": -19, "largeur": 9, "profondeur": 7,
+      "certitude": "supposé", "source": "Un jardin est supposé près du temple bas, au débouché de la chaussée ; emplacement simplifié." },
+    { "nom": "Maisons du temple bas", "genre": "maisons", "ancre": "monument", "x": 50, "y": -20, "largeur": 10, "profondeur": 8,
+      "certitude": "supposé", "source": "Restitution libre, au débouché de la chaussée." },
+    { "nom": "Halte de la montée", "genre": "halte", "ancre": "sud", "x": 42, "y": 4, "largeur": 9, "profondeur": 7,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Troupeau de la vallée", "genre": "troupeau", "ancre": "sud", "x": 58, "y": 5, "largeur": 14, "profondeur": 8,
+      "certitude": "supposé", "source": "Pâtures en bordure du désert." }
   ],
   // Aucune pyramide achevée n'était visible d'ici : Saqqarah est à 9 km au nord, Meïdoum à 45 km au sud, et la pyramide rouge n'est
   // commencée que vers la fin de ce chantier, à 2 km.
