@@ -108,8 +108,8 @@ public partial class NeighbourPyramid : Node2D
             var (low, up) = (levels[0], levels[1]);
             float t = _shape.GraniteMeters / up.Height;
             var top = (Half: Mathf.Lerp(low.Half, up.Half, t), Height: _shape.GraniteMeters);
-            DrawColoredPolygon(new[] { Edge(low, -1, 1), Edge(low, 1, 1), Edge(top, 1, 1), Edge(top, -1, 1) }, new Color("cf9c8c"));
-            DrawColoredPolygon(new[] { Edge(low, 1, 1), Edge(low, 1, -1), Edge(top, 1, -1), Edge(top, 1, 1) }, new Color("8f675a"));
+            DrawColoredPolygon(new[] { Edge(low, -1, 1), Edge(low, 1, 1), Edge(top, 1, 1), Edge(top, -1, 1) }, new Color("c68f7c"));
+            DrawColoredPolygon(new[] { Edge(low, 1, 1), Edge(low, 1, -1), Edge(top, 1, -1), Edge(top, 1, 1) }, new Color("96614a"));
         }
         DrawMultiline(joints.ToArray(), new Color("b99c66", 0.5f), 20 / Cell);
         DrawMultiline(shaded.ToArray(), new Color("7d6442", 0.5f), 20 / Cell);

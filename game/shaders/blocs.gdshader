@@ -4,7 +4,7 @@ shader_type canvas_item;
 render_mode unshaded;
 
 uniform vec2 atlas = vec2(1056.0, 198.0);
-const vec3 SHADE = vec3(0.74, 0.68, 0.70);
+const vec3 SHADE = vec3(0.775, 0.68, 0.62); // chaude : le sable alentour l'éclaire. La même dans outils/sprites/pyramide_lisse.py.
 
 uniform float opacite = 1.0;
 
@@ -102,7 +102,7 @@ void fragment() {
 			vec4 face = textureGrad(TEXTURE, (c * 66.0 + 1.0 + px) / atlas, dFdx(UV), dFdy(UV));
 			COLOR = vec4(face.rgb * tint.rgb, tint.a);
 			if (sliced > 0.5) COLOR.rgb *= granit;
-			if (rough > 0.5) COLOR.rgb *= bosses(hit < 3.5 ? block.y + at.y + rise * top : block.x + at.x + rise * top + 40.0, (block.z + top) * 3.0);
+			if (rough > 0.5) COLOR.rgb *= vec3(1.05, 1.05, 1.03) * bosses(hit < 3.5 ? block.y + at.y + rise * top : block.x + at.x + rise * top + 40.0, (block.z + top) * 3.0);
 			shade = 0.0;
 		}
 	}

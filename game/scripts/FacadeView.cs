@@ -50,6 +50,7 @@ public partial class FacadeView : Node2D
         _land.SetShaderParameter("sable", TombArt.Ground(0));
         _land.SetShaderParameter("bruit", noise);
         _land.SetShaderParameter("pied", new Vector2(sim.Plan.FacadeAt.X, sim.Plan.FacadeAt.Y));
+        _land.SetShaderParameter("aval", 1f); // devant la falaise, x va vers le nord
         AddChild(new Polygon2D { Material = _land, ZIndex = -28, Position = -Position, Polygon = Corners(new Rect2(Position, Vector2.Zero).Grow(40000)) });
 
         _far = Shaded("falaise_loin");

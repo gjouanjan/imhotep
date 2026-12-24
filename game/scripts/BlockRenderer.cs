@@ -32,6 +32,8 @@ public partial class BlockRenderer : Node
     private bool _smooth;
     private bool _bonded; // à l'échelle réelle : blocs en vraies pierres, quatre fois plus finement dessinés
     private int _granite = -1;
+    /// <summary>Granit d'Assouan dressé, posé en voile sur la pierre des grandes faces : le même rose sombre partout, y compris dans une partie commencée avant.</summary>
+    private static readonly Color DressedGranite = new("d0a5a0");
     private Color[] _stoneTints = Array.Empty<Color>(); // par matériau : un calcaire local peut tirer sur le rouge
 
     public int SliceCount => _slices.Count;
@@ -54,7 +56,7 @@ public partial class BlockRenderer : Node
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/blocs.gdshader") };
         _material.SetShaderParameter("atlas", new Vector2(BlockArt.Columns, _bonded ? BlockArt.RowsSmooth : BlockArt.RowsPlain) * BlockArt.Pitch);
         if (plan.Definition.Faces is { FineUnit: > 0 } fine) _material.SetShaderParameter("pente", new Vector3(fine.FineUnit, fine.Start, fine.Steep));
-        if (_granite >= 0) _material.SetShaderParameter("granit", new Vector3(_stoneTints[_granite].R, _stoneTints[_granite].G, _stoneTints[_granite].B));
+        _material.SetShaderParameter("granit", new Vector3(DressedGranite.R, DressedGranite.G, DressedGranite.B));
         _quad = MakeQuad(Iso.BlockW, Iso.BlockSpriteH);
         blocks.MarkAllDirty();
         Refresh();
@@ -279,7 +281,7 @@ public partial class BlockRenderer : Node
         if (slant > 0 && !cut)
         {
             var light = new Color(0.965f, 0.94f, 0.89f).Lerp(Colors.White, Mathf.Sqrt((layer + 1f) / _plan.Layers)).Darkened((1f - quality) * 0.05f);
-            if (pink) light *= _stoneTints[_granite];
+            if (pink) light *= DressedGranite;
             _voxels.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), light, BlockArt.BondedStone(bx, by, layer, true, true, 0, 0), rough ? 3 : 0, slant, BlockArt.Slope(bx, by, layer, 0, 1, 0)));
             return;
         }

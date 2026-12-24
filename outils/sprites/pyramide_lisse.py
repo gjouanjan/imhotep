@@ -28,7 +28,7 @@ from appareil import BEDS, LONG, SHORT, check, layout, stones
 
 DIR = Path(__file__).resolve().parents[2] / "game/assets/sprites"
 OLD, H, K = 28, 25, 4
-SHADE = np.array([.74, .68, .70])
+SHADE = np.array([.775, .68, .62])   # même ombre que blocs.gdshader : chaude, celle du sable alentour
 src = np.asarray(Image.open(DIR / "blocs.png").convert("RGBA"))
 
 

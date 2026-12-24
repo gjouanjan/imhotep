@@ -36,6 +36,7 @@
 
   "effectifs": { "ouvriers": 650, "traineaux": 24, "haleurs": 432, "carriers": 40, "macons": 60, "remblayeurs": 40, "terrassiers": 10 },
   "distance_nil": 21,
+  "bateaux_du": "sud", // Tourah et Assouan sont en amont : le calcaire et le granit descendent le Nil
 
   // Les mêmes décisions qu'à Djéser (docs/conception/decisions-du-batisseur.md), réglées pour 46 assises d'un seul projet.
   // Une assise de Khéops en porte bien plus : un défaut attend plus longtemps avant de s'ouvrir.

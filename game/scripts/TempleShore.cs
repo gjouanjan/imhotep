@@ -51,7 +51,8 @@ public partial class TempleShore : Node2D
         Loop("fx_campfire", 47f, 28f, 8); Loop("fx_campfire", -36f, 30f, 8);
         Loop("charpentier_saw_se", 34f, 26f, 6); Loop("tailleur_chisel_se", 31.5f, 32.5f, 7); Loop("boulanger_knead_se", 47.5f, 35f, 5); Loop("scribe_write_se", 11f, 40.5f, 3); Loop("ouvrier_eat_se", -34.8f, 31f, 4);
         foreach (var (name, x, y, flip) in new[] { ("boat_cargo_rowing_e", 5f, 53.5f, false), ("boat_skiff_e", -10f, 53f, true), ("boat_barge_empty_se", 20f, 56f, false) }) Put(entities, name, x, y, flip);
-        foreach (var (name, y, speed, flip) in new[] { ("boat_cargo_sail_e", 74f, 1.5f, false), ("boat_cargo_rowing_e", 92f, -1.1f, true), ("boat_skiff_e", 64f, 0.7f, false), ("boat_cargo_sail_e", 104f, 1.2f, false) })
+        // x va vers le nord : les rameurs descendent le courant, les voiles remontent vers le sud, vent dans le dos.
+        foreach (var (name, y, speed, flip) in new[] { ("boat_cargo_sail_e", 74f, -1.5f, true), ("boat_cargo_rowing_e", 92f, 1.1f, false), ("boat_skiff_e", 64f, 0.7f, false), ("boat_cargo_sail_e", 104f, -1.2f, true) })
             _boats.Add((Put(entities, name, 0, y, flip), y, speed, 260, flip, name));
     }
 

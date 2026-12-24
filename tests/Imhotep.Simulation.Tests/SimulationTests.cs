@@ -120,6 +120,23 @@ public class SimulationTests
         Assert.True(docked && quay);
     }
 
+    /// <summary>Tourah est au nord de Saqqarah et de Dahchour, mais au sud de Gizeh ; le bateau repart par où il est venu.</summary>
+    [Theory, InlineData(null), InlineData("sud")]
+    public void Le_bateau_de_pierre_vient_du_cote_de_Tourah(string? from)
+    {
+        var sim = new Simulation(Small);
+        sim.Config.Monument.BoatsFrom = from;
+        int seen = 0, side = from == "sud" ? 1 : -1;
+        for (int t = 0; t < 20 * 400; t++)
+        {
+            sim.Step();
+            if (sim.Site.Boat is not (Construction.BoatState.Arriving or Construction.BoatState.Leaving)) continue;
+            seen |= sim.Site.Boat == Construction.BoatState.Arriving ? 1 : 2;
+            Assert.True((sim.Site.BoatY - sim.Site.DockY) * side >= 0);
+        }
+        Assert.Equal(3, seen);
+    }
+
     [Fact]
     public void Le_joueur_reaffecte_des_ouvriers_et_le_chantier_explique_les_blocages()
     {

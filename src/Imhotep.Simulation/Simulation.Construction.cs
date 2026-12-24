@@ -1062,6 +1062,9 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ bateau de Tourah
 
+    /// <summary>Bord de la carte d'où viennent les bateaux de pierre, et par où ils repartent.</summary>
+    private float BoatEdge => Config.Monument.BoatsFrom == "sud" ? Config.MapHeight + 4f : -4f;
+
     private void UpdateBoat(float dt)
     {
         var site = Site;
@@ -1088,7 +1091,7 @@ public sealed partial class Simulation
                 if (site.BoatLoad == 0) { site.BoatTimer = 5f; break; }
                 site.Boat = BoatState.Arriving;
                 site.BoatX = site.PrevBoatX = laneX;
-                site.BoatY = site.PrevBoatY = -4f;
+                site.BoatY = site.PrevBoatY = BoatEdge;
                 break;
             case BoatState.Arriving:
                 if (MoveBoat(site.DockX, site.DockY, dt)) { site.Boat = BoatState.Docked; site.BoatTimer = BoatUnloadTime; }
@@ -1105,7 +1108,7 @@ public sealed partial class Simulation
                 site.BoatTimer = BoatUnloadTime;
                 break;
             case BoatState.Leaving:
-                if (MoveBoat(laneX, Config.MapHeight + 4f, dt))
+                if (MoveBoat(laneX, BoatEdge, dt))
                 {
                     site.Boat = BoatState.Away;
                     site.BoatTimer = HasFlood ? NextVoyage() : Config.Monument.Techniques.BoatPeriod;
