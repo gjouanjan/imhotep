@@ -89,6 +89,15 @@ public class CampaignTests
     public void Les_grandes_images_sont_importees_avec_leurs_reductions(string image) =>
         Assert.Contains("mipmaps/generate=true", File.ReadAllText(Path.Combine(TestData.RepoRoot, "game", "assets", image + ".import")));
 
+    /// <summary>La planche des pierres pèse 154 Mo telle quelle, 39 Mo compressée pour la carte graphique (BC7), sans différence visible.</summary>
+    [Fact]
+    public void Les_pierres_des_pyramides_restent_compressees_en_memoire_video()
+    {
+        string import = File.ReadAllText(Path.Combine(TestData.RepoRoot, "game", "assets", "sprites", "blocs_lisse.png.import"));
+        Assert.Contains("compress/mode=2", import);
+        Assert.Contains("compress/high_quality=true", import);
+    }
+
     [Fact]
     public void La_carte_generee_place_tous_les_sites_dans_le_cadre()
     {
