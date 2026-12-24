@@ -161,7 +161,7 @@ def corps(x, y, z, brise):
     qx = max(-31.0 - x, x - 13.0)
     q = ((a / demi) ** 2.8 + (max(0.0, z - 4.0) / (haut - 4.0)) ** 2.8) ** (1 / 2.8) - 1.0
     d = -smin(-q * 4.6, -(qx + 1.2), 4.0)                                                  # la croupe tombe en s'arrondissant
-    d = smin(d, boite(x, y, z, -28.6, 0, 3.9, 7.0, 6.8, 5.0, 3.6), 2.0)                       # croupe
+    d = smin(d, boite(x, y, z, -28.6, 0, 3.3, 7.0, 6.8, 5.0, 3.6), 1.6)                       # croupe
     e = boite(x, y, z, 10.0, 0, 5.0, 7.2, 6.4, 4.8, 3.0)                                    # poitrail droit, qui monte vers le cou
     e = smin(e, oeuf(x, y, z, 8.4, 0, 8.8, 5.4, 5.4, 3.0), 1.8)
     d = smin(d, e, 1.8)
@@ -170,7 +170,7 @@ def corps(x, y, z, brise):
     if -14 < x < 8 and 3 < z < 9:
         d += 0.10 * math.cos(x * 1.9) * min(1.0, max(0.0, 1 - abs(z - 6) / 3))
     # Hanches et pattes arrière
-    h = oeuf(x, a, z, -23.5, 6.0, 3.4, 8.2, 3.4, 4.6)
+    h = oeuf(x, a, z, -23.5, 6.0, 3.0, 8.4, 3.4, 4.5)
     h = smin(h, os_(x, a, z, -14.0, 7.4, 3.2, -19.0, 7.6, 1.8, 2.2, 1.7), 1.2)
     h = smin(h, boite(x, a, z, -12.5, 7.7, 1.45, 8.5, 1.65, 1.45, 0.9), 0.9)
     f = boite(x, a, z, -5.6, 7.7, 1.7, 2.6, 1.95, 1.7, 1.1)
