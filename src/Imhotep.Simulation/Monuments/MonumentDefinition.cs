@@ -50,6 +50,8 @@ public sealed class MonumentDefinition
     [JsonPropertyName("effectifs"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CrewDef? Crew { get; set; }
     /// <summary>Distance du monument au Nil, en tuiles.</summary>
     [JsonPropertyName("distance_nil")] public int RiverGap { get; set; } = 14;
+    /// <summary>« sud » quand les bateaux de pierre descendent le Nil jusqu'au chantier, comme de Tourah à Gizeh ; absent : ils viennent du nord, comme de Tourah à Saqqarah et Dahchour.</summary>
+    [JsonPropertyName("bateaux_du"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BoatsFrom { get; set; }
     /// <summary>Constructions voisines ; absentes : les annexes de Djéser.</summary>
     [JsonPropertyName("annexes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<AnnexDef>? Annexes { get; set; }
     /// <summary>Couloirs et chambres bâtis dans la maçonnerie, vus de profil quand la pyramide est ouverte.</summary>
@@ -591,6 +593,7 @@ public sealed class MonumentDefinition
         }
         else if (Smooth && (Base.Width != Base.Depth || Steps.Count != Base.Width / 2 || Steps.Where((s, k) => s.Courses != 2 || s.Setback != (k == 0 ? 0 : 1)).Any()))
             e.Add("« forme » lisse : base carrée, et un recul d'un bloc toutes les deux assises jusqu'à la pointe.");
+        if (BoatsFrom is not (null or "nord" or "sud")) e.Add("« bateaux_du » : « nord » ou « sud » attendu.");
         if (Smooth && Projects != null && Faces == null) e.Add("« forme » lisse : les projets successifs ne sont pas gérés.");
         for (int k = 0; k < Bedrock?.Count; k++)
         {

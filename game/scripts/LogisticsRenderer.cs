@@ -153,10 +153,11 @@ public partial class LogisticsRenderer : Node
         _boat.Visible = boatVis;
         if (boatVis)
         {
+            bool north = _sim.Config.Monument.BoatsFrom == "sud";
             _boat.Position = Lerp(site.PrevBoatX, site.PrevBoatY, site.BoatX, site.BoatY, alpha);
-            // Le bateau descend le fleuve (axe y) : c'est l'image sud-est en miroir. À vide, il repart à la voile.
+            // Chargé et cap au nord : l'image nord-est. Cap au sud : l'image sud-est en miroir. À vide, la coque est la même par les deux bouts.
             _boat.Position += new Vector2(0, 2f * Mathf.Sin(Time.GetTicksMsec() / 700f));
-            SpriteBank.Show(_boat, SpriteBank.Get(site.BoatLoad > 0 ? "boat_barge_stone_se" : "boat_barge_empty_se"), true);
+            SpriteBank.Show(_boat, SpriteBank.Get(site.BoatLoad == 0 ? "boat_barge_empty_se" : north ? "boat_barge_stone_ne" : "boat_barge_stone_se"), site.BoatLoad == 0 || !north);
         }
 
         for (int k = 0; k < _pits.Length; k++)

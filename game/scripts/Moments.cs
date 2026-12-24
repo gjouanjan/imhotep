@@ -218,8 +218,8 @@ public partial class Moments : Node2D
     private Action<float, float> Fleet()
     {
         var site = _site!.Site;
-        string[] kinds = { "cargo_rowing", "cargo_sail", "cargo_sail", "cargo_sail", "cargo_rowing", "skiff" };
-        // Le cortège entre dans l'image par le nord et passe devant le quai en descendant le courant.
+        string[] kinds = { "cargo_rowing", "cargo_rowing", "cargo_rowing", "cargo_rowing", "cargo_rowing", "skiff" };
+        // Le cortège vient du sud et passe devant le quai en descendant le courant, à la rame.
         float y = site.EntryY + 11;
         var boats = kinds.Select((kind, k) => (Sprite: Prop(SpriteBank.NewSprite($"boat_{kind}_ne", Vector2.Zero), _stage.Entities), Kind: kind, Lag: k * 4f)).ToList();
         foreach (var b in boats) b.Sprite.Scale = Vector2.One * Scenery.SizeOf($"boat_{b.Kind}_ne") * (b == boats[1] ? 2.2f : 1.5f); // la barque retrouvée au pied de Khéops mesure 43 m

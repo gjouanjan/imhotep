@@ -33,6 +33,7 @@
 
   "effectifs": { "ouvriers": 900, "traineaux": 26, "haleurs": 560, "carriers": 84, "macons": 80, "remblayeurs": 116, "terrassiers": 16 },
   "distance_nil": 50,
+  "bateaux_du": "sud", // Tourah et Assouan sont en amont : le calcaire et le granit descendent le Nil
 
   "equipes": { "au_repos": 1, "corde_et_fatigue": 4 },
   "malfacons": { "chance": 0.08, "chance_fatigue": 0.6, "porte_sans_rien": [20, 12, 6], "porte_cale": [60, 28, 14] },

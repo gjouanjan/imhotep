@@ -38,7 +38,7 @@
     { "id": "beni_hassan", "nom": "Béni Hassan", "region": "moyenne_egypte", "lat": 27.933, "lon": 30.878, "vignette": "tombe_rupestre", "decalage": [37, -8] },
     { "id": "akhetaton", "nom": "Akhetaton (Amarna)", "region": "moyenne_egypte", "lat": 27.645, "lon": 30.896, "vignette": "ville", "decalage": [41, 4] },
     { "id": "abydos", "nom": "Abydos", "region": "moyenne_egypte", "lat": 26.185, "lon": 31.919, "vignette": "enceinte", "decalage": [-62, -30] },
-    { "id": "denderah", "nom": "Dendérah", "region": "haute_egypte", "lat": 26.142, "lon": 32.670, "vignette": "temple_hathor", "decalage": [-20, -24] },
+    { "id": "denderah", "nom": "Dendérah", "region": "haute_egypte", "lat": 26.142, "lon": 32.670, "vignette": "temple_hathor", "decalage": [-18, 50] },
     { "id": "vallee_des_rois", "nom": "Vallée des Rois", "region": "thebes", "lat": 25.740, "lon": 32.602, "vignette": "vallee_rois", "scene": "res://scenes/ValleeDesRois.tscn", "decalage": [-105, -65] },
     { "id": "deir_el_bahari", "nom": "Deir el-Bahari", "region": "thebes", "lat": 25.738, "lon": 32.607, "vignette": "deir_el_bahari", "decalage": [-48, -40] },
     { "id": "necropole_thebaine", "nom": "Tombes des nobles", "region": "thebes", "lat": 25.732, "lon": 32.609, "vignette": "tombe_rupestre", "decalage": [-101, 0] },

@@ -373,9 +373,9 @@ public partial class Scenery : Node
             var origin = Iso.ToScreen(_sim.Config.MapWidth / 2f, _sim.Config.MapHeight / 2f);
             _birds.Add(new Bird { Sprite = s, Frames = SpriteBank.Frames("fx_bird_" + kinds[k]), Phase = k * 1.7f, At = origin + new Vector2(-3000 + k * 1300, -1100 + k * 470), Velocity = new Vector2(120 + k * 9, 14 - k * 9) * Iso.Figure });
         }
-        // Barques de pêche et voiliers, au large de la voie du bateau de Tourah.
-        foreach (var (name, x, y, v) in new[] { ("skiff", 7.9f, 20f, -0.5f), ("cargo_sail", 8.2f, 80f, -0.9f), ("skiff", 2.8f, 104f, 0.45f), ("cargo_sail", 3f, 8f, 0.7f),
-                     ("cargo_rowing", 7.4f, 50f, -0.7f), ("cargo_rowing", 3.4f, 48f, 0.6f), ("cargo_sail", 8.6f, 112f, -0.8f), ("skiff", 8.8f, 66f, -0.4f) })
+        // Barques de pêche et bateaux, au large de la voie du bateau de Tourah. Le Nil coule vers le nord : on le descend à la rame, on le remonte à la voile.
+        foreach (var (name, x, y, v) in new[] { ("skiff", 7.9f, 20f, -0.5f), ("cargo_rowing", 8.2f, 80f, -0.9f), ("skiff", 2.8f, 104f, 0.45f), ("cargo_sail", 3f, 8f, 0.7f),
+                     ("cargo_rowing", 7.4f, 50f, -0.7f), ("cargo_sail", 3.4f, 48f, 0.6f), ("cargo_rowing", 8.6f, 112f, -0.8f), ("skiff", 8.8f, 66f, -0.4f) })
         {
             var s = Place($"boat_{name}_se", site.NileX0 + x, y, true);
             _boats.Add(new Drifter { Sprite = s, X = site.NileX0 + x, Y = y, Speed = v, Name = v > 0 ? $"boat_{name}_se" : $"boat_{name}_ne", Flip = v > 0 });

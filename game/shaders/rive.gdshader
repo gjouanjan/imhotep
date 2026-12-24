@@ -7,6 +7,7 @@ uniform sampler2D bruit : filter_linear_mipmap, repeat_enable;
 uniform vec2 pied;                  // pied du mur, en cases
 uniform vec2 nil = vec2(50.0, 118.0); // rives, en mètres depuis le mur
 uniform bool est = false;            // le fleuve coule à l'est, le long de x, et non devant une façade
+uniform float aval = -1.0;            // sens du courant le long de la rive, toujours vers le nord : -1 si x va vers le sud, 1 si x va vers le nord
 uniform float temps = 0.0;
 uniform float monte = 0.0;          // crue : 0 basses eaux, 1 plein d'Akhet
 
@@ -42,7 +43,7 @@ void fragment() {
 	c = mix(c, culture, clamp(terre, 0.0, 1.0) * (est ? 0.86 : 0.72));
 	float eau = smoothstep(rive - 0.6, rive + 0.5, g.y) * (1.0 - smoothstep(autre - 0.5, autre + 0.6, g.y));
 	float large = clamp(min(g.y - rive, autre - g.y) / 16.0, 0.0, 1.0);
-	float vague = texture(bruit, vec2(g.x + temps * 0.55, g.y * 3.2) / 23.0).r * 0.6 + texture(bruit, vec2(g.x - temps * 0.3, g.y * 2.6) / 9.0).r * 0.4;
+	float vague = texture(bruit, vec2(g.x - aval * temps * 0.55, g.y * 3.2) / 23.0).r * 0.6 + texture(bruit, vec2(g.x + aval * temps * 0.3, g.y * 2.6) / 9.0).r * 0.4;
 	vec3 onde = mix(vec3(0.27, 0.43, 0.42), vec3(0.09, 0.27, 0.36), large) + (vague - 0.5) * 0.10 + smoothstep(0.63, 0.72, vague) * vec3(0.16, 0.20, 0.18);
 	onde = mix(onde, vec3(0.44, 0.30, 0.18), monte * 0.35);
 	c = mix(c, onde, eau);

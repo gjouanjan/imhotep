@@ -208,4 +208,16 @@ public class CampaignTests
         }
         finally { Directory.Delete(dir, true); }
     }
+
+    /// <summary>Sur la carte, chaque dessin est sur la vraie rive du Nil. Philae est une île ; Abou Rawash et Gizeh sont à la hauteur du Delta, où la ligne s'arrête.</summary>
+    [Fact]
+    public void Chaque_site_est_sur_sa_rive_du_Nil()
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(Dir, "carte.json")));
+        var nile = doc.RootElement.GetProperty("nil").EnumerateArray().Select(p => (X: p[0].GetDouble(), Y: p[1].GetDouble())).ToArray();
+        bool East(double x, double y) => nile.Zip(nile.Skip(1)).Count(s => s.First.Y > y != s.Second.Y > y && s.First.X + (y - s.First.Y) / (s.Second.Y - s.First.Y) * (s.Second.X - s.First.X) > x) % 2 == 0;
+        string[] east = { "beni_hassan", "akhetaton", "karnak", "louxor", "kom_ombo" };
+        foreach (var site in doc.RootElement.GetProperty("sites").EnumerateObject().Where(s => s.Name is not ("philae" or "abou_rawash" or "gizeh")))
+            Assert.True(east.Contains(site.Name) == East(site.Value.GetProperty("x").GetDouble(), site.Value.GetProperty("y").GetDouble()), site.Name);
+    }
 }
