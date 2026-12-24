@@ -703,6 +703,9 @@ désactive la synchro verticale pour mesurer la marge réelle, puis écrit un ra
 Les autres écrans (carte, Vallée des Rois, coupe, appartements, atelier) se mesurent avec
 `-- --mesures 5 --prebuilt 0.6 --advance 20 --dig 1 --learn` (5 secondes par écran).
 
+La mémoire se mesure monument par monument avec `-- --memoire`, ou `-- --memoire kheops,sphinx,karnak_hypostyle` pour quelques-uns :
+le jeu les ouvre l'un après l'autre et affiche les images gardées en mémoire vidéo. Elle doit redescendre en quittant un grand monument.
+
 Un vrai monument se mesure à plusieurs avancements, de près et de loin, à ×1 et aux vitesses élevées, avec
 `-- --monument kheops --bench-avancements 0.02,0.45,0.7,0.95 --bench-duree 2.5`.
 

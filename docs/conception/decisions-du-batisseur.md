@@ -188,7 +188,7 @@ Rations maigres, jamais de repos, l'ordre le plus hâtif à chaque question (gra
 
 - **Djéser** : achevé en l'an 2 de Khaba au lieu de l'an 19 de Djéser, 225 blessés, 10 malfaçons, pierres à 78 %. Aucun serment tenu.
 - **Les dix tombes** : toutes à l'heure, trois avec un an d'avance, mais 38 blessés, 14 plafonds tombés, un défaut sur les murs dans sept d'entre elles et « Ramener tous les hommes » rompu neuf fois. La hâte se paie en hommes et en décor, pas en retard.
-- **Ce que le titre en retient** : un renom de 3, donc « Chef des travaux ». Les deux campagnes bien menées arrivent à 35 et 36, au plus haut titre.
+- **Ce que le titre en retient** : un renom de 3, donc « Chef des travaux ». Les deux campagnes bien menées arrivent à 35 et 36 pour douze monuments, soit presque tout. Les paliers (2, 15 et 38) supposent les dix-neuf monuments jouables, 57 points au plus : le dernier demande les deux tiers. Un test les compare au nombre de monuments ; les relever chaque fois que la campagne grandit.
 
 ### Le renom et le titre
 

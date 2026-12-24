@@ -3,6 +3,17 @@
   // Khéops et Khéphren sont achevées ; le plateau est un cimetière habité par des prêtres. Positions en cases de 10 m.
   "cultures": { "ouest": 7, "est": 12 },
   "quartiers": [
+    // Au plus près du monument, dans ce que montre la caméra à l'ouverture.
+    { "nom": "Atelier du granit", "genre": "ateliers", "ancre": "monument", "x": -14, "y": -17, "largeur": 12, "profondeur": 8,
+      "certitude": "supposé", "source": "Des blocs de granit à demi polis restent sur la pyramide ; emplacement de l'atelier supposé." },
+    { "nom": "Maisons des haleurs", "genre": "maisons", "ancre": "monument", "x": 1, "y": -18, "largeur": 11, "profondeur": 9,
+      "certitude": "supposé", "source": "Les haleurs dorment près de la rampe et de la piste ; aucun quartier n'est fouillé à cet endroit." },
+    { "nom": "Puits et palmiers", "genre": "palmeraie", "ancre": "monument", "x": -2, "y": -27, "largeur": 9, "profondeur": 5,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Halte de la vallée", "genre": "halte", "ancre": "monument", "x": 42, "y": -14, "largeur": 10, "profondeur": 7,
+      "certitude": "supposé", "source": "Restitution libre." },
+    { "nom": "Maisons des artisans", "genre": "maisons", "ancre": "sud", "x": 16, "y": -5, "largeur": 12, "profondeur": 8,
+      "certitude": "supposé", "source": "Restitution libre." },
     { "nom": "Cimetière de l'ouest", "genre": "necropole", "ancre": "monument", "x": 26, "y": -78, "largeur": 22, "profondeur": 20, "variante": "pierre", "densite": 0.95,
       "certitude": "attesté", "source": "Mastabas de pierre alignés à l'ouest de Khéops, G. Reisner, cimetières 1200, 2100 et 4000." },
     { "nom": "Magasins et ateliers de Khéphren", "genre": "ateliers", "ancre": "monument", "x": -11, "y": -41, "largeur": 26, "profondeur": 11,

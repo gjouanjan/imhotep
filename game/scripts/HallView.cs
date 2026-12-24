@@ -42,6 +42,8 @@ public partial class HallView : Node2D
     internal static float[] Place(string name) => (_plan ??= JsonSerializer.Deserialize<Dictionary<string, float[]>>(Godot.FileAccess.GetFileAsString(Dir + "plan.json"))!)[name];
     private static readonly Dictionary<string, Texture2D> _images = new();
     /// <summary>Les images restent en mémoire : un dessin ne retient pas la sienne, et elle deviendrait blanche une fois libérée.</summary>
+    /// <summary>Rend les images de Karnak quand on quitte le chantier.</summary>
+    internal static void Release() { _images.Clear(); Beam.Release(); }
     internal static Texture2D Image(string name) => _images.TryGetValue(name, out var t) && IsInstanceValid(t) ? t : _images[name] = GD.Load<Texture2D>($"{Dir}{name}.webp");
     /// <summary>Le rectangle d'une image autour de son pied, en pixels du monde.</summary>
     internal static Rect2 Frame(string name) { var p = Place(name); return new Rect2(p[0], p[1], p[2] * p[4], p[3] * p[4]); }
@@ -314,6 +316,7 @@ public partial class HallView : Node2D
         public bool Window;
         private (float Low, float High, int State) _is = (-1, -1, -1);
         private static Texture2D? _beam, _grille;
+        internal static void Release() => (_beam, _grille) = (null, null);
 
         public void Set()
         {
