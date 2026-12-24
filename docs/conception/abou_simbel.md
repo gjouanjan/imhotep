@@ -17,7 +17,7 @@ Premier monument sculpté dans une montagne (`game/data/monuments/abou_simbel.js
 
 - Chantier de l'an 15 à l'an 35, comme la fiche du panthéon. Ramsès II meurt en l'an 67.
 - **Supposé** : la taille du haut vers le bas, le sentier en lacets au nord, les échafaudages, le campement et le débarcadère. Cette façon de tailler est connue dans d'autres monuments creusés dans la roche.
-- **Estimé** : dimensions des petites salles, couleurs de la façade (il n'en reste que des traces), détail des colosses.
+- **Estimé** : dimensions des petites salles, couleurs de la façade (il n'en reste que des traces), détail des colosses. Leur modèle est le roi assis de la bible graphique (étape 6), avec la double couronne et la famille royale ajoutées.
 - La façade est coupée en 19 colonnes de deux mètres et 33 rangs d'un mètre. Une colonne ne descend jamais plus d'un rang avant ses voisines : personne ne travaille sous personne.
 - 170 hommes, contre 40 à 100 dans une tombe. Le vrai nombre est inconnu.
 
@@ -49,6 +49,6 @@ Le soin coûte environ un an sur vingt. Le serment « Devancer le roi » demande
 
 ## Les images
 
-`python3 outils/abou_simbel/generer.py [facade|objets]` (numpy, numba, scipy, Pillow ; quelques minutes). La falaise, les colosses, les piliers, les dieux et la barque sont des volumes décrits par des formules, vus sous l'angle du jeu. L'altitude de chaque point est rangée dans la transparence : `falaise.gdshader` choisit, point par point, entre roche, dégrossi, sculpté et peint, et fait la vue en coupe. `generer.py` écrit aussi `plan.json`, la place de chaque image.
+`python3 outils/abou_simbel/generer.py [facade|objets]` (numpy, numba, scipy, Pillow ; quelques minutes ; `facade rois` ne refait que les colosses). Les quatre rois viennent de `outils/colosses/bible.py`, qui lit la bible graphique dans le dépôt privé ; leur altitude vient des volumes. La falaise, les colosses, les piliers, les dieux et la barque sont des volumes décrits par des formules, vus sous l'angle du jeu. L'altitude de chaque point est rangée dans la transparence : `falaise.gdshader` choisit, point par point, entre roche, dégrossi, sculpté et peint, et fait la vue en coupe. `generer.py` écrit aussi `plan.json`, la place de chaque image.
 
 Le code : `TombSimulation.Facade.cs` (règles), `FacadeView.cs` (falaise, échafaudages), `TempleShore.cs` (rive et campement), `Finale.cs` (lever du soleil), tests dans `TempleTests.cs`.

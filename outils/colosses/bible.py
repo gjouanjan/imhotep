@@ -20,7 +20,7 @@ import volumes as V
 SOURCE = os.path.join(os.environ.get("IMHOTEP_IMAGES", os.path.join(ICI, "..", "..", "..", "imhotep-images")), "inspiration")
 H = R.H
 # Du plus sombre au plus clair : quatre pierres pour le même modelé.
-GRANODIORITE = ["231d1f", "4d4546", "766c6a", "9a8f8a", "bfb4ab", "e2d9cd"]
+GRANODIORITE = ["241c19", "4d423c", "796a60", "9d8d80", "c5b5a5", "e8dbca"]
 GRANIT = ["41201a", "7c4536", "a9654f", "c58169", "dba58b", "f3d2b9"]
 GRES = ["4a2a18", "8d5c38", "bb8655", "d3a26d", "e6c08c", "f8e0b4"]
 PIED = (600, 1750)          # milieu du socle, au sol, dans l'image retournée
@@ -168,12 +168,12 @@ def casse(lum, a, parts):
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     y -= SOMMET
     dent = 26 * np.sin(x * .031) + 14 * np.sin(x * .083 + 1) + 7 * np.sin(x * .21)
-    ligne = np.where(x < 860, 868 + dent * .8 + .05 * (x - 500), 620 + dent * 1.5 - .5 * (x - 900))
+    ligne = np.where(x < 1003, 868 + dent * .8 + .05 * (x - 500), 640 + dent * 1.5 - .4 * (x - 1003))
     garde = y > ligne
     # La pierre fraîche de la cassure, claire, en facettes.
     fond_ = gaussian_filter(np.random.default_rng(4).standard_normal((h, w)).astype(np.float32), 5)
     fond_ = np.round(fond_ / fond_.std() * 1.5) / 1.5
-    frais = garde & (y < ligne + np.where((x > 500) & (x < 860), 62, 20))
+    frais = garde & (y < ligne + np.where((x > 500) & (x < 1000), 62, 20))
     lum = np.where(frais, np.clip(.74 + .07 * fond_, .4, .95), lum)
     lum = np.where(garde & (y < ligne + 4), .2, lum)
     for k in parts: parts[k] &= ~frais

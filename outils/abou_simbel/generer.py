@@ -1,4 +1,4 @@
-"""Rend toutes les images d'Abou Simbel dans game/assets/abou_simbel : python3 outils/abou_simbel/generer.py [façade|objets]
+"""Rend toutes les images d'Abou Simbel dans game/assets/abou_simbel : python3 outils/abou_simbel/generer.py [facade [rois]|objets]
 
 Façade : la couleur dans RVB, l'altitude dans la transparence (0 = rien, sinon 1 + 6 par mètre). Le jeu choisit, point par point, entre la roche
 en place, le dégrossi, le sculpté et le peint d'après l'avancement de chaque colonne (shaders/falaise.gdshader). Il faut numpy, numba et Pillow.
@@ -106,9 +106,10 @@ def facade():
     if ESSAI:
         for nom, e, p in (("sculpte", 2, False), ("peint", 2, True), ("peint_brise", 3, True)): altitude(nom, tr, PRES, 4.0, e, 2, p, dans=BRISE if e == 3 else None)
         return
-    altitude("loin", tr, LOIN, 8.0, 0, 0, fin=2)
-    altitude("brut", tr, PRES, 2.0, 0, 0)
-    altitude("degrossi", tr, PRES, 2.0, 1, 1)
+    if "rois" not in sys.argv: altitude("loin", tr, LOIN, 8.0, 0, 0, fin=2)
+    if "rois" not in sys.argv:
+        altitude("brut", tr, PRES, 2.0, 0, 0)
+        altitude("degrossi", tr, PRES, 2.0, 1, 1)
     altitude("sculpte", tr, PRES, 2.0, 2, 2)
     altitude("peint", tr, PRES, 2.0, 2, 2, True)
     altitude("sculpte_brise", tr, PRES, 2.0, 3, 2, dans=BRISE)
@@ -151,7 +152,7 @@ if __name__ == "__main__":
     chemin = os.path.join(SORTIE, "plan.json")
     if os.path.exists(chemin):
         plan = json.load(open(chemin))
-    quoi = sys.argv[1:] or ["facade", "objets"]
+    quoi = [a for a in sys.argv[1:] if a != "essai"] or ["facade", "objets"]
     if "facade" in quoi:
         facade()
     if "objets" in quoi:

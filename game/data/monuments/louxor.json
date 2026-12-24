@@ -84,9 +84,9 @@
       ],
       "sait": [
         { "certitude": "atteste", "texte": "L'obélisque de l'ouest, aujourd'hui place de la Concorde, porte une fente ancienne, bridée dès l'Antiquité par deux queues-d'aronde en bois." },
-        { "certitude": "discute", "texte": "Aucun texte ne décrit clairement le levage. En 1923, Engelbach propose une grande rampe et un puits de sable, le pied de l'obélisque descendant à mesure qu'on vide. La seconde rampe, pour ceux qui tirent, vient de ses lecteurs." },
+        { "certitude": "discute", "texte": "Aucun texte ne décrit clairement le levage. En 1923, Engelbach propose une grande rampe et un puits de sable, le pied de l'obélisque descendant à mesure qu'on vide. D'autres reconstitutions ajoutent en face une seconde rampe, pour ceux qui tirent." },
         { "certitude": "discute", "texte": "L'autre théorie se passe de sable : une seule rampe, un point de bascule en pierre, des cordes sur un rouleau graissé et des contrepoids. Le volume de terre est moindre, mais rien ne prouve ces contrepoids." },
-        { "certitude": "atteste", "texte": "Une rainure creusée dans le socle recevait l'arête du pied et l'empêchait de glisser. On la voit encore sous plusieurs obélisques." },
+        { "certitude": "atteste", "texte": "Une rainure creusée dans le socle recevait l'arête du pied et l'empêchait de glisser. On la voit encore sur des socles." },
         { "certitude": "atteste", "texte": "En 1999, une équipe a dressé un obélisque de vingt-cinq tonnes avec une rampe, du sable et des cordes, après des essais manqués." },
         { "certitude": "hypothese", "texte": "Les risques de chaque méthode, et le moment où la fente s'ouvre, sont des réglages du jeu." }
       ] }

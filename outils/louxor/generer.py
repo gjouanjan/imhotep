@@ -118,6 +118,7 @@ def assis():
     """Le roi assis de la bible graphique, en granit noir comme les vrais : douze mètres, quatorze avec la couronne."""
     pas, k = (3.0 if ESSAI else 1.25), .60
     lum, a, parts = B.assis()
+    lum = np.where((parts["rouge"] | parts["blanche"]) & (lum > .15), lum + .10, lum)
     # Un reste de dorure et de couleur sur la pierre polie, sans la cacher.
     c = B.habille(lum, parts, B.GRANODIORITE, 0)
     for ou, h, f in (("bandeau", 'd9a441', .55), ("rouge", '8a4436', .30), ("blanche", 'e6dccb', .30)): c = np.where(parts[ou][..., None], c * (1 - f) + H(h) * (.42 + .78 * lum)[..., None] * f, c)

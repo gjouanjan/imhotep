@@ -572,6 +572,7 @@ public partial class GateView : BuiltView
                 if (up > 0) Runners(-0.2f, 10.8f, 2.6f);
                 if (at is > 0 and < 90) Prop(at, 1.25f, 9, 1.5f);
                 Picture(this, $"debout_{at}", P(0, 0, up));
+                if (up > 0) Tied(at, up);
             }
             if (here && c.Phase == HaulPhase.Loaded) Ropes(P(Stone.Kind == MonolithKind.Seated ? -3.6f : -0.3f, 0, 0.6f));
         }
@@ -588,6 +589,22 @@ public partial class GateView : BuiltView
         {
             foreach (float y in new[] { -wide / 2, wide / 2 - 0.35f }) Masonry.Prism(this, Masonry.Box(from, y, to - from, 0.35f), 0, 0.32f, Masonry.Wood, null, 3);
             for (float x = from + 0.5f; x < to; x += 1.8f) Masonry.Prism(this, Masonry.Box(x, -wide / 2, 0.3f, wide), 0.32f, 0.46f, Masonry.Wood.Lightened(0.08f), null, 2);
+        }
+
+        /// <summary>Les cordes qui ficellent le colosse couché : elles font le tour du corps, sur une natte, aux jambes, à la taille et aux épaules.</summary>
+        private void Tied(float degrees, float up)
+        {
+            float a = Mathf.DegToRad(degrees), ca = Mathf.Cos(a), sa = Mathf.Sin(a);
+            // s depuis le dessous du socle, u en travers, y vers le spectateur ; la statue bascule sur l'arête de son socle.
+            Vector2 At(float s, float u, float y) => P(1.25f + s * ca - (1.25f - u) * sa, y, up + s * sa + (1.25f - u) * ca);
+            foreach (var (s, half, front) in new[] { (2.5f, 0.72f, 0.42f), (4.55f, 0.95f, 0.30f), (6.0f, 1.2f, 0.28f) })
+                for (int k = 0; k < 3; k++)
+                {
+                    float t = s + 0.17f * k;
+                    var turn = new[] { At(t, half, front), At(t, -half, front), At(t, -half, -0.75f) };
+                    DrawPolyline(turn, new Color("4a331c"), 11, true);
+                    DrawPolyline(turn, new Color("d8bd86"), 7, true);
+                }
         }
 
         /// <summary>La pile de bois ou de terre qui soutient ce qui se redresse.</summary>
@@ -771,7 +788,7 @@ public partial class GateView : BuiltView
         private const int Behind = 6, Climb = 14;
         public const int Count = Behind + 1 + Climb;
         private const float Half = 2.4f, Top = GateShape.HoistHigh, Crest = GateShape.HoistCrest, Far = GateShape.HoistPit;
-        private static readonly Color Brick = new("b98c5f"), Earth = new("cfa873"), Sand = new(1.25f, 1.14f, 0.92f);
+        private static readonly Color Brick = new("b98c5f"), Earth = new("cfa873"), Sand = new(1.24f, 1.14f, 0.98f);
         private float _drawn = -1;
 
         public override void _Ready() => TextureRepeat = TextureRepeatEnum.Enabled;

@@ -410,6 +410,8 @@ def facade(x, y, z, etat, rois=True):
                 d, m = b, bm
         if a < d:
             d, m = a, SOCLES
+    elif not rois:                                                                # le rayon ne doit pas sauter par-dessus le parapet
+        d = min(d, max(7.5 - y, z - 4.5) + 0.4)
     if etat == 1:
         # Le buste tombé, au pied du colosse
         a = boite(x + 6.9, y, z, 0, 13.2, 1.0, 1.9, 1.5, 1.25, 0.5)
