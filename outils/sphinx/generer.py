@@ -132,6 +132,7 @@ def rend(nom, boite, pas, etat, taille, peint=False, dans=None, fin=1, habille=F
 
 VUS = {}
 IMAGES = {
+    # « gros » : la tête de près, pour l'œil seulement ; à demander par son nom, avec « essai ».
     "gros": lambda p: rend("gros", FOSSE, 1.5 * p, 2, 2, True, dans=TETE, fin=2),
     "gros_barbe": lambda p: rend("gros_barbe", FOSSE, 1.5 * p, 3, 2, True, dans=TETE, fin=2),
     "loin": lambda p: rend("loin", LOIN, 9.0 * p, 5, 0, fin=2),
@@ -153,7 +154,7 @@ if __name__ == "__main__":
     chemin = os.path.join(SORTIE, "plan.json")
     if os.path.exists(chemin):
         plan = json.load(open(chemin))
-    for nom in [a for a in sys.argv[1:] if a != "essai"] or list(IMAGES):
+    for nom in [a for a in sys.argv[1:] if a != "essai"] or [n for n in IMAGES if not n.startswith("gros")]:
         IMAGES[nom](4 if ESSAI else 1)
     if not ESSAI:
         json.dump(plan, open(chemin, "w"), indent=1)
