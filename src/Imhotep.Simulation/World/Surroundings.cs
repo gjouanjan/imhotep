@@ -112,6 +112,19 @@ public sealed class Surroundings
         return s;
     }
 
+    /// <summary>
+    /// Retire les quartiers qui n'ont pas leur place sur ce plan. Une partie commencée garde le Nil là où il était ; les quartiers, eux, sont
+    /// relus dans le fichier du jour et tomberaient dans l'eau, ou l'un sur l'autre.
+    /// </summary>
+    public Surroundings Fitted()
+    {
+        var kept = new List<Placed>();
+        foreach (var p in Places)
+            if (!kept.Any(k => k.Overlaps(p)) && Enumerable.Range(p.Y0, p.Y1 - p.Y0 + 1).All(y => Enumerable.Range(p.X0, p.X1 - p.X0 + 1).All(x => CanBuild(x, y)))) kept.Add(p);
+        Places = kept;
+        return this;
+    }
+
     private (int X, int Y) Origin(string anchor) => anchor switch
     {
         "monument" => (_sim.Plan.TileX0, _sim.Plan.TileY0),

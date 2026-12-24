@@ -6,8 +6,9 @@ Relecture du 24 décembre 2026 : rive, côté de l'écran, distance, sens du cou
 
 | Monuments | Vraie rive | Le Nil est | Dans le jeu |
 |---|---|---|---|
-| Djéser, rhomboïdale, pyramide rouge | ouest | à l'est | à l'est, à 140 m (Djéser) et 240 m |
-| Khéops, Khéphren, Mykérinos | ouest | à l'est | à l'est, à 210, 500 et 800 m |
+| Djéser | ouest | à l'est | à l'est, à 800 m |
+| Rhomboïdale, pyramide rouge | ouest | à l'est | à l'est, à 850 et 910 m |
+| Khéops, Khéphren, Mykérinos | ouest | à l'est | à l'est, à 360, 700 et 990 m |
 | Sphinx | ouest | à l'est, devant les temples | à l'est, à 142 m du milieu de la statue |
 | Abou Simbel | ouest | à l'est, devant la façade | devant la façade, à 50 m |
 | Grande salle de Karnak | est | à l'ouest, au bout de l'allée | à l'ouest, à 98 m de la porte |
@@ -18,10 +19,30 @@ Relecture du 24 décembre 2026 : rive, côté de l'écran, distance, sens du cou
 - Un bras du Nil aujourd'hui disparu coulait au pied du plateau, à l'est des pyramides : [Ghoneim et al., 2024](https://www.nature.com/articles/s43247-024-01379-7.pdf), et à Gizeh [Sheisha et al., 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9477388). Il mesurait de 200 à 700 m de large.
 - À Karnak, le bras principal passait à l'ouest du temple au Nouvel Empire et s'est encore éloigné depuis : [Pennington et al.](https://eprints.soton.ac.uk/504924/1/Pennington_et_al_Karnak_SOTON.docx). Un bras coulait aussi à l'est ; le jeu ne le montre pas.
 
+## Les distances
+
+Mesurées de la face est de la pyramide jusqu'au bord de la vallée, sur le relief actuel (tuiles d'altitude Terrarium), en marchant vers l'est : c'est là que commence la plaine inondable, et l'ancien bras du fleuve longeait ce bord.
+
+| Pyramide | Bord de la vallée aujourd'hui | Avant, dans le jeu | Maintenant |
+|---|---|---|---|
+| Djéser | environ 800 m | 140 m | 800 m |
+| Rhomboïdale | environ 1 600 m | 240 m | 850 m |
+| Pyramide rouge | environ 2 000 m | 240 m | 910 m |
+| Khéops | environ 500 m | 210 m | 360 m |
+| Khéphren | environ 800 m | 500 m | 700 m |
+| Mykérinos | environ 800 m | 800 m | 990 m |
+
+- **Gizeh** : la rive est une seule ligne droite, la même dans la scène du Sphinx et sur les trois chantiers, placée d'après le temple de la vallée de Khéphren. La vraie vallée est sinueuse, d'où l'écart avec la colonne de gauche.
+- **Dahchour** : le relief met la plaine bien plus loin, mais un bras du fleuve remontait vers les pyramides (Ghoneim et al., « Dahshur Inlet ») jusqu'au bassin du temple bas. Le jeu met la rive à ce bassin ; sa distance exacte est une **estimation**. La pyramide rouge partage la même rive : aucun port n'y est fouillé.
+- **Le trajet est plus long**, les années promises au roi restent tenables : voir les chantiers complets ci-dessous.
+
+CHANTIERS
+
+Une partie commencée avant ce changement garde le fleuve là où il était ; les quartiers qui tomberaient dans l'eau ne sont pas dessinés.
+
 ## Simplifications voulues
 
-- **Le fleuve est plus étroit et plus proche des pyramides qu'en vrai.** Le quai doit rester sur la carte. La scène du Sphinx, placée d'après les plans, met la rive à environ 360 m de Khéops et 690 m de Khéphren : 150 à 190 m de plus que sur leurs chantiers.
-- Le bras de Gizeh et celui de Dahchour sont dessinés comme le fleuve lui-même, sans bassin ni canal séparé.
+- Le bras de Gizeh et celui de Dahchour sont dessinés comme le fleuve lui-même, sans bassin ni canal séparé, et droits.
 
 ## Corrigé lors de cette relecture
 

@@ -20,6 +20,9 @@
       { "certitude": "hypothese", "texte": "L'année d'achèvement est supposée : aucun texte ne la donne." }
     ] } },
 
+  // Le fleuve et les hameaux de l'autre rive, à leur place derrière le port : voir docs/conception/nil.md.
+  "largeur_carte": 144,
+
   "forme": "lisse",
   "base": { "largeur": 46, "profondeur": 46 },
 
@@ -35,7 +38,7 @@
   },
 
   "effectifs": { "ouvriers": 650, "traineaux": 24, "haleurs": 432, "carriers": 40, "macons": 60, "remblayeurs": 40, "terrassiers": 10 },
-  "distance_nil": 21,
+  "distance_nil": 36,
   "bateaux_du": "sud", // Tourah et Assouan sont en amont : le calcaire et le granit descendent le Nil
 
   // Les mêmes décisions qu'à Djéser (docs/conception/decisions-du-batisseur.md), réglées pour 46 assises d'un seul projet.

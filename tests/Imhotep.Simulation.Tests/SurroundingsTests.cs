@@ -62,6 +62,20 @@ public class SurroundingsTests
         Check(Surroundings.FromJson(File.ReadAllText(Data("abords", "defaut.json")), sim), sim);
     }
 
+    /// <summary>Une partie commencée avant que le Nil soit éloigné garde son fleuve : aucun quartier du fichier du jour ne tombe dans l'eau.</summary>
+    [Theory, InlineData("djeser", 14), InlineData("rhomboidale", 24), InlineData("pyramide_rouge", 24), InlineData("kheops", 21), InlineData("khephren", 50), InlineData("mykerinos", 80)]
+    public void Les_quartiers_s_adaptent_a_une_partie_deja_commencee(string id, int gap)
+    {
+        var def = MonumentDefinition.FromJson(File.ReadAllText(Data("monuments", id + ".json")));
+        def.RiverGap = gap;
+        var sim = new Simulation(new SimConfig { Monument = def }.WithMonumentCrew());
+        var s = Surroundings.FromJson(File.ReadAllText(Data("abords", id + ".json")), sim).Fitted();
+        Assert.True(s.Places.Count >= 12, $"{s.Places.Count} quartiers");
+        foreach (var p in s.Places)
+            for (int y = p.Y0; y <= p.Y1; y++) for (int x = p.X0; x <= p.X1; x++) Assert.True(s.CanBuild(x, y), $"{p.District.Name} : {x},{y}");
+        Assert.All(s.Places, p => Assert.DoesNotContain(s.Places, o => o != p && o.Overlaps(p)));
+    }
+
     [Fact]
     public void Djeser_et_Kheops_ont_leurs_propres_abords()
     {

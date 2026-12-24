@@ -11,7 +11,7 @@
   "contexte": "« Mykérinos est divin ». Les deux géantes sont là, achevées, et il ne reste qu'un bout de plateau. Le petit-fils de Khéops bâtira dix fois moins gros, mais il veut du granit rose sur le quart de la hauteur.",
   "echelle": "Un bloc du jeu mesure 5 m de côté et 3,2 m de haut. Base de 21 blocs pour 105,1 m, 21 assises pour 65,5 m, pente de 51,2°.",
   // Khéphren est à 240 m à l'est et 385 m au nord, Khéops à 574 m et 739 m : la carte leur laisse leur vraie place.
-  "largeur_carte": 192,
+  "largeur_carte": 200,
   "profondeur_carte": 188,
 
   // La plus haute date connue est l'année qui suit un 11e recensement : environ 22 ans si l'on compte un an sur deux. Début et fin du
@@ -32,7 +32,7 @@
   "faces": { "unite": 90, "recul_base": 45, "recul": 46 },
 
   "effectifs": { "ouvriers": 520, "traineaux": 14, "haleurs": 320, "carriers": 36, "macons": 48, "remblayeurs": 72, "terrassiers": 10 },
-  "distance_nil": 80,
+  "distance_nil": 99,
   "bateaux_du": "sud", // Tourah et Assouan sont en amont : le calcaire et le granit descendent le Nil
 
   "equipes": { "au_repos": 1, "corde_et_fatigue": 4 },
