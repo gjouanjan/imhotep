@@ -613,16 +613,16 @@ public partial class GateView : BuiltView
             var origin = Position - new Vector2(0, _ahead);
             var men = Enumerable.Range(0, sim.SledgeCount).SelectMany(sim.MenOf).Where(i => sim.Workers.State[i] == WorkerState.InTeam).Select(i => shoulder(i) - origin).ToList();
             int front = hold.Length > 0 ? men.Count - TombSimulation.Holders : men.Count;
-            void Line(Vector2 a, Vector2 b, float w) { DrawLine(a, b, new Color("5b4226"), w + 3); DrawLine(a, b, new Color("d8bd86"), w); }
+            void Line(Vector2 a, Vector2 b, float w) { DrawLine(a, b, new Color("5b4226"), w + 4, true); DrawLine(a, b, new Color("e2ca96"), w, true); }
             void File(Vector2[] path, IEnumerable<Vector2> file)
             {
-                for (int k = 1; k < path.Length; k++) Line(path[k - 1], path[k], 6);
+                for (int k = 1; k < path.Length; k++) Line(path[k - 1], path[k], 8);
                 var last = path[^1];
                 bool first = true;
                 foreach (var to in file)
                 {
                     // Un homme encore loin de sa place ne tient rien.
-                    if (first || to.DistanceTo(last) < 420) Line(last, to, first ? 6 : 5);
+                    if (first || to.DistanceTo(last) < 420) Line(last, to, first ? 8 : 5);
                     (last, first) = (to, false);
                 }
             }
@@ -932,10 +932,13 @@ public partial class GateView : BuiltView
             // Le sable vidé s'entasse devant, puis on l'emporte.
             float heap = Mathf.Clamp((share - 0.2f) / 0.4f, 0, 1) * built;
             if (heap < 0.05f) return;
-            for (int k = 0; k < 5; k++)
+            Vector2 At(float t, float r) => P(-1.2f + r * 1.5f * Mathf.Cos(t), Half + 2.4f + r * Mathf.Sin(t), 0);
+            var peak = P(-1.2f, Half + 2.4f, 1.7f * heap);
+            const int sides = 24;
+            for (int k = 0; k < sides; k++)
             {
-                float r = 2.6f * heap * (1 - k / 5f), z = 1.5f * heap * k / 5f;
-                on.DrawColoredPolygon(Enumerable.Range(0, 20).Select(i => i * Mathf.Tau / 20).Select(t => P(-1.2f + r * 1.5f * Mathf.Cos(t), Half + 2.2f + r * Mathf.Sin(t), z)).ToArray(), new Color("e2c892").Darkened(0.12f - 0.03f * k));
+                float t0 = k * Mathf.Tau / sides, t1 = t0 + Mathf.Tau / sides, light = 0.92f - 0.12f * Mathf.Cos(t0) + 0.05f * Mathf.Sin(t0);
+                if (Mathf.Sin(t0) + Mathf.Cos(t0) > -0.9f) on.DrawColoredPolygon(new[] { peak, At(t0, 2.7f * heap), At(t1, 2.7f * heap) }, new Color(0.93f * light, 0.82f * light, 0.60f * light));
             }
         }
 

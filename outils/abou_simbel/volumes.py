@@ -344,8 +344,8 @@ def niche(x, y, z):
 
 
 @njit(**F)
-def facade(x, y, z, etat):
-    """Tout ce qui est sculpté dans la niche."""
+def facade(x, y, z, etat, rois=True):
+    """Tout ce qui est sculpté dans la niche ; rois : les quatre colosses, que l'on ôte quand leur image vient de la bible graphique."""
     r = recul(z)
     d, m = 99.0, MUR
     # Porte et son cadre
@@ -388,7 +388,7 @@ def facade(x, y, z, etat):
     if a < d:
         d, m = a, PEAU
     # Colosses
-    for i in range(4):
+    for i in range(4 if rois else 0):
         c = COLOSSES[i]
         if abs(x - c) < 6.5:
             a, am = colosse(x - c, y, z, 1 if (etat == 1 and i == 1) else 0)
@@ -422,7 +422,7 @@ def facade(x, y, z, etat):
 
 
 @njit(**F)
-def monde(x, y, z, etat):
+def monde(x, y, z, etat, rois=True):
     """etat : 0 roche en place, 1 dégrossi, 2 sculpté, 3 sculpté mais le deuxième colosse a perdu son buste. Rend (distance, matière)."""
     d, m = falaise(x, y, z, 0), ROCHE
     if x > 40.0 or x < -27.0:
@@ -442,7 +442,7 @@ def monde(x, y, z, etat):
     r = recul(z)
     trou = min(boite(x, y, z, 0, r - 2.0, 3.1, 1.45, 3.2, 3.3, 0.02), boite(x, y, z, 0, r - 0.2, 13.2, 1.55, 1.35, 3.9, 0.05))
     if abs(x) < 21 and y < 18 and z < 35:
-        a, am = facade(x, y, z, 1 if etat == 3 else 0)
+        a, am = facade(x, y, z, 1 if etat == 3 else 0, rois)
         if etat == 1:
             for i in range(4):                                            # masses équarries, avant toute forme
                 q = x - COLOSSES[i]
@@ -471,3 +471,26 @@ def monde(x, y, z, etat):
         elif -trou > d and z < 7:
             d, m = -trou, NOIR
     return d * 0.9, m
+
+
+@njit(**F)
+def fond(x, y, z, etat):
+    """La façade sans ses colosses."""
+    return monde(x, y, z, etat, etat < 2)
+
+
+@njit(**F)
+def rois(x, y, z, etat):
+    """Les quatre colosses seuls : ils disent la profondeur et l'altitude de leurs images."""
+    d, m = 9.0, PIERRE
+    for i in range(4):
+        q = x - COLOSSES[i]
+        a, am = colosse(q, y, z, 0)
+        a = max(a, abs(q) - 4.6)
+        if a < d: d, m = a, am
+    return d, m
+
+
+@njit(**F)
+def ombres(x, y, z, etat):
+    return monde(x, y, z, etat, True)

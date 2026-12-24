@@ -52,56 +52,41 @@ def pylone(x, y, z, brut):
 
 
 @njit(fastmath=True)
-def assis(x, y, z, _e):
-    """Le colosse d'Abou Simbel, ramené à quatorze mètres avec son socle, tourné vers +y ; y = 0 en son milieu."""
-    s = .635
-    q = boite(x, y, z - .45, 2.55, 3.35, .45)
-    d, m = A.colosse(x / s, y / s + 4.35, (z - .5) / s, 0)
-    d *= s
-    if q < d and q < .5: return q, A.SOCLES
-    return min(d, q), m
-
-
-@njit(fastmath=True)
 def droit(x, y, z):
-    """Un roi debout, en marche, adossé à son pilier : neuf mètres et demi avec le socle et la double couronne."""
+    """Le volume simplifié du roi debout, adossé à son pilier : huit mètres avec son socle. L'image de la bible graphique est projetée dessus."""
     s = .39
     b = boite(x, y, z - .45, 1.25, 1.55, .45)
     X, Y, z = x / s, y / s + 2.0, (z - .9) / s
     x = abs(X)
-    d, m = boite(X, Y - .15, z - 8.4, 1.5, .85, 8.4), A.PIERRE
-    # Jambes : la gauche s'avance.
-    for g in (-1, 1):
-        p = 1.75 if g < 0 else .25
-        j = A.os_(X, Y, z, g * .95, 1.75, 8.0, g * .98, 1.75 + p * .55, 4.7, 1.12, .82)
-        j = A.smin(j, A.os_(X, Y, z, g * .98, 1.7 + p * .55, 4.6, g * 1.0, 1.55 + p, .8, .86, .56), .4)
-        j = A.smin(j, A.boite(X, Y, z, g * 1.0, 2.35 + p, .38, .58, 1.35, .38, .25), .4)
-        if j < d: d, m = j, A.PEAU
-    k = A.smin(A.oeuf(X, Y, z, 0, 1.75, 8.9, 2.0, 1.3, 1.5), A.boite(X, Y, z, 0, 2.05, 7.0, 1.95, 1.35, 1.35, .5), .6)
-    k = A.smin(k, A.boite(X, Y, z, 0, 3.35, 6.9, .55, .28, 1.4, .15), .25)
-    k = max(k, 5.55 - z)
-    if k < d: d, m = k, A.PAGNE
-    u = z - 2.25
-    c = A.oeuf(x, Y, u, 0, 1.75, 8.1, 1.8, 1.25, 1.9)
-    c = A.smin(c, A.oeuf(x, Y, u, 0, 1.8, 10.0, 2.55, 1.4, 1.75), .9)
-    c = A.smin(c, A.oeuf(x, Y, u, 1.1, 2.7, 10.15, 1.1, .6, .85), .5)
-    c = A.smin(c, A.oeuf(x, Y, u, 0, 1.6, 11.35, 2.3, 1.05, .75), .6)
-    c = A.smin(c, A.oeuf(x, Y, u, 2.7, 1.75, 10.75, .98, 1.05, 1.0), .5)
-    a = A.os_(x, Y, z, 3.0, 1.75, 12.7, 3.15, 1.85, 9.6, .84, .66)
-    a = A.smin(a, A.os_(x, Y, z, 3.15, 1.85, 9.6, 2.95, 2.35, 6.5, .64, .46), .3)
-    a = A.smin(a, A.boite(x, Y, z, 2.9, 2.45, 6.1, .4, .55, .5, .3), .25)
-    c = A.smin(c, a, .15)
+    d, m = boite(X, Y - .1, z - 6.8, 1.75, .8, 6.8), A.PIERRE
+    j = A.os_(x, Y, z, .85, 1.75, 8.0, .9, 1.9, 4.7, 1.0, .74)
+    j = A.smin(j, A.os_(x, Y, z, .9, 1.9, 4.6, .9, 1.9, .8, .78, .55), .4)
+    j = A.smin(j, A.boite(x, Y, z, .95, 2.9, .38, .6, 1.45, .38, .25), .4)
+    k = A.boite(X, Y, z, 0, 1.9, 7.2, 1.9, 1.3, 1.75, .7)
+    c = A.boite(X, Y, z, 0, 1.75, 10.2, 1.75, 1.15, 2.2, .8)
+    c = A.smin(c, A.boite(x, Y, z, 0, 1.75, 12.2, 2.4, 1.1, 1.25, .8), .8)
+    a = A.os_(x, Y, z, 2.65, 1.75, 12.6, 2.85, 1.85, 9.6, .84, .66)
+    a = A.smin(a, A.os_(x, Y, z, 2.85, 1.85, 9.6, 2.75, 2.2, 6.6, .64, .5), .3)
+    a = A.smin(a, A.boite(x, Y, z, 2.7, 2.3, 6.2, .42, .55, .6, .3), .25)
+    c = min(min(j, k), A.smin(c, a, .15))
     if c < d: d, m = c, A.PEAU
-    q = A.boite(X, Y, z, 0, 1.8, 9.35, 1.95, 1.42, .26, .1)
-    if q < d: d, m = q, A.OR
-    if z > 10.9:
-        # La tête, la barbe et la double couronne sont celles des colosses assis ; le buste est déjà là.
-        t, tm = A.colosse(X, Y, u + A.SOCLE, 0)
-        if u < 11.2 and tm != A.NEMES and tm != A.BARBE: t = max(t, 11.2 - u)
-        if t < d: d, m = t, tm
+    v = A.smin(A.oeuf(X, Y, z, 0, 2.25, 15.6, 1.35, 1.5, 1.8), A.cone(X, Y, z, 0, 1.9, 13.2, 15.0, 1.05, .95), .4)
+    v = A.smin(v, A.oeuf(X, Y, z, 0, 3.7, 15.4, .22, .35, .4), .2)
+    v = min(v, A.cone(X, Y, z, 0, 3.0, 12.3, 14.5, .48, .36))
+    n = max(A.oeuf(X, Y, z, 0, 1.8, 16.3, 1.75, 1.85, 1.75), 15.9 - z)
+    l = min(1.0, max(0.0, (17.4 - z) / 4.4))
+    n = A.smin(n, max((x - (1.3 + 1.15 * l)) * .85, abs(Y - 1.35) - .85, z - 17.0, 13.3 - z), .3)
+    n = min(n, A.boite(x, Y, z, 1.25, 2.7, 12.9, .5, .45, 1.35, .15))
+    c = min(v, n)
+    if c < d: d, m = c, A.PEAU
     d *= s
     if b < d: return b, A.SOCLES
     return d, m
+
+
+@njit(fastmath=True)
+def piedestal(x, y, z, _e):
+    return boite(x, y, z - .45, 1.25, 1.55, .45), A.SOCLES
 
 
 @njit(fastmath=True)

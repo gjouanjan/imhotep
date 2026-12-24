@@ -11,13 +11,60 @@ from PIL import Image
 import objets as O
 import rendu as R
 import volumes as V
+from scipy.ndimage import distance_transform_edt, gaussian_filter
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-SORTIE = os.path.join(ICI, "..", "..", "game", "assets", "abou_simbel")
+ESSAI = "essai" in sys.argv
+SORTIE = "/tmp/ab" if ESSAI else os.path.join(ICI, "..", "..", "game", "assets", "abou_simbel")
 PRES = np.array([-20.6, 22.6, -3.0, 17.5, 41.0])
 LOIN = np.array([-150.0, 118.0, -110.0, 34.0, 44.0])
 BRISE = np.array([-11.5, -1.5, -2.0, 17.5, 23.0])
+sys.path.insert(1, os.path.join(ICI, "..", "colosses"))
+import bible as B
 plan = {}
+# Échelle des rois de la bible graphique : seize mètres sans la couronne, vingt avec elle et le socle.
+TAILLE = .80
+_rois = {}
+
+
+def roi(peint, brise, pas):
+    """Un colosse prêt à poser : couleur, transparence, place de son pied, en pixels de la façade."""
+    cle = (peint, brise)
+    if cle in _rois: return _rois[cle]
+    lum, a, parts = B.assis()
+    if brise: lum, a = B.casse(lum, a, parts)
+    c = B.habille(lum, parts, B.GRES, .62 if peint else 0)
+    k = TAILLE / pas
+    t = (round(a.shape[1] * k), round(a.shape[0] * k))
+    petit = lambda q: np.asarray(Image.fromarray(q.astype(np.float32)).resize(t, Image.LANCZOS))
+    q = np.clip(petit(a), 0, 1)
+    c = np.clip(np.stack([petit(c[..., i] * a) for i in range(3)], -1) / np.maximum(q, 1e-2)[..., None], 0, 1)
+    _rois[cle] = c, q > .5, B.PIED[0] * k, (B.PIED[1] + B.SOMMET) * k
+    return _rois[cle]
+
+
+def pose_rois(c, a, g, x0, y0, pas, peint, brise):
+    """Pose les quatre rois sur la façade nue, derrière ce qui est plus près du spectateur : parapet, statues, blocs tombés."""
+    h, w = a.shape
+    r = R.fabrique(V.rois)(x0, y0, w, h, pas, 0, PRES, 0.0)
+    proche = distance_transform_edt(r[..., 0] == 0, return_distances=False, return_indices=True)
+    y = r[..., 2][proche[0], proche[1]]
+    sy, sx = np.mgrid[0:h, 0:w].astype(np.float32)
+    sx, sy = x0 + (sx + .5) * pas, y0 + (sy + .5) * pas
+    z = np.clip((sx * .5 + 64 * y - sy) / R.PX, .05, 21.5)             # le point du rayon qui a cette profondeur
+    x = sx / 64 + y
+    loin = np.where(g[..., 0] > 0, (g[..., 1] + g[..., 2]) * .6125 + g[..., 3] * .5, -99)
+    devant = loin > (x + y) * .6125 + z * .5 + .5
+    for i, axe in enumerate(V.COLOSSES):
+        ic, ia, px, py = roi(peint, brise and i == 1, pas)
+        ex, ey = R.ecran(axe, 4.2, 0)
+        l, t = round((ex - x0) / pas - px), round((ey - y0) / pas - py)
+        u0, v0, u1, v1 = max(l, 0), max(t, 0), min(l + ia.shape[1], w), min(t + ia.shape[0], h)
+        if u1 <= u0 or v1 <= v0: continue
+        zone, de = (slice(v0, v1), slice(u0, u1)), (slice(v0 - t, v1 - t), slice(u0 - l, u1 - l))
+        ou = ia[de] & ~(devant[zone] & (g[zone][..., 2] > 9.0))
+        c[zone] = np.where(ou[..., None], ic[de], c[zone])
+        a[zone] = np.where(ou, np.clip(1 + z[zone] * 6, 1, 255), a[zone])
 
 
 def cadre(b):
@@ -32,6 +79,7 @@ def altitude(nom, tr, boite, pas, etat, taille, peint=False, dans=None, fin=1):
     g = tr(x0, y0, w * fin, h * fin, pas / fin, etat, boite, 0.0)
     c, vu = R.couleur(g, taille, peint, pas=pas / fin)
     a = np.where(vu, np.clip(1 + g[..., 3] * 6, 1, 255), 0)
+    if etat >= 2: pose_rois(c, a, g, x0, y0, pas, peint, etat == 3)
     if fin > 1:
         poids = vu.reshape(h, fin, w, fin, 1).sum((1, 3))
         c = (c * vu[..., None]).reshape(h, fin, w, fin, 3).sum((1, 3)) / np.maximum(poids, 1)
@@ -54,7 +102,10 @@ def objet(scene, etat, boite, pas, taille=2, peint=True, fin=2):
 
 
 def facade():
-    tr = R.fabrique(V.monde)
+    tr = R.fabrique(V.fond, V.ombres)
+    if ESSAI:
+        for nom, e, p in (("sculpte", 2, False), ("peint", 2, True), ("peint_brise", 3, True)): altitude(nom, tr, PRES, 4.0, e, 2, p, dans=BRISE if e == 3 else None)
+        return
     altitude("loin", tr, LOIN, 8.0, 0, 0, fin=2)
     altitude("brut", tr, PRES, 2.0, 0, 0)
     altitude("degrossi", tr, PRES, 2.0, 1, 1)
