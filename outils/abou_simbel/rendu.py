@@ -13,8 +13,10 @@ def ecran(x, y, z):
     return (x - y) * 64.0, (x + y) * 32.0 - z * PX
 
 
-def fabrique(scene):
-    """scene(x, y, z, etat) -> (distance, matière). Rend une fonction qui calcule matière, position, normale, lumière, ombre et creux."""
+def fabrique(scene, ombre=None):
+    """scene(x, y, z, etat) -> (distance, matière). Rend une fonction qui calcule matière, position, normale, lumière, ombre et creux.
+    ombre : une autre scène pour les seules ombres portées, quand un volume est ajouté ensuite en image."""
+    ombre = ombre or scene
     @njit(parallel=True, fastmath=True)
     def trace(x0, y0, w, h, pas, etat, boite, bas):
         # boite : xmin, xmax, ymin, ymax, zmax ; bas : altitude du sol
@@ -59,7 +61,7 @@ def fabrique(scene):
                 if nx * lx + ny * ly + nz * lz > 0:
                     for _ in range(48):
                         qx, qy, qz = x + nx * ecart + lx * s, y + ny * ecart + ly * s, z + nz * ecart + lz * s
-                        d = scene(qx, qy, qz, etat)[0]
+                        d = ombre(qx, qy, qz, etat)[0]
                         o = min(o, dur * d / s)
                         if o < 0.02 or s > 26:
                             break

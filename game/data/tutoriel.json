@@ -110,7 +110,7 @@
       { "id": "convoi", "si": "porte_convoi", "titre": "Cent soixante hommes, une statue", "cible": "onglet:ouvriers", "bouton": "Compris",
         "texte": "Les huit équipes s'attellent ensemble au même traîneau. Six colosses arrivent ainsi du quai, l'un après l'autre. **Tab** ouvre le pylône et montre la cour." },
       { "id": "obelisque", "si": "porte_obelisque", "titre": "L'obélisque se lève", "cible": "roche", "bouton": "Compris",
-        "texte": "Vingt-trois mètres de granit d'un seul morceau. Tout se joue entre couché et debout : la méthode que tu as choisie décide du temps et du danger." },
+        "texte": "Vingt-trois mètres de granit d'un seul morceau. Tout se joue entre couché et debout : la méthode que tu as choisie décide du temps et du danger. Huit cordes tirent, quatre autres le retiennent." },
       { "id": "repos", "si": "serment_avance", "titre": "Gagner sur le calendrier", "cible": "onglet:ouvriers", "bouton": "Compris",
         "texte": "Tu as juré de devancer le roi. Dans cet onglet, l'équipe peut travailler **aussi les jours de repos**. Le gain est net au début, puis la **fatigue** le mange et rend chaque accident plus probable." },
       { "id": "acheve", "si": "acheve", "titre": "L'entrée d'Amon est ouverte", "cible": "outil:carte", "bouton": "Merci",

@@ -535,7 +535,9 @@ L'entrée que Ramsès II ajoute au temple d'Aménophis III : un pylône de 24 m�
 
 ![Toutes les équipes tirent le même colosse](docs/captures/louxor_colosse.jpg)
 
-![Un obélisque se redresse au-dessus de sa fosse de sable](docs/captures/louxor_obelisque.jpg)
+![Double rampe : l'obélisque bascule dans sa fosse de sable, les cordes passent sur la rampe d'en face](docs/captures/louxor_obelisque.jpg)
+
+![Rampe simple : l'obélisque pivote sur une arête de pierre, des filets de pierres font contrepoids](docs/captures/louxor_rampe_simple.jpg)
 
 ![La cour, pylône coupé](docs/captures/louxor_cour.jpg)
 

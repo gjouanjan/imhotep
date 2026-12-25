@@ -298,10 +298,37 @@ public sealed partial class TombSimulation
         var c = Convoy;
         bool obelisk = Hauled.Kind == MonolithKind.Obelisk;
         if (c.Phase == HaulPhase.Setting && !obelisk) return (c.X + (n % 14 - 6.5f) * 0.92f, c.Y + (Hauled.Kind == MonolithKind.Seated ? 5.2f : 3.2f) + n / 14 * 0.95f);
+        if (obelisk) return ObeliskHauler(n);
         float side = (n % 4) switch { 0 => -1, 1 => 1, 2 => -2, _ => 2 };
-        // Devant un obélisque, les files passent de part et d'autre de sa rampe et de celui qui est déjà debout.
-        side = obelisk ? MathF.Sign(side) * (1.9f + 0.9f * MathF.Abs(side)) : side * 0.85f - MathF.Sign(side) * 0.3f;
-        return (c.X - (obelisk ? 5f : 4.5f) - n / 4 * 0.95f - (c.Phase == HaulPhase.Setting ? 3 * c.Share : 0), c.Y + side);
+        return (c.X - 4.5f - n / 4 * 0.95f, c.Y + side * 0.85f - MathF.Sign(side) * 0.3f);
+    }
+
+    /// <summary>Haleurs d'un obélisque : huit cordes devant, et quatre derrière pour le retenir.</summary>
+    public const int ObeliskRopes = 8, HoldingRopes = 4, Holders = 24;
+    /// <summary>Le joueur a choisi l'une des deux rampes : l'obélisque monte, puis bascule par-dessus l'arête.</summary>
+    public bool ObeliskClimbs => IsGate && !Looks("chevre");
+
+    /// <summary>
+    /// Sur une rampe, on tire depuis l'autre côté de la fosse : les cordes passent par-dessus l'arête et redescendent vers les hommes, qui
+    /// reprennent leur prise à mesure. Le dernier groupe suit la pointe et freine.
+    /// </summary>
+    private (float X, float Y) ObeliskHauler(int n)
+    {
+        var c = Convoy;
+        float place = Hauled.X, far = c.X - place, pull = c.Phase == HaulPhase.Setting ? 6 * c.Share : 0;
+        int front = Workers.Count - HaulersFrom - Holders;
+        if (n >= front)
+        {
+            int k = n - front;
+            float behind = c.X + GateShape.ObeliskHigh + 4;
+            return ((ObeliskClimbs ? Math.Max(behind, place + GateShape.HoistFoot + 2) : behind) + k / HoldingRopes * 0.95f, c.Y + (k % HoldingRopes - 1.5f) * 1.1f);
+        }
+        float side = (n % 2 == 0 ? -1 : 1) * (2.4f + 0.8f * (n % ObeliskRopes / 2)), row = n / ObeliskRopes * 0.95f, near = c.X - 9;
+        if (!ObeliskClimbs) return (near - row - pull, c.Y + side);
+        const float from = 45;
+        float across = place + GateShape.HoistEnd - 1 - 12 * Math.Clamp(1 - far / from, 0, 1);
+        float u = Math.Clamp((GateShape.StockX - c.X) / Math.Max(0.1f, GateShape.StockX - place - from), 0, 1);
+        return (near + (across - near) * u - row - pull, c.Y + side);
     }
 
     private void UpdateConvoy(float dt)

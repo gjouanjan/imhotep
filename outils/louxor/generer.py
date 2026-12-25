@@ -10,7 +10,7 @@ import os
 import sys
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("karnak_generer", os.path.join(ICI, "..", "karnak", "generer.py"))
@@ -22,6 +22,9 @@ import porte as V
 
 R, D, H = K.R, K.D, K.H
 A = V.A
+sys.path.insert(1, os.path.join(ICI, "..", "colosses"))
+import bible as B
+LUM = R.L.astype(np.float32)
 ESSAI = "essai" in sys.argv
 SORTIE = "/tmp/lx" if ESSAI else os.path.join(ICI, "..", "..", "game", "assets", "louxor")
 plan = {}
@@ -111,40 +114,78 @@ def pylone():
 
 # ------------------------------------------------------------------ colosses
 
-def granit(g, fond, pas, etat=1.0):
-    """Granit poli, rehaussé de couleurs : coiffe, colliers, pagne. Le reste garde sa pierre."""
-    m, x, y, z, n = g[..., 0].astype(int) - 1, g[..., 1], g[..., 2], g[..., 3], g[..., 4:7]
-    c = fond * (.84 + .2 * R.nappe(x, y, z, 6, 6, 6) + .14 * R.nappe(x, y, z, 1.1, 1.1, 1.1))[..., None]
-    def met(ou, h, f):
-        nonlocal c
-        c = np.where(ou[..., None], H(h) * f + c * (1 - f), c)
-    raies = np.sin(z * 19) > 0
-    met((m == A.NEMES) & raies, '2f6f95', .62); met((m == A.NEMES) & ~raies, 'e3ab35', .66)
-    met(m == A.ROUGE, 'b23a22', .5); met(m == A.BLANC, 'f3e8cf', .62); met(m == A.OR, 'e8b032', .8); met(m == A.BARBE, '2c3d55', .6)
-    met(m == A.PAGNE, 'efe0c0', .42); met(m == A.NOIR, '20140f', .85); met(m == A.PEAU, 'a9603c', .16)
-    q = np.where(np.abs(n[..., 0]) > .7, y, x)
-    so = (m == A.SOCLES) & (z > .2) & (z < .82) & (n[..., 2] < .5) & R.signes(q / .3, z / .3, 5)
-    tr = (m == A.TRONE) & (np.abs(n[..., 0]) > .7) & (z > 1.7) & (z < 4.3) & R.signes(y / .42, z / .42, 3)
-    met(so | tr, 'f0d48e', .55)
-    return K.eclaire(c, g, pas, reflet=.8)
-
-
 def assis():
-    pas, fin = (3.0 if ESSAI else 1.25), 2
-    x0, y0, g = trace(V.assis, [-2.7, 2.7, -3.5, 3.5, 14.6], pas, fin)
-    ecrit("assis", *K.reduit(granit(g, H('9a8a80'), pas / fin), g[..., 0] > 0, g[..., 3], fin, True), x0, y0, pas)
+    """Le roi assis de la bible graphique, en granit noir comme les vrais : douze mètres, quatorze avec la couronne."""
+    pas, k = (3.0 if ESSAI else 1.25), .60
+    lum, a, parts = B.assis()
+    lum = np.where((parts["rouge"] | parts["blanche"]) & (lum > .15), lum + .10, lum)
+    # Un reste de dorure et de couleur sur la pierre polie, sans la cacher.
+    c = B.habille(lum, parts, B.GRANODIORITE, 0)
+    for ou, h, f in (("bandeau", 'd9a441', .55), ("rouge", '8a4436', .30), ("blanche", 'e6dccb', .30)): c = np.where(parts[ou][..., None], c * (1 - f) + H(h) * (.42 + .78 * lum)[..., None] * f, c)
+    pied = B.PIED[0], B.PIED[1] + B.SOMMET
+    c, a = reechantillonne(c, a, k / pas)
+    ecrit("assis", c, a, a, -pied[0] * k, -pied[1] * k, pas)
+
+
+def reechantillonne(c, a, k):
+    """Réduit une image à la bonne échelle sans que le fond déteigne sur les bords."""
+    t = (max(1, round(a.shape[1] * k)), max(1, round(a.shape[0] * k)))
+    petit = lambda q: np.asarray(Image.fromarray(q.astype(np.float32)).resize(t, Image.LANCZOS if k < 1.4 else Image.BICUBIC))
+    q = np.clip(petit(a), 0, 1)
+    return np.stack([petit(c[..., i] * a) for i in range(3)], -1) / np.maximum(q, 1e-2)[..., None], q
 
 
 ANGLES = (0, 12, 25, 40, 55, 72, 90)
 
 
 def debout():
-    pas, fin = (3.0 if ESSAI else 1.5), 2
-    for a in ANGLES:
-        x0, y0, g = trace(V.debout, [-1.4, 11.8 if a < 80 else 1.4, -1.7, 1.7, 10.4 if a > 40 else 9.4], pas, fin, a)
-        # Les couleurs ne viennent qu'une fois la statue debout ; couchée, elle est encore de pierre nue.
-        c = granit(g, H('b5785f'), pas / fin) if a == 90 else K.eclaire(H('b5785f') * (.86 + .24 * R.nappe(g[..., 1], g[..., 2], g[..., 3], 6, 6, 6))[..., None], g, pas / fin, reflet=.8)
-        ecrit(f"debout_{a}", *K.reduit(c, g[..., 0] > 0, g[..., 3], fin, True), x0, y0, pas)
+    """Le roi debout : son image, projetée sur un volume simplifié, suit la statue couchée puis redressée."""
+    pas, fin, K1 = (3.0 if ESSAI else 1.5), 2, 1.62
+    lum, a, (fx, fy) = B.debout()
+    # Autour de la silhouette, on prolonge la pierre : le volume dépasse un peu l'image.
+    i = distance_transform_edt(a < .6, return_distances=False, return_indices=True)
+    plein = np.where(a < .6, .42 * gaussian_filter(lum[i[0], i[1]], 6) + .12, lum)
+    ox, oy = R.ecran(0, .3, .9)
+    vue = np.array([R.VX, R.VY, R.VZ], np.float32)
+    for e in ANGLES:
+        x0, y0, g = trace(V.debout, [-1.4, 10.4 if e < 80 else 1.4, -1.7, 1.7, 8.4], pas, fin, e)
+        m, x, y, z, n = g[..., 0].astype(int) - 1, g[..., 1], g[..., 2], g[..., 3], g[..., 4:7]
+        co, si = math.cos(math.radians(90 - e)), math.sin(math.radians(90 - e))
+        u, w = (x - 1.25) * co - z * si + 1.25, (x - 1.25) * si + z * co
+        nu, nw = n[..., 0] * co - n[..., 2] * si, n[..., 0] * si + n[..., 2] * co
+        # Le côté que l'image ne montre pas est le reflet de l'autre.
+        f = np.where(nu < -.05, -1, 1)
+        U, N = u * f, np.stack([nu * f, n[..., 1], nw], -1)
+        px, py = ((U - y) * 64 - ox) * K1 + fx, ((U + y) * 32 - w * R.PX - oy) * K1 + fy
+        teinte = map_coordinates(plein, [py, px], order=1, mode="nearest")
+        cache = (N @ vue) < .08
+        neuf, vieux = np.clip(n @ LUM, 0, 1), np.clip(N @ LUM, 0, 1)
+        jour = np.clip((.62 + .5 * neuf * (.35 + .65 * g[..., 7])) / (.62 + .5 * vieux), .62, 1.3)
+        l = np.where(cache, .26 + .5 * neuf, teinte * jour)
+        socle = m == A.SOCLES
+        l = np.where(socle, .24 + .48 * neuf * (.5 + .5 * g[..., 7]) + .16 * np.clip(n[..., 2], 0, 1), l)
+        l = l * (1 - .3 * np.clip(g[..., 8], 0, 1))
+        grain = R.nappe(u, y, w, 7, 7, 7) * .10 + R.nappe(u, y, w, 1.6, 1.6, 1.6) * .10 - .10
+        c = K.R.contours(B.pierre(np.clip(l + grain, 0, 1), B.GRANIT), m, x, y, z, n, m >= 0, pas / fin)
+        c, vu, _ = K.reduit(c, m >= 0, z, fin, True)
+        if e == 90:
+            # Debout, l'image elle-même, posée sur son socle.
+            h, l2 = vu.shape
+            Y, X = np.mgrid[0:h, 0:l2].astype(np.float32)
+            px, py = ((X + .5) * pas + x0 - ox) * K1 + fx, ((Y + .5) * pas + y0 - oy) * K1 + fy
+            ia, il = map_coordinates(gaussian_filter(a, .9), [py, px], order=1, cval=0), map_coordinates(gaussian_filter(lum, .9), [py, px], order=1, mode="nearest")
+            q = R.nappe(X * .11, Y * 0, Y * .11, 1, 1, 1) * .12 - .06
+            socl = trace(V.piedestal, [-1.4, 1.4, -1.7, 1.7, 1.0], pas, fin, 0)
+            gs = socl[2]
+            ms, ns = gs[..., 0].astype(int) - 1, gs[..., 4:7]
+            ls = .24 + .48 * np.clip(ns @ LUM, 0, 1) + .16 * np.clip(ns[..., 2], 0, 1) + R.nappe(gs[..., 1], gs[..., 2], gs[..., 3], 7, 7, 7) * .1 - .05
+            cs = K.R.contours(B.pierre(np.clip(ls, 0, 1), B.GRANIT), ms, gs[..., 1], gs[..., 2], gs[..., 3], ns, ms >= 0, pas / fin)
+            cs, vs, _ = K.reduit(cs, ms >= 0, gs[..., 3], fin, True)
+            j, i2 = round((socl[1] - y0) / pas), round((socl[0] - x0) / pas)
+            c, vu = np.zeros_like(c), np.zeros_like(vu)
+            c[j:j + vs.shape[0], i2:i2 + vs.shape[1]], vu[j:j + vs.shape[0], i2:i2 + vs.shape[1]] = cs[:h - j, :l2 - i2], vs[:h - j, :l2 - i2]
+            c, vu = c * (1 - ia[..., None]) + B.pierre(np.clip(il + q, 0, 1), B.GRANIT) * ia[..., None], np.maximum(vu, ia)
+        ecrit(f"debout_{e}", c, vu, z, x0, y0, pas)
 
 
 def sphinx():
