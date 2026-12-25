@@ -133,7 +133,7 @@ public sealed partial class ConstructionSite
             BasinTiles = (shore, QuayTiles.Y0, nileX0 - 1, QuayTiles.Y1);
             Causeway = (BasinWallX - basin.Causeway, EntryY - 3, BasinWallX - 1);
         }
-        DockX = shore + 1.4f;
+        DockX = shore + (def.Basin != null ? 0.9f : 1.4f); // eau calme : le chaland touche le quai
         DockY = EntryY + 0.5f;
 
         // Emplacements de l'entrepôt : les plus proches du pied de rampe d'abord.

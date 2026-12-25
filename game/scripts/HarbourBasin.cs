@@ -32,7 +32,7 @@ public partial class HarbourBasin : Node2D
             int parts = Math.Max(1, Mathf.RoundToInt(length));
             for (int k = 0; k < parts; k++)
             {
-                float a = length * k / parts, z = length * (k + 1) / parts;
+                float a = length * k / parts, z = Math.Min(length, length * (k + 1) / parts + 0.01f); // un rien de recouvrement, pour ne pas voir les joints
                 var part = along ? (x0 + a, y0, x0 + z, y1) : (x0, y0 + a, x1, y0 + z);
                 entities.AddChild(new HarbourBasin
                 {
