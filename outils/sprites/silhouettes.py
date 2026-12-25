@@ -25,7 +25,7 @@ MESURES = {
     "charpentier_lash": (20, 1, 1.03), "charpentier_saw": (20, .95, 1.0), "garde_stand": (19, .95, 1.0),
     "peintre_paint": (17.5, .97, 1.0), "paysan_stand": (17, .97, 1.0), "batelier_stand": (16, 1, 1.0),
     "porteur_eau_walk": (14, .96, .95), "porteur_stand": (13, 1.07, .97), "porteur_load": (14, .97, .96), "porteur_unload": (14, .97, .95),
-    "architecte_plan": (14, .95, .92), "architecte_walk": (14, .95, .92), "architecte_stand": (13, 1.05, .93), "contremaitre_stand": (15, 1.02, .93), "duo_chat": (17, .97, .97),
+    "architecte_plan": (14, .93, .89), "architecte_walk": (14, .93, .88), "architecte_stand": (13, 1.03, .89), "contremaitre_stand": (15, 1.02, .93), "duo_chat": (17, .97, .97),
 }
 
 
