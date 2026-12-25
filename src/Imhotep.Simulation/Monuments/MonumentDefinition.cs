@@ -50,6 +50,8 @@ public sealed class MonumentDefinition
     [JsonPropertyName("effectifs"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CrewDef? Crew { get; set; }
     /// <summary>Distance du monument au Nil, en tuiles.</summary>
     [JsonPropertyName("distance_nil")] public int RiverGap { get; set; } = 14;
+    /// <summary>Bassin de port creusé entre le quai et le fleuve, avec la chaussée qui y descend ; absent : le quai borde le Nil.</summary>
+    [JsonPropertyName("bassin"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BasinDef? Basin { get; set; }
     /// <summary>« sud » quand les bateaux de pierre descendent le Nil jusqu'au chantier, comme de Tourah à Gizeh ; absent : ils viennent du nord, comme de Tourah à Saqqarah et Dahchour.</summary>
     [JsonPropertyName("bateaux_du"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? BoatsFrom { get; set; }
     /// <summary>Constructions voisines ; absentes : les annexes de Djéser.</summary>
@@ -166,6 +168,15 @@ public sealed class MonumentDefinition
         [JsonPropertyName("pierres_par_bateau")] public int StonesPerBoat { get; set; } = 24;
         /// <summary>Blocs qu'un bateau léger apporte chaque mois quand le Nil est bas.</summary>
         [JsonPropertyName("basses_eaux_par_mois")] public int LowWaterStones { get; set; } = 3;
+    }
+
+    /// <summary>Port de Dahchour : un bassin en U aux murs de brique crue, ouvert vers le fleuve, au bout d'une chaussée à ciel ouvert. Longueurs en cases.</summary>
+    public sealed class BasinDef
+    {
+        /// <summary>Eau entre le quai et le fleuve, d'ouest en est.</summary>
+        [JsonPropertyName("longueur")] public int Length { get; set; }
+        /// <summary>Chaussée entre l'enclos du temple bas et le mur ouest du bassin.</summary>
+        [JsonPropertyName("chaussee")] public int Causeway { get; set; }
     }
 
     public sealed class CrewDef
@@ -594,6 +605,7 @@ public sealed class MonumentDefinition
         else if (Smooth && (Base.Width != Base.Depth || Steps.Count != Base.Width / 2 || Steps.Where((s, k) => s.Courses != 2 || s.Setback != (k == 0 ? 0 : 1)).Any()))
             e.Add("« forme » lisse : base carrée, et un recul d'un bloc toutes les deux assises jusqu'à la pointe.");
         if (BoatsFrom is not (null or "nord" or "sud")) e.Add("« bateaux_du » : « nord » ou « sud » attendu.");
+        if (Basin is { } port && (BlockMeters == null || port.Length is < 4 or > 20 || port.Causeway is < 4 or > 30 || RiverGap < port.Length + port.Causeway + 24)) e.Add("« bassin » : à l'échelle réelle seulement, de 4 à 20 cases d'eau, de 4 à 30 cases de chaussée, et la place de passer entre le monument et l'enclos.");
         if (Smooth && Projects != null && Faces == null) e.Add("« forme » lisse : les projets successifs ne sont pas gérés.");
         for (int k = 0; k < Bedrock?.Count; k++)
         {

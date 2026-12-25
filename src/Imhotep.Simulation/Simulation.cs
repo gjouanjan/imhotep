@@ -159,6 +159,7 @@ public sealed partial class Simulation
         Grid.Fill(Site.NileX0, 0, Site.NileX0 + 9, h - 1, Grid.Surface, Terrain.Water);
         var q = Site.QuayTiles;
         Grid.Fill(q.X0, q.Y0, q.X1, q.Y1, Grid.Surface, Terrain.Quay);
+        DigBasin();
         // Carrière à l'ouest.
         Grid.Fill(6, h / 2 - 24, 18, h / 2 + 24, Grid.Surface, Terrain.Quarry);
         // Monument, couloir de rampe, entrepôt et tas de gravats.
@@ -232,6 +233,20 @@ public sealed partial class Simulation
         _flows[Station.Quay] = new FlowField(Grid, Grid.Surface, quay, "quai");
         _flows[Station.RampFoot] = new FlowField(Grid, Grid.Surface, new[] { Site.EntryY * w + Site.EntryX }, "pied de rampe");
         MapSupply();
+    }
+
+    /// <summary>Port de Dahchour : l'eau du bassin et, tout autour sauf vers le fleuve, des murs qu'on ne franchit que par la porte.</summary>
+    private void DigBasin()
+    {
+        if (Site.BasinTiles is not { } b || Site.Causeway is not { } c || Site.LowerEnclosure is not { } e) return;
+        int wall = Site.BasinWallX;
+        Grid.Fill(b.X0, b.Y0, b.X1, b.Y1, Grid.Surface, Terrain.Water);
+        Grid.Fill(wall, b.Y0 - 1, b.X1, b.Y0 - 1, Grid.Surface, Terrain.Building);
+        Grid.Fill(wall, b.Y1 + 1, b.X1, b.Y1 + 1, Grid.Surface, Terrain.Building);
+        Grid.Fill(wall, b.Y0, wall, b.Y1, Grid.Surface, Terrain.Building);
+        Grid.Fill(wall, Site.BasinGate.First, wall, Site.BasinGate.Last, Grid.Surface, Terrain.Sand);
+        Grid.Fill(c.X0, c.Y, c.X1, c.Y, Grid.Surface, Terrain.Building);
+        Grid.Fill(e.X0, e.Y0, e.X1, e.Y1, Grid.Surface, Terrain.Building);
     }
 
     /// <summary>Piste de traverses : front de carrière → entrepôt → pied de rampe, gravats et quai.</summary>
