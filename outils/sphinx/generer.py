@@ -2,13 +2,15 @@
 
 La couleur dans RVB, l'altitude dans la transparence (0 = rien, sinon 1 + 6 par mètre), comme pour Abou Simbel, dont ce script reprend le
 lancer de rayons (outils/abou_simbel/rendu.py). Dans « peint », la tête porte 128 de plus : le jeu sait ainsi laisser le corps nu.
-Il faut numpy, numba et Pillow. « essai » : des images quatre fois plus petites dans /tmp/sx, pour juger des formes.
+Il faut numpy, numba, scipy, Pillow, et le dépôt privé imhotep-images à côté de celui-ci pour la tête (bible.py). « essai » : des images quatre fois plus petites dans /tmp/sx, pour juger des formes.
 """
 import json
 import os
 import sys
 import numpy as np
 from PIL import Image
+from scipy.ndimage import distance_transform_edt, gaussian_filter
+import bible as B
 import statue as S
 import rendu as R
 
@@ -77,14 +79,26 @@ def couleur(g, etat, peint, pas, habille=False):
         met((m == S.NEMES) & raie, '2f6f95', .72); met((m == S.NEMES) & ~raie, 'e6b23f', .74)
         met(m == S.OR, 'e8b032', .82); met(m == S.BARBE, '2c4a66', .75)
         if not habille:
-            met(corps, 'ab5730', .62)
-        # Le large collier du roi, à cheval sur les épaules : supposé, d'après les rendus de référence.
-        r = np.sqrt((x - 10.5) ** 2 + y ** 2 + (z - 12.6) ** 2)
-        collier = corps & (x > 3) & (r < 8.0)
-        met(collier, 'e6b23f', .8)
-        met(collier & (np.mod(r, 1.0) < .5) & (r < 7.5), '2f7f8c', .8)
+            met(corps, '9a4c31', .74)
+        # Le collier large et le pectoral, comme sur les rendus de la bible : rangs de perles entre deux filets d'or, bord en gouttes.
+        r = np.sqrt((x - 10.5) ** 2 + y ** 2 + (z - 12.6) ** 2) - 3.9
+        tour = np.arctan2(y, x - 10.5) * 7
+        perle = np.mod(tour * 2.6, 1.0)
+        autour = corps & (x > 4.5) & (r < 3.55) & (z > 6)
+        met(autour, 'e3aa3a', .95)
+        for de, a_, teinte in ((.0, .55, '2f7f95'), (.75, 1.25, 'b5402c'), (1.45, 1.95, '2f7f95'), (2.15, 2.6, '3f9a86')):
+            met(autour & (r > de) & (r < a_) & (perle > .16), teinte, .95)
+        met(autour & (r > 2.8) & (r < 3.3) & (np.abs(np.mod(tour * 1.7, 1.0) - .5) > .5 * (r - 2.75) / .6), '9a3423', .9)
+        trait |= corps & (x > 4.5) & (z > 6) & (np.abs(r - 3.58) < .07)
+        pend = corps & (x > 10) & (np.abs(y) < .95) & (r > 3.4) & (r < 6.0)
+        met(pend, 'e8b440', .95)
+        dans_ = pend & (np.abs(y) < .68) & (r > 3.75) & (r < 5.7)
+        met(dans_, '2f7f95', .95)
+        met(dans_ & (np.hypot(y / .42, (r - 4.35) / .42) < 1), 'c8432b', .95)
+        met(dans_ & (r > 4.95) & (np.abs(y) < .5) & (np.mod(r * 2.4, 1) < .55), 'e8b440', .95)
+        trait |= corps & (x > 10) & (r > 3.4) & (r < 6.06) & (np.abs(y) < 1.02) & ~pend
     c = np.where((m == S.NOIR)[..., None] & peint, H('20140f'), c)
-    c = np.where((m == S.FAILLE)[..., None] & (not habille), c * .5, c)
+    c = np.where((m == S.FAILLE)[..., None] & (not habille), c * .72, c)
     c = np.where(trait[..., None], c * .74, c)
     # Sol : sable tassé et poussière de taille
     c = np.where(sol[..., None], H('e3c594') * (.86 + .10 * large + .06 * grain + .04 * R.nappe(x, y, z, .5, .5, .5))[..., None], c)
@@ -100,8 +114,14 @@ def couleur(g, etat, peint, pas, habille=False):
     lum = di[..., None] * np.array([1.0, .95, .85]) * .86 + (ciel * creux)[..., None] * np.array([.50, .47, .52]) + creux[..., None] * np.array([.27, .21, .17])
     # Le sable renvoie le jour vers les faces tournées à l'est : le visage ne reste pas dans le noir.
     lum = lum + (taille * np.clip(n[..., 0], 0, 1) * creux)[..., None] * np.array([.42, .35, .27])
+    # Le corps, comme la tête, se lit en aplats : quatre tons francs qui suivent le muscle, et non un dégradé.
+    l = np.clip((lum @ np.array([.35, .5, .15], np.float32) - .30) / 1.0, 0, 1) + .035 * (grain - .5) + .05 * (large - .5)
+    marche = .34 + .22 * R.lisse(.10, .15, l) + .22 * R.lisse(.30, .36, l) + .20 * R.lisse(.56, .62, l) + .14 * R.lisse(.78, .84, l)
+    chaud = np.array([1.0, .97, .92]) * marche[..., None] + np.array([.05, .02, .0])
+    lum = np.where(np.isin(m, (S.CORPS, S.FAILLE))[..., None], lum * .25 + chaud * 1.12 * .75, lum)
     c = c * lum
     d = R.contours(c, m, x, y, z, n, vu, pas)
+    d = np.where(np.isin(m, (S.CORPS, S.FAILLE))[..., None], R.contours(d, m, x, y, z, n, vu, pas), d)      # trait plus franc sur la statue
     c = np.where((roc | sol)[..., None], c * .65 + .35 * d, d)
     return np.clip(c, 0, 1), vu, m
 
@@ -114,7 +134,25 @@ def rend(nom, boite, pas, etat, taille, peint=False, dans=None, fin=1, habille=F
         VUS[nom_g] = TRACE(x0, y0, w * fin, h * fin, pas / fin, etat, boite, -0.05)
     g = VUS[nom_g]
     c, vu, m = couleur(g, taille, peint, pas / fin, habille)
-    a = np.where(vu, np.clip(1 + g[..., 3] * 6, 1, 127), 0)
+    haut = g[..., 3]
+    if etat in (2, 3, 4):
+        # La tête vient du rendu de la bible ; son altitude, du volume sculpté qu'elle recouvre.
+        if (nom_t := nom_g + ("tete",)) not in VUS:
+            VUS[nom_t] = TETES(x0, y0, w * fin, h * fin, pas / fin, etat, boite, -0.05)
+        t = VUS[nom_t]
+        sienne = np.isin(t[..., 0].astype(int) - 1, (S.PEAU, S.NEMES, S.OR, S.BARBE, S.NOIR, S.MACON, S.PIERRE)) & (t[..., 3] > 9.5)
+        q, f = B.pose(x0, y0, w * fin, h * fin, pas / fin, peint, etat == 3)
+        if sienne.any() and f.max() > 0:
+            # Son ombre douce sur le poitrail
+            pose = np.roll(gaussian_filter(f, 22 / pas * fin), (int(26 / pas * fin), int(14 / pas * fin)), (0, 1))
+            c = c * (1 - .42 * pose * np.isin(m, (S.CORPS, S.FAILLE)))[..., None]
+            n = distance_transform_edt(~sienne, return_distances=False, return_indices=True)
+            c = c * (1 - f[..., None]) + q * f[..., None]
+            la = f > .5
+            haut = np.where(la, t[..., 3][n[0], n[1]], haut)
+            vu = vu | la
+            m = np.where(la, S.NEMES, m)
+    a = np.where(vu, np.clip(1 + haut * 6, 1, 127), 0)
     if tete:
         a += np.where(vu & ~np.isin(m, (S.CORPS, S.FAILLE, S.ROCHE, S.SOL)), 128, 0)
     if fin > 1:
@@ -128,6 +166,11 @@ def rend(nom, boite, pas, etat, taille, peint=False, dans=None, fin=1, habille=F
         im.save(os.path.join(SORTIE, nom + ".webp"), quality=88, alpha_quality=100, method=4)
     plan[nom] = [round(x0, 1), round(y0, 1), w, h, pas]
     print(nom, w, h, flush=True)
+
+
+def traceurs():
+    """La scène sans la tête, éclairée comme si la tête y était ; puis la scène entière."""
+    return R.fabrique(S.sans_tete, S.monde), R.fabrique(S.monde)
 
 
 VUS = {}
@@ -149,7 +192,7 @@ IMAGES = {
 
 if __name__ == "__main__":
     ESSAI = "essai" in sys.argv
-    TRACE = R.fabrique(S.monde)
+    TRACE, TETES = traceurs()
     os.makedirs(SORTIE, exist_ok=True)
     chemin = os.path.join(SORTIE, "plan.json")
     if os.path.exists(chemin):
