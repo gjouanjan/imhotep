@@ -240,17 +240,18 @@ def corps(x, y, z, brise):
     demi = 4.9 + 1.2 * math.exp(-((x + 25.0) / 8.0) ** 2) + 1.7 * math.exp(-((x - 8.0) / 9.0) ** 2)
     qx = max(-31.0 - x, x - 13.0)
     q = ((a / demi) ** 2.8 + (max(0.0, z - 4.0) / (haut - 4.0)) ** 2.8) ** (1 / 2.8) - 1.0
-    d = -smin(-q * 4.6, -(qx + 1.2), 4.0)                                                  # la croupe tombe en s'arrondissant
-    d = smin(d, boite(x, y, z, -28.6, 0, 3.3, 7.0, 6.8, 5.0, 3.6), 1.6)                       # croupe
+    d = -smin(-q * 4.6, -(qx + 1.6), 5.5)                                                  # la croupe tombe en s'arrondissant
+    d = smin(d, boite(x, y, z, -28.6, 0, 3.3, 6.6, 6.6, 5.0, 4.4), 1.8)                       # croupe
     e = boite(x, y, z, 10.0, 0, 5.0, 7.2, 6.4, 4.8, 3.0)                                    # poitrail droit, qui monte vers le cou
     e = smin(e, oeuf(x, y, z, 8.4, 0, 8.8, 5.4, 5.4, 3.0), 1.8)
     d = smin(d, e, 1.8)
     d = smin(d, oeuf(x, y, z, 12.6, 0, 4.2, 5.8, 5.8, 4.4), 1.6)                             # le poitrail avance vers le bas
     # Côtes et creux du flanc
     if -14 < x < 8 and 3 < z < 9:
-        d += 0.10 * math.cos(x * 1.9) * min(1.0, max(0.0, 1 - abs(z - 6) / 3))
+        d += 0.13 * math.cos(x * 2.3 + z * .35) * min(1.0, max(0.0, 1 - abs(z - 6) / 3))
     # Hanches et pattes arrière
-    h = oeuf(x, a, z, -23.5, 6.0, 3.0, 8.4, 3.4, 4.5)
+    h = oeuf(x, a, z, -24.6, 5.6, 4.3, 7.6, 3.3, 5.6)                                     # la cuisse, ronde et bien détachée du dos
+    h = smin(h, oeuf(x, a, z, -20.0, 6.6, 2.6, 5.6, 2.9, 3.4), 0.9)
     h = smin(h, os_(x, a, z, -14.0, 7.4, 3.2, -19.0, 7.6, 1.8, 2.2, 1.7), 1.2)
     h = smin(h, boite(x, a, z, -12.5, 7.7, 1.45, 8.5, 1.65, 1.45, 0.9), 0.9)
     f = boite(x, a, z, -5.6, 7.7, 1.7, 2.6, 1.95, 1.7, 1.1)
@@ -260,18 +261,19 @@ def corps(x, y, z, brise):
     if brise and y > 0:
         c = x + 13.6 + 0.35 * (z - 6) + 0.8 * bruit(y * 0.8, z * 0.8, 1.0)
         h = max(h, -max(boite(x, y, z, -16.5, 9.0, 7.6, 6.5, 4.3, 5.6, 0.3) + 0.9 * (bruit(x * 0.7, y * 0.7, z * 0.7) - 0.5), -99.0))
-    d = smin(d, h, 0.9)
+    d = smin(d, h, 0.35)
     if brise:
         d = max(d, -(boite(x, y, z, -16.0, 7.6, 8.8, 5.6, 3.4, 4.6, 0.3) + 0.9 * (bruit(x * 0.7, y * 0.7, z * 0.7) - 0.5)))
     # Épaules et pattes avant : quinze mètres devant le poitrail
-    e = oeuf(x, a, z, 8.6, 5.3, 5.8, 6.2, 3.3, 5.6)
+    e = oeuf(x, a, z, 7.6, 5.2, 6.2, 4.7, 3.1, 5.2)
+    e = smin(e, oeuf(x, a, z, 10.6, 5.6, 4.0, 5.0, 3.0, 3.4), 1.0)
     e = smin(e, os_(x, a, z, 6.5, 6.4, 2.7, 15.0, 6.2, 2.8, 2.9, 2.8), 1.4)
     p = boite(x, a, z, 22.5, 6.0, 2.25, 12.0, 2.55, 2.25, 1.5)
     p = smin(p, boite(x, a, z, 32.2, 6.0, 2.55, 4.1, 3.05, 2.55, 1.7), 1.6)
     if x > 32.0:                                                                            # quatre doigts
         p += 0.36 * max(0.0, math.cos((a - 6.0) * 2 * math.pi / 1.53 + math.pi)) * min(1.0, (x - 32.0) / 2.5) - 0.05
     e = smin(e, p, 1.2)
-    d = smin(d, e, 0.8)
+    d = smin(d, e, 0.4)
     m = CORPS
     # Queue enroulée sur la cuisse du sud
     q, ax, ay, az = 99.0, -35.0, 0.5, 2.6
@@ -287,9 +289,9 @@ def corps(x, y, z, brise):
     d = max(d, -z)
     # La grande faille à la taille, plus large en haut
     if abs(x + 13.0) < 4 and not brise:
-        c = abs(x + 13.0 + 0.16 * (z - 6) + 0.7 * (bruit(z * 0.5, y * 0.4, 2.0) - 0.5)) - (0.02 + 0.03 * max(0.0, z - 2.0))
+        c = abs(x + 13.0 + 0.16 * (z - 6) + 0.7 * (bruit(z * 0.5, y * 0.4, 2.0) - 0.5)) - (0.02 + 0.015 * max(0.0, z - 2.0))
         if c < 0.35:
-            d = max(d, -max(c, d - 99.0 if False else -(0.7 + d)))
+            d = max(d, -max(c, d - 99.0 if False else -(0.35 + d)))
             if c < 0.05:
                 m = FAILLE
     if brise:
@@ -317,7 +319,7 @@ def masse(x, y, z):
 
 
 @njit(**F)
-def monde(x, y, z, etat):
+def decor(x, y, z, etat, avec_tete):
     """etat : 0 roche en place, 1 dégrossi, 2 sculpté, 3 sculpté avec la barbe, 4 sculpté, hanche brisée,
     5 le fossé seul, sans la statue. Rend (distance, matière)."""
     d, m = (z - butte(x, y)) * 0.42, ROCHE
@@ -338,9 +340,23 @@ def monde(x, y, z, etat):
             a, am = masse(x, y, z), PIERRE
         else:
             a, am = corps(x, y, z, etat == 4)
-            b, bm = tete(x, y, z, etat == 3)
+            if avec_tete:
+                b, bm = tete(x, y, z, etat == 3)
+            else:                                                  # le moignon du cou, sous l'image de la tête
+                b, bm = max(os_(x, abs(y), z, 11.6, 0, 12.0, 11.2, 0, 10.6, 2.3, 3.1), z - 12.4), CORPS
             if b < a:
                 a, am = b, bm
         if a < d:
             d, m = a, am
     return d * 0.8, m
+
+
+@njit(**F)
+def monde(x, y, z, etat):
+    return decor(x, y, z, etat, True)
+
+
+@njit(**F)
+def sans_tete(x, y, z, etat):
+    """La même scène, sans la tête : elle vient d'une image (bible.py), et le volume ne sert plus qu'à son ombre et à ses altitudes."""
+    return decor(x, y, z, etat, False)
