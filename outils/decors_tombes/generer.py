@@ -218,7 +218,7 @@ def dieux(m, x, l, sa, qui=("osiris", "hathor", "anubis", "isis", "re", "thot"))
         if k: m.rect(x + k * p - .012, m.bas, x + k * p + .012, m.haut, NOIR)
 
 
-HABITANTS = ("A53", "A40", "C2a", "C6", "A53", "C10", "C3", "A53", "C1", "C18", "C11", "I12", "A53", "C9", "E15", "C2a", "L1", "C4", "G7", "A53", "C6", "I14")
+HABITANTS = ("A53", "A40", "C2", "C6", "A53", "C10", "C3", "A53", "C1", "C18", "C11", "I12", "A53", "C9", "E15", "C2", "L1", "C4", "G7", "A53", "C6", "I14")
 
 
 def rang(m, x, l, z, h, sa, d, habitants=HABITANTS, noms=True):
@@ -255,7 +255,7 @@ def barque_de_re(m, x, l, z, h, sa):
     p = z + h * .205
     if encre:
         m.glyphe("C4", x + l * .5, p, h * .46, NOIR)
-        for u, g in ((.18, "C2a"), (.26, "A53"), (.33, "C10"), (.67, "C6"), (.75, "A53"), (.83, "G5")): m.glyphe(g, x + l * u, p + h * .06, h * .36, ROUGE if g == "C2a" else NOIR, large=l * .08)
+        for u, g in ((.18, "C2"), (.26, "A53"), (.33, "C10"), (.67, "C6"), (.75, "A53"), (.83, "G5")): m.glyphe(g, x + l * u, p + h * .06, h * .36, ROUGE if g == "C2" else NOIR, large=l * .08)
     else:
         m.figure("re", x + l * .5, p, h * .55, -1, l * .19)
         for u, g in ((.19, "horus"), (.27, "thot"), (.345, "anubis"), (.655, "isis_ailee"), (.735, "horus"), (.81, "thot")): m.figure(g, x + l * u, p + h * .04, h * .46, -1, l * .1)
@@ -292,7 +292,7 @@ def porte(m, x, z, h, sa):
     """Une porte de la nuit et le serpent dressé qui la garde."""
     m.rect(x + .03, z + .02, x + h * .5, z + h * .92, NOIR); m.rect(x + .045, z + .02, x + h * .5 - .015, z + h * .905, OR)
     m.rect(x + .09, z + .02, x + h * .5 - .06, z + h * .78, ROUGE); m.rect(x + .105, z + .02, x + h * .5 - .075, z + h * .765, m.fond)
-    m.glyphe("I10", x + h * .265, z + .04, h * .62, VERT if m.style != "papyrus" else NOIR)
+    m.glyphe("I10", x + h * .265, z + .04, h * .62, VERT if m.style != "papyrus" else NOIR, large=h * .3)
 
 
 def cavernes(m, x, l, z, h, sa, d):
@@ -373,7 +373,7 @@ def vache(m, x, l, sa):
     if l < 1.8: return corps(m, x, l, sa, "N14-R8")
     w = min(l, H0 * 1.25); h = w * .62
     z = m.bas + .04
-    m.glyphe("E4" if H.existe("E4") else "E1", x + w / 2, z, h * 1.05, "d9b25a", large=w * .96)
+    m.glyphe("E1", x + w / 2, z, h * 1.05, "d9b25a", large=w * .96)
     for k in range(9): m.pose(etoile(round(.10 * E)), x + w * (.26 + .055 * k), z + h * .60)
     for u in (.36, .5, .64): m.glyphe("C11", x + w * u, z + .02, h * .40, VERT)
     if H0 - h > .5: m.texte(sa.lettre(("re",)), x + .02, z + h * 1.1 + .06, w - .04, H0 - h * 1.1 - .14, .125)
@@ -413,10 +413,10 @@ def babouins(m, x, l, sa):
         for k in range(n):
             a, z = x + k * c, m.bas + r * h
             m.rect(a, z + h - .014, a + c, z + h, NOIR); m.rect(a, z, a + .014, z + h, NOIR)
-            m.glyphe("E36" if H.existe("E36") else "E35", a + c / 2, z + .04, h * .72, "8d9c9a", large=c * .8)
+            m.glyphe("E36", a + c / 2, z + .04, h * .72, "8d9c9a", large=c * .8)
     m.rect(x + l - .014, m.bas, x + l, m.bas + 2 * h, NOIR)
     z = m.bas + 2 * h + .02
-    m.glyphe("P3a" if H.existe("P3a") else "P3", x + l / 2, z + .02, H0 * .20, OR, large=l * .9); m.glyphe("L1", x + l / 2, z + H0 * .09, H0 * .13, BLEU)
+    m.glyphe("P3", x + l / 2, z + .02, H0 * .20, OR, large=l * .9); m.glyphe("L1", x + l / 2, z + H0 * .09, H0 * .13, BLEU)
     m.texte([T.AMDOUAT] + sa.titres, x + .03, z + H0 * .22, l - .06, m.haut - z - H0 * .22 - .02, .14)
 
 
@@ -510,7 +510,7 @@ def remplit(m, x, l, sa, tombe, cote, premier):
     if dit("livre des morts"): return pesee(m, x, l, sa) if l > 3.6 else dieux(m, x, l, sa)
     if dit("chapitres"): return pesee(m, x, l, sa)
     if dit("vache") and not dit("portes"): return vache(m, x, l, sa)
-    if dit("cavernes", "de la terre"): return registres(m, x, l, sa, "Q3:X1-V28" if False else T.AMDOUAT, "cavernes")
+    if dit("cavernes", "de la terre"): return registres(m, x, l, sa, T.AMDOUAT, "cavernes")
     if dit("portes"): return registres(m, x, l, sa, "S29-D58-Aa1:X1-O32", "portes")
     if dit("amdouat", "barque solaire"): return registres(m, x, l, sa, T.AMDOUAT, "amdouat")
     if dit("devant osiris"): return dieux(m, x, l, sa, ("osiris",))
