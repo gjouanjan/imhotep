@@ -16,6 +16,8 @@ public partial class HarbourBasin : Node2D
     /// <summary>Tronçon de mur, en cases, sur un plan aligné sur la grille.</summary>
     private float _x0, _y0, _x1, _y1, _high, _door = float.NaN;
     private uint _seed;
+    /// <summary>Dernier tronçon du mur : le seul dont on voie le bout.</summary>
+    private bool _last;
 
     public static void Add(Simulation.Simulation sim, Node2D entities)
     {
@@ -34,7 +36,7 @@ public partial class HarbourBasin : Node2D
                 var part = along ? (x0 + a, y0, x0 + z, y1) : (x0, y0 + a, x1, y0 + z);
                 entities.AddChild(new HarbourBasin
                 {
-                    _x0 = part.Item1, _y0 = part.Item2, _x1 = part.Item3, _y1 = part.Item4, _high = high, _seed = (uint)entities.GetChildCount(), UseParentMaterial = true,
+                    _x0 = part.Item1, _y0 = part.Item2, _x1 = part.Item3, _y1 = part.Item4, _high = high, _last = k == parts - 1, _seed = (uint)entities.GetChildCount(), UseParentMaterial = true,
                     _door = !along && high == WallHigh && part.Item2 <= axis && part.Item4 > axis ? axis : float.NaN,
                     Position = Iso.ToScreen((part.Item1 + part.Item3) / 2, (part.Item2 + part.Item4) / 2),
                 });
@@ -73,12 +75,12 @@ public partial class HarbourBasin : Node2D
     public override void _Draw()
     {
         // Brique crue de limon : une face au soleil, une face à l'ombre, un dessus clair d'enduit.
-        Face(new(_x0, _y1), new(_x1, _y1), new Color("bd9767"), 11);
-        Face(new(_x1, _y1), new(_x1, _y0), new Color("8a6644"), 23);
+        bool along = _x1 - _x0 > _y1 - _y0;
+        if (along || _last) Face(new(_x0, _y1), new(_x1, _y1), new Color("bd9767"), 11);
+        if (!along || _last) Face(new(_x1, _y1), new(_x1, _y0), new Color("8a6644"), 23);
         var top = new[] { At(_x0, _y0, _high), At(_x1, _y0, _high), At(_x1, _y1, _high), At(_x0, _y1, _high) };
         DrawColoredPolygon(top, new Color("dcbd8b").Darkened(Chance(5) * 0.05f));
         var edge = new Color("5d4029", 0.55f);
-        bool along = _x1 - _x0 > _y1 - _y0;
         if (along) { DrawLine(top[3], top[2], edge, 1.2f); DrawLine(top[0], top[1], edge, 1f); DrawLine(At(_x0, _y1, 0), At(_x1, _y1, 0), edge, 1.4f); }
         else { DrawLine(top[1], top[2], edge, 1.2f); DrawLine(top[0], top[3], edge, 1f); DrawLine(At(_x1, _y0, 0), At(_x1, _y1, 0), edge, 1.4f); }
         if (float.IsNaN(_door)) return;

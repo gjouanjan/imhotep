@@ -130,9 +130,9 @@ public sealed partial class Simulation
                 {
                     // Une seule porte dans le mur du bassin : on sort par sa moitié sud, on entre par sa moitié nord.
                     To(q.X0 + 1.2f, q.Y1 + 0.2f);
-                    To(q.X0 + 1.2f, Site.BasinGate.Last + 0.45f);
-                    To(q.X0 - 1.6f, Site.BasinGate.Last + 0.45f);
-                    To(q.X0 - 1.6f, roadWest);
+                    To(q.X0 + 1.2f, Site.BasinGate.Last + 0.2f);
+                    To(q.X0 - 1.7f, Site.BasinGate.Last + 0.2f);
+                    To(q.X0 - 1.7f, roadWest);
                 }
                 else
                 {
@@ -207,9 +207,9 @@ public sealed partial class Simulation
                 To(EastGate + 2f, roadEast);
                 if (Site.BasinTiles != null)
                 {
-                    To(q.X0 - 2.55f, roadEast);
-                    To(q.X0 - 2.55f, Site.BasinGate.First + 0.6f);
-                    To(q.X0 + 1.2f, Site.BasinGate.First + 0.6f);
+                    To(q.X0 - 2.65f, roadEast);
+                    To(q.X0 - 2.65f, Site.BasinGate.First + 0.45f);
+                    To(q.X0 + 1.2f, Site.BasinGate.First + 0.45f);
                     To(q.X0 + 1.2f, q.Y0 + 0.2f);
                 }
                 else

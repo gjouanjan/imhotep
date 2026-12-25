@@ -368,7 +368,7 @@ public partial class Scenery
                 if (row == 0 && k > 3 || row == 1 && k > 3) continue; // la maison du gardien
                 Still((row + k) % 3 == 0 ? $"acacia_f0{1 + k % 3}" : $"palm_{((row * 5 + k) % 2 == 0 ? "small" : "medium")}_f0{1 + (row + k) % 3}", x, y, (row + k) % 2 == 0, 0.8f);
             }
-        Still("house_lvl3_2x2_idle1", e.X0 + 4.7f, axis - 1.5f);
+        Still("house_lvl2_2x2_idle1", e.X0 + 4.7f, axis - 1.5f);
         Walker("porteur_eau_walk", "porteur_eau_pour", 1f, 3f, -1, (e.X0 + 1.1f, axis - 0.5f), (e.X0 + 4.6f, axis - 0.5f));
         Walker("pretre_stand", "pretre_stand", 0f, 0f, 0, (e.X1 + 0.3f, axis - 0.35f));
         for (int k = 0; k < 3; k++) Walker("porteur_carry", "porteur_stand", 0.8f, 2f, -1, (c.X0 + 0.2f + k * 1.4f, axis), (c.X1 - 0.2f - k * 0.8f, axis));
