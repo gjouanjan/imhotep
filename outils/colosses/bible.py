@@ -10,7 +10,7 @@ import sys
 import numpy as np
 from numba import njit
 from PIL import Image, ImageDraw
-from scipy.ndimage import binary_dilation, binary_erosion, binary_fill_holes, gaussian_filter, label
+from scipy.ndimage import binary_dilation, binary_erosion, binary_fill_holes, distance_transform_edt, gaussian_filter, label
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(1, os.path.join(ICI, "..", "abou_simbel"))
@@ -207,24 +207,36 @@ def habille(lum, parts, tons, peint=0.0):
     return c
 
 
-def debout():
-    """Le roi debout de la planche, sans les hommes qui le polissent ni son socle : clarté, transparence, milieu des pieds au sol."""
-    im = np.asarray(Image.open(os.path.join(SOURCE, "bible/planche_chantiers_statues_sphinx_obelisque.jpeg")).convert("RGB"), np.float32) / 255
-    x0, y0, x1, y1 = 390, 1020, 520, 1372
-    c = im[y0:y1, x0:x1].copy()
-    P = lambda *p: masque((x1 - x0, y1 - y0), *[[(x - x0, y - y0) for x, y in q] for q in p])
-    corps = P([(454, 1030), (480, 1040), (484, 1048), (498, 1092), (490, 1099), (500, 1108), (505, 1120), (504, 1322), (500, 1326), (476, 1326), (471, 1342), (456, 1355), (440, 1359), (425, 1352), (427, 1345), (418, 1345), (402, 1340), (401, 1334), (423, 1318), (426, 1310), (423, 1270), (423, 1245), (415, 1240), (414, 1222), (405, 1220), (400, 1208), (406, 1150), (408, 1120), (409, 1105), (419, 1094), (413, 1081), (428, 1044), (440, 1034)])
-    # Les mains des polisseurs : on recopie le bras juste au-dessous.
-    for (a0, b0, a1, b1), dy in (((480, 1126, 508, 1152), 28), ((398, 1140, 414, 1162), 24)):
-        c[b0 - y0:b1 - y0, a0 - x0:a1 - x0] = im[b0 + dy:b1 + dy, a0:a1]
-    c[1298 - y0:1326 - y0, 482 - x0:506 - x0] = im[1262:1290, 482:506]      # un crâne de sculpteur, devant le pilier
-    lum = np.clip((clarte(c) - .10) / .78, 0, 1)
-    grand = lambda q, k: np.asarray(Image.fromarray(q.astype(np.float32)).resize((q.shape[1] * 3, q.shape[0] * 3), k))
-    lum, a = np.clip(grand(lum, Image.LANCZOS), 0, 1), gaussian_filter(grand(corps, Image.BILINEAR), 1.5)
-    a = np.clip((a - .35) / .3, 0, 1)
-    bord = binary_dilation(a < .5, iterations=3)
-    lum = np.where(bord, lum * .45, lum)
-    return lum, a, ((447 - x0) * 3, (1336 - y0) * 3)
+def statue(nom, k, rose=False):
+    """Une statue des planches de Guillaume (N08, N09), agrandie k fois sans escaliers ni liseré magenta : couleur (ou clarté si « rose »), transparence."""
+    im = np.asarray(Image.open(os.path.join(SOURCE, "decoupes/statues", nom + ".png")).convert("RGBA"), np.float32) / 255
+    a = im[..., 3] > .5
+    # Le bord garde un peu du fond : on y remet la couleur de l'intérieur, assombrie comme le trait du dessin.
+    i = distance_transform_edt(~binary_erosion(a, iterations=2), return_distances=False, return_indices=True)
+    c = np.where((a & binary_erosion(a, iterations=1))[..., None], im[..., :3], im[..., :3][i[0], i[1]] * .55)
+    # La pierre des planches est toujours plus jaune que mauve, sauf là où le fond a déteint.
+    i = distance_transform_edt((c[..., 2] > c[..., 1] - .01) | ~a, return_distances=False, return_indices=True) if not rose else i
+    c = c[i[0], i[1]] if not rose else c
+    t = (round(a.shape[1] * k), round(a.shape[0] * k))
+    grand = lambda q, m: np.asarray(Image.fromarray(q.astype(np.float32)).resize(t, m))
+    c = np.stack([grand(c[..., n], Image.BICUBIC) for n in range(3)], -1)
+    flou = gaussian_filter(c, (k * .7, k * .7, 0))
+    c = np.clip(c + .8 * (c - flou), 0, 1)                      # le trait reste net malgré l'agrandissement
+    a = np.clip((gaussian_filter(grand(a, Image.BICUBIC), k * .45) - .38) / .24, 0, 1)
+    return (np.clip((clarte(c) - .20) / .74, 0, 1) if rose else c), a
+
+
+ROI = (71, 262)             # entre les pieds du roi en marche, sur la planche
+
+
+def debout(socle=False):
+    """Le roi en marche, tourné vers la gauche : clarté, transparence, milieu des pieds au sol. Trois fois la taille de la planche."""
+    lum, a = statue("roi_marchant_g", 3, True)
+    if not socle:
+        h, w = a.shape
+        pieds = masque((w, h), [(0, 0), (w, 0), (w, 700), (300, 720), (262, 757), (222, 757), (212, 742), (206, 790), (190, 826), (118, 830), (110, 800), (150, 745), (168, 700), (168, 600), (0, 600)])
+        a = a * pieds
+    return lum, a, (ROI[0] * 3, ROI[1] * 3)
 
 
 if __name__ == "__main__":
