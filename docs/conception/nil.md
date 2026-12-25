@@ -7,7 +7,7 @@ Relecture du 24 décembre 2026 : rive, côté de l'écran, distance, sens du cou
 | Monuments | Vraie rive | Le Nil est | Dans le jeu |
 |---|---|---|---|
 | Djéser | ouest | à l'est | à l'est, à 800 m |
-| Rhomboïdale, pyramide rouge | ouest | à l'est | à l'est, à 850 et 910 m |
+| Rhomboïdale, pyramide rouge | ouest | à l'est | à l'est, à 930 m (850 m au fond du bassin) et 910 m |
 | Khéops, Khéphren, Mykérinos | ouest | à l'est | à l'est, à 360, 700 et 990 m |
 | Sphinx | ouest | à l'est, devant les temples | à l'est, à 142 m du milieu de la statue |
 | Abou Simbel | ouest | à l'est, devant la façade | devant la façade, à 50 m |
@@ -27,7 +27,7 @@ Mesurées de la face est de la pyramide jusqu'au bord de la vallée, sur le reli
 | Pyramide | Bord de la vallée aujourd'hui | Avant, dans le jeu | Maintenant |
 |---|---|---|---|
 | Djéser | environ 800 m | 140 m | 800 m |
-| Rhomboïdale | environ 1 600 m | 240 m | 850 m |
+| Rhomboïdale | environ 1 600 m | 240 m | 850 m au fond du bassin, 930 m au fleuve |
 | Pyramide rouge | environ 2 000 m | 240 m | 910 m |
 | Khéops | environ 500 m | 210 m | 360 m |
 | Khéphren | environ 800 m | 500 m | 700 m |
@@ -53,9 +53,26 @@ Un chantier complet par ligne, bien conduit, avec le fleuve à sa nouvelle place
 
 Une partie commencée avant ce changement garde le fleuve là où il était ; les quartiers qui tomberaient dans l'eau ne sont pas dessinés.
 
+## Le port de Dahchour
+
+À la rhomboïdale, le quai est au fond d'un bassin (`bassin` dans le JSON, `HarbourBasin.cs` pour le dessin). La pyramide rouge garde son quai au bord du fleuve : aucun port n'y est fouillé.
+
+| Élément | Certitude | D'après |
+|---|---|---|
+| Bassin en U de 145 m sur 95, murs de brique crue hauts de près de 3 m, ouvert à l'est | attesté | [N. Alexanian et al., DAI, e-Forschungsberichte](https://publications.dainst.org/journals/efb/8/4423), [compte rendu de la découverte](https://heritage-key.com/?p=745) |
+| Chaussée basse de 140 m, qui arrive d'équerre sur le mur ouest ; deux murs de 2,10 m, à ciel ouvert sous Snéfrou, voûtés plus tard ; porte de bois de 1,40 m | attesté | mêmes fouilles |
+| Enclos de brique d'environ 56 m sur 80 avec un jardin, plus ancien que le temple bas de calcaire | attesté | mêmes fouilles |
+| Environ 4 ha de maisons au nord, de part et d'autre d'une rue | attesté | mêmes fouilles |
+| Grand côté du bassin d'est en ouest | supposé | le sens n'est pas donné |
+| Quai dallé au fond, porte des traîneaux dans le mur ouest, épaisseur des murs, hauteur de l'enclos, maison du gardien, espèces d'arbres, plan des maisons | supposé | l'intérieur du bassin n'est pas connu : la nappe d'eau a arrêté la fouille |
+
+Le temple bas de calcaire, bâti ensuite sur l'enclos, et la longue chaussée qui montait à la pyramide ne sont pas dessinés.
+
+Le quai reste à la même distance de la pyramide ; c'est le fleuve qui recule de 80 m. Une partie commencée avant le bassin garde son quai au bord du Nil.
+
 ## Simplifications voulues
 
-- Le bras de Gizeh et celui de Dahchour sont dessinés comme le fleuve lui-même, sans bassin ni canal séparé, et droits.
+- Le bras de Gizeh et celui de Dahchour sont dessinés comme le fleuve lui-même, sans canal séparé, et droits.
 
 ## Corrigé lors de cette relecture
 

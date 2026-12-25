@@ -10,6 +10,7 @@ uniform sampler2D ombres : filter_linear, repeat_disable;   // ombre du monument
 uniform sampler2D bruit : filter_linear, repeat_enable;
 uniform vec2 taille = vec2(128.0);                           // carte, en cases
 uniform vec2 nil = vec2(1000.0, 1010.0);                     // rives du fleuve (x, en cases)
+uniform vec3 bassin = vec3(1e6, 0.0, 0.0);              // port creusé dans la rive ouest : bord ouest, nord et sud ; il s'ouvre sur le fleuve
 uniform float zoom = 1.0;
 uniform float temps = 0.0;
 uniform bool souterrain = false;
@@ -82,7 +83,7 @@ void fragment() {
 			}
 		}
 	} else if (t.r == EAU) {
-		float rive = min(g.x - nil.x, nil.y - g.x) + tremble.x * 1.1 + grain.x * 0.35;
+		float rive = max(min(g.x - nil.x, nil.y - g.x), min(min(g.x - bassin.x, nil.y - g.x), min(g.y - bassin.y, bassin.z - g.y))) + tremble.x * 1.1 + grain.x * 0.35;
 		vec2 fil = p / vec2(128.0, 64.0) + vec2(-0.5, 0.5) * temps * 0.22;
 		vec2 fil2 = p / vec2(128.0, 64.0) + vec2(-0.5, 0.5) * temps * 0.16 + 0.33;
 		int im = int(temps * 3.0) % 4;

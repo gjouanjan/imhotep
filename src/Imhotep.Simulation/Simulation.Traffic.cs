@@ -126,8 +126,19 @@ public sealed partial class Simulation
                 break;
             case Place.Quay when to != Place.Quay && GatesKept:
                 To(QuayLane, q.Y1 + 0.2f);
-                To(q.X0, q.Y1 + 1.2f);
-                To(q.X0 - 0.4f, roadWest);
+                if (Site.BasinTiles != null)
+                {
+                    // Une seule porte dans le mur du bassin : on sort par sa moitié sud, on entre par sa moitié nord.
+                    To(q.X0 + 1.2f, q.Y1 + 0.2f);
+                    To(q.X0 + 1.2f, Site.BasinGate.Last + 0.2f);
+                    To(q.X0 - 1.7f, Site.BasinGate.Last + 0.2f);
+                    To(q.X0 - 1.7f, roadWest);
+                }
+                else
+                {
+                    To(q.X0, q.Y1 + 1.2f);
+                    To(q.X0 - 0.4f, roadWest);
+                }
                 To(EastGate + 0.9f, roadWest);
                 To(EastGate + 0.9f, SouthAlley + 0.4f);
                 To(EastGate + 0.4f, SouthAlley);
@@ -194,8 +205,18 @@ public sealed partial class Simulation
                 if (from == Place.Park) To(EastGate, SouthAlley - 1f);
                 To(EastGate + 1.7f, MathF.Min(SouthAlley, roadEast - 0.5f));
                 To(EastGate + 2f, roadEast);
-                To(q.X0 - 2f, roadEast);
-                To(q.X0 - 1.6f, q.Y0 + 0.2f);
+                if (Site.BasinTiles != null)
+                {
+                    To(q.X0 - 2.65f, roadEast);
+                    To(q.X0 - 2.65f, Site.BasinGate.First + 0.45f);
+                    To(q.X0 + 1.2f, Site.BasinGate.First + 0.45f);
+                    To(q.X0 + 1.2f, q.Y0 + 0.2f);
+                }
+                else
+                {
+                    To(q.X0 - 2f, roadEast);
+                    To(q.X0 - 1.6f, q.Y0 + 0.2f);
+                }
                 To(QuayLane, q.Y0 + 0.2f);
                 To(tx, ty);
                 break;
