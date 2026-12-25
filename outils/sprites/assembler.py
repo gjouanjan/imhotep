@@ -15,9 +15,10 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import abords
+from silhouettes import reformer
 
 SRC = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parents[2] / "game/assets/sprites"
@@ -140,6 +141,21 @@ def bottom(ims):
     return max(i.getchannel("A").getbbox()[3] for i in ims)
 
 
+def people(names, key, shadow, foot=5, erase=None):
+    """Les images d'une animation, ramenées à la carrure commune ; elle repart de la haute définition."""
+    ims = [find("chr", n) for n in names]
+    base = bottom(ims)
+    for k, (n, im) in enumerate(zip(names, ims)):
+        hd = Image.open(sorted((SRC / "hd/chr").glob(f"{n}_v[0-9][0-9].png"))[-1]).convert("RGBA")
+        if erase:
+            im = without_rope(im, im.width // 2, base - 5, *erase)
+            keep = im.getchannel("A").resize(hd.size, Image.NEAREST)
+            hd = Image.merge("RGBA", (*hd.split()[:3], ImageChops.multiply(hd.getchannel("A"), keep.point(lambda v: 255 if v > 0 else 0))))
+        low = im.height - base
+        im = reformer(im, hd, key, base)
+        yield k, im, im.width // 2, im.height - low - foot, shadow
+
+
 def without_rope(im, ax, ay, right, low):
     """Efface le bout de corde dessiné dans le vide derrière un haleur : le jeu trace la corde entière, de l'épaule au traîneau."""
     a = np.asarray(im).copy()
@@ -155,12 +171,9 @@ def without_rope(im, ax, ay, right, low):
 
 def character(key, anim, dirs, n, shadow=(34, 13)):
     for d in dirs:
-        ims = [find("chr", f"chr_{key}_{anim}_{d}_f{k:02d}") for k in range(1, n + 1)]
-        base = bottom(ims)
-        for k, im in enumerate(ims):
-            if (key, anim) == ("tireur", "pull") and d in ("e", "ne"):
-                im = without_rope(im, im.width // 2, base - 5, *((0, -49) if d == "e" else (2, -47)))
-            add(f"{key}_{anim}_{d}_{k}", im, im.width // 2, base - 5, shadow)
+        erase = ((0, -49) if d == "e" else (2, -47)) if (key, anim) == ("tireur", "pull") and d in ("e", "ne") else None
+        for k, *cell in people([f"chr_{key}_{anim}_{d}_f{k:02d}" for k in range(1, n + 1)], f"{key}_{anim}", shadow, erase=erase):
+            add(f"{key}_{anim}_{d}_{k}", *cell)
 
 
 def entities():
@@ -175,13 +188,13 @@ def entities():
         for d in DIRS:
             if key in ("paysan", "batelier", "garde") and d in ("ne", "n"):
                 continue  # non dessiné : le jeu prend la direction la plus proche
-            im = find("chr", f"chr_{key}_stand_{d}")
-            add(f"{key}_stand_{d}_0", im, im.width // 2, bottom([im]) - 5, (34, 13))
+            for _, *cell in people([f"chr_{key}_stand_{d}"], f"{key}_stand", (34, 13)):
+                add(f"{key}_stand_{d}_0", *cell)
     for full, dirs, n in PARTIAL:
         for d in dirs:
-            ims = [find("chr", f"chr_{full}_{d}_f{k:02d}") for k in range(1, n + 1)]
-            for k, im in enumerate(ims):
-                add(f"{full}_{d}_{k}", im, im.width // 2, bottom(ims) - 4, None if "swim" in full or "wade" in full else (min(60, im.width * .7), 13))
+            wide = min(60, find("chr", f"chr_{full}_{d}_f01").width * .7)
+            for k, *cell in people([f"chr_{full}_{d}_f{k:02d}" for k in range(1, n + 1)], full, None if "swim" in full or "wade" in full else (wide, 13), 4):
+                add(f"{full}_{d}_{k}", *cell)
     for key, n in FX.items():
         for k in range(1, n + 1):
             im = find("fx", f"fx_{key}_f{k:02d}")
