@@ -117,7 +117,7 @@ public partial class WorkerRenderer : Node
     }
 
     // Point de l'épaule où la corde quitte le haleur, en pixels depuis ses pieds, pour s, se, e, ne, n (en marche puis à l'arrêt).
-    private static readonly Vector2[] PullShoulder = { new(-8, -53), new(-12, -53), new(1, -52), new(4, -51), new(8, -52) };
+    private static readonly Vector2[] PullShoulder = { new(-8, -55), new(-12, -55), new(1, -54), new(4, -53), new(8, -54) };
     private static readonly Vector2[] StandShoulder = { new(-10, -51), new(-5, -53), new(-6, -52), new(3, -53), new(9, -52) };
 
     /// <summary>Épaule d'un haleur à l'écran : c'est là que sa corde est tenue.</summary>
