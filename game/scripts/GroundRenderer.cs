@@ -69,6 +69,7 @@ public partial class GroundRenderer : Node2D
         _material.SetShaderParameter("ombres", _shadow);
         _material.SetShaderParameter("taille", new Vector2(g.Width, g.Height));
         _material.SetShaderParameter("nil", new Vector2(sim.Site.NileX0, sim.Site.NileX0 + 10));
+        if (sim.Site.BasinTiles is { } basin) _material.SetShaderParameter("bassin", new Vector3(basin.X0, basin.Y0, basin.Y1 + 1));
         Material = _material;
         Underground = false;
     }
@@ -161,6 +162,7 @@ public partial class GroundRenderer : Node2D
             case Terrain.Dump: return (Tile.Gravel, any);
             case Terrain.Monument when _sim.GroundSpots.Count > 0: return (Tile.Bedrock, 1 + any % 2); // rocher gardé en place
             case Terrain.Yard: case Terrain.RampZone: case Terrain.Monument: case Terrain.Shaft: return (Tile.Site, h % 9 == 0 ? 1 : any == 3 ? 0 : any & 2);
+            case Terrain.Building when _sim.Site.LowerEnclosure is { } e && x > e.X0 && x < e.X1 && y > e.Y0 && y < e.Y1: return (Tile.Mud, any); // jardin du temple bas
             case Terrain.Building: return (Tile.Site, 0);
             case Terrain.Quay: return (Tile.Paving, any);
         }
