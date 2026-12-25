@@ -2,7 +2,7 @@
 
 La couleur dans RVB, l'altitude dans la transparence (0 = rien, sinon 1 + 6 par mètre), comme pour Abou Simbel, dont ce script reprend le
 lancer de rayons (outils/abou_simbel/rendu.py). Dans « peint », la tête porte 128 de plus : le jeu sait ainsi laisser le corps nu.
-Il faut numpy, numba et Pillow. « essai » : des images quatre fois plus petites dans /tmp/sx, pour juger des formes.
+Il faut numpy, numba, scipy, Pillow, et le dépôt privé imhotep-images à côté de celui-ci pour la tête (bible.py). « essai » : des images quatre fois plus petites dans /tmp/sx, pour juger des formes.
 """
 import json
 import os
@@ -79,7 +79,7 @@ def couleur(g, etat, peint, pas, habille=False):
         met((m == S.NEMES) & raie, '2f6f95', .72); met((m == S.NEMES) & ~raie, 'e6b23f', .74)
         met(m == S.OR, 'e8b032', .82); met(m == S.BARBE, '2c4a66', .75)
         if not habille:
-            met(corps, 'a34a2c', .78)
+            met(corps, '9a4c31', .74)
         # Le collier large et le pectoral, comme sur les rendus de la bible : rangs de perles entre deux filets d'or, bord en gouttes.
         r = np.sqrt((x - 10.5) ** 2 + y ** 2 + (z - 12.6) ** 2) - 3.9
         tour = np.arctan2(y, x - 10.5) * 7
