@@ -64,6 +64,7 @@ public sealed partial class Simulation
         get
         {
             if (PitCells == 0) return 1f;
+            if (HasPitGang) return (Math.Min(PitLoads, PitLoadsTotal) / (float)LoadsPerCell + VaultBuilt) / (PitCells + VaultStones);
             int dug = 0;
             for (int k = 0; k < PitCells; k++) if (Grid.Cells[DigPlan[k]] != Terrain.Rock) dug++;
             return (dug + VaultBuilt) / (float)(PitCells + VaultStones);
@@ -151,6 +152,7 @@ public sealed partial class Simulation
         for (int k = 0; k < PitCells; k++) Grid.Cells[DigPlan[k]] = Terrain.Gallery;
         DigPlanNext = Math.Max(DigPlanNext, PitCells);
         VaultNext = VaultBuilt = VaultStones;
+        if (HasPitGang) PitLoads = PitLoadsTotal;
         Grid.LevelVersion[Grid.Underground]++;
     }
 
@@ -291,7 +293,8 @@ public sealed partial class Simulation
         }
         d.Add(PitDug ? $"Le caveau de granit se bâtit au fond du puits : {VaultBuilt * 100 / Math.Max(1, VaultStones)} %. La première pierre attend."
             : Config.Monument.Profile?.Dig?.Name is { } pit ? $"{char.ToUpper(pit[0])}{pit[1..]} se creuse avant la première pierre : {PitProgress * 100:F0} %."
-            : $"Le grand puits se creuse avant la première pierre : {PitProgress * 100:F0} %.");
+            : PitDepth >= 1f ? "Le grand puits est au fond : la descenderie s'ouvre pour le granit du caveau. La première pierre attend."
+            : $"Le grand puits descend : {PitMeters:F0} m sur {PitMetersTotal:F0}. La première pierre attend.");
         if (CountRole(Role.Digger) == 0) d.Add("Aucun terrassier : le puits n'avance plus.");
     }
 
@@ -314,12 +317,14 @@ public sealed partial class Simulation
         w.Write(GroundSpots.Count);
         for (int g = 0; g < GroundSpots.Count; g++) { w.Write(GroundBaskets[g]); w.Write(GroundLevel[g]); w.Write(GroundPaved[g]); }
         w.Write(VaultNext); w.Write(VaultBuilt);
+        WritePit(w); // version 17
     }
 
-    internal void ReadGroundwork(BinaryReader r)
+    internal void ReadGroundwork(BinaryReader r, int version)
     {
         if (r.ReadInt32() != GroundSpots.Count) throw new Save.SaveCorruptedException("Terrain incohérent avec le plan du monument.");
         for (int g = 0; g < GroundSpots.Count; g++) { GroundBaskets[g] = r.ReadInt32(); GroundLevel[g] = r.ReadBoolean(); GroundPaved[g] = r.ReadBoolean(); }
         VaultNext = r.ReadInt32(); VaultBuilt = r.ReadInt32();
+        if (version >= 17) ReadPit(r); else AdoptPitGang();
     }
 }

@@ -51,6 +51,8 @@ public enum WorkerState : byte
     ToGround = 36, Clearing = 37, ToLevel = 38, Leveling = 39,
     // Façade d'un temple rupestre : gagner le sentier, y monter ou en descendre, aller à son poste, y travailler
     ToCliff = 40, Climbing = 41, OnCliff = 42, CliffWork = 43,
+    // Grand puits : gagner sa place au bord, l'échelle, piocher au fond, tirer la corde, souffler, porter un panier au tas et l'y vider
+    ToPit = 44, OnLadder = 45, Sinking = 46, Hoisting = 47, PitRest = 48, FromPit = 49, EmptyingPit = 50,
 }
 
 /// <summary>Personnages en structure de tableaux (voir <see cref="Movers"/>).</summary>
@@ -97,13 +99,15 @@ public sealed class WorkerStore : Movers
         or WorkerState.ToRubble or WorkerState.ToStore or WorkerState.ToWall or WorkerState.ToTrial or WorkerState.ToBakery
         or WorkerState.ToGround or WorkerState.ToLevel or WorkerState.ToBoat
         or WorkerState.ToCliff or WorkerState.Climbing or WorkerState.OnCliff && Task[i] >= 0
+        || State[i] is WorkerState.ToPit or WorkerState.FromPit || State[i] == WorkerState.Sinking && StepTarget[i] >= 0
         || State[i] == WorkerState.Receiving && HasRoute(i);
 
     public bool IsWorking(int i) => State[i] is WorkerState.Digging or WorkerState.Dumping or WorkerState.Extracting
         or WorkerState.Dressing or WorkerState.Adjusting or WorkerState.Finishing or WorkerState.Filling
         or WorkerState.Tipping or WorkerState.Excavating or WorkerState.Unloading
         or WorkerState.LoadingRubble or WorkerState.TakingSupplies or WorkerState.WallWork or WorkerState.Trial or WorkerState.Baking
-        or WorkerState.Clearing or WorkerState.Leveling or WorkerState.CliffWork;
+        or WorkerState.Clearing or WorkerState.Leveling or WorkerState.CliffWork
+        or WorkerState.Hoisting or WorkerState.EmptyingPit || State[i] == WorkerState.Sinking && StepTarget[i] < 0;
 
     public static string RoleLabel(Role r) => r switch
     {
@@ -131,6 +135,13 @@ public sealed class WorkerStore : Movers
         WorkerState.Climbing => "est sur le sentier de la falaise",
         WorkerState.OnCliff => "rejoint son poste sur la façade",
         WorkerState.CliffWork => "travaille à la façade",
+        WorkerState.ToPit => "gagne sa place au bord du puits",
+        WorkerState.OnLadder => "est sur l'échelle du puits",
+        WorkerState.Sinking => "pioche le fond du puits",
+        WorkerState.Hoisting => "remonte un panier à la corde",
+        WorkerState.PitRest => "souffle avant de prendre la relève",
+        WorkerState.FromPit => "porte les déblais du puits au tas",
+        WorkerState.EmptyingPit => "vide son panier",
         WorkerState.Digging => "creuse la galerie",
         WorkerState.ToDump => "remonte les déblais",
         WorkerState.Dumping => "vide son panier",

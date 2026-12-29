@@ -70,6 +70,9 @@ public partial class CutawayView : SectionView
         Apply();
     }
 
+    /// <summary>Au-dessus du puits et de son chevalet, ou de la salle du caveau quand le fond est atteint.</summary>
+    public Vector2 PitTop => Interior.Transform * Interior.PitTopPoint;
+
     protected override (Vector2 pos, float zoom) Frame(SiteView view)
     {
         var plan = Main.Sim.Plan;
@@ -78,6 +81,7 @@ public partial class CutawayView : SectionView
         var below = new Rect2(Interior.Center + new Vector2(0, _drop) + (b.Position - Interior.Center) * _small, b.Size * _small);
         if (view == SiteView.Inside)
         {
+            if (_real && Main.Sim.PitSinking) return Fit(Interior.PitBounds() is var p ? new Rect2(Interior.Center * (1 - _small) + new Vector2(0, _drop) + p.Position * _small, p.Size * _small) : r = below, 0.3f, 1f / _small);
             if (_real) return Fit(below.Grow(40 * _small), 0.3f, 1f / _small);
             r = b.Grow(40);
         }
@@ -148,7 +152,7 @@ public partial class CutawayView : SectionView
             Vector2 At(float x, float y) => Of.Interior.Position + Iso.ToScreen(x, y) * Of.Interior.Scale;
             Vector2 l = At(cx + pit.X, cy + pit.Y + pit.Depth), r = At(cx + pit.X + pit.Width, cy + pit.Y), n = At(cx + pit.X, cy + pit.Y);
             float top = Of.Interior.Center.Y - 40;
-            if (top < n.Y - 1)
+            if (top < n.Y - 1 && !Of.Main.Sim.PitSinking) // pendant le fonçage, les appartements montrent le puits à sa vraie profondeur
             {
             Color dark = new("1c1311"), glow = new("6b4c33"), side = new("4a3527");
             DrawPolygon(new[] { new Vector2(l.X, top), new Vector2(n.X, top), n, l }, new[] { dark, dark, side, side });

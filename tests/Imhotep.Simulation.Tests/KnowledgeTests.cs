@@ -45,7 +45,19 @@ public class KnowledgeTests
         Assert.Contains("kv11", story.Monuments);
     }
 
+    [Fact]
+    public void Every_article_has_its_pictures_and_no_picture_is_left_over()
+    {
+        var used = Kb.Articles.SelectMany(a => a.Pictures.Select(p => p.File).Concat(a.Signs.Length > 0 ? new[] { $"signes_{a.Id}" } : Array.Empty<string>())).ToHashSet();
+        var files = Directory.GetFiles(Path.Combine(DataDir, "illustrations"), "*.webp").Select(f => Path.GetFileNameWithoutExtension(f)!).ToHashSet();
+        Assert.Empty(used.Except(files));
+        Assert.Empty(files.Except(used));
+        Assert.True(Kb.Articles.Count(a => a.Group == "dieux") >= 20);
+        foreach (var g in Article.Groups.Keys) Assert.Contains(Kb.Articles, a => a.Group == g);
+    }
+
     [Theory]
+    [InlineData("articles.json", "\"groupe\": \"vivre\"", "\"groupe\": \"vie\"", "vie")]
     [InlineData("recits.json", "\"image\": \"ramesseum_belzoni\"", "\"image\": \"absente\"", "absente")]
     [InlineData("recits.json", "\"deir_el_medineh\"", "\"nulle_part\"", "nulle_part")]
     [InlineData("personnages.json", "\"id\": \"nimaathap\", \"certitude\": \"hypothese\"", "\"id\": \"inconnue\", \"certitude\": \"hypothese\"", "inconnue")]

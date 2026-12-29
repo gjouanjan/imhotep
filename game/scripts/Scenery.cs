@@ -77,7 +77,8 @@ public partial class Scenery : Node
         Terrace();
         Props();
         Districts();
-        if (_around != null) { QuayLife(); Fields(); }
+        HarbourBasin.Add(_sim, _entities);
+        if (_around != null) { QuayLife(); LowerTemple(); Fields(); }
         Plants();
         Animals();
         People();
@@ -260,12 +261,13 @@ public partial class Scenery : Node
         Place("stock_cedar_1x1_lvl4", yd.X0 - 0.8f, yd.Y0 - 4f); Place("stock_rope_1x1_lvl3", yd.X0 + 7.4f, yd.Y0 - 4f);
         Place("beams_lashed", yd.X0 + 2f, yd.Y0 - 4.4f); Place("wedges", yd.X0 + 5f, yd.Y0 - 4.1f);
         Place("packing_stones", yd.X0 + 0.6f, yd.Y0 - 5.6f); Place("rope_coils", yd.X1 + 7f, yd.Y0 + 0.4f);
-        // Quai : marchandises du Nil, palan et appontement.
+        // Quai : marchandises du Nil, palan et appontement. Dans un bassin, elles s'écartent du mur, que longent les traîneaux.
+        float aside = site.BasinTiles != null ? 1.5f : 0;
         Place("balance_idle", q.X1 - 0.6f, q.Y0 + 0.4f);
-        Place("stock_grain_1x1_lvl3", q.X0 + 0.5f, q.Y0 + 2.2f); Place("stock_beer_1x1_lvl3", q.X0 + 1.7f, q.Y0 + 2f);
-        Place("stock_cedar_1x1_lvl3", q.X0 + 0.5f, q.Y1 - 1.9f); Place("stock_rope_1x1_lvl2", q.X0 + 1.8f, q.Y1 - 1.8f);
+        Place("stock_grain_1x1_lvl3", q.X0 + 0.5f + aside, q.Y0 + 2.2f); Place("stock_beer_1x1_lvl3", q.X0 + 1.7f + aside, q.Y0 + 2f);
+        Place("stock_cedar_1x1_lvl3", q.X0 + 0.5f + aside, q.Y1 - 1.9f); Place("stock_rope_1x1_lvl2", q.X0 + 1.8f + aside, q.Y1 - 1.8f);
         // Calcaire de Tourah apporté par la crue, au nord du quai, hors du chemin des traîneaux.
-        if (_sim.HasFlood) for (int k = 0; k < 10; k++) _tourah.Add(Place("stock_limestone_1x1_lvl1", q.X0 + 0.4f + k % 5 * 1.15f, q.Y0 - 0.9f - k / 5 * 1.1f));
+        if (_sim.HasFlood) for (int k = 0; k < 10; k++) _tourah.Add(Place("stock_limestone_1x1_lvl1", aside > 0 ? q.X0 + 1.9f + k % 5 * 0.5f : q.X0 + 0.4f + k % 5 * 1.15f, aside > 0 ? q.Y0 + 3f + k / 5 * 0.7f : q.Y0 - 0.9f - k / 5 * 1.1f));
         // Tas de gravats : il grandit et diminue avec le stock.
         float hx = (hp.X0 + hp.X1 + 1) / 2f, hy = (hp.Y0 + hp.Y1 + 1) / 2f;
         foreach (var (dx, dy) in new[] { (0f, 0f), (-1.1f, 0.5f), (0.6f, -1.1f), (-0.5f, -1f), (0.4f, 1.1f), (-1.4f, -0.8f), (1.3f, -0.2f) }) _heap.Add(Place("stock_rubble_1x1_lvl1", hx + dx - 0.6f, hy + dy));
@@ -303,6 +305,21 @@ public partial class Scenery : Node
         if (!_sim.Grid.InBounds(x, y) || At(x, y) != Terrain.Sand || _taken.Contains((x, y))) return false;
         var s = _sim.Site;
         return !(x > 18 && x < s.NileX0 - 1 && y > s.EntryY - 11 && y < s.YardTiles.Y1 + 11);
+    }
+
+    /// <summary>Un affleurement couvre près de trois cases de côté : rien d'autre ne doit s'y trouver.</summary>
+    private bool Room(int x, int y)
+    {
+        for (int b = -2; b <= 2; b++) for (int a = -2; a <= 2; a++) if (!Free(x + a, y + b)) return false;
+        return true;
+    }
+
+    private static readonly string[] Outcrops = { "bible_chaos_rocheux", "bible_dune_rochers", "bible_gradins_calcaire", "bible_dalle_calcaire_fendue", "bible_dune_rochers", "bible_plateau_pierreux" };
+
+    private void Outcrop(int x, int y, uint h, bool flip)
+    {
+        Still(Outcrops[h / 512 % (uint)Outcrops.Length], x + 0.5f, y + 0.5f, flip);
+        for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) _taken.Add((x + a, y + b));
     }
 
     private void Plants()
@@ -348,7 +365,9 @@ public partial class Scenery : Node
                 {
                     int village = centers.Min(c => Math.Max(Math.Abs(c.X - x), Math.Abs(c.Y - y)));
                     if (village is >= 2 and <= 4 && roll < 75) Still($"palm_{(v == 1 ? "small" : v == 2 ? "medium" : "large")}_f0{v}", x + ox, y + oy, flip);
-                    else if (roll < 5) Still($"acacia_f0{v}", x + ox, y + oy, flip);
+                    else if (village is >= 2 and <= 5 && roll < 95) Still(v == 1 ? "bible_sycomore" : "bible_palmier_dattier", x + ox, y + oy, flip);
+                    else if (clump > 1 && nile > 12 && roll >= 990 && Room(x, y)) Outcrop(x, y, h, flip);
+                    else if (roll < 5) Still(v == 1 ? "bible_acacia_nilotica" : $"acacia_f0{v}", x + ox, y + oy, flip);
                     else if (roll < 14) Still($"tamarisk_f0{v}", x + ox, y + oy, flip);
                     else if (roll < 30) Still($"scrub_f0{v}", x + ox, y + oy, flip);
                     else if (roll < 38) Still(v == 1 ? "rock_large" : v == 2 ? "rock_medium" : "rock_small", x + ox, y + oy, flip);
@@ -391,7 +410,7 @@ public partial class Scenery : Node
         Walker("contremaitre_stand", "contremaitre_order", 0f, 0f, 1, (ex + 1.6f, ey + 2.6f));
         Walker("contremaitre_stand", "contremaitre_order", 0f, 0f, 7, (17.2f, _sim.Config.MapHeight / 2f - 5));
         Walker("scribe_stand", "scribe_count", 0f, 0f, 1, (yd.X1 + 5.6f, yd.Y0 + 0.9f));
-        Walker("scribe_stand", "scribe_write", 0f, 0f, 7, (q.X0 + 1.2f, q.Y0 + 4.1f));
+        Walker("scribe_stand", "scribe_write", 0f, 0f, 7, (q.X0 + (site.BasinTiles != null ? 2.4f : 1.2f), q.Y0 + 4.1f));
         Walker("architecte_walk", "architecte_plan", 1.0f, 9f, 1, (_sim.Plan.TileX0 - 0.5f, quayY - 1.8f), (_sim.Plan.TileX0 + 5.5f, quayY - 1.8f), (_sim.Plan.TileX0 + 2.5f, quayY - 1.7f));
         Walker("pretre_stand", "pretre_stand", 0f, 0f, 0, (_sim.Plan.TileX0 + _sim.Plan.TileW / 2f + 1.6f, _sim.Plan.TileY0 + _sim.Plan.TileD + 5.7f));
         // Porteurs d'eau : ils longent les pistes sans gêner les traîneaux, une fois la technique comprise.

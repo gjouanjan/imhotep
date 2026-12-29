@@ -1094,7 +1094,9 @@ public sealed partial class Simulation
                 site.BoatY = site.PrevBoatY = BoatEdge;
                 break;
             case BoatState.Arriving:
-                if (MoveBoat(site.DockX, site.DockY, dt)) { site.Boat = BoatState.Docked; site.BoatTimer = BoatUnloadTime; }
+                // Un bassin s'aborde de face : on descend le fleuve jusqu'à son ouverture, puis on entre.
+                if (site.BasinTiles != null && site.BoatX > site.NileX0 && site.BoatY != site.DockY) MoveBoat(laneX, site.DockY, dt);
+                else if (MoveBoat(site.DockX, site.DockY, dt)) { site.Boat = BoatState.Docked; site.BoatTimer = BoatUnloadTime; }
                 break;
             case BoatState.Docked:
                 if ((site.BoatTimer -= dt) > 0) break;
@@ -1108,7 +1110,8 @@ public sealed partial class Simulation
                 site.BoatTimer = BoatUnloadTime;
                 break;
             case BoatState.Leaving:
-                if (MoveBoat(laneX, BoatEdge, dt))
+                if (site.BasinTiles != null && site.BoatX < laneX) MoveBoat(laneX, site.DockY, dt);
+                else if (MoveBoat(laneX, BoatEdge, dt))
                 {
                     site.Boat = BoatState.Away;
                     site.BoatTimer = HasFlood ? NextVoyage() : Config.Monument.Techniques.BoatPeriod;
