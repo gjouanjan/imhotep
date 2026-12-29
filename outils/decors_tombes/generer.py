@@ -76,6 +76,7 @@ class Mur:
         self.im = Image.new("RGBA", (round(large * E), round(haut * E)), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.im)
         self.bas, self.haut = 0, haut
+        self.noms = []                       # les cartouches lisibles : x0, z0, x1, z1 et leur roi
 
     def rect(self, x0, z0, x1, z1, c):
         a, b, c0, d = round(x0 * E), round((self.h - z1) * E), round(x1 * E) - 1, round((self.h - z0) * E) - 1
@@ -109,6 +110,10 @@ class Mur:
         encre = self.style == "papyrus"
         im = H.colonnes(textes, l * E, h * E, u * E, "encre" if encre else "peint", (ROUGE if encre else NOIR) if filet else None, regarde > 0, debut=debut)
         self.pose(im, x, z)
+        for a, b, c, d, t in im.noms: self.nomme(x + a / E, z + (im.height - d) / E, x + c / E, z + (im.height - b) / E, T.cle(t))
+
+    def nomme(self, x0, z0, x1, z1, roi):
+        if roi: self.noms.append([round(x0, 2), round(z0, 2), round(x1, 2), round(z1, 2), roi])
 
     def ligne(self, texte, x, z, l, u, regarde=-1):
         self.pose(H.ligne(texte, u * E, large=l * E, miroir=regarde > 0), x, z)
@@ -484,7 +489,8 @@ def qadech(m, x, l, sa):
     for k in range(n):
         c = H.cartouche(noms[1 + k % 2], u * E * (1 if k % 2 == 0 else .92)); k0 = min(1, (H0 * .17 * E) / c.height)
         c = c.resize((round(c.width * k0), round(c.height * k0)), Image.LANCZOS)
-        m.pose(c, x + (k + .5) * l / n - c.width / E / 2, m.haut + .06)
+        a = x + (k + .5) * l / n - c.width / E / 2
+        m.pose(c, a, m.haut + .06); m.nomme(a, m.haut + .06, a + c.width / E, m.haut + .06 + c.height / E, f"{sa.roi}:{1 + k % 2}")
     m.bas, m.haut = bas, haut
 
 
@@ -584,18 +590,18 @@ def peint(m, graine):
 def une(tache):
     tombe, fond, style, salle, quoi = tache
     m = pilier(tombe, fond, style, salle, int(quoi[1])) if quoi[0] == "p" else paroi(tombe, fond, style, salle, quoi)
-    return salle["id"], quoi, peint(m, sum(map(ord, tombe + salle["id"] + quoi)))
+    return salle["id"], quoi, m.noms, peint(m, sum(map(ord, tombe + salle["id"] + quoi)))
 
 
 def assemble(tombe, plan, sortie, pool):
     taches = [(tombe, plan["fond"], plan["style"], s, q) for s in plan["salles"] for q in ["g", "d"] + ([f"p{k}" for k in range(4)] if s["piliers"] and tombe != "abou_simbel" else [])]
     morceaux = pool.map(une, taches, chunksize=1)
     # Rangées de même hauteur, dans une image large d'au plus 4096 pixels ; tout est pair, pour que le trait tombe juste.
-    morceaux.sort(key=lambda q: -q[2][0].height)
-    large = 4096 if sum(q[2][0].width * q[2][0].height for q in morceaux) > 3e6 else 2048
+    morceaux.sort(key=lambda q: -q[3][0].height)
+    large = 4096 if sum(q[3][0].width * q[3][0].height for q in morceaux) > 3e6 else 2048
     x = y = rang_ = 0
     places, jeu = {}, 8
-    for ident, quoi, (c, _) in morceaux:
+    for ident, quoi, _, (c, _) in morceaux:
         if x + c.width > large: x, y, rang_ = 0, y + rang_ + jeu, 0
         places.setdefault(ident, {})[quoi] = [x, y, c.width, c.height]
         x += c.width + jeu; x += x % 2
@@ -603,13 +609,15 @@ def assemble(tombe, plan, sortie, pool):
     w = max(p[0] + p[2] for s in places.values() for p in s.values()); w += w % 2
     haut = y + rang_
     A, B = Image.new("RGB", (w, haut), rvb(plan["fond"].lstrip("#"))), Image.new("RGB", (w // 2, haut // 2), rvb("e9dfc8"))
-    for ident, quoi, (c, t) in morceaux:
+    for ident, quoi, _, (c, t) in morceaux:
         p = places[ident][quoi]
         A.paste(c, (p[0], p[1])); B.paste(t, (p[0] // 2, p[1] // 2))
     sortie.mkdir(parents=True, exist_ok=True)
     A.save(sortie / f"{tombe}.webp", quality=88, method=4); B.save(sortie / f"{tombe}_trait.webp", quality=80, method=4)
     lignes = ",\n".join(f'  {json.dumps(i)}: {json.dumps(p)}' for i, p in sorted(places.items()))
     (sortie / f"{tombe}.json").write_text("{\n" + lignes + "\n}\n")
+    noms = ",\n".join(f'  {json.dumps(i + "/" + q)}: {json.dumps(n)}' for i, q, n, _ in sorted(morceaux, key=lambda q: q[:2]) if n)
+    (sortie / f"{tombe}_noms.json").write_text("{\n" + noms + "\n}\n")
     print(tombe, A.size, (sortie / f"{tombe}.webp").stat().st_size // 1024, "Ko", flush=True)
 
 

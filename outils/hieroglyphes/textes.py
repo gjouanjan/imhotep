@@ -17,7 +17,7 @@ ROIS = {
     "ramses_ii": ("E1:D44-C10-U6", "N5-F12-C10-N5-U21:N35", "M17-Y5:N35-N5-N36-F31-S29-S29"),
     "ramses_iii": ("E1:D44-O29-M23-M17-M17-X1:Z2", "N5-F12-C10-M17-Y5:N35:N36", "N5-F31-O34:O34-S38-O28"),
     "ramses_vi": ("E1:D44-O29:D36-N35:M3-Aa1*X1:D44-S29-S34-N19", "N5-V30-C10-M17-Y5:N35:N36", "N5-F31-O34:O34-C12-R8-S38-O28"),
-    "ay": (None, "N5-L1:Z2-D4-C10", "M17-X1:I9-R8-M17-M17-S38-R8-R19"),
+    "ay": (None, "N5-L1-L1:Z2-D4:Aa11-C10", "R8-M17-X1:I9-M17-A2-M17-M17"),
     "djeser": ("R8-D21:F32", None, None),
     "khephren": (None, "N5-N28-I9", None),
     "mykerinos": (None, "N5-Y5-D28:D28*D28", None),
@@ -81,3 +81,19 @@ def dieu(qui, roi=None, tombe=False):
 def aime(qui, roi):
     """« Roi aimé d'Amon » : la fin des grandes bandes d'inscriptions."""
     return f"{DIEUX[qui].split('-V30')[0]}-{AIME}-{VIE}"
+
+
+def cle(texte):
+    """« roi:1 » pour un nom de couronnement, « roi:2 » pour un nom de naissance, d'après les signes d'un cartouche ; None si aucun roi ne le porte."""
+    import signes as H
+    global _CLES
+    if _CLES is None:
+        _CLES = {}
+        for tombe in (True, False):
+            for roi in ROIS:
+                for k in (1, 2):
+                    if (t := noms(roi, tombe)[k]): _CLES[H._dedans(("c", H.paires(H.lit(t))))] = _CLES[H._dedans(("c", H.lit(t)))] = f"{roi}:{k}"
+    return _CLES.get(texte)
+
+
+_CLES = None

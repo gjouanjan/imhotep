@@ -240,7 +240,9 @@ def cartouche(texte, u, debout=True, style="peint", fond="efcb74", anneau=BLEU, 
 
 
 def colonnes(textes, large, haut, u, style="peint", filet=NOIR, miroir=False, teinte=None, epais=None, debut=0):
-    """Des colonnes serrées de texte. « textes » : une liste de textes, lus à la suite et repris au début quand ils sont finis."""
+    """Des colonnes serrées de texte. « textes » : une liste de textes, lus à la suite et repris au début quand ils sont finis.
+    L'image porte en plus « noms » : la place de chaque cartouche entier, en pixels, et son texte."""
+    noms = []
     im = Image.new("RGBA", (max(1, round(large)), max(1, round(haut))), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     n = max(1, round(large / (u * 1.36)))
@@ -272,6 +274,8 @@ def colonnes(textes, large, haut, u, style="peint", filet=NOIR, miroir=False, te
             if s is not None:
                 if miroir: s = s.transpose(Image.FLIP_LEFT_RIGHT)
                 im.alpha_composite(s, (max(0, round(x + (pas - s.width) / 2)), round(v)))
+                gauche = x + (pas - s.width) / 2
+                noms.append((im.width - gauche - s.width if miroir else gauche, v, im.width - gauche if miroir else gauche + s.width, v + s.height, _dedans(g)))
             else:
                 _pose(im, g, x + (pas - u) / 2, v, u, q, style, teinte)
             v += q + JEU * 1.5 * u + reste
@@ -279,7 +283,16 @@ def colonnes(textes, large, haut, u, style="peint", filet=NOIR, miroir=False, te
             d.rectangle((round(x), 0, round(x) + ep - 1, im.height), fill=rvb(filet) + (255,))
     if filet:
         d.rectangle((im.width - ep, 0, im.width, im.height), fill=rvb(filet) + (255,))
-    return im.transpose(Image.FLIP_LEFT_RIGHT) if miroir else im
+    return _avec(im.transpose(Image.FLIP_LEFT_RIGHT) if miroir else im, noms)
+
+
+def _avec(im, noms):
+    im.noms = noms
+    return im
+
+
+def _dedans(g):
+    return "-".join(_texte(q) for q in g[1])
 
 
 def _texte(g):
@@ -305,10 +318,12 @@ def ligne(texte, u, style="peint", teinte=None, large=None, miroir=False):
         bouts.append((g, s, v, q)); v += q + JEU * 1.6 * u
     im = Image.new("RGBA", (max(1, round(large or v)), round(u * 1.04)), (0, 0, 0, 0))
     jeu = (large - v) / max(1, len(bouts)) if large else 0
+    noms = []
     for n, (g, s, x, q) in enumerate(bouts):
         x += n * jeu
         if s is not None:
             im.alpha_composite(s, (round(x), max(0, round((im.height - s.height) / 2))))
+            noms.append((im.width - x - s.width if miroir else x, 0, im.width - x if miroir else x + s.width, im.height, _dedans(g)))
         else:
             _pose(im, g, x, .02 * u, q, u, style, teinte)
-    return im.transpose(Image.FLIP_LEFT_RIGHT) if miroir else im
+    return _avec(im.transpose(Image.FLIP_LEFT_RIGHT) if miroir else im, noms)
