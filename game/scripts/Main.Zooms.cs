@@ -68,7 +68,7 @@ public partial class Main
         list.Add(Follow("livraison", "Les premières pierres arrivent", "Un traîneau quitte la carrière, tiré jusqu'à l'entrepôt.",
             () => { var sl = sim.Sledges; for (int k = 0; k < sl.Count; k++) if (sl.Block[k] >= 0 && sim.Blocks.State[sl.Block[k]] == BlockState.Hauling && sl.HasRoute(k)) return k; return -1; }, k => Iso.ToScreen(sim.Sledges.X[k], sim.Sledges.Y[k]), 4f));
         if (sim.Plan.Definition.Materials.Values.Any(m => m.Origin == "bateau"))
-            list.Add(new AutoZoom.Shot("bateau", "Le premier bateau accoste", "Il apporte la pierre des carrières lointaines ; les hommes la déchargent au quai.",
+            list.Add(new AutoZoom.Shot("bateau", "Le premier bateau accoste", "Il apporte jusqu'au quai la pierre des carrières lointaines.",
                 () => site.Boat == BoatState.Docked && site.BoatLoad > 0, () => Iso.ToScreen(site.BoatX, site.BoatY), 2.4f));
         list.Add(Follow("pose", "La première pierre est posée", "Le monument sort de terre.",
             () => sim.Blocks.PlacedCount == 0 ? -1 : Enumerable.Range(0, sim.Blocks.Count).FirstOrDefault(b => sim.Blocks.State[b] is BlockState.Placed or BlockState.Finished, -1), b => { var (x, y, _) = sim.BlockPosition(b); return Iso.ToScreen(x, y); }, 3.6f));

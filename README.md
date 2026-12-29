@@ -240,15 +240,34 @@ Un monument ne se pose plus sur le sable. L'ordre des travaux est le suivant :
   de l'est sont creusés, puis recouverts.
 - **Khéops** : la roche est nivelée autour de la butte gardée au centre, puis couverte au pourtour d'un socle de calcaire fin (environ 48 h).
 
+Le grand puits a sa propre équipe (`Simulation.Pit.cs`) : dix piqueurs au plus au fond, six hommes sur deux cordes au bord, les autres portent
+les paniers ou se relaient. On descend par l'échelle ; les cordes passent sur la traverse d'un portique de bois, sans poulie. Le fond s'enfonce mètre par
+mètre jusqu'à 28 m, puis la descenderie s'ouvre. Dans les galeries, les hommes sans place au front de taille forment une chaîne de paniers.
+Le portique, l'échelle, les trépieds de l'est et la répartition des hommes sont supposés.
+
 Ce qui est attesté : le puits, le caveau, les onze puits et leur recouvrement, le socle de Khéops (52 cm, M. Lehner, JARCE 20, 1983).
 Ce qui est supposé, et signalé comme tel dans le jeu : la préparation du terrain à Saqqarah, le puits creusé avant le mastaba, la méthode
 de nivellement et toutes les durées. Lauer place les onze puits à l'étape M3, omise ici.
 
 Tout cela est décrit par le bloc facultatif `terrain` (et `souterrain.puits_avant_la_pierre`). Une partie commencée avant cette version garde son ancien début.
 
+![Le grand puits : portique, cordes, échelle et jauge d'avancement](docs/captures/grand_puits.jpg)
+![Le fond du puits, vu de l'intérieur](docs/captures/grand_puits_interieur.jpg)
 ![Le terrain de Djéser : cordeau, sable dégagé, roche mise au jour](docs/captures/terrain.png)
 ![Les onze puits de l'est, avant les quatre gradins](docs/captures/puits_est.png)
 ![Le socle de Khéops autour de la butte de roche](docs/captures/kheops_socle.png)
+
+## Zooms automatiques et écriteaux
+
+Quand un travail important commence (sol, grand puits, caveau, galeries, premières pierres, premier bateau, première pose, puits de l'est ; entrée et
+grande salle dans les tombes), la caméra s'en approche, le temps passe au plus à ×14, puis la vue et la vitesse d'avant reviennent. La molette, le clic milieu ou les touches de
+déplacement rendent la main tout de suite, Échap ramène à la vue d'avant, et une décision à prendre passe toujours en premier.
+La case « Zooms automatiques sur les moments importants » des réglages les coupe.
+
+Des écriteaux à jauge, au-dessus des travaux en cours, disent où ils en sont : mètres creusés, pourcentages, pierres posées.
+
+- `AutoZoom.cs` et `WorkSigns.cs` servent partout ; les moments d'un chantier sont dans `Main.Zooms.cs`, ceux d'une tombe dans `TombScene.AddZooms`. Tout nouveau monument y ajoute les siens.
+- Essai : `--zoom-auto ID` joue un zoom tout de suite (`sol`, `puits`, `caveau`, `galeries`, `livraison`, `bateau`, `pose`, `puits_est` ; `entree`, `salle`), `--zoom-auto 1` les laisse venir pendant une capture.
 
 ## Trois projets successifs
 
