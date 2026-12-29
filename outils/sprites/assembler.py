@@ -18,6 +18,7 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 import abords
+import bible
 from silhouettes import reformer
 
 SRC = Path(sys.argv[1])
@@ -231,6 +232,11 @@ def entities():
     add("boat_barge_empty_se", *empty_barge())
     for name, im, ax, ay in abords.all_sprites():
         add(name, im, ax, ay)
+    lignes = []
+    for name, im, ax, ay, genre, ppm in bible.tous(SRC.parent):
+        add(name, im, ax, ay, (im.width * .95, min(34, im.width * .4)) if genre in ("objet", "monument") else None)
+        lignes.append((name, genre, ppm))
+    bible.proportions(lignes)
     for name, (room, outline, at, *exact) in TREASURE.items():
         im, x0, y0 = cutout(load(f"hd/ter/ter_kv62_{room}_furnished_v01.png"), outline, bool(exact))
         w = im.width
