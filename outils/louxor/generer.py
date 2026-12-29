@@ -10,7 +10,7 @@ import os
 import sys
 import numpy as np
 from PIL import Image
-from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
+from scipy.ndimage import binary_dilation, gaussian_filter, map_coordinates
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 _s = importlib.util.spec_from_file_location("karnak_generer", os.path.join(ICI, "..", "karnak", "generer.py"))
@@ -51,10 +51,11 @@ def ecrit(nom, c, vu, z, x0, y0, pas, altitude=0):
 
 # ------------------------------------------------------------------ pylône
 
-def pylone():
+def pylone(prefixe="pylone", scene=V.pylone, demi=33.0, epais=10.0, sommet=24.0, linteau=15.2, passage=12.4, mats=V.MATS, rainure=17.5, sujets=None, bas=0.0, tout=24.0):
+    """Un pylône brut, taillé, peint. « bas » et « tout » : la part de la planche dessinée que l'on applique, en mètres de planche."""
     pas, fin = (6.0 if ESSAI else 2.5), 2
-    b = [-34.5, 34.5, -11.5, 1.6, 24.1]
-    x0, y0, g = trace(V.pylone, b, pas, fin, 1)
+    b = [-demi - 1.5, demi + 1.5, -epais - 1.5, 1.6, sommet + .1]
+    x0, y0, g = trace(scene, b, pas, fin, 1)
     m, x, y, z, n = g[..., 0].astype(int) - 1, g[..., 1], g[..., 2], g[..., 3], g[..., 4:7]
     c = K.pierre(x, y, z, .9) * .8 + H('e8cc9a') * .2
     long = np.where(n[..., 1] > .7, x, y)
@@ -70,36 +71,36 @@ def pylone():
     br = np.where((np.mod(z, .16) < .03)[..., None], br * .75, br)
     c = np.where((m == V.BRIQUE)[..., None], br, c)
     c = K.eclaire(c, g, pas / fin, reflet=.75)
-    ecrit("pylone_brut", *K.reduit(c, m >= 0, z, fin), x0, y0, pas, 10)
+    ecrit(prefixe + "_brut", *K.reduit(c, m >= 0, z, fin), x0, y0, pas, 10)
 
-    x0, y0, g = trace(V.pylone, b, pas, fin, 0)
+    x0, y0, g = trace(scene, b, pas, fin, 0)
     m, x, y, z, n = g[..., 0].astype(int) - 1, g[..., 1], g[..., 2], g[..., 3], g[..., 4:7]
     pierre = K.pierre(x, y, z, .9) * .4 + H('ecd6aa') * .6
     long = np.where(np.abs(n[..., 1]) > np.abs(n[..., 0]), x, y)
     pierre = np.where(((np.mod(z, 1.0) < .055) | (np.mod(long + np.mod(np.floor(z), 2) * 1.0 + 40, 2.0) < .045))[..., None] & (m == V.MUR)[..., None], pierre * .92, pierre)
     face = (m == V.MUR) & (n[..., 1] > .7) & (np.abs(x) > 3.6)
     # Dans les rainures des mâts, rien n'est gravé.
-    for a in V.MATS: face &= ~((np.abs(np.abs(x) - a) < .75) & (z < 17.6))
-    u, v = np.clip((x + 33) / 66, 0, .9999), np.clip(z / 24, 0, .9999)
+    for a in mats: face &= ~((np.abs(np.abs(x) - a) < .75) & (z < rainure + .1))
+    u, v = np.clip((x + demi) / (2 * demi), 0, .9999), np.clip((bas + z / sommet * (tout - bas)) / 24, 0, .9999)
     co, to, po = m == V.CORNICHE, m == V.TORE, (m == V.PORTE) & (n[..., 1] > .7)
     cote = (m == V.MUR) & (n[..., 0] > .7) & (x > 20)
     raie = np.stack([H(D.TURQUOISE), H('efe0bb'), H(D.ROUGE), H('efe0bb')])[np.floor(long / .5).astype(int) % 4]
-    for nom, f in facade.SUJETS.items():
+    for nom, f in (sujets or facade.SUJETS).items():
         pl, mk = f(12 if ESSAI else 34)
         o = K.relief(mk, True, 1.15)
         dessin, om = K.lire(pl, u, v), K.lire(o, u, v)
         vide = np.abs(dessin - np.array(D.rvb(D.FOND)) / 255).sum(-1) < .04
         # Petit côté, vers le Nil : trois scènes l'une sur l'autre, prises dans la façade.
         us, vs = np.clip((-y + 20) / 66, 0, .9999), v
-        signe = po & (np.abs(x) > 2.9) & (np.abs(x) < 5.1) & (z < 12.2) & R.signes((np.abs(x) - 2.9) / .73, z / .73, 0, haut=12.2 / .73)
-        disque = np.hypot(x, z - 13.8) < .75
-        ailes = po & (z > 13.1) & (z < 14.6) & (np.abs(x) < 4.9) & (np.abs(z - 13.9 - .06 * np.abs(x)) < .5)
+        signe = po & (np.abs(x) > 2.9) & (np.abs(x) < 5.1) & (z < passage - .2) & R.signes((np.abs(x) - 2.9) / .73, z / .73, 0, haut=(passage - .2) / .73)
+        disque = np.hypot(x, z - passage - 1.4) < .75
+        ailes = po & (z > passage + .7) & (z < passage + 2.2) & (np.abs(x) < 4.9) & (np.abs(z - passage - 1.5 - .06 * np.abs(x)) < .5)
         grave = np.where((signe | ailes)[..., None], .72, 1)
         bande = cote & (np.abs(np.mod(z, 6.6) - .2) < .07)
-        cs = cote & (np.abs(y + 5) < 3.6) & (z < 20.5) & R.signes((y + 8.6) / .9, z / .9, 1, haut=20.5 / .9)
+        cs = cote & (np.abs(y + epais / 2) < epais / 2 - 1.4) & (z < sommet - 3.5) & R.signes((y + epais - 1.4) / .9, z / .9, 1, haut=(sommet - 3.5) / .9)
         t = pierre * np.where(face, om, 1)[..., None] * grave
         t = np.where((bande | cs)[..., None], t * .8, t)
-        ecrit("pylone_taille_" + nom, *K.reduit(K.eclaire(t, g, pas / fin, reflet=.75), m >= 0, z, fin), x0, y0, pas, 10)
+        ecrit(prefixe + "_taille_" + nom, *K.reduit(K.eclaire(t, g, pas / fin, reflet=.75), m >= 0, z, fin), x0, y0, pas, 10)
         p = np.where((face & ~vide)[..., None], dessin * .74 + pierre * .26, pierre)
         p = p * np.where(face, .3 + .7 * om, 1)[..., None]
         p = np.where((co & (n[..., 2] < .8))[..., None], raie * .78 + p * .22, p)
@@ -109,7 +110,7 @@ def pylone():
         p = np.where((po & disque)[..., None], H('b5381f'), p)
         p = np.where(bande[..., None], H('b5381f') * .7 + p * .3, p)
         p = np.where(cs[..., None], np.where((np.mod(z, 3.6) < 1.8)[..., None], H('2f6f95'), H('a9522d')) * .7 + p * .3, p)
-        ecrit("pylone_peint_" + nom, *K.reduit(K.eclaire(p, g, pas / fin, reflet=.75), m >= 0, z, fin), x0, y0, pas, 10)
+        ecrit(prefixe + "_peint_" + nom, *K.reduit(K.eclaire(p, g, pas / fin, reflet=.75), m >= 0, z, fin), x0, y0, pas, 10)
 
 
 # ------------------------------------------------------------------ colosses
@@ -139,69 +140,67 @@ ANGLES = (0, 12, 25, 40, 55, 72, 90)
 
 
 def debout():
-    """Le roi debout : son image, projetée sur un volume simplifié, suit la statue couchée puis redressée."""
-    pas, fin, K1 = (3.0 if ESSAI else 1.5), 2, 1.62
+    """Le roi en marche de la planche, en granit rose : droit, c'est son image ; couché ou penché, elle tourne dans le plan où il bascule."""
+    pas, k = (3.0 if ESSAI else 1.5), 1.30
+    lum, a, _ = B.debout(True)
+    c, q = reechantillonne(np.repeat(lum[..., None], 3, 2), a, 1 / (k * pas))
+    def granit(l): return B.pierre(np.clip(l + R.nappe(*np.mgrid[0:l.shape[0], 0:l.shape[1]].astype(np.float32) * .11, np.zeros(l.shape, np.float32), 1, 1, 1) * .12 - .06, 0, 1), B.GRANIT)
+    ecrit("debout_90", granit(c[..., 0]), q, q, -a.shape[1] / k / 2, a.shape[1] / k / 4 - a.shape[0] / k, pas)
     lum, a, (fx, fy) = B.debout()
-    # Autour de la silhouette, on prolonge la pierre : le volume dépasse un peu l'image.
-    i = distance_transform_edt(a < .6, return_distances=False, return_indices=True)
-    plein = np.where(a < .6, .42 * gaussian_filter(lum[i[0], i[1]], 6) + .12, lum)
-    ox, oy = R.ecran(0, .3, .9)
-    vue = np.array([R.VX, R.VY, R.VZ], np.float32)
-    for e in ANGLES:
-        x0, y0, g = trace(V.debout, [-1.4, 10.4 if e < 80 else 1.4, -1.7, 1.7, 8.4], pas, fin, e)
+    e0 = np.array(R.ecran(1, 0, 0)); e2 = np.array(R.ecran(0, 0, 1))
+    droit = np.column_stack([e0, e2])
+    for e in ANGLES[:-1]:
+        x0, y0, g = trace(V.piedestal, [-1.5, 10.2, -1.7, 1.7, 9.6], pas, 2, e)
         m, x, y, z, n = g[..., 0].astype(int) - 1, g[..., 1], g[..., 2], g[..., 3], g[..., 4:7]
-        co, si = math.cos(math.radians(90 - e)), math.sin(math.radians(90 - e))
-        u, w = (x - 1.25) * co - z * si + 1.25, (x - 1.25) * si + z * co
-        nu, nw = n[..., 0] * co - n[..., 2] * si, n[..., 0] * si + n[..., 2] * co
-        # Le côté que l'image ne montre pas est le reflet de l'autre.
-        f = np.where(nu < -.05, -1, 1)
-        U, N = u * f, np.stack([nu * f, n[..., 1], nw], -1)
-        px, py = ((U - y) * 64 - ox) * K1 + fx, ((U + y) * 32 - w * R.PX - oy) * K1 + fy
-        teinte = map_coordinates(plein, [py, px], order=1, mode="nearest")
-        cache = (N @ vue) < .08
-        neuf, vieux = np.clip(n @ LUM, 0, 1), np.clip(N @ LUM, 0, 1)
-        jour = np.clip((.62 + .5 * neuf * (.35 + .65 * g[..., 7])) / (.62 + .5 * vieux), .62, 1.3)
-        l = np.where(cache, .26 + .5 * neuf, teinte * jour)
-        socle = m == A.SOCLES
-        l = np.where(socle, .24 + .48 * neuf * (.5 + .5 * g[..., 7]) + .16 * np.clip(n[..., 2], 0, 1), l)
-        l = l * (1 - .3 * np.clip(g[..., 8], 0, 1))
-        grain = R.nappe(u, y, w, 7, 7, 7) * .10 + R.nappe(u, y, w, 1.6, 1.6, 1.6) * .10 - .10
-        c = K.R.contours(B.pierre(np.clip(l + grain, 0, 1), B.GRANIT), m, x, y, z, n, m >= 0, pas / fin)
-        c, vu, _ = K.reduit(c, m >= 0, z, fin, True)
-        if e == 90:
-            # Debout, l'image elle-même, posée sur son socle.
-            h, l2 = vu.shape
-            Y, X = np.mgrid[0:h, 0:l2].astype(np.float32)
-            px, py = ((X + .5) * pas + x0 - ox) * K1 + fx, ((Y + .5) * pas + y0 - oy) * K1 + fy
-            ia, il = map_coordinates(gaussian_filter(a, .9), [py, px], order=1, cval=0), map_coordinates(gaussian_filter(lum, .9), [py, px], order=1, mode="nearest")
-            q = R.nappe(X * .11, Y * 0, Y * .11, 1, 1, 1) * .12 - .06
-            socl = trace(V.piedestal, [-1.4, 1.4, -1.7, 1.7, 1.0], pas, fin, 0)
-            gs = socl[2]
-            ms, ns = gs[..., 0].astype(int) - 1, gs[..., 4:7]
-            ls = .24 + .48 * np.clip(ns @ LUM, 0, 1) + .16 * np.clip(ns[..., 2], 0, 1) + R.nappe(gs[..., 1], gs[..., 2], gs[..., 3], 7, 7, 7) * .1 - .05
-            cs = K.R.contours(B.pierre(np.clip(ls, 0, 1), B.GRANIT), ms, gs[..., 1], gs[..., 2], gs[..., 3], ns, ms >= 0, pas / fin)
-            cs, vs, _ = K.reduit(cs, ms >= 0, gs[..., 3], fin, True)
-            j, i2 = round((socl[1] - y0) / pas), round((socl[0] - x0) / pas)
-            c, vu = np.zeros_like(c), np.zeros_like(vu)
-            c[j:j + vs.shape[0], i2:i2 + vs.shape[1]], vu[j:j + vs.shape[0], i2:i2 + vs.shape[1]] = cs[:h - j, :l2 - i2], vs[:h - j, :l2 - i2]
-            c, vu = c * (1 - ia[..., None]) + B.pierre(np.clip(il + q, 0, 1), B.GRANIT) * ia[..., None], np.maximum(vu, ia)
-        ecrit(f"debout_{e}", c, vu, z, x0, y0, pas)
+        l = .24 + .48 * np.clip(n @ LUM, 0, 1) * (.5 + .5 * g[..., 7]) + .16 * np.clip(n[..., 2], 0, 1) + R.nappe(x, y, z, 7, 7, 7) * .1 - .05
+        c, vu, _ = K.reduit(K.R.contours(B.pierre(np.clip(l, 0, 1), B.GRANIT), m, x, y, z, n, m >= 0, pas / 2), m >= 0, z, 2, True)
+        t = math.radians(90 - e)
+        co, si = math.cos(t), math.sin(t)
+        penche = np.column_stack([co * e0 - si * e2, si * e0 + co * e2])
+        inv = droit @ np.linalg.inv(penche)
+        # Le dessus du socle, sous les pieds, après la bascule autour de l'arête droite.
+        ax, az, _h = *V.SOCLE_ROI[::2], 0
+        pied = np.array(R.ecran(ax + (-ax) * co + 2 * az * si, 0, ax * si + 2 * az * co))
+        Y, X = np.mgrid[0:vu.shape[0], 0:vu.shape[1]].astype(np.float32)
+        dx, dy = (X + .5) * pas + x0 - pied[0], (Y + .5) * pas + y0 - pied[1]
+        px, py = (inv[0, 0] * dx + inv[0, 1] * dy) * k + fx, (inv[1, 0] * dx + inv[1, 1] * dy) * k + fy
+        lisse_ = lambda im, md: map_coordinates(gaussian_filter(im, .9), [py, px], order=1, cval=0, mode=md)
+        ia, il = lisse_(a, "constant"), lisse_(lum, "nearest")
+        c, vu = c * (1 - ia[..., None]) + granit(il) * ia[..., None], np.maximum(vu, ia)
+        ecrit(f"debout_{e}", c, vu, vu, x0, y0, pas)
+
+
+CALCAIRE = ["3b2415", "7d5b38", "a98557", "cba973", "e2c78f", "f3e2b4"]
 
 
 def sphinx():
-    pas, fin = (2.0 if ESSAI else 1.0), 2
+    """À l'ouest, le sphinx de la planche ; à l'est on ne le voit que de dos, vue que la planche n'a pas : un volume, dans les mêmes tons et le même trait."""
+    pas, k = (2.0 if ESSAI else 1.0), 403 / 224
+    c, a = B.statue("sphinx_d", k / pas)
+    ecrit("sphinx_ouest", c, a, a, -a.shape[1] * pas / 2, a.shape[1] * pas / 4 - a.shape[0] * pas, pas)
     from numba import njit
 
     @njit(fastmath=True)
-    def vers(x, y, z, e):
-        return V.sphinx(x, y, z, 0) if e == 0 else V.sphinx(-x, y, z, 0)
-    for e, nom in enumerate(("sphinx_ouest", "sphinx_est")):
-        x0, y0, g = trace(vers, [-2.4, 2.4, -.9, .9, 3.4], pas, fin, e)
-        m, x, y, z = g[..., 0].astype(int) - 1, g[..., 1], g[..., 2], g[..., 3]
-        c = K.pierre(x, y, z) * .5 + H('ead0a0') * .5
-        c = np.where(((m == V.OR) & (np.sin(z * 44) > 0))[..., None], c * .86, c)
-        c = np.where(((m == V.SOCLE) & (g[..., 6] < .5) & (np.abs(z - .6) < .28) & R.signes((x + y) / .5, (z - .32) / .56, 3))[..., None], H('8a5a3a'), c)
-        ecrit(nom, *K.reduit(K.eclaire(c, g, pas / fin, reflet=.8), m >= 0, z, fin, True), x0, y0, pas)
+    def dos(x, y, z, e):
+        return V.sphinx(-x, y, z, 0)
+    x0, y0, g = trace(dos, [-2.2, 2.2, -1.1, 1.1, 3.5], pas, 2)
+    m, x, y, z, n = g[..., 0].astype(int) - 1, g[..., 1], g[..., 2], g[..., 3], g[..., 4:7]
+    l = .30 + .50 * np.clip(n @ LUM, 0, 1) * (.45 + .55 * g[..., 7]) + .20 * np.clip(n[..., 2], 0, 1) - .14 * np.clip(g[..., 8], 0, 1)
+    l = l + R.nappe(x, y, z, 5, 5, 5) * .10 - .05 + (R.nappe(x, y, z, 1.4, 1.4, 1.4) - .5) * .06
+    # Des aplats, comme le dessin de la planche, et les raies du némès.
+    l = .45 * l + .55 * np.round(l * 7) / 7
+    raies = np.sin((z + .55 * np.abs(y)) * 46)
+    l = np.where((m == V.OR) & (raies > .35), l - .17, l)
+    c = K.R.contours(B.pierre(np.clip(l, 0, 1), CALCAIRE), m, x, y, z, n, m >= 0, pas / 2)
+    # Le trait brun du dessin : le tour, et chaque forme qui passe devant une autre.
+    vu, trait = m >= 0, np.zeros(m.shape, bool)
+    prof = np.where(vu, (x + y) * .6125 + z * .5, -9)
+    for ax in (0, 1):
+        saut = (np.abs(np.diff(prof, axis=ax)) > .07) | (np.diff(m, axis=ax) != 0)
+        trait |= np.pad(saut, [(0, 1), (0, 0)] if ax == 0 else [(0, 0), (0, 1)])
+    c = np.where((binary_dilation(trait, iterations=2) & vu)[..., None], c * .25 + H(CALCAIRE[0]) * .75, c)
+    c, vu, _ = K.reduit(c, m >= 0, z, 2, True)
+    ecrit("sphinx_est", c, vu, vu, x0, y0, pas)
 
 
 def granit_plat():

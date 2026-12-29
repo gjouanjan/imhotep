@@ -363,9 +363,9 @@ public partial class Sounds : Node
     {
         switch (state)
         {
-            case WorkerState.Digging: pit.Offer(at); break;
+            case WorkerState.Digging or WorkerState.Sinking: pit.Offer(at); break;
             case WorkerState.Extracting or WorkerState.Dressing or WorkerState.Adjusting or WorkerState.Finishing or WorkerState.Leveling or WorkerState.Trial: stone.Offer(at); break;
-            case WorkerState.Dumping or WorkerState.Tipping or WorkerState.Unloading or WorkerState.Filling or WorkerState.Clearing or WorkerState.Excavating or WorkerState.LoadingRubble: rubble.Offer(at); break;
+            case WorkerState.Dumping or WorkerState.Tipping or WorkerState.Unloading or WorkerState.EmptyingPit or WorkerState.Filling or WorkerState.Clearing or WorkerState.Excavating or WorkerState.LoadingRubble: rubble.Offer(at); break;
         }
     }
 

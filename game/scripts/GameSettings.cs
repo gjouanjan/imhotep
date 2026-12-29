@@ -11,6 +11,8 @@ public static class GameSettings
     public static int CameraSpeed { get; private set; } = 1;
     /// <summary>Imhotep guide le joueur : visites, conseils et premiers objectifs.</summary>
     public static bool Tips { get; private set; } = true;
+    /// <summary>La caméra s'approche d'elle-même quand un travail important commence.</summary>
+    public static bool AutoZoom { get; private set; } = true;
     /// <summary>Volumes, de 0 à 100.</summary>
     public static int MusicVolume { get; private set; } = 60;
     public static int SiteVolume { get; private set; } = 80;
@@ -26,6 +28,7 @@ public static class GameSettings
         if (f.Load(FilePath) == Error.Ok)
         {
             CameraSpeed = Math.Clamp(f.GetValue("camera", "vitesse", 1).AsInt32(), 0, CameraSpeeds.Length - 1);
+            AutoZoom = f.GetValue("camera", "zoom_auto", true).AsBool();
             Tips = f.GetValue("aide", "tutoriel", true).AsBool();
             MusicVolume = Math.Clamp(f.GetValue("son", "musique", MusicVolume).AsInt32(), 0, 100);
             SiteVolume = Math.Clamp(f.GetValue("son", "chantier", SiteVolume).AsInt32(), 0, 100);
@@ -46,6 +49,7 @@ public static class GameSettings
         Save();
     }
 
+    public static void SetAutoZoom(bool on) { AutoZoom = on; Save(); }
     public static void SetCameraSpeed(int k) { CameraSpeed = k; Save(); }
 
     public static void SetMusicVolume(int v) { MusicVolume = v; Sounds.ApplyVolumes(); }
@@ -94,6 +98,7 @@ public static class GameSettings
         f.SetValue("affichage", "plein_ecran", GameWindow.Fullscreen);
         f.SetValue("affichage", "agrandie", GameWindow.Maximized);
         f.SetValue("camera", "vitesse", CameraSpeed);
+        f.SetValue("camera", "zoom_auto", AutoZoom);
         f.SetValue("aide", "tutoriel", Tips);
         f.SetValue("son", "musique", MusicVolume);
         f.SetValue("son", "chantier", SiteVolume);
@@ -116,6 +121,10 @@ public static class GameSettings
         tips.AddThemeFontSizeOverride("font_size", 21);
         tips.Toggled += SetTips;
         box.AddChild(tips);
+        var zooms = new CheckBox { Text = "Zooms automatiques sur les moments importants", ButtonPressed = AutoZoom, TooltipText = "La caméra s'approche quelques secondes quand un travail commence : sol, puits, galeries, premières pierres. Toute commande de la caméra rend la main aussitôt." };
+        zooms.AddThemeFontSizeOverride("font_size", 21);
+        zooms.Toggled += SetAutoZoom;
+        box.AddChild(zooms);
         var line = new HBoxContainer();
         line.AddThemeConstantOverride("separation", 10);
         box.AddChild(line);

@@ -17,7 +17,7 @@ public abstract partial class ThebanDecor : Node2D
     public bool Outside { get; set; }
 
     /// <summary>Le sol et le fleuve. « west » : le Nil coule le long de y, à l'ouest d'un monument tourné vers le nord.</summary>
-    protected void Land(TombSimulation sim, Vector2 origin, float bank, float otherBank, bool west = false)
+    protected void Land(TombSimulation sim, Vector2 origin, float bank, float otherBank, bool west = false, bool fields = false)
     {
         _sim = sim;
         _foot = new Vector2(sim.Plan.FacadeAt.X, sim.Plan.FacadeAt.Y);
@@ -27,6 +27,7 @@ public abstract partial class ThebanDecor : Node2D
         _land.SetShaderParameter("bruit", noise);
         _land.SetShaderParameter("pied", _foot);
         _land.SetShaderParameter("nil", new Vector2(bank, otherBank));
+        if (fields) _land.SetShaderParameter("champs", true);
         if (west) { _land.SetShaderParameter("est", true); _land.SetShaderParameter("aval", 1f); }
         var ground = new Rect2(origin, Vector2.Zero).Grow(60000);
         AddChild(new Polygon2D { Material = _land, ZIndex = -28, Position = -origin, Polygon = new[] { ground.Position, new Vector2(ground.End.X, ground.Position.Y), ground.End, new Vector2(ground.Position.X, ground.End.Y) } });
@@ -59,6 +60,15 @@ public abstract partial class ThebanDecor : Node2D
         return s;
     }
 
+    /// <summary>Cours et petits métiers d'une ville du Nouvel Empire.</summary>
+    private static readonly string[] Courts =
+    {
+        "four_a_pain", "tissage", "metier_tisser", "vannerie", "jarres_eau", "kiosque_palmiers", "treille_repas", "puits_abrite", "four_potier", "atelier_faience", "char_abri",
+        "menuiserie", "blanchisserie", "chapelle_cobra", "medecin", "scribe_abri", "canards", "enclos_chevres", "grenier_silo", "fabrique_papyrus", "ruches", "salaison", "puits_margelle", "potager_porteur", "bassin_lotus", "bassin_t_chapelle", "treille_papyrus", "four_faience_rond", "coulee_cuivre",
+    };
+
+    private static readonly string[] Folk = { "porteuse_jarre", "mere", "fillette", "garcon", "ancien", "potier", "poissonnier", "pretre" };
+
     /// <summary>Un quartier : des rues serrées de maisons, une cour ou un arbre de temps en temps.</summary>
     protected void Quarter(float x0, float y0, float x1, float y1, int seed)
     {
@@ -68,9 +78,14 @@ public abstract partial class ThebanDecor : Node2D
             {
                 n++;
                 float r = Roll(n, 41), dx = Roll(n, 42) * 1.6f - 0.8f, dy = Roll(n, 43) * 1.4f - 0.7f;
-                if (r < 0.52f) Still($"house_lvl2_2x2_idle{1 + n % 3}", x + dx, y + dy);
-                else if (r < 0.8f) { Still($"house_lvl1_1x1_idle{1 + n % 4}", x + dx - 1, y + dy); Still($"house_lvl1_1x1_idle{1 + (n + 2) % 4}", x + dx + 2.2f, y + dy + 1); }
-                else if (r < 0.92f) Still($"palm_{(n % 2 == 0 ? "medium" : "large")}_f0{1 + n % 3}", x + dx, y + dy, n % 2 == 0);
+                if (n % 2 == 0) Still($"bible_{Folk[(int)(Roll(n, 45) * (Folk.Length - 0.01f))]}_{1 + n / 2 % 3}", x + 3.2f + Roll(n, 46), y + 3.4f, n % 4 == 0);
+                if (n % 37 == 11) { Still("bible_marche_couvert", x, y); Still("bible_etal_poissonnier", x - 6.4f, y + 5.6f); Still("bible_echoppe", x + 1.5f, y + 5.8f); }
+                else if (n % 23 == 7) Still("bible_jardin_clos", x, y);
+                else if (r < 0.46f) Still($"house_lvl2_2x2_idle{1 + n % 3}", x + dx, y + dy);
+                else if (r < 0.66f) { Still($"house_lvl1_1x1_idle{1 + n % 4}", x + dx - 1, y + dy); Still($"house_lvl1_1x1_idle{1 + (n + 2) % 4}", x + dx + 2.2f, y + dy + 1); }
+                else if (r < 0.86f) Still("bible_" + Courts[(int)(Roll(n, 44) * (Courts.Length - 0.01f))], x + dx, y + dy);
+                else if (r < 0.90f) Still("bible_sycomore", x + dx, y + dy, n % 2 == 0);
+                else if (r < 0.95f) Still($"palm_{(n % 2 == 0 ? "medium" : "large")}_f0{1 + n % 3}", x + dx, y + dy, n % 2 == 0);
                 else Still(n % 2 == 0 ? "granary_2x2_idle" : "stock_mudbrick_1x1_lvl4", x + dx, y + dy);
             }
     }

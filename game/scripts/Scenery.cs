@@ -307,6 +307,21 @@ public partial class Scenery : Node
         return !(x > 18 && x < s.NileX0 - 1 && y > s.EntryY - 11 && y < s.YardTiles.Y1 + 11);
     }
 
+    /// <summary>Un affleurement couvre près de trois cases de côté : rien d'autre ne doit s'y trouver.</summary>
+    private bool Room(int x, int y)
+    {
+        for (int b = -2; b <= 2; b++) for (int a = -2; a <= 2; a++) if (!Free(x + a, y + b)) return false;
+        return true;
+    }
+
+    private static readonly string[] Outcrops = { "bible_chaos_rocheux", "bible_dune_rochers", "bible_gradins_calcaire", "bible_dalle_calcaire_fendue", "bible_dune_rochers", "bible_plateau_pierreux", "bible_ouadi", "bible_colline_sentier", "bible_plateau_silex", "bible_dune_croissant", "bible_carriere_abandonnee" };
+
+    private void Outcrop(int x, int y, uint h, bool flip)
+    {
+        Still(Outcrops[h / 512 % (uint)Outcrops.Length], x + 0.5f, y + 0.5f, flip);
+        for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) _taken.Add((x + a, y + b));
+    }
+
     private void Plants()
     {
         var g = _sim.Grid;
@@ -350,7 +365,9 @@ public partial class Scenery : Node
                 {
                     int village = centers.Min(c => Math.Max(Math.Abs(c.X - x), Math.Abs(c.Y - y)));
                     if (village is >= 2 and <= 4 && roll < 75) Still($"palm_{(v == 1 ? "small" : v == 2 ? "medium" : "large")}_f0{v}", x + ox, y + oy, flip);
-                    else if (roll < 5) Still($"acacia_f0{v}", x + ox, y + oy, flip);
+                    else if (village is >= 2 and <= 5 && roll < 95) Still(v == 1 ? "bible_sycomore" : "bible_palmier_dattier", x + ox, y + oy, flip);
+                    else if (clump > 1 && nile > 12 && roll >= 990 && Room(x, y)) Outcrop(x, y, h, flip);
+                    else if (roll < 5) Still(v == 1 ? "bible_acacia_nilotica" : $"acacia_f0{v}", x + ox, y + oy, flip);
                     else if (roll < 14) Still($"tamarisk_f0{v}", x + ox, y + oy, flip);
                     else if (roll < 30) Still($"scrub_f0{v}", x + ox, y + oy, flip);
                     else if (roll < 38) Still(v == 1 ? "rock_large" : v == 2 ? "rock_medium" : "rock_small", x + ox, y + oy, flip);
@@ -382,6 +399,9 @@ public partial class Scenery : Node
             var s = Place($"boat_{name}_se", site.NileX0 + x, y, true);
             _boats.Add(new Drifter { Sprite = s, X = site.NileX0 + x, Y = y, Speed = v, Name = v > 0 ? $"boat_{name}_se" : $"boat_{name}_ne", Flip = v > 0 });
         }
+        // Dessinés dans le bon sens, sans sillage : lents, loin du bord.
+        foreach (var (name, x, y, v) in new[] { ("bible_voile_so", 5.2f, 30f, 0.55f), ("bible_rameurs_ne", 6.4f, 94f, -0.7f), ("bible_chaland_ne", 5.8f, 64f, -0.45f), ("bible_radeau_so", 2.1f, 76f, 0.2f) })
+            _boats.Add(new Drifter { Sprite = Place(name, site.NileX0 + x, y), X = site.NileX0 + x, Y = y, Speed = v, Name = name });
     }
 
     private void People()
@@ -455,6 +475,7 @@ public partial class Scenery : Node
         }
         bool wet = _sim.Skills?.Has("sable_mouille") ?? true;
         foreach (var s in _water) s.SelfModulate = wet ? Colors.White : Colors.Transparent;
+        Hands();
         Heap();
         Annexes();
         Queens();

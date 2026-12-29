@@ -103,18 +103,36 @@
         "texte": "Trois fois, on te demandera **où viser**. Le soleil dira à la fin si le temple est droit. Tout ceci se relit avec la touche **H**, dans le guide du bâtisseur." }
     ],
     "porte": [
-      { "id": "ordre", "si": "roche_ouverte", "titre": "Le chantier attend ton ordre", "cible": "roche", "bouton": "Compris",
-        "texte": "**Les traîneaux restent à l'arrêt jusqu'à ta réponse.** Chaque ordre se paie en temps ou en danger. Certains se voient sur la façade pour toujours. Si tu tardes, le contremaître tranche." },
-      { "id": "rampe", "si": "porte_rampe", "titre": "La rampe s'en va", "cible": "onglet:ouvriers", "bouton": "Compris",
-        "texte": "Le pylône est monté. Il faut maintenant rendre la terre : **sans porteurs, la rampe reste et cache la façade**. Les tailleurs et les peintres descendent leurs échafaudages en même temps." },
-      { "id": "convoi", "si": "porte_convoi", "titre": "Cent soixante hommes, une statue", "cible": "onglet:ouvriers", "bouton": "Compris",
-        "texte": "Les huit équipes s'attellent ensemble au même traîneau. Six colosses arrivent ainsi du quai, l'un après l'autre. **Tab** ouvre le pylône et montre la cour." },
-      { "id": "obelisque", "si": "porte_obelisque", "titre": "L'obélisque se lève", "cible": "roche", "bouton": "Compris",
-        "texte": "Vingt-trois mètres de granit d'un seul morceau. Tout se joue entre couché et debout : la méthode que tu as choisie décide du temps et du danger. Huit cordes tirent, quatre autres le retiennent." },
-      { "id": "repos", "si": "serment_avance", "titre": "Gagner sur le calendrier", "cible": "onglet:ouvriers", "bouton": "Compris",
-        "texte": "Tu as juré de devancer le roi. Dans cet onglet, l'équipe peut travailler **aussi les jours de repos**. Le gain est net au début, puis la **fatigue** le mange et rend chaque accident plus probable." },
-      { "id": "acheve", "si": "acheve", "titre": "L'entrée d'Amon est ouverte", "cible": "outil:carte", "bouton": "Merci",
-        "texte": "Deux aiguilles de granit gardent la porte. Retourne à la carte pour ouvrir le chantier suivant." }
+      { "id": "but", "titre": "Une porte pour Amon", "image": "porte", "bouton": "Suis-moi",
+        "texte": "Ton but : **un pylône de vingt-quatre mètres**, puis six colosses et deux obélisques devant lui. Le pylône monte avec sa rampe de terre, la rampe redescend, et les géants arrivent un par un. Le temps est arrêté, prenons une minute." },
+      { "id": "vue", "titre": "Regarde autour de toi",
+        "texte": "Déplace la vue avec **Z Q S D**, les flèches ou le clic du milieu. Approche et recule avec la **molette**. **C** montre tout le chantier. **Tab** ouvre le pylône et montre la cour.",
+        "taches": [ { "id": "deplacer", "texte": "Déplacer la vue" }, { "id": "zoomer", "texte": "Approcher ou reculer" } ] },
+      { "id": "defi", "titre": "Que faire ? Regarde ici", "cible": "defi", "ouvre": "construction",
+        "texte": "**Quand le travail ralentit, cette case dit pourquoi.** En cas de doute, commence toujours par là." },
+      { "id": "metiers", "titre": "Qui fait quoi", "metiers": ["creuseur", "porteur", "tailleur", "platrier", "peintre"],
+        "texte": "Les terrassiers ouvrent les tranchées, les porteurs montent la terre de la rampe puis la reprennent. Les tailleurs équarrissent au dépôt et sculptent la façade, les peintres finissent. Les haleurs s'occupent seuls de leurs traîneaux." },
+      { "id": "temps", "titre": "Lance le temps", "cible": "vitesses", "ouvre": "construction",
+        "texte": "×1 est le **temps réel**. Remets en marche, puis accélère : touches **1 à 4**, **Espace** pour la pause.",
+        "taches": [ { "id": "vite", "texte": "Passer à ×14 ou plus" } ] },
+      { "id": "fin", "titre": "Au travail !", "bouton": "Je prends le chantier",
+        "texte": "Quatre fois, on te demandera **un ordre** ; le dernier dira comment lever les obélisques. Tout ceci se relit avec la touche **H**, dans le guide du bâtisseur." }
+    ],
+    "domaine": [
+      { "id": "but", "titre": "Un temple pour toujours", "image": "domaine", "bouton": "Suis-moi",
+        "texte": "Ton but : **un temple entier**. Deux pylônes, deux cours, quarante-huit colonnes, quarante-quatre greniers de brique, et un roi assis de seize mètres. Le temps est arrêté, prenons une minute." },
+      { "id": "vue", "titre": "Regarde autour de toi",
+        "texte": "Déplace la vue avec **Z Q S D**, les flèches ou le clic du milieu. Approche et recule avec la **molette**. **C** montre tout le chantier. **Tab** coupe le pylône et montre les cours.",
+        "taches": [ { "id": "deplacer", "texte": "Déplacer la vue" }, { "id": "zoomer", "texte": "Approcher ou reculer" } ] },
+      { "id": "defi", "titre": "Que faire ? Regarde ici", "cible": "defi", "ouvre": "construction",
+        "texte": "**Quand le travail ralentit, cette case dit pourquoi.** En cas de doute, commence toujours par là." },
+      { "id": "metiers", "titre": "Qui fait quoi", "metiers": ["creuseur", "porteur", "tailleur", "platrier", "peintre"],
+        "texte": "Les terrassiers ouvrent les tranchées, les porteurs montent la terre de la rampe, puis la reprennent. **Les plâtriers sont ici tes maçons de brique.** Les tailleurs équarrissent au dépôt et sculptent, les peintres finissent. Les haleurs s'occupent seuls de leurs traîneaux." },
+      { "id": "temps", "titre": "Lance le temps", "cible": "vitesses", "ouvre": "construction",
+        "texte": "×1 est le **temps réel**. Remets en marche, puis accélère : touches **1 à 4**, **Espace** pour la pause.",
+        "taches": [ { "id": "vite", "texte": "Passer à ×14 ou plus" } ] },
+      { "id": "fin", "titre": "Au travail !", "bouton": "Je prends le chantier",
+        "texte": "Quatre fois, on te demandera **un ordre**. Le premier arrive tout de suite : par où entrera le géant ? Tout ceci se relit avec la touche **H**, dans le guide du bâtisseur." }
     ],
     "salle": [
       { "id": "but", "titre": "Une forêt de pierre", "image": "salle", "bouton": "Suis-moi",
@@ -218,6 +236,36 @@
         "texte": "Le roi, ou celui qui lui a succédé, reçoit le temple. En bas, **ce que ton renom y gagne ou y perd**. Ce bilan reste sur la carte. La touche **J** le rouvre." },
       { "id": "acheve", "si": "acheve", "titre": "Temple achevé !", "cible": "outil:carte", "bouton": "Merci",
         "texte": "Les colosses regardent le fleuve. Retourne à la carte pour ouvrir le chantier suivant." }
+    ],
+    "porte": [
+      { "id": "ordre", "si": "roche_ouverte", "titre": "Le chantier attend ton ordre", "cible": "roche", "bouton": "Compris",
+        "texte": "**Les traîneaux restent à l'arrêt jusqu'à ta réponse.** Chaque ordre se paie en temps ou en danger. Certains se voient sur la façade pour toujours. Si tu tardes, le contremaître tranche." },
+      { "id": "rampe", "si": "porte_rampe", "titre": "La rampe s'en va", "cible": "onglet:ouvriers", "bouton": "Compris",
+        "texte": "Le pylône est monté. Il faut maintenant rendre la terre : **sans porteurs, la rampe reste et cache la façade**. Les tailleurs et les peintres descendent leurs échafaudages en même temps." },
+      { "id": "convoi", "si": "porte_convoi", "titre": "Cent soixante hommes, une statue", "cible": "onglet:ouvriers", "bouton": "Compris",
+        "texte": "Les huit équipes s'attellent ensemble au même traîneau. Six colosses arrivent ainsi du quai, l'un après l'autre. **Tab** ouvre le pylône et montre la cour." },
+      { "id": "obelisque", "si": "porte_obelisque", "titre": "L'obélisque se lève", "cible": "roche", "bouton": "Compris",
+        "texte": "Vingt-trois mètres de granit d'un seul morceau. Tout se joue entre couché et debout : la méthode que tu as choisie décide du temps et du danger. Huit cordes tirent, quatre autres le retiennent." },
+      { "id": "repos", "si": "serment_avance", "titre": "Gagner sur le calendrier", "cible": "onglet:ouvriers", "bouton": "Compris",
+        "texte": "Tu as juré de devancer le roi. Dans cet onglet, l'équipe peut travailler **aussi les jours de repos**. Le gain est net au début, puis la **fatigue** le mange et rend chaque accident plus probable." },
+      { "id": "jugement", "si": "jugement_rendu", "titre": "Le jugement du roi", "cible": "jugement", "bouton": "Compris",
+        "texte": "Le roi, ou celui qui lui a succédé, reçoit le temple. En bas, **ce que ton renom y gagne ou y perd**. Ce bilan reste sur la carte. La touche **J** le rouvre." },
+      { "id": "acheve", "si": "acheve", "titre": "L'entrée d'Amon est ouverte", "cible": "outil:carte", "bouton": "Merci",
+        "texte": "Deux aiguilles de granit gardent la porte. Retourne à la carte pour ouvrir le chantier suivant." }
+    ],
+    "domaine": [
+      { "id": "ordre", "si": "roche_ouverte", "titre": "Le chantier attend ton ordre", "cible": "roche", "bouton": "Compris",
+        "texte": "**Le travail reste à l'arrêt là où l'on attend ta réponse.** Chaque ordre se paie en temps ou en danger. Certains se voient pour toujours. Si tu tardes, le contremaître tranche." },
+      { "id": "magasins", "si": "domaine_voute", "titre": "Des greniers pour un pays", "cible": "onglet:ouvriers", "bouton": "Compris",
+        "texte": "Tes **plâtriers** sont ici des maçons de brique : murs, voûte, puis enduit. Chaque magasin couvert agrandit ta réserve de grain : le chantier craint moins les livraisons en retard." },
+      { "id": "geant", "si": "domaine_geant", "titre": "Mille tonnes en marche", "cible": "onglet:ouvriers", "bouton": "Compris",
+        "texte": "Toutes les équipes s'attellent au même traîneau. **C'est lent, et c'est normal.** Pendant ce temps, tailleurs et peintres continuent sur les pylônes." },
+      { "id": "repos", "si": "serment_avance", "titre": "Gagner sur le calendrier", "cible": "onglet:ouvriers", "bouton": "Compris",
+        "texte": "Tu as juré de devancer le roi. Dans cet onglet, l'équipe peut travailler **aussi les jours de repos**. Le gain est net au début, puis la **fatigue** le mange et rend chaque accident plus probable." },
+      { "id": "jugement", "si": "jugement_rendu", "titre": "Le jugement du roi", "cible": "jugement", "bouton": "Compris",
+        "texte": "Le roi, ou celui qui lui a succédé, reçoit le temple. En bas, **ce que ton renom y gagne ou y perd**. Ce bilan reste sur la carte. La touche **J** le rouvre." },
+      { "id": "acheve", "si": "acheve", "titre": "Un temple de millions d'années", "cible": "outil:carte", "bouton": "Merci",
+        "texte": "Le géant est assis, les greniers sont pleins. Retourne à la carte pour ouvrir le chantier suivant." }
     ],
     "salle": [
       { "id": "ordre", "si": "roche_ouverte", "titre": "Le chantier attend ton ordre", "cible": "roche", "bouton": "Compris",
@@ -346,6 +394,8 @@
       "texte": "À **Karnak**, on ne lève rien. Une assise de pierre se pose, on l'enterre, et la suivante roule sur la terre par une rampe qui grandit avec elle. Le toit fini, on vide la salle du haut vers le bas.\n\n**Pendant la montée**, il faut des tailleurs dans la cour et des porteurs de terre. **Pendant la descente**, des terrassiers, des porteurs, et des tailleurs sur les fûts. **Ensuite**, des sculpteurs et des peintres sur leurs échafaudages.\n\nTouche **M**, quatre fois : les fondations, la rampe, le moment de sculpter, le relief du sud. **Tab** change de regard : salle ouverte, nef, dehors.\n\n**Attesté** : les pierres lissées en descendant, les fondations en petits blocs remployés, le relief levé au nord et en creux au sud. **Supposé** : la salle emplie de terre, la rampe du sud. **Discuté** : le décor sculpté après la terre ou avec elle. **Imaginé** : tes ordres et leurs prix." },
     { "id": "porte", "titre": "Dresser des géants", "image": "porte",
       "texte": "À **Louxor**, le pylône monte avec sa rampe, puis la rampe redescend. Viennent alors six colosses et deux obélisques : pour chacun, les huit équipes tirent ensemble.\n\n**Pendant la montée**, il faut des tailleurs au dépôt et des porteurs de terre. **Ensuite**, des porteurs pour la rampe, des tailleurs et des peintres sur la façade.\n\nTouche **M**, quatre fois : la vieille chapelle, le haut de la rampe, le sujet de la façade, la façon de lever les obélisques. **Tab** ouvre le pylône et montre la cour.\n\n**Attesté** : le pylône, les six colosses, les deux obélisques, la bataille de Qadech, la vieille fente de l'obélisque parti à Paris. **Discuté** : la façon de lever un obélisque. **Supposé** : la rampe du côté des terres, le quai, les pointes dorées. **Imaginé** : tes ordres et leurs prix." },
+    { "id": "domaine", "titre": "Bâtir un domaine", "image": "domaine",
+      "texte": "Au **Ramesséum**, la pierre et la brique avancent ensemble. Deux charges sur trois montent au pylône, la troisième file vers la grande salle. Autour, des maçons élèvent quarante-quatre magasins voûtés.\n\n**Pendant la montée**, des tailleurs au dépôt et des porteurs pour la rampe. **Ensuite**, des porteurs pour la reprendre, des tailleurs et des peintres sur les deux pylônes et le mur du nord. Les magasins occupent les plâtriers, qui sont ici des maçons de brique.\n\nTouche **M**, quatre fois : le chemin du colosse, la façon de le tirer, la voûte des magasins, un vieux puits. **Tab** coupe le pylône et montre les cours. Chaque magasin fini agrandit la réserve de grain.\n\n**Attesté** : le plan des cours et de la salle, le colosse d'un seul bloc, les voûtes de brique inclinée, le puits et sa caisse de rouleaux. **Discuté** : le poids du colosse, l'argile mouillée ou les rouleaux. **Supposé** : la rampe, la voie du nord, la hauteur du second pylône, le nombre des magasins. **Imaginé** : tes ordres et leurs prix." },
     { "id": "equipe_tombe", "titre": "Le repos et les gestes appris", "image": "tombe",
       "texte": "L'équipe se repose **deux jours sur dix**. Onglet **Ouvriers** : elle peut travailler aussi ces jours-là. L'ouvrage prend alors de l'avance sur le calendrier, jusqu'à un cinquième. Mais la fatigue monte en trois ans, le gain fond avec elle, et chaque plafond devient plus dangereux. Un an de repos ordinaire suffit presque à la remettre.\n\nChaque ordre donné devant une roche ou un mur peut apprendre **un geste** : étayer, creuser au petit ciseau, plâtrer, reprendre un décor, tailler un relief. Dans les tombes suivantes de la campagne, ce geste coûte moins cher.\n\n**Attesté** : huit jours de travail, puis deux de repos. **Imaginé** : ce que l'on gagne à s'en passer, et ce que l'on y perd." },
     { "id": "metiers_tombe", "titre": "Les métiers de la tombe", "metiers": ["creuseur", "porteur", "tailleur", "platrier", "peintre", "contremaitre"] },
@@ -358,6 +408,6 @@
         { "x": 0.103, "y": 0.92, "texte": "Avancement par époque" }
       ] },
     { "id": "touches", "titre": "Toutes les touches", "image": "travail",
-      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon, pente, arêtes, granit, roche, demande du roi ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran" }
+      "texte": "**Z Q S D**, flèches : déplacer la vue   ·   **Molette** : zoom\n**Espace** : pause   ·   **1 à 7** : vitesses\n**Tab** : extérieur, coupe, intérieur   ·   **C** : ouvrir la pyramide\n**R** rampe   ·   **N** crue   ·   **M** malfaçon, pente, arêtes, granit, roche, demande du roi ou carte\n**K** connaissances   ·   **T** atelier   ·   **P** panthéon\n**J** jugement du roi   ·   **F5** sauvegarder   ·   **F9** recharger   ·   **Échap** menu   ·   **H** ce guide   ·   **F10** couper le son   ·   **F11** plein écran\nPendant un **zoom automatique** : la molette te rend la vue, **Échap** revient en arrière. Une case des réglages coupe ces zooms." }
   ]
 }

@@ -219,6 +219,7 @@ public sealed partial class TombSimulation
     {
         if (Yard == null || IsComplete) return;
         if (Convoying) { UpdateConvoy(dt); return; }
+        if (IsDomain && MonolithsDone) LeaveCourt(dt);
         for (int k = 0; k < Teams.Count; k++)
         {
             var t = Teams[k];

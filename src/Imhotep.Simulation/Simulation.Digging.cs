@@ -10,6 +10,7 @@ public sealed partial class Simulation
     private void StartDigTask(int i)
     {
         var w = Workers;
+        if (PitSinking) { AssignPit(i); return; }
         if (NextUndergroundTask() is var k && k < 0)
         {
             w.Task[i] = -1;
@@ -38,9 +39,34 @@ public sealed partial class Simulation
         return -1;
     }
 
+    /// <summary>Hommes qui font passer les paniers dans un boyau, au plus, et cases entre deux d'entre eux.</summary>
+    private const int ChainMen = 12, ChainStep = 2;
+
+    /// <summary>
+    /// Place d'un terrassier dont la case n'est pas encore accessible. Dans un boyau, un ou deux hommes creusent de front :
+    /// ceux qui suivent s'échelonnent derrière eux pour passer les paniers, et les autres attendent dehors, près de l'entrée.
+    /// </summary>
+    private int ChainCell(int i)
+    {
+        var w = Workers;
+        int rank = 0;
+        for (int o = 0; o < w.Count; o++)
+            if (o != i && w.Role[o] == Role.Digger && w.Task[o] >= 0 && w.Task[o] < DigPlan.Count && w.Task[o] < w.Task[i]
+                && w.State[o] is WorkerState.Idle or WorkerState.ToFace && StandCellFor(w.Task[o]) < 0) rank++;
+        // Dernière case ouverte : la chaîne part du front et remonte vers l'entrée.
+        int skip = 2 + rank * ChainStep;
+        for (int k = Math.Min(w.Task[i], DigPlan.Count) - 1; k >= 0 && rank < ChainMen; k--)
+            if (Grid.Cells[DigPlan[k]] != Terrain.Rock && skip-- == 0) return DigPlan[k];
+        // Dehors : par rangs de six, au nord de l'entrée.
+        for (int k = rank; k < rank + 40; k++)
+            if (Grid.Walkable(ShaftX - 3 + k % 6, ShaftY - 2 - k / 6 % 4, Grid.Surface)) return Grid.Index(ShaftX - 3 + k % 6, ShaftY - 2 - k / 6 % 4, Grid.Surface);
+        return Grid.Index(ShaftX, ShaftY, Grid.Underground);
+    }
+
     private void UpdateDigger(int i, float dt)
     {
         var w = Workers;
+        if (UpdatePitGang(i, dt)) return;
         switch (w.State[i])
         {
             case WorkerState.Walking:
@@ -93,7 +119,8 @@ public sealed partial class Simulation
                 break;
             case WorkerState.Idle:
                 if (w.Level[i] == Grid.Surface && w.PendingRole[i] != NoPendingRole) { ApplyRole(i, (Role)w.PendingRole[i]); break; }
-                if (w.Task[i] >= 0 && (w.Timer[i] -= dt) <= 0) { w.State[i] = WorkerState.ToFace; RequestPath(i); }
+                if (w.Task[i] >= 0 && (w.Timer[i] -= dt) <= 0 && StandCellFor(w.Task[i]) < 0 && ChainCell(i) == Grid.Index((int)w.X[i], (int)w.Y[i], w.Level[i])) w.Timer[i] = 1f; // il garde sa place dans la chaîne
+                else if (w.Task[i] >= 0 && w.Timer[i] <= 0) { w.State[i] = WorkerState.ToFace; RequestPath(i); }
                 else if (w.Task[i] < 0 && w.Level[i] == Grid.Surface && (w.Timer[i] -= dt) <= 0) StartDigTask(i); // du travail est peut-être apparu
                 break;
         }
@@ -170,8 +197,7 @@ public sealed partial class Simulation
             // Le personnage peut être entre deux cases : on part de la case visée.
             int start = w.StepTarget[i] >= 0 ? w.StepTarget[i] : Grid.Index((int)w.X[i], (int)w.Y[i], w.Level[i]);
             int goal = w.State[i] == WorkerState.ToDump ? DumpCell : StandCellFor(w.Task[i]);
-            // Front pas encore accessible : on attend au pied du puits plutôt qu'en surface.
-            if (goal < 0) goal = Grid.Index(ShaftX, ShaftY, Grid.Underground);
+            if (goal < 0) goal = ChainCell(i); // front pas encore accessible
             if (_astar.FindPath(start, goal, w.Path[i]))
             {
                 w.PathPos[i] = 0;

@@ -31,6 +31,16 @@ CRETE_X = (-60.0, -50.0, -38.0, -20.0, 0.0, 6.0, 13.0, 20.0, 25.0, 32.0, 38.0, 4
 CRETE_Z = (9.0, 10.5, 13.4, 15.2, 15.6, 19.0, 21.0, 20.6, 14.0, 8.8, 6.8, 2.2, 0.0)
 
 
+TETE = 1.357         # la tête, plus grande que la vraie d'un tiers, comme sur les rendus de référence (la vraie paraît minuscule vue d'ici)
+
+
+@njit(**FM)
+def monte(z):
+    """La simulation compte des rangs d'un mètre jusqu'à 21 ; au-dessus du dos, chacun est étiré pour loger la grande tête.
+    Même formule que SphinxView.Rise et sphinx.gdshader."""
+    return z if z <= 11.0 else 11.0 + (z - 11.0) * 1.45
+
+
 @njit(**FM)
 def crete(x):
     """Hauteur de la butte dans l'axe : les mêmes nombres que TombSimulation.Statue.cs."""
@@ -63,7 +73,7 @@ def butte(x, y):
         f = c * math.exp(-(abs(y) / 10.5) ** 3)
         if f > 0.05:
             f += min(1.0, f / 3.0) * (1.2 * (bruit(x * 0.16, y * 0.16, 3.0) - 0.62) + 0.7 * (bruit(x * 0.6, y * 0.6, 5.0) - 0.6))
-        g = max(g, min(f, 20.9))
+        g = max(g, monte(min(f, 20.9)))
     # Les lits de calcaire font des marches : bancs durs en saillie, bancs tendres en retrait.
     if g > 0.4:
         p = 1.7
@@ -308,12 +318,12 @@ def masse(x, y, z):
     """Le dégrossi : des blocs francs où la statue tient tout entière. Mêmes cotes que MassFront dans la simulation."""
     a = abs(y)
     d = boite(x, a, z, -24.5, 0, 0, 11.8, 10.6, 5.4, 0.4)
-    d = min(d, boite(x, a, z, -24.0, 0, 0, 11.6, 8.2, 11.4, 0.7))
+    d = min(d, boite(x, a, z, -24.0, 0, 0, 11.6, 8.2, 11.58, 0.7))
     d = min(d, boite(x, a, z, -8.0, 0, 0, 14.0, 9.7, 2.9, 0.4))
-    d = min(d, boite(x, a, z, -6.0, 0, 0, 26.0, 6.9, 12.8, 0.8))
+    d = min(d, boite(x, a, z, -6.0, 0, 0, 26.0, 6.9, 13.61, 0.8))
     d = min(d, boite(x, a, z, 13.0, 0, 0, 8.0, 8.6, 10.9, 0.7))
-    d = min(d, boite(x, a, z, 13.0, 0, 11, 7.2, 7.0, 6.2, 0.6))
-    d = min(d, boite(x, a, z, 13.0, 0, 14, 6.4, 5.4, 6.4, 0.6))
+    d = min(d, boite(x, a, z, 13.0, 0, 11, 7.2, 7.0, 8.99, 0.6))
+    d = min(d, boite(x, a, z, 13.0, 0, 14, 6.4, 5.4, 10.63, 0.6))
     d = min(d, boite(x, a, z, 27.0, 6.0, 0, 10.0, 3.4, 5.5, 0.4))
     return max(d + 0.35 * bruit(x * 0.8, y * 0.8, z * 0.8) + 0.18 * bruit(x * 2.1, y * 2.1, z * 2.1), -z)
 
@@ -335,15 +345,16 @@ def decor(x, y, z, etat, avec_tete):
         m = SOL
     if d > z:                                  # le sol de l'esplanade et du fossé
         d, m = z, SOL
-    if etat != 5 and abs(x) < 41 and abs(y) < 24 and z < 22.5:
+    if etat != 5 and abs(x) < 41 and abs(y) < 24 and z < 26.5:
         if etat == 1:
             a, am = masse(x, y, z), PIERRE
         else:
             a, am = corps(x, y, z, etat == 4)
             if avec_tete:
-                b, bm = tete(x, y, z, etat == 3)
+                b, bm = tete(10.5 + (x - 10.5) / TETE, y / TETE, 9.0 + (z - 9.0) / TETE, etat == 3)
+                b *= TETE
             else:                                                  # le moignon du cou, sous l'image de la tête
-                b, bm = max(os_(x, abs(y), z, 11.6, 0, 12.0, 11.2, 0, 10.6, 2.3, 3.1), z - 12.4), CORPS
+                b, bm = max(os_(x, abs(y), z, 11.6, 0, 12.0, 11.2, 0, 10.6, 3.0, 3.9), z - 12.4), CORPS
             if b < a:
                 a, am = b, bm
         if a < d:

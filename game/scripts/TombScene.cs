@@ -30,7 +30,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     public int GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
     public bool CameraControl { set => Camera.UserControl = value; }
 
-    private string Kind => Sim.IsGate ? Simulation.World.SiteMoments.Gate : Sim.IsHall ? Simulation.World.SiteMoments.Hall : Sim.IsStatue ? Simulation.World.SiteMoments.Statue : Sim.IsRockTemple ? Simulation.World.SiteMoments.Temple : Simulation.World.SiteMoments.Tomb;
+    private string Kind => Sim.IsDomain ? Simulation.World.SiteMoments.Domain : Sim.IsGate ? Simulation.World.SiteMoments.Gate : Sim.IsHall ? Simulation.World.SiteMoments.Hall : Sim.IsStatue ? Simulation.World.SiteMoments.Statue : Sim.IsRockTemple ? Simulation.World.SiteMoments.Temple : Simulation.World.SiteMoments.Tomb;
 
     public static bool IsTomb(string id)
     {
@@ -86,8 +86,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         else if (Sim.IsGate)
         {
             map.AddView("pyramide", "Voir tout le chantier (C)", () => { ShowGate(GateLook.Front); FrameTomb(); });
-            map.AddView("salles", "Couper le pylône pour voir la cour, ou le refermer (Tab)", NextLook);
-            map.AddView("oeil", "Voir les colosses et les obélisques de près", () => { ShowGate(GateLook.Front); Frame(View.Gate!.Giants()); });
+            map.AddView("salles", Sim.IsDomain ? "Couper le pylône pour voir les cours, ou le refermer (Tab)" : "Couper le pylône pour voir la cour, ou le refermer (Tab)", NextLook);
+            map.AddView("oeil", Sim.IsDomain ? "Voir le colosse et la première cour de près" : "Voir les colosses et les obélisques de près", () => { ShowGate(GateLook.Front); Frame(View.Gate!.Giants()); });
         }
         else
         {
@@ -127,6 +127,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         }
         AddMoments();
         AddTutorial(args);
+        AddZooms(args);
         if (_foreman != null) AddChild(_foreman);
         Loading.At(1);
 
@@ -175,6 +176,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         _workers = new WorkerRenderer { Name = "Personnages" };
         AddChild(_workers);
         _workers.LayerPx = TombRenderer.DepthPx;
+        if (sim.IsStatue) _workers.Rise = SphinxView.Rise;
         _workers.Init(sim.Workers, _entities, spread: 0.3f);
         HideFolk(null);
         if (View.Built is { } hall) _workers.Perch = hall.GroundUnder;
@@ -205,6 +207,29 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         AddChild(_moments);
     }
 
+    private AutoZoom? _zooms;
+
+    /// <summary>Premiers coups de pioche et ouverture de la plus grande salle, vus de près (réglage « Zooms automatiques »).</summary>
+    private void AddZooms(Dictionary<string, string> args)
+    {
+        _zooms?.QueueFree();
+        _zooms = null;
+        string? shown = args.GetValueOrDefault("zoom-auto");
+        if (Kind is not (Simulation.World.SiteMoments.Tomb or Simulation.World.SiteMoments.Temple) || shown == null && args.Keys.Any(k => k is "screenshot" or "advance" or "nohud" or "mesures" || k.StartsWith("bench"))) return;
+        var sim = Sim;
+        bool Open(int room) => sim.Plan.RoomCells[room].Any(c => sim.Stage[c] != CellStage.Rock);
+        int main = Enumerable.Range(1, Math.Max(0, sim.Config.Tomb.Rooms.Count - 1)).DefaultIfEmpty(0).MaxBy(r => sim.Plan.RoomCells[r].Count);
+        var shots = new List<AutoZoom.Shot>
+        {
+            new("entree", "Le creusement commence", "Les terrassiers entament la roche ; les porteurs sortent les déblais au panier.", () => Open(0), () => View.CellCenter(sim.Plan.Cells[sim.Plan.RoomCells[0][0]].Cell), 0.9f),
+        };
+        if (main > 0) shots.Add(new("salle", sim.Config.Tomb.Rooms[main].Name, "La plus grande salle s'ouvre au bout des couloirs.", () => Open(main), () => View.CellCenter(sim.Plan.Cells[sim.Plan.RoomCells[main][0]].Cell), 0.8f));
+        _zooms = new AutoZoom { Name = "Zooms" };
+        _zooms.Init(new AutoZoom.Stage(Camera, () => Occupied || RockWaiting || RockShown, () => Sim.Speed, v => Sim.Speed = v, 14, shots), shown != null);
+        AddChild(_zooms);
+        if (shown is not null and not "1") _zooms.Play(shown);
+    }
+
     private Finale? _finale;
 
     /// <summary>La fin du chantier passe avant le jugement ; une tombe rouverte achevée ne la rejoue pas.</summary>
@@ -214,7 +239,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         string king = Sim.Config.Tomb.Reign?.Ruler is { Length: > 0 } r ? r : CampaignSession.Definition.Has(MonumentId) ? CampaignSession.Definition.Monument(MonumentId).Pharaoh : "le roi";
         _finale.Init(new Finale.Stage(Kind, Sim.Config.Tomb.Name, king, Camera, () => _entities, () => Sim.IsComplete, () => Occupied, () => _judgement is { Pending: true },
             on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { View.Select(-1); Sim.Speed = 1; }, () => Simulation.Judgement.Of(Sim),
-            () => Sim.IsGate ? $"Un pylône de 24 mètres, six colosses, deux obélisques{Finale.Span(Sim.Supply)}" : Sim.IsHall ? $"Cent trente-quatre colonnes, 5 400 m²{Finale.Span(Sim.Supply)}" : Sim.IsStatue ? $"Un lion de 72 mètres, un temple de {Sim.Plan.Pillars.Count / 4} piliers{Finale.Span(Sim.Supply)}" : $"{(Sim.IsRockTemple ? "Quatre colosses de vingt mètres, " : "")}{Sim.Stage.Length} m² creusés{Finale.Span(Sim.Supply)}", WholeTomb));
+            () => Sim.IsDomain ? $"Deux pylônes, un roi de seize mètres, {Sim.Magazines.Length} magasins{Finale.Span(Sim.Supply)}" : Sim.IsGate ? $"Un pylône de 24 mètres, six colosses, deux obélisques{Finale.Span(Sim.Supply)}" : Sim.IsHall ? $"Cent trente-quatre colonnes, 5 400 m²{Finale.Span(Sim.Supply)}" : Sim.IsStatue ? $"Un lion de 72 mètres, un temple de {Sim.Plan.Pillars.Count / 4} piliers{Finale.Span(Sim.Supply)}" : $"{(Sim.IsRockTemple ? "Quatre colosses de vingt mètres, " : "")}{Sim.Stage.Length} m² creusés{Finale.Span(Sim.Supply)}", WholeTomb));
         _finale.InTomb(this);
         _judgement!.Replay = () => _finale.Play();
         if (Sim.IsComplete) _finale.Skip();
@@ -297,11 +322,18 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             // Pylône, rampe, cour, vieux temple et monolithes, vus du ciel.
             void Block(float x, float y, float wide, float deep, Color c) => canvas.DrawColoredPolygon(Masonry.Box(x, y, wide, deep).Select(p => at(gate.At(p.X, p.Y, 0))).ToArray(), c);
             Color pale = new("e6c990"), wall = new("a98455");
-            Block(-27, -67, 54, 57, new Color("c9a56c")); Block(-10, -119, 20, 52, pale); Block(-27, -164, 54, 45, wall);
+            if (Sim.IsDomain)
+            {
+                // Magasins, grande salle et cours : ils s'éclairent à mesure.
+                for (int k = 0; k < Sim.Magazines.Length; k++) if (Sim.MagazineShare(k) is var done and > 0 && Sim.Magazines[k] is var m) Block(m.X, m.Y, m.Long, m.Wide * 0.8f, new Color("7a4f35").Lerp(new Color("d9a860"), done));
+                if (Sim.RearShare > 0) { Block(-27, -168, 54, 65, wall.Lerp(pale, Sim.RearShare)); Block(-27, -98, 54, 40, new Color("c9a56c")); Block(-34, -58, 68, 5, wall.Lerp(pale, Sim.RearShare)); }
+                Block(-27, -53, 54, 43, new Color("c9a56c"));
+            }
+            else { Block(-27, -67, 54, 57, new Color("c9a56c")); Block(-10, -119, 20, 52, pale); Block(-27, -164, 54, 45, wall); }
             if (Sim.EarthBaskets > 0 && !Sim.HallEmptied) Block(-100, -10, 67, 10, new Color("8f6c42"));
             for (int b = 0; b < GateShape.Rows; b++)
-                if (Sim.BuiltOf(b) > 0) Block(GateShape.BandX(b) - 1.9f, -10, 3.8f, 10, Sim.RowsDone(b, FaceWork.Paint) >= GateShape.High ? new Color("3fb0a8") : new Color("a98455").Lerp(new Color("f6e2b0"), Sim.BuiltOf(b) / (float)GateShape.High));
-            foreach (var m in GateShape.Monoliths.Take(Sim.MonolithsSet)) Block(m.X - 2, m.Y - 2, 4, 4, new Color("c8694a"));
+                if (Sim.BuiltOf(b) > 0) Block(Sim.G.BandX(b) - 1.9f, -10, 3.8f, 10, Sim.RowsDone(b, FaceWork.Paint) >= Sim.G.High ? new Color("3fb0a8") : new Color("a98455").Lerp(new Color("f6e2b0"), Sim.BuiltOf(b) / (float)Sim.G.High));
+            foreach (var m in Sim.G.Monoliths.Take(Sim.MonolithsSet)) Block(m.X - 2, m.Y - 2, 4, 4, new Color("c8694a"));
         }
         var w = Sim.Workers;
         for (int i = 0; i < w.Count; i++)
@@ -344,7 +376,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         var window = GetViewportRect().Size;
         var free = HudFrame.Free(window);
         float fit = Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y);
-        if (View.Built != null) (Camera.Frame, Camera.Widest) = (Around, 20000);
+        if (View.Built != null) (Camera.Frame, Camera.Widest) = (Around, Sim.IsDomain ? 30000 : 20000);
         if (View.Statue != null) (Camera.Frame, Camera.Widest) = (Around, _plateau ? 200000 : 15500);
         Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
         float zoom = Math.Min(fit, Camera.Fitted(1));
@@ -389,7 +421,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             case Key.Escape: SiteMenu.Of(this).Toggle(); break;
             case Key.C: FrameTomb(); break;
             case Key.F5: Save(); break;
-            case Key.F9: if (TryLoad(MonumentId) is { } s) { Build(s); AddMoments(); } break;
+            case Key.F9: if (TryLoad(MonumentId) is { } s) { Build(s); AddMoments(); AddZooms(Main.ParseArgs(OS.GetCmdlineUserArgs())); } break;
             case Key.V when !Sim.IsTemple: ToValley(); break;
             case Key.Tab when Sim.IsRockTemple: ShowInside(!View.Facade!.Cut); FrameTomb(); break;
             case Key.Tab when Sim.IsStatue: ShowPlateau(); break;

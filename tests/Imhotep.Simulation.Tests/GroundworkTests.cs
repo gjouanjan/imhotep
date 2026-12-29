@@ -49,6 +49,89 @@ public class GroundworkTests
         Assert.True(sim.DugCells < sim.DigPlan.Count, "les galeries se creusent encore pendant que le mastaba monte");
     }
 
+    /// <summary>Retour de Guillaume (28 décembre) : un seul homme creusait, les autres attendaient en tas au fond.</summary>
+    [Fact]
+    public void Le_grand_puits_occupe_toute_l_equipe()
+    {
+        var sim = new Simulation(Quick());
+        Until(sim, () => sim.PitSinking, 3000);
+        int seen = 0, floor = 0, rope = 0, waiting = 0, crew = sim.CountRole(Agents.Role.Digger);
+        float depth = 0;
+        double start = sim.GameSeconds;
+        Until(sim, () =>
+        {
+            Assert.True(sim.PitDepth >= depth, "le fond ne remonte jamais");
+            depth = sim.PitDepth;
+            if (sim.Tick % 100 != 0 || sim.GameSeconds < start + 60 || depth >= 1) return sim.PitDug;
+            seen++;
+            var w = sim.Workers;
+            var men = Enumerable.Range(0, w.Count).Where(i => w.Role[i] == Agents.Role.Digger).ToList();
+            floor += men.Count(i => w.State[i] == Agents.WorkerState.Sinking);
+            rope += men.Count(i => w.State[i] == Agents.WorkerState.Hoisting);
+            waiting += men.Count(i => w.State[i] is Agents.WorkerState.PitRest or Agents.WorkerState.Idle);
+            var spots = men.Where(i => w.State[i] == Agents.WorkerState.Sinking && w.StepTarget[i] < 0).Select(i => ((int)w.X[i], (int)w.Y[i])).ToList();
+            Assert.Equal(spots.Count, spots.Distinct().Count()); // chacun sa case
+            return false;
+        }, 6000);
+        Assert.True(seen > 10);
+        Assert.True(floor >= seen * 6, $"{floor / (float)seen:F1} piqueurs au fond");
+        Assert.True(rope >= seen * 4, $"{rope / (float)seen:F1} hommes aux cordes");
+        Assert.True(waiting <= seen * crew / 3, $"{waiting / (float)seen:F1} hommes attendent sur {crew}");
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(9)]
+    public void Une_petite_equipe_finit_aussi_le_puits(int crew)
+    {
+        var sim = new Simulation(Quick());
+        for (int k = sim.CountRole(Agents.Role.Digger); k > crew; k--) sim.RequestRoleChange(Agents.Role.Digger, Agents.Role.Reserve);
+        Until(sim, () => sim.PitDug, 40000);
+        Assert.Equal(crew, sim.CountRole(Agents.Role.Digger));
+        Until(sim, () => sim.PitReady, 20000);
+    }
+
+    [Fact]
+    public void Un_terrassier_du_puits_peut_changer_de_metier_puis_revenir()
+    {
+        var sim = new Simulation(Quick());
+        Until(sim, () => sim.PitSinking, 3000);
+        for (int t = 0; t < 200 * sim.Config.TickRate; t++) sim.Step();
+        int crew = sim.CountRole(Agents.Role.Digger);
+        for (int k = 0; k < crew; k++) sim.RequestRoleChange(Agents.Role.Digger, Agents.Role.Reserve);
+        Until(sim, () => sim.CountRole(Agents.Role.Digger) == 0, 600);
+        Assert.All(Enumerable.Range(0, sim.Workers.Count), i => Assert.Equal(World.Grid.Surface, sim.Workers.Level[i]));
+        for (int k = 0; k < crew; k++) sim.RequestRoleChange(Agents.Role.Reserve, Agents.Role.Digger);
+        Until(sim, () => sim.PitReady, 8000);
+    }
+
+    /// <summary>Partie enregistrée au milieu du puits avant l'équipe (version 16) : rien n'est perdu, personne ne reste au pied de la descenderie.</summary>
+    [Fact]
+    public void Une_partie_d_avant_l_equipe_du_puits_reprend()
+    {
+        var sim = SaveSystem.LoadFromFile(Path.Combine(TestData.SavesDir, "djeser_v16_puits.imhsave"));
+        Assert.True(sim.PitSinking);
+        Assert.InRange(sim.PitProgress, 0.25f, 0.35f);
+        Until(sim, () => sim.PitReady, 6000);
+    }
+
+    /// <summary>Dans une galerie, ceux qui ne peuvent pas creuser s'échelonnent au lieu de s'empiler.</summary>
+    [Fact]
+    public void Les_terrassiers_font_la_chaine_dans_les_galeries()
+    {
+        var sim = new Simulation(Quick());
+        Until(sim, () => sim.PitReady, 6000);
+        int most = 0;
+        for (int t = 0; t < 600 * sim.Config.TickRate; t++)
+        {
+            sim.Step();
+            var w = sim.Workers;
+            if (t % 200 == 0) most = Math.Max(most, Enumerable.Range(0, w.Count).Where(i => w.Role[i] == Agents.Role.Digger && w.State[i] == Agents.WorkerState.Idle && w.Level[i] == World.Grid.Underground).GroupBy(i => ((int)w.X[i], (int)w.Y[i])).Select(g => g.Count()).DefaultIfEmpty().Max());
+        }
+        Assert.True(most <= 4, $"{most} hommes sur la même case");
+    }
+
     [Fact]
     public void Les_puits_de_l_est_precedent_les_quatre_gradins()
     {
