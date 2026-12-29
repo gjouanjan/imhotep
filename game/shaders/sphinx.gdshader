@@ -108,6 +108,13 @@ float trace(float z) {
 	return (1.0 - smoothstep(0.05, 0.10, d)) * smoothstep(0.12, 0.42, usure) * 0.8;
 }
 
+// Le bout du bloc dégrossi de la patte nord, à cet écart du point dessiné.
+bool bout(vec2 e) {
+	vec2 q = p + e;
+	float h = altitude(degrossi, (q - cadre.xy) / cadre.zw), x = (q.x / 64.0 + (q.y + h * 78.4) / 32.0) * 0.5;
+	return h > 0.3 && h < 5.8 && x > 30.0 && x < 37.6 && abs(x - q.x / 64.0) < 10.9;
+}
+
 bool dedans(vec2 u) { return u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0; }
 
 void fragment() {
@@ -134,7 +141,11 @@ void fragment() {
 	}
 	// L'ombre de la statue s'arrête avec son image : au bord, le fossé reprend sa propre lumière.
 	float bord = smoothstep(0.88, 0.99, us.x) * (xp > 37.6 || xp - p.x / 64.0 < -12.0 ? 1.0 : 0.0);
-	cs = mix(cs, cd, bord); cp = mix(cp, cd, bord);
+	// Là où le bout du bloc dégrossi dépasse de la patte nord, on prend le sol d'à côté : sinon il resterait un coin de roche.
+	float xd = le_long(hd);
+	bool pan = bout(vec2(0.0)) || bout(vec2(-26.0, 0.0)) || bout(vec2(-14.0, 20.0)); // le trait qui le cerne compris
+	vec3 sol = pan ? texture(degrossi, uv + vec2(190.0, 60.0) / cadre.zw).rgb : cd;
+	cs = mix(cs, sol, bord); cp = mix(cp, sol, bord);
 	vec3 c = vec3(0.0);
 	float z = -9.0;
 	vec3 l = ligne(xp);
@@ -156,6 +167,7 @@ void fragment() {
 			else if (hd >= 0.0) { z = hd; c = cd; }
 		}
 	}
+	if (z == hd && pan && !dedans(us) && hd > ligne(xd).y + 0.02) { c = sol; z = 0.0; }
 	if (z < -0.5) discard; // au-delà : le plateau, dessiné dessous
 	// Le sol du fossé se fond dans le sable de l'esplanade, au sud et à l'est.
 	float x = le_long(z), y = x - p.x / 64.0;
