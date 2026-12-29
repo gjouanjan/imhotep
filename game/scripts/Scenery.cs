@@ -314,7 +314,7 @@ public partial class Scenery : Node
         return true;
     }
 
-    private static readonly string[] Outcrops = { "bible_chaos_rocheux", "bible_dune_rochers", "bible_gradins_calcaire", "bible_dalle_calcaire_fendue", "bible_dune_rochers", "bible_plateau_pierreux", "bible_ouadi", "bible_colline_sentier", "bible_plateau_silex", "bible_dune_croissant" };
+    private static readonly string[] Outcrops = { "bible_chaos_rocheux", "bible_dune_rochers", "bible_gradins_calcaire", "bible_dalle_calcaire_fendue", "bible_dune_rochers", "bible_plateau_pierreux", "bible_ouadi", "bible_colline_sentier", "bible_plateau_silex", "bible_dune_croissant", "bible_carriere_abandonnee" };
 
     private void Outcrop(int x, int y, uint h, bool flip)
     {

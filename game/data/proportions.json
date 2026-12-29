@@ -121,6 +121,8 @@
     "bible_coulee_cuivre": { "genre": "atelier", "repere": "taille réelle de la bible", "px": 41.8, "m": 1 },
     "bible_four_faience_rond": { "genre": "atelier", "repere": "taille réelle de la bible", "px": 41.8, "m": 1 },
     "bible_pesee_ciseaux": { "genre": "atelier", "repere": "taille réelle de la bible", "px": 41.8, "m": 1 },
+    "bible_chapelle_fausse_porte": { "genre": "atelier", "repere": "taille réelle de la bible", "px": 41.8, "m": 1 },
+    "bible_carriere_abandonnee": { "genre": "atelier", "repere": "taille réelle de la bible", "px": 41.8, "m": 1 },
     "bible_maison_une_piece": { "genre": "maison", "repere": "taille réelle de la bible", "px": 25.9, "m": 1 },
     "bible_maison_escalier": { "genre": "maison", "repere": "taille réelle de la bible", "px": 25.9, "m": 1 },
     "bible_maison_galerie": { "genre": "maison", "repere": "taille réelle de la bible", "px": 25.9, "m": 1 },
