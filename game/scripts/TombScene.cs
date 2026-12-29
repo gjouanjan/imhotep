@@ -324,8 +324,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             Block(-27, -67, 54, 57, new Color("c9a56c")); Block(-10, -119, 20, 52, pale); Block(-27, -164, 54, 45, wall);
             if (Sim.EarthBaskets > 0 && !Sim.HallEmptied) Block(-100, -10, 67, 10, new Color("8f6c42"));
             for (int b = 0; b < GateShape.Rows; b++)
-                if (Sim.BuiltOf(b) > 0) Block(G.BandX(b) - 1.9f, -10, 3.8f, 10, Sim.RowsDone(b, FaceWork.Paint) >= G.High ? new Color("3fb0a8") : new Color("a98455").Lerp(new Color("f6e2b0"), Sim.BuiltOf(b) / (float)G.High));
-            foreach (var m in G.Monoliths.Take(Sim.MonolithsSet)) Block(m.X - 2, m.Y - 2, 4, 4, new Color("c8694a"));
+                if (Sim.BuiltOf(b) > 0) Block(Sim.G.BandX(b) - 1.9f, -10, 3.8f, 10, Sim.RowsDone(b, FaceWork.Paint) >= Sim.G.High ? new Color("3fb0a8") : new Color("a98455").Lerp(new Color("f6e2b0"), Sim.BuiltOf(b) / (float)Sim.G.High));
+            foreach (var m in Sim.G.Monoliths.Take(Sim.MonolithsSet)) Block(m.X - 2, m.Y - 2, 4, 4, new Color("c8694a"));
         }
         var w = Sim.Workers;
         for (int i = 0; i < w.Count; i++)

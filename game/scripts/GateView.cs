@@ -15,7 +15,9 @@ public enum GateLook { Front, Court }
 /// </summary>
 public partial class GateView : BuiltView
 {
-    private const string Dir = "res://assets/louxor/";
+    private const string Dir = "res://assets/louxor/", Other = "res://assets/ramesseum/";
+    /// <summary>Les mesures du plan joué : l'entrée de Louxor, ou le Ramesséum entier.</summary>
+    internal static GateShape G { get; private set; } = GateShape.Louxor;
     /// <summary>Hauteur à laquelle la vue de la cour coupe ce qui est du côté du spectateur.</summary>
     private const float CutAt = 1.1f;
 
@@ -24,7 +26,7 @@ public partial class GateView : BuiltView
     private ShaderMaterial _front = null!;
     private Polygon2D _pylon = null!;
     private Flags _flags = null!;
-    private LouxorDecor _around = null!;
+    private ThebanDecor _around = null!;
     private readonly List<Scaffold> _scaffolds = new();
     private readonly List<Block> _blocks = new();
     private readonly List<Giant> _giants = new();
@@ -42,12 +44,22 @@ public partial class GateView : BuiltView
     internal bool Cut => Look == GateLook.Court && (_sim.Raised || _sim.StonesLaid == 0);
 
     /// <summary>Rend les images de Louxor quand on quitte le chantier.</summary>
-    internal static void Release() => _images.Clear();
-    internal static Texture2D Image(string name) => _images.TryGetValue(name, out var t) && IsInstanceValid(t) ? t : _images[name] = GD.Load<Texture2D>($"{Dir}{name}.webp");
+    internal static void Release() { _images.Clear(); _plan = null; _own.Clear(); }
+    internal static Texture2D Image(string name) { Frames(); return _images.TryGetValue(name, out var t) && IsInstanceValid(t) ? t : _images[name] = GD.Load<Texture2D>($"{(_own.Contains(name) ? Other : Dir)}{name}.webp"); }
+    /// <summary>Les images propres au Ramesséum ; les autres lui viennent de Louxor.</summary>
+    private static readonly HashSet<string> _own = new();
+    private static Dictionary<string, float[]> Frames()
+    {
+        if (_plan != null) return _plan;
+        Dictionary<string, float[]> Read(string dir) => JsonSerializer.Deserialize<Dictionary<string, float[]>>(Godot.FileAccess.GetFileAsString(dir + "plan.json"))!;
+        _plan = Read(Dir);
+        if (G.IsDomain) foreach (var (name, frame) in Read(Other)) { _plan[name] = frame; _own.Add(name); }
+        return _plan;
+    }
     /// <summary>Le rectangle d'une image autour de son pied, en pixels du monde.</summary>
     internal static Rect2 Frame(string name)
     {
-        var p = (_plan ??= JsonSerializer.Deserialize<Dictionary<string, float[]>>(Godot.FileAccess.GetFileAsString(Dir + "plan.json"))!)[name];
+        var p = Frames()[name];
         return new Rect2(p[0], p[1], p[2] * p[4], p[3] * p[4]);
     }
     internal static void Picture(CanvasItem on, string name, Vector2 foot, float scale = 1, Color? tint = null)
@@ -59,18 +71,16 @@ public partial class GateView : BuiltView
     public void Init(TombSimulation sim, Node2D entities)
     {
         _sim = sim;
+        if (G != sim.G) { Release(); G = sim.G; }
         _foot = new Vector2(sim.Plan.FacadeAt.X, sim.Plan.FacadeAt.Y);
         Position = Iso.ToScreen(_foot.X, _foot.Y);
-        AddChild(_around = new LouxorDecor { Name = "Abords" });
-        _around.Init(sim, entities, Position);
-        AddChild(_back = new Backdrop { View = this, ZIndex = -20, TextureFilter = TextureFilterEnum.LinearWithMipmaps });
+        if (sim.IsDomain) { var west = new RamesseumDecor { Name = "Abords" }; AddChild(_around = west); west.Init(sim, entities, Position); BuildDomain(); }
+        else { var east = new LouxorDecor { Name = "Abords" }; AddChild(_around = east); east.Init(sim, entities, Position); }
+        AddChild(_back = new Backdrop { View = this, ZIndex = -20, Visible = !sim.IsDomain, TextureFilter = TextureFilterEnum.LinearWithMipmaps });
         AddChild(_mass = new Mass { View = this, ZIndex = -18, TextureFilter = TextureFilterEnum.LinearWithMipmaps });
-        _front = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/pylone.gdshader") };
-        Rect2 raw = Frame("pylone_brut"), done = Frame("pylone_peint_qadech"), all = raw.Merge(done).Grow(4);
-        _front.SetShaderParameter("brut", Image("pylone_brut"));
-        _front.SetShaderParameter("cadre_brut", new Vector4(raw.Position.X, raw.Position.Y, raw.Size.X, raw.Size.Y));
-        _front.SetShaderParameter("cadre", new Vector4(done.Position.X, done.Position.Y, done.Size.X, done.Size.Y));
-        AddChild(_pylon = new Polygon2D { Name = "Pylone", Material = _front, ZIndex = -17, Polygon = new[] { all.Position, new Vector2(all.End.X, all.Position.Y), all.End, new Vector2(all.Position.X, all.End.Y) } });
+        (_pylon, _front) = Facing("pylone", "qadech", G.Half, G.Tower / 8, GateShape.Rows);
+        _pylon.ZIndex = -17;
+        AddChild(_pylon);
         AddChild(_flags = new Flags { View = this, ZIndex = -16, Visible = false });
         for (int b = 0; b < G.Bands; b++)
         {
@@ -101,19 +111,34 @@ public partial class GateView : BuiltView
         Show();
     }
 
-    public override Rect2 Site() => Around((-52, 0, 0), (-33, -5, 26), (33, -10, 24), (36, 4, 0), (64, 18, 0), (-20, 44, 0), (10, 46, 0), (27, -62, 11), (-13.5f, 14, 24));
-    public override Rect2 Close() => Look == GateLook.Court ? Around((-27, -66, 12), (27, -66, 12), (27, 0, 0), (-27, 0, 0)) : Around((-33, 0, 0), (-33, -5, 26), (33, -10, 24), (36, 4, 0), (0, 22, 0), (-13.5f, 14, 24));
+    /// <summary>Un pylône en images : la pierre brute, taillée, peinte, que le shader découpe selon l'avancement.</summary>
+    private static (Polygon2D, ShaderMaterial) Facing(string name, string subject, float half, float slice, int slices)
+    {
+        var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/pylone.gdshader") };
+        Rect2 raw = Frame(name + "_brut"), done = Frame($"{name}_peint_{subject}"), all = raw.Merge(done).Grow(4);
+        m.SetShaderParameter("brut", Image(name + "_brut"));
+        m.SetShaderParameter("cadre_brut", new Vector4(raw.Position.X, raw.Position.Y, raw.Size.X, raw.Size.Y));
+        m.SetShaderParameter("cadre", new Vector4(done.Position.X, done.Position.Y, done.Size.X, done.Size.Y));
+        m.SetShaderParameter("demi", half);
+        m.SetShaderParameter("pas", slice);
+        m.SetShaderParameter("tranches", slices);
+        return (new Polygon2D { Name = name, Material = m, Polygon = new[] { all.Position, new Vector2(all.End.X, all.Position.Y), all.End, new Vector2(all.Position.X, all.End.Y) } }, m);
+    }
+
+    public override Rect2 Site() => _sim.IsDomain ? DomainSite() : Around((-52, 0, 0), (-33, -5, 26), (33, -10, 24), (36, 4, 0), (64, 18, 0), (-20, 44, 0), (10, 46, 0), (27, -62, 11), (-13.5f, 14, 24));
+    public override Rect2 Close() => _sim.IsDomain ? DomainClose() : Look == GateLook.Court ? Around((-27, -66, 12), (27, -66, 12), (27, 0, 0), (-27, 0, 0)) : Around((-33, 0, 0), (-33, -5, 26), (33, -10, 24), (36, 4, 0), (0, 22, 0), (-13.5f, 14, 24));
     /// <summary>La cour seule, vue d'en haut.</summary>
-    public Rect2 Court() => Around((-27, -66, 12), (27, -66, 12), (27, -8, 0), (-27, -8, 0));
+    public Rect2 Court() => _sim.IsDomain ? DomainCourt() : Around((-27, -66, 12), (27, -66, 12), (27, -8, 0), (-27, -8, 0));
     /// <summary>Les colosses et les obélisques, de près.</summary>
-    public Rect2 Giants() => Around((-28, 4, 9), (28, 4, 9), (-13.5f, 14, 24), (13.5f, 14, 0), (0, 24, 0));
+    public Rect2 Giants() => _sim.IsDomain ? DomainGiants() : Around((-28, 4, 9), (28, 4, 9), (-13.5f, 14, 24), (13.5f, 14, 0), (0, 24, 0));
 
     /// <summary>Quelqu'un derrière le pylône, le mur de la cour ou la rampe.</summary>
     public override bool Hides(float x, float y, float z)
     {
         (x, y) = (x - _foot.X, y - _foot.Y);
+        if (_sim.IsDomain && DomainHides(x, y, z)) return true;
         if (Cut && y is > -3 and < 2.3f && MathF.Abs(x) < G.Half + 1 && z > 0.8f) return true;                    // perché sur un échafaudage que l'on ne voit plus
-        if (Cut && x is > 27 and < 29.5f && y < -GateShape.Deep && z > 0.8f) return true;
+        if (Cut && !_sim.IsDomain && x is > 27 and < 29.5f && y < -GateShape.Deep && z > 0.8f) return true;
         if (y >= 0 || x > G.Half + 1) return false;
         float up = z + 0.8f;                                                                                               // le regard monte de 0,82 m par mètre de recul
         foreach (float plane in new[] { -1f, -5f, -9f })
@@ -129,10 +154,10 @@ public partial class GateView : BuiltView
             else if (a <= -G.Half && _sim.HallGround(a, plane) > up + 0.816f * d) return true;
         }
         float w = G.CourtHalf + 0.7f - x, by = y + w;
-        return w > 0.4f && by is < -GateShape.Deep and > G.CourtEnd && up + 0.816f * w < (Cut ? CutAt : _sim.CourtBuilt);
+        return w > 0.4f && by < -GateShape.Deep && by > G.CourtEnd && up + 0.816f * w < (Cut ? CutAt : _sim.CourtBuilt);
     }
 
-    private float Built(float x) => _sim.BuiltOf(x < 0 ? Math.Clamp((int)((x + G.Half) / 3.75f), 0, 7) : Math.Clamp(8 + (int)((x - GateShape.GateHalf) / 3.75f), 8, 15));
+    private float Built(float x) => _sim.BuiltOf(x < 0 ? Math.Clamp((int)((x + G.Half) / (G.Tower / 8)), 0, 7) : Math.Clamp(8 + (int)((x - GateShape.GateHalf) / (G.Tower / 8)), 8, 15));
 
     // ------------------------------------------------------------------ mise à jour
 
@@ -164,7 +189,7 @@ public partial class GateView : BuiltView
         foreach (var s in _scaffolds) s.Set();
         foreach (var b in _blocks) b.QueueRedraw();
         foreach (var g in _giants) g.Set();
-        _back.QueueRedraw();
+        if (_sim.IsDomain) ShowDomain(); else _back.QueueRedraw();
         _mass.QueueRedraw();
         _around.EarthLeft(_sim.EarthBaskets == 0 || _sim.HallEmptied ? 0 : Math.Max(0, _sim.HallGround(-G.Half - 1, -3)) * 0.75f);
     }
@@ -247,7 +272,7 @@ public partial class GateView : BuiltView
         public override void _Draw()
         {
             var sim = View._sim;
-            const float h = G.CourtHalf, end = G.CourtEnd, near = -GateShape.Deep;
+            float h = G.CourtHalf, end = G.CourtEnd; const float near = -GateShape.Deep;
             bool paved = sim.HallEmptied;
             var c = paved ? new Color("e6cf9f") : new Color("d9bf98");
             var ground = new[] { P(-h, end, 0), P(h, end, 0), P(h, near, 0), P(-h, near, 0) };
@@ -300,7 +325,7 @@ public partial class GateView : BuiltView
         private void RiverWall(float top)
         {
             var sim = View._sim;
-            const float x = G.WallOut, near = -GateShape.Deep, half = (G.CourtEnd + GateShape.Deep) / 2, high = G.WallHigh;
+            const float near = -GateShape.Deep; float x = G.WallOut, half = (G.CourtEnd + GateShape.Deep) / 2, high = G.WallHigh;
             var tint = new Color(0.90f, 0.84f, 0.81f);
             BuiltView.Quad(this, P(x, near, 0), P(x, G.CourtEnd, 0), P(x + 3, G.CourtEnd - 2, 0), P(x + 3, near, 0), new Color(HallView.Shade, 0.2f), null);
             for (int k = 1; k >= 0; k--)
@@ -346,7 +371,7 @@ public partial class GateView : BuiltView
             var line = new Color("d9694a", 0.7f);
             foreach (int s in new[] { -1, 1 })
                 DrawPolyline(new[] { P(s * GateShape.GateHalf, 0, 0), P(s * G.Half, 0, 0), P(s * G.Half, -GateShape.Deep, 0), P(s * GateShape.GateHalf, -GateShape.Deep, 0), P(s * GateShape.GateHalf, 0, 0) }, line, 5);
-            const float w = G.WallOut;
+            float w = G.WallOut;
             DrawPolyline(new[] { P(-w, -GateShape.Deep, 0), P(-w, G.CourtEnd, 0), P(w, G.CourtEnd, 0), P(w, -GateShape.Deep, 0) }, line, 5);
         }
 
@@ -358,7 +383,7 @@ public partial class GateView : BuiltView
             {
                 float top = View.Cut ? Math.Min(CutAt, sim.BuiltOf(b)) : sim.BuiltOf(b);
                 if (top <= 0 || top >= G.High) continue;
-                float i = GateShape.Lean * top, x0 = b == 0 ? -G.Half + i : b == 8 ? 0 : G.BandX(b) - 1.875f, x1 = b == 15 ? G.Half - i : b == 7 ? 0 : G.BandX(b) + 1.875f;
+                float i = GateShape.Lean * top, x0 = b == 0 ? -G.Half + i : b == 8 ? 0 : G.BandX(b) - G.Tower / 16, x1 = b == 15 ? G.Half - i : b == 7 ? 0 : G.BandX(b) + G.Tower / 16;
                 if (sim.HallEmptied && b == 7) x1 = -2.6f;
                 if (sim.HallEmptied && b == 8) x0 = 2.6f;
                 float near = -i, far = -GateShape.Deep + i;
@@ -421,9 +446,9 @@ public partial class GateView : BuiltView
         public GateView View = null!;
         public override void _Draw()
         {
-            foreach (float x in new[] { -25f, -11f, 11f, 25f })
+            foreach (float x in G.IsDomain ? new[] { -26f, -11f, 11f, 26f } : new[] { -25f, -11f, 11f, 25f })
             {
-                Vector2 a = P(x, -0.55f, 0), b = P(x, -0.55f, 31);
+                Vector2 a = P(x, -0.55f, 0), b = P(x, -0.55f, G.High + 7);
                 DrawLine(a, b, Dark, 26);
                 DrawLine(a, b, new Color("9b6a3c"), 18);
                 DrawLine(a - new Vector2(4, 0), b - new Vector2(4, 0), new Color("c99a60"), 5);
@@ -462,7 +487,7 @@ public partial class GateView : BuiltView
             Visible = top > 0.9f;
             if (!Visible || _is == top) return;
             _is = top;
-            Position = G.Wall(Band) ? Iso.ToScreen(View._foot.X + G.WallOut + 0.4f, View._foot.Y + G.WallY(Band)) : Iso.ToScreen(View._foot.X + G.BandX(Band), View._foot.Y + 0.4f);
+            Position = G.Inner(Band) ? Iso.ToScreen(View._foot.X + G.BandX(Band), View._foot.Y + G.CourtEnd + 0.4f) : G.Wall(Band) ? Iso.ToScreen(View._foot.X + G.WallOut + 0.4f, View._foot.Y + G.WallY(Band)) : Iso.ToScreen(View._foot.X + G.BandX(Band), View._foot.Y + 0.4f);
             QueueRedraw();
         }
 
@@ -471,6 +496,7 @@ public partial class GateView : BuiltView
             DrawSetTransform(Iso.ToScreen(View._foot.X, View._foot.Y) - Position);
             // Un pas d'échafaudage : (u, v) le long du mur et devant lui.
             if (G.Wall(Band)) for (int k = -3; k <= 3; k++) Bay((u, v, z) => P(G.WallOut + v, G.WallY(Band) - u, z), k * 4f, 2f, 0, k == 3);
+            else if (G.Inner(Band)) for (int k = -1; k <= 1; k++) Bay((u, v, z) => P(G.BandX(Band) + u, G.CourtEnd + v, z), k * 4f, 2f, GateShape.Lean, k == 1);
             else Bay((u, v, z) => P(G.BandX(Band) + u, v, z), 0, 1.875f, GateShape.Lean, false);
         }
 
@@ -533,7 +559,7 @@ public partial class GateView : BuiltView
         {
             var sim = View._sim;
             bool here = sim.MonolithsSet == Index && sim.Convoy.Phase != HaulPhase.Waiting, set = sim.MonolithsSet > Index;
-            Visible = here || set || Stone.Kind == MonolithKind.Obelisk;
+            Visible = here || set && !G.IsDomain || Stone.Kind == MonolithKind.Obelisk;   // au Ramesséum, un roi en place est dessiné avec sa cour
             if (!Visible) return;
             // Un état fixe ne se redessine qu'une fois ; l'obélisque peut se fendre après coup.
             int state = here ? -2 : set ? sim.ObeliskCracked ? 2 : 1 : 0;
@@ -555,6 +581,7 @@ public partial class GateView : BuiltView
             bool here = sim.MonolithsSet == Index && c.Phase != HaulPhase.Waiting, set = sim.MonolithsSet > Index;
             float share = set ? 1 : here && c.Phase == HaulPhase.Setting ? c.Share : 0;
             if (Stone.Kind == MonolithKind.Obelisk) { DrawSetTransform(new Vector2(0, -_ahead)); Needle(here, share); return; }
+            if (G.IsDomain) { Hauled(share, here && c.Phase == HaulPhase.Loaded); return; }
             float high = Stone.Kind == MonolithKind.Seated ? 9 : 6;
             // L'ombre part vers la cour et s'arrête au pied du mur.
             float w = Stone.Kind == MonolithKind.Seated ? 2.5f : 1.2f, run = set ? Math.Min(high * 0.6f, Stone.Y - 0.6f) : 2;

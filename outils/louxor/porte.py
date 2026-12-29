@@ -6,49 +6,56 @@ import volumes as A
 
 BRIQUE = 20
 FRUIT = .075
-HAUT = 21.6                    # sous la corniche ; vingt-quatre mètres avec elle
 MATS = (11.0, 25.0)            # rainures des mâts, deux par tour
 
 
-@njit(fastmath=True)
-def pylone(x, y, z, brut):
-    """Deux tours de trente mètres et leur porte. La façade regarde vers +y, y = 0 à son pied. Brut : la masse montée par assises, passage muré."""
-    ax, f = abs(x), FRUIT
-    if brut:
-        k = math.floor(z)
-        j = 1.0 if int(k) % 2 else 0.0
-        bosse = .05 * math.sin(k * 5.1 + math.floor((x + j) / 2.0) * 3.7) if abs(y) < 1.5 or y > -2 else .05 * math.sin(k * 5.1 + math.floor((y + j) / 2.0) * 3.7)
-        ex, ey = 33.05 - f * z + bosse, 5.05 - f * z + bosse
-        d = max(max(ax - ex, abs(y + 5) - ey) * .9, z - 24.0, -z)
-        # Le joint de chaque assise, un peu creusé.
-        t = z - k
-        if min(t, 1 - t) < .045 and d > -.04: d += .035
-        return d, BRIQUE if ax < 3.0 + f * z else MUR
-    cx = 18.0
-    ex, ey = 15.0 - f * z, 5.0 - f * z
-    d = max(max(abs(ax - cx) - ex, abs(y + 5) - ey) * .99, z - HAUT, -z)
-    m = MUR
-    t = max(math.sqrt((abs(ax - cx) - ex) ** 2 + (abs(y + 5) - ey) ** 2) - .24, z - HAUT)
-    if t < d: d, m = t, TORE
-    qx, qy = abs(ax - cx) - (15.0 - f * HAUT), abs(y + 5) - (5.0 - f * HAUT)
-    e = max(qx, qy) if max(qx, qy) < 0 else math.sqrt(max(qx, 0) ** 2 + max(qy, 0) ** 2)
-    t = math.sqrt(e * e + (z - HAUT) ** 2) - .26
-    if t < d: d, m = t, TORE
-    if z > HAUT - .5:
-        g = min(max((z - HAUT) / 2.0, 0.0), 1.0)
-        t = max(max(qx, qy) - .1 - .95 * g ** 2.2, z - 24.0, HAUT - z) * .7
-        if t < d: d, m = t, CORNICHE
-    t = max(ax - 5.4, abs(y + 4.6) - 5.0, z - 15.2, -z)
-    t = max(t, -max(ax - 2.6, z - 12.4))
-    if t < d: d, m = t, PORTE
-    if z > 14.6:
-        g = min(max((z - 15.2) / 1.4, 0.0), 1.0)
-        t = max(ax - 5.5 - .6 * g * g, abs(y + 4.6) - 5.1 - .6 * g * g, z - 16.8, 15.2 - z) * .7
-        if t < d: d, m = t, CORNICHE
-    for c in MATS:
-        t = max(abs(ax - c) - .7, -(y + 1.5), z - 17.5)
-        if -t > d and y > -3: d, m = -t, MUR
-    return d, m
+def tours(demi=33.0, epais=10.0, sommet=24.0, linteau=15.2, passage=12.4, mats=MATS, rainure=17.5):
+    """Les volumes d'un pylône à deux tours et leur porte ; sans mesures, celui de Louxor. La façade regarde vers +y, y = 0 à son pied."""
+    haut, cx, l0, e0 = sommet - 2.4, (demi + 3) / 2, (demi - 3) / 2, epais / 2
+    m1, m2 = (mats + (999.0, 999.0))[:2]
+
+    @njit(fastmath=True)
+    def pylone(x, y, z, brut):
+        """Brut : la masse montée par assises, passage muré."""
+        ax, f = abs(x), FRUIT
+        if brut:
+            k = math.floor(z)
+            j = 1.0 if int(k) % 2 else 0.0
+            bosse = .05 * math.sin(k * 5.1 + math.floor((x + j) / 2.0) * 3.7) if abs(y) < 1.5 or y > -2 else .05 * math.sin(k * 5.1 + math.floor((y + j) / 2.0) * 3.7)
+            ex, ey = demi + .05 - f * z + bosse, e0 + .05 - f * z + bosse
+            d = max(max(ax - ex, abs(y + e0) - ey) * .9, z - sommet, -z)
+            # Le joint de chaque assise, un peu creusé.
+            t = z - k
+            if min(t, 1 - t) < .045 and d > -.04: d += .035
+            return d, BRIQUE if ax < 3.0 + f * z else MUR
+        ex, ey = l0 - f * z, e0 - f * z
+        d = max(max(abs(ax - cx) - ex, abs(y + e0) - ey) * .99, z - haut, -z)
+        m = MUR
+        t = max(math.sqrt((abs(ax - cx) - ex) ** 2 + (abs(y + e0) - ey) ** 2) - .24, z - haut)
+        if t < d: d, m = t, TORE
+        qx, qy = abs(ax - cx) - (l0 - f * haut), abs(y + e0) - (e0 - f * haut)
+        e = max(qx, qy) if max(qx, qy) < 0 else math.sqrt(max(qx, 0) ** 2 + max(qy, 0) ** 2)
+        t = math.sqrt(e * e + (z - haut) ** 2) - .26
+        if t < d: d, m = t, TORE
+        if z > haut - .5:
+            g = min(max((z - haut) / 2.0, 0.0), 1.0)
+            t = max(max(qx, qy) - .1 - .95 * g ** 2.2, z - sommet, haut - z) * .7
+            if t < d: d, m = t, CORNICHE
+        t = max(ax - 5.4, abs(y + e0 - .4) - e0, z - linteau, -z)
+        t = max(t, -max(ax - 2.6, z - passage))
+        if t < d: d, m = t, PORTE
+        if z > linteau - .6:
+            g = min(max((z - linteau) / 1.4, 0.0), 1.0)
+            t = max(ax - 5.5 - .6 * g * g, abs(y + e0 - .4) - e0 - .1 - .6 * g * g, z - linteau - 1.6, linteau - z) * .7
+            if t < d: d, m = t, CORNICHE
+        for c in (m1, m2):
+            t = max(abs(ax - c) - .7, -(y + 1.5), z - rainure)
+            if -t > d and y > -3: d, m = -t, MUR
+        return d, m
+    return pylone
+
+
+pylone = tours()
 
 
 SOCLE_ROI = (1.05, 1.32, .27)       # demi-côtés et demi-hauteur du socle du roi debout, mesurés sur la planche

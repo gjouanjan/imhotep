@@ -42,7 +42,7 @@ public sealed class GateShape
     {
         Half = 34.7f, Tower = 31.7f, High = 22, WallHigh = 11, CourtHalf = 26.5f, WallOut = 29, CourtEnd = -53, WallBands = 6, WallEnd = -133, RampFoot = -98, TrenchEnd = -168, RoadEnd = -103, DepotX = 96,
         InnerBands = 4, InnerHigh = 16, InnerDeep = 5,
-        Monoliths = new Monolith[] { new(MonolithKind.Giant, -13, -43.5f, 330), new(MonolithKind.Seated, 14, -46, 70), new(MonolithKind.Seated, -7.5f, -92, 60), new(MonolithKind.Seated, 7.5f, -92, 60) },
+        Monoliths = new Monolith[] { new(MonolithKind.Giant, -13, -43.5f, 330), new(MonolithKind.Seated, 10, -46, 70), new(MonolithKind.Seated, -7.5f, -92, 60), new(MonolithKind.Seated, 7.5f, -92, 60) },
         Magazines = Line(StreetEnd, -56, 26, 25).Concat(Line(-StreetEnd - 25, -56, 26, 25)).ToArray(),
     };
 

@@ -51,10 +51,11 @@ def ecrit(nom, c, vu, z, x0, y0, pas, altitude=0):
 
 # ------------------------------------------------------------------ pylône
 
-def pylone():
+def pylone(prefixe="pylone", scene=V.pylone, demi=33.0, epais=10.0, sommet=24.0, linteau=15.2, passage=12.4, mats=V.MATS, rainure=17.5, sujets=None, bas=0.0, tout=24.0):
+    """Un pylône brut, taillé, peint. « bas » et « tout » : la part de la planche dessinée que l'on applique, en mètres de planche."""
     pas, fin = (6.0 if ESSAI else 2.5), 2
-    b = [-34.5, 34.5, -11.5, 1.6, 24.1]
-    x0, y0, g = trace(V.pylone, b, pas, fin, 1)
+    b = [-demi - 1.5, demi + 1.5, -epais - 1.5, 1.6, sommet + .1]
+    x0, y0, g = trace(scene, b, pas, fin, 1)
     m, x, y, z, n = g[..., 0].astype(int) - 1, g[..., 1], g[..., 2], g[..., 3], g[..., 4:7]
     c = K.pierre(x, y, z, .9) * .8 + H('e8cc9a') * .2
     long = np.where(n[..., 1] > .7, x, y)
@@ -70,36 +71,36 @@ def pylone():
     br = np.where((np.mod(z, .16) < .03)[..., None], br * .75, br)
     c = np.where((m == V.BRIQUE)[..., None], br, c)
     c = K.eclaire(c, g, pas / fin, reflet=.75)
-    ecrit("pylone_brut", *K.reduit(c, m >= 0, z, fin), x0, y0, pas, 10)
+    ecrit(prefixe + "_brut", *K.reduit(c, m >= 0, z, fin), x0, y0, pas, 10)
 
-    x0, y0, g = trace(V.pylone, b, pas, fin, 0)
+    x0, y0, g = trace(scene, b, pas, fin, 0)
     m, x, y, z, n = g[..., 0].astype(int) - 1, g[..., 1], g[..., 2], g[..., 3], g[..., 4:7]
     pierre = K.pierre(x, y, z, .9) * .4 + H('ecd6aa') * .6
     long = np.where(np.abs(n[..., 1]) > np.abs(n[..., 0]), x, y)
     pierre = np.where(((np.mod(z, 1.0) < .055) | (np.mod(long + np.mod(np.floor(z), 2) * 1.0 + 40, 2.0) < .045))[..., None] & (m == V.MUR)[..., None], pierre * .92, pierre)
     face = (m == V.MUR) & (n[..., 1] > .7) & (np.abs(x) > 3.6)
     # Dans les rainures des mâts, rien n'est gravé.
-    for a in V.MATS: face &= ~((np.abs(np.abs(x) - a) < .75) & (z < 17.6))
-    u, v = np.clip((x + 33) / 66, 0, .9999), np.clip(z / 24, 0, .9999)
+    for a in mats: face &= ~((np.abs(np.abs(x) - a) < .75) & (z < rainure + .1))
+    u, v = np.clip((x + demi) / (2 * demi), 0, .9999), np.clip((bas + z / sommet * (tout - bas)) / 24, 0, .9999)
     co, to, po = m == V.CORNICHE, m == V.TORE, (m == V.PORTE) & (n[..., 1] > .7)
     cote = (m == V.MUR) & (n[..., 0] > .7) & (x > 20)
     raie = np.stack([H(D.TURQUOISE), H('efe0bb'), H(D.ROUGE), H('efe0bb')])[np.floor(long / .5).astype(int) % 4]
-    for nom, f in facade.SUJETS.items():
+    for nom, f in (sujets or facade.SUJETS).items():
         pl, mk = f(12 if ESSAI else 34)
         o = K.relief(mk, True, 1.15)
         dessin, om = K.lire(pl, u, v), K.lire(o, u, v)
         vide = np.abs(dessin - np.array(D.rvb(D.FOND)) / 255).sum(-1) < .04
         # Petit côté, vers le Nil : trois scènes l'une sur l'autre, prises dans la façade.
         us, vs = np.clip((-y + 20) / 66, 0, .9999), v
-        signe = po & (np.abs(x) > 2.9) & (np.abs(x) < 5.1) & (z < 12.2) & R.signes((np.abs(x) - 2.9) / .73, z / .73, 4)
-        disque = np.hypot(x, z - 13.8) < .75
-        ailes = po & (z > 13.1) & (z < 14.6) & (np.abs(x) < 4.9) & (np.abs(z - 13.9 - .06 * np.abs(x)) < .5)
+        signe = po & (np.abs(x) > 2.9) & (np.abs(x) < 5.1) & (z < passage - .2) & R.signes((np.abs(x) - 2.9) / .73, z / .73, 4)
+        disque = np.hypot(x, z - passage - 1.4) < .75
+        ailes = po & (z > passage + .7) & (z < passage + 2.2) & (np.abs(x) < 4.9) & (np.abs(z - passage - 1.5 - .06 * np.abs(x)) < .5)
         grave = np.where((signe | ailes)[..., None], .72, 1)
         bande = cote & (np.abs(np.mod(z, 6.6) - .2) < .07)
-        cs = cote & (np.abs(y + 5) < 3.6) & (z < 20.5) & R.signes((y + 8.6) / .9, z / .9, 21)
+        cs = cote & (np.abs(y + epais / 2) < epais / 2 - 1.4) & (z < sommet - 3.5) & R.signes((y + epais - 1.4) / .9, z / .9, 21)
         t = pierre * np.where(face, om, 1)[..., None] * grave
         t = np.where((bande | cs)[..., None], t * .8, t)
-        ecrit("pylone_taille_" + nom, *K.reduit(K.eclaire(t, g, pas / fin, reflet=.75), m >= 0, z, fin), x0, y0, pas, 10)
+        ecrit(prefixe + "_taille_" + nom, *K.reduit(K.eclaire(t, g, pas / fin, reflet=.75), m >= 0, z, fin), x0, y0, pas, 10)
         p = np.where((face & ~vide)[..., None], dessin * .74 + pierre * .26, pierre)
         p = p * np.where(face, .3 + .7 * om, 1)[..., None]
         p = np.where((co & (n[..., 2] < .8))[..., None], raie * .78 + p * .22, p)
@@ -109,7 +110,7 @@ def pylone():
         p = np.where((po & disque)[..., None], H('b5381f'), p)
         p = np.where(bande[..., None], H('b5381f') * .7 + p * .3, p)
         p = np.where(cs[..., None], np.where((np.mod(z, 3.6) < 1.8)[..., None], H('2f6f95'), H('a9522d')) * .7 + p * .3, p)
-        ecrit("pylone_peint_" + nom, *K.reduit(K.eclaire(p, g, pas / fin, reflet=.75), m >= 0, z, fin), x0, y0, pas, 10)
+        ecrit(prefixe + "_peint_" + nom, *K.reduit(K.eclaire(p, g, pas / fin, reflet=.75), m >= 0, z, fin), x0, y0, pas, 10)
 
 
 # ------------------------------------------------------------------ colosses
