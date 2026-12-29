@@ -249,6 +249,7 @@ public partial class Loading : CanvasLayer
         SpriteBank.Release();
         HallView.Release();
         GateView.Release();
+        Furniture.Release();
         for (int pass = 0; pass < 2; pass++)
         {
             GC.Collect();

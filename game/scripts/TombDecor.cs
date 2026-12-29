@@ -227,9 +227,9 @@ public sealed partial class TombDecor
             {
                 "annexe" when _sim.IsTemple => (new[] { "tresor_vase", "tresor_coffrets", "tresor_jarre", "stock_beer_1x1_lvl2", "tresor_vase" }, 4),
                 _ when _sim.IsTemple => (Array.Empty<string>(), 1),
-                "chambre_funeraire" => (new[] { "tresor_naos", "tresor_anubis", "tresor_coffres", "tresor_vase", "tresor_lit", "tresor_malle" }, 9),
-                "annexe" => (new[] { "tresor_coffrets", "tresor_vase", "tresor_malle", "tresor_lit", "tresor_jarre", "tresor_coffres", "stock_beer_1x1_lvl2" }, 4),
-                "salle" => (new[] { "tresor_malle", "tresor_vase", "tresor_coffres", "tresor_lit", "tresor_jarre" }, 9),
+                "chambre_funeraire" => (new[] { "tresor_naos", "chacal_brancard", "coffre_dore+canopes_albatre", "lit_dore_lions", "fauteuil_dore+faucon_dore", "anubis_dore+canopes_quatre" }, 7),
+                "annexe" => (new[] { "coffre_ouchebtis_peint+statuette_doree", "barque_modele_dais+tresor_vase", "coffre_anubis_peint+coffre_dore", "lit_dore_lions", "canopes_quatre+tresor_jarre", "osiris_vegetant+anubis_dore", "bateau_maquette+faucon_dore", "stock_beer_1x1_lvl2" }, 4),
+                "salle" => (new[] { "char_dore_petit", "coffre_anubis_peint+tresor_vase", "lit_dore_lions", "fauteuil_dore+statuette_doree", "bateau_maquette+tresor_jarre", "coffre_dore+coffre_ouchebtis_peint" }, 7),
                 _ => (Array.Empty<string>(), 1),
             };
             if (items.Length == 0) continue;
@@ -249,7 +249,15 @@ public sealed partial class TombDecor
                 string name = items[n++ % items.Length];
                 // Le lit et le coffre longent la paroi : dessinés le long de y, retournés contre l'autre paroi.
                 bool flip = Rock(c.X, c.Y - 1) && !Rock(c.X - 1, c.Y);
-                Place(name, c.X + 0.5f, c.Y + 0.5f, _sim.DepthAt(c.X + 0.5f, c.Y + 0.5f), flip);
+                float deep = _sim.DepthAt(c.X + 0.5f, c.Y + 0.5f);
+                // « a+b » : deux pièces côte à côte le long de la paroi.
+                var pair = name.Split('+');
+                for (int k = 0; k < pair.Length; k++)
+                {
+                    float side = pair.Length == 1 ? 0 : k == 0 ? -0.4f : 0.38f, x = c.X + 0.5f + (flip ? side : 0), y = c.Y + 0.5f + (flip ? 0 : side);
+                    if (Furniture.Has(pair[k])) _inside.AddChild(Furniture.New(pair[k], x, y, deep, Lift(deep), flip));
+                    else Place(pair[k], x, y, deep, flip);
+                }
                 budget--;
             }
         }

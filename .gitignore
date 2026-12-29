@@ -17,6 +17,7 @@
 !game/assets/karnak/*.import
 !game/assets/louxor/*.import
 !game/assets/tombes/*.import
+!game/assets/cartouches/*.import
 export_credentials.cfg
 # .NET
 bin/

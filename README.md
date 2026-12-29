@@ -588,6 +588,16 @@ Le temple de millions d'années de Ramsès II, joué en entier : deux pylônes, 
 
 Sources, choix et mesures : [docs/conception/ramesseum.md](docs/conception/ramesseum.md).
 
+## De vrais hiéroglyphes
+
+![Un cartouche de Ramsès II, lu et traduit](docs/captures/cartouche.jpg)
+
+Les tombes de la Vallée, Karnak, Louxor, le Ramesséum et Abou Simbel portent les vrais noms de leurs rois et de vraies formules. **Un clic sur un cartouche** donne le nom du roi, sa lecture et sa traduction. Le mobilier des tombes vient des planches de Guillaume, à sa taille réelle.
+
+![La tombe de Séthi Ier](docs/captures/hieroglyphes_sethi.jpg)
+
+Sources, choix et limites : [docs/conception/hieroglyphes.md](docs/conception/hieroglyphes.md).
+
 ## Ajouter un monument
 
 Copier `game/data/monuments/djeser.json` (gradins) ou `kheops.json` (`"forme": "lisse"`), changer les valeurs et lancer avec
