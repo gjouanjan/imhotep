@@ -22,6 +22,10 @@ public abstract partial class BuiltView : Node2D
     public abstract Rect2 Close();
     public abstract bool Hides(float x, float y, float z);
     public abstract void Refresh(double delta);
+    /// <summary>Le nom du roi écrit à cet endroit de l'écran, une fois la pierre sculptée ; null hors d'un cartouche.</summary>
+    public abstract string? CartoucheAt(Vector2 world);
+    /// <summary>Les sculpteurs sont assez descendus pour que l'on y lise des noms.</summary>
+    public bool NamesShown => _sim.Raised && Enumerable.Range(0, 16).Any(b => _sim.RowsDone(b, FaceWork.Paint) > 9);
     /// <summary>Ce que porte un traîneau.</summary>
     protected abstract void Load(Sledge s);
 

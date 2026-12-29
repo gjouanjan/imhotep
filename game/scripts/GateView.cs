@@ -161,6 +161,37 @@ public partial class GateView : BuiltView
 
     // ------------------------------------------------------------------ mise à jour
 
+    public override string? CartoucheAt(Vector2 world)
+    {
+        if (!_sim.Raised || _giants.Any(g => !_sim.IsDomain && g.Covers(world))) return null;
+        var (x, z) = OnFace(world - Position);
+        if (z < 0 || MathF.Abs(x) > G.Half || z > (Cut ? CutAt : G.High)) return FlankAt(world - Position) ?? (_sim.IsDomain ? InnerAt(world) : null);
+        if (MathF.Abs(x) < GateShape.GateHalf) return null;
+        int band = x < 0 ? Math.Clamp((int)((x + G.Half) / (G.Tower / 8)), 0, 7) : Math.Clamp(8 + (int)((x - GateShape.GateHalf) / (G.Tower / 8)), 8, 15);
+        if (_sim.RowsDone(band, FaceWork.Carve) == 0 || z < _sim.LineAt(band, FaceWork.Carve) || !_sim.HallEmptied && z < _sim.HallGround(x, 0.5f)) return null;
+        return Cartouches.On((_sim.IsDomain ? "ramesseum_" : "louxor_") + _subject, x, z, 0.12f);
+    }
+
+    /// <summary>Une façade penche de 7,5 cm par mètre : on retrouve la hauteur, puis la place le long du mur.</summary>
+    private static (float X, float Z) OnFace(Vector2 p)
+    {
+        float z = (p.X / 2 - p.Y) / (TombRenderer.DepthPx + 64 * 0.075f);
+        return (p.X / 64 - 0.075f * z, z);
+    }
+
+    /// <summary>Le long mur du côté du spectateur, dont l'image se répète : 52 m de planche sur 16,6 m, serrés sur 11 m de haut.</summary>
+    private string? FlankAt(Vector2 p)
+    {
+        float x = G.WallOut, y = x - p.X / 64, z = ((x + y) * 32 - p.Y) / TombRenderer.DepthPx, along = -GateShape.Deep - y;
+        float half = (-GateShape.Deep - G.CourtEnd) / 2, end = _sim.IsDomain ? G.WallEnd : G.CourtEnd;
+        // Les flancs des pylônes, à chaque bout, sont dans leur propre image.
+        if (along < 3 || y < end || _sim.IsDomain && y < G.CourtEnd + 0.5f && y > G.CourtEnd - G.InnerDeep - 0.5f || z < 0 || z > (Cut ? CutAt : G.WallHigh)) return null;
+        int k = Math.Min((int)(along / (_sim.IsDomain ? G.WallLong : half)), G.WallBands - 1);
+        if (z < _sim.LineAt(GateShape.Rows + k, FaceWork.Carve)) return null;
+        float u = _sim.IsDomain ? (along - k * G.WallLong) / 28.5f * 0.826f + k * 0.594f : along / half * 0.826f;
+        return Cartouches.On("mur_sud", Mathf.PosMod(u, 1) * 52, z / 11 * 16.6f, 0.15f);
+    }
+
     private string _subject = "";
 
     private void Show()
@@ -570,6 +601,15 @@ public partial class GateView : BuiltView
             _ahead = here && Stone.Kind == MonolithKind.Obelisk ? 26 * Iso.TileH / 2f : 0;
             Position = Iso.ToScreen(View._foot.X + x, View._foot.Y + y) + new Vector2(0, _ahead);
             QueueRedraw();
+        }
+
+        /// <summary>Le colosse ou l'obélisque en place cache la façade à cet endroit.</summary>
+        public bool Covers(Vector2 world)
+        {
+            if (!Visible && !G.IsDomain || View._sim.MonolithsSet <= Index) return false;
+            var (half, high) = G.IsDomain ? Index == 0 ? (4f, 20f) : (2.7f, 12f) : Stone.Kind switch { MonolithKind.Obelisk => (1.2f, 23f), MonolithKind.Seated => (2.4f, 15.6f), _ => (1.2f, 8.8f) };
+            var p = world - View.At(Stone.X, Stone.Y, 0);
+            return Math.Abs(p.X) < half * 90 && p.Y < 40 && p.Y > -high * TombRenderer.DepthPx;
         }
 
         private float _ahead;

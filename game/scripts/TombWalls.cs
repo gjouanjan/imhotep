@@ -16,6 +16,8 @@ public sealed class TombWalls
     private readonly Dictionary<string, Dictionary<string, float[]>> _places;
     private readonly Texture2D _painted, _drafted;
     private readonly Vector2 _size;
+    /// <summary>Les cartouches de chaque paroi, en mètres depuis sa gauche et son sol. Clé : « salle/côté ».</summary>
+    private readonly Dictionary<string, Cartouches.Place[]> _names;
 
     private TombWalls(string id)
     {
@@ -23,10 +25,16 @@ public sealed class TombWalls
         _painted = GD.Load<Texture2D>($"{Dir}{id}.webp");
         _drafted = GD.Load<Texture2D>($"{Dir}{id}_trait.webp");
         _size = _painted.GetSize();
+        _names = Cartouches.ReadPlaces($"{Dir}{id}_noms.json");
     }
 
     /// <summary>Null pour un monument sans parois composées : TombArt les dessine alors.</summary>
     public static TombWalls? Of(string id) => Godot.FileAccess.FileExists($"{Dir}{id}.json") && ResourceLoader.Exists($"{Dir}{id}.webp") ? new(id) : null;
+
+    public bool HasNames => _names.Count > 0;
+
+    /// <summary>Le nom écrit à cet endroit d'une paroi ; null s'il n'y a pas de cartouche.</summary>
+    public string? NameAt(string room, string side, float x, float z) => _names.TryGetValue($"{room}/{side}", out var here) ? Cartouches.In(here, x, z, 0.05f) : null;
 
     public Texture2D Sheet(bool painted) => painted ? _painted : _drafted;
 

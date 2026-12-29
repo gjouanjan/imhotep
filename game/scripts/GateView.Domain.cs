@@ -67,6 +67,16 @@ public partial class GateView
         Piece(() => (Step(Wall0High), Paved && _sim.StoresDone), p => Rampart(p, false), -15);
     }
 
+    /// <summary>Le second pylône, au fond de la première cour.</summary>
+    private string? InnerAt(Vector2 world)
+    {
+        var (x, z) = OnFace(world - At(0, G.CourtEnd, 0));
+        if (z < 0 || z > G.InnerHigh || MathF.Abs(x) > G.WallOut || MathF.Abs(x) < GateShape.GateHalf || _giants.Any(g => g.Covers(world))) return null;
+        int half = G.InnerBands / 2, band = Math.Clamp((int)((MathF.Abs(x) - GateShape.GateHalf) / ((G.WallOut - GateShape.GateHalf) / half)), 0, half - 1);
+        band = GateShape.Rows + G.WallBands + (x < 0 ? half - 1 - band : half + band);
+        return z < _sim.LineAt(band, FaceWork.Carve) ? null : Cartouches.On("ramesseum_offrande", x, z, 0.12f);
+    }
+
     private float Wall0High => FenceHigh * Math.Clamp(_sim.StoreShare * 1.35f - 0.1f, 0, 1);
     private int Lines()
     {

@@ -128,6 +128,8 @@ public partial class TombRenderer : Node2D
             _gods.Position = Iso.ToScreen(plan.FacadeAt.X, back.Min(c => c.Y) + 0.05f);
             _inside.AddChild(_gods);
         }
+        _nearFirst = plan.Cells.Select((c, k) => (Near: c.X + c.Y, Item: (k, (Pillar?)null)))
+            .Concat(_rooms.SelectMany(r => r.Pillars).Select(p => (Near: p.Cell % plan.Width + p.Cell / plan.Width, Item: (-1, (Pillar?)p)))).OrderByDescending(e => e.Near).Select(e => e.Item).ToList();
         FindHidden();
         PlaceLamps(_inside);
         _decor = new TombDecor(sim, entities, _inside, () => !HideBarque && Built is not { Outside: true });
@@ -279,6 +281,54 @@ public partial class TombRenderer : Node2D
         }
         return best;
     }
+
+    /// <summary>Le nom du roi que l'on touche du doigt à cet endroit de l'écran, dessiné ou peint ; null hors d'un cartouche.</summary>
+    public string? CartoucheAt(Vector2 world)
+    {
+        if (Built is { } built) return built.CartoucheAt(world);
+        if (_decorated == null || !Inside) return null;
+        string? behind = null; // vu à travers une paroi transparente
+        // Du plus proche au plus lointain : la première pierre opaque arrête le regard.
+        foreach (var (k, pillar) in _nearFirst)
+        {
+            if (pillar != null)
+            {
+                if (pillar.NameAt(world, out bool solid) is { } name) return name;
+                if (solid) return behind;
+                continue;
+            }
+            var c = _sim.Plan.Cells[k];
+            if (_sim.Stage[k] == CellStage.Rock) continue;
+            for (int side = 1; side >= 0; side--)
+            {
+                var (nx, ny) = side == 0 ? (c.X - 1, c.Y) : (c.X, c.Y - 1);
+                Vector2 a = Corner(c.X, c.Y), q = side == 0 ? Corner(c.X, c.Y + 1) : Corner(c.X + 1, c.Y);
+                var (l, r) = a.X < q.X ? (a, q) : (q, a);
+                float t = (world.X - l.X) / (r.X - l.X);
+                if (t is < 0 or >= 1) continue;
+                float z = (Mathf.Lerp(l.Y, r.Y, t) - world.Y) / DepthPx, from = 0;
+                if (z < 0 || z > c.Height) continue;
+                if (Open(nx, ny))
+                {
+                    if (_sim.Plan.CellAt[ny * _sim.Plan.Width + nx] is not (var n and >= 0) || _sim.Plan.Cells[n] is var o && o.Room == c.Room && o.Gate == c.Gate) continue;
+                    from = o.Height;
+                }
+                if (z < from) continue;
+                string? name = null;
+                if (_sim.Stage[k] >= CellStage.Drafted && (from > 0 || Outside(c, nx - c.X, ny - c.Y)))
+                    name = _decorated.NameAt(_sim.Config.Tomb.Rooms[c.Room].Id, side == 0 ? "g" : "d", (side == 0 ? _origins[c.Room].Bottom - c.Y : c.X - _origins[c.Room].Left) + t, z);
+                if (z * DepthPx > GhostBase && Ghost(k, side)) { behind ??= name; continue; }
+                return name ?? behind;
+            }
+        }
+        return behind;
+    }
+
+    /// <summary>Au moins un nom de roi est peint quelque part.</summary>
+    public bool NamesShown => Built != null ? Built.NamesShown : _decorated is { HasNames: true } && Inside && _sim.Stage.Any(s => s == CellStage.Painted);
+
+    /// <summary>Cases et piliers, du plus proche du spectateur au plus lointain.</summary>
+    private List<(int Cell, Pillar? Pillar)> _nearFirst = new();
 
     /// <summary>Redessine les sols : la vue de la salle a changé, ou la terre l'a découverte.</summary>
     public void FloorsChanged() { foreach (var r in _rooms) r.QueueRedraw(); }
@@ -566,6 +616,24 @@ public partial class TombRenderer : Node2D
         public TombRenderer Owner2 = null!;
         public int RoomIndex, Cell;
         public float DrawLift;
+        private const float Width = 0.78f; // un peu plus étroit que la case
+
+        /// <summary>Le nom écrit sur la face que l'on touche ; « solid » : le pilier est bien là, et cache ce qui est derrière.</summary>
+        public string? NameAt(Vector2 world, out bool solid)
+        {
+            solid = false;
+            var sim = Owner2._sim;
+            var p = world - Position - new Vector2(0, DrawLift);
+            float t = p.X / (64 * Width);
+            if (Mathf.Abs(t) >= 1) return null;
+            float z = (32 * Width * (1 - Mathf.Abs(t)) - p.Y) / DepthPx;
+            int k = sim.Plan.CellAt[t < 0 ? Cell + sim.Plan.Width : Cell + 1];
+            var stage = k >= 0 ? sim.Stage[k] : CellStage.Cut;
+            if (z < 0 || z > sim.Config.Tomb.Rooms[RoomIndex].Height || stage == CellStage.Rock) return null;
+            solid = true;
+            int x = Cell % sim.Plan.Width, y = Cell / sim.Plan.Width;
+            return stage < CellStage.Drafted ? null : Owner2._decorated!.NameAt(sim.Config.Tomb.Rooms[RoomIndex].Id, $"p{(x / 2 + y / 2 + (t < 0 ? 0 : 1)) % 4}", t < 0 ? t + 1 : t, z);
+        }
 
         public override void _Draw()
         {
@@ -579,7 +647,7 @@ public partial class TombRenderer : Node2D
             if (s1 == CellStage.Rock && s2 == CellStage.Rock) return;
             float h = sim.Config.Tomb.Rooms[RoomIndex].Height * DepthPx;
             var o = new Vector2(0, DrawLift);
-            const float w = 0.78f; // un peu plus étroit que la case
+            const float w = Width;
             Vector2 left = o + new Vector2(-64 * w, 0), right = o + new Vector2(64 * w, 0), front = o + new Vector2(0, 32 * w), back = o - new Vector2(0, 32 * w), up = new(0, -h);
             Color l = new(0.92f, 0.92f, 0.9f), r = new(0.68f, 0.66f, 0.66f);
             void Face(Vector2 p, Vector2 q, Color light, CellStage stage, int variant)

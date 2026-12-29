@@ -38,6 +38,8 @@ class Planche:
         taille = (round(large * self.e), round(haut * self.e))
         self.im, self.mk = Image.new("RGB", taille, rvb(fond)), Image.new("L", taille, 0)
         self.d, self.m = ImageDraw.Draw(self.im), ImageDraw.Draw(self.mk)
+        self.noms = []                       # les cartouches lisibles : x0, z0, x1, z1 en mètres, et leur roi (outils/hieroglyphes/noms.py)
+        Planche.derniere = self
 
     def p(self, x, z):
         return x * self.e, (self.haut - z) * self.e
@@ -171,6 +173,7 @@ def signes(pl, x, z, l, h, graine=0, taille=.32, cadre=True, textes=None, miroir
     """Des colonnes d'inscriptions, lues de haut en bas, dans un rectangle de l par h mètres : les noms du roi si « textes » n'est pas donné."""
     im = H.colonnes(textes or T.titulature(ROI) + T.dieu("amon"), l * pl.e, h * pl.e, taille * pl.e, style, (teinte or NOIR) if cadre else None, miroir, teinte, max(1, round(.022 * pl.e)), graine if textes is None else 0)
     pl.colle(im, x, z)
+    for a, b, c, d, t in im.noms: pl.noms.append((x + a / pl.e, z + (im.height - d) / pl.e, x + c / pl.e, z + (im.height - b) / pl.e, T.cle(t)))
 
 
 def ecrit(pl, texte, x, z, l, h, coul=None):
@@ -184,6 +187,7 @@ def ecrit(pl, texte, x, z, l, h, coul=None):
 def cartouche(pl, x, z, l, h, graine=0, fond="efcb74", sable=True, style="peint", teinte=None):
     """Un nom du roi dans son anneau de corde, debout : nom de couronnement ou nom de naissance, en alternance. « sable » le coiffe d'un disque et de deux plumes."""
     nom, u, long = T.noms(ROI)[1 + graine % 2], l * pl.e / 1.5, round(h * pl.e)
+    pl.noms.append((x - l / 2, z, x + l / 2, z + h, f"{ROI}:{1 + graine % 2}"))
     if style == "peint":
         pl.colle(H.cartouche(nom, u, True, "peint", fond, BLEU, long=long), x - l / 2, z, 110)
         pl.mk.paste(255, (round(pl.p(x - l / 2, z)[0]), round(pl.p(x, z)[1]) - long), H.cartouche(nom, u, True, "plein", None, BLEU, long=long).getchannel("A"))
