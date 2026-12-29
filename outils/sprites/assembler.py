@@ -234,7 +234,7 @@ def entities():
         add(name, im, ax, ay)
     lignes = []
     for name, im, ax, ay, genre, ppm in bible.tous(SRC.parent):
-        add(name, im, ax, ay, (im.width * .95, min(34, im.width * .4)) if genre in ("objet", "monument") else None)
+        add(name, im, ax, ay, (im.width * .95, min(34, im.width * .4)) if genre in ("objet", "monument") else (34, 13) if genre == "homme" else None)
         lignes.append((name, genre, ppm))
     bible.proportions(lignes)
     for name, (room, outline, at, *exact) in TREASURE.items():

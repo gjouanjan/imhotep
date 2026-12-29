@@ -600,6 +600,7 @@ python3 outils/sprites/assembler.py CHEMIN/VERS/sprites_generes
 
 Marchés, ateliers, cours, arbres, rochers, bateaux et statues des dieux viennent des planches découpées de la bible (`decoupes/bible`, dépôt privé) :
 `outils/sprites/bible.py` en tient la liste, retire la dalle ou l'eau dessinée sous chacun et écrit sa vraie taille dans `proportions.json`.
+Les champs suivent le calendrier du règne (`game/scripts/Crops.cs`) : eau en Akhet, semis et pousses en Péret, moisson, chaume puis terre fendue en Chémou.
 Un élément signalé anachronique y est refusé ; ceux du genre « nouvel » (chadouf, char, stèles) ne servent qu'aux temples du Nouvel Empire.
 
 `outils/sprites/pyramide_lisse.py` fabrique ensuite les blocs des pyramides lisses (25 px par assise) à partir de `blocs.png`,
