@@ -48,6 +48,10 @@ public partial class WorkerRenderer : Node
     public float LayerPx { get; set; } = Iso.BlockLayerH;
     /// <summary>Hauteur dessinée du sol à un endroit donné, si elle diffère de celle de la simulation (pente de la rampe).</summary>
     public Func<float, float, float?>? Slope { get; set; }
+    /// <summary>Hauteur propre à un homme (indice, hauteur de la simulation) : échelle et fond du puits, vus dans les appartements.</summary>
+    public Func<int, float, float>? Aloft { get; set; }
+    /// <summary>Cet homme tire sur sa corde en ce moment (équipe du puits).</summary>
+    public Func<int, bool>? Pulling { get; set; }
     /// <summary>Ce qui se tient sur la partie retirée du monument ouvert n'est pas dessiné (x, y, hauteur).</summary>
     public Func<float, float, float, bool>? Hidden { get; set; }
     /// <summary>Hauteur du sol sous un ouvrier perché : il se trie avec ce qui l'entoure au lieu de passer devant tout (salle à colonnes).</summary>
@@ -112,6 +116,7 @@ public partial class WorkerRenderer : Node
         float y = same ? Mathf.Lerp(w.PrevY[i], w.Y[i], alpha) : w.Y[i];
         float z = same ? Mathf.Lerp(w.PrevZ[i], w.Z[i], alpha) : w.Z[i];
         var o = Crowd.WorkerOffset(i);
+        if (Aloft != null) z = Aloft(i, z);
         if (Slope != null && w.Level[i] == (Underground ? Grid.Underground : Grid.Surface)) z = Slope(x + o.X, y) ?? z;
         return (Iso.ToScreen(x + o.X, y + o.Y), z);
     }
@@ -141,6 +146,10 @@ public partial class WorkerRenderer : Node
         if (Crowd.SteppingAside(i) != Vector2.Zero) return (_walk, 8f, -1);
         if (w.State[i] == WorkerState.InTeam)
             return w.X[i] != w.PrevX[i] || w.Y[i] != w.PrevY[i] ? (_pull, 10f, -1) : (_pullStand, 1f, -1);
+        if (w.State[i] is WorkerState.OnLadder or WorkerState.Sinking or WorkerState.Hoisting) return PitGear.Pose(w, i, Pulling?.Invoke(i) ?? false);
+        if (w.State[i] == WorkerState.PitRest) return i % 3 == 0 ? (_eat, 4f, i % 2) : i % 3 == 1 ? (_idle, 4f, 2) : (_diggerStand, 1f, 2);
+        // Dans une galerie, ceux qui ne creusent pas font passer les paniers de main en main.
+        if (role == Role.Digger && Underground && w.State[i] == WorkerState.Idle) return ((int)(_time / 1.6f) + i) % 2 == 0 ? (_load, 4f, -1) : (_unload, 5f, -1);
         if (w.IsMoving(i)) return loaded ? (_carry, 10f, -1) : (_walk, 10f, -1);
         switch (w.State[i])
         {
@@ -155,7 +164,7 @@ public partial class WorkerRenderer : Node
             case WorkerState.CliffWork: // face à la falaise, qui est au fond
                 return role switch { Role.WallDresser => (i % 2 == 0 ? _chisel : _pound, 7f, 3), Role.Painter => (_paint, 5f, 3), _ => (_dig, 7f, 3) };
             case WorkerState.TakingSupplies: return (_load, 4f, -1);
-            case WorkerState.Tipping: case WorkerState.Unloading: case WorkerState.Dumping: return (_unload, 5f, -1);
+            case WorkerState.Tipping: case WorkerState.Unloading: case WorkerState.Dumping: case WorkerState.EmptyingPit: return (_unload, 5f, -1);
             // Un essai : on soulève, on frappe, on tire, on attend le verdict.
             case WorkerState.Trial: return (w.Task[i] % 4) switch { 0 => (_lever, 6f, 1), 1 => (_pound, 7f, 7), 2 => (_mortar, 6f, 1), _ => (_pullStand, 3f, 7) };
             case WorkerState.WallWork:
@@ -202,7 +211,7 @@ public partial class WorkerRenderer : Node
             }
             if (!_shown[i]) { _shown[i] = true; s.Visible = true; }
             bool high = w.State[i] is WorkerState.Climbing or WorkerState.OnCliff or WorkerState.CliffWork; // sur la falaise : devant les colosses, que l'on trie avec les hommes
-            float sort = high && Perch != null ? Perch(i) : z;
+            float sort = Underground && Aloft != null ? 0 : high && Perch != null ? Perch(i) : z; // sous terre, tout se trie d'après le plan
             high &= Perch == null;
             if (_high.Contains(i) != high) { if (high) _high.Add(i); else _high.Remove(i); s.ZIndex = high ? 1 : 0; }
             float lift = z * LayerPx + sort * SortPerLayer;

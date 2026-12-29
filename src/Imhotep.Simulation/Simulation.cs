@@ -457,6 +457,7 @@ public sealed partial class Simulation
         UpdateDemands();
         Dispatch();
         float work = Vigorous(dt);
+        UpdateHoist(work);
         UpdateSledges(work);
         for (int i = 0; i < w.Count; i++)
         {

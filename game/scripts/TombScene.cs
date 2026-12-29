@@ -127,6 +127,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         }
         AddMoments();
         AddTutorial(args);
+        AddZooms(args);
         if (_foreman != null) AddChild(_foreman);
         Loading.At(1);
 
@@ -203,6 +204,29 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         _moments.Init(new Moments.Stage(Sim.Config.Seed, Kind, () => Sim.IsComplete ? null : Sim.Supply?.Date, () => Sim.Speed, () => 1, Camera.VisibleWorldRect, () => Occupied, _entities),
             Sim.Plan.Apron.Select(View.CellCenter).ToArray(), View.CellCenter(Sim.Plan.Cells[Sim.Plan.RoomCells[0][0]].Cell));
         AddChild(_moments);
+    }
+
+    private AutoZoom? _zooms;
+
+    /// <summary>Premiers coups de pioche et ouverture de la plus grande salle, vus de près (réglage « Zooms automatiques »).</summary>
+    private void AddZooms(Dictionary<string, string> args)
+    {
+        _zooms?.QueueFree();
+        _zooms = null;
+        string? shown = args.GetValueOrDefault("zoom-auto");
+        if (Kind is not (Simulation.World.SiteMoments.Tomb or Simulation.World.SiteMoments.Temple) || shown == null && args.Keys.Any(k => k is "screenshot" or "advance" or "nohud" or "mesures" || k.StartsWith("bench"))) return;
+        var sim = Sim;
+        bool Open(int room) => sim.Plan.RoomCells[room].Any(c => sim.Stage[c] != CellStage.Rock);
+        int main = Enumerable.Range(1, Math.Max(0, sim.Config.Tomb.Rooms.Count - 1)).DefaultIfEmpty(0).MaxBy(r => sim.Plan.RoomCells[r].Count);
+        var shots = new List<AutoZoom.Shot>
+        {
+            new("entree", "Le creusement commence", "Les terrassiers entament la roche ; les porteurs sortent les déblais au panier.", () => Open(0), () => View.CellCenter(sim.Plan.Cells[sim.Plan.RoomCells[0][0]].Cell), 0.9f),
+        };
+        if (main > 0) shots.Add(new("salle", sim.Config.Tomb.Rooms[main].Name, "La plus grande salle s'ouvre au bout des couloirs.", () => Open(main), () => View.CellCenter(sim.Plan.Cells[sim.Plan.RoomCells[main][0]].Cell), 0.8f));
+        _zooms = new AutoZoom { Name = "Zooms" };
+        _zooms.Init(new AutoZoom.Stage(Camera, () => Occupied || RockWaiting || RockShown, () => Sim.Speed, v => Sim.Speed = v, 14, shots), shown != null);
+        AddChild(_zooms);
+        if (shown is not null and not "1") _zooms.Play(shown);
     }
 
     private Finale? _finale;
@@ -389,7 +413,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
             case Key.Escape: SiteMenu.Of(this).Toggle(); break;
             case Key.C: FrameTomb(); break;
             case Key.F5: Save(); break;
-            case Key.F9: if (TryLoad(MonumentId) is { } s) { Build(s); AddMoments(); } break;
+            case Key.F9: if (TryLoad(MonumentId) is { } s) { Build(s); AddMoments(); AddZooms(Main.ParseArgs(OS.GetCmdlineUserArgs())); } break;
             case Key.V when !Sim.IsTemple: ToValley(); break;
             case Key.Tab when Sim.IsRockTemple: ShowInside(!View.Facade!.Cut); FrameTomb(); break;
             case Key.Tab when Sim.IsStatue: ShowPlateau(); break;
