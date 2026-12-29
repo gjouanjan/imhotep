@@ -314,7 +314,7 @@ public partial class Scenery : Node
         return true;
     }
 
-    private static readonly string[] Outcrops = { "bible_chaos_rocheux", "bible_dune_rochers", "bible_gradins_calcaire", "bible_dalle_calcaire_fendue", "bible_dune_rochers", "bible_plateau_pierreux" };
+    private static readonly string[] Outcrops = { "bible_chaos_rocheux", "bible_dune_rochers", "bible_gradins_calcaire", "bible_dalle_calcaire_fendue", "bible_dune_rochers", "bible_plateau_pierreux", "bible_ouadi", "bible_colline_sentier", "bible_plateau_silex", "bible_dune_croissant", "bible_carriere_abandonnee" };
 
     private void Outcrop(int x, int y, uint h, bool flip)
     {
@@ -399,6 +399,9 @@ public partial class Scenery : Node
             var s = Place($"boat_{name}_se", site.NileX0 + x, y, true);
             _boats.Add(new Drifter { Sprite = s, X = site.NileX0 + x, Y = y, Speed = v, Name = v > 0 ? $"boat_{name}_se" : $"boat_{name}_ne", Flip = v > 0 });
         }
+        // Dessinés dans le bon sens, sans sillage : lents, loin du bord.
+        foreach (var (name, x, y, v) in new[] { ("bible_voile_so", 5.2f, 30f, 0.55f), ("bible_rameurs_ne", 6.4f, 94f, -0.7f), ("bible_chaland_ne", 5.8f, 64f, -0.45f), ("bible_radeau_so", 2.1f, 76f, 0.2f) })
+            _boats.Add(new Drifter { Sprite = Place(name, site.NileX0 + x, y), X = site.NileX0 + x, Y = y, Speed = v, Name = name });
     }
 
     private void People()
@@ -472,6 +475,7 @@ public partial class Scenery : Node
         }
         bool wet = _sim.Skills?.Has("sable_mouille") ?? true;
         foreach (var s in _water) s.SelfModulate = wet ? Colors.White : Colors.Transparent;
+        Hands();
         Heap();
         Annexes();
         Queens();

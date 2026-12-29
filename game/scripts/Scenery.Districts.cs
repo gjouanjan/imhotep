@@ -78,6 +78,7 @@ public partial class Scenery
                         float kind = Roll(x, y, 2);
                         string name = kind < (town ? 0.62f : 0.16f) ? $"house_lvl2_2x2_idle{1 + (int)(Roll(x, y, 3) * 2.99f)}"
                             : kind < (town ? 0.70f : 0.17f) ? $"house_lvl3_2x2_idle{1 + (int)(Roll(x, y, 3) * 1.99f)}" : $"house_lvl1_1x1_idle{1 + (int)(Roll(x, y, 3) * 3.99f)}";
+                        if (Roll(x, y, 13) < (town ? 0.42f : 0.24f)) name = "bible_" + Homes[(int)(Roll(x, y, 14) * (Homes.Length - 0.01f))];
                         Still(name, x + (Roll(x, y, 4) - 0.5f) * 0.1f, y + (Roll(x, y, 5) - 0.5f) * 0.1f, Roll(x, y, 6) < 0.5f);
                     }
         if (rows > 1 && cols > 1) Market(p.X0 + (cols / 2 - 1) * lane + 2.5f * lot, p.Y0 + rows / 2 * block + lot, lot / 0.74f);
@@ -89,10 +90,24 @@ public partial class Scenery
             Passer(r + 40, (east, b), (mid + 0.12f, b), (mid + 0.12f, a), (east, a));
             Passer(r + 80, (mid - 1.5f, a + 0.08f), (west + 0.4f, a + 0.08f), (east - 0.8f, a + 0.08f));
             Passer(r + 120, (east - 0.5f, a - 0.08f), (mid + 0.8f, a - 0.08f), (west + 1.4f, a - 0.08f));
+            // Ceux qui sont chez eux : devant les portes, hors du passage.
+            for (float x = west + 0.5f + Roll(r, west, 15) * 0.6f; x < east; x += 0.9f + Roll(x, a, 16) * 1.3f) if (p.Covers(x, a)) Dweller(x, a - 0.2f);
             if (r % 2 == 0) Animate(Roll(r, west, 7) < 0.5f ? "duo_chat_se" : "boulanger_knead_se", west + 1.1f, a - 0.12f, 3f);
             if (r % 3 == 1) Animate("oie_walk_se", mid + 1.2f, a + 0.05f, 4f);
         }
     }
+
+    /// <summary>Maisons de brique de l'Ancien Empire ; une en chantier, une à l'abandon de temps en temps.</summary>
+    private static readonly string[] Homes =
+    {
+        "maison_une_piece", "maison_escalier", "maison_galerie", "maison_silo", "maison_une_piece", "maison_escalier", "maisons_jumelles", "maison_contremaitre", "maison_silo", "silos_enclos",
+        "hutte_roseaux", "maison_chantier", "maison_galerie", "maison_ruine",
+    };
+
+    private static readonly string[] Dwellers = { "porteuse_jarre", "mere", "fillette", "garcon", "ancien", "potier", "mere", "poissonnier" };
+
+    /// <summary>Un habitant arrêté : femme, enfant, ancien, artisan, tourné comme le veut le tirage.</summary>
+    private void Dweller(float x, float y) => Still($"bible_{Dwellers[(int)(Roll(x, y, 17) * (Dwellers.Length - 0.01f))]}_{1 + (int)(Roll(x, y, 18) * 2.99f)}", x, y, Roll(x, y, 19) < 0.5f);
 
     /// <summary>Le marché : une halle de nattes, des étals de part et d'autre, et ceux qui viennent troquer.</summary>
     private void Market(float x, float y, float room)
@@ -103,6 +118,8 @@ public partial class Scenery
         Stall("etal_poissonnier", -1.05f, -0.42f); Stall("marche_grain", -1.1f, 0.12f); Stall("etal_poterie", -1.6f, -0.15f); Stall("pesee_grain", -1.55f, 0.4f);
         Stall("echoppe", 0.82f, -0.4f); Stall("etal_poterie", 1.35f, -0.45f); Stall("etal_poissonnier", 0.95f, 0.15f); Stall("marche_grain", 1.5f, 0.1f);
         Stall("vannerie", -0.75f, 0.62f); Stall("jarres_eau", 0.62f, 0.66f); Stall("jarres_ratelier", -0.55f, -0.62f); Stall("amphores_paire", 0.5f, -0.6f); Stall("natte_tressage", 1.2f, 0.6f);
+        Stall("poissonnier_1", -0.86f, -0.2f); Stall("porteuse_jarre_1", -0.78f, 0.36f); Stall("mere_1", 0.42f, 0.5f); Stall("fillette_2", 0.5f, 0.52f); Stall("ancien_1", -0.12f, 0.6f); Stall("potier_2", 1.05f, -0.28f);
+        Stall("garcon_3", 0.18f, 0.72f); Stall("mere_3", 1.3f, 0.34f); Stall("porteuse_jarre_3", -1.38f, 0.22f); Stall("ancien_3", 0.72f, -0.1f);
         Animate("duo_chat_se", x - 0.5f * room, y + 0.42f * room, 3f); Animate("scribe_count_se", x + 0.6f * room, y + 0.42f * room, 3f); Animate("duo_chat_se", x + 1.18f * room, y - 0.12f * room, 3f, true);
         Walker("paysan_stand", "paysan_stand", 0, 0, 1, (x + 0.05f, y + 0.5f * room)); Walker("paysan_stand", "paysan_stand", 0, 0, 0, (x - 1.32f * room, y + 0.02f));
         Walker("ane_pack_walk", "ane_pack_walk", 0, 0, 1, (x + 0.28f, y + 0.62f * room)); Walker("ane_pack_walk", "ane_pack_walk", 0, 0, 1, (x - 1.2f * room, y + 0.62f * room));
@@ -115,6 +132,7 @@ public partial class Scenery
     {
         "four_pain", "mouture_grain", "tissage", "vannerie", "jarres_eau", "enclos_chevres", "canards", "metier_tisser", "puits_abrite", "treille_repas",
         "salaison", "blanchisserie", "four_a_pain", "grenier_silo", "menuiserie", "ruches", "medecin", "pesee_grain", "four_poterie", "scribe_abri",
+        "puits_margelle", "potager_porteur", "puits_margelle", "potager_porteur", "four_faience_rond",
     };
 
     /// <summary>Cour ou jardin entre deux maisons.</summary>
@@ -202,7 +220,7 @@ public partial class Scenery
                 Still(house, x, y);
                 Animate(man, x + 0.15f, y + 0.6f, 6f);
                 Still(stock, x + 0.75f, y + 0.3f);
-                string[] corner = { "bible_menuiserie", "stock_rope_1x1_lvl3", "bible_vannerie", "bible_atelier_faience", "stock_beer_1x1_lvl2", "bible_metier_tisser", "bible_four_potier" };
+                string[] corner = { "bible_menuiserie", "stock_rope_1x1_lvl3", "bible_vannerie", "bible_atelier_faience", "stock_beer_1x1_lvl2", "bible_metier_tisser", "bible_four_potier", "bible_soufflage_creuset", "bible_pesee_ciseaux", "bible_coulee_cuivre", "bible_four_faience_rond" };
                 Still(corner[n % corner.Length], x - 0.6f, y + 0.6f);
                 Still(n % 2 == 0 ? "bible_madriers" : "bible_rondins", x + 0.95f, y + 0.62f);
             }
@@ -272,7 +290,7 @@ public partial class Scenery
             for (float x = p.X0 + w / 2 + 0.2f; x + w / 2 <= p.X1 + 1; x += w + gx, k++)
             {
                 float n = Roll(x, y, 1);
-                if (n > p.District.Density) { if (n > 0.93f) Still($"scrub_f0{1 + k % 3}", x, y); continue; }
+                if (n > p.District.Density) { if (stone && n > 0.92f) Still("bible_chapelle_fausse_porte", x, y); else if (n > 0.93f) Still($"scrub_f0{1 + k % 3}", x, y); continue; }
                 float jitter = stone ? 0 : 0.35f, grow = stone ? 1 : 0.62f + 0.38f * Roll(x, y, 4);
                 float mx = x + (Roll(x, y, 2) - 0.5f) * jitter, my = y + (Roll(x, y, 3) - 0.5f) * jitter;
                 bool unfinished = stone && Roll(x, y, 5) < 0.4f;
@@ -344,7 +362,8 @@ public partial class Scenery
         for (int k = 0; k < 5; k++) Walker("ane_pack_walk", "ane_pack_walk", 1f, 0f, -1, (p.X0 - 6 + k * 0.4f, p.Y0 - 0.6f), (p.X1 + k * 0.4f, p.Y0 - 0.6f));
     }
 
-    private static readonly string[] Moored = { "boat_cargo_sail_ne", "boat_skiff_se", "bible_voilier_charge", "boat_cargo_rowing_ne", "bible_chaland_betail", "bible_barque_roseaux", "bible_chaland_pierres" };
+    private static readonly string[] Moored = { "boat_cargo_sail_ne", "boat_skiff_se", "bible_voilier_charge", "boat_cargo_rowing_ne", "bible_chaland_betail", "bible_barque_roseaux", "bible_chaland_pierres", "bible_rameurs_ne", "bible_radeau_so", "bible_voile_so" };
+    private static readonly string[] Shore = { "sechoir_poissons", "chantier_naval_2", "scribe_quai", "abri_filets", "fabrique_barque_roseaux", "cargaison", "etal_poissonnier" };
 
     /// <summary>Appontements, barques amarrées, marchandises et portefaix. Le quartier touche la rive ouest ou la rive est du Nil.</summary>
     private void Harbour(Surroundings.Placed p)
@@ -361,7 +380,7 @@ public partial class Scenery
             Still(k % 2 == 0 ? "stock_grain_1x1_lvl4" : "stock_beer_1x1_lvl4", bank - toWater * 0.7f, y + 0.2f);
             Still(k % 2 == 0 ? "stock_cedar_1x1_lvl3" : "stock_rope_1x1_lvl3", bank - toWater * 1.1f, y - 0.3f);
             if (k % 2 == 1) Still("storehouse_3x3_idle", bank - toWater * 2f, y + 0.5f);
-            else Still(k % 4 == 0 ? "bible_sechoir_poissons" : "bible_etal_poissonnier", bank - toWater * 1.7f, y + 0.4f);
+            else Still("bible_" + Shore[(k / 2 + p.Y0) % Shore.Length], bank - toWater * 1.7f, y + 0.4f);
             Walker("batelier_stand", "batelier_stand", 0, 0, 1, (bank - toWater * 0.35f, y + 0.45f));
             Walker("porteur_carry", k % 2 == 0 ? "porteur_load" : "porteur_unload", 1f, 2.4f, -1, (bank - toWater * 0.4f, y + 0.7f), (bank - toWater * 2.2f, y + 0.95f));
             if (k % 2 == 0) Animate("scribe_count_se", bank - toWater * 1.2f, y + 0.4f, 3f);
@@ -382,6 +401,26 @@ public partial class Scenery
 
     /// <summary>Champs des deux rives : laboureurs, glaneurs, et un village de paysans tous les quelques arpents.</summary>
     private void Fields()
+    {
+        int first = _strollers.Count, still = _loops.Count;
+        FieldHands();
+        for (int k = first; k < _strollers.Count; k++) _hands.Add((_strollers[k].Sprite, _strollers[k].Walk == SpriteBank.Clip("paysan_stand")));
+        for (int k = still; k < _loops.Count; k++) _hands.Add((_loops[k].Sprite, true));
+    }
+
+    /// <summary>Gens des champs ; vrai pour ceux qui restent toute la saison sèche, faux pour l'attelage, qui ne sort qu'aux semailles.</summary>
+    private readonly List<(Sprite2D Sprite, bool Always)> _hands = new();
+    private Crops.Work? _work;
+
+    private void Hands()
+    {
+        var work = Crops.At(_sim.Supply?.Date);
+        if (work == _work) return;
+        _work = work;
+        foreach (var (s, always) in _hands) s.SelfModulate = (always ? work != Crops.Work.Flood : work is Crops.Work.Sowing) ? Colors.White : Colors.Transparent;
+    }
+
+    private void FieldHands()
     {
         if (_around == null) return;
         int n0 = _sim.Site.NileX0;
@@ -461,7 +500,7 @@ public partial class Scenery
             return;
         }
         float water = _sim.Site.NileX0 + 0.9f;
-        Still("boat_cargo_sail_ne", water, q.Y0 - 1.2f); Still("boat_cargo_rowing_ne", water, q.Y0 - 3f); Still("bible_barque_roseaux", water, q.Y1 + 2.1f); Still("bible_voilier_charge", water, q.Y1 + 3.6f); Still("boat_skiff_se", water - 0.2f, q.Y1 + 5f, true);
+        Still("boat_cargo_sail_ne", water, q.Y0 - 1.2f); Still("boat_cargo_rowing_ne", water, q.Y0 - 3f); Still("bible_barque_roseaux", water, q.Y1 + 2.1f); Still("bible_voilier_charge", water, q.Y1 + 3.6f); Still("bible_rameurs_ne", water, q.Y1 + 5.2f);
         for (int k = 0; k < 3; k++) Still("landing_stage_3x2_active", _sim.Site.NileX0 + 0.1f, k == 0 ? q.Y0 - 2f : q.Y1 + 1.6f + k * 1.4f);
     }
 }

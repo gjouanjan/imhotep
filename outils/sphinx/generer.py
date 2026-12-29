@@ -1,6 +1,6 @@
 """Rend les images du Sphinx dans game/assets/sphinx : python3 outils/sphinx/generer.py [essai] [noms...]
 
-La couleur dans RVB, l'altitude dans la transparence (0 = rien, sinon 1 + 6 par mètre), comme pour Abou Simbel, dont ce script reprend le
+La couleur dans RVB, l'altitude dans la transparence (0 = rien, sinon 1 + 5 par mètre ; 6 pour « loin »), comme pour Abou Simbel, dont ce script reprend le
 lancer de rayons (outils/abou_simbel/rendu.py). Dans « peint », la tête porte 128 de plus : le jeu sait ainsi laisser le corps nu.
 Il faut numpy, numba, scipy, Pillow, et le dépôt privé imhotep-images à côté de celui-ci pour la tête (bible.py). « essai » : des images quatre fois plus petites dans /tmp/sx, pour juger des formes.
 """
@@ -17,10 +17,10 @@ import rendu as R
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.join(ICI, "..", "..", "game", "assets", "sphinx")
 #            xmin   xmax   ymin   ymax  zmax
-LOIN = np.array([-150.0, 130.0, -140.0, 60.0, 21.5])
-FOSSE = np.array([-50.0, 52.0, -27.0, 19.5, 21.5])
-STATUE = np.array([-37.0, 37.5, -11.5, 11.8, 20.9])
-TETE = np.array([4.0, 23.0, -7.2, 7.2, 20.9])
+LOIN = np.array([-150.0, 130.0, -140.0, 60.0, 26.0])
+FOSSE = np.array([-50.0, 52.0, -27.0, 19.5, 26.0])
+STATUE = np.array([-37.0, 37.5, -11.5, 11.8, 25.0])
+TETE = np.array([4.0, 23.0, -7.2, 7.2, 25.0])
 HANCHE = np.array([-27.0, -6.0, 3.0, 23.0, 13.5])
 H = R.H
 LITS = [H('c9a877'), H('dcc091'), H('bd9763'), H('e4cc9f')]
@@ -81,7 +81,7 @@ def couleur(g, etat, peint, pas, habille=False):
         if not habille:
             met(corps, '9a4c31', .74)
         # Le collier large et le pectoral, comme sur les rendus de la bible : rangs de perles entre deux filets d'or, bord en gouttes.
-        r = np.sqrt((x - 10.5) ** 2 + y ** 2 + (z - 12.6) ** 2) - 3.9
+        r = np.sqrt((x - 10.5) ** 2 + y ** 2 + (z - 12.6) ** 2) / 1.17 - 3.9
         tour = np.arctan2(y, x - 10.5) * 7
         perle = np.mod(tour * 2.6, 1.0)
         autour = corps & (x > 4.5) & (r < 3.55) & (z > 6)
@@ -90,13 +90,13 @@ def couleur(g, etat, peint, pas, habille=False):
             met(autour & (r > de) & (r < a_) & (perle > .16), teinte, .95)
         met(autour & (r > 2.8) & (r < 3.3) & (np.abs(np.mod(tour * 1.7, 1.0) - .5) > .5 * (r - 2.75) / .6), '9a3423', .9)
         trait |= corps & (x > 4.5) & (z > 6) & (np.abs(r - 3.58) < .07)
-        pend = corps & (x > 10) & (np.abs(y) < .95) & (r > 3.4) & (r < 6.0)
+        pend = corps & (x > 10) & (np.abs(y) < 1.1) & (r > 3.4) & (r < 6.0)
         met(pend, 'e8b440', .95)
-        dans_ = pend & (np.abs(y) < .68) & (r > 3.75) & (r < 5.7)
+        dans_ = pend & (np.abs(y) < .8) & (r > 3.75) & (r < 5.7)
         met(dans_, '2f7f95', .95)
         met(dans_ & (np.hypot(y / .42, (r - 4.35) / .42) < 1), 'c8432b', .95)
         met(dans_ & (r > 4.95) & (np.abs(y) < .5) & (np.mod(r * 2.4, 1) < .55), 'e8b440', .95)
-        trait |= corps & (x > 10) & (r > 3.4) & (r < 6.06) & (np.abs(y) < 1.02) & ~pend
+        trait |= corps & (x > 10) & (r > 3.4) & (r < 6.06) & (np.abs(y) < 1.18) & ~pend
     c = np.where((m == S.NOIR)[..., None] & peint, H('20140f'), c)
     c = np.where((m == S.FAILLE)[..., None] & (not habille), c * .72, c)
     c = np.where(trait[..., None], c * .74, c)
@@ -140,7 +140,7 @@ def rend(nom, boite, pas, etat, taille, peint=False, dans=None, fin=1, habille=F
         if (nom_t := nom_g + ("tete",)) not in VUS:
             VUS[nom_t] = TETES(x0, y0, w * fin, h * fin, pas / fin, etat, boite, -0.05)
         t = VUS[nom_t]
-        sienne = np.isin(t[..., 0].astype(int) - 1, (S.PEAU, S.NEMES, S.OR, S.BARBE, S.NOIR, S.MACON, S.PIERRE)) & (t[..., 3] > 9.5)
+        sienne = np.isin(t[..., 0].astype(int) - 1, (S.PEAU, S.NEMES, S.OR, S.BARBE, S.NOIR, S.MACON, S.PIERRE)) & (t[..., 3] > 8)
         q, f = B.pose(x0, y0, w * fin, h * fin, pas / fin, peint, etat == 3)
         if sienne.any() and f.max() > 0:
             # Son ombre douce sur le poitrail
@@ -152,7 +152,7 @@ def rend(nom, boite, pas, etat, taille, peint=False, dans=None, fin=1, habille=F
             haut = np.where(la, t[..., 3][n[0], n[1]], haut)
             vu = vu | la
             m = np.where(la, S.NEMES, m)
-    a = np.where(vu, np.clip(1 + haut * 6, 1, 127), 0)
+    a = np.where(vu, np.clip(1 + haut * (6 if nom == 'loin' else 5), 1, 127), 0)
     if tete:
         a += np.where(vu & ~np.isin(m, (S.CORPS, S.FAILLE, S.ROCHE, S.SOL)), 128, 0)
     if fin > 1:

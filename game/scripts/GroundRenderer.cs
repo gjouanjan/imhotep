@@ -17,6 +17,7 @@ public partial class GroundRenderer : Node2D
 
     private Simulation.Simulation _sim = null!;
     private Surroundings? _around;
+    private Crops _crops = null!;
     private ShaderMaterial _material = null!;
     private ImageTexture _surface = null!, _underground = null!, _shadow = null!;
     private Image _shadowImage = null!, _surfaceImage = null!;
@@ -37,7 +38,7 @@ public partial class GroundRenderer : Node2D
 
     public bool Underground
     {
-        set { _isUnderground = value; _material.SetShaderParameter("souterrain", value); _material.SetShaderParameter("carte", value ? _underground : _surface); }
+        set { _isUnderground = value; _crops.Visible = !value; _material.SetShaderParameter("souterrain", value); _material.SetShaderParameter("carte", value ? _underground : _surface); }
     }
 
     /// <summary>Vue en coupe : ne garde que la dalle (en cases), puis s'efface quand on plonge dans le souterrain.</summary>
@@ -46,6 +47,7 @@ public partial class GroundRenderer : Node2D
         _material.SetShaderParameter("dalle", slab);
         _material.SetShaderParameter("coupe", cut);
         _material.SetShaderParameter("opacite", opacity);
+        _crops.Opacity = opacity * (1 - cut);
     }
 
     public void Init(Simulation.Simulation sim, Surroundings? around = null)
@@ -53,7 +55,9 @@ public partial class GroundRenderer : Node2D
         _sim = sim;
         _around = around;
         var g = sim.Grid;
+        AddChild(_crops = new Crops { Name = "Cultures", ZIndex = 1, TextureFilter = TextureFilterEnum.LinearWithMipmaps });
         _surfaceImage = SurfaceMap();
+        _crops.Build();
         PaintWorks();
         _surface = ImageTexture.CreateFromImage(_surfaceImage);
         _underground = ImageTexture.CreateFromImage(UndergroundMap());
@@ -84,6 +88,7 @@ public partial class GroundRenderer : Node2D
         var season = _sim.Supply?.Date.Season switch { Season.Akhet => new Vector2(1, 0), Season.Shemu or Season.Epagomenal => new Vector2(0, 1), _ => Vector2.Zero };
         _season = _season is { } from ? from.MoveToward(season, (float)delta * 0.25f) : season;
         _material.SetShaderParameter("saison", _season.Value);
+        _crops.Refresh((float)delta, _sim.Supply?.Date);
         var need = view.Grow(64);
         if (!_rect.Encloses(need)) { _rect = need.Grow(400 / Math.Max(zoom, 0.1f)); QueueRedraw(); }
 
@@ -126,6 +131,7 @@ public partial class GroundRenderer : Node2D
             {
                 var t = g.Get(x, y, Grid.Surface);
                 var (tile, variant) = Ground(t, x, y);
+                if (tile == Tile.Field && _around?.At(x, y)?.District.Kind != "palmeraie") _crops.Add(x, y);
                 int road = t == Terrain.Road ? 1 + RoadMask(x, y) : 0;
                 img.SetPixel(x, y, Color.Color8((byte)tile, (byte)variant, (byte)road));
             }

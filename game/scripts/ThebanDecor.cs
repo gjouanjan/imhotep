@@ -64,8 +64,10 @@ public abstract partial class ThebanDecor : Node2D
     private static readonly string[] Courts =
     {
         "four_a_pain", "tissage", "metier_tisser", "vannerie", "jarres_eau", "kiosque_palmiers", "treille_repas", "puits_abrite", "four_potier", "atelier_faience", "char_abri",
-        "menuiserie", "blanchisserie", "chapelle_cobra", "medecin", "scribe_abri", "canards", "enclos_chevres", "grenier_silo", "fabrique_papyrus", "ruches", "salaison",
+        "menuiserie", "blanchisserie", "chapelle_cobra", "medecin", "scribe_abri", "canards", "enclos_chevres", "grenier_silo", "fabrique_papyrus", "ruches", "salaison", "puits_margelle", "potager_porteur", "bassin_lotus", "bassin_t_chapelle", "treille_papyrus", "four_faience_rond", "coulee_cuivre",
     };
+
+    private static readonly string[] Folk = { "porteuse_jarre", "mere", "fillette", "garcon", "ancien", "potier", "poissonnier", "pretre" };
 
     /// <summary>Un quartier : des rues serrées de maisons, une cour ou un arbre de temps en temps.</summary>
     protected void Quarter(float x0, float y0, float x1, float y1, int seed)
@@ -76,6 +78,7 @@ public abstract partial class ThebanDecor : Node2D
             {
                 n++;
                 float r = Roll(n, 41), dx = Roll(n, 42) * 1.6f - 0.8f, dy = Roll(n, 43) * 1.4f - 0.7f;
+                if (n % 2 == 0) Still($"bible_{Folk[(int)(Roll(n, 45) * (Folk.Length - 0.01f))]}_{1 + n / 2 % 3}", x + 3.2f + Roll(n, 46), y + 3.4f, n % 4 == 0);
                 if (n % 37 == 11) { Still("bible_marche_couvert", x, y); Still("bible_etal_poissonnier", x - 6.4f, y + 5.6f); Still("bible_echoppe", x + 1.5f, y + 5.8f); }
                 else if (n % 23 == 7) Still("bible_jardin_clos", x, y);
                 else if (r < 0.46f) Still($"house_lvl2_2x2_idle{1 + n % 3}", x + dx, y + dy);
