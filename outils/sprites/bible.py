@@ -39,8 +39,9 @@ def sable(c):
     return (r > 120) & (r - b > 22) & (r - b < 130) & (r >= g) & (g >= b) & (r - g < 62)
 
 
-def sans_dalle(im):
-    """Retire les flancs de la dalle et fond le bord de son sable. Rend l'image et le centre du losange."""
+def sans_dalle(im, roche=False):
+    """Retire les flancs de la dalle et fond le bord de son sable. Rend l'image et le centre du losange.
+    Une « roche » affleure : tout son bord s'émiette, pas seulement le sable."""
     a = np.asarray(im).copy()
     m = a[..., 3] > 128
     h, w = m.shape
@@ -66,9 +67,12 @@ def sans_dalle(im):
     # Derrière, le sable n'est à nu que là où rien ne dépasse du losange : ailleurs, c'est un mur ou un toit.
     haut = np.where(m.any(0), m.argmax(0), h)
     dos = yl - b * (1 - np.abs(np.arange(w) - cx) / demi)
-    nu = nd.binary_opening(np.abs(haut - dos) < max(5, h * .025), iterations=2)
+    nu = nd.binary_opening(np.abs(haut - dos) < max(5, h * (.16 if roche else .025)), iterations=2)
     libre = (y > yl) | nu[None, :]
     sol = nd.binary_opening(sable(a), iterations=1) & (r > .6) & libre
+    if roche:
+        gros = nd.zoom(np.random.default_rng(3).uniform(-1, 1, (h // 23 + 3, w // 23 + 3)), 23, order=1)[:h, :w]
+        sol, fondu = (r > .5) & libre, np.clip((.93 + gros * .16 + grain * .08 - r) / .1, 0, 1)
     a[..., 3] = np.where(sol, a[..., 3] * fondu, a[..., 3])
     a[(r > .955) & libre, 3] = 0                                   # le trait de contour de la dalle
     # Les cailloux et brins isolés du bord disparaissent avec le sable qui les portait.
@@ -105,7 +109,7 @@ def tous(depot):
             assert not e.get("defaut"), f"{nom} : {e.get('defaut')}"
             im = Image.open(dossier / e["famille"] / f"{nom}.png").convert("RGBA")
             ppm = (e["l"] / e["largeur_m"]) if "largeur_m" in e else (e["h"] / e["hauteur_m"])
-            if genre in SOL: im, x, y = sans_dalle(im)
+            if genre in SOL: im, x, y = sans_dalle(im, genre == "terrain" and nom != "dune_rochers")
             elif genre == "bateau": im, x, y = sans_eau(im)
             else:
                 larg = im.width

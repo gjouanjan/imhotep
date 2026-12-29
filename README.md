@@ -579,6 +579,10 @@ Les personnages, traîneaux, bateaux, bâtiments, plantes, animaux, sols et bloc
 python3 outils/sprites/assembler.py CHEMIN/VERS/sprites_generes
 ```
 
+Marchés, ateliers, cours, arbres, rochers, bateaux et statues des dieux viennent des planches découpées de la bible (`decoupes/bible`, dépôt privé) :
+`outils/sprites/bible.py` en tient la liste, retire la dalle ou l'eau dessinée sous chacun et écrit sa vraie taille dans `proportions.json`.
+Un élément signalé anachronique y est refusé ; ceux du genre « nouvel » (chadouf, char, stèles) ne servent qu'aux temples du Nouvel Empire.
+
 `outils/sprites/pyramide_lisse.py` fabrique ensuite les blocs des pyramides lisses (25 px par assise) à partir de `blocs.png`,
 quatre fois plus fins : chaque bloc y montre ses 4 × 4 × 4 pierres.
 
@@ -653,6 +657,7 @@ Tout est en données, dans `game/data/savoir/` :
 | `personnages.json` | Rois, reines, bâtisseurs et explorateurs, avec leurs liens de famille et la certitude de chaque lien |
 | `familles.json` | Place de chacun dans les arbres |
 | `images.json` | Images d'archives : auteur, source et licence obligatoires (domaine public ou CC0 seulement) ; les fichiers sont dans `images/`, un clic les agrandit dans la fiche |
+| `articles.json` | Onglet « Dieux et savoirs » : articles illustrés sur les dieux, le funéraire, les temples et la vie quotidienne, avec sources et certitudes ; images dans `illustrations/`, tirées de la bible par `outils/savoir/illustrer.py` |
 | `monuments/<id>.json` | Fiche complète, reliée à `data/monuments/<id>.json` par le même identifiant |
 
 Pour ajouter une fiche : écrire `monuments/<id>.json`, puis mettre `"fiche": true` dans le catalogue. Les tests refusent un

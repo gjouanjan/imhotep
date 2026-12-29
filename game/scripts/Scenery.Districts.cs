@@ -97,13 +97,17 @@ public partial class Scenery
     /// <summary>Le marché : une halle de nattes, des étals de part et d'autre, et ceux qui viennent troquer.</summary>
     private void Market(float x, float y, float room)
     {
-        Still("bible_marche_couvert", x, y - 0.1f * room);
-        Still("bible_etal_poissonnier", x - 1.25f * room, y - 0.35f * room); Still("bible_marche_grain", x - 1.15f * room, y + 0.4f * room);
-        Still("bible_etal_poterie", x + 1.2f * room, y - 0.4f * room); Still("bible_echoppe", x + 1.3f * room, y + 0.35f * room);
-        Animate("duo_chat_se", x - 0.62f * room, y + 0.62f * room, 3f); Animate("scribe_count_se", x + 0.72f * room, y + 0.6f * room, 3f);
-        Walker("paysan_stand", "paysan_stand", 0, 0, 1, (x + 0.1f, y + 0.66f * room));
-        Walker("ane_pack_walk", "ane_pack_walk", 0, 0, 1, (x + 0.35f, y + 0.7f * room));
-        Walker("brasseuse_stand", "brasseuse_stand", 0, 0, 0, (x - 0.35f, y + 0.6f * room));
+        void Stall(string name, float dx, float dy) => Still("bible_" + name, x + dx * room, y + dy * room);
+        Stall("marche_couvert", -0.1f, -0.1f);
+        // Deux rangs d'étals devant la halle, une allée au milieu ; derrière, les réserves des marchands.
+        Stall("etal_poissonnier", -1.05f, -0.42f); Stall("marche_grain", -1.1f, 0.12f); Stall("etal_poterie", -1.6f, -0.15f); Stall("pesee_grain", -1.55f, 0.4f);
+        Stall("echoppe", 0.82f, -0.4f); Stall("etal_poterie", 1.35f, -0.45f); Stall("etal_poissonnier", 0.95f, 0.15f); Stall("marche_grain", 1.5f, 0.1f);
+        Stall("vannerie", -0.75f, 0.62f); Stall("jarres_eau", 0.62f, 0.66f); Stall("jarres_ratelier", -0.55f, -0.62f); Stall("amphores_paire", 0.5f, -0.6f); Stall("natte_tressage", 1.2f, 0.6f);
+        Animate("duo_chat_se", x - 0.5f * room, y + 0.42f * room, 3f); Animate("scribe_count_se", x + 0.6f * room, y + 0.42f * room, 3f); Animate("duo_chat_se", x + 1.18f * room, y - 0.12f * room, 3f, true);
+        Walker("paysan_stand", "paysan_stand", 0, 0, 1, (x + 0.05f, y + 0.5f * room)); Walker("paysan_stand", "paysan_stand", 0, 0, 0, (x - 1.32f * room, y + 0.02f));
+        Walker("ane_pack_walk", "ane_pack_walk", 0, 0, 1, (x + 0.28f, y + 0.62f * room)); Walker("ane_pack_walk", "ane_pack_walk", 0, 0, 1, (x - 1.2f * room, y + 0.62f * room));
+        Walker("brasseuse_stand", "brasseuse_stand", 0, 0, 0, (x - 0.3f, y + 0.55f * room)); Walker("brasseuse_stand", "brasseuse_stand", 0, 0, 1, (x + 1.15f * room, y + 0.36f * room));
+        Walker("porteur_carry", "porteur_unload", 1f, 3f, -1, (x - 1.7f * room, y + 0.76f * room), (x + 1.7f * room, y + 0.76f * room));
     }
 
     /// <summary>Ce qu'on trouve dans une cour de village : le four, la meule, le métier à tisser, les bêtes, le puits.</summary>
@@ -179,9 +183,9 @@ public partial class Scenery
     private void Workshops(Surroundings.Placed p)
     {
         int n = (int)Hash(p.X0, p.Y0) % 3;
-        for (float y = p.Y0 + 1f; y < p.Y1 + 0.5f; y += 2.3f)
+        for (float y = p.Y0 + 1f; y < p.Y1 + 0.7f; y += 1.75f)
         {
-            for (float x = p.X0 + 1f; x < p.X1 + 0.5f; x += 2f, n++)
+            for (float x = p.X0 + 1f; x < p.X1 + 0.7f; x += 1.6f, n++)
             {
                 (string house, string man, string stock) = (n % 9) switch
                 {
@@ -202,7 +206,7 @@ public partial class Scenery
                 Still(corner[n % corner.Length], x - 0.6f, y + 0.6f);
                 Still(n % 2 == 0 ? "bible_madriers" : "bible_rondins", x + 0.95f, y + 0.62f);
             }
-            Passer(n, (p.X0 + 0.2f, y + 1.15f), (p.X1 + 0.7f, y + 1.15f));
+            Passer(n, (p.X0 + 0.2f, y + 0.9f), (p.X1 + 0.7f, y + 0.9f));
         }
     }
 
@@ -446,7 +450,7 @@ public partial class Scenery
         if (_sim.Site.BasinTiles is { } b)
         {
             // Barques rangées le long des murs ; le milieu reste libre pour le chaland de Tourah.
-            string[] fleet = { "boat_cargo_sail_se", "boat_cargo_rowing_se", "boat_skiff_se", "boat_cargo_rowing_se" };
+            string[] fleet = { "boat_cargo_sail_se", "boat_cargo_rowing_se", "boat_skiff_se", "bible_barque_roseaux" };
             for (int k = 0; k < 4; k++)
             {
                 float x = b.X0 + 1.5f + k * 1.8f;
@@ -457,7 +461,7 @@ public partial class Scenery
             return;
         }
         float water = _sim.Site.NileX0 + 0.9f;
-        Still("boat_cargo_sail_ne", water, q.Y0 - 1.2f); Still("boat_cargo_rowing_ne", water, q.Y0 - 3f); Still("boat_skiff_se", water, q.Y1 + 2.1f, true); Still("boat_cargo_sail_ne", water, q.Y1 + 3.6f); Still("boat_skiff_se", water - 0.2f, q.Y1 + 5f, true);
+        Still("boat_cargo_sail_ne", water, q.Y0 - 1.2f); Still("boat_cargo_rowing_ne", water, q.Y0 - 3f); Still("bible_barque_roseaux", water, q.Y1 + 2.1f); Still("bible_voilier_charge", water, q.Y1 + 3.6f); Still("boat_skiff_se", water - 0.2f, q.Y1 + 5f, true);
         for (int k = 0; k < 3; k++) Still("landing_stage_3x2_active", _sim.Site.NileX0 + 0.1f, k == 0 ? q.Y0 - 2f : q.Y1 + 1.6f + k * 1.4f);
     }
 }
