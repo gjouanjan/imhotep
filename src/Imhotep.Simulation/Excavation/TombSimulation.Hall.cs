@@ -30,7 +30,7 @@ public sealed partial class TombSimulation
     private const float NaveShare = 0.3f;
     private const float ScaffoldSpeed = 0.45f, TrenchDeep = 0.9f;
     /// <summary>La terre s'arrête sous les dernières dalles : on les pose, on ne les enterre pas.</summary>
-    private const int FillTop = HallShape.NaveTop - 1;
+    private int FillTop => (IsGate ? G.High : HallShape.NaveTop) - 1;
 
     private readonly List<HallCourse> _lots = new();
     /// <summary>Tous les rangs de pierres, dans l'ordre où on les pose.</summary>
@@ -73,7 +73,7 @@ public sealed partial class TombSimulation
     {
         if (_builtFor != StonesLaid)
         {
-            _built = new int[HallShape.Rows];
+            _built = new int[Math.Max(HallShape.Rows, RearRow + 1)];
             for (int k = 0; k < StonesLaid; k++) _built[_lots[k].Row]++;
             _builtFor = StonesLaid;
         }
@@ -89,7 +89,7 @@ public sealed partial class TombSimulation
         get
         {
             if (StonesLaid >= _lots.Count) return FillTop;
-            if (IsGate) return Math.Clamp(StonesLaid / (float)GateShape.Rows + 0.8f, 0, FillTop);
+            if (IsGate) return Math.Clamp((StonesLaid - BuiltOf(RearRow)) / (float)GateShape.Rows + 0.8f, 0, FillTop);
             int level = _lots[StonesLaid].Level, first = StonesLaid;
             while (first > 0 && _lots[first - 1].Level == level) first--;
             return Math.Clamp(level + (StonesLaid - first) / (float)(level < HallShape.WingTop ? HallShape.Rows : 2) - 0.4f, 0, FillTop);
@@ -160,6 +160,7 @@ public sealed partial class TombSimulation
             if (!GoTo(i, Plan.DumpCell, WorkerState.ToRubble)) { Release(i); Rest(i, 1f); }
             return true;
         }
+        if (role == Role.Plasterer && TakeVault(i)) return true;
         if (role == Role.WallDresser && BlocksWanted && FreeBlock() is var spot and >= 0)
         {
             w.Task[i] = YardTask + spot;
@@ -177,6 +178,7 @@ public sealed partial class TombSimulation
         // Tant que la salle monte, toute main libre peut prendre un panier.
         _open[(int)Role.RubblePorter] += EarthWanted > 0 ? EarthWanted + 40 : 0;
         // Une charge d'avance sur chaque traîneau : au-delà, les tailleurs seraient mieux ailleurs.
+        CountVaults();
         if (BlocksWanted) _open[(int)Role.WallDresser] += Math.Max(0, BlockPlaces + 4 - _yardMen.Sum());
     }
 
@@ -252,7 +254,7 @@ public sealed partial class TombSimulation
     /// <summary>La charge est équarrie, la terre porte assez haut, et aucun traîneau ne sera au même endroit de la rampe.</summary>
     private bool HallTripReady(int team)
     {
-        if (!Raising || _dispatched >= Trips || BlocksReady == 0 || HaulHeld) return false;
+        if (!Raising || _dispatched >= Trips || BlocksReady == 0 || HaulHeld || GiantAwaited) return false;
         // Il partira pour une assise un peu plus haute que la terre d'aujourd'hui : le temps du trajet, elle aura monté.
         if (FillZ < LevelOf(_dispatched) - 4) return false;
         float mine = ToGathering(team);
@@ -273,7 +275,7 @@ public sealed partial class TombSimulation
         if (!IsBuilt || IsComplete) return;
         if (Tick % Config.TickRate != 0) return;
         CheckFace();
-        if (IsGate) { TurnGateDoors(); return; }
+        if (IsGate) { TurnGateDoors(); StoreGrain(); return; }
         if (_dispatched < Trips) return;
         // Les dernières pierres posées, les haleurs prennent un panier : la terre est longue à sortir.
         for (int k = 0; k < Teams.Count; k++)
@@ -368,17 +370,18 @@ public sealed partial class TombSimulation
     private int HallHeap(int row) => CellAt(HallShape.AisleX[row], row % 2 == 0 ? -12.2f : -34.3f);
 
     /// <summary>Tourné vers son ouvrage : les colonnes et le mur de la cour sont à gauche de l'image, la façade du pylône à droite.</summary>
-    private sbyte Toward(int job) => (sbyte)(IsGate && !GateShape.Wall(job / 3) ? 1 : -1);
+    private sbyte Toward(int job) => (sbyte)(IsGate && !G.Wall(job / 3) ? 1 : -1);
 
     private void UpdateOnScaffold(int i, float dt)
     {
+        if (Workers.Task[i] >= VaultTask) { UpdateMason(i, dt); return; }
         var w = Workers;
         float step = w.Speed[i] * dt;
         switch (w.State[i])
         {
             case WorkerState.ToCliff:
                 if (!Follow(i, dt)) break;
-                (GoingDown[i], w.State[i]) = (false, WorkerState.Climbing);
+                (GoingDown[i], w.State[i], Way[i], WayZ[i]) = (false, WorkerState.Climbing, w.X[i] - Plan.FacadeAt.X, w.Y[i] - Plan.FacadeAt.Y);
                 break;
             case WorkerState.Climbing:
             {
@@ -391,7 +394,12 @@ public sealed partial class TombSimulation
                     if (MathF.Abs(post.X - x) + MathF.Abs(post.Y - y) > 0.05f) { StepTo(i, (post.X, post.Y, ground), step); break; }
                     if (StepTo(i, post, post.Z > w.Z[i] + 0.3f ? step * ScaffoldSpeed : step)) { w.State[i] = WorkerState.CliffWork; w.Facing[i] = Toward(w.Task[i] - FaceTask); }
                 }
-                else if (w.Z[i] <= ground + 0.02f) { w.Z[i] = ground; Rest(i, 0.2f); }
+                else if (w.Z[i] <= ground + 0.02f)
+                {
+                    w.Z[i] = ground;
+                    // Descendu entre deux colonnes, il rejoint à pied l'allée d'où il était parti.
+                    if (Grid.Cells[CellOf(i)].IsWalkable() || StepTo(i, (Way[i], WayZ[i], ground), step)) Rest(i, 0.2f);
+                }
                 else w.Z[i] = Math.Max(ground, w.Z[i] - step * ScaffoldSpeed);
                 break;
             }

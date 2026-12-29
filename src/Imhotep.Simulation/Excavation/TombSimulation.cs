@@ -218,7 +218,8 @@ public sealed partial class TombSimulation
             }
             if (Front is { } f) { total += FaceRows.Length * f.Height - EmptyRows; left += FaceRows.Length * f.Height - FaceRows.Sum(r => r); }
             if (Yard != null) { total += StonesInAll * 6L; left += (StonesInAll - StonesLaid) * 6L; }
-            if (IsGate) { total += GateShape.MonolithWeight; left += GateShape.MonolithWeight - Enumerable.Range(0, MonolithsSet).Sum(m => GateShape.Monoliths[m].Weight); }
+            if (IsGate) { total += G.MonolithWeight; left += G.MonolithWeight - Enumerable.Range(0, MonolithsSet).Sum(m => G.Monoliths[m].Weight); }
+            if (IsDomain) { total += Magazines.Length * 40L; left += (long)(Magazines.Length * 40 * (1 - StoreShare)); }
             return 1f - left / (float)total;
         }
     }
@@ -368,7 +369,7 @@ public sealed partial class TombSimulation
     private bool AllDone()
     {
         for (int r = 0; r < Plan.RoomCells.Length; r++) if (!RoomDone(r)) return false;
-        return FacadeDone && StonesDone && MonolithsDone;
+        return FacadeDone && StonesDone && MonolithsDone && StoresDone;
     }
 
     /// <summary>Rendement d'un travail sous terre : lumière des lampes et air qui se raréfie avec la distance (§6.1).</summary>
@@ -518,7 +519,8 @@ public sealed partial class TombSimulation
     private void Release(int i)
     {
         int k = Workers.Task[i];
-        if (k >= YardTask) _yardMen[k - YardTask]--;
+        if (k >= VaultTask) _vaultMen[k - VaultTask]--;
+        else if (k >= YardTask) _yardMen[k - YardTask]--;
         else if (k >= EarthTask) _earthClaimed--;
         else if (k >= ChipTask) ChipsClaimed[k - ChipTask]--;
         else if (k >= FaceTask) FaceMen[k - FaceTask]--;

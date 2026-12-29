@@ -77,7 +77,12 @@ public sealed class TombDefinition
     /// <summary>L'entrée d'un temple, pylône, colosses et obélisques : le plan est dans <see cref="GateShape"/>.</summary>
     public sealed class GateDef : WorksDef
     {
-        /// <summary>Secondes pour mettre un monolithe à sa place une fois qu'il est devant : colosse debout, colosse assis, obélisque.</summary>
+        /// <summary>« louxor » : l'entrée seule ; « ramesseum » : le temple entier et ses magasins.</summary>
+        [JsonPropertyName("plan")] public string Plan { get; set; } = "louxor";
+        [JsonIgnore] public GateShape Shape => Plan == "ramesseum" ? GateShape.Ramesseum : GateShape.Louxor;
+        /// <summary>Secondes de travail d'un maçon pour bâtir un magasin de brique, murs, voûte et enduit.</summary>
+        [JsonPropertyName("magasin_s")] public float MagazineSeconds { get; set; } = 900;
+        /// <summary>Secondes pour mettre un monolithe à sa place une fois qu'il est devant : colosse debout, colosse assis, obélisque, et le géant du Ramesséum.</summary>
         [JsonPropertyName("dresser_s")] public float[] RaiseSeconds { get; set; } = { 60, 80, 150 };
     }
 
@@ -139,9 +144,12 @@ public sealed class TombDefinition
         [JsonPropertyName("a"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? To { get; set; }
         /// <summary>Le nom de l'homme qui conseille n'est plus celui du front : on parle ici de l'axe du temple, non de la roche.</summary>
         [JsonPropertyName("visee"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Aim { get; set; }
-        /// <summary>Ouvrage bâti : ce qui cède si l'ordre était dangereux (« colonne », « rampe » ou « obelisque »), et l'avancement à partir duquel il l'est.</summary>
+        /// <summary>Ouvrage bâti : ce qui cède si l'ordre était dangereux (« colonne », « rampe », « obelisque », « colosse » ou « voute »), et l'avancement à partir duquel il l'est.</summary>
         [JsonPropertyName("cede"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Yields { get; set; }
         [JsonPropertyName("cede_a"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public float? YieldsAt { get; set; }
+        /// <summary>« magasins » : « part » et « cede_a » se comptent sur l'avancement des magasins de brique, et non sur le gros œuvre.</summary>
+        [JsonPropertyName("compte"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Counts { get; set; }
+        [JsonIgnore] public bool OfStores => Counts == "magasins";
         [JsonIgnore] public bool OnFacade => Room == FacadeRoom;
         [JsonPropertyName("sait")] public List<Knowledge.MonumentSheet.KnowledgePoint> Known { get; set; } = new();
     }
@@ -306,8 +314,8 @@ public sealed class TombDefinition
         if (Facade is { } h && (h.Width is < 6 or > 80 || h.Width % 2 != 0 || h.Height is < 4 or > 60 || h.Yard == null && h.ApronHalfWidth * 2 < h.Width || h.ApronLength < 10 || h.CutSeconds <= 0 || h.CarveSeconds <= 0 || h.PaintSeconds <= 0)) e.Add("« facade » : largeur paire, parvis au moins aussi large, durées positives.");
         if (Facade?.Yard is { } st && (st.Ground.Count == 0 || st.Ground.Any(g => g.Length != 4 || g[2] <= g[0] || g[3] <= g[1]) || st.Ramp.Length != 2 || st.Dump.Length != 2 || st.Store.Length != 2 || st.Teams is < 1 or > 8 || st.Men is < 4 or > 40 || st.StonesPerTrip < 1 || st.FirstStoneAt is < 0 or > 0.9f || st.TempleAt is < 0 or > 1))
             e.Add("« statue » : esplanade en rectangles [x0, y0, x1, y1], points à deux nombres, 1 à 8 équipes de 4 à 40 hommes.");
-        if (Facade?.Gate is { } gate && (Facade.Width != GateShape.Bands * 2 || Facade.Height != GateShape.High || gate.BasketsPerMetre < 1 || gate.DressSeconds <= 0 || gate.RaiseSeconds.Length != 3 || gate.RaiseSeconds.Any(t => t <= 0)))
-            e.Add($"« porte » : largeur de {GateShape.Bands * 2} (deux par tranche), hauteur de {GateShape.High}, paniers, équarrissage et trois durées positives.");
+        if (Facade?.Gate is { } gate && (gate.Plan is not ("louxor" or "ramesseum") || Facade.Width != gate.Shape.Bands * 2 || Facade.Height != gate.Shape.High || gate.BasketsPerMetre < 1 || gate.DressSeconds <= 0 || gate.MagazineSeconds <= 0 || gate.RaiseSeconds.Length != (gate.Shape.IsDomain ? 4 : 3) || gate.RaiseSeconds.Any(t => t <= 0)))
+            e.Add($"« porte » : « plan » vaut louxor ou ramesseum, largeur de {gate.Shape.Bands * 2} (deux par tranche), hauteur de {gate.Shape.High}, paniers, équarrissage et trois durées positives (quatre au Ramesséum).");
         if (Facade?.Hall is { } hall && (Facade.Width != HallShape.Rows * 2 || Facade.Height != HallShape.NaveTop || hall.BasketsPerMetre < 1 || hall.DressSeconds <= 0))
             e.Add($"« salle » : largeur de {HallShape.Rows * 2} (deux par rangée), hauteur de {HallShape.NaveTop}, paniers et équarrissage positifs.");
         if (Facade != null && (StartHeading != 270 || TrueAngles)) e.Add("« facade » : la falaise regarde le spectateur, « cap_depart » vaut 270.");

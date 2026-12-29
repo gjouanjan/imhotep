@@ -13,6 +13,7 @@ Relecture du 24 décembre 2026 : rive, côté de l'écran, distance, sens du cou
 | Abou Simbel | ouest | à l'est, devant la façade | devant la façade, à 50 m |
 | Grande salle de Karnak | est | à l'ouest, au bout de l'allée | à l'ouest, à 98 m de la porte |
 | Temple de Louxor | est | à l'ouest, le long du temple | à l'ouest, à 101 m du milieu de la porte |
+| Ramesséum | ouest | à l'est, à travers champs ; un canal menait au temple | un canal à l'est, à 77 m de la porte |
 | Dix tombes de la Vallée des Rois | ouest | à l'est, à quelques kilomètres, derrière la montagne | invisible, comme en vrai |
 
 ## Sources

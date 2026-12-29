@@ -1,4 +1,4 @@
-// La façade de Louxor : seize tranches de pylône qui montent, puis que l'on sculpte et que l'on peint du haut vers le bas.
+// Un pylône, Louxor ou l'un des deux du Ramesséum : des tranches qui montent, puis que l'on sculpte et que l'on peint du haut vers le bas.
 // Les trois images portent l'altitude de chaque pixel dans leur transparence (0 = rien, sinon 1 + 10 par mètre).
 shader_type canvas_item;
 render_mode unshaded;
@@ -8,6 +8,9 @@ uniform sampler2D taille : filter_linear_mipmap, repeat_disable;
 uniform sampler2D peint : filter_linear_mipmap, repeat_disable;
 uniform vec4 cadre_brut;             // coin haut gauche et taille, en pixels du monde
 uniform vec4 cadre;
+uniform float demi = 33.0;           // demi-longueur du pylône, largeur d'une tranche, nombre de tranches
+uniform float pas = 3.75;
+uniform int tranches = 16;
 uniform float sommet[16];
 uniform float ligne_taille[16];
 uniform float ligne_peinture[16];
@@ -31,7 +34,8 @@ void fragment() {
 	if (z < -1.0) discard;
 	// Le mur penche de 7,5 cm par mètre ; on retrouve ainsi la tranche à laquelle appartient le pixel.
 	float x = p.x / 64.0 - 0.075 * max(z, 0.0);
-	int b = x < 0.0 ? clamp(int(floor((x + 33.0) / 3.75)), 0, 7) : clamp(8 + int(floor((x - 3.0) / 3.75)), 8, 15);
+	int m = tranches / 2;
+	int b = x < 0.0 ? clamp(int(floor((x + demi) / pas)), 0, m - 1) : clamp(m + int(floor((x - 3.0) / pas)), m, tranches - 1);
 	bool passage = abs(x) < 3.0 + 0.075 * max(hb, 0.0) && hb > -1.0;
 	vec3 c;
 	if (passage && hb < porte) { z = hb; c = texture(brut, ub).rgb; }

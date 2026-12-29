@@ -44,6 +44,8 @@ public sealed class SupplyState
     /// <summary>Le pain et la bière se gardent peu : on n'en prépare pas plus d'avance.</summary>
     public const float FreshDays = 10f;
     public const float GranaryMonths = 4f, StartMonths = 2f;
+    /// <summary>Mois de grain que des magasins neufs permettent de garder en plus (Ramesséum).</summary>
+    public float ExtraMonths;
     /// <summary>Une année ordinaire laisse un peu de grain de côté.</summary>
     public const float DeliveryMargin = 1.08f;
     /// <summary>Jours qu'il faut pour que les corps se ressentent d'un changement de ration.</summary>
@@ -135,7 +137,7 @@ public sealed class SupplyState
     private void Deliver(ReignDate d, int people)
     {
         LastDelivery = Diet.SacksPerMonth * people * DeliveryMargin * (Shortage(d) ? ShortageShare : Harvest(d));
-        Grain = MathF.Min(GranaryMonths * Diet.SacksPerMonth * people, Grain + LastDelivery);
+        Grain = MathF.Min((GranaryMonths + ExtraMonths) * Diet.SacksPerMonth * people, Grain + LastDelivery);
         Deliveries++;
         // Une seule alerte par récolte : elle suffit pour choisir ses rations.
         int harvest = d.Season == Season.Shemu ? d.Year : d.Year - 1;

@@ -59,6 +59,10 @@ public sealed record Judgement
     /// <summary>À Louxor : ce que raconte la façade. Null ailleurs.</summary>
     [JsonPropertyName("porte"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Gate { get; init; }
 
+    /// <summary>Le colosse et le puits du Ramesséum, tels que le joueur les a voulus ; null pour les autres monuments. Puis s'il a fallu relever une voûte.</summary>
+    [JsonPropertyName("domaine"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Domain { get; init; }
+    [JsonPropertyName("voute_tombee"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool VaultFell { get; init; }
+
     /// <summary>De combien les arêtes se manquent au sommet, en centimètres ; null quand personne ne les visait.</summary>
     [JsonPropertyName("aretes_cm"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? EdgeMiss { get; init; }
     /// <summary>Écart au-delà duquel la pointe se voit tordue d'en bas.</summary>
@@ -117,8 +121,9 @@ public sealed record Judgement
             RockFalls = !sim.IsStatue && !sim.IsBuilt && sim.Config.Tomb.Incidents is { Count: > 0 } ? sim.Register.Count(e => e.Kind == TombEventKind.RockFell && sim.IncidentRoom(e.Incident) >= 0) : -1,
             Sphinx = sim.IsStatue ? $"{(sim.Looks("barbe") ? "barbe divine" : "sans barbe")}, corps {(sim.Looks("habille") ? "habillé de calcaire" : sim.Looks("nu") ? "en roche nue" : "peint")}" : null,
             Hall = sim.IsHall ? sim.Looks("leve") ? "relief levé du nord au sud" : $"relief levé au nord, {(sim.Looks("cartouches") ? "cartouches" : "creux")} au sud" : null,
-            Gate = sim.IsGate ? sim.Looks("massacre") ? "le roi frappe ses ennemis" : sim.Looks("offrande") ? "le roi offre à Amon" : "la bataille de Qadech" : null,
-            LitStatues = sim.IsRockTemple ? sim.LitStatues : null, Mornings = sim.Mornings, ColossusBroken = sim.IsGate ? sim.ObeliskCracked : sim.IsHall ? sim.ColumnFell : sim.ColossusBroken,
+            Domain = sim.IsDomain ? (sim.GiantInBlocks ? "colosse en trois blocs" : "colosse d'un seul bloc") + (sim.Looks("copie") ? ", rouleaux copiés" : "") : null, VaultFell = sim.VaultFell,
+            Gate = sim.IsDomain ? null : sim.IsGate ? sim.Looks("massacre") ? "le roi frappe ses ennemis" : sim.Looks("offrande") ? "le roi offre à Amon" : "la bataille de Qadech" : null,
+            LitStatues = sim.IsRockTemple ? sim.LitStatues : null, Mornings = sim.Mornings, ColossusBroken = sim.IsDomain ? sim.GiantCracked : sim.IsGate ? sim.ObeliskCracked : sim.IsHall ? sim.ColumnFell : sim.ColossusBroken,
         } : null;
 
     private static Judgement Dated(SupplyState supply, MonumentDefinition.ReignDef? reign)
@@ -146,7 +151,7 @@ public sealed record Judgement
             Promise.Kept => Year < Expected ? $"J'attendais l'ouvrage pour l'an {Expected}. Le voici dès l'an {Year}." : $"Tu avais promis l'ouvrage pour l'an {Expected}. Le voici.",
             Promise.Late when Year <= Expected + 2 => $"J'attendais l'ouvrage pour l'an {Expected}. Nous sommes en l'an {Year} : un roi aussi apprend la patience.",
             Promise.Late => $"J'attendais l'ouvrage pour l'an {Expected}. Nous sommes en l'an {Year}, et j'ai craint de ne jamais le voir.",
-            Promise.Successor => "Le souverain qui te l'a commandé n'a pas vu la fin de l'ouvrage. " + (Sphinx != null ? "Son visage, lui, attend chaque matin le soleil." : Hall != null ? "Son nom, lui, est gravé sur toutes les colonnes du nord." : Gate != null ? "Ses colosses, eux, gardent la porte." : LitStatues != null ? "Son visage, lui, regarde le fleuve." : "Sa demeure l'attend enfin."),
+            Promise.Successor => "Le souverain qui te l'a commandé n'a pas vu la fin de l'ouvrage. " + (Sphinx != null ? "Son visage, lui, attend chaque matin le soleil." : Hall != null ? "Son nom, lui, est gravé sur toutes les colonnes du nord." : Domain != null ? "Son culte, lui, ne s'arrêtera pas." : Gate != null ? "Ses colosses, eux, gardent la porte." : LitStatues != null ? "Son visage, lui, regarde le fleuve." : "Sa demeure l'attend enfin."),
             _ => "Te voilà au bout de l'ouvrage.",
         };
         string work = Opened > 0 ? $" On me montre {(Opened > 1 ? "des fissures" : "une fissure")} que l'on a dû reprendre en hâte." : Damaged > 0 && Damaged > Men / 10 ? " Je vois des pierres ébréchées." : Wedged > 0 ? " Mon scribe me dit que des cales tiennent quelques pierres." : Quality >= 0 ? " Les pierres sont droites." : "";
@@ -157,6 +162,8 @@ public sealed record Judgement
             + GraniteFace switch { GraniteFace.Polished => " Il est lisse sur les quatre faces, et le soleil s'y couche deux fois.", GraniteFace.Zones => " Il est lisse là où passent les prêtres. Ailleurs, la pierre garde ses bosses.", GraniteFace.Rough => " Mais il est resté tel que sorti du bateau : on dirait que tes hommes sont partis avant la fin.", _ => "" };
         if (Sphinx != null) work += (Sphinx.StartsWith("barbe") ? " J'ai le corps d'un lion et la barbe des dieux." : " C'est mon visage, sur le corps d'un lion.") + (ColossusBroken ? " Mais sa hanche est ouverte comme une plaie." : " Aucune colline n'a jamais regardé ainsi le soleil.");
         else if (Hall != null) work += " On entre ici comme dans le marais du premier matin." + (Hall.EndsWith("creux au sud") ? " Au sud, c'est l'ombre qui dessine les dieux." : Hall.EndsWith("du nord au sud") ? " D'un bout à l'autre, les dieux sortent de la pierre." : "") + (ColossusBroken ? " Mais une colonne porte une bague de maçon : elle a voulu tomber." : "");
+        else if (Domain != null) work += (Domain.StartsWith("colosse en") ? " On me dit que mon image est venue en trois voyages. Assis si haut, je me tiens pourtant bien droit." : " Seize mètres, un seul bloc : les étrangers demanderont quel géant est assis là.") + (ColossusBroken ? " Mais une fente court sur mon épaule, et le bronze ne la cache pas." : "")
+            + (VaultFell ? " Une voûte est tombée avant d'être sèche, je le sais." : "") + (Domain.EndsWith("copiés") ? " Et mes scribes lisent des formules que l'on croyait perdues." : " Les greniers sont pleins : Thèbes mangera à ma table.");
         else if (Gate != null) work += " Deux aiguilles de granit et six fois mon image : Amon saura chez qui il entre." + (Gate.EndsWith("Qadech") ? " Tout Thèbes lira ma bataille." : "") + (ColossusBroken ? " Mais une fente court au pied d'un obélisque. On la voit, même bridée." : "");
         else if (ColossusBroken) work += " Quatre fois mon visage dans la montagne, et l'un d'eux gît dans le sable.";
         if (LitStatues is { } lit) work += lit switch { 3 => $" Le soleil est venu jusqu'au sanctuaire, {Mornings}, et il a trouvé les dieux.", 2 => $" Le soleil est entré, {Mornings}, mais l'un des dieux l'a attendu en vain.", 1 => $" Le soleil est entré, {Mornings}, et n'a salué qu'un seul dieu.", _ => $" J'ai attendu le soleil dans le sanctuaire, {Mornings}. Il n'est pas venu." };
@@ -168,7 +175,7 @@ public sealed record Judgement
     }
 
     /// <summary>Un chantier sans accident possible n'a pas à se vanter de n'avoir blessé personne.</summary>
-    private bool CountsHurt => Inspected || Sphinx != null || Hall != null || Gate != null || Hurt > 0 || RockFalls >= 0;
+    private bool CountsHurt => Inspected || Sphinx != null || Hall != null || Gate != null || Domain != null || Hurt > 0 || RockFalls >= 0;
 
     /// <summary>« An 19, attendu pour l'an 19 ».</summary>
     public string YearLine => (Promise == Promise.Successor ? $"an {SuccessorYear} de {Successor}" : $"an {Year}") + (Promise == Promise.None ? "" : $", attendu pour l'an {Expected}");
@@ -188,6 +195,9 @@ public sealed record Judgement
         if (Sphinx != null) yield return ("Le Sphinx", ColossusBroken ? $"{Sphinx}, une hanche brisée" : Sphinx, !ColossusBroken);
         if (Hall != null) yield return ("Colonnes", ColossusBroken ? "134, dont une redressée et cerclée" : "134, toutes droites", !ColossusBroken);
         if (Hall != null) yield return ("Décor", Hall, true);
+        if (Domain != null) yield return ("Colosse", (Domain.StartsWith("colosse en") ? "en trois blocs" : "d'un seul bloc") + (ColossusBroken ? ", fendu et bridé" : ""), !ColossusBroken);
+        if (Domain != null) yield return ("Magasins", VaultFell ? "tous couverts, une voûte rebâtie" : "tous couverts", !VaultFell);
+        if (Domain != null && Domain.EndsWith("copiés")) yield return ("Vieux rouleaux", "copiés, puis remis en place", true);
         if (Gate != null) yield return ("Obélisques", ColossusBroken ? "deux, dont un fendu et bridé" : "deux, entiers", !ColossusBroken);
         if (Gate != null) yield return ("Façade", Gate, true);
         if (CountsHurt) yield return ("Blessés", Hurt == 0 ? "aucun" : $"{Hurt}, pour {Men} hommes", Hurt <= Men / 4);
@@ -195,7 +205,7 @@ public sealed record Judgement
         if (RockFalls >= 0 || Sketched > 0) yield return ("Salles laissées en dessin", Sketched == 0 ? "aucune" : Sketched.ToString(), Sketched == 0);
         foreach (var line in Demands?.Split('\n') ?? Array.Empty<string>())
             if (line.Split('|') is { Length: 3 } p) yield return (p[0], p[1], p[2] == "1");
-        if (WallFaults.Length > 0) yield return (Sphinx != null || Hall != null || Gate != null ? "Le roi remarque" : "Sur les murs", WallFaults, false);
+        if (WallFaults.Length > 0) yield return (Sphinx != null || Hall != null || Gate != null || Domain != null ? "Le roi remarque" : "Sur les murs", WallFaults, false);
         if (!Inspected) yield break;
         yield return ("Malfaçons ouvertes", Opened == 0 ? "aucune" : Opened.ToString(), Opened == 0);
         yield return ("Défauts cachés", Hidden + Wedged == 0 ? "aucun" : string.Join(", ", new[] { Hidden > 0 ? $"{Hidden} tu{S(Hidden)}" : "", Wedged > 0 ? $"{Wedged} calé{S(Wedged)}" : "" }.Where(t => t.Length > 0)), Hidden == 0);
@@ -214,7 +224,9 @@ public sealed record Judgement
             if (Sphinx != null) facts.Add(Sphinx);
             if (Hall != null) facts.Add(Hall);
             if (Gate != null) facts.Add($"façade : {Gate}");
-            if (ColossusBroken) facts.Add(Gate != null ? "un obélisque fendu" : Hall != null ? "une colonne cerclée" : Sphinx != null ? "une hanche brisée" : "un colosse brisé");
+            if (Domain != null) facts.Add(Domain);
+            if (VaultFell) facts.Add("une voûte rebâtie");
+            if (ColossusBroken) facts.Add(Domain != null ? "ce colosse est fendu" : Gate != null ? "un obélisque fendu" : Hall != null ? "une colonne cerclée" : Sphinx != null ? "une hanche brisée" : "un colosse brisé");
             if (CountsHurt) facts.Add(Hurt == 0 ? "aucun blessé" : $"{Hurt} blessé{S(Hurt)}");
             if (RockFalls > 0) facts.Add($"{RockFalls} plafond{S(RockFalls)} tombé{S(RockFalls)}");
             if (Sketched > 0) facts.Add($"{Sketched} salle{S(Sketched)} en dessin");

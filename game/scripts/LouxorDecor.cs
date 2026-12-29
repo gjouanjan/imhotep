@@ -128,7 +128,7 @@ public partial class LouxorDecor : ThebanDecor
             foreach (int s in new[] { -1, 1 }) DrawPolyline(new[] { A(0, s * 12, 2.1f), A(0, s * 13, 3.1f), A(0, s * 12.9f, 4) }, new Color("7b5029"), 16);
             if (_next >= 6 || _next < 0) return;
             // Sous ses nattes : on ne voit que la forme de la charge et ses cordes.
-            bool big = GateShape.Monoliths[_next].Kind == MonolithKind.Seated;
+            bool big = GateView.G.Monoliths[_next].Kind == MonolithKind.Seated;
             float high = big ? 5.2f : 2.4f, l = big ? 5.5f : 5, w = big ? 2.2f : 1.4f;
             Masonry.Prism(this, Masonry.Box(-w, -l, 2 * w, 2 * l), 0.95f, 0.95f + high, new Color("d2b27c"), TombArt.Ground(3, 0.5f), 4, 0.35f);
             for (float y = -l + 1.2f; y < l; y += 1.9f) DrawPolyline(new[] { A(w, y, 1), A(w - 0.35f, y, 0.95f + high), A(-w + 0.35f, y, 0.95f + high) }, new Color("6b4a2c"), 7);

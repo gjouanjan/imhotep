@@ -7,6 +7,7 @@ uniform sampler2D bruit : filter_linear_mipmap, repeat_enable;
 uniform vec2 pied;                  // pied du mur, en cases
 uniform vec2 nil = vec2(50.0, 118.0); // rives, en mètres depuis le mur
 uniform bool est = false;            // le fleuve coule à l'est, le long de x, et non devant une façade
+uniform bool champs = false;         // des champs au-delà de l'autre rive, même si l'eau coule devant la façade
 uniform float aval = -1.0;            // sens du courant le long de la rive, toujours vers le nord : -1 si x va vers le sud, 1 si x va vers le nord
 uniform float temps = 0.0;
 uniform float monte = 0.0;          // crue : 0 basses eaux, 1 plein d'Akhet
@@ -26,7 +27,7 @@ void fragment() {
 	float rive = nil.x - 5.0 * monte + (n - 0.5) * 11.0 + (f - 0.5) * 2.0, autre = nil.y + 4.0 * monte + (n - 0.5) * 15.0;
 	float terre = smoothstep(rive - 9.0, rive - 3.5, g.y) + (1.0 - smoothstep(autre + 4.0, autre + 12.0, g.y)) * step(rive, g.y);
 	vec3 culture = vec3(0.42, 0.40, 0.20) * (0.75 + 0.5 * f);
-	if (est) {
+	if (est || champs) {
 		// L'autre rive est la grande vallée cultivée : des parcelles de tailles et de verts différents, entre des digues et des canaux.
 		vec2 q = g + vec2(9.0, 6.0) * (texture(bruit, g / 420.0).r - 0.5) * 2.0;
 		float bande = floor(q.y / 46.0), dans = fract(q.y / 46.0) * 46.0;
@@ -40,7 +41,7 @@ void fragment() {
 		champ = mix(champ, vec3(0.16, 0.30, 0.33), (1.0 - smoothstep(1.4, 2.4 + flou, dans)) * step(0.5, fract(bande * 0.5 + 0.25)));
 		culture = mix(culture, champ, smoothstep(autre + 18.0, autre + 30.0, g.y));
 	}
-	c = mix(c, culture, clamp(terre, 0.0, 1.0) * (est ? 0.86 : 0.72));
+	c = mix(c, culture, clamp(terre, 0.0, 1.0) * (est || champs ? 0.86 : 0.72));
 	float eau = smoothstep(rive - 0.6, rive + 0.5, g.y) * (1.0 - smoothstep(autre - 0.5, autre + 0.6, g.y));
 	float large = clamp(min(g.y - rive, autre - g.y) / 16.0, 0.0, 1.0);
 	float vague = texture(bruit, vec2(g.x - aval * temps * 0.55, g.y * 3.2) / 23.0).r * 0.6 + texture(bruit, vec2(g.x + aval * temps * 0.3, g.y * 2.6) / 9.0).r * 0.4;
