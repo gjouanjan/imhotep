@@ -496,7 +496,7 @@ public partial class GateView : BuiltView
             DrawSetTransform(Iso.ToScreen(View._foot.X, View._foot.Y) - Position);
             // Un pas d'échafaudage : (u, v) le long du mur et devant lui.
             if (G.Wall(Band)) for (int k = -3; k <= 3; k++) Bay((u, v, z) => P(G.WallOut + v, G.WallY(Band) - u, z), k * 4f, 2f, 0, k == 3);
-            else if (G.Inner(Band)) for (int k = -1; k <= 1; k++) Bay((u, v, z) => P(G.BandX(Band) + u, G.CourtEnd + v, z), k * 4f, 2f, GateShape.Lean, k == 1);
+            else if (G.Inner(Band)) for (int k = -1; k <= 1; k++) Bay((u, v, z) => P(G.BandX(Band) + u, G.CourtEnd + v, z), k * 2.4f, 1.2f, GateShape.Lean, k == 1);
             else Bay((u, v, z) => P(G.BandX(Band) + u, v, z), 0, 1.875f, GateShape.Lean, false);
         }
 

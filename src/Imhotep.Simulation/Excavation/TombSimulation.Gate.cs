@@ -255,7 +255,7 @@ public sealed partial class TombSimulation
             return (x, y, RampAt(x));
         }
         float z = Math.Max(0, LineAt(band, kind) - 1.3f);
-        if (G.Inner(band)) return (G.BandX(band) + ((worker * 3 + FaceRows[job]) % 7 - 3) * 1.8f, G.CourtEnd + (kind == FaceWork.Carve ? 1.15f : 1.75f) - GateShape.Lean * z, z);
+        if (G.Inner(band)) return (G.BandX(band) + ((worker * 3 + FaceRows[job]) % 7 - 3) * 1.3f, G.CourtEnd + (kind == FaceWork.Carve ? 1.15f : 1.75f) - GateShape.Lean * z, z);
         if (!G.Wall(band)) return (G.BandX(band) + (worker % 5 - 2) * 0.7f, (kind == FaceWork.Carve ? 1.15f : 1.75f) - GateShape.Lean * z, z);
         float along = ((worker * 5 + FaceRows[job] * 2) % 9 - 4) * 2.9f * G.WallLong / 28.5f;
         return (G.WallOut + (kind == FaceWork.Carve ? 0.85f : 1.45f), G.WallY(band) + along, z);

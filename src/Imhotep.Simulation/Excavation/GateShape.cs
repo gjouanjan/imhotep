@@ -127,10 +127,11 @@ public sealed class GateShape
         return new[] { (88f, 33f), (60f, 27f), (StreetX, 14f), (StreetX, gap + 9), (27f, gap), (m.Kind == MonolithKind.Giant ? 4f : Math.Max(m.X, 0), gap) };
     }
 
-    /// <summary>Milieu d'une tranche de pylône, de gauche à droite.</summary>
+    /// <summary>Milieu d'une tranche de pylône, de gauche à droite. Au second pylône, on se tient entre les deux portiques.</summary>
     public float BandX(int band) =>
-        Inner(band) ? (band - Rows - WallBands + 0.5f - InnerBands / 2f) * (2 * WallOut / InnerBands) + (band - Rows - WallBands < InnerBands / 2 ? -1.5f : 1.5f) :
+        Inner(band) ? InnerX(band - Rows - WallBands - InnerBands / 2) :
         band >= Rows ? WallOut : band < Rows / 2 ? -Half + Tower / 8 * (band + 0.5f) : GateHalf + Tower / 8 * (band - Rows / 2 + 0.5f);
+    private static float InnerX(int k) => 6.8f * (k < 0 ? k : k + 1) + (k < 0 ? 0.2f : -0.2f);
     /// <summary>Un morceau du mur latéral.</summary>
     public bool Wall(int band) => band >= Rows && band < Rows + WallBands;
     /// <summary>Un morceau de la façade du second pylône, au fond de la première cour.</summary>
