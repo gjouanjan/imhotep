@@ -187,7 +187,7 @@ public partial class TombHud : CanvasLayer
 
     /// <summary>L'entrée de Louxor : le pylône d'abord, puis les monolithes et la façade ensemble.</summary>
     private string Front(float carved, float painted) =>
-        !Sim.Raised ? $"Pylône : {Sim.BuiltOf(GateShape.Rows - 1)} m sur {GateShape.High}" :
+        !Sim.Raised ? $"Pylône : {Sim.BuiltOf(GateShape.Rows - 1)} m sur {G.High}" :
         !Sim.MonolithsDone ? $"Colosses : {Math.Min(6, Sim.MonolithsSet)} sur 6, obélisques : {Math.Max(0, Sim.MonolithsSet - 6)} sur 2" :
         Sim.FacadeDone ? "Façade : achevée" : $"Façade : sculptée {Math.Floor(carved * 100):0} %, peinte {Math.Floor(painted * 100):0} %";
 

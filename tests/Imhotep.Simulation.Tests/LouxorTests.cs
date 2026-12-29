@@ -30,13 +30,13 @@ public class LouxorTests
     [Fact]
     public void L_entree_a_les_mesures_publiees()
     {
-        Assert.InRange(2 * GateShape.Half, 64, 67);
-        Assert.Equal(24, GateShape.High);
+        Assert.InRange(2 * GateShape.Louxor.Half, 64, 67);
+        Assert.Equal(24, GateShape.Louxor.High);
         Assert.Equal((4, 2, 2), (Count(MonolithKind.Standing), Count(MonolithKind.Seated), Count(MonolithKind.Obelisk)));
         Assert.InRange(GateShape.ObeliskHigh, 22, 25);
-        Assert.InRange(-GateShape.CourtEnd - GateShape.Deep, 55, 59); // 57 m de cour
-        Assert.All(GateShape.Monoliths, m => Assert.True(MathF.Abs(m.X) > GateShape.GateHalf + 2, "la porte reste libre"));
-        static int Count(MonolithKind kind) => GateShape.Monoliths.Count(m => m.Kind == kind);
+        Assert.InRange(-GateShape.Louxor.CourtEnd - GateShape.Deep, 55, 59); // 57 m de cour
+        Assert.All(GateShape.Louxor.Monoliths, m => Assert.True(MathF.Abs(m.X) > GateShape.GateHalf + 2, "la porte reste libre"));
+        static int Count(MonolithKind kind) => GateShape.Louxor.Monoliths.Count(m => m.Kind == kind);
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public class LouxorTests
                 Assert.True(MathF.Abs(now.X - last.X) + MathF.Abs(now.Y - last.Y) < 0.6f, $"le géant {now.Index} saute de {last} à {now}");
             if (sim.MonolithsSet > set)
             {
-                var place = GateShape.Monoliths[set];
+                var place = GateShape.Louxor.Monoliths[set];
                 Assert.True(MathF.Abs(last.X - place.X) + MathF.Abs(last.Y - place.Y) < 1f, $"le géant {set} posé à {last.X:F1}, {last.Y:F1}");
             }
             (last, set) = (now, sim.MonolithsSet);
@@ -72,7 +72,7 @@ public class LouxorTests
             }
             before = sledges;
         });
-        Assert.Equal(GateShape.Monoliths.Length, sim.MonolithsSet);
+        Assert.Equal(GateShape.Louxor.Monoliths.Length, sim.MonolithsSet);
         Assert.Equal(0, sim.CourtFill);
         var j = Judgement.Of(sim)!;
         Assert.Equal("la bataille de Qadech", j.Gate);

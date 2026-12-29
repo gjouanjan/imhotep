@@ -72,7 +72,7 @@ public partial class GateView : BuiltView
         _front.SetShaderParameter("cadre", new Vector4(done.Position.X, done.Position.Y, done.Size.X, done.Size.Y));
         AddChild(_pylon = new Polygon2D { Name = "Pylone", Material = _front, ZIndex = -17, Polygon = new[] { all.Position, new Vector2(all.End.X, all.Position.Y), all.End, new Vector2(all.Position.X, all.End.Y) } });
         AddChild(_flags = new Flags { View = this, ZIndex = -16, Visible = false });
-        for (int b = 0; b < GateShape.Bands; b++)
+        for (int b = 0; b < G.Bands; b++)
         {
             var s = new Scaffold { View = this, Band = b, Visible = false };
             entities.AddChild(s);
@@ -86,7 +86,7 @@ public partial class GateView : BuiltView
             _blocks.Add(block);
         }
         AddSledges(entities);
-        for (int m = 0; m < GateShape.Monoliths.Length; m++)
+        for (int m = 0; m < G.Monoliths.Length; m++)
         {
             var g = new Giant { View = this, Index = m, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
             entities.AddChild(g);
@@ -112,27 +112,27 @@ public partial class GateView : BuiltView
     public override bool Hides(float x, float y, float z)
     {
         (x, y) = (x - _foot.X, y - _foot.Y);
-        if (Cut && y is > -3 and < 2.3f && MathF.Abs(x) < GateShape.Half + 1 && z > 0.8f) return true;                    // perché sur un échafaudage que l'on ne voit plus
+        if (Cut && y is > -3 and < 2.3f && MathF.Abs(x) < G.Half + 1 && z > 0.8f) return true;                    // perché sur un échafaudage que l'on ne voit plus
         if (Cut && x is > 27 and < 29.5f && y < -GateShape.Deep && z > 0.8f) return true;
-        if (y >= 0 || x > GateShape.Half + 1) return false;
+        if (y >= 0 || x > G.Half + 1) return false;
         float up = z + 0.8f;                                                                                               // le regard monte de 0,82 m par mètre de recul
         foreach (float plane in new[] { -1f, -5f, -9f })
         {
             float d = plane - y, a = x + d;
             if (d < 0.4f) continue;
-            if (MathF.Abs(a) < GateShape.Half - 1)
+            if (MathF.Abs(a) < G.Half - 1)
             {
                 float top = Cut ? CutAt : Built(a);
                 bool door = _sim.HallEmptied && MathF.Abs(a) < GateShape.GateHalf - 0.6f;
                 if (!door && up + 0.816f * d < top) return true;
             }
-            else if (a <= -GateShape.Half && _sim.HallGround(a, plane) > up + 0.816f * d) return true;
+            else if (a <= -G.Half && _sim.HallGround(a, plane) > up + 0.816f * d) return true;
         }
-        float w = GateShape.CourtHalf + 0.7f - x, by = y + w;
-        return w > 0.4f && by is < -GateShape.Deep and > GateShape.CourtEnd && up + 0.816f * w < (Cut ? CutAt : _sim.CourtBuilt);
+        float w = G.CourtHalf + 0.7f - x, by = y + w;
+        return w > 0.4f && by is < -GateShape.Deep and > G.CourtEnd && up + 0.816f * w < (Cut ? CutAt : _sim.CourtBuilt);
     }
 
-    private float Built(float x) => _sim.BuiltOf(x < 0 ? Math.Clamp((int)((x + GateShape.Half) / 3.75f), 0, 7) : Math.Clamp(8 + (int)((x - GateShape.GateHalf) / 3.75f), 8, 15));
+    private float Built(float x) => _sim.BuiltOf(x < 0 ? Math.Clamp((int)((x + G.Half) / 3.75f), 0, 7) : Math.Clamp(8 + (int)((x - GateShape.GateHalf) / 3.75f), 8, 15));
 
     // ------------------------------------------------------------------ mise à jour
 
@@ -157,7 +157,7 @@ public partial class GateView : BuiltView
         _front.SetShaderParameter("sommet", top);
         _front.SetShaderParameter("ligne_taille", carve);
         _front.SetShaderParameter("ligne_peinture", paint);
-        _front.SetShaderParameter("porte", !_sim.Raised ? 99f : _sim.HallEmptied ? 0f : _sim.RampAt(-GateShape.Half));
+        _front.SetShaderParameter("porte", !_sim.Raised ? 99f : _sim.HallEmptied ? 0f : _sim.RampAt(-G.Half));
         _front.SetShaderParameter("coupe", Cut ? CutAt : 99f);
         _pylon.Visible = _sim.StonesLaid > 0;
         _flags.Visible = _sim.FacadeDone && !Cut;
@@ -166,7 +166,7 @@ public partial class GateView : BuiltView
         foreach (var g in _giants) g.Set();
         _back.QueueRedraw();
         _mass.QueueRedraw();
-        _around.EarthLeft(_sim.EarthBaskets == 0 || _sim.HallEmptied ? 0 : Math.Max(0, _sim.HallGround(-GateShape.Half - 1, -3)) * 0.75f);
+        _around.EarthLeft(_sim.EarthBaskets == 0 || _sim.HallEmptied ? 0 : Math.Max(0, _sim.HallGround(-G.Half - 1, -3)) * 0.75f);
     }
 
     public override void Refresh(double delta)
@@ -234,7 +234,7 @@ public partial class GateView : BuiltView
             else BuiltView.Quad(this, P(x, y, 0), P(x + wide, y, 0), P(x + wide, y + deep, 0), P(x, y + deep, 0), new Color(HallView.Shade, built > 9 ? 0.26f : 0.08f), null);
             foreach (var (cx, cy) in columns.OrderBy(c => c.X + c.Y)) Column(cx, cy, fill, built);
             if (!roof || built < Shaft + 0.3f) return;
-            float top = Math.Min(built, GateShape.WallHigh);
+            float top = Math.Min(built, G.WallHigh);
             var foot = Masonry.Box(x, y, wide, deep);
             Masonry.Prism(this, foot, Shaft, top, HallView.Stone, TombArt.Ground(3, 0.45f), 4);
             // L'architrave et ses cartouches, puis les joints des dalles.
@@ -247,7 +247,7 @@ public partial class GateView : BuiltView
         public override void _Draw()
         {
             var sim = View._sim;
-            const float h = GateShape.CourtHalf, end = GateShape.CourtEnd, near = -GateShape.Deep;
+            const float h = G.CourtHalf, end = G.CourtEnd, near = -GateShape.Deep;
             bool paved = sim.HallEmptied;
             var c = paved ? new Color("e6cf9f") : new Color("d9bf98");
             var ground = new[] { P(-h, end, 0), P(h, end, 0), P(h, near, 0), P(-h, near, 0) };
@@ -264,7 +264,7 @@ public partial class GateView : BuiltView
                 var side = Enumerable.Range(0, 12).Select(k => -13.4f - k * 4.4f).ToArray();
                 float[] south = { -13.8f, -9.4f, 9.4f, 13.8f };
                 bool giants = sim.MonolithsDone && sim.CourtFill <= 0;
-                Masonry.Prism(this, Masonry.Box(-GateShape.WallOut, end, 1.5f, -end + near), 0, built, HallView.Stone, TombArt.Ground(3, 0.45f), 4);
+                Masonry.Prism(this, Masonry.Box(-G.WallOut, end, 1.5f, -end + near), 0, built, HallView.Stone, TombArt.Ground(3, 0.45f), 4);
                 if (paved) DrawColoredPolygon(new[] { P(-h, -56, 1), P(-h, near, 1), P(-h, near, 1.2f), P(-h, -56, 1.2f) }, new Color("b5381f", 0.7f));
                 Portico(-h, end, 20.5f, 8.6f, south.Where(x => x < 0).Concat(new[] { -22.8f, -18.6f }).SelectMany(x => new[] { (x, end + 2.6f), (x, end + 6.6f) }).ToArray(), true);
                 Portico(5, end, 20.5f, 8.6f, south.Where(x => x > 0).Concat(new[] { 22.8f, 18.6f }).SelectMany(x => new[] { (x, end + 2.6f), (x, end + 6.6f) }).ToArray(), true);
@@ -300,9 +300,9 @@ public partial class GateView : BuiltView
         private void RiverWall(float top)
         {
             var sim = View._sim;
-            const float x = GateShape.WallOut, near = -GateShape.Deep, half = (GateShape.CourtEnd + GateShape.Deep) / 2, high = GateShape.WallHigh;
+            const float x = G.WallOut, near = -GateShape.Deep, half = (G.CourtEnd + GateShape.Deep) / 2, high = G.WallHigh;
             var tint = new Color(0.90f, 0.84f, 0.81f);
-            BuiltView.Quad(this, P(x, near, 0), P(x, GateShape.CourtEnd, 0), P(x + 3, GateShape.CourtEnd - 2, 0), P(x + 3, near, 0), new Color(HallView.Shade, 0.2f), null);
+            BuiltView.Quad(this, P(x, near, 0), P(x, G.CourtEnd, 0), P(x + 3, G.CourtEnd - 2, 0), P(x + 3, near, 0), new Color(HallView.Shade, 0.2f), null);
             for (int k = 1; k >= 0; k--)
             {
                 float from = near + half * k, to = from + half, u0 = k * 0.826f, u1 = u0 + 0.826f;
@@ -316,8 +316,8 @@ public partial class GateView : BuiltView
                 }
                 Strip("brut", 0, carve); Strip("taille", carve, paint); Strip("peint", Math.Max(paint, carve), 99);
             }
-            BuiltView.Quad(this, P(x - 1.5f, near, top), P(x, near, top), P(x, GateShape.CourtEnd, top), P(x - 1.5f, GateShape.CourtEnd, top), View.Cut ? HallView.Section : HallView.Stone.Lightened(0.14f), null);
-            DrawPolyline(new[] { P(x, near, 0), P(x, near, top), P(x, GateShape.CourtEnd, top), P(x, GateShape.CourtEnd, 0) }, Ink, 5);
+            BuiltView.Quad(this, P(x - 1.5f, near, top), P(x, near, top), P(x, G.CourtEnd, top), P(x - 1.5f, G.CourtEnd, top), View.Cut ? HallView.Section : HallView.Stone.Lightened(0.14f), null);
+            DrawPolyline(new[] { P(x, near, 0), P(x, near, top), P(x, G.CourtEnd, top), P(x, G.CourtEnd, 0) }, Ink, 5);
         }
     }
 
@@ -335,7 +335,7 @@ public partial class GateView : BuiltView
             if (sim.StonesLaid == 0) { Trace(); return; }
             float high = View.Cut ? CutAt : sim.BuiltOf(GateShape.Rows - 1);
             // L'ombre de la tour de l'ouest, vers la cour.
-            Quad(P(GateShape.Half, 0, 0), P(GateShape.Half + 0.5f * high, -0.45f * high, 0), P(GateShape.Half + 0.5f * high, -GateShape.Deep - 0.45f * high, 0), P(GateShape.Half, -GateShape.Deep, 0), new Color(HallView.Shade, 0.24f));
+            Quad(P(G.Half, 0, 0), P(G.Half + 0.5f * high, -0.45f * high, 0), P(G.Half + 0.5f * high, -GateShape.Deep - 0.45f * high, 0), P(G.Half, -GateShape.Deep, 0), new Color(HallView.Shade, 0.24f));
             Ramp();
             Top();
         }
@@ -345,9 +345,9 @@ public partial class GateView : BuiltView
         {
             var line = new Color("d9694a", 0.7f);
             foreach (int s in new[] { -1, 1 })
-                DrawPolyline(new[] { P(s * GateShape.GateHalf, 0, 0), P(s * GateShape.Half, 0, 0), P(s * GateShape.Half, -GateShape.Deep, 0), P(s * GateShape.GateHalf, -GateShape.Deep, 0), P(s * GateShape.GateHalf, 0, 0) }, line, 5);
-            const float w = GateShape.WallOut;
-            DrawPolyline(new[] { P(-w, -GateShape.Deep, 0), P(-w, GateShape.CourtEnd, 0), P(w, GateShape.CourtEnd, 0), P(w, -GateShape.Deep, 0) }, line, 5);
+                DrawPolyline(new[] { P(s * GateShape.GateHalf, 0, 0), P(s * G.Half, 0, 0), P(s * G.Half, -GateShape.Deep, 0), P(s * GateShape.GateHalf, -GateShape.Deep, 0), P(s * GateShape.GateHalf, 0, 0) }, line, 5);
+            const float w = G.WallOut;
+            DrawPolyline(new[] { P(-w, -GateShape.Deep, 0), P(-w, G.CourtEnd, 0), P(w, G.CourtEnd, 0), P(w, -GateShape.Deep, 0) }, line, 5);
         }
 
         /// <summary>La dernière assise posée, qui sert de route.</summary>
@@ -357,8 +357,8 @@ public partial class GateView : BuiltView
             for (int b = 0; b < GateShape.Rows; b++)
             {
                 float top = View.Cut ? Math.Min(CutAt, sim.BuiltOf(b)) : sim.BuiltOf(b);
-                if (top <= 0 || top >= GateShape.High) continue;
-                float i = GateShape.Lean * top, x0 = b == 0 ? -GateShape.Half + i : b == 8 ? 0 : GateShape.BandX(b) - 1.875f, x1 = b == 15 ? GateShape.Half - i : b == 7 ? 0 : GateShape.BandX(b) + 1.875f;
+                if (top <= 0 || top >= G.High) continue;
+                float i = GateShape.Lean * top, x0 = b == 0 ? -G.Half + i : b == 8 ? 0 : G.BandX(b) - 1.875f, x1 = b == 15 ? G.Half - i : b == 7 ? 0 : G.BandX(b) + 1.875f;
                 if (sim.HallEmptied && b == 7) x1 = -2.6f;
                 if (sim.HallEmptied && b == 8) x0 = 2.6f;
                 float near = -i, far = -GateShape.Deep + i;
@@ -378,7 +378,7 @@ public partial class GateView : BuiltView
         {
             var sim = View._sim;
             if (sim.EarthBaskets == 0 || sim.HallEmptied) return;
-            float start = -GateShape.Half, end = GateShape.RampFoot, far = -GateShape.Deep;
+            float start = -G.Half, end = G.RampFoot, far = -GateShape.Deep;
             float Z(float x) => Math.Max(0, sim.RampAt(x));
             float high = Z(start);
             if (high < 0.05f) return;
@@ -455,14 +455,14 @@ public partial class GateView : BuiltView
         {
             var sim = View._sim;
             float top = 0;
-            int none = GateShape.High - GateShape.TopOf(Band);
+            int none = G.High - G.TopOf(Band);
             if (sim.Raised && !View.Cut)
                 foreach (var kind in new[] { FaceWork.Carve, FaceWork.Paint })
-                    if (sim.RowsDone(Band, kind) is var done && done > none && done < GateShape.High) top = Math.Max(top, sim.LineAt(Band, kind) - 1.3f);
+                    if (sim.RowsDone(Band, kind) is var done && done > none && done < G.High) top = Math.Max(top, sim.LineAt(Band, kind) - 1.3f);
             Visible = top > 0.9f;
             if (!Visible || _is == top) return;
             _is = top;
-            Position = GateShape.Wall(Band) ? Iso.ToScreen(View._foot.X + GateShape.WallOut + 0.4f, View._foot.Y + GateShape.WallY(Band)) : Iso.ToScreen(View._foot.X + GateShape.BandX(Band), View._foot.Y + 0.4f);
+            Position = G.Wall(Band) ? Iso.ToScreen(View._foot.X + G.WallOut + 0.4f, View._foot.Y + G.WallY(Band)) : Iso.ToScreen(View._foot.X + G.BandX(Band), View._foot.Y + 0.4f);
             QueueRedraw();
         }
 
@@ -470,8 +470,8 @@ public partial class GateView : BuiltView
         {
             DrawSetTransform(Iso.ToScreen(View._foot.X, View._foot.Y) - Position);
             // Un pas d'échafaudage : (u, v) le long du mur et devant lui.
-            if (GateShape.Wall(Band)) for (int k = -3; k <= 3; k++) Bay((u, v, z) => P(GateShape.WallOut + v, GateShape.WallY(Band) - u, z), k * 4f, 2f, 0, k == 3);
-            else Bay((u, v, z) => P(GateShape.BandX(Band) + u, v, z), 0, 1.875f, GateShape.Lean, false);
+            if (G.Wall(Band)) for (int k = -3; k <= 3; k++) Bay((u, v, z) => P(G.WallOut + v, G.WallY(Band) - u, z), k * 4f, 2f, 0, k == 3);
+            else Bay((u, v, z) => P(G.BandX(Band) + u, v, z), 0, 1.875f, GateShape.Lean, false);
         }
 
         private void Bay(Func<float, float, float, Vector2> at, float mid, float half, float lean, bool last)
@@ -527,7 +527,7 @@ public partial class GateView : BuiltView
         public int Index;
         private int _drawn = -1;
         private static readonly int[] Angles = { 0, 12, 25, 40, 55, 72, 90 };
-        private Monolith Stone => GateShape.Monoliths[Index];
+        private Monolith Stone => G.Monoliths[Index];
 
         public void Set()
         {
@@ -689,7 +689,7 @@ public partial class GateView : BuiltView
             if (nile) Side((s, e) => At(s, Wide - Half(s), -e * Half(s)), 0.78f);
             else Side((s, e) => At(s, Wide + Half(s), -e * Half(s)), 1.06f);
             Side((s, e) => At(s, Wide - e * Half(s), Half(s)), 0.97f);
-            if (Index == GateShape.Monoliths.Length - 1) Crack(At, Half, sim.ObeliskCracked && (set || share > 0.5f));
+            if (Index == G.Monoliths.Length - 1) Crack(At, Half, sim.ObeliskCracked && (set || share > 0.5f));
             if (!here) return;
             if (climbs) Hoist.Front(this, sim, share, fz);
             if (share >= 0.97f) return;
@@ -797,7 +797,7 @@ public partial class GateView : BuiltView
         private static float Built(TombSimulation sim, float share)
         {
             if (share > 0) return 1 - Mathf.Clamp((share - 0.9f) / 0.09f, 0, 1);
-            float x = GateShape.Monoliths[sim.Convoy.Index].X, room = GateShape.StockX - x - GateShape.HoistFoot;
+            float x = G.Monoliths[sim.Convoy.Index].X, room = GateShape.StockX - x - GateShape.HoistFoot;
             return Mathf.SmoothStep(0, 1, Mathf.Clamp((GateShape.StockX - sim.Convoy.X) / (room * 0.7f), 0, 1));
         }
 
@@ -810,7 +810,7 @@ public partial class GateView : BuiltView
             const float wide = 1.25f, sledge = 0.55f;
             if (share <= 0)
             {
-                float at = sim.Convoy.X - GateShape.Monoliths[sim.Convoy.Index].X + Crest, tip = at + GateShape.ObeliskHigh * Mathf.Cos(Slope);
+                float at = sim.Convoy.X - G.Monoliths[sim.Convoy.Index].X + Crest, tip = at + GateShape.ObeliskHigh * Mathf.Cos(Slope);
                 float z0 = Ground(at), z1 = Ground(tip);
                 return (Crest, z0 + sledge, Mathf.Atan2(z1 - z0, tip - at));
             }
@@ -826,7 +826,7 @@ public partial class GateView : BuiltView
         /// <summary>Le rouleau par-dessus lequel passent les cordes, de l'autre côté de la fosse.</summary>
         public static Vector2 Roller(TombSimulation sim, float share, float y)
         {
-            float back = share > 0 ? 0 : GateShape.Monoliths[sim.Convoy.Index].X - sim.Convoy.X, high = (!sim.Looks("sable") ? Top + 3.6f : Top + 0.55f) * Built(sim, share);
+            float back = share > 0 ? 0 : G.Monoliths[sim.Convoy.Index].X - sim.Convoy.X, high = (!sim.Looks("sable") ? Top + 3.6f : Top + 0.55f) * Built(sim, share);
             return P(back + (!sim.Looks("sable") ? -12.2f : Far - 0.5f), y, high + 0.2f);
         }
 
@@ -838,11 +838,11 @@ public partial class GateView : BuiltView
         {
             var sim = View._sim;
             var c = sim.Convoy;
-            bool here = sim.ObeliskClimbs && !sim.MonolithsDone && c.Phase != HaulPhase.Waiting && GateShape.Monoliths[c.Index].Kind == MonolithKind.Obelisk;
+            bool here = sim.ObeliskClimbs && !sim.MonolithsDone && c.Phase != HaulPhase.Waiting && G.Monoliths[c.Index].Kind == MonolithKind.Obelisk;
             Visible = here;
             if (!here) { _drawn = -1; return; }
             float built = Built(sim, c.Share), now = Slice == Behind ? c.Share + c.X : built;
-            var stone = GateShape.Monoliths[c.Index];
+            var stone = G.Monoliths[c.Index];
             // Une tranche se range à son bord caché : les hommes de devant passent devant elle, ceux de derrière sont cachés.
             Position = Iso.ToScreen(View._foot.X + stone.X, View._foot.Y + stone.Y) + new Vector2(0, Ahead);
             if (Mathf.Abs(now - _drawn) < 0.002f) return;

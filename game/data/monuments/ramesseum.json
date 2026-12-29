@@ -1,0 +1,102 @@
+{
+  // Le Ramesséum, temple de millions d'années de Ramsès II, en entier. Même genre que Louxor (bloc « porte »), avec le plan « ramesseum ».
+  // Sources, choix et mesures : docs/conception/ramesseum.md. Plan : Excavation/GateShape.cs. Images : outils/ramesseum.
+  "format": 1,
+  "genre": "excavation",
+  "id": "ramesseum",
+  "numero": "Thèbes",
+  "nom": "Ramesséum",
+  "occupant": "Ramsès II",
+  "periode": "XIXe dynastie, vers 1279-1258 av. J.-C.",
+  "lieu": "Thèbes, rive ouest",
+  "contexte": "Sur la rive des morts, Ramsès II veut un temple où son culte ne s'arrêtera jamais : un pylône de soixante-neuf mètres, deux cours, une salle de quarante-huit colonnes, et autour d'elles des dizaines de greniers de brique. Dans la première cour, le granitier d'Assouan lui a promis un roi assis de seize mètres, d'un seul bloc.",
+  "precision": "Pylône, cours, salle à colonnes et hauteur du colosse : mesures publiées. Épaisseur des pylônes, hauteur du second, place exacte des statues, nombre et dessin des magasins, rampe et chaussées : supposés. Les salles du fond, le palais et l'enceinte montent sans être joués.",
+  "sources": [
+    "G. Lecuyot, CNRS, « The Ramesseum (Egypt), Recent Archaeological Research »",
+    "C. Leblanc, mission archéologique française de Thèbes-Ouest",
+    "J. E. Quibell, « The Ramesseum », 1898",
+    "A. J. Spencer, « Brick Architecture in Ancient Egypt », 1979, sur les voûtes de brique inclinée",
+    "A. Fall et al., « Sliding Friction on Wet and Dry Sand », 2014"
+  ],
+  "cap_depart": 270,
+  "angles_reels": false,
+
+  // Vingt-six tranches : seize pour le pylône, six pour le mur du nord, quatre pour le second pylône ; vingt-deux rangs d'un mètre. Durées : réglages de jeu, mesurés sur des chantiers complets.
+  "facade": { "largeur": 52, "hauteur": 22, "parvis": 14, "demi_parvis": 60, "abattre_s": 30, "sculpter_s": 130, "peindre_s": 75,
+    "porte": {
+      "plan": "ramesseum",
+      "esplanade": [[-112, 0, 106, 44], [-112, -14, -98, 0], [30, -186, 74, 0], [-74, -186, -30, -12], [-30, -186, 30, -177], [4, -39, 30, -36], [4, -82, 30, -78], [-30, -82, -4, -78]],
+      "rampe": [0, 0], "deblais": [-88, 13], "depot": [46, 34],
+      "equipes": 8, "tireurs": 20, "pierres_par_trajet": 16, "premiere_pierre": 0, "temple_a": 0,
+      "paniers_par_metre": 30, "equarrir_s": 240, "dresser_s": [70, 90, 150, 260], "magasin_s": 900
+    } },
+  "regne": { "souverain": "Ramsès II", "premiere_annee": 2, "annees": 20, "duree_simulee_s": 8000,
+    "jugement": { "attendu": 22, "dernier_an": 66, "successeurs": [{ "nom": "Mérenptah", "ans": 10 }, { "nom": "Séthi II", "ans": 6 }], "sait": [
+      { "certitude": "atteste", "texte": "Le chantier s'ouvre avant la fin de l'an 2 de Ramsès II. Les noms gravés montrent que le décor commence vers l'an 5." },
+      { "certitude": "discute", "texte": "Il se serait achevé vers l'an 21 ou 22. Une partie des magasins pourrait être plus tardive, vers l'an 30." }
+    ] } },
+  "depots_de_fondation": { "nombre": 5, "secondes": 12, "texte": "Le roi tend le cordeau et enterre dans les angles du temple des plaquettes à son nom, des vases et des outils en réduction. Des dépôts de ce genre ont été trouvés ici, sous les murs." },
+  "incidents": [
+    { "salle": "facade", "part": 0.0005, "delai_s": 120, "titre": "Par où entrera le géant ?",
+      "texte": "Le roi de granit descend d'Assouan : seize mètres de haut, sept de large à la base. La porte du pylône en fera à peine quatre. Une fois les murs debout, il ne passera plus.",
+      "avis": "D'abord le temple ou d'abord la statue, il y en aura toujours un qui gênera l'autre.",
+      "ordres": [
+        { "nom": "L'amener avant les murs", "aspect": "avant", "texte": "Toutes les équipes le tirent jusqu'à sa place avant la première assise. Ensuite, on le coffre de planches et l'on bâtit autour, plus lentement.", "arret_s": 0 },
+        { "nom": "Laisser une ouverture au nord", "aspect": "breche", "texte": "Le mur de la première cour attendra. Le colosse viendra par la chaussée du nord quand le pylône sera fini, et l'on refermera derrière lui.", "arret_s": 60, "contremaitre": true },
+        { "nom": "Le faire en plusieurs blocs", "aspect": "morceaux", "texte": "Le trône, le corps et la tête voyagent séparés. C'est moins lourd à tirer et plus long à assembler. Les joints se verront.", "arret_s": 0, "defaut": "un colosse fait de morceaux" }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Le colosse assis de la première cour, brisé aujourd'hui, a été taillé dans un seul bloc de granit d'Assouan. Il portait le nom de « Soleil des princes »." },
+        { "certitude": "discute", "texte": "On lui donne de seize à dix-huit mètres de haut et environ mille tonnes. C'est l'une des plus lourdes statues jamais déplacées." },
+        { "certitude": "hypothese", "texte": "On ne sait pas comment il est entré dans la cour. Les trois possibilités, et ce qu'elles coûtent, sont imaginées." }
+      ] },
+    { "salle": "facade", "part": 0.6, "de": 100, "a": 200, "delai_s": 120, "cede": "colosse", "degager_s": 120, "titre": "Tirer mille tonnes",
+      "texte": "Le bateau a remonté le canal et le roi repose sur la berge, couché sur un traîneau fait de troncs entiers. Il y a deux cents mètres jusqu'à sa place. Cent soixante hommes tirent à l'image ; il en fallait des milliers.",
+      "avis": "Le poids, on n'y peut rien. Ce qu'il y a dessous, si.",
+      "ordres": [
+        { "nom": "Mouiller une piste d'argile", "aspect": "argile", "texte": "On étale du limon sur toute la voie et des porteurs d'eau marchent devant les patins. Il faut d'abord préparer la piste.", "arret_s": 240, "lenteur": 1, "risque": 0.05, "contremaitre": true },
+        { "nom": "Le poser sur des rondins", "aspect": "rondins", "texte": "La piste est vite prête. Mais des rondins ne portent jamais tous le même poids, et ils se fendent sous une charge pareille.", "arret_s": 60, "lenteur": 1.1, "risque": 0.5 },
+        { "nom": "Des traverses et des leviers", "aspect": "traverses", "texte": "Des poutres couchées en travers de la voie, et des équipes de leviers à l'arrière. On gagne une coudée à la fois.", "arret_s": 110, "lenteur": 1.9, "risque": 0.08 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Une tombe de Deir el-Bersheh montre un colosse tiré par quatre files d'hommes, pendant qu'un autre verse un liquide devant le traîneau." },
+        { "certitude": "atteste", "texte": "En 2014, des physiciens ont mesuré que du sable juste humide divise presque par deux l'effort pour tirer un traîneau." },
+        { "certitude": "discute", "texte": "Les rouleaux de bois sont souvent proposés. Aucune image égyptienne ne montre un colosse porté ainsi." },
+        { "certitude": "hypothese", "texte": "Les risques et les vitesses sont des réglages du jeu." }
+      ] },
+    { "salle": "facade", "compte": "magasins", "part": 0.03, "de": 200, "a": 300, "delai_s": 120, "cede": "voute", "cede_a": 0.2, "degager_s": 60, "titre": "Couvrir les magasins",
+      "texte": "Les premiers murs de brique sont à hauteur. Il y a quarante-quatre greniers à couvrir, chacun long de vingt-cinq mètres, dans un pays où le bois long vient du Liban.",
+      "avis": "Une voûte pousse sur ses murs tant qu'elle est humide. Sèche, elle tient des siècles.",
+      "ordres": [
+        { "nom": "Des briques inclinées", "aspect": "inclinees", "texte": "Chaque rang s'appuie de biais sur le précédent, à partir du mur du fond. Pas besoin de bois, mais il faut le tour de main.", "arret_s": 0, "lenteur": 1.15, "contremaitre": true },
+        { "nom": "Des cintres de bois", "aspect": "cintres", "texte": "On cloue des demi-cercles de planches, on bâtit dessus, puis on les pousse plus loin. Le charpentier prend du temps, ensuite cela va vite.", "arret_s": 190, "lenteur": 1 },
+        { "nom": "Fermer sans attendre", "aspect": "hate", "texte": "Deux équipes par voûte, et l'on ôte les étais dès la dernière brique posée. Elle séchera toute seule.", "arret_s": 0, "lenteur": 1, "risque": 0.6 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "Des voûtes du Ramesséum tiennent encore debout après plus de trois mille ans. Leurs rangs de briques sont inclinés vers un mur du fond." },
+        { "certitude": "atteste", "texte": "Ce procédé évite presque tout coffrage. Les briques de voûte sont minces, et rayées pour mieux accrocher le mortier." },
+        { "certitude": "hypothese", "texte": "Des cintres complets, à cette échelle, ne sont pas attestés ici. Le nombre de magasins du jeu est simplifié." }
+      ] },
+    { "salle": "facade", "compte": "magasins", "part": 0.3, "de": 200, "a": 300, "delai_s": 120, "titre": "Un puits sous les briques",
+      "texte": "En creusant le pied d'un magasin, un maçon est passé au travers du sol. Dessous, un puits de quatre mètres et une petite tombe, vieille de cinq cents ans. Une caisse de bois attend au fond : des rouleaux de papyrus, un serpent de bronze, des baguettes d'ivoire.",
+      "avis": "C'était un homme qui savait des formules. Les gars n'aiment pas ça, et moi non plus.",
+      "ordres": [
+        { "nom": "Refermer et bâtir dessus", "aspect": "referme", "texte": "Un prêtre dit les mots qu'il faut, on remet la dalle, et l'on reprend le mur le soir même.", "arret_s": 25, "contremaitre": true },
+        { "nom": "Combler tout le puits", "aspect": "comble", "texte": "Des centaines de paniers de gravats, bien tassés. Le mur ne bougera jamais. La caisse reste dessous.", "arret_s": 120, "defaut": "une vieille tombe comblée de gravats" },
+        { "nom": "Copier les rouleaux", "aspect": "copie", "texte": "Les scribes de la Maison de Vie descendent, lisent et recopient tout. Puis chaque chose retourne à sa place.", "arret_s": 210 }
+      ],
+      "sait": [
+        { "certitude": "atteste", "texte": "En 1896, Quibell a trouvé sous les magasins du Ramesséum un puits du Moyen Empire. Il contenait une caisse de papyrus, un serpent de bronze et des baguettes d'ivoire." },
+        { "certitude": "atteste", "texte": "Ces papyrus donnent des contes, des formules de guérison et un rituel de couronnement. Ils sont parmi les plus anciens livres de magie connus." },
+        { "certitude": "hypothese", "texte": "Rien ne dit que les maçons de Ramsès aient ouvert cette tombe. La rencontre est imaginée." }
+      ] }
+  ],
+  "palette": { "fond": "#efe2c2", "style": "ramesside" },
+  "salles": [
+    {"id": "A", "nom": "Passage du pylône", "type": "entree", "ciel_ouvert": true, "depuis": "", "cote": "avant", "largeur": 6, "longueur": 10, "hauteur": 1.2, "descente": 0, "cotes": "estime"},
+    {"id": "C", "nom": "Allée de la première cour", "type": "salle", "ciel_ouvert": true, "depuis": "A", "cote": "avant", "largeur": 8, "longueur": 41, "hauteur": 1.2, "descente": 0, "porte_largeur": 6, "porte_hauteur": 1.2, "cotes": "estime"},
+    {"id": "D", "nom": "Allée de la cour aux piliers", "type": "salle", "ciel_ouvert": true, "depuis": "C", "cote": "avant", "largeur": 6, "longueur": 47, "hauteur": 1.2, "descente": 0, "porte_largeur": 4, "porte_hauteur": 1.2, "cotes": "estime"},
+    {"id": "N", "nom": "Nef de la grande salle", "type": "salle", "ciel_ouvert": true, "depuis": "D", "cote": "avant", "largeur": 6, "longueur": 31, "hauteur": 1.2, "descente": 0, "porte_largeur": 4, "porte_hauteur": 1.2, "cotes": "estime"},
+    {"id": "S", "nom": "Salle des barques", "type": "sanctuaire", "ciel_ouvert": true, "depuis": "N", "cote": "avant", "largeur": 6, "longueur": 34, "hauteur": 1.2, "descente": 0, "porte_largeur": 4, "porte_hauteur": 1.2, "cotes": "estime"}
+  ]
+}

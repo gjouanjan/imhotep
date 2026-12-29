@@ -53,7 +53,7 @@ public sealed partial class TombSimulation
     }
 
     /// <summary>Milieu d'une colonne, en mètres depuis l'axe du temple.</summary>
-    public float BandX(int band) => IsGate ? GateShape.BandX(band) : IsHall ? HallShape.RowX[band] : (band + 0.5f) * BandWidth - Bands;
+    public float BandX(int band) => IsGate ? G.BandX(band) : IsHall ? HallShape.RowX[band] : (band + 0.5f) * BandWidth - Bands;
     public int RowsDone(int band, FaceWork kind) => FaceRows[band * 3 + (int)kind];
     public int ChipsAt(int band) => Chips[band];
     /// <summary>Part de la façade abattue, sculptée ou peinte.</summary>
@@ -395,9 +395,10 @@ public sealed partial class TombSimulation
 
     private void CheckFace()
     {
-        float cut = IsBuilt ? HallShare : FaceShare(FaceWork.Cut);
+        float all = IsBuilt ? HallShare : FaceShare(FaceWork.Cut);
         foreach (int i in FaceIncidents)
         {
+            float cut = Incidents[i].OfStores ? StoreShare : all;
             float from = Incidents[i].Part;
             if (_rocks[i].State != RockState.Ahead && Incidents[i].YieldsAt is { } later) from = later;
             if (_rocks[i].State == RockState.Ahead && (IsObelisk(i) ? ObeliskDue : cut >= from) && RockWaiting < 0)
