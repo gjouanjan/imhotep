@@ -66,7 +66,7 @@ public partial class Main
             list.Add(new AutoZoom.Shot("galeries", sim.HasPitGang ? "Les galeries s'ouvrent" : "Le creusement commence", "Un ou deux hommes taillent la roche ; derrière eux, les paniers passent de main en main.",
                 () => sim.DugCells > (sim.HasPitGang ? sim.PitCells : 0), () => PlaceOf("entree"), 4f, 9) { Inside = true });
         list.Add(Follow("livraison", "Les premières pierres arrivent", "Un traîneau quitte la carrière, tiré jusqu'à l'entrepôt.",
-            () => { var sl = sim.Sledges; for (int k = 0; k < sl.Count; k++) if (sl.Block[k] >= 0 && sl.State[k] != SledgeState.Loading && sl.HasRoute(k)) return k; return -1; }, k => Iso.ToScreen(sim.Sledges.X[k], sim.Sledges.Y[k]), 4f));
+            () => { var sl = sim.Sledges; for (int k = 0; k < sl.Count; k++) if (sl.Block[k] >= 0 && sim.Blocks.State[sl.Block[k]] == BlockState.Hauling && sl.HasRoute(k)) return k; return -1; }, k => Iso.ToScreen(sim.Sledges.X[k], sim.Sledges.Y[k]), 4f));
         if (sim.Plan.Definition.Materials.Values.Any(m => m.Origin == "bateau"))
             list.Add(new AutoZoom.Shot("bateau", "Le premier bateau accoste", "Il apporte la pierre des carrières lointaines ; les hommes la déchargent au quai.",
                 () => site.Boat == BoatState.Docked && site.BoatLoad > 0, () => Iso.ToScreen(site.BoatX, site.BoatY), 2.4f));

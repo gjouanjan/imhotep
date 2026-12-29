@@ -36,7 +36,7 @@ public partial class AutoZoom : CanvasLayer
 
     public void Init(Stage stage, bool forced = false)
     {
-        (_stage, _forced, Layer) = (stage, forced, 30);
+        (_stage, _forced, Layer, ProcessPriority) = (stage, forced, 30, -1); // avant la scène, qui dessine ce que la caméra découvre
         foreach (var s in stage.Shots) if (s.Begun()) _done.Add(s.Id);
     }
 
