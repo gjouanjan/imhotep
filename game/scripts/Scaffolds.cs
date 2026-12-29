@@ -12,7 +12,9 @@ public partial class Scaffolds : Node2D
     public TombSimulation Sim = null!;
     private static readonly Color Dark = new("3f2817"), Wood = new("8a5f38"), Light = new("bd9058"), Rope = new("d9c08a");
 
-    private static Vector2 P(float x, float y, float z) => Iso.ToScreen(x, y) - new Vector2(0, z * TombRenderer.DepthPx);
+    /// <summary>De la hauteur comptée par la simulation à celle qu'on dessine.</summary>
+    public Func<float, float> Rise = z => z;
+    private Vector2 P(float x, float y, float z) => Iso.ToScreen(x, y) - new Vector2(0, Rise(z) * TombRenderer.DepthPx);
 
     private void Pole(Vector2 a, Vector2 b, float w = 9)
     {

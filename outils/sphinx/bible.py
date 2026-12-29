@@ -2,7 +2,7 @@
 
 L'image reste dans le dépôt privé imhotep-images (inspiration/rendus/sphinx_etape_peinture.jpg) : on ne garde ici que la tête, détourée.
 Le chemin se donne par la variable IMHOTEP_IMAGES. Elle regarde vers la gauche ; dans le jeu le Sphinx regarde vers la droite : on la retourne.
-L'échelle est celle du vrai Sphinx : le sommet à 20,2 m, une coiffe large de dix mètres.
+Guillaume l'a voulue plus grande que la vraie : un tiers de plus, le sommet à 24,2 m au lieu de 20,2.
 """
 import os
 import numpy as np
@@ -13,8 +13,8 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(os.environ.get("IMHOTEP_IMAGES", os.path.join(ICI, "..", "..", "..", "imhotep-images")), "inspiration", "rendus", "sphinx_etape_peinture.jpg")
 CADRE = (505, 95, 760, 385)               # la tête dans l'image
 H = lambda h: np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32) / 255
-K = 4.2                                   # pixels du monde par pixel de l'image
-AXE, SOMMET = (633, 660.0), (106, -1312.0)  # colonne et ligne de l'image, et leur place à l'écran
+K = 5.7                                   # pixels du monde par pixel de l'image
+AXE, SOMMET = (633, 660.0), (106, -1608.0)  # colonne et ligne de l'image, et leur place à l'écran
 PIERRE = ["553218", "96693a", "c4995c", "e0bd80", "f3d9a0", "fff0c4"]
 
 TOUR = [(569, 124.5), (580, 119), (590, 113.5), (600, 110), (610, 107), (620, 106), (656, 106), (667, 111), (680, 118), (690, 126), (700, 136), (709, 151), (717, 166),
@@ -51,7 +51,7 @@ def tete(peint, barbe):
         # Sous la barbe, le cou : l'ombre du menton, puis la peau.
         cote = im[:, 606 - CADRE[0]:616 - CADRE[0]].mean(1)          # le ton du cou, juste à côté, ligne par ligne
         cou = np.repeat(gaussian_filter(cote, (1.5, 0))[:, None], c.shape[1], 1)
-        cou = cou * (1 - .22 * np.exp(-np.maximum(0, y - 273) / 5) + .10 * np.clip((585 - x) / 14, -.4, 1))[..., None]
+        cou = cou * (1 - .22 * np.exp(-np.maximum(0, y - 273) / 5))[..., None]
         k = binary_dilation(b > .02, iterations=2) & (y > 273 + .02 * (x - 570)) & (x < 606) & (x > 569.5 - .12 * np.maximum(0, y - 285))
         c = np.where(k[..., None], cou, c)
         trait = k & (np.abs(x - (569.8 - .16 * np.maximum(0, y - 285))) < .9)

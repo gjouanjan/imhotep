@@ -46,6 +46,8 @@ public partial class WorkerRenderer : Node
     public bool Underground { get; set; }
     /// <summary>Pixels par unité de hauteur : une assise de pierre, ou un mètre dans une tombe.</summary>
     public float LayerPx { get; set; } = Iso.BlockLayerH;
+    /// <summary>De la hauteur comptée par la simulation à celle qu'on dessine, quand elles diffèrent.</summary>
+    public Func<float, float>? Rise { get; set; }
     /// <summary>Hauteur dessinée du sol à un endroit donné, si elle diffère de celle de la simulation (pente de la rampe).</summary>
     public Func<float, float, float?>? Slope { get; set; }
     /// <summary>Hauteur propre à un homme (indice, hauteur de la simulation) : échelle et fond du puits, vus dans les appartements.</summary>
@@ -115,6 +117,7 @@ public partial class WorkerRenderer : Node
         float x = same ? Mathf.Lerp(w.PrevX[i], w.X[i], alpha) : w.X[i];
         float y = same ? Mathf.Lerp(w.PrevY[i], w.Y[i], alpha) : w.Y[i];
         float z = same ? Mathf.Lerp(w.PrevZ[i], w.Z[i], alpha) : w.Z[i];
+        if (Rise != null) z = Rise(z);
         var o = Crowd.WorkerOffset(i);
         if (Aloft != null) z = Aloft(i, z);
         if (Slope != null && w.Level[i] == (Underground ? Grid.Underground : Grid.Surface)) z = Slope(x + o.X, y) ?? z;
