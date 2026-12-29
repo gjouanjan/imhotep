@@ -67,7 +67,7 @@ Capture automatique : `-- --accueil image.png --accueil-vue nouvelle|charger|reg
   chaque geste, et on peut passer une étape ou tout passer.
 - **Ensuite**, un conseil s'affiche la première fois qu'une décision se présente (crue, rampe, malfaçon, essai, agrandissement), et une petite carte
   suit les premiers objectifs de Djéser.
-- **Touche `H`, partout** : le guide du bâtisseur, quatorze pages illustrées. Le menu du chantier propose aussi « Revoir le tutoriel »,
+- **Touche `H`, partout** : le guide du bâtisseur, en pages illustrées. Une page plus longue que le papier défile (molette, ascenseur, haut et bas) ; gauche et droite tournent les pages. Le menu du chantier propose aussi « Revoir le tutoriel »,
   et les réglages « Tutoriel et conseils d'Imhotep » (le décocher puis le recocher remontre tout).
 - **Les métiers** : une étape les présente, le guide donne une fiche à chacun (à quoi il sert, quand lui donner des hommes). Un clic sur un ouvrier du
   chantier dit ce qu'il fait ; un clic sur un portrait de l'onglet Ouvriers ouvre les fiches. Textes : `metiers` dans `tutoriel.json`.
