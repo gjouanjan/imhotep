@@ -1,0 +1,848 @@
+{
+  "abou_simbel": {
+    "fond": "#ead9b0",
+    "style": "ramesside",
+    "salles": [
+      {
+        "id": "B",
+        "nom": "Porte du temple",
+        "type": "couloir",
+        "decor": "Ramsès II offre Maât",
+        "hauteur": 6.2,
+        "piliers": 0,
+        "g": ".mmm",
+        "d": "ppp"
+      },
+      {
+        "id": "C",
+        "nom": "Grande salle aux piliers osiriaques",
+        "type": "salle",
+        "decor": "Bataille de Qadesh, vautours et noms du roi au plafond",
+        "hauteur": 9,
+        "piliers": 32,
+        "g": ".mmmmpmmmmmmmmpmmmm",
+        "d": "pmmmmmmpppmmmmmmp"
+      },
+      {
+        "id": "D",
+        "nom": "Deuxième salle",
+        "type": "salle",
+        "decor": "Ramsès II et Néfertari devant la barque sacrée",
+        "hauteur": 6,
+        "piliers": 4,
+        "g": ".mmmmmmmm",
+        "d": "mmmmpppmmmm"
+      },
+      {
+        "id": "E",
+        "nom": "Vestibule",
+        "type": "salle",
+        "decor": "Offrandes aux dieux",
+        "hauteur": 4.5,
+        "piliers": 0,
+        "g": ".mmm",
+        "d": "mpmmpppmmpm"
+      },
+      {
+        "id": "F",
+        "nom": "Sanctuaire",
+        "type": "sanctuaire",
+        "decor": "Culte de la barque sacrée",
+        "hauteur": 4,
+        "piliers": 0,
+        "g": ".mmmmmmm",
+        "d": "mmmmm"
+      },
+      {
+        "id": "Ca",
+        "nom": "Magasin du sud-est",
+        "type": "annexe",
+        "decor": "Le roi présente vases et étoffes",
+        "hauteur": 2.8,
+        "piliers": 0,
+        "g": "mmm",
+        "d": "mmmmmmmm."
+      },
+      {
+        "id": "Cb",
+        "nom": "Magasin du sud",
+        "type": "annexe",
+        "decor": "Le roi présente vases et étoffes",
+        "hauteur": 2.8,
+        "piliers": 0,
+        "g": "mmm",
+        "d": "mmmmmmmm."
+      },
+      {
+        "id": "Cc",
+        "nom": "Magasin du nord-est",
+        "type": "annexe",
+        "decor": "Le roi présente vases et étoffes",
+        "hauteur": 2.8,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmm"
+      },
+      {
+        "id": "Cd",
+        "nom": "Magasin du nord",
+        "type": "annexe",
+        "decor": "Le roi présente vases et étoffes",
+        "hauteur": 2.8,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmm"
+      },
+      {
+        "id": "Ce",
+        "nom": "Longue salle du sud-ouest",
+        "type": "annexe",
+        "decor": "Scènes d'offrande",
+        "hauteur": 2.8,
+        "piliers": 0,
+        "g": ".mmmmmmmmm",
+        "d": "mmm"
+      },
+      {
+        "id": "Cf",
+        "nom": "Longue salle du nord-ouest",
+        "type": "annexe",
+        "decor": "Scènes d'offrande",
+        "hauteur": 2.8,
+        "piliers": 0,
+        "g": ".mmmmmmmmm",
+        "d": "mmm"
+      }
+    ]
+  },
+  "kv11": {
+    "fond": "#f0e7d2",
+    "style": "ramesside",
+    "salles": [
+      {
+        "id": "B",
+        "nom": "Premier couloir",
+        "type": "couloir",
+        "decor": "Litanie de Rê",
+        "hauteur": 3.44,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmppmmmm"
+      },
+      {
+        "id": "Ba",
+        "nom": "Niche Ba",
+        "type": "annexe",
+        "decor": "Boulangers, bouchers et brasseurs",
+        "hauteur": 1.9,
+        "piliers": 0,
+        "g": ".mm",
+        "d": "mm"
+      },
+      {
+        "id": "Bb",
+        "nom": "Niche Bb",
+        "type": "annexe",
+        "decor": "Bateaux sur le Nil",
+        "hauteur": 1.9,
+        "piliers": 0,
+        "g": "mm.",
+        "d": "pp"
+      },
+      {
+        "id": "C",
+        "nom": "Deuxième couloir",
+        "type": "couloir",
+        "decor": "Litanie de Rê",
+        "hauteur": 3.31,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mppmppmppmpp"
+      },
+      {
+        "id": "Ca",
+        "nom": "Niche Ca",
+        "type": "annexe",
+        "decor": "Scène de la vie du palais",
+        "hauteur": 1.8,
+        "piliers": 0,
+        "g": ".mm",
+        "d": "mm"
+      },
+      {
+        "id": "Cb",
+        "nom": "Niche Cb",
+        "type": "annexe",
+        "decor": "Scène de la vie du palais",
+        "hauteur": 1.8,
+        "piliers": 0,
+        "g": ".mm",
+        "d": "mm"
+      },
+      {
+        "id": "Cc",
+        "nom": "Niche Cc",
+        "type": "annexe",
+        "decor": "Scène de la vie du palais",
+        "hauteur": 1.8,
+        "piliers": 0,
+        "g": ".mm",
+        "d": "mm"
+      },
+      {
+        "id": "Cd",
+        "nom": "Niche Cd",
+        "type": "annexe",
+        "decor": "Les harpistes aveugles",
+        "hauteur": 1.8,
+        "piliers": 0,
+        "g": ".mm",
+        "d": "mm"
+      },
+      {
+        "id": "Ce",
+        "nom": "Niche Ce",
+        "type": "annexe",
+        "decor": "Scène de la vie du palais",
+        "hauteur": 1.8,
+        "piliers": 0,
+        "g": "mm.",
+        "d": "pp"
+      },
+      {
+        "id": "Cf",
+        "nom": "Niche Cf",
+        "type": "annexe",
+        "decor": "Scène de la vie du palais",
+        "hauteur": 1.8,
+        "piliers": 0,
+        "g": "mm.",
+        "d": "pp"
+      },
+      {
+        "id": "Cg",
+        "nom": "Niche Cg",
+        "type": "annexe",
+        "decor": "Scène de la vie du palais",
+        "hauteur": 1.8,
+        "piliers": 0,
+        "g": "mm.",
+        "d": "pp"
+      },
+      {
+        "id": "Ch",
+        "nom": "Niche Ch",
+        "type": "annexe",
+        "decor": "Scène de la vie du palais",
+        "hauteur": 1.8,
+        "piliers": 0,
+        "g": "mm.",
+        "d": "pp"
+      },
+      {
+        "id": "D1",
+        "nom": "Salle du décalage",
+        "type": "salle",
+        "decor": "Ramsès III face aux divinités",
+        "hauteur": 3.12,
+        "piliers": 0,
+        "g": "mmmmpp",
+        "d": ".mmmm"
+      },
+      {
+        "id": "D2",
+        "nom": "Troisième couloir",
+        "type": "couloir",
+        "decor": "Livre de l'Amdouat",
+        "hauteur": 3.19,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmmmmm"
+      },
+      {
+        "id": "E",
+        "nom": "Chambre du puits",
+        "type": "puits",
+        "decor": "Divinités protectrices",
+        "hauteur": 3.19,
+        "piliers": 0,
+        "g": "mppm",
+        "d": ".mmm"
+      },
+      {
+        "id": "F",
+        "nom": "Salle à piliers",
+        "type": "salle",
+        "decor": "Livre des Portes",
+        "hauteur": 2.74,
+        "piliers": 4,
+        "g": "mmmppmmm",
+        "d": ".mmmmmmmmm"
+      },
+      {
+        "id": "Fa",
+        "nom": "Annexe Fa",
+        "type": "annexe",
+        "decor": "Ramsès III devant Osiris",
+        "hauteur": 2.22,
+        "piliers": 0,
+        "g": "mmmm.",
+        "d": "mmppmm"
+      },
+      {
+        "id": "G",
+        "nom": "Couloir",
+        "type": "couloir",
+        "decor": "Ouverture de la bouche",
+        "hauteur": 3.07,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmm"
+      },
+      {
+        "id": "H",
+        "nom": "Vestibule",
+        "type": "salle",
+        "decor": "Le roi et les dieux",
+        "hauteur": 3.05,
+        "piliers": 0,
+        "g": "mmpmm",
+        "d": ".mmmm"
+      },
+      {
+        "id": "I",
+        "nom": "Vestibule",
+        "type": "salle",
+        "decor": "Le roi et les dieux",
+        "hauteur": 3.17,
+        "piliers": 0,
+        "g": "mmpmm",
+        "d": ".mmmmm"
+      },
+      {
+        "id": "J",
+        "nom": "Chambre funéraire",
+        "type": "chambre_funeraire",
+        "decor": "Livre de la Terre et Livre des Portes",
+        "hauteur": 6.55,
+        "piliers": 8,
+        "g": "mmmmmmppmmmmmm",
+        "d": ".mmpmmmmmmmpmm"
+      }
+    ]
+  },
+  "kv17": {
+    "fond": "#efe6cf",
+    "style": "ramesside",
+    "salles": [
+      {
+        "id": "B",
+        "nom": "Premier couloir",
+        "type": "couloir",
+        "decor": "Litanie de Rê",
+        "hauteur": 2.6,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmmmm"
+      },
+      {
+        "id": "C",
+        "nom": "Escalier",
+        "type": "escalier",
+        "decor": "Litanie de Rê",
+        "hauteur": 4.5,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmm"
+      },
+      {
+        "id": "D",
+        "nom": "Deuxième couloir",
+        "type": "couloir",
+        "decor": "Livre de l'Amdouat",
+        "hauteur": 2.6,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmm"
+      },
+      {
+        "id": "E",
+        "nom": "Chambre du puits",
+        "type": "puits",
+        "decor": "Séthi Ier face aux divinités",
+        "hauteur": 3.2,
+        "piliers": 0,
+        "g": "mppm",
+        "d": ".mmmm"
+      },
+      {
+        "id": "F",
+        "nom": "Salle à piliers",
+        "type": "salle",
+        "decor": "Livre des Portes : les quatre peuples du monde",
+        "hauteur": 3.2,
+        "piliers": 4,
+        "g": "mmmmpmmmm",
+        "d": ".mmmmmmmm"
+      },
+      {
+        "id": "Fa",
+        "nom": "Salle des dessins",
+        "type": "annexe",
+        "decor": "Amdouat laissé à l'état de dessin préparatoire",
+        "hauteur": 3,
+        "piliers": 2,
+        "g": "mmmmmmpp",
+        "d": ".mmmmmmmm"
+      },
+      {
+        "id": "G",
+        "nom": "Couloir",
+        "type": "couloir",
+        "decor": "Rituel de l'ouverture de la bouche",
+        "hauteur": 2.6,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmm"
+      },
+      {
+        "id": "H",
+        "nom": "Couloir",
+        "type": "couloir",
+        "decor": "Rituel de l'ouverture de la bouche",
+        "hauteur": 2.6,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmm"
+      },
+      {
+        "id": "I",
+        "nom": "Antichambre",
+        "type": "salle",
+        "decor": "Séthi Ier face aux divinités",
+        "hauteur": 3,
+        "piliers": 0,
+        "g": "mmpmm",
+        "d": ".mmmm"
+      },
+      {
+        "id": "J",
+        "nom": "Chambre funéraire",
+        "type": "chambre_funeraire",
+        "decor": "Plafond astronomique voûté, Livre des Portes et Amdouat",
+        "hauteur": 6.05,
+        "piliers": 6,
+        "g": "mmmmmmpmmmmmm",
+        "d": ".mmpmmmmmmmppmm"
+      },
+      {
+        "id": "Ja",
+        "nom": "Annexe Ja",
+        "type": "annexe",
+        "decor": "Livre des Portes",
+        "hauteur": 2.6,
+        "piliers": 0,
+        "g": ".mmm",
+        "d": "mmm"
+      },
+      {
+        "id": "Jb",
+        "nom": "Salle aux banquettes",
+        "type": "annexe",
+        "decor": "Livre de l'Amdouat",
+        "hauteur": 2.8,
+        "piliers": 2,
+        "g": ".mmmmmmmm",
+        "d": "mmmmmm"
+      },
+      {
+        "id": "Je",
+        "nom": "Chambre de la Vache céleste",
+        "type": "annexe",
+        "decor": "Livre de la Vache du Ciel",
+        "hauteur": 2.6,
+        "piliers": 0,
+        "g": "mmm.",
+        "d": "mppm"
+      }
+    ]
+  },
+  "kv20": {
+    "fond": "#dccba2",
+    "style": "papyrus",
+    "salles": [
+      {
+        "id": "J2",
+        "nom": "Chambre funéraire",
+        "type": "chambre_funeraire",
+        "decor": "Blocs de calcaire peints de l'Amdouat, préparés pour les parois",
+        "hauteur": 2.7,
+        "piliers": 2,
+        "g": "mppmmmmmpm",
+        "d": "mmpmmmppmmpm"
+      }
+    ]
+  },
+  "kv34": {
+    "fond": "#e6d3a3",
+    "style": "papyrus",
+    "salles": [
+      {
+        "id": "E",
+        "nom": "Chambre du puits",
+        "type": "puits",
+        "decor": "Frise de khékérou et plafond étoilé",
+        "hauteur": 1.7,
+        "piliers": 0,
+        "g": "mmmm.",
+        "d": "mmpmm"
+      },
+      {
+        "id": "F",
+        "nom": "Salle à piliers",
+        "type": "salle",
+        "decor": "Catalogue des 741 divinités de l'Amdouat",
+        "hauteur": 2.72,
+        "piliers": 2,
+        "g": "mmmmmmm.",
+        "d": "mmpmmmmmmmm"
+      },
+      {
+        "id": "J",
+        "nom": "Chambre funéraire",
+        "type": "chambre_funeraire",
+        "decor": "Amdouat en figures cursives sur fond papyrus, litanie de Rê",
+        "hauteur": 3.31,
+        "piliers": 2,
+        "g": "mmmmpmmmm",
+        "d": ".mmmpmmmmmmmpmmm"
+      }
+    ]
+  },
+  "kv35": {
+    "fond": "#e8d7a8",
+    "style": "papyrus",
+    "salles": [
+      {
+        "id": "J",
+        "nom": "Chambre funéraire",
+        "type": "chambre_funeraire",
+        "decor": "Amdouat complet, roi devant Osiris, Anubis et Hathor, plafond étoilé",
+        "hauteur": 3.16,
+        "piliers": 6,
+        "g": "mmmmpmmmm",
+        "d": ".mmmpmmmmmmmpmmm"
+      }
+    ]
+  },
+  "kv57": {
+    "fond": "#8fa3b5",
+    "style": "bleu",
+    "salles": [
+      {
+        "id": "E",
+        "nom": "Chambre du puits",
+        "type": "puits",
+        "decor": "Horemheb face aux dieux, sur fond gris-bleu",
+        "hauteur": 2.39,
+        "piliers": 0,
+        "g": "mppm",
+        "d": ".mmm"
+      },
+      {
+        "id": "I",
+        "nom": "Antichambre",
+        "type": "salle",
+        "decor": "Horemheb face à Hathor, Isis, Osiris et Horus",
+        "hauteur": 2.66,
+        "piliers": 0,
+        "g": "mppm",
+        "d": ".mmmmm"
+      },
+      {
+        "id": "J",
+        "nom": "Chambre funéraire",
+        "type": "chambre_funeraire",
+        "decor": "Livre des Portes, première apparition dans la vallée, décor inachevé",
+        "hauteur": 4.27,
+        "piliers": 6,
+        "g": "mmmmpmmmm",
+        "d": ".mmmpmmmmpmmmmm"
+      },
+      {
+        "id": "Jb",
+        "nom": "Annexe Jb",
+        "type": "annexe",
+        "decor": "Osiris devant un pilier-djed",
+        "hauteur": 2.64,
+        "piliers": 0,
+        "g": ".mmm",
+        "d": "mmm"
+      }
+    ]
+  },
+  "kv62": {
+    "fond": "#d9a93f",
+    "style": "ocre",
+    "salles": [
+      {
+        "id": "J",
+        "nom": "Chambre funéraire",
+        "type": "chambre_funeraire",
+        "decor": "Livre de l'Amdouat, ouverture de la bouche, cortège funèbre sur fond ocre",
+        "hauteur": 3.68,
+        "piliers": 0,
+        "g": "mpmm.",
+        "d": "mppmmm"
+      }
+    ]
+  },
+  "kv7": {
+    "fond": "#efe6cf",
+    "style": "ramesside",
+    "salles": [
+      {
+        "id": "B",
+        "nom": "Premier couloir",
+        "type": "couloir",
+        "decor": "Litanie de Rê",
+        "hauteur": 2.82,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmmmmm"
+      },
+      {
+        "id": "C",
+        "nom": "Escalier",
+        "type": "escalier",
+        "decor": "Litanie de Rê",
+        "hauteur": 3.86,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmm"
+      },
+      {
+        "id": "D",
+        "nom": "Deuxième couloir",
+        "type": "couloir",
+        "decor": "Livre de l'Amdouat",
+        "hauteur": 2.54,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmm"
+      },
+      {
+        "id": "E",
+        "nom": "Chambre du puits",
+        "type": "puits",
+        "decor": "Ramsès II face aux divinités",
+        "hauteur": 2.62,
+        "piliers": 0,
+        "g": "mppm",
+        "d": ".mmmm"
+      },
+      {
+        "id": "F",
+        "nom": "Salle à piliers",
+        "type": "salle",
+        "decor": "Livre des Portes",
+        "hauteur": 3.23,
+        "piliers": 4,
+        "g": "mmmppmmm",
+        "d": ".mmmmmmmm"
+      },
+      {
+        "id": "Fa",
+        "nom": "Salle annexe",
+        "type": "annexe",
+        "decor": "Chapitres du Livre des Morts",
+        "hauteur": 3,
+        "piliers": 4,
+        "g": "mmmmmmmmm.",
+        "d": "mmmppmmm"
+      },
+      {
+        "id": "G",
+        "nom": "Couloir",
+        "type": "couloir",
+        "decor": "Ouverture de la bouche",
+        "hauteur": 2.52,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmm"
+      },
+      {
+        "id": "H",
+        "nom": "Couloir",
+        "type": "couloir",
+        "decor": "Ouverture de la bouche",
+        "hauteur": 2.38,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmm"
+      },
+      {
+        "id": "I",
+        "nom": "Antichambre",
+        "type": "salle",
+        "decor": "Livre des Morts",
+        "hauteur": 2.05,
+        "piliers": 0,
+        "g": "mmmpmmm",
+        "d": ".mmmmmm"
+      },
+      {
+        "id": "J",
+        "nom": "Chambre funéraire",
+        "type": "chambre_funeraire",
+        "decor": "Livre des Portes, Amdouat et Vache du Ciel, plafond voûté",
+        "hauteur": 5.83,
+        "piliers": 8,
+        "g": "mpmmmpmmmmmpmm",
+        "d": ".mmmmmmmmmmmmm"
+      }
+    ]
+  },
+  "kv9": {
+    "fond": "#f2ead6",
+    "style": "ramesside",
+    "salles": [
+      {
+        "id": "B",
+        "nom": "Premier couloir",
+        "type": "couloir",
+        "decor": "Livre des Portes et Livre des Cavernes",
+        "hauteur": 3.84,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmmmmmmmm"
+      },
+      {
+        "id": "C",
+        "nom": "Deuxième couloir",
+        "type": "couloir",
+        "decor": "Livre des Portes et Livre des Cavernes",
+        "hauteur": 3.65,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmmmmm"
+      },
+      {
+        "id": "D",
+        "nom": "Troisième couloir",
+        "type": "couloir",
+        "decor": "Livre des Portes et Livre des Cavernes",
+        "hauteur": 3.65,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmmm"
+      },
+      {
+        "id": "E",
+        "nom": "Salle du puits",
+        "type": "puits",
+        "decor": "Livre des Portes et Livre des Cavernes",
+        "hauteur": 3.63,
+        "piliers": 0,
+        "g": "mppm",
+        "d": ".mmmmm"
+      },
+      {
+        "id": "F",
+        "nom": "Salle à piliers",
+        "type": "salle",
+        "decor": "Livre des Cavernes, plafond au Livre du Jour et de la Nuit",
+        "hauteur": 3.69,
+        "piliers": 4,
+        "g": "mmmppmmm",
+        "d": ".mmmmmmm"
+      },
+      {
+        "id": "G",
+        "nom": "Couloir",
+        "type": "couloir",
+        "decor": "Livre de l'Amdouat",
+        "hauteur": 3.7,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmm"
+      },
+      {
+        "id": "H",
+        "nom": "Couloir",
+        "type": "couloir",
+        "decor": "Livre de l'Amdouat",
+        "hauteur": 5.04,
+        "piliers": 0,
+        "g": "mpm",
+        "d": ".mmmmmmmmmm"
+      },
+      {
+        "id": "I",
+        "nom": "Vestibule",
+        "type": "salle",
+        "decor": "Livre des Morts",
+        "hauteur": 3.75,
+        "piliers": 0,
+        "g": "mppm",
+        "d": ".mmmmm"
+      },
+      {
+        "id": "J",
+        "nom": "Chambre funéraire",
+        "type": "chambre_funeraire",
+        "decor": "Livre de la Terre, plafond astronomique à la double Nout",
+        "hauteur": 6.93,
+        "piliers": 4,
+        "g": "mmmmmmpmmmmmm",
+        "d": ".mmmmmmmmm"
+      },
+      {
+        "id": "K",
+        "nom": "Salle arrière",
+        "type": "annexe",
+        "decor": "Barque solaire",
+        "hauteur": 4.28,
+        "piliers": 0,
+        "g": "pp",
+        "d": ".mmmm"
+      }
+    ]
+  },
+  "wv22": {
+    "fond": "#dcb24a",
+    "style": "ocre",
+    "salles": [
+      {
+        "id": "E",
+        "nom": "Chambre du puits",
+        "type": "puits",
+        "decor": "Le roi accueilli par les divinités, plafond étoilé",
+        "hauteur": 2.5,
+        "piliers": 0,
+        "g": "mmmm.",
+        "d": "mppm"
+      },
+      {
+        "id": "I",
+        "nom": "Antichambre",
+        "type": "salle",
+        "decor": "Le roi face à Hathor, Nout, Anubis et Osiris",
+        "hauteur": 2.64,
+        "piliers": 0,
+        "g": "mppm",
+        "d": ".mmmmm"
+      },
+      {
+        "id": "J",
+        "nom": "Chambre funéraire",
+        "type": "chambre_funeraire",
+        "decor": "Livre de l'Amdouat, piliers au roi et aux divinités",
+        "hauteur": 3.12,
+        "piliers": 6,
+        "g": "mpmmmmpmmmmmpmm",
+        "d": ".mmmmmmmm"
+      }
+    ]
+  }
+}

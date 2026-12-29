@@ -92,12 +92,12 @@ def pylone(prefixe="pylone", scene=V.pylone, demi=33.0, epais=10.0, sommet=24.0,
         vide = np.abs(dessin - np.array(D.rvb(D.FOND)) / 255).sum(-1) < .04
         # Petit côté, vers le Nil : trois scènes l'une sur l'autre, prises dans la façade.
         us, vs = np.clip((-y + 20) / 66, 0, .9999), v
-        signe = po & (np.abs(x) > 2.9) & (np.abs(x) < 5.1) & (z < passage - .2) & R.signes((np.abs(x) - 2.9) / .73, z / .73, 4)
+        signe = po & (np.abs(x) > 2.9) & (np.abs(x) < 5.1) & (z < passage - .2) & R.signes((np.abs(x) - 2.9) / .73, z / .73, 0, haut=(passage - .2) / .73)
         disque = np.hypot(x, z - passage - 1.4) < .75
         ailes = po & (z > passage + .7) & (z < passage + 2.2) & (np.abs(x) < 4.9) & (np.abs(z - passage - 1.5 - .06 * np.abs(x)) < .5)
         grave = np.where((signe | ailes)[..., None], .72, 1)
         bande = cote & (np.abs(np.mod(z, 6.6) - .2) < .07)
-        cs = cote & (np.abs(y + epais / 2) < epais / 2 - 1.4) & (z < sommet - 3.5) & R.signes((y + epais - 1.4) / .9, z / .9, 21)
+        cs = cote & (np.abs(y + epais / 2) < epais / 2 - 1.4) & (z < sommet - 3.5) & R.signes((y + epais - 1.4) / .9, z / .9, 1, haut=(sommet - 3.5) / .9)
         t = pierre * np.where(face, om, 1)[..., None] * grave
         t = np.where((bande | cs)[..., None], t * .8, t)
         ecrit(prefixe + "_taille_" + nom, *K.reduit(K.eclaire(t, g, pas / fin, reflet=.75), m >= 0, z, fin), x0, y0, pas, 10)
@@ -204,19 +204,17 @@ def sphinx():
 
 
 def granit_plat():
-    """Une face d'obélisque, à plat : deux mètres et demi de large au pied, vingt et un de haut ; trois colonnes de signes."""
+    """Une face d'obélisque, à plat : deux mètres et demi de large au pied, vingt et un de haut ; trois colonnes au nom de Ramsès II."""
     ppm = 24 if ESSAI else 56
     pl = D.Planche(2.8, 21, ppm, "c98268", fin=3)
     D.FOND = "c98268"
-    for k, x in enumerate((.45, 1.12, 1.79)):
-        t = .56
-        D.cartouche(pl, x + t / 2, 17.0, .5, 1.5, k, "d99a78", False)
-        z = 16.5
-        i = 0
-        while z > .8:
-            D.signe(pl, x + t / 2, z, .5, (k * 5 + i * 7) % 12, "e9bf7a"); z -= .62; i += 1
-        z = 20.4
-        while z > 18.8: D.signe(pl, x + t / 2, z, .5, (k * 3 + i * 5) % 12, "e9bf7a"); z -= .62; i += 1
+    D.pour("ramses_ii")
+    h, t, n = D.T.noms("ramses_ii")
+    noms = [f"{D.T.ROI}-<{t}>-{D.T.FILS_RE}-<{n}>", f"{D.T.DEUX_TERRES}-<{t}>-{D.T.COURONNES}-<{n}>"]
+    # Chaque colonne commence par le nom d'Horus ; au milieu « aimé de Rê », sur les côtés la suite des titres et les vœux.
+    for k, x in enumerate((.38, 1.07, 1.76)):
+        suite = [f"G5-{h}-{noms[0]}", D.T.aime("amon", "ramses_ii"), noms[1], f"{D.T.TOUT}-{D.T.JOIE}", noms[0], D.T.DONNE, f"{D.T.VIE}-{D.T.DJET}"]
+        D.signes(pl, x, .55, .66, 20.1, 0, .55, False, suite[:1] + suite[1 + k:] + suite[1:1 + k], k == 2, "plein", "e9bf7a")
     for x in (.36, 1.06, 1.74, 2.42): pl.trait([(x, .5), (x, 20.7)], .035, "e2b070")
     c, mk = pl.rend()
     # Les signes gardent tous la même teinte : du granit gravé, à peine rehaussé.

@@ -22,6 +22,7 @@ de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers
   Une entrée du menu : `SiteMenu.Of(scene).Add(ordre, texte, action)`. Les vitesses d'un chantier : `Simulation.SpeedLevels` (×1 est le temps réel à l'échelle réelle).
 - Les sauvegardes restent dans le dossier du premier prototype (`custom_user_dir_name` de `project.godot`) : le changer les ferait disparaître du jeu.
 - Police : Roboto Condensed, licence SIL OFL (`game/fonts`).
+- Hiéroglyphes : Noto Sans Egyptian Hieroglyphs, licence SIL OFL (`outils/hieroglyphes`) ; seules les images produites partent dans le jeu.
 
 ### L'écran de chargement
 
@@ -587,6 +588,16 @@ Le temple de millions d'années de Ramsès II, joué en entier : deux pylônes, 
 ![Le domaine entier](docs/captures/ramesseum_acheve.jpg)
 
 Sources, choix et mesures : [docs/conception/ramesseum.md](docs/conception/ramesseum.md).
+
+## De vrais hiéroglyphes
+
+![Un cartouche de Ramsès II, lu et traduit](docs/captures/cartouche.jpg)
+
+Les tombes de la Vallée, Karnak, Louxor, le Ramesséum et Abou Simbel portent les vrais noms de leurs rois et de vraies formules. **Un clic sur un cartouche** donne le nom du roi, sa lecture et sa traduction. Le mobilier des tombes vient des planches de Guillaume, à sa taille réelle.
+
+![La tombe de Séthi Ier](docs/captures/hieroglyphes_sethi.jpg)
+
+Sources, choix et limites : [docs/conception/hieroglyphes.md](docs/conception/hieroglyphes.md).
 
 ## Ajouter un monument
 

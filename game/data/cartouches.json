@@ -1,0 +1,26 @@
+{
+  // Ce que dit un cartouche quand on clique dessus. Clé : le roi, puis 1 pour le nom de couronnement, 2 pour le nom de naissance.
+  // Noms et traductions usuels des égyptologues français ; « signes » explique comment le nom s'écrit.
+  "hatchepsout:1": { "roi": "Hatchepsout", "lecture": "Maâtkarê", "sens": "Maât est la force vitale de Rê", "signes": "Un disque pour Rê, la déesse Maât assise, deux bras levés pour le ka." },
+  "hatchepsout:2": { "roi": "Hatchepsout", "lecture": "Khénémet-Imen Hatchepsout", "sens": "Celle qui s'unit à Amon, la première des nobles dames", "signes": "Amon s'écrit avec un roseau, un damier et de l'eau." },
+  "thoutmosis_iii:1": { "roi": "Thoutmosis III", "lecture": "Menkhéperrê", "sens": "Durable est la manifestation de Rê", "signes": "Un disque pour Rê, un damier pour « durable », un scarabée pour « manifestation »." },
+  "thoutmosis_iii:2": { "roi": "Thoutmosis III", "lecture": "Djéhoutymès Néferkhéperou", "sens": "Né de Thot, parfait de manifestations", "signes": "L'ibis sur son pavois est le dieu Thot ; les peaux nouées se lisent « naître »." },
+  "amenhotep_ii:1": { "roi": "Amenhotep II", "lecture": "Âakhéperourê", "sens": "Grandes sont les manifestations de Rê", "signes": "Un disque pour Rê, une colonne couchée pour « grand », un scarabée et trois traits pour le pluriel." },
+  "amenhotep_ii:2": { "roi": "Amenhotep II", "lecture": "Amenhotep Héqa-Iounou", "sens": "Amon est satisfait, souverain d'Héliopolis", "signes": "La table d'offrandes se lit « hotep », la crosse « souverain », le pilier « Héliopolis »." },
+  "amenhotep_iii:1": { "roi": "Amenhotep III", "lecture": "Nebmaâtrê", "sens": "Rê est le maître de Maât", "signes": "Un disque pour Rê, la déesse Maât assise, une corbeille pour « maître »." },
+  "amenhotep_iii:2": { "roi": "Amenhotep III", "lecture": "Amenhotep Héqa-Ouaset", "sens": "Amon est satisfait, souverain de Thèbes", "signes": "La table d'offrandes se lit « hotep » ; le sceptre à ruban et plume est la ville de Thèbes." },
+  "toutankhamon:1": { "roi": "Toutânkhamon", "lecture": "Nebkhéperourê", "sens": "Rê est le maître des manifestations", "signes": "Un disque pour Rê, un scarabée et trois traits pour « manifestations », une corbeille pour « maître »." },
+  "toutankhamon:2": { "roi": "Toutânkhamon", "lecture": "Toutânkhamon Héqa-Iounou-chemâ", "sens": "Image vivante d'Amon, souverain de l'Héliopolis du Sud", "signes": "Amon passe devant par respect ; la croix ansée se lit « ânkh », la vie." },
+  "ay:1": { "roi": "Aÿ", "lecture": "Khéperkhéperourê Irmaât", "sens": "Les manifestations de Rê se manifestent, celui qui accomplit Maât", "signes": "Deux scarabées à la suite ; l'œil se lit « accomplir »." },
+  "ay:2": { "roi": "Aÿ", "lecture": "It-netjer Aÿ", "sens": "Le père divin Aÿ", "signes": "Le mât à banderole se lit « dieu ». C'était son titre à la cour avant d'être roi." },
+  "horemheb:1": { "roi": "Horemheb", "lecture": "Djéserkhéperourê Sétepenrê", "sens": "Sacrées sont les manifestations de Rê, l'élu de Rê", "signes": "Le bras qui tient un bâton se lit « sacré », l'herminette « choisir »." },
+  "horemheb:2": { "roi": "Horemheb", "lecture": "Horemheb Méryamon", "sens": "Horus est en fête, aimé d'Amon", "signes": "Le faucon est Horus ; la houe se lit « aimer »." },
+  "sethi_ier:1": { "roi": "Séthi Ier", "lecture": "Menmaâtrê", "sens": "Durable est la Maât de Rê", "signes": "Un disque pour Rê, la déesse Maât assise, un damier pour « durable »." },
+  "sethi_ier:2": { "roi": "Séthi Ier", "lecture": "Séthi Mérenptah", "sens": "Celui de Seth, aimé de Ptah", "signes": "Dans sa tombe, Osiris remplace l'animal de Seth, le meurtrier d'Osiris. Les temples gardent souvent Seth." },
+  "ramses_ii:1": { "roi": "Ramsès II", "lecture": "Ousermaâtrê Sétepenrê", "sens": "Puissante est la Maât de Rê, l'élu de Rê", "signes": "La tête et le cou d'un chacal se lisent « puissant », l'herminette « choisir »." },
+  "ramses_ii:2": { "roi": "Ramsès II", "lecture": "Ramsès Méryamon", "sens": "Rê l'a mis au monde, aimé d'Amon", "signes": "Un disque pour Rê, puis les peaux nouées et deux étoffes pliées : Râ-mes-sou." },
+  "ramses_iii:1": { "roi": "Ramsès III", "lecture": "Ousermaâtrê Méryamon", "sens": "Puissante est la Maât de Rê, aimé d'Amon", "signes": "Il reprend le nom de Ramsès II et change seulement la fin." },
+  "ramses_iii:2": { "roi": "Ramsès III", "lecture": "Ramsès Héqa-Iounou", "sens": "Rê l'a mis au monde, souverain d'Héliopolis", "signes": "La crosse se lit « souverain », le pilier « Héliopolis »." },
+  "ramses_vi:1": { "roi": "Ramsès VI", "lecture": "Nebmaâtrê Méryamon", "sens": "Rê est le maître de Maât, aimé d'Amon", "signes": "Un disque pour Rê, une corbeille pour « maître », puis la déesse Maât." },
+  "ramses_vi:2": { "roi": "Ramsès VI", "lecture": "Ramsès Amonherkhépeshef Netjer-héqa-Iounou", "sens": "Rê l'a mis au monde, Amon est sa force, dieu et souverain d'Héliopolis", "signes": "Le mât à banderole se lit « dieu », la crosse « souverain », le pilier « Héliopolis »." }
+}

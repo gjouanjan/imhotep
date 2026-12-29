@@ -109,6 +109,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         var oaths = new OathWatch { Name = "Serments" };
         oaths.Init(id, () => Sim.Foreman, () => Simulation.Judgement.SoFar(Sim), () => Sim.Supply, () => Sim.IsComplete);
         AddChild(oaths);
+        AddChild(_cartouche = new CartoucheCard { Name = "Cartouche" });
         _rock = new RockScreen { Name = "Roche" };
         _rock.Init(this);
         AddChild(_rock);
@@ -160,6 +161,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         if (args.ContainsKey("nohud")) { _hud.SetShown(false); tabs.Visible = false; knowledge.HideHud(); }
         if (args.TryGetValue("evenement", out var seen)) _moments!.Show(seen, args.TryGetValue("evenement-t", out var since) ? float.Parse(since, CultureInfo.InvariantCulture) : 8);
         if (args.ContainsKey("finale")) _finale!.Play(Num("finale", 0));
+        if (args.ContainsKey("cartouche")) CallDeferred(nameof(ReadNearest)); // pour les captures
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
     }
 
@@ -192,6 +194,31 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true } or { Lit: true });
     internal bool JudgementShown => _judgement is { Shown: true };
     private RockScreen? _rock;
+    private CartoucheCard _cartouche = null!;
+    private bool _pointed, _hand; // la souris a bougé au-dessus du chantier ; elle montre un cartouche
+
+    /// <summary>Ouvre le cartouche le plus proche du milieu de l'écran.</summary>
+    private async void ReadNearest()
+    {
+        for (int k = 0; k < 8; k++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        var middle = GetViewportRect().Size / 2;
+        var to = GetCanvasTransform().AffineInverse();
+        for (float r = 0; r < middle.X; r += 6)
+            for (float a = 0; a < Mathf.Tau; a += 6 / Math.Max(6, r))
+                if (middle + Vector2.FromAngle(a) * r is var at && View.CartoucheAt(to * at) is { } name) { _cartouche.Open(name, MonumentId, at); return; }
+    }
+
+    /// <summary>La main paraît au-dessus d'un cartouche que l'on peut lire.</summary>
+    private void PointAtNames()
+    {
+        bool hand = _pointed ? View.CartoucheAt(GetGlobalMousePosition()) != null : _hand && GetViewport().GuiGetHoveredControl() == null;
+        _pointed = false;
+        if (hand == _hand) return;
+        _hand = hand;
+        Input.SetDefaultCursorShape(hand ? Input.CursorShape.PointingHand : Input.CursorShape.Arrow);
+    }
+
+    public override void _ExitTree() => Input.SetDefaultCursorShape();
     internal bool RockShown => _rock is { Shown: true };
     internal bool RockWaiting => Sim.RockWaiting >= 0;
     /// <summary>Un autre écran occupe la vue, ou l'interface est cachée : une décision attend son tour.</summary>
@@ -406,11 +433,15 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         View.Refresh(delta, alpha);
         _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X, Sim.Speed);
         _workers.Celebrate = Sim.IsComplete && _finale is not { Playing: true };
+        PointAtNames();
         View.TextureFilter = _entities.TextureFilter = SpriteBank.FilterFor(Camera.Zoom.X * Iso.Figure);
     }
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left or MouseButton.Right }) _cartouche.Close();
+        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click && View.CartoucheAt(GetGlobalMousePosition()) is { } name) { _cartouche.Open(name, MonumentId, click.Position); return; }
+        if (e is InputEventMouseMotion) _pointed = true;
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }) { View.Select(View.RoomAt(GetGlobalMousePosition())); return; }
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true }) { View.Select(-1); return; }
         if (e is not InputEventKey { Pressed: true, Echo: false } key) return;
@@ -418,6 +449,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         {
             case Key.Space: Sim.Speed = Sim.Speed == 0 ? 1 : 0; break;
             case >= Key.Key1 and <= Key.Key9 when key.Keycode - Key.Key1 < TombSimulation.SpeedLevels.Length: Sim.Speed = TombSimulation.SpeedLevels[(int)(key.Keycode - Key.Key1)]; break;
+            case Key.Escape when _cartouche.Shown: _cartouche.Close(); break;
             case Key.Escape: SiteMenu.Of(this).Toggle(); break;
             case Key.C: FrameTomb(); break;
             case Key.F5: Save(); break;

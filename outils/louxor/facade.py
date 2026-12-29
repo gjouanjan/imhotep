@@ -6,6 +6,9 @@ import numpy as np
 from decor import *
 
 HAUT = 21.2
+pour("ramses_ii")
+# Les pays vaincus, écrits en signes simples : Kheta, Naharina, Qadech, Retenou, Kouch, Assour.
+PAYS = ("Aa1:X1-G1", "N35-O4:D21-N35", "N29-D46-N37", "D21:X1-N35-W24", "V31-N37", "M17-S29-S29-D21")
 
 
 def fonds(pl):
@@ -87,7 +90,7 @@ def massacre(ppm):
         cartouche(pl, c + sens * 4.6 - .8, 15.4, 1.15, 3.2, 1); cartouche(pl, c + sens * 4.6 + .9, 15.4, 1.15, 3.2, 2)
         for k in range(13):                            # les villes prises, un nom dans chaque enceinte
             x = c - sens * 8.4 + sens * k * 2.05
-            pl.rond(x, 2.05, .62, .5, OR); pl.rond(x, 2.05, .48, .38, FOND, 0); signe(pl, x, 2.05, .5, k % 12, NOIR)
+            pl.rond(x, 2.05, .62, .5, OR); pl.rond(x, 2.05, .48, .38, FOND, 0); ecrit(pl, PAYS[k % len(PAYS)], x, 2.05, .74, .42, NOIR)
     return pl.rend()
 
 

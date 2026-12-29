@@ -22,6 +22,7 @@ public partial class TombScene
             "domaine_voute" => Sim.IsDomain && Sim.MagazinesDone > 0,
             "domaine_geant" => Sim.IsDomain && Sim.Convoying && Sim.MonolithsSet == 0,
             "roche_ouverte" => RockShown && _rock is { AboutDecor: false, AboutAxis: false },
+            "cartouches_lisibles" => View.NamesShown && !Sim.IsComplete,
             "decor_ouvert" => _rock is { AboutDecor: true },
             "serment_avance" => Sim.Foreman?.Oaths.Contains("avance") == true && Sim.Progress > 0.08f && !Sim.IsComplete,
             "decor_choisi" => View.SelectedRoom >= 0 && !RockShown && Sim.CanSketch(View.SelectedRoom) && Sim.RoomReached(View.SelectedRoom, Simulation.Excavation.CellStage.Cut),

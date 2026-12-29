@@ -170,6 +170,33 @@ public partial class HallView : BuiltView
         _around.EarthLeft(_fill.Average());
     }
 
+    public override string? CartoucheAt(Vector2 world)
+    {
+        if (!_sim.Raised || Look == HallLook.Outside) return null;
+        foreach (var c in _columns.OrderByDescending(c => c.At.X + c.At.Y))
+        {
+            bool great = HallShape.Nave(c.Row);
+            float top = Math.Min(_sim.BuiltOf(c.Row), SeenTop(c.Row));
+            var p = world - At(c.At.X, c.At.Y, 0);
+            // Le fût s'évase : la hauteur touchée dépend du rayon, et le rayon de la hauteur.
+            float z = -p.Y / TombRenderer.DepthPx, t = 0;
+            for (int k = 0; k < 4; k++)
+            {
+                float r = Radius(great, Math.Clamp(z, 0, 14));
+                t = p.X / (90.5f * r);
+                if (Math.Abs(t) >= 1) break;
+                z = (45.25f * r * MathF.Sqrt(1 - t * t) - p.Y) / TombRenderer.DepthPx;
+            }
+            if (Math.Abs(t) >= 1 || z < _fill[c.Row] || z > top) continue;
+            if (z < _sim.LineAt(c.Row, FaceWork.Carve)) return null;
+            // Même tour que l'image (outils/karnak/generer.py) : il part de l'arrière.
+            float turn = Mathf.PosMod(0.13f - (MathF.Acos(t) - Mathf.Pi / 4) / Mathf.Tau, 1), around = Mathf.Tau * (great ? 1.75f : 1.35f);
+            string relief = c.Row > 8 ? _sim.Looks("cartouches") ? "cartouches" : _sim.Looks("leve") ? "leve" : "creux" : "leve";
+            return Cartouches.On((great ? "grande_" : "petite_") + relief, turn * around, z, 0.1f);
+        }
+        return null;
+    }
+
     private int _given = -1;
 
     public override void Refresh(double delta)

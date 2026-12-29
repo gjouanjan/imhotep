@@ -1,8 +1,13 @@
 """Lancer de rayons dans la projection du jeu : case de 1 m = 128 x 64 px, un mètre de haut = 78,4 px, vue sous 30 degrés."""
 import math
+import sys
+from pathlib import Path
 import numpy as np
 from numba import njit, prange
 import volumes as V
+
+sys.path.append(str(Path(__file__).resolve().parents[1] / "hieroglyphes"))
+from gravure import cartouche, signes
 
 PX = 78.4
 VX, VY, VZ = 0.6125, 0.6125, 0.5            # vers le spectateur
@@ -95,25 +100,6 @@ def nappe(x, y, z, fx, fy, fz):
     return r
 
 
-def signes(u, v, graine=0):
-    """Hiéroglyphes en creux : une grille de petits signes, chacun tiré au sort. u, v en signes ; rend 1 dans le trait."""
-    iu, iv = np.floor(u).astype(np.int64), np.floor(v).astype(np.int64)
-    fu, fv = u - iu, v - iv
-    k = ((iu * 7919 + iv * 104729 + graine * 31) * 2654435761 >> 7) % 9
-    r = np.hypot(fu - .5, fv - .5)
-    b = lambda x0, x1, y0, y1: (fu > x0) & (fu < x1) & (fv > y0) & (fv < y1)
-    formes = [
-        (r < .34) & (r > .2) | (r < .08), b(.12, .88, .2, .32) | b(.12, .88, .45, .57) | b(.12, .88, .7, .82),
-        b(.44, .58, .1, .6) | b(.22, .8, .4, .52) | (np.hypot(fu - .5, fv - .75) < .2) & (np.hypot(fu - .5, fv - .75) > .09),
-        b(.25, .4, .1, .9) | b(.4, .75, .6, .9), b(.15, .85, .1, .24) | b(.3, .7, .24, .7) | b(.55, .85, .6, .85),
-        b(.2, .8, .15, .8) & ~b(.33, .67, .15, .66), (np.abs(fv - .45 - .14 * np.sin(fu * 19)) < .08), b(.6, .72, .1, .9) | b(.3, .6, .35, .5) | b(.2, .34, .35, .75),
-        (np.hypot(fu - .4, fv - .5) < .24) | b(.55, .9, .55, .68) | b(.35, .5, .08, .35)]
-    s = np.zeros(u.shape, bool)
-    for n, f in enumerate(formes):
-        s |= (k == n) & f
-    return s
-
-
 H = lambda h: np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32) / 255
 
 GRES = [H('cb9c69'), H('dbb27e'), H('bf8b5c'), H('e3c08e')]
@@ -148,28 +134,27 @@ def couleur(g, etat, peint=False, centres=V.COLOSSES, pas=2.0, trait=True):
         c = np.where((h & (m != V.ROCHE))[..., None], c * .88, c)
     if etat >= 2 and objet:                # une colonne de signes sur chaque face des piliers
         q = np.where(np.abs(n[..., 0]) > .7, y, x)
-        grave |= (m == V.MUR) & (z > 1.2) & (z < 8.4) & (np.abs(n[..., 2]) < .5) & (np.abs(q) < .36) & signes((q + .36) / .36, z / .36, 9)
+        grave |= (m == V.MUR) & (z > 1.2) & (z < 8.4) & (np.abs(n[..., 2]) < .5) & (np.abs(q) < .36) & signes((q + .36) / .36, z / .36, 0, haut=8.4 / .36)
         grave |= (m == V.MUR) & (z > 1.0) & (z < 8.6) & (np.abs(n[..., 2]) < .5) & (np.abs(np.abs(q) - .46) < .03)
     if etat >= 2 and not objet:
         dx = np.min(np.abs(x[..., None] - np.array(centres)), -1)
         cote = np.abs(n[..., 0]) > .7
         # Inscription sous la corniche, flancs des trônes, socles, montants de la porte
         band = (m == V.MUR) & (np.abs(x) < 18) & (z > 25.4) & (z < 27.0)
-        grave |= band & signes(x / .8, (z - 25.4) / .8)
+        grave |= band & signes(x / 1.5, (z - 25.45) / 1.5, rang=True)
         grave |= (m == V.MUR) & (np.abs(x) < 18) & ((np.abs(z - 25.3) < .05) | (np.abs(z - 27.1) < .05))
         tr = (m == V.TRONE) & cote & (z > 2.0) & (z < 6.3) & (y > .3) & (y < 4.7)
-        grave |= tr & (signes(y / .62, z / .62, 3) | (np.abs(np.mod(y + .15, 1.24) - .62) > .585))
+        grave |= tr & (signes(y / .62, z / .62, 0, haut=6.3 / .62) | (np.abs(np.mod(y + .15, 1.24) - .62) > .585))
         so = (m == V.SOCLES) & (z > .3) & (z < 1.25) & (n[..., 2] < .5)
-        grave |= so & signes(np.where(cote, y, x) / .48, z / .48, 5)
+        grave |= so & signes(np.where(cote, y, x) / .9, (z - .32) / .9, 1, rang=True)
         po = (m == V.PORTE) & (np.abs(x) > 1.6) & (z < 7.8)
-        grave |= po & signes(x / .4, z / .4, 7)
+        grave |= po & signes(x / .4, z / .4, 0, haut=7.8 / .4)
         # Cartouches aux épaules
         ca = (m == V.PEAU) & (dx > 2.7) & (z > 11) & (z < 13)
-        ov = np.hypot((y - 2.0) / .38, (z - 12.0) / .72)
-        grave |= ca & ((np.abs(ov - 1) < .13) | (ov < .8) & signes(y / .22, z / .3, 11))
+        grave |= ca & cartouche((y - 1.6) / .8, (z - 11.2) / 1.55, forme=1.94)
         # Scènes très douces au bas du mur
         mu = (m == V.MUR) & (z > 17.6) & (z < 24.6) & (np.abs(x) < 4.4)
-        grave |= mu & signes(x / .62, z / .62, 13)
+        grave |= mu & signes(x / .62, z / .62, 1, haut=24.6 / .62)
     if peint:
         p = np.zeros(c.shape, np.float32); a = np.zeros(m.shape, np.float32)
         def met(ou, h, f):
