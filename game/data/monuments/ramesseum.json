@@ -30,7 +30,7 @@
       "equipes": 8, "tireurs": 20, "pierres_par_trajet": 16, "premiere_pierre": 0, "temple_a": 0,
       "paniers_par_metre": 30, "equarrir_s": 240, "dresser_s": [70, 90, 150, 260], "magasin_s": 900
     } },
-  "regne": { "souverain": "Ramsès II", "premiere_annee": 2, "annees": 20, "duree_simulee_s": 8000,
+  "regne": { "souverain": "Ramsès II", "premiere_annee": 2, "annees": 20, "duree_simulee_s": 8700,
     "jugement": { "attendu": 22, "dernier_an": 66, "successeurs": [{ "nom": "Mérenptah", "ans": 10 }, { "nom": "Séthi II", "ans": 6 }], "sait": [
       { "certitude": "atteste", "texte": "Le chantier s'ouvre avant la fin de l'an 2 de Ramsès II. Les noms gravés montrent que le décor commence vers l'an 5." },
       { "certitude": "discute", "texte": "Il se serait achevé vers l'an 21 ou 22. Une partie des magasins pourrait être plus tardive, vers l'an 30." }

@@ -265,6 +265,7 @@ public sealed partial class TombSimulation
     {
         var p = GatePost(job, i);
         if (G.Inner(job / 3)) return CellAt(p.X < 0 ? -3 : 3, G.CourtEnd + 1.6f); // par l'allée de la cour
+        if (IsDomain && G.Wall(job / 3) && (FaceWork)(job % 3) != FaceWork.Cut) return CellAt(G.WallOut + 1.4f, p.Y);
         // Le mur penche en arrière : le pied de l'échafaudage reste devant lui.
         return (FaceWork)(job % 3) != FaceWork.Cut && !G.Wall(job / 3) ? CellAt(p.X, 1.15f) : CellAt(p.X, p.Y);
     }

@@ -107,7 +107,7 @@ public sealed partial class TombSimulation
     public int OrderOf(int incident) => _rocks[incident].Order;
     public int IncidentRoom(int incident) => _incidentRoom[incident];
     /// <summary>Le lieu d'un incident, avec les mots du joueur.</summary>
-    public string PlaceOf(int incident) => _incidentRoom[incident] is var r and >= 0 ? Config.Tomb.Rooms[r].Name : IsHall ? "La grande salle" : IsGate ? IsObelisk(incident) ? "Les obélisques" : "Le pylône" : IsStatue ? "Le Sphinx" : "La façade";
+    public string PlaceOf(int incident) => _incidentRoom[incident] is var r and >= 0 ? Config.Tomb.Rooms[r].Name : IsHall ? "La grande salle" : IsGate ? IsObelisk(incident) ? IsDomain ? "Le colosse" : "Les obélisques" : Incidents[incident].OfStores ? "Les magasins" : IsDomain ? "Le temple" : "Le pylône" : IsStatue ? "Le Sphinx" : "La façade";
     private readonly int[] _incidentRoom;
     /// <summary>Secondes de simulation avant que le contremaître ne tranche.</summary>
     public double ForemanDecidesIn => RockWaiting is var i and >= 0 ? Math.Max(0, _rocks[i].Until - Tick) * TickSeconds : 0;
