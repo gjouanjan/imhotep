@@ -175,6 +175,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         _workers = new WorkerRenderer { Name = "Personnages" };
         AddChild(_workers);
         _workers.LayerPx = TombRenderer.DepthPx;
+        if (sim.IsStatue) _workers.Rise = SphinxView.Rise;
         _workers.Init(sim.Workers, _entities, spread: 0.3f);
         HideFolk(null);
         if (View.Built is { } hall) _workers.Perch = hall.GroundUnder;

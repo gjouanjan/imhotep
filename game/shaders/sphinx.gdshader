@@ -1,5 +1,5 @@
 // Une statue taillée dans une butte, dégagée de tous côtés. Même principe que falaise.gdshader : chaque image donne une couleur et une
-// altitude (1 + 6 par mètre dans la transparence, + 128 sur la tête), et chaque colonne sait jusqu'où elle est abattue, sculptée, peinte.
+// altitude (1 + 5 par mètre dans la transparence, + 128 sur la tête), et chaque colonne sait jusqu'où elle est abattue, sculptée, peinte.
 // Ce qui change : la terrasse des terrassiers s'arrête au flanc de la butte, au nord comme au sud, et le joueur a choisi l'aspect.
 shader_type canvas_item;
 render_mode unshaded;
@@ -36,7 +36,7 @@ float lit(sampler2D image, vec2 uv, out bool tete) {
 	float a = floor(texelFetch(image, clamp(ivec2(uv * vec2(t)), ivec2(0), t - 1), 0).a * 255.0 + 0.5);
 	tete = a >= 128.0;
 	if (tete) a -= 128.0;
-	return a < 0.5 ? -9.0 : (a - 1.0) / 6.0;
+	return a < 0.5 ? -9.0 : (a - 1.0) / 5.0;
 }
 
 float altitude(sampler2D image, vec2 uv) { bool t; return lit(image, uv, t); }
@@ -55,26 +55,31 @@ float plan(int metier) {
 	return z;
 }
 
+// La simulation compte des rangs d'un mètre ; à l'écran, ils s'étirent au-dessus du dos (SphinxView.Rise). Ici, le chemin inverse.
+float rang(float z) { return z <= 11.0 ? z : 11.0 + (z - 11.0) / 1.45; }
+
 // Les mêmes nombres que TombSimulation.Statue.cs et outils/sphinx/statue.py.
 float crete(float x) {
-	const float X[13] = {-60.0, -50.0, -38.0, -20.0, 2.0, 8.0, 13.0, 18.0, 24.0, 32.0, 38.0, 46.0, 54.0};
-	const float Z[13] = {9.0, 10.5, 13.4, 15.2, 15.6, 18.5, 21.0, 20.6, 14.0, 8.8, 6.8, 2.2, 0.0};
+	const float X[13] = {-60.0, -50.0, -38.0, -20.0, 0.0, 6.0, 13.0, 20.0, 25.0, 32.0, 38.0, 46.0, 54.0};
+	const float Z[13] = {9.0, 10.5, 13.4, 15.2, 15.6, 19.0, 21.0, 20.6, 14.0, 8.8, 6.8, 2.2, 0.0};
 	for (int k = 0; k < 12; k++) if (x < X[k + 1]) return mix(Z[k], Z[k + 1], clamp((x - X[k]) / (X[k + 1] - X[k]), 0.0, 1.0));
 	return 0.0;
 }
 
 float butte(float x, float z) {
 	float c = crete(x);
+	z = rang(z);
 	return c <= z ? 0.0 : 10.5 * pow(log(c / max(z, 0.05)), 1.0 / 3.0);
 }
 
 float bloc(float x, float de, float a, float large, float z, float haut) { return x > de && x < a && z < haut ? large : 0.0; }
 
 float masse(float x, float z) {
+	z = rang(z);
 	float d = max(bloc(x, -36.3, -12.7, 10.6, z, 5.4), bloc(x, -35.6, -12.4, 8.2, z, 11.4));
 	d = max(d, max(bloc(x, -22.0, 6.0, 9.7, z, 2.9), bloc(x, -32.0, 20.0, 6.9, z, 12.8)));
-	d = max(d, max(bloc(x, 5.0, 21.0, 8.6, z, 10.9), bloc(x, 7.6, 18.8, 5.7, z, 20.4)));
-	return max(d, bloc(x, 17.0, 37.0, 8.8, z, 5.3));
+	d = max(d, max(bloc(x, 5.0, 21.0, 8.6, z, 10.9), max(bloc(x, 5.8, 20.2, 7.0, z, 17.2), bloc(x, 6.6, 19.4, 5.4, z, 20.4))));
+	return max(d, bloc(x, 17.0, 37.0, 9.4, z, 5.5));
 }
 
 vec3 terrasse(float z, float bord) {

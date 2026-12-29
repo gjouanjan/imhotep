@@ -58,7 +58,7 @@ public partial class SphinxView : Node2D
         AddChild(new Polygon2D { Material = _rock, ZIndex = -25, Polygon = Corners(Frame(_rock, "cadre", "brut")) });
         Frame(_rock, "cadre_statue", "sculpte"); Frame(_rock, "cadre_barbe", "peint_barbe"); Frame(_rock, "cadre_brise", "peint_brise");
 
-        AddChild(_scaffolds = new Scaffolds { Sim = sim, ZIndex = -12 });
+        AddChild(_scaffolds = new Scaffolds { Sim = sim, Rise = Rise, ZIndex = -12 });
         for (int b = 0; b < sim.Bands; b++)
         {
             int c = sim.ChipCell(b);
@@ -108,9 +108,9 @@ public partial class SphinxView : Node2D
     public Vector2 At(float x, float y, float z) => Position + Iso.ToScreen(x, y) - new Vector2(0, z * TombRenderer.DepthPx);
 
     /// <summary>Tout le chantier : la statue, le fossé et le temple.</summary>
-    public Rect2 Site() => Around((-40, 34, 0), (-40, -15, 15), (92, -21, 0), (92, 34, 0), (13, 0, 21));
+    public Rect2 Site() => Around((-40, 34, 0), (-40, -15, 15), (92, -21, 0), (92, 34, 0), (13, 0, 25));
     /// <summary>La statue seule.</summary>
-    public Rect2 Statue() => Around((-37, 20, 0), (-30, -10, 14), (38, 12, 0), (38, -12, 0), (13, 0, 22));
+    public Rect2 Statue() => Around((-37, 20, 0), (-30, -10, 14), (38, 12, 0), (38, -12, 0), (13, 0, 25));
     /// <summary>La statue et, derrière elle, les pyramides déjà bâties.</summary>
     public Rect2 Plateau() => Around(PlateauDecor.Corners).Merge(Site());
     private Rect2 Around(params (float X, float Y, float Z)[] points)
@@ -120,11 +120,17 @@ public partial class SphinxView : Node2D
         return r;
     }
 
+    /// <summary>
+    /// La simulation compte des rangs d'un mètre jusqu'à vingt et un ; au-dessus du dos, chacun est étiré pour loger la tête, plus grande que la vraie.
+    /// Même formule que « monte » dans outils/sphinx/statue.py et « rang » dans sphinx.gdshader.
+    /// </summary>
+    public static float Rise(float z) => z <= 11 ? z : 11 + (z - 11) * 1.45f;
+
     private void Lines()
     {
         var lines = new Vector3[40];
         // Une colonne intacte garde toute sa roche, avec ses bosses.
-        for (int b = 0; b < _sim.Bands; b++) lines[b] = new Vector3(_sim.LineAt(b, FaceWork.Cut) + (_sim.Started(b) ? 0 : 5f), _sim.LineAt(b, FaceWork.Carve), _sim.LineAt(b, FaceWork.Paint));
+        for (int b = 0; b < _sim.Bands; b++) lines[b] = new Vector3(Rise(_sim.LineAt(b, FaceWork.Cut) + (_sim.Started(b) ? 0 : 5f)), Rise(_sim.LineAt(b, FaceWork.Carve)), Rise(_sim.LineAt(b, FaceWork.Paint)));
         _rock.SetShaderParameter("lignes", lines);
         _rock.SetShaderParameter("brise", _sim.ColossusBroken);
         _rock.SetShaderParameter("barbe", _sim.Looks("barbe"));
