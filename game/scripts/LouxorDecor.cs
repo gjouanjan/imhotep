@@ -38,10 +38,13 @@ public partial class LouxorDecor : ThebanDecor
                      // Ateliers au nord du dépôt de pierres, entre l'allée et le quai.
                      ("stone_workshop_2x2_active", 40f, 50f), ("stone_workshop_2x2_active", 60f, 50f), ("carpentry_2x2_active", 50f, 52f), ("stock_cedar_1x1_lvl4", 55f, 49f), ("beams_lashed", 45f, 48f), ("stock_rope_1x1_lvl4", 65.5f, 49f), ("rest_shelter_2x2_idle", 72f, 51f),
                      ("scribes_office_2x2_idle", 30f, 51f), ("physician_tent_2x2_idle", 21f, 50f), ("stock_beer_1x1_lvl4", 34.5f, 49f), ("stock_beer_1x1_lvl3", 76f, 50f),
+                     // Chapelles de l'allée : Sekhmet au chevet du médecin, la stèle des offrandes en face.
+                     ("bible_sekhmet_assise_socle", 21f, 43f), ("bible_place_stele", -21f, 43f), ("bible_sekhmet_hd", 27f, 45f),
                      // Boulangeries et greniers.
+                     ("bible_atelier_sculpteur", 81f, 53f), ("bible_amon_hd", 75f, 56.5f), ("bible_mout_hd", 77.5f, 57.5f), ("bible_khonsou_hd", 80f, 58.5f), ("bible_roi_assis_granit", 74f, 59f), ("bible_stele_statue_atelier", 83f, 62f), ("bible_atelier_vases_pierre", 66f, 57f), ("bible_madriers", 54.5f, 54.5f), ("bible_rondins", 46f, 54.5f),
                      ("bakery_2x2_active", 24f, 62f), ("bakery_2x2_active", 31f, 63f), ("brewery_2x2_active", 39f, 62f), ("granary_2x2_idle", 47f, 63f), ("granary_2x2_idle", 51.5f, 64f), ("granary_2x2_idle", 56f, 65f), ("kitchen_2x2_active", 63f, 63f), ("storehouse_3x3_idle", 73f, 64f), ("stock_grain_1x1_lvl4", 44f, 66f),
                      // Le port, le long de la rive.
-                     ("landing_stage_3x2_active", 99f, 52f), ("landing_stage_3x2_active", 99f, 72f), ("storehouse_3x3_idle", 88f, 58f), ("stock_grain_1x1_lvl4", 92f, 53f), ("stock_beer_1x1_lvl4", 93.5f, 55f), ("stock_cedar_1x1_lvl4", 92f, 70f), ("stock_rope_1x1_lvl4", 94f, 72f),
+                     ("landing_stage_3x2_active", 99f, 52f), ("landing_stage_3x2_active", 99f, 72f), ("storehouse_3x3_idle", 88f, 58f), ("bible_sechoir_poissons", 91f, 63f), ("bible_etal_poissonnier", 86f, 68f), ("bible_marche_grain", 85f, 75f), ("bible_etal_poterie", 91f, 77f), ("stock_grain_1x1_lvl4", 92f, 53f), ("stock_beer_1x1_lvl4", 93.5f, 55f), ("stock_cedar_1x1_lvl4", 92f, 70f), ("stock_rope_1x1_lvl4", 94f, 72f),
                      // Entre la cour et le fleuve : les maisons des prêtres et leurs jardins.
                      ("house_lvl2_2x2_idle1", 52f, -16f), ("house_lvl2_2x2_idle3", 60f, -20f), ("house_lvl2_2x2_idle2", 50f, -27f), ("scribes_office_2x2_idle", 68f, -14f), ("house_lvl2_2x2_idle2", 71f, -26f), ("house_lvl2_2x2_idle1", 59f, -34f), ("house_lvl2_2x2_idle3", 48f, -41f), ("granary_2x2_idle", 68f, -38f),
                      ("storehouse_3x3_idle", 58f, -48f), ("house_lvl2_2x2_idle1", 47f, -56f), ("house_lvl2_2x2_idle2", 70f, -52f),
@@ -89,7 +92,7 @@ public partial class LouxorDecor : ThebanDecor
         Loop(entities, "tailleur_chisel_se", 42f, 53f, 7); Loop(entities, "tailleur_chisel_se", 62f, 53f, 7); Loop(entities, "charpentier_saw_se", 52f, 55f, 6); Loop(entities, "boulanger_knead_se", 26.5f, 65f, 5); Loop(entities, "boulanger_knead_se", 33.5f, 66f, 5);
         Loop(entities, "scribe_write_se", 31.5f, 54f, 3); Loop(entities, "ouvrier_eat_se", 71.5f, 55.5f, 4); Loop(entities, "scribe_count_se", 95f, 50f, 3); Loop(entities, "duo_chat_se", 16f, 58f, 3); Loop(entities, "duo_chat_se", -14f, 62f, 3); Loop(entities, "duo_chat_se", 55f, -22f, 3); Loop(entities, "duo_chat_se", 64f, -30f, 3);
         foreach (var (name, x, y) in new[] { ("pretre_stand_s_0", -3f, 46f), ("pretre_stand_s_0", 3f, 46f), ("garde_stand_s_0", 95f, 13f), ("garde_stand_s_0", 95f, 30f) }) Put(entities, name, x, y);
-        foreach (var (name, x, y, flip) in new[] { ("boat_cargo_rowing_e", 105f, 46f, true), ("boat_skiff_e", 105f, 66f, true), ("boat_barge_empty_se", 106f, 82f, true), ("boat_skiff_e", 105f, -8f, true) }) Put(entities, name, x, y, flip);
+        foreach (var (name, x, y, flip) in new[] { ("boat_cargo_rowing_e", 105f, 46f, true), ("boat_skiff_e", 105f, 66f, true), ("bible_voilier_charge", 106f, 82f, false), ("bible_barque_roseaux", 105f, 92f, false), ("bible_chaland_betail", 106f, -24f, false), ("bible_barque_roseaux", 105f, -44f, false), ("boat_skiff_e", 105f, -8f, true) }) Put(entities, name, x, y, flip);
         // Le fleuve descend vers le nord, à gauche en bas ; les voiles le remontent, vent dans le dos.
         foreach (var (name, x, speed, flip) in new[] { ("boat_cargo_sail_e", 126f, -1.4f, false), ("boat_cargo_rowing_e", 146f, 1.1f, true), ("boat_skiff_e", 116f, -0.7f, false), ("boat_cargo_sail_e", 166f, -1.1f, false), ("boat_barge_empty_se", 186f, 0.8f, true) }) Sail(Put(entities, name, x, 0, flip), x, speed);
     }

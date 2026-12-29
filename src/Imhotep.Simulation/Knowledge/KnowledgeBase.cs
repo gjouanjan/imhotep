@@ -31,6 +31,8 @@ public sealed class KnowledgeBase
     public List<ArchiveImage> Images { get; private set; } = new();
     /// <summary>Récits qui s'ouvrent quand le chantier rejoint un fait historique.</summary>
     public List<Story> Stories { get; private set; } = new();
+    /// <summary>Articles sur les dieux, la tombe, le temple et la vie : toujours ouverts.</summary>
+    public List<Article> Articles { get; private set; } = new();
     public Dictionary<string, MonumentSheet> Sheets { get; } = new();
 
     private Dictionary<string, CatalogueEntry> _entries = new();
@@ -41,6 +43,7 @@ public sealed class KnowledgeBase
     public Person? Person(string id) => _people.GetValueOrDefault(id);
     public ArchiveImage? Image(string id) => _images.GetValueOrDefault(id);
     public Story? Story(string id) => Stories.Find(s => s.Id == id);
+    public Article? Article(string id) => Articles.Find(a => a.Id == id);
     public MonumentSheet? Sheet(string id) => Sheets.GetValueOrDefault(id);
 
     /// <summary>Monuments dont l'achèvement révèle ce personnage, dans l'ordre chronologique.</summary>
@@ -65,6 +68,7 @@ public sealed class KnowledgeBase
             Families = Parse<List<Family>>(read, "familles.json"),
             Images = Parse<List<ArchiveImage>>(read, "images.json"),
             Stories = Parse<List<Story>>(read, "recits.json"),
+            Articles = Parse<List<Article>>(read, "articles.json"),
         };
         foreach (var m in kb.Catalogue.Where(m => m.HasSheet))
             kb.Sheets[m.Id] = Parse<MonumentSheet>(read, $"monuments/{m.Id}.json");
@@ -149,6 +153,15 @@ public sealed class KnowledgeBase
             foreach (var k in s.Knowledge) Certain(k.Certainty, $"récit « {s.Id} »");
             if (!images.Contains(s.Image)) e.Add($"récit « {s.Id} » : image « {s.Image} » absente de images.json.");
             foreach (var id in s.Monuments.Where(id => !Catalogue.Any(m => m.Id == id))) e.Add($"récit « {s.Id} » : monument « {id} » inconnu.");
+        }
+        Unique(Articles.Select(a => a.Id), "articles");
+        foreach (var a in Articles)
+        {
+            if (!Imhotep.Simulation.Knowledge.Article.Groups.ContainsKey(a.Group)) e.Add($"article « {a.Id} » : groupe « {a.Group} » inconnu.");
+            if (a.Name.Length == 0 || a.Hook.Length == 0 || a.Paragraphs.Count == 0 || a.Pictures.Count == 0) e.Add($"article « {a.Id} » : nom, accroche, texte et illustration sont obligatoires.");
+            if (a.Knowledge.Count == 0 || a.Sources.Count == 0) e.Add($"article « {a.Id} » : au moins un point de certitude et une source.");
+            foreach (var k in a.Knowledge) Certain(k.Certainty, $"article « {a.Id} »");
+            foreach (var id in a.Monuments.Where(id => !Catalogue.Any(m => m.Id == id))) e.Add($"article « {a.Id} » : monument « {id} » inconnu.");
         }
         foreach (var (id, s) in Sheets)
         {
@@ -274,6 +287,34 @@ public sealed class Story
     {
         [JsonPropertyName("date")] public string Date { get; set; } = "";
         [JsonPropertyName("texte")] public string Text { get; set; } = "";
+    }
+}
+
+/// <summary>Un article du puits de savoir, illustré par les dessins du jeu.</summary>
+public sealed class Article
+{
+    /// <summary>Rubriques, dans l'ordre d'affichage.</summary>
+    public static readonly IReadOnlyDictionary<string, string> Groups = new Dictionary<string, string>
+        { ["dieux"] = "Les dieux", ["funeraire"] = "Mourir et renaître", ["temples"] = "Le temple", ["vivre"] = "Vivre et travailler" };
+
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("groupe")] public string Group { get; set; } = "";
+    [JsonPropertyName("nom")] public string Name { get; set; } = "";
+    /// <summary>Le nom en hiéroglyphes ; dessiné d'avance dans illustrations/signes_(id).webp.</summary>
+    [JsonPropertyName("signes")] public string Signs { get; set; } = "";
+    [JsonPropertyName("accroche")] public string Hook { get; set; } = "";
+    [JsonPropertyName("texte")] public List<string> Paragraphs { get; set; } = new();
+    [JsonPropertyName("reperes")] public Dictionary<string, string> Facts { get; set; } = new();
+    [JsonPropertyName("certitudes")] public List<MonumentSheet.KnowledgePoint> Knowledge { get; set; } = new();
+    [JsonPropertyName("monuments")] public List<string> Monuments { get; set; } = new();
+    [JsonPropertyName("illustrations")] public List<Picture> Pictures { get; set; } = new();
+    [JsonPropertyName("sources")] public List<string> Sources { get; set; } = new();
+
+    public sealed class Picture
+    {
+        /// <summary>Nom, sans extension, dans data/savoir/illustrations.</summary>
+        [JsonPropertyName("fichier")] public string File { get; set; } = "";
+        [JsonPropertyName("titre")] public string Title { get; set; } = "";
     }
 }
 

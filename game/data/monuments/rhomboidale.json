@@ -9,7 +9,7 @@
   "architecte": "inconnu",
   "contexte": "« Snéfrou apparaît au Sud ». La première pyramide pensée dès le départ avec des faces lisses. Le sol cède, les chambres se fissurent, et la pente change à 47 m de haut.",
   "echelle": "Un bloc du jeu mesure 5 m de côté et 3,2 m de haut. Base de 38 blocs pour 189,4 m, coude à la 15e assise pour 47 m, 34 assises pour 105 m.",
-  "largeur_carte": 216,
+  "largeur_carte": 224,
 
   // Une marque d'ouvrier sur une pierre de fondation date de l'année du 15e recensement ; la pyramide rouge est alors déjà en chantier.
   // Début et durée sont des hypothèses. « duree_simulee_s » est mesurée sur des chantiers complets.
@@ -37,7 +37,9 @@
   },
 
   "effectifs": { "ouvriers": 876, "traineaux": 24, "haleurs": 530, "carriers": 80, "macons": 72, "remblayeurs": 112, "terrassiers": 16 },
-  "distance_nil": 85,
+  "distance_nil": 93,
+  // Port au bout de la chaussée basse, fouillé par N. Alexanian et F. Arnold (DAI) : 145 m sur 95, murs de brique crue. Voir docs/conception/nil.md.
+  "bassin": { "longueur": 8, "chaussee": 14 },
 
   "equipes": { "au_repos": 1, "corde_et_fatigue": 4 },
   "malfacons": { "chance": 0.1, "chance_fatigue": 0.6, "porte_sans_rien": [16, 10, 5], "porte_cale": [50, 22, 11] },

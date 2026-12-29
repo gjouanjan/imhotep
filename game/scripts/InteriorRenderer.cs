@@ -59,10 +59,23 @@ public partial class InteriorRenderer : Node2D
         for (int r = 0; r < sim.RoomCells.Count; r++) foreach (int c in sim.RoomCells[r]) _room[c] = r;
         foreach (int c in sim.VaultCells) _room[c] = 0;
 
+        if (sim.RoomCells.Count > 1)
+        {
+            var (px, py, _) = sim.Grid.Coords(sim.RoomCells[0][0]);
+            _pitArea = new Rect2(px, py, _def.Rooms[0].Width, _def.Rooms[0].Depth);
+        }
         _walls = new Walls { Of = this, TextureRepeat = TextureRepeatEnum.Enabled };
         AddChild(_walls);
         _entities = new Node2D { YSortEnabled = true };
         AddChild(_entities);
+        if (sim.HasPitGang)
+        {
+            _ladderDeep = new Gear { Paint = DrawLadder };
+            _walls.AddChild(_ladderDeep);
+            var middle = _pitArea.GetCenter();
+            _hoist = new Gear { Paint = DrawHoist, Position = Iso.ToScreen(middle.X, middle.Y) };
+            _entities.AddChild(_hoist);
+        }
         if (sim.VaultCells.Count > 0)
         {
             var (vx, vy, _) = sim.Grid.Coords(sim.VaultCells[0]);
@@ -75,11 +88,12 @@ public partial class InteriorRenderer : Node2D
         AddChild(_workers);
         _workers.Init(sim.Workers, _entities, spread: 0.3f);
         _workers.LayerPx = 1;
-        _workers.Slope = (x, y) => Rise((int)Mathf.Floor(x)) is var on && on ? RiseAt(y) / 17f : 0f;
+        _workers.Slope = (x, y) => Rise((int)Mathf.Floor(x)) && y < PitTop ? RiseAt(y) : null;
+        _workers.Aloft = (_, z) => Sinking ? PitLift + z * SurfaceUp : z;
 
         // La pénombre se multiplie à tout ce qui précède.
         _dark = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/lampes.gdshader") };
-        var b = Bounds().Grow(6000);
+        var b = Bounds().Grow(40000);
         AddChild(new Polygon2D { Material = _dark, Polygon = new[] { b.Position, new Vector2(b.End.X, b.Position.Y), b.End, new Vector2(b.Position.X, b.End.Y) } });
         Refresh(0, 1, new Rect2(), 1, Vector2.Zero);
     }
@@ -93,8 +107,30 @@ public partial class InteriorRenderer : Node2D
     private float RiseAt(float y) => Mathf.Clamp((PitTop - y) / Math.Max(1, PitTop - _sim.ShaftY - 1), 0, 1.2f) * RampRise;
 
     private Vector2 Corner(int x, int y, bool ramp) => Iso.ToScreen(x, y) - new Vector2(0, ramp ? RiseAt(y) : 0);
-    private bool Open(int x, int y) => _sim.Grid.Get(x, y, Grid.Underground) != Terrain.Rock;
-    private bool Dug(int c) => _sim.Grid.Cells[c] is Terrain.Gallery or Terrain.Adorned;
+    private bool Open(int x, int y) => _sim.Grid.Get(x, y, Grid.Underground) != Terrain.Rock || Sinking && InPit(x, y);
+    private bool Dug(int c) => _sim.Grid.Cells[c] is Terrain.Gallery or Terrain.Adorned || Sinking && _room.TryGetValue(c, out int r) && r == 0;
+
+    // Pendant le fonçage, tout le fond du puits descend ensemble, de la surface jusqu'au niveau des salles.
+    private const float SurfaceUp = 800, MeterPx = 41.8f;
+    private bool _sinking;
+    private bool Sinking => _sinking;
+    private float PitLift => Sinking ? SurfaceUp * (1 - _sim.PitDepth) : 0;
+    private bool InPit(float x, float y) => _pitArea.HasPoint(new Vector2(x + 0.01f, y + 0.01f));
+    private Rect2 _pitArea;
+    /// <summary>Un point du puits : tuiles de 10 m depuis son milieu, mètres au-dessus du bord (à l'échelle du dessin).</summary>
+    private Vector2 PitAt(float x, float y, float h)
+    {
+        var c = _pitArea.GetCenter() + new Vector2(x, y) / 0.7f * _pitArea.Size;
+        return Iso.ToScreen(c.X, c.Y) - new Vector2(0, SurfaceUp + h * MeterPx);
+    }
+
+    public Vector2 PitTopPoint => Sinking ? PitAt(0, 0, PitGear.BeamHeight + 1) : PitAt(0, 0, 0) + new Vector2(0, SurfaceUp - 320);
+    /// <summary>Le puits entier, du chevalet au niveau des salles.</summary>
+    public Rect2 PitBounds()
+    {
+        var foot = PitAt(0, 0, 0) + new Vector2(0, SurfaceUp);
+        return new Rect2(foot - new Vector2(330, SurfaceUp + 430), new Vector2(660, SurfaceUp + 670));
+    }
 
     /// <summary>Emprise de toutes les salles, en pixels du chantier.</summary>
     public Rect2 Bounds()
@@ -145,7 +181,8 @@ public partial class InteriorRenderer : Node2D
                 if (room == _selected) node.DrawColoredPolygon(new[] { a, b, d, e }, new Color("d9694a", 0.2f));
                 continue;
             }
-            if (vault && !Around(cell)) continue;
+            if (vault && !Around(cell) && !Sinking) continue;
+            if (Sinking && room == 0) { PitCell(node, x, y); continue; }
             string kind = ramp ? "couloir" : _def.Rooms[room].Kind;
             bool done = g.Cells[cell] == Terrain.Adorned;
             float h = kind == "puits" ? PitWallH : WallH;
@@ -169,6 +206,80 @@ public partial class InteriorRenderer : Node2D
             if (!Open(x + 1, y)) TombRenderer.Lip(node, b, d);
             if (!Open(x, y + 1)) TombRenderer.Lip(node, e, d);
         }
+    }
+
+    /// <summary>Une case du fond pendant le fonçage : son sol à la profondeur atteinte, et les parois jusqu'à la surface.</summary>
+    private void PitCell(Node2D node, int x, int y)
+    {
+        var up = new Vector2(0, -PitLift);
+        Vector2 a = Iso.ToScreen(x, y) + up, b = Iso.ToScreen(x + 1, y) + up, d = Iso.ToScreen(x + 1, y + 1) + up, e = Iso.ToScreen(x, y + 1) + up;
+        bool west = !InPit(x - 1, y), north = !InPit(x, y - 1), east = !InPit(x + 1, y), south = !InPit(x, y + 1);
+        // Le tracé à atteindre, au niveau des salles.
+        if (_sim.PitDepth < 1)
+        {
+            if (east) node.DrawLine(b - up, d - up, Plan, 3);
+            if (south) node.DrawLine(e - up, d - up, Plan, 3);
+            if (west) node.DrawLine(a - up, e - up, Plan, 3);
+            if (north) node.DrawLine(a - up, b - up, Plan, 3);
+        }
+        float high = SurfaceUp * _sim.PitDepth + 6;
+        void Side(Vector2 l, Vector2 r, int along, float light)
+        {
+            for (float h = 0; h < high; h += PitWallH)
+            {
+                float piece = Math.Min(PitWallH, high - h), day = light * Mathf.Lerp(1.12f, 0.8f, Mathf.Clamp((high - h) / SurfaceUp, 0, 1));
+                var rise = new Vector2(0, -h);
+                var t = new Color(day, day, day);
+                float v = 1 - piece / PitWallH;
+                node.DrawPolygon(new[] { l + rise + new Vector2(0, -piece), r + rise + new Vector2(0, -piece), r + rise, l + rise }, new[] { t, t, t, t },
+                    new[] { new Vector2(0, v + 0.004f), new Vector2(1, v + 0.004f), new Vector2(1, 0.996f), new Vector2(0, 0.996f) }, _art[$"roche_{Mathf.PosMod(along * 7 + (int)(h / PitWallH), 3)}"]);
+            }
+            var top = new Vector2(0, -high);
+            node.DrawColoredPolygon(new[] { l + top, r + top, r + top + new Vector2(0, -16), l + top + new Vector2(0, -16) }, new Color("dcb878") * new Color(light, light, light)); // la lèvre du plateau
+            node.DrawLine(l + top, r + top, Edge, 2);
+        }
+        if (west) Side(e, a, y, 0.80f);
+        if (north) Side(a, b, x, 1f);
+        var floor = new Color("c9a676");
+        var dim = floor * new Color(0.72f, 0.67f, 0.65f);
+        TombRenderer.Tile(node, _rockFloor, x, y, a, b, d, e, west || north ? dim : floor, north ? dim : floor, floor, west ? dim : floor);
+        if (east) TombRenderer.Lip(node, b, d);
+        if (south) TombRenderer.Lip(node, e, d);
+    }
+
+    // ------------------------------------------------------------------ cordes et échelle du fonçage
+
+    private Gear? _ladderDeep, _hoist;
+
+    private void DrawLadder(Gear on)
+    {
+        if (Sinking) PitGear.Ladder(on, PitAt, MeterPx, SurfaceUp * _sim.PitDepth / MeterPx);
+    }
+
+    /// <summary>Vu du fond : le chevalet tout en haut, les cordes, les paniers qui montent, et ceux qui attendent leur tour.</summary>
+    private void DrawHoist(Gear on)
+    {
+        if (!Sinking) return;
+        var o = _hoist!.Position;
+        float depth = SurfaceUp * _sim.PitDepth / MeterPx;
+        Vector2 At(float x, float y, float h) => PitAt(x, y, h) - o;
+        PitGear.Frame(on, At, MeterPx);
+        for (int k = 0; k < _sim.PitFilled; k++) GroundworkRenderer.Basket(on, At(-0.05f + k % 3 * 0.05f, 0.04f + k / 3 * 0.05f, -depth), MeterPx, true);
+        for (int r = 0; r < Simulation.Simulation.PitRopes; r++)
+        {
+            var (height, loaded) = _sim.PitBasket(r);
+            float x = PitGear.RopeX(r), h = Mathf.Lerp(-depth, 1f, height);
+            PitGear.Line(on, At(x, 0, PitGear.BeamHeight), At(x, 0, h + 0.7f), MeterPx);
+            GroundworkRenderer.Basket(on, At(x, 0, h), MeterPx, loaded);
+            // L'autre brin part vers ceux qui tirent, au sud du puits.
+            PitGear.Line(on, At(x, 0, PitGear.BeamHeight), At(x, 0.5f, 1.2f), MeterPx);
+        }
+    }
+
+    private sealed partial class Gear : Node2D
+    {
+        public Action<Gear> Paint = _ => { };
+        public override void _Draw() => Paint(this);
     }
 
     /// <summary>Le caveau n'apparaît qu'une fois dégagé tout autour ; avant, c'est un massif de roche.</summary>
@@ -219,7 +330,7 @@ public partial class InteriorRenderer : Node2D
             var (dug, adorned) = sim.RoomState(0);
             // Le caveau monte pierre après pierre ; sur les chantiers plus anciens, il apparaît quand le puits est paré.
             float raised = sim.VaultStones > 0 ? sim.VaultBuilt / (float)sim.VaultStones : dug >= 1f && adorned > 0.3f ? 1 : 0;
-            if (sim.VaultStones > 0 && raised == 0 && sim.PitDug) return; // le massif est enlevé, rien n'est encore posé
+            if (sim.VaultStones > 0 && raised == 0 && (sim.PitDug || sim.HasPitGang)) return; // le massif est enlevé, rien n'est encore posé
             bool built = raised > 0;
             const float w = 0.86f;
             float h = built ? 74 * raised : 108;
@@ -369,13 +480,17 @@ public partial class InteriorRenderer : Node2D
     {
         _time += (float)delta;
         int version = _sim.Grid.LevelVersion[Grid.Underground];
-        if (version != _version)
+        bool sinking = _sim.PitSinking || _sim.HasPitGang && !_sim.PitDug; // avant le premier coup de pioche, le fond est à la surface
+        if (sinking) { _walls.QueueRedraw(); _ladderDeep!.QueueRedraw(); _hoist!.QueueRedraw(); }
+        if (version != _version || sinking != _sinking)
         {
+            _sinking = sinking;
+            if (!sinking) { _ladderDeep?.QueueRedraw(); _hoist?.QueueRedraw(); }
             _version = version;
             _walls.QueueRedraw();
             _vault?.QueueRedraw();
             foreach (var (s, cell, done) in _things) s.Visible = done ? _sim.Grid.Cells[cell] == Terrain.Adorned : _sim.Grid.Cells[cell] == Terrain.Gallery;
-            _ladder.Visible = Dug(_sim.RoomCells[0][4]) && !_sim.SubstructureComplete;
+            _ladder.Visible = !sinking && Dug(_sim.RoomCells[0][4]) && !_sim.SubstructureComplete;
         }
         var lit = new List<Vector3>();
         for (int k = 0; k < _flames.Count; k++)
@@ -383,8 +498,15 @@ public partial class InteriorRenderer : Node2D
             var (s, frames, lift, flip, cell) = _flames[k];
             s.Visible = Dug(cell);
             if (!s.Visible) continue;
-            SpriteBank.Show(s, frames[(int)(_time * 8f + k * 2) % frames.Length], flip, lift);
-            lit.Add(new Vector3(s.Position.X, s.Position.Y - lift + 8, lift > 0 ? 300 : 340));
+            float high = lift + (_sinking && _room[cell] == 0 ? PitLift : 0);
+            SpriteBank.Show(s, frames[(int)(_time * 8f + k * 2) % frames.Length], flip, high);
+            lit.Add(new Vector3(s.Position.X, s.Position.Y - high + 8, lift > 0 ? 300 : 340));
+        }
+        if (_sinking)
+        {
+            // Le jour tombe par la bouche du puits.
+            for (int k = 0; k < 3; k++) lit.Add(new Vector3(PitAt(0, 0, 0).X, PitAt(0, 0, -k * 6).Y, 620 - k * 60));
+            if (lit.Count > MaxLamps) lit.RemoveRange(0, lit.Count - MaxLamps);
         }
         int count = lit.Count;
         while (lit.Count < MaxLamps) lit.Add(Vector3.Zero);

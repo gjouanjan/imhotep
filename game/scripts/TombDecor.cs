@@ -104,11 +104,13 @@ public sealed partial class TombDecor
 
         if (_sim.IsBuilt) _heap.ForEach(s => s.QueueFree()); // KarnakDecor et LouxorDecor dressent une vraie butte de terre
         if (_sim.IsBuilt) _heap.Clear();
+        // À Louxor, les équipes tirent leurs traîneaux juste à côté : l'abri s'écarte pour ne pas être traversé.
+        var depot = _sim.IsGate ? store + new Vector2(-9f, 0.5f) : store;
         // Dépôt : l'abri derrière, les réserves d'huile, de plâtre et de pigments autour.
-        Place("rest_shelter_2x2_idle", store.X - 1.5f, store.Y - 1.5f);
-        Place("stock_beer_1x1_lvl3", store.X + 0.6f, store.Y - 1.2f); _grain = Place("stock_grain_1x1_lvl3", store.X - 1.3f, store.Y + 0.7f);
-        Place("stock_rope_1x1_lvl2", store.X + 1.5f, store.Y - 0.6f); Place("tool_basket", store.X - 0.4f, store.Y + 1.2f);
-        Animate("scribe_count_se", store.X + 1.1f, store.Y + 0.9f, 3f);
+        Place("rest_shelter_2x2_idle", depot.X - 1.5f, depot.Y - 1.5f);
+        Place("stock_beer_1x1_lvl3", depot.X + 0.6f, depot.Y - 1.2f); _grain = Place("stock_grain_1x1_lvl3", depot.X - 1.3f, depot.Y + 0.7f);
+        Place("stock_rope_1x1_lvl2", depot.X + 1.5f, depot.Y - 0.6f); Place("tool_basket", depot.X - 0.4f, depot.Y + 1.2f);
+        Animate("scribe_count_se", depot.X + 1.1f, depot.Y + 0.9f, 3f);
 
         // La caravane du grain vient du bord du parvis le plus proche du dépôt, sans croiser l'entrée ni les déblais.
         var rim = plan.Apron.Select(Center).Where(p => p.DistanceTo(store) > 3f).OrderByDescending(p => p.DistanceTo(gate) + p.DistanceTo(dump) - p.DistanceTo(store)).ToList();

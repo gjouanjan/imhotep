@@ -147,6 +147,16 @@ public static class WoodStyle
         t.SetStylebox("slider", "HSlider", groove);
         foreach (var s in new[] { "grabber_area", "grabber_area_highlight" }) t.SetStylebox(s, "HSlider", new StyleBoxEmpty());
         foreach (var s in new[] { "grabber", "grabber_highlight", "grabber_disabled" }) t.SetIcon(s, "HSlider", Art("curseur"));
+        // Ascenseur : gorge sombre et poignée dorée, assez larges pour se voir et s'attraper à la souris.
+        var rail = new StyleBoxFlat { BgColor = new Color("38200f"), ContentMarginLeft = 7, ContentMarginRight = 7 };
+        rail.SetCornerRadiusAll(7);
+        foreach (var s in new[] { "scroll", "scroll_focus" }) t.SetStylebox(s, "VScrollBar", rail);
+        foreach (var (s, c) in new[] { ("grabber", Border), ("grabber_highlight", Border.Lightened(0.25f)), ("grabber_pressed", Border.Lightened(0.4f)) })
+        {
+            var grip = new StyleBoxFlat { BgColor = c, BorderColor = new Color("38200f") };
+            grip.SetBorderWidthAll(2); grip.SetCornerRadiusAll(7);
+            t.SetStylebox(s, "VScrollBar", grip);
+        }
         foreach (var s in new[] { "checked", "unchecked" }) t.SetIcon(s, "CheckBox", Art(s == "checked" ? "case_cochee" : "case"));
         return t;
     }
