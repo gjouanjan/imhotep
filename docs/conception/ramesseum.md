@@ -48,8 +48,8 @@ La barque d'Amon remonte du canal, passe le pylône et s'arrête aux pieds du g�
 | Conduite | Fini | Durée à ×1 | Remarque |
 |---|---|---|---|
 | Au plus vite (trois blocs, rondins, voûtes à la hâte) | an 20 | 137 min | sept blessés, joints visibles |
-| Le contremaître tranche tout | an 21 | 142 min | aucun blessé |
-| Ouverture au nord, puits comblé | an 21 | 143 min | aucun blessé |
+| Le contremaître tranche tout | an 21 ou 22 | 142 à 145 min | aucun blessé |
+| Ouverture au nord, puits comblé | an 21 | 144 min | aucun blessé |
 | Tout soigner (colosse d'abord, traverses, cintres, copie) | an 23 | 159 min | un an de retard |
 
 Graine 42 ; un risque peut tourner autrement dans une autre partie. Attendu en l'an 22. Le serment « Devancer le roi » demande l'an 20.

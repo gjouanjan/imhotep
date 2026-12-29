@@ -68,7 +68,7 @@
       "texte": "Les premiers murs de brique sont à hauteur. Il y a quarante-quatre greniers à couvrir, chacun long de vingt-cinq mètres, dans un pays où le bois long vient du Liban.",
       "avis": "Une voûte pousse sur ses murs tant qu'elle est humide. Sèche, elle tient des siècles.",
       "ordres": [
-        { "nom": "Des briques inclinées", "aspect": "inclinees", "texte": "Chaque rang s'appuie de biais sur le précédent, à partir du mur du fond. Pas besoin de bois, mais il faut le tour de main.", "arret_s": 0, "lenteur": 1.15, "contremaitre": true },
+        { "nom": "Des briques inclinées", "aspect": "inclinees", "texte": "Chaque rang s'appuie de biais sur le précédent, à partir du mur du fond. Pas besoin de bois, mais il faut mouler des briques minces et prendre le tour de main.", "arret_s": 40, "lenteur": 1.15, "contremaitre": true },
         { "nom": "Des cintres de bois", "aspect": "cintres", "texte": "On cloue des demi-cercles de planches, on bâtit dessus, puis on les pousse plus loin. Le charpentier prend du temps, ensuite cela va vite.", "arret_s": 190, "lenteur": 1 },
         { "nom": "Fermer sans attendre", "aspect": "hate", "texte": "Deux équipes par voûte, et l'on ôte les étais dès la dernière brique posée. Elle séchera toute seule.", "arret_s": 0, "lenteur": 1, "risque": 0.6 }
       ],
