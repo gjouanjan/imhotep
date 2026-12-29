@@ -194,13 +194,14 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         }
         AddMoments();
         AddTutorial(args);
+        AddZooms(args);
         if (_foreman != null) AddChild(_foreman);
         Loading.At(1);
 
         if (args.TryGetValue("focus", out var focus))
             Camera.Position = focus switch
             {
-                "carriere" or "monument" or "quai" => PlaceOf(focus),
+                "carriere" or "monument" or "quai" or "puits" or "entree" => PlaceOf(focus),
                 "galerie" => Iso.ToScreen(Sim.ShaftX + 6, Sim.ShaftY + 2),
                 "ensemble" => Iso.ToScreen(Sim.Config.MapWidth / 2f, Sim.Config.MapHeight / 2f),
                 "temple" when Sim.Camp.FirstOrDefault(b => b.Kind == Simulation.Simulation.TempleKind) is { Width: > 0 } t => Iso.ToScreen(t.X + t.Width / 2f, t.Y + t.Depth / 2f),
@@ -374,7 +375,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         {
             _works = new GroundworkRenderer { Name = "Terrain", ZIndex = -6 };
             AddChild(_works);
-            _works.Init(sim, _entities);
+            _works.Init(sim, _entities, Workers);
         }
         Loading.At(0.7f);
         if (sim.Config.Monument is { Substructure: not null } or { Profile: not null })
@@ -715,7 +716,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         Scenery.Dusk = _finale is { Lit: true };
         Scenery.Refresh(delta, view, Sim.Speed, Sim.Pace);
         _ground.Refresh(delta, view, zoom, Sim.Speed);
-        _works?.Refresh();
+        _works?.Refresh(delta, _alpha, zoom);
         Cutaway?.Refresh(delta, _alpha, Sim.Speed);
         LogicMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
 
@@ -814,6 +815,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             double loadMs = sw.Elapsed.TotalMilliseconds;
             Build(loaded);
             AddMoments();
+            AddZooms(ParseArgs(OS.GetCmdlineUserArgs()));
             _lastSaveInfo = $"Chargé en {loadMs:F1} ms (+ {sw.Elapsed.TotalMilliseconds - loadMs:F0} ms de reconstruction de la scène)";
         }
         catch (SaveCorruptedException e)
@@ -863,7 +865,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Capture d'écran automatique (documentation, comparaison visuelle) puis fermeture.</summary>
     private async void CaptureLater(string path, float delay, float zoom, bool underground)
     {
-        if (_finale is not { Playing: true } && _ramp is not { Shown: true } && _flaw is not { Shown: true } && _slope is not { Shown: true } && _edge is not { Shown: true } && _granite is not { Shown: true } && _demand is not { Shown: true }) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
+        if (_finale is not { Playing: true } && _ramp is not { Shown: true } && _flaw is not { Shown: true } && _slope is not { Shown: true } && _edge is not { Shown: true } && _granite is not { Shown: true } && _demand is not { Shown: true } && _zooms == null) (Camera.TargetZoom, Camera.Zoom) = (zoom, new Vector2(zoom, zoom)); // l'écran de la rampe cadre lui-même
         if (underground) SetUnderground(true);
         if (Main.ParseArgs(OS.GetCmdlineUserArgs()).TryGetValue("view", out var view))
         {

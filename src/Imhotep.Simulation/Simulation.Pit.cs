@@ -40,6 +40,8 @@ public sealed partial class Simulation
     /// <summary>Profondeur du grand puits de Djéser, en mètres (Lauer).</summary>
     public const float PitMetersTotal = 28f;
     public float PitMeters => PitDepth * PitMetersTotal;
+    /// <summary>Part ouverte de la descenderie, creusée une fois le fond atteint.</summary>
+    public float RampOpened => !HasPitGang || PitDug ? 1f : Math.Clamp((PitLoads - PitFloorCells * LoadsPerCell) / (float)((PitCells - PitFloorCells) * LoadsPerCell), 0f, 1f);
     /// <summary>Panier d'une corde : 0 au fond, 1 au bord ; et s'il est plein.</summary>
     public (float Height, bool Loaded) PitBasket(int rope) => (1f - MathF.Abs(1f - 2f * _rope[rope]), _ropeLoaded[rope]);
 

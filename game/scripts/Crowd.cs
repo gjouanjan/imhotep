@@ -48,6 +48,7 @@ public sealed class Crowd
         var w = _workers;
         if (w.Level[i] != level) return Kind.Absent;
         if (w.State[i] is WorkerState.InTeam or WorkerState.Pushing) return Kind.Heavy;
+        if (w.State[i] is >= WorkerState.ToPit and <= WorkerState.EmptyingPit) return Kind.Absent; // l'équipe du puits a ses places, serrées sur quelques mètres
         if (w.IsMoving(i)) return Kind.Walking;
         return w.State[i] is WorkerState.Idle or WorkerState.Receiving ? Kind.Waiting : Kind.Working;
     }
