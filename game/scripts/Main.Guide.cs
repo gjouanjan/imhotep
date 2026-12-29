@@ -33,6 +33,8 @@ public partial class Main
     {
         "carriere" => Iso.ToScreen(20, Sim.Config.MapHeight / 2f),
         "quai" => Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.EntryY),
+        "puits" => Iso.ToScreen(Sim.PitCenter.X, Sim.PitCenter.Y),
+        "entree" => Iso.ToScreen(Sim.ShaftX + 0.5f, Sim.ShaftY + 0.5f),
         _ => MonumentCenter,
     };
 
