@@ -10,8 +10,10 @@ namespace Imhotep.Game;
 public partial class GuideScreen : CanvasLayer
 {
     private const string NodeName = "Guide";
-    private const int PageWidth = 860;
-    private ScrollContainer _list = null!;
+    private const int PageWidth = 860, PageHeight = 770;
+    /// <summary>Ce que le panneau prend en plus de la page : le cadre de bois et la rangée de boutons.</summary>
+    private const int Around = 112;
+    private ScrollContainer _list = null!, _sheet = null!;
     private readonly List<Button> _chapters = new();
     private VBoxContainer _page = null!;
     private Button _previous = null!, _next = null!;
@@ -65,12 +67,19 @@ public partial class GuideScreen : CanvasLayer
         var side = new VBoxContainer();
         side.AddThemeConstantOverride("separation", 12);
         row.AddChild(side);
-        var paper = new PanelContainer { CustomMinimumSize = new Vector2(PageWidth, 744), ClipContents = true };
+        var paper = new PanelContainer { CustomMinimumSize = new Vector2(0, PageHeight), ClipContents = true };
         paper.AddThemeStyleboxOverride("panel", KnowledgeTheme.Box(KnowledgeTheme.PapyrusLight, new Color("3a2012"), 3, 3));
         side.AddChild(paper);
         _page = new VBoxContainer();
         _page.AddThemeConstantOverride("separation", 0);
-        paper.AddChild(_page);
+        // Une page plus longue que le papier défile : les boutons du bas restent toujours à l'écran. La place de l'ascenseur est
+        // gardée sur toutes les pages, pour que le panneau ne change pas de largeur de l'une à l'autre.
+        _sheet = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.Reserve };
+        paper.AddChild(_sheet);
+        _sheet.AddChild(_page);
+        void Fit() => paper.CustomMinimumSize = new Vector2(0, Math.Clamp(frame.Size.Y - Around, 200, PageHeight));
+        frame.Resized += Fit;
+        Fit();
         var foot = new HBoxContainer();
         foot.AddThemeConstantOverride("separation", 10);
         side.AddChild(foot);
@@ -89,6 +98,7 @@ public partial class GuideScreen : CanvasLayer
         for (int k = 0; k < _chapters.Count; k++) _chapters[k].SetPressedNoSignal(k == _shown);
         Callable.From(() => _list.EnsureControlVisible(_chapters[_shown])).CallDeferred();
         (_previous.Disabled, _next.Disabled) = (_shown == 0, _shown == _chapters.Count - 1);
+        _sheet.ScrollVertical = 0;
         foreach (var c in _page.GetChildren()) { _page.RemoveChild(c); c.QueueFree(); }
 
         var p = Tutorial.Book.Pages[_shown];
@@ -184,12 +194,24 @@ public partial class GuideScreen : CanvasLayer
         Name = "GuideFermé"; // la place est libre tout de suite
     }
 
+    /// <summary>Fait défiler la page ; faux si elle est déjà au bout.</summary>
+    private bool Scroll(float by)
+    {
+        int before = _sheet.ScrollVertical;
+        _sheet.ScrollVertical = before + (int)by;
+        return _sheet.ScrollVertical != before;
+    }
+
     /// <summary>Le guide prend tout le clavier : rien ne doit bouger derrière lui.</summary>
     public override void _Input(InputEvent e)
     {
         if (e is not InputEventKey key) return;
         GetViewport().SetInputAsHandled();
-        if (!key.Pressed || key.Echo) return;
+        if (!key.Pressed) return;
+        // Haut, bas et espace lisent d'abord la page jusqu'au bout ; ils ne la tournent qu'ensuite.
+        if (key.Keycode is Key.Down or Key.Pagedown or Key.Space && Scroll(key.Keycode == Key.Down ? 90 : _sheet.Size.Y * 0.8f)) return;
+        if (key.Keycode is Key.Up or Key.Pageup && Scroll(key.Keycode == Key.Up ? -90 : -_sheet.Size.Y * 0.8f)) return;
+        if (key.Echo) return;
         switch (key.Keycode)
         {
             case Key.Escape or Key.H: Close(); break;
