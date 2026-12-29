@@ -55,6 +55,14 @@ public partial class SphinxCamp : Node2D
     /// <summary>Où pose une perche : le sol, la terrasse, ou le dos d'une patte.</summary>
     private float Foot(float y, float ground) => Mathf.Abs(y) is > 2.9f and < 9.5f ? Mathf.Max(ground, Mathf.Clamp(Line(_paws, FaceWork.Carve), 4.3f, 5.5f)) : ground;
 
+    /// <summary>Bas d'une perche tel qu'on le voit : derrière une patte, son pied est caché.</summary>
+    private float Seen(float y, float ground)
+    {
+        float foot = Foot(y, ground), paw = Mathf.Max(ground, Mathf.Clamp(Line(_paws, FaceWork.Carve), 4.3f, 5.5f));
+        float behind = y < -9.3f ? -9.4f - y : Mathf.Abs(y) < 2.9f ? 3 - y : -1;
+        return behind < 0 ? foot : Mathf.Max(foot, paw - 0.816f * behind);
+    }
+
     /// <summary>Plancher où l'on travaille, devant le poitrail et sur les deux tours des côtés ; 0 quand il n'y a rien à dresser.</summary>
     private (float Middle, float Towers, float Ground) Heights()
     {
@@ -155,11 +163,11 @@ public partial class SphinxCamp : Node2D
         float Top(int k) => k is 0 or 1 or 7 or 8 ? towers : middle;
         bool Stands(int k) => Mathf.Abs(Posts[k]) < half - 0.4f && Top(k) - Foot(Posts[k], ground) > 1.2f;
         // Du fond vers l'avant : perches contre la roche, planchers du bas vers le haut, puis perches de devant.
-        for (int k = 0; k < Posts.Length; k++) if (Stands(k)) Pole(P(Back, Posts[k], Foot(Posts[k], ground)), P(Back, Posts[k], Top(k) + 1.1f));
+        for (int k = 0; k < Posts.Length; k++) if (Stands(k)) Pole(P(Back, Posts[k], Seen(Posts[k], ground)), P(Back, Posts[k], Top(k) + 1.1f));
         for (int k = 0; k + 1 < Posts.Length; k++)
         {
             if (!Stands(k) || !Stands(k + 1)) continue;
-            float low = Mathf.Max(Foot(Posts[k], ground), Foot(Posts[k + 1], ground)), top = Mathf.Min(Top(k), Top(k + 1));
+            float low = Mathf.Max(Seen(Posts[k], ground), Seen(Posts[k + 1], ground)), top = Mathf.Min(Top(k), Top(k + 1));
             var levels = new List<float>();
             for (float z = top; z > low + 0.9f; z -= Storey) levels.Insert(0, z);
             foreach (float z in levels)
@@ -178,13 +186,13 @@ public partial class SphinxCamp : Node2D
         for (int k = 0; k < Posts.Length; k++)
         {
             if (!Stands(k)) continue;
-            float low = Foot(Posts[k], ground);
+            float low = Seen(Posts[k], ground);
             Pole(P(Front, Posts[k], low), P(Front, Posts[k], Top(k) + 1.1f));
             for (float z = Top(k); z > low + 0.9f; z -= Storey) { DrawCircle(P(Front, Posts[k], z), 12, Dark); DrawCircle(P(Front, Posts[k], z), 9, Rope); }
         }
-        if (middle - ground > 2 && Stands(4))
+        if (middle - ground > 2 && Stands(5) && Stands(6))
         {
-            Ladder(P(Front + 1.6f, 1.2f, ground), P(Front + 0.1f, 1.2f, middle + 0.9f));
+            Ladder(P(Front + 1.6f, 4.7f, Foot(4.7f, ground)), P(Front + 0.1f, 4.7f, middle + 0.9f));
             for (int k = 0; k < 4; k++)
             {
                 var at = P(Front - 0.5f, -5.6f + 3.2f * k, middle);
@@ -194,8 +202,8 @@ public partial class SphinxCamp : Node2D
         foreach (int k in new[] { 0, 7 })
             if (Stands(k) && Stands(k + 1))
             {
-                float y = (Posts[k] + Posts[k + 1]) / 2, low = Mathf.Max(Foot(Posts[k], ground), Foot(Posts[k + 1], ground));
-                if (towers - low > 2) Ladder(P(Front + 1.2f, y, ground), P(Front + 0.1f, y, towers - Storey * Mathf.Floor((towers - low - 0.9f) / Storey / 2) + 0.7f));
+                float y = (Posts[k] + Posts[k + 1]) / 2, low = Mathf.Max(Seen(Posts[k], ground), Seen(Posts[k + 1], ground));
+                if (towers - low > 2) Ladder(P(Front + 1.2f, y, k == 0 ? low : ground), P(Front + 0.1f, y, towers - Storey * Mathf.Floor((towers - low - 0.9f) / Storey / 2) + 0.7f));
                 if (_painting) { Pot(P(Front - 0.5f, y - 0.4f, towers), Paints[1], 20); Pot(P(Front - 0.5f, y + 0.5f, towers), Paints[2], 20); }
             }
     }

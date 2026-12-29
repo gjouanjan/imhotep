@@ -93,6 +93,13 @@ vec3 terrasse(float z, float bord) {
 float trace(float z) {
 	float x = le_long(z), y = x - p.x / 64.0;
 	if (z < 0.4 || abs(y) > 10.8 || x > 37.2 || x < -36.5) return 0.0;
+	// Sur les faces d'aplomb, l'altitude arrondie ferait trembler le trait : on part du plan de la face.
+	float bord = masse(x, z + 0.05);
+	if (abs(y - bord) < 0.45) x = (y = bord) + p.x / 64.0;
+	else {
+		float face = z < 5.5 ? 37.0 : z < 10.9 ? 21.0 : rang(z) < 17.2 ? 20.2 : 19.4;
+		if (abs(x - face) < 0.45) y = (x = face) - p.x / 64.0;
+	}
 	float usure = texture(roche, vec2(x + y, z) * 0.21).r;
 	float dx = abs(mod(x + 3.0, 6.0) - 3.0);
 	float dy = min(abs(y), min(abs(abs(y) - 4.2), 9.0));
