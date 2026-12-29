@@ -37,6 +37,15 @@ public sealed partial class ConstructionSite
     public (int X0, int Y0, int X1, int Y1) HeapTiles { get; }
     public (int X0, int Y0, int X1, int Y1) YardTiles { get; }
     public (int X0, int Y0, int X1, int Y1) QuayTiles { get; }
+    /// <summary>Eau du bassin, entre le quai et le fleuve ; null quand le quai borde le Nil.</summary>
+    public (int X0, int Y0, int X1, int Y1)? BasinTiles { get; }
+    /// <summary>Murs du bassin : leur colonne à l'ouest, leurs rangées au nord et au sud ; la porte s'ouvre sur deux cases.</summary>
+    public int BasinWallX => QuayTiles.X0 - 1;
+    public (int First, int Last) BasinGate => (EntryY, EntryY + 1);
+    /// <summary>Chaussée du temple bas : une rangée de cases, jusqu'au mur ouest.</summary>
+    public (int X0, int Y, int X1)? Causeway { get; }
+    /// <summary>Enclos de brique du temple bas, 56 m sur 80 : la chaussée part du milieu de son mur est.</summary>
+    public (int X0, int Y0, int X1, int Y1)? LowerEnclosure => Causeway is { } c ? (c.X0 - 6, c.Y - 4, c.X0 - 1, c.Y + 3) : null;
     public float DockX { get; }
     /// <summary>Rive ouest du Nil (x en tuiles) ; le fleuve fait 10 tuiles de large.</summary>
     public int NileX0 { get; }
@@ -117,8 +126,14 @@ public sealed partial class ConstructionSite
         HeapTiles = (EntryX - 7, EntryY - 9, EntryX - 3, EntryY - 5);
         YardTiles = (EntryX - 12, EntryY + 3, EntryX - 3, EntryY + 8);
         NileX0 = nileX0;
-        QuayTiles = (nileX0 - 6, EntryY - 4, nileX0 - 1, EntryY + 4);
-        DockX = nileX0 + 1.4f;
+        int shore = nileX0 - (def.Basin?.Length ?? 0); // au pied du quai : le fleuve, ou le fond du bassin
+        QuayTiles = (shore - 6, EntryY - 4, shore - 1, EntryY + 4);
+        if (def.Basin is { } basin)
+        {
+            BasinTiles = (shore, QuayTiles.Y0, nileX0 - 1, QuayTiles.Y1);
+            Causeway = (BasinWallX - basin.Causeway, EntryY - 3, BasinWallX - 1);
+        }
+        DockX = shore + (def.Basin != null ? 0.9f : 1.4f); // eau calme : le chaland touche le quai
         DockY = EntryY + 0.5f;
 
         // Emplacements de l'entrepôt : les plus proches du pied de rampe d'abord.

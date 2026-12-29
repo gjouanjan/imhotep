@@ -355,6 +355,25 @@ public partial class Scenery
         }
     }
 
+    /// <summary>Jardin du temple bas, dans son enclos de brique, et les porteurs d'offrandes de la chaussée.</summary>
+    private void LowerTemple()
+    {
+        if (_sim.Site.LowerEnclosure is not { } e || _sim.Site.Causeway is not { } c) return;
+        float axis = c.Y + 0.5f;
+        // Des arbres en rangs, de part et d'autre de l'allée qui mène à la chaussée.
+        for (int row = 0; row < 6; row++)
+            for (int k = 0; k < 6; k++)
+            {
+                float x = e.X0 + 1.1f + k * 0.8f, y = axis + (row < 3 ? -1.1f - row * 0.85f : 1.1f + (row - 3) * 0.85f);
+                if (row == 0 && k > 3 || row == 1 && k > 3) continue; // la maison du gardien
+                Still((row + k) % 3 == 0 ? $"acacia_f0{1 + k % 3}" : $"palm_{((row * 5 + k) % 2 == 0 ? "small" : "medium")}_f0{1 + (row + k) % 3}", x, y, (row + k) % 2 == 0, 0.8f);
+            }
+        Still("house_lvl2_2x2_idle1", e.X0 + 4.7f, axis - 1.5f);
+        Walker("porteur_eau_walk", "porteur_eau_pour", 1f, 3f, -1, (e.X0 + 1.1f, axis - 0.5f), (e.X0 + 4.6f, axis - 0.5f));
+        Walker("pretre_stand", "pretre_stand", 0f, 0f, 0, (e.X1 + 0.3f, axis - 0.35f));
+        for (int k = 0; k < 3; k++) Walker("porteur_carry", "porteur_stand", 0.8f, 2f, -1, (c.X0 + 0.2f + k * 1.4f, axis), (c.X1 - 0.2f - k * 0.8f, axis));
+    }
+
     /// <summary>Quai du chantier : réserves, denrées et hommes sur ses bords, hors de la voie des traîneaux ; bateaux amarrés de part et d'autre.</summary>
     private void QuayLife()
     {
@@ -366,15 +385,30 @@ public partial class Scenery
             float x = q.X0 + 0.3f + k * 0.31f;
             if (k % 6 != 5) { Still(goods[k / 3 % goods.Length], x, n + k % 2 * 0.25f); Still(goods[(k / 3 + 3) % goods.Length], x, s - k % 2 * 0.25f); }
         }
-        Still("storehouse_3x3_idle", q.X0 + 0.6f, q.Y0 - 0.9f); Still("storehouse_3x3_idle", q.X0 + 1.8f, q.Y0 - 0.9f); Still("scribes_office_2x2_idle", q.X0 + 0.7f, q.Y1 + 2f);
+        bool basin = _sim.Site.BasinTiles != null; // les murs du bassin séparent le quai de ses magasins
+        float back = basin ? 0.8f : 0;
+        Still("storehouse_3x3_idle", q.X0 + 0.6f, q.Y0 - 0.9f - back); Still("storehouse_3x3_idle", q.X0 + 1.8f, q.Y0 - 0.9f - back); Still("scribes_office_2x2_idle", q.X0 + 0.7f, q.Y1 + 2f + back);
         for (int k = 0; k < 3; k++)
         {
             Walker("porteur_carry", "porteur_unload", 1f, 2f, -1, (q.X1 + 0.6f, n + 0.45f + k * 0.12f), (q.X0 + 0.7f + k * 1.1f, n + 0.45f + k * 0.12f));
             Walker("porteur_carry", "porteur_load", 1f, 2f, -1, (q.X0 + 0.9f + k * 1.2f, s - 0.5f - k * 0.12f), (q.X1 + 0.6f, s - 0.5f - k * 0.12f));
         }
         Walker("batelier_stand", "batelier_stand", 0, 0, 1, (q.X1 + 0.7f, n + 0.2f)); Walker("batelier_stand", "batelier_stand", 0, 0, 0, (q.X1 + 0.75f, s - 0.2f));
-        Walker("garde_stand", "garde_stand", 0, 0, 0, (q.X0 + 0.3f, s - 0.9f));
+        Walker("garde_stand", "garde_stand", 0, 0, 0, (q.X0 + 0.3f, basin ? _sim.Site.BasinGate.First - 0.3f : s - 0.9f));
         Animate("duo_chat_se", q.X0 + 3.1f, s - 0.45f, 3f);
+        if (_sim.Site.BasinTiles is { } b)
+        {
+            // Barques rangées le long des murs ; le milieu reste libre pour le chaland de Tourah.
+            string[] fleet = { "boat_cargo_sail_se", "boat_cargo_rowing_se", "boat_skiff_se", "boat_cargo_rowing_se" };
+            for (int k = 0; k < 4; k++)
+            {
+                float x = b.X0 + 1.5f + k * 1.8f;
+                Still(fleet[k], x, b.Y0 + 0.75f); Still(fleet[(k + 2) % 4], x + 0.6f, b.Y1 + 0.35f);
+                Walker("batelier_stand", "batelier_stand", 0, 0, k % 2, (x + 0.1f, b.Y0 + 0.72f));
+            }
+            Still("landing_stage_3x2_active", b.X0 + 0.1f, b.Y0 + 1.6f); Still("landing_stage_3x2_active", b.X0 + 0.1f, b.Y1 - 0.4f);
+            return;
+        }
         float water = _sim.Site.NileX0 + 0.9f;
         Still("boat_cargo_sail_ne", water, q.Y0 - 1.2f); Still("boat_cargo_rowing_ne", water, q.Y0 - 3f); Still("boat_skiff_se", water, q.Y1 + 2.1f, true); Still("boat_cargo_sail_ne", water, q.Y1 + 3.6f); Still("boat_skiff_se", water - 0.2f, q.Y1 + 5f, true);
         for (int k = 0; k < 3; k++) Still("landing_stage_3x2_active", _sim.Site.NileX0 + 0.1f, k == 0 ? q.Y0 - 2f : q.Y1 + 1.6f + k * 1.4f);
