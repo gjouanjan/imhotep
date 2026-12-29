@@ -37,7 +37,7 @@ public partial class GateView : BuiltView
 
     private GateLook _look;
     public GateLook Look { get => _look; set { if (_look == value) return; _look = value; Show(); } }
-    public override bool Outside => Look == GateLook.Front;
+    public override bool Outside => _sim.IsDomain ? _sim.StonesLaid > 0 : Look == GateLook.Front;
     public override void NextLook() => Look = Look == GateLook.Front ? GateLook.Court : GateLook.Front;
     public override void OpenUp() => Look = GateLook.Court;
     /// <summary>On ne coupe le pylône qu'une fois monté : avant, on travaille dessus.</summary>

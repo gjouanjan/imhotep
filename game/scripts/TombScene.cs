@@ -368,7 +368,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         var window = GetViewportRect().Size;
         var free = HudFrame.Free(window);
         float fit = Math.Min(free.Size.X / b.Size.X, free.Size.Y / b.Size.Y);
-        if (View.Built != null) (Camera.Frame, Camera.Widest) = (Around, 20000);
+        if (View.Built != null) (Camera.Frame, Camera.Widest) = (Around, Sim.IsDomain ? 30000 : 20000);
         if (View.Statue != null) (Camera.Frame, Camera.Widest) = (Around, _plateau ? 200000 : 15500);
         Camera.Farthest = Math.Min(IsoCamera.MinZoom, fit);
         float zoom = Math.Min(fit, Camera.Fitted(1));

@@ -17,7 +17,7 @@ public abstract partial class ThebanDecor : Node2D
     public bool Outside { get; set; }
 
     /// <summary>Le sol et le fleuve. « west » : le Nil coule le long de y, à l'ouest d'un monument tourné vers le nord.</summary>
-    protected void Land(TombSimulation sim, Vector2 origin, float bank, float otherBank, bool west = false)
+    protected void Land(TombSimulation sim, Vector2 origin, float bank, float otherBank, bool west = false, bool fields = false)
     {
         _sim = sim;
         _foot = new Vector2(sim.Plan.FacadeAt.X, sim.Plan.FacadeAt.Y);
@@ -27,6 +27,7 @@ public abstract partial class ThebanDecor : Node2D
         _land.SetShaderParameter("bruit", noise);
         _land.SetShaderParameter("pied", _foot);
         _land.SetShaderParameter("nil", new Vector2(bank, otherBank));
+        if (fields) _land.SetShaderParameter("champs", true);
         if (west) { _land.SetShaderParameter("est", true); _land.SetShaderParameter("aval", 1f); }
         var ground = new Rect2(origin, Vector2.Zero).Grow(60000);
         AddChild(new Polygon2D { Material = _land, ZIndex = -28, Position = -origin, Polygon = new[] { ground.Position, new Vector2(ground.End.X, ground.Position.Y), ground.End, new Vector2(ground.Position.X, ground.End.Y) } });
