@@ -290,7 +290,7 @@ public partial class Scenery
             for (float x = p.X0 + w / 2 + 0.2f; x + w / 2 <= p.X1 + 1; x += w + gx, k++)
             {
                 float n = Roll(x, y, 1);
-                if (n > p.District.Density) { if (n > 0.93f) Still($"scrub_f0{1 + k % 3}", x, y); continue; }
+                if (n > p.District.Density) { if (n > 0.965f) Still("bible_chapelle_fausse_porte", x, y); else if (n > 0.93f) Still($"scrub_f0{1 + k % 3}", x, y); continue; }
                 float jitter = stone ? 0 : 0.35f, grow = stone ? 1 : 0.62f + 0.38f * Roll(x, y, 4);
                 float mx = x + (Roll(x, y, 2) - 0.5f) * jitter, my = y + (Roll(x, y, 3) - 0.5f) * jitter;
                 bool unfinished = stone && Roll(x, y, 5) < 0.4f;
