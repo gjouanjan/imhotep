@@ -5,7 +5,7 @@ using Imhotep.Simulation.Knowledge;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Le panthéon du savoir : frise chronologique, familles et fiches des monuments.
+/// Le panthéon du savoir : frise chronologique, familles, fiches des monuments, et articles sur les dieux et la vie.
 /// Tout se remplit au fil des monuments achevés ; « Tout révéler » lève les secrets sans toucher à la progression.
 /// </summary>
 public partial class PantheonScreen : Control
@@ -17,7 +17,7 @@ public partial class PantheonScreen : Control
     private KnowledgeBase _kb = null!;
     private PantheonProgress _progress = null!;
     private bool _revealAll;
-    private string _tab = "frise", _monument = "", _family = "";
+    private string _tab = "frise", _monument = "", _family = "", _article = "";
 
     private readonly Dictionary<string, Button> _tabs = new();
     private readonly Dictionary<string, Control> _pages = new();
@@ -25,9 +25,9 @@ public partial class PantheonScreen : Control
     private TimelineView _timeline = null!;
     private FamilyTreeView _tree = null!;
     private Label _familyNote = null!;
-    private VBoxContainer _familyList = null!, _monumentList = null!, _gallery = null!;
-    private RichTextLabel _detail = null!, _sheet = null!, _legend = null!;
-    private ScrollContainer _sheetScroll = null!, _listScroll = null!, _treeScroll = null!;
+    private VBoxContainer _familyList = null!, _monumentList = null!, _gallery = null!, _articleList = null!, _articleGallery = null!;
+    private RichTextLabel _detail = null!, _sheet = null!, _legend = null!, _articleText = null!;
+    private ScrollContainer _sheetScroll = null!, _listScroll = null!, _treeScroll = null!, _articleScroll = null!, _articleListScroll = null!;
     private PanelContainer _detailPanel = null!;
     private bool _focused;
     private ColorRect? _viewer;
@@ -65,6 +65,7 @@ public partial class PantheonScreen : Control
         pages.AddChild(_pages["frise"] = BuildTimeline());
         pages.AddChild(_pages["familles"] = BuildFamilies());
         pages.AddChild(_pages["monuments"] = BuildMonuments());
+        pages.AddChild(_pages["articles"] = BuildArticles());
 
         _detailPanel = KnowledgeTheme.Panel(KnowledgeTheme.PapyrusLight, 18);
         _detailPanel.CustomMinimumSize = new Vector2(350, 0);
@@ -77,6 +78,7 @@ public partial class PantheonScreen : Control
         row.AddChild(_detailPanel);
 
         _family = _kb.Families[0].Id;
+        _article = _kb.Articles[0].Id;
         _monument = _kb.Catalogue.First(m => m.HasSheet).Id;
         ShowTab("frise");
     }
@@ -106,7 +108,7 @@ public partial class PantheonScreen : Control
         row.AddChild(plate);
         row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
 
-        foreach (var (id, label) in new[] { ("frise", "Frise du temps"), ("familles", "Familles"), ("monuments", "Monuments") })
+        foreach (var (id, label) in new[] { ("frise", "Frise du temps"), ("familles", "Familles"), ("monuments", "Monuments"), ("articles", "Dieux et savoirs") })
         {
             var b = _tabs[id] = KnowledgeTheme.Button(label);
             b.ToggleMode = true;
@@ -180,30 +182,34 @@ public partial class PantheonScreen : Control
         return row;
     }
 
-    private Control BuildMonuments()
+    private Control BuildMonuments() => Reader(330, out _listScroll, out _monumentList, out _sheetScroll, out _sheet, out _gallery);
+    private Control BuildArticles() => Reader(260, out _articleListScroll, out _articleList, out _articleScroll, out _articleText, out _articleGallery);
+
+    /// <summary>Une liste à gauche, un texte à lire, et ses images à droite.</summary>
+    private Control Reader(int listWidth, out ScrollContainer listScroll, out VBoxContainer list, out ScrollContainer textScroll, out RichTextLabel text, out VBoxContainer gallery)
     {
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 14);
-        _listScroll = new ScrollContainer { CustomMinimumSize = new Vector2(330, 0), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        _monumentList = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _monumentList.AddThemeConstantOverride("separation", 4);
-        _listScroll.AddChild(_monumentList);
-        row.AddChild(_listScroll);
+        listScroll = new ScrollContainer { CustomMinimumSize = new Vector2(listWidth, 0), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        list.AddThemeConstantOverride("separation", 4);
+        listScroll.AddChild(list);
+        row.AddChild(listScroll);
         var panel = KnowledgeTheme.Panel(KnowledgeTheme.PapyrusLight, 26);
         panel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _sheetScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        textScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         var content = new HBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         content.AddThemeConstantOverride("separation", 28);
-        _sheet = KnowledgeTheme.RichText(19);
+        text = KnowledgeTheme.RichText(19);
         // Largeur de ligne confortable à lire, même sur un écran large.
-        _sheet.CustomMinimumSize = new Vector2(700, 0);
-        _sheet.MetaClicked += OnLink;
-        content.AddChild(_sheet);
-        _gallery = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        _gallery.AddThemeConstantOverride("separation", 18);
-        content.AddChild(_gallery);
-        _sheetScroll.AddChild(content);
-        panel.AddChild(_sheetScroll);
+        text.CustomMinimumSize = new Vector2(700, 0);
+        text.MetaClicked += OnLink;
+        content.AddChild(text);
+        gallery = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        gallery.AddThemeConstantOverride("separation", 18);
+        content.AddChild(gallery);
+        textScroll.AddChild(content);
+        panel.AddChild(textScroll);
         row.AddChild(panel);
         return row;
     }
@@ -214,6 +220,7 @@ public partial class PantheonScreen : Control
     public void Go(string tab, string id = "")
     {
         if (tab == "monuments" && _kb.Entry(id) != null) _monument = id;
+        if (tab == "articles" && _kb.Article(id) != null) _article = id;
         if (tab == "familles" && _kb.Families.Any(f => f.Id == id)) _family = id;
         ShowTab(_pages.ContainsKey(tab) ? tab : "frise");
         if (tab == "frise" && _kb.Periods.FirstOrDefault(p => p.Id == id) is { } p) { _focused = true; _timeline.Focus(p.Start, p.End); }
@@ -224,7 +231,7 @@ public partial class PantheonScreen : Control
         _tab = id;
         foreach (var (k, page) in _pages) page.Visible = k == id;
         foreach (var (k, b) in _tabs) b.SetPressedNoSignal(k == id);
-        _detailPanel.Visible = id != "monuments";
+        _detailPanel.Visible = id is not ("monuments" or "articles");
         Refresh();
     }
 
@@ -245,7 +252,8 @@ public partial class PantheonScreen : Control
         _timeline.QueueRedraw();
         RefreshFamilies();
         RefreshMonuments();
-        if (_tab != "monuments") ShowWelcome();
+        RefreshArticles();
+        if (_tab is not ("monuments" or "articles")) ShowWelcome();
     }
 
     private static void Clear(Node n)
@@ -298,15 +306,42 @@ public partial class PantheonScreen : Control
             _monumentList.AddChild(b);
             if (m.Id == _monument) selected = b;
         }
-        // La liste a pu être reconstruite entre-temps : l'ancien bouton n'existe alors plus.
-        Callable.From(() => { if (IsInstanceValid(selected) && selected!.IsInsideTree()) _listScroll.EnsureControlVisible(selected); }).CallDeferred();
+        Reveal(_listScroll, selected);
         ShowSheet(_kb.Entry(_monument)!);
     }
+
+    private void RefreshArticles()
+    {
+        Clear(_articleList);
+        Button? selected = null;
+        foreach (var (group, title) in Article.Groups)
+        {
+            _articleList.AddChild(KnowledgeTheme.Label(title, 19, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
+            foreach (var a in _kb.Articles.Where(a => a.Group == group))
+            {
+                var b = KnowledgeTheme.Button(a.Name, size: 16);
+                b.Alignment = HorizontalAlignment.Left;
+                b.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                b.ToggleMode = true;
+                b.ButtonPressed = a.Id == _article;
+                b.Pressed += () => { _article = a.Id; _articleScroll.ScrollVertical = 0; RefreshArticles(); };
+                _articleList.AddChild(b);
+                if (a.Id == _article) selected = b;
+            }
+        }
+        Reveal(_articleListScroll, selected);
+        ShowArticle(_kb.Article(_article)!);
+    }
+
+    /// <summary>Fait défiler la liste jusqu'au bouton choisi ; il n'existe plus si elle a été reconstruite entre-temps.</summary>
+    private static void Reveal(ScrollContainer scroll, Button? selected) =>
+        Callable.From(() => { if (IsInstanceValid(selected) && selected!.IsInsideTree()) scroll.EnsureControlVisible(selected); }).CallDeferred();
 
     private void OnLink(Variant meta)
     {
         var parts = meta.AsString().Split(':');
         if (parts[0] == "recit") { StoryChosen?.Invoke(parts[1]); return; }
+        if (parts[0] == "article") { Go("articles", parts[1]); _articleScroll.ScrollVertical = 0; return; }
         if (parts[0] == "monument") { Go("monuments", parts[1]); _sheetScroll.ScrollVertical = 0; return; }
         Go("familles", _kb.Families.First(f => f.Cells.ContainsKey(parts[1])).Id);
         _tree.Selected = parts[1];
@@ -395,24 +430,77 @@ public partial class PantheonScreen : Control
         Milestones("Son histoire", s.History);
         foreach (var story in _kb.Stories.Where(x => x.Monuments.Contains(m.Id)))
             t.Append($"[url=recit:{story.Id}]{Color(KnowledgeTheme.GoldDark, $"[b]Lire le récit : {Esc(story.Title)}[/b]")}[/url]\n\n");
-        t.Append(KnowledgeTheme.Heading("Ce que l'on sait vraiment")).Append('\n');
-        foreach (var k in s.Knowledge) t.Append($"{Color(KnowledgeTheme.CertaintyColor(k.Certainty), $"[b]{KnowledgeTheme.CertaintyLabel(k.Certainty)}.[/b]")} {Esc(k.Text)}\n");
+        Known(t, s.Knowledge);
+        var read = _kb.Articles.Where(a => a.Monuments.Contains(m.Id)).ToList();
+        if (read.Count > 0) t.Append('\n').Append(KnowledgeTheme.Heading("À lire aussi")).Append('\n').Append(string.Join(", ", read.Select(a => $"[url=article:{a.Id}]{Color(KnowledgeTheme.GoldDark, $"[b]{Esc(a.Name)}[/b]")}[/url]"))).Append('\n');
         t.Append('\n').Append(KnowledgeTheme.Heading("Personnages")).Append('\n').Append(string.Join(", ", m.People.Select(PersonLink))).Append("\n\n");
         t.Append(KnowledgeTheme.Heading("Sources")).Append($"\n[font_size=16]{string.Join("\n", s.Sources.Select(Esc))}[/font_size]");
         _sheet.Text = t.ToString();
 
+        AddFacts(_gallery, s.Facts);
+        foreach (var id in s.Images) AddImage(_kb.Image(id)!);
+    }
+
+    private static void Known(StringBuilder t, IEnumerable<MonumentSheet.KnowledgePoint> points)
+    {
+        t.Append(KnowledgeTheme.Heading("Ce que l'on sait vraiment")).Append('\n');
+        foreach (var k in points) t.Append($"{Color(KnowledgeTheme.CertaintyColor(k.Certainty), $"[b]{KnowledgeTheme.CertaintyLabel(k.Certainty)}.[/b]")} {Esc(k.Text)}\n");
+    }
+
+    private static void AddFacts(VBoxContainer gallery, Dictionary<string, string> list)
+    {
+        if (list.Count == 0) return;
         var facts = new PanelContainer();
         facts.AddThemeStyleboxOverride("panel", KnowledgeTheme.Box(KnowledgeTheme.Papyrus, KnowledgeTheme.Border, 1, 16));
         var box = new VBoxContainer();
         box.AddChild(KnowledgeTheme.Label("Repères", 24, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
-        foreach (var (k, v) in s.Facts)
+        foreach (var (k, v) in list)
         {
             box.AddChild(KnowledgeTheme.Label(k, 16, KnowledgeTheme.InkSoft));
             box.AddChild(KnowledgeTheme.Label(v, 18, KnowledgeTheme.Ink, KnowledgeTheme.BoldFont, true));
         }
         facts.AddChild(box);
-        _gallery.AddChild(facts);
-        foreach (var id in s.Images) AddImage(_kb.Image(id)!);
+        gallery.AddChild(facts);
+    }
+
+    private void ShowArticle(Article a)
+    {
+        Clear(_articleGallery);
+        var t = new StringBuilder($"{KnowledgeTheme.TitleTag}[font_size=36]{Esc(a.Name)}[/font_size][/font]\n");
+        if (a.Signs.Length > 0) t.Append($"[img=0x46]res://data/savoir/illustrations/signes_{a.Id}.webp[/img]\n");
+        t.Append($"\n[i][font_size=23]{Color(KnowledgeTheme.GoldDark, Esc(a.Hook))}[/font_size][/i]\n\n");
+        t.Append(string.Join("\n\n", a.Paragraphs.Select(Esc))).Append("\n\n");
+        Known(t, a.Knowledge);
+        var built = a.Monuments.Select(id => _kb.Entry(id)!).ToList();
+        if (built.Count > 0) t.Append('\n').Append(KnowledgeTheme.Heading("Où le retrouver")).Append('\n').Append(string.Join(", ", built.Select(MonumentLink))).Append('\n');
+        t.Append('\n').Append(KnowledgeTheme.Heading("Sources")).Append($"\n[font_size=16]{string.Join("\n", a.Sources.Select(Esc))}[/font_size]");
+        _articleText.Text = t.ToString();
+        for (int n = 0; n < a.Pictures.Count; n++)
+        {
+            AddDrawing(a.Pictures[n], n == 0 ? 470 : 260);
+            if (n == 0) AddFacts(_articleGallery, a.Facts);
+        }
+    }
+
+    /// <summary>Un dessin du jeu, sur fond transparent ; un clic l'agrandit.</summary>
+    private void AddDrawing(Article.Picture p, int height)
+    {
+        var tex = GD.Load<Texture2D>($"res://data/savoir/illustrations/{p.File}.webp");
+        if (tex == null) return;
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 4);
+        var picture = new TextureRect
+        {
+            Texture = tex, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps, MouseFilter = MouseFilterEnum.Pass, CustomMinimumSize = new Vector2(0, height),
+            MouseDefaultCursorShape = CursorShape.PointingHand, TooltipText = "Cliquer pour agrandir",
+        };
+        picture.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) ShowViewer(tex, p.Title, "Dessin du jeu, d'après la bible graphique d'Imhotep"); };
+        box.AddChild(picture);
+        var label = KnowledgeTheme.Label(p.Title, 17, KnowledgeTheme.Ink, KnowledgeTheme.ItalicFont, true);
+        label.HorizontalAlignment = HorizontalAlignment.Center;
+        box.AddChild(label);
+        _articleGallery.AddChild(box);
     }
 
     private void AddImage(ArchiveImage i)
@@ -431,7 +519,7 @@ public partial class PantheonScreen : Control
         picture.Resized += () => picture.CustomMinimumSize = new Vector2(0, Mathf.Min(picture.Size.X * tex.GetHeight() / tex.GetWidth(), 520));
         picture.GuiInput += e =>
         {
-            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) ShowViewer(i, tex);
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) ShowViewer(tex, Caption(i), $"{i.Author}. {i.Licence}. Source : {new Uri(i.Source).Host}");
         };
         box.AddChild(picture);
         box.AddChild(KnowledgeTheme.Label(Caption(i), 17, KnowledgeTheme.Ink, KnowledgeTheme.ItalicFont, true));
@@ -442,7 +530,7 @@ public partial class PantheonScreen : Control
     private static string Caption(ArchiveImage i) => i.Title + (i.Date.Length > 0 ? $", {i.Date}" : "");
 
     /// <summary>Affiche l'image en grand ; un clic ou Échap la referme.</summary>
-    private void ShowViewer(ArchiveImage i, Texture2D tex)
+    private void ShowViewer(Texture2D tex, string caption, string credit)
     {
         CloseViewer();
         _viewer = new ColorRect { Color = new Color(KnowledgeTheme.Night, 0.94f), MouseFilter = MouseFilterEnum.Stop };
@@ -466,8 +554,8 @@ public partial class PantheonScreen : Control
             label.HorizontalAlignment = HorizontalAlignment.Center;
             column.AddChild(label);
         }
-        Line(Caption(i), 22, KnowledgeTheme.Papyrus);
-        Line($"{i.Author}. {i.Licence}. Source : {new Uri(i.Source).Host}", 16, new Color(KnowledgeTheme.Papyrus, 0.75f));
+        Line(caption, 22, KnowledgeTheme.Papyrus);
+        Line(credit, 16, new Color(KnowledgeTheme.Papyrus, 0.75f));
     }
 
     /// <summary>Referme l'image agrandie ; renvoie faux s'il n'y en avait pas.</summary>

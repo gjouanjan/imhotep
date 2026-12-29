@@ -24,7 +24,7 @@ public sealed class Proportions
     public static readonly IReadOnlyDictionary<string, (float Min, float Max)> Heights = new Dictionary<string, (float, float)>
     {
         // Une maison dépasse toujours nettement un homme.
-        ["maison"] = (3.2f, 16f), ["atelier"] = (2f, 8f), ["monument"] = (2.5f, 30f), ["terrain"] = (3f, 12f), ["bateau"] = (2f, 14f),
+        ["maison"] = (3.2f, 16f), ["atelier"] = (1.7f, 10f), ["monument"] = (2.3f, 30f), ["terrain"] = (3f, 22f), ["bateau"] = (2f, 14f),
         ["animal"] = (0.15f, 2.2f), ["arbre"] = (0.8f, 20f), ["objet"] = (0.15f, 4f), ["homme"] = (0.6f, 2.4f), ["a_hauteur_d_homme"] = (0f, 6f),
     };
 

@@ -38,11 +38,14 @@ public partial class KarnakDecor : ThebanDecor
                      // Ateliers au bord de l'esplanade, entre les blocs et le quai.
                      ("stone_workshop_2x2_active", 34f, 56f), ("carpentry_2x2_active", 42f, 58f), ("stock_cedar_1x1_lvl4", 47f, 56f), ("beams_lashed", 38f, 53.5f), ("stock_rope_1x1_lvl4", 49.5f, 57f), ("rest_shelter_2x2_idle", 56f, 57f),
                      ("physician_tent_2x2_idle", 24f, 57f), ("scribes_office_2x2_idle", 64f, 59f), ("stock_beer_1x1_lvl4", 60f, 56.5f), ("stone_workshop_2x2_active", 74f, 57f), ("rest_shelter_2x2_idle", 84f, 56f),
+                     // Le bélier d'Amon et la lionne de Mout reçoivent les offrandes de part et d'autre du débarcadère ; les statues neuves attendent chez les sculpteurs.
+                     ("bible_belier_amon_socle", 22f, 82f), ("bible_sekhmet_assise_socle", -20f, 90f), ("bible_sekhmet_assise_socle", -30f, 90f), ("bible_atelier_sculpteur", 92f, 57f), ("bible_amon_hd", 86f, 61f), ("bible_mout_hd", 88.5f, 61f), ("bible_khonsou_hd", 91f, 61f), ("bible_roi_assis_granit", 83f, 62f),
+                     ("bible_kiosque_palmiers", -58f, 84f), ("bible_jardin_clos", -66f, 62f), ("bible_madriers", 45f, 55f), ("bible_rondins", 52f, 55f),
                      // Boulangeries et greniers du temple.
                      ("bakery_2x2_active", 30f, 68f), ("bakery_2x2_active", 37f, 70f), ("brewery_2x2_active", 45f, 69f), ("granary_2x2_idle", 53f, 68f), ("granary_2x2_idle", 57f, 69.5f), ("granary_2x2_idle", 61f, 71f), ("kitchen_2x2_active", 24f, 71f), ("storehouse_3x3_idle", 71f, 71f),
                      ("stock_grain_1x1_lvl4", 50f, 72f), ("stock_grain_1x1_lvl3", 65f, 74f), ("stock_mudbrick_1x1_lvl4", 100f, 56f), ("stock_mudbrick_1x1_lvl4", 103f, 57.5f), ("stock_mudbrick_1x1_lvl3", 106f, 56.5f),
                      // Le port.
-                     ("landing_stage_3x2_active", 34f, 95f), ("landing_stage_3x2_active", 52f, 95f), ("landing_stage_3x2_active", 70f, 95f), ("storehouse_3x3_idle", 42f, 84f), ("storehouse_3x3_idle", 60f, 84f), ("stock_grain_1x1_lvl4", 36f, 88f), ("stock_beer_1x1_lvl4", 38f, 89f),
+                     ("landing_stage_3x2_active", 34f, 95f), ("landing_stage_3x2_active", 52f, 95f), ("landing_stage_3x2_active", 70f, 95f), ("storehouse_3x3_idle", 42f, 84f), ("storehouse_3x3_idle", 60f, 84f), ("bible_sechoir_poissons", 48f, 90f), ("bible_marche_couvert", 76f, 82f), ("bible_etal_poissonnier", 66f, 88f), ("bible_echoppe", 68f, 80f), ("stock_grain_1x1_lvl4", 36f, 88f), ("stock_beer_1x1_lvl4", 38f, 89f),
                      ("stock_cedar_1x1_lvl4", 53f, 88.5f), ("stock_cedar_1x1_lvl3", 55.5f, 89f), ("stock_rope_1x1_lvl4", 57.5f, 90f), ("stock_grain_1x1_lvl4", 71f, 88f),
                      // Maisons des prêtres, au nord de l'avenue.
                      ("house_lvl2_2x2_idle1", -22f, 57f), ("house_lvl2_2x2_idle2", -30f, 58f), ("house_lvl2_2x2_idle3", -38f, 57f), ("house_lvl2_2x2_idle2", -46f, 58f), ("house_lvl2_2x2_idle1", -24f, 68f), ("house_lvl2_2x2_idle3", -33f, 69f), ("house_lvl2_2x2_idle2", -42f, 68f), ("house_lvl2_2x2_idle1", -51f, 70f),
@@ -87,7 +90,7 @@ public partial class KarnakDecor : ThebanDecor
         Loop(entities, "tailleur_chisel_se", 36f, 59.5f, 7); Loop(entities, "tailleur_chisel_se", 76f, 60f, 7); Loop(entities, "charpentier_saw_se", 44f, 61.5f, 6); Loop(entities, "boulanger_knead_se", 32.5f, 71.5f, 5); Loop(entities, "boulanger_knead_se", 39.5f, 73f, 5);
         Loop(entities, "scribe_write_se", 65f, 62f, 3); Loop(entities, "ouvrier_eat_se", 29.6f, 75.4f, 4); Loop(entities, "ouvrier_eat_se", 81.5f, 61.5f, 4); Loop(entities, "scribe_count_se", 48f, 90f, 3); Loop(entities, "duo_chat_se", 20f, 62f, 3); Loop(entities, "duo_chat_se", -26f, 63f, 3); Loop(entities, "duo_chat_se", 134f, 20f, 3); Loop(entities, "duo_chat_se", -36f, 75f, 3);
         foreach (var (name, x, y) in new[] { ("pretre_stand_s_0", -3f, 52f), ("pretre_stand_s_0", 3f, 52f), ("garde_stand_s_0", -4.5f, 92f), ("garde_stand_s_0", 4.5f, 92f) }) Put(entities, name, x, y);
-        foreach (var (name, x, y, flip) in new[] { ("boat_barge_empty_se", 32f, 102f, false), ("boat_cargo_rowing_e", 54f, 101.5f, false), ("boat_skiff_e", 74f, 101f, true), ("boat_skiff_e", -20f, 101f, false) }) Put(entities, name, x, y, flip);
+        foreach (var (name, x, y, flip) in new[] { ("boat_barge_empty_se", 32f, 102f, false), ("boat_cargo_rowing_e", 54f, 101.5f, false), ("boat_skiff_e", 74f, 101f, true), ("bible_barque_roseaux", 86f, 102f, true), ("boat_skiff_e", -20f, 101f, false) }) Put(entities, name, x, y, flip);
         // Le fleuve descend vers le nord ; les voiles le remontent, vent dans le dos.
         foreach (var (name, y, speed, flip) in new[] { ("boat_cargo_sail_e", 122f, 1.4f, false), ("boat_cargo_rowing_e", 142f, -1.1f, true), ("boat_skiff_e", 112f, 0.7f, false), ("boat_cargo_sail_e", 160f, 1.1f, false), ("boat_barge_empty_se", 178f, -0.8f, true) }) Sail(Put(entities, name, 0, y, flip), y, speed);
     }
