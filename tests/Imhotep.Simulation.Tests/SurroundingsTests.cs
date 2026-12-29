@@ -67,7 +67,7 @@ public class SurroundingsTests
     public void Les_quartiers_s_adaptent_a_une_partie_deja_commencee(string id, int gap)
     {
         var def = MonumentDefinition.FromJson(File.ReadAllText(Data("monuments", id + ".json")));
-        def.RiverGap = gap;
+        (def.RiverGap, def.Basin) = (gap, null); // le bassin de Dahchour est venu après
         var sim = new Simulation(new SimConfig { Monument = def }.WithMonumentCrew());
         var s = Surroundings.FromJson(File.ReadAllText(Data("abords", id + ".json")), sim).Fitted();
         Assert.True(s.Places.Count >= 12, $"{s.Places.Count} quartiers");

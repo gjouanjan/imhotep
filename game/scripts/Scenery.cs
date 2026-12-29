@@ -77,7 +77,8 @@ public partial class Scenery : Node
         Terrace();
         Props();
         Districts();
-        if (_around != null) { QuayLife(); Fields(); }
+        HarbourBasin.Add(_sim, _entities);
+        if (_around != null) { QuayLife(); LowerTemple(); Fields(); }
         Plants();
         Animals();
         People();
@@ -260,12 +261,13 @@ public partial class Scenery : Node
         Place("stock_cedar_1x1_lvl4", yd.X0 - 0.8f, yd.Y0 - 4f); Place("stock_rope_1x1_lvl3", yd.X0 + 7.4f, yd.Y0 - 4f);
         Place("beams_lashed", yd.X0 + 2f, yd.Y0 - 4.4f); Place("wedges", yd.X0 + 5f, yd.Y0 - 4.1f);
         Place("packing_stones", yd.X0 + 0.6f, yd.Y0 - 5.6f); Place("rope_coils", yd.X1 + 7f, yd.Y0 + 0.4f);
-        // Quai : marchandises du Nil, palan et appontement.
+        // Quai : marchandises du Nil, palan et appontement. Dans un bassin, elles s'écartent du mur, que longent les traîneaux.
+        float aside = site.BasinTiles != null ? 1.5f : 0;
         Place("balance_idle", q.X1 - 0.6f, q.Y0 + 0.4f);
-        Place("stock_grain_1x1_lvl3", q.X0 + 0.5f, q.Y0 + 2.2f); Place("stock_beer_1x1_lvl3", q.X0 + 1.7f, q.Y0 + 2f);
-        Place("stock_cedar_1x1_lvl3", q.X0 + 0.5f, q.Y1 - 1.9f); Place("stock_rope_1x1_lvl2", q.X0 + 1.8f, q.Y1 - 1.8f);
+        Place("stock_grain_1x1_lvl3", q.X0 + 0.5f + aside, q.Y0 + 2.2f); Place("stock_beer_1x1_lvl3", q.X0 + 1.7f + aside, q.Y0 + 2f);
+        Place("stock_cedar_1x1_lvl3", q.X0 + 0.5f + aside, q.Y1 - 1.9f); Place("stock_rope_1x1_lvl2", q.X0 + 1.8f + aside, q.Y1 - 1.8f);
         // Calcaire de Tourah apporté par la crue, au nord du quai, hors du chemin des traîneaux.
-        if (_sim.HasFlood) for (int k = 0; k < 10; k++) _tourah.Add(Place("stock_limestone_1x1_lvl1", q.X0 + 0.4f + k % 5 * 1.15f, q.Y0 - 0.9f - k / 5 * 1.1f));
+        if (_sim.HasFlood) for (int k = 0; k < 10; k++) _tourah.Add(Place("stock_limestone_1x1_lvl1", aside > 0 ? q.X0 + 1.9f + k % 5 * 0.5f : q.X0 + 0.4f + k % 5 * 1.15f, aside > 0 ? q.Y0 + 3f + k / 5 * 0.7f : q.Y0 - 0.9f - k / 5 * 1.1f));
         // Tas de gravats : il grandit et diminue avec le stock.
         float hx = (hp.X0 + hp.X1 + 1) / 2f, hy = (hp.Y0 + hp.Y1 + 1) / 2f;
         foreach (var (dx, dy) in new[] { (0f, 0f), (-1.1f, 0.5f), (0.6f, -1.1f), (-0.5f, -1f), (0.4f, 1.1f), (-1.4f, -0.8f), (1.3f, -0.2f) }) _heap.Add(Place("stock_rubble_1x1_lvl1", hx + dx - 0.6f, hy + dy));
@@ -391,7 +393,7 @@ public partial class Scenery : Node
         Walker("contremaitre_stand", "contremaitre_order", 0f, 0f, 1, (ex + 1.6f, ey + 2.6f));
         Walker("contremaitre_stand", "contremaitre_order", 0f, 0f, 7, (17.2f, _sim.Config.MapHeight / 2f - 5));
         Walker("scribe_stand", "scribe_count", 0f, 0f, 1, (yd.X1 + 5.6f, yd.Y0 + 0.9f));
-        Walker("scribe_stand", "scribe_write", 0f, 0f, 7, (q.X0 + 1.2f, q.Y0 + 4.1f));
+        Walker("scribe_stand", "scribe_write", 0f, 0f, 7, (q.X0 + (site.BasinTiles != null ? 2.4f : 1.2f), q.Y0 + 4.1f));
         Walker("architecte_walk", "architecte_plan", 1.0f, 9f, 1, (_sim.Plan.TileX0 - 0.5f, quayY - 1.8f), (_sim.Plan.TileX0 + 5.5f, quayY - 1.8f), (_sim.Plan.TileX0 + 2.5f, quayY - 1.7f));
         Walker("pretre_stand", "pretre_stand", 0f, 0f, 0, (_sim.Plan.TileX0 + _sim.Plan.TileW / 2f + 1.6f, _sim.Plan.TileY0 + _sim.Plan.TileD + 5.7f));
         // Porteurs d'eau : ils longent les pistes sans gêner les traîneaux, une fois la technique comprise.
