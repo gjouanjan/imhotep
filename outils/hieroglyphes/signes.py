@@ -203,11 +203,19 @@ def paires(groupes):
 
 
 @lru_cache(512)
-def cartouche(texte, u, debout=True, style="peint", fond="e6b548", anneau=BLEU, teinte=None):
-    """Un nom de roi dans son anneau ; u = largeur du cadrat en pixels."""
+def cartouche(texte, u, debout=True, style="peint", fond="efcb74", anneau=BLEU, teinte=None, long=None):
+    """Un nom de roi dans son anneau ; u = largeur du cadrat en pixels, « long » = longueur imposée, où les signes se serrent ou s'espacent."""
     gs = paires(lit(texte)) if debout else lit(texte)
     lon = [mesure(g)[debout] for g in gs]
     L = sum(lon) * u + JEU * u * (len(gs) - 1)
+    serre, jeu = 1, JEU * u
+    if long:
+        place = max(u * .5, long - 1.0 * u)
+        serre = min(1, place / L)
+        jeu = JEU * u * serre if len(gs) < 2 else (place - sum(lon) * u * serre) / (len(gs) - 1) if serre < 1 else min((place - sum(lon) * u) / (len(gs) - 1), .5 * u)
+        debut = (place - sum(lon) * u * serre - jeu * (len(gs) - 1)) / 2
+        L = place
+    else: debut = 0
     l, h = (1.5 * u, L + 1.0 * u) if debout else (L + 1.0 * u, 1.5 * u)
     f = 4
     im = Image.new("RGBA", (round(l * f), round(h * f)), (0, 0, 0, 0))
@@ -221,13 +229,13 @@ def cartouche(texte, u, debout=True, style="peint", fond="e6b548", anneau=BLEU, 
     d.rounded_rectangle((boite[0] + e, boite[1] + e, boite[2] - e, boite[3] - e), radius=min(a, b) * .46 - e, fill=fo)
     d.rectangle((a * .04, b - fin * 1.3, a * .96, b) if debout else (a - fin * 1.3, b * .04, a, b * .96), fill=rvb(anneau) + (255,))
     im = im.resize((max(1, round(l)), max(1, round(h))), Image.LANCZOS)
-    v = .42 * u
+    v = .42 * u + debut
     for g, q in zip(gs, lon):
         if debout:
-            _pose(im, g, .25 * u, v, u, q * u, style, teinte)
+            _pose(im, g, .25 * u, v, u, q * u * serre, style, teinte)
         else:
-            _pose(im, g, v, .25 * u, q * u, u, style, teinte)
-        v += (q + JEU) * u
+            _pose(im, g, v, .25 * u, q * u * serre, u, style, teinte)
+        v += q * u * serre + jeu
     return im
 
 

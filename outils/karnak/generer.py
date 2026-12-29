@@ -132,7 +132,7 @@ def colonnes():
         tour = np.arctan2(g[..., 2], g[..., 1]) / (2 * math.pi) + .5
         sommet = 19.6 if grande else 14.0
         for sorte in (("leve", "creux", "cartouches") if not grande else ("leve",)):
-            pl, mk = DECORS[(grande, "cartouches" if sorte == "cartouches" else "scenes")]
+            pl, mk = DECORS[(grande, sorte)]
             ombre = relief(mk, sorte != "leve")
             fut = ((m == V.FUT) | (m == V.BASE)) & (z < sommet - .02)
             # Le tour part de l'arrière : la scène principale fait face au spectateur.
@@ -143,7 +143,7 @@ def colonnes():
             ab = (m == V.ABAQUE) & (g[..., 6] < .5)
             q = np.where(np.abs(g[..., 4]) > .7, g[..., 2], g[..., 1])
             ep = 1.4 if grande else 1.0
-            ab_c, ab_m = ABAQUES[grande]
+            ab_c, ab_m = ABAQUES[(grande, sorte)]
             cote = 1.28 if grande else .98
             ua, va = np.clip((q + cote) / (2 * cote), 0, .999), np.clip((z - sommet) / ep, 0, .999)
             o = np.where(ab, lire(relief(ab_m, sorte != "leve"), ua, va), o)
@@ -212,7 +212,7 @@ def pylone():
     c = np.where((co & (n[..., 2] < .8))[..., None], raie * .75 + c * .25, c)
     c = np.where((m == V.TORE)[..., None], np.where((np.mod(z * 1.0 + long * .8, 1.2) < .6)[..., None], H('d9b377'), H('b5613a')), c)
     po = (m == V.PORTE) & (n[..., 1] > .7)
-    s = po & (np.abs(x) > 3.3) & (np.abs(x) < 5.9) & (z < 15.4) & R.signes((np.abs(x) - 3.3) / .87, z / .87, 4)
+    s = po & (np.abs(x) > 3.3) & (np.abs(x) < 5.9) & (z < 15.4) & R.signes((np.abs(x) - 3.3) / .87, z / .87, 0, 'horemheb', 15.4 / .87)
     c = np.where(s[..., None], H('2f6f95') * .8 + c * .2, c)
     s = po & (z > 16) & (z < 18.7) & (np.abs(x) < 5.8)
     c = np.where(s[..., None], np.where((np.hypot(x / 1.0, (z - 17.3) / 1.0) < .85)[..., None], H('b5381f'), np.where((np.abs(z - 17.3 - .1 * np.abs(x)) < .55)[..., None], H('3aa39a'), c)), c)
@@ -230,7 +230,7 @@ def obelisque():
     c = H('c98268') * (.86 + .22 * R.nappe(x, y, z, 5, 5, 5))[..., None]
     c = np.where((m == V.OR)[..., None], H('f2c14a'), np.where((m == V.SOCLE)[..., None], H('d9a07e'), c))
     q = np.where(np.abs(n[..., 0]) > .7, y, x)
-    s = (m == V.MUR) & (np.abs(q) < .42) & (z > 2.4) & (z < 27) & R.signes((q + .42) / .84, z / .84, 8)
+    s = (m == V.MUR) & (np.abs(q) < .42) & (z > 2.4) & (z < 27) & R.signes((q + .42) / .84, z / .84, 0, 'hatchepsout', 27 / .84)
     c = np.where((s | (m == V.MUR) & (np.abs(np.abs(q) - .5) < .04))[..., None], H('f0c869') * .75 + c * .25, c)
     c = eclaire(c, g, pas / fin, reflet=.75)
     ecrit("obelisque", *reduit(c, m >= 0, z, fin, True), x0, y0, pas)
@@ -247,7 +247,7 @@ def beliers():
         m, x, y, z = g[..., 0].astype(int) - 1, g[..., 1], g[..., 2], g[..., 3]
         c = pierre(x, y, z) * .5 + H('ead0a0') * .5
         c = np.where((m == V.OR)[..., None], H('dcaa5a'), c)
-        c = np.where(((m == V.SOCLE) & (g[..., 6] < .5) & (np.abs(z - .55) < .28) & R.signes((x + y) / .5, (z - .27) / .56, 3))[..., None], H('8a5a3a'), c)
+        c = np.where(((m == V.SOCLE) & (g[..., 6] < .5) & (np.abs(z - .55) < .28) & R.signes((x + y) / .56, (z - .27) / .56, 3, rang=True))[..., None], H('8a5a3a'), c)
         c = eclaire(c, g, pas / fin, reflet=.8)
         ecrit(nom, *reduit(c, m >= 0, z, fin, True), x0, y0, pas)
 
@@ -302,8 +302,11 @@ if __name__ == "__main__":
     ESSAI = "essai" in sys.argv
     CHOIX = [n for n in sys.argv[1:] if n != "essai"] or ["petites", "grandes", "pylone", "obelisque", "beliers", "plats"]
     if "petites" in CHOIX or "grandes" in CHOIX:
-        DECORS = {(g, s): D.colonne(g, s) for g in (True, False) for s in ("scenes", "cartouches")}
-        ABAQUES = {g: abaque(g) for g in (True, False)}
+        # Le relief levé est de Séthi Ier ; le relief en creux et les grands cartouches sont de Ramsès II.
+        DECORS, ABAQUES = {}, {}
+        for g, s in ((True, "leve"), (False, "leve"), (False, "creux"), (False, "cartouches")):
+            D.pour("sethi_ier" if s == "leve" else "ramses_ii")
+            DECORS[(g, s)], ABAQUES[(g, s)] = D.colonne(g, "cartouches" if s == "cartouches" else "scenes"), abaque(g)
         colonnes()
     for n, f in (("pylone", pylone), ("obelisque", obelisque), ("beliers", beliers), ("plats", plats)):
         if n in CHOIX:

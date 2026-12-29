@@ -1,14 +1,28 @@
 """Le décor de Karnak, dessiné à plat : figures, cartouches, frises. Chaque planche rend une image en couleurs et un masque de relief.
 
 Une planche se dessine quatre fois trop grande puis se réduit. Mesures en mètres, l'origine en bas à gauche ; les figures sont de profil.
-Dessins originaux, d'après les conventions du Nouvel Empire ; les signes sont inventés, sauf les cartouches, simplifiés.
+Dessins originaux, d'après les conventions du Nouvel Empire ; les inscriptions sont de vrais textes (outils/hieroglyphes), au nom
+du roi choisi par « pour » : Séthi Ier au nord de la salle de Karnak, Ramsès II au sud et à Louxor, Horemheb sur le deuxième pylône.
 """
 import math
+import sys
+from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "hieroglyphes"))
+import signes as H
+import textes as T
+
 FOND, PEAU, BLANC, BLEU, OR, ROUGE, VERT, NOIR = "efe0bb", "a9522d", "f8f0da", "2f6f95", "e3ab35", "b5381f", "3f8a63", "2b1c16"
 TURQUOISE = "3aa39a"
+ROI = "sethi_ier"
+
+
+def pour(roi):
+    """Le roi dont les noms seront écrits sur les planches suivantes."""
+    global ROI
+    ROI = roi
 
 
 def rvb(h):
@@ -49,6 +63,14 @@ class Planche:
         self.d.line(q, fill=rvb(coul), width=w, joint="curve")
         if relief is not None:
             self.m.line(q, fill=relief, width=w, joint="curve")
+
+    def colle(self, im, x, z, relief=255):
+        """Pose une image RVBA, son coin bas gauche en (x, z)."""
+        a, b = self.p(x, z)
+        ou = round(a), round(b) - im.height
+        self.im.paste(im.convert("RGB"), ou, im.getchannel("A"))
+        if relief is not None:
+            self.mk.paste(relief, (*ou, ou[0] + im.width, ou[1] + im.height), im.getchannel("A"))
 
     def rend(self):
         """Couleurs (0 à 1), masque de relief (0 à 1)."""
@@ -145,70 +167,28 @@ def figure(pl, x, z, h, sens=1, qui="roi", geste="offre"):
             pl.trait(P((u, .30), (u + .09, .40), (u + .10, .50)), .028 * h, (PEAU, "c98a4b", "8a4527", "d3a062")[k])
 
 
-def signes(pl, x, z, l, h, graine=0, taille=.32, cadre=True):
-    """Des colonnes de signes inventés, lus de haut en bas, dans un rectangle de l par h mètres."""
-    alea = np.random.default_rng(graine)
-    n = max(1, round(l / (taille * 1.25)))
-    pas = l / n
-    for c in range(n):
-        if cadre:
-            pl.trait([(x + c * pas, z), (x + c * pas, z + h)], .022, NOIR)
-        u0 = x + (c + .5) * pas
-        v = z + h - taille * .55
-        while v > z + taille * .45:
-            signe(pl, u0, v, taille * .84, int(alea.integers(12)), (BLEU, ROUGE, NOIR, VERT, BLEU)[int(alea.integers(5))])
-            v -= taille * 1.02
-    if cadre:
-        pl.trait([(x + l, z), (x + l, z + h)], .022, NOIR)
+def signes(pl, x, z, l, h, graine=0, taille=.32, cadre=True, textes=None, miroir=False, style="peint", teinte=None):
+    """Des colonnes d'inscriptions, lues de haut en bas, dans un rectangle de l par h mètres : les noms du roi si « textes » n'est pas donné."""
+    im = H.colonnes(textes or T.titulature(ROI) + T.dieu("amon"), l * pl.e, h * pl.e, taille * pl.e, style, (teinte or NOIR) if cadre else None, miroir, teinte, max(1, round(.022 * pl.e)), graine if textes is None else 0)
+    pl.colle(im, x, z)
 
 
-def signe(pl, x, z, t, k, coul):
-    q = lambda u, v: (x + u * t, z + v * t)
-    if k == 0:
-        pl.rond(x, z, .4 * t, .4 * t, ROUGE); pl.rond(x, z, .13 * t, .13 * t, FOND, 0)
-    elif k == 1:
-        for v in (-.28, 0, .28): pl.trait([q(-.45 + .15 * i, v + (.07 if i % 2 else -.07)) for i in range(7)], .1 * t, BLEU)
-    elif k == 2:                                        # ankh
-        pl.trait([q(0, -.48), q(0, .1)], .13 * t, coul); pl.trait([q(-.32, .04), q(.32, .04)], .13 * t, coul)
-        pl.rond(x, z + .29 * t, .18 * t, .21 * t, coul); pl.rond(x, z + .28 * t, .08 * t, .11 * t, FOND, 0)
-    elif k == 3:                                        # oiseau
-        pl.poly([q(-.45, -.12), q(-.1, .16), q(.05, .42), (x + .25 * t, z + .42 * t), q(.42, .30), q(.22, .24), q(.2, -.05), q(-.02, -.2)], coul)
-        pl.trait([q(.02, -.18), q(.02, -.45), q(.2, -.45)], .07 * t, coul)
-    elif k == 4:                                        # roseau
-        pl.poly([q(-.05, -.48), q(.05, -.48), q(.06, -.05), q(.24, .3), q(.05, .48), q(-.12, .3)], coul)
-    elif k == 5:                                        # bouche
-        pl.poly([q(-.46, 0), q(-.2, .16), q(.2, .16), q(.46, 0), q(.2, -.16), q(-.2, -.16)], ROUGE)
-    elif k == 6:                                        # pain
-        pl.poly([q(-.35, -.18), q(.35, -.18), q(.28, .08), q(0, .2), q(-.28, .08)], coul)
-    elif k == 7:                                        # œil
-        pl.poly([q(-.45, 0), q(-.12, .2), q(.22, .16), q(.45, 0), q(.1, -.14), q(-.15, -.14)], BLANC); pl.rond(x, z + .02 * t, .13 * t, .13 * t, NOIR)
-        pl.trait([q(-.45, .02), q(-.12, .22), q(.22, .18), q(.45, 0)], .06 * t, coul)
-    elif k == 8:                                        # cobra
-        pl.trait([q(-.4, -.4), q(-.1, -.44), q(.1, -.2), q(-.05, .1), q(.12, .38), q(.32, .36)], .14 * t, coul)
-    elif k == 9:                                        # maison
-        pl.trait([q(-.1, -.3), q(-.38, -.3), q(-.38, .3), q(.38, .3), q(.38, -.3), q(.15, -.3)], .11 * t, coul)
-    elif k == 10:                                       # scarabée
-        pl.rond(x, z - .06 * t, .27 * t, .33 * t, coul); pl.rond(x, z + .32 * t, .15 * t, .13 * t, coul)
-        for s in (-1, 1):
-            for v in (-.3, -.05, .2): pl.trait([q(s * .2, v), q(s * .42, v + .1)], .05 * t, coul)
-    else:                                               # plume
-        pl.poly([q(-.1, -.48), q(.03, -.48), q(.1, .3), q(-.04, .48), q(-.2, .34)], coul)
+def ecrit(pl, texte, x, z, l, h, coul=None):
+    """Quelques signes sur une ligne, centrés en (x, z), dans l par h mètres au plus."""
+    u = h * pl.e
+    im = H.ligne(texte, u, "plein" if coul else "peint", coul)
+    if im.width > l * pl.e: im = H.ligne(texte, u * l * pl.e / im.width, "plein" if coul else "peint", coul)
+    pl.colle(im, x - im.width / pl.e / 2, z - im.height / pl.e / 2)
 
 
-def cartouche(pl, x, z, l, h, graine=0, fond=OR, sable=True):
-    """Le nom du roi dans son anneau de corde, debout ; coiffé d'un disque et de deux plumes si « sable »."""
-    e = l * .1
-    for d, c in ((0, BLEU), (e, fond)):
-        r = l / 2 - d
-        pl.rond(x, z + l / 2, r, r, c, 255 if d == 0 else 110)
-        pl.rond(x, z + h - l / 2, r, r, c, 255 if d == 0 else 110)
-        pl.rect(x - r, z + l / 2, x + r, z + h - l / 2, c, 255 if d == 0 else 110)
-    pl.rect(x - l * .55, z - e * 1.4, x + l * .55, z, BLEU)
-    alea = np.random.default_rng(graine)
-    n = max(3, int((h - l * .5) / (l * .55)))
-    for k in range(n):
-        v = z + h - l * .42 - k * (h - l * .75) / (n - 1)
-        signe(pl, x, v, l * .52, (0, 7, 2, 11, 1, 6, 3)[(k + graine) % 7], (ROUGE, BLEU, NOIR)[int(alea.integers(3))])
+def cartouche(pl, x, z, l, h, graine=0, fond="efcb74", sable=True, style="peint", teinte=None):
+    """Un nom du roi dans son anneau de corde, debout : nom de couronnement ou nom de naissance, en alternance. « sable » le coiffe d'un disque et de deux plumes."""
+    nom, u, long = T.noms(ROI)[1 + graine % 2], l * pl.e / 1.5, round(h * pl.e)
+    if style == "peint":
+        pl.colle(H.cartouche(nom, u, True, "peint", fond, BLEU, long=long), x - l / 2, z, 110)
+        pl.mk.paste(255, (round(pl.p(x - l / 2, z)[0]), round(pl.p(x, z)[1]) - long), H.cartouche(nom, u, True, "plein", None, BLEU, long=long).getchannel("A"))
+    else:
+        pl.colle(H.cartouche(nom, u, True, style, None, teinte, teinte, long), x - l / 2, z)
     if sable:
         pl.rond(x, z + h + l * .22, l * .2, l * .2, ROUGE)
         for s in (-1, 1):
@@ -308,8 +288,8 @@ def scene(pl, x, z, l, h, graine, qui="amon", inverse=False):
     figure(pl, c - s * l * .27, z, f, s, "roi", ("offre", "adore")[graine % 2])
     figure(pl, c + s * l * .30, z, f, -s, qui, "sceptre")
     table(pl, c + s * l * .02, z, f * .55)
-    signes(pl, c + s * l * .03 - l * .10, z + f * .98, l * .2, h - f * 1.0, graine, h * .05)
-    signes(pl, c - s * l * .36 - l * .1, z + f * 1.24, l * .22, h - f * 1.26, graine + 3, h * .05)
+    signes(pl, c + s * l * .03 - l * .10, z + f * .98, l * .2, h - f * 1.0, 0, h * .05, textes=T.dieu(qui), miroir=inverse)
+    signes(pl, c - s * l * .36 - l * .1, z + f * 1.24, l * .22, h - f * 1.26, 0, h * .05, textes=T.titulature(ROI)[1:], miroir=not inverse)
 
 
 def colonne(grande, sorte="scenes", ppm=80):
@@ -375,6 +355,7 @@ def colonne(grande, sorte="scenes", ppm=80):
 
 def mur_nord(ppm=44):
     """Face intérieure du mur nord : trois registres du roi devant les dieux, la grande barque d'Amon au milieu."""
+    pour("sethi_ier")
     pl = Planche(52, 16.6, ppm, fin=2)
     pl.rect(0, 0, 52, 1.0, "6b4a34", None); pl.rect(0, 1.0, 52, 1.12, OR); pl.rect(0, 1.15, 52, 1.35, ROUGE)
     dieux = ("amon", "mout", "khonsou", "ptah")
@@ -395,6 +376,7 @@ def mur_nord(ppm=44):
 
 def mur_sud(ppm=44):
     """Face extérieure du mur sud : Ramsès II et la bataille de Qadech."""
+    pour("ramses_ii")
     pl = Planche(52, 16.6, ppm, fin=2)
     alea = np.random.default_rng(5)
     char(pl, 9, 2.2, 8.6); char(pl, 33, 2.2, 8.6)
@@ -414,22 +396,19 @@ def mur_sud(ppm=44):
 
 def architrave(ppm=64):
     """Huit mètres d'architrave : cartouches et titres, à répéter."""
+    pour("sethi_ier")
     pl = Planche(8, 1.5, ppm)
     pl.rect(0, 0, 8, .1, BLEU); pl.rect(0, 1.4, 8, 1.5, BLEU); pl.rect(0, .13, 8, .18, ROUGE); pl.rect(0, 1.32, 8, 1.37, ROUGE)
-    alea = np.random.default_rng(3)
-    x = .3
-    while x < 7.8:
-        signe(pl, x, .75 + (0 if (x * 10) % 3 > 1 else .18), .52, int(alea.integers(12)), (BLEU, ROUGE, VERT, NOIR)[int(alea.integers(4))]); x += .5
-    for c in (2.1, 5.9):
-        pl.rect(c - 1.05, .2, c + 1.05, 1.3, FOND, 0)
-        for d, k in ((0, BLEU), (.09, OR)):
-            pl.rond(c - .62, .75, .48 - d, .48 - d, k); pl.rond(c + .62, .75, .48 - d, .48 - d, k); pl.rect(c - .62, .27 + d, c + .62, 1.23 - d, k)
-        for j, k in enumerate((0, 7, 2, 11)): signe(pl, c - .62 + j * .42, .75, .46, k, (ROUGE, BLEU, NOIR, VERT)[j])
+    _, trone, naissance = T.noms(ROI)
+    texte = f"S34-{T.ROI}-<{trone}>-{T.FILS_RE}-<{naissance}>"
+    u = min(.98, .97 * 8 / (H.ligne(texte, 100).width / 100))
+    pl.colle(H.ligne(texte, u * pl.e, large=8 * pl.e), 0, .75 - u * .52)
     return pl.rend()
 
 
 def claustra(ppm=64):
     """Une fenêtre haute : deux rangs de barreaux de grès entre deux piliers inscrits, sur 5,5 m par 6 m."""
+    pour("sethi_ier")
     pl = Planche(5.5, 6, ppm)
     pl.rect(.9, .5, 4.6, 5.2, "8b7355", 0)
     for r in (.62, 2.95):
@@ -446,6 +425,7 @@ def claustra(ppm=64):
 
 def pylone(ppm=22):
     """Un môle de pylône, 44 m par 30 : le roi abat ses ennemis devant Amon."""
+    pour("horemheb")
     pl = Planche(46, 30, ppm, fin=2)
     figure(pl, 15, 3.2, 17, 1, "roi", "frappe"); figure(pl, 36, 3.2, 15.5, -1, "amon", "sceptre")
     signes(pl, 26.5, 17.5, 5, 9, 61, .95); signes(pl, 3, 24, 9, 3.4, 62, .95)
