@@ -14,6 +14,7 @@ public partial class SphinxView : Node2D
     private TombSimulation _sim = null!;
     private ShaderMaterial _rock = null!;
     private Scaffolds _scaffolds = null!;
+    private SphinxCamp _camp = null!;
     private readonly Dictionary<int, Sprite2D> _chips = new();
     private readonly List<Stone> _stones = new();
     private readonly List<Pillar> _pillars = new();
@@ -59,6 +60,8 @@ public partial class SphinxView : Node2D
         Frame(_rock, "cadre_statue", "sculpte"); Frame(_rock, "cadre_barbe", "peint_barbe"); Frame(_rock, "cadre_brise", "peint_brise");
 
         AddChild(_scaffolds = new Scaffolds { Sim = sim, Rise = Rise, ZIndex = -12 });
+        AddChild(_camp = new SphinxCamp { Name = "Chantier" });
+        _camp.Init(sim, entities);
         for (int b = 0; b < sim.Bands; b++)
         {
             int c = sim.ChipCell(b);
@@ -144,6 +147,7 @@ public partial class SphinxView : Node2D
             if (level > 0) SpriteBank.Show(s, SpriteBank.Get($"stock_rubble_1x1_lvl{level}"));
         }
         _scaffolds.QueueRedraw();
+        _camp.Changed();
         string look = _sim.Looks("granit") ? "granit" : _sim.Looks("calcaire") ? "calcaire" : "";
         bool faced = look != "" && _sim.RoomDone(_sim.Plan.Pillars.Values.First());
         if (_shown == _sim.StonesLaid && _look == look + faced) return;
@@ -160,6 +164,7 @@ public partial class SphinxView : Node2D
     public void Refresh(double delta)
     {
         _around.Refresh((float)delta);
+        _camp.Refresh((float)delta);
         foreach (var s in _sledges) s.Move();
         if ((_redraw -= (float)delta) > 0 || !_sim.FacadeChanged) return;
         (_redraw, _sim.FacadeChanged) = (0.1f, false);

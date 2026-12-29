@@ -89,6 +89,18 @@ vec3 terrasse(float z, float bord) {
 	return c * mix(1.1, 1.0, smoothstep(0.0, 0.5, bord)); // l'arête de la terrasse accroche la lumière
 }
 
+// Les tracés rouges des sculpteurs sur le bloc dégrossi : l'axe, les largeurs et des repères tous les six mètres, tirés au cordeau.
+float trace(float z) {
+	float x = le_long(z), y = x - p.x / 64.0;
+	if (z < 0.4 || abs(y) > 10.8 || x > 37.2 || x < -36.5) return 0.0;
+	float usure = texture(roche, vec2(x + y, z) * 0.21).r;
+	float dx = abs(mod(x + 3.0, 6.0) - 3.0);
+	float dy = min(abs(y), min(abs(abs(y) - 4.2), 9.0));
+	float dz = min(abs(z - 2.7), min(abs(z - 8.2), min(abs(z - 15.0), abs(z - 18.0))));
+	float d = min(dx, min(dy, dz)) + 0.05 * (usure - 0.5);
+	return (1.0 - smoothstep(0.05, 0.10, d)) * smoothstep(0.12, 0.42, usure) * 0.8;
+}
+
 bool dedans(vec2 u) { return u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0; }
 
 void fragment() {
@@ -119,15 +131,18 @@ void fragment() {
 	vec3 c = vec3(0.0);
 	float z = -9.0;
 	vec3 l = ligne(xp);
+	// La couleur avance par taches : le bord de la peinture n'est pas une ligne droite.
+	float g = texture(roche, vec2(xp - p.x / 64.0 + xp, hp * 1.4) * 0.09).r - 0.45;
+	float lp = tete ? l.z : max(l.y, l.z + clamp(l.z * 0.4, 0.0, 2.6) * g);
 	// Là où la butte est encore en place, elle cache tout le reste.
 	float xb = le_long(max(hb, 0.0)), reste = ligne(xb).x;
 	if (hb >= 0.0 && (hb <= reste + 0.05 && reste > 0.3 || xb < -41.5 - 0.13 * hb)) { z = hb; c = cb; }
-	else if (hp >= 0.0 && hp >= l.z - 0.02) { c = cp; z = hp; }
+	else if (hp >= 0.0 && hp >= lp - 0.02) { c = cp; z = hp; }
 	else if (hp >= 0.0 && hp >= l.y - 0.02) { c = cs; z = hp; }
 	else {
 		float zs = plan(1), xs = le_long(zs), ys = xs - p.x / 64.0;
 		if (hd > zs + 0.1 && abs(ys) < masse(xs, zs + 0.05) + 0.2) { z = zs; c = terrasse(z, hd - zs); }
-		else if (hd >= 0.0 && hd >= ligne(le_long(hd)).x - 0.02) { z = hd; c = cd; }
+		else if (hd >= 0.0 && hd >= ligne(le_long(hd)).x - 0.02) { z = hd; c = mix(cd, vec3(0.66, 0.17, 0.10), trace(hd)); }
 		else {
 			float zc = plan(0), xc = le_long(zc), yc = xc - p.x / 64.0;
 			if (hb > zc + 0.05 && xc > -41.5 - 0.13 * zc && abs(yc) < butte(xc, zc) + 0.1) { z = zc; c = terrasse(z, hb - zc); }
