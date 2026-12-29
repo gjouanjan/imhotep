@@ -40,6 +40,21 @@ public class ProportionsTests
         Assert.InRange(height, 1.55f, 1.85f);
     }
 
+    /// <summary>
+    /// Porteurs, porteurs d'eau, haleurs, gardes, scribes : tous la taille d'un ouvrier. Dans certaines planches d'origine, l'architecte faisait
+    /// 1,99 m et le contremaître 1,89 m ; outils/sprites/silhouettes.py ramène chacun à la même mesure, et ce test empêche qu'un dessin y échappe.
+    /// </summary>
+    [Fact]
+    public void Tous_les_hommes_debout_ont_la_taille_d_un_ouvrier()
+    {
+        // Le garde porte une lance plus haute que lui, le porteur chargé un panier sur la tête.
+        var standing = Atlas.Where(p => p.Key.EndsWith("_0") && (p.Key.Contains("_stand_") || p.Key.StartsWith("ouvrier_walk") || p.Key.StartsWith("ouvrier_idle") || p.Key.StartsWith("porteur_eau_walk") || p.Key.StartsWith("architecte_walk")))
+            .Where(p => Table.Find(p.Key) is { Kind: "homme" } && !p.Key.StartsWith("garde")).ToList();
+        Assert.True(standing.Count > 60);
+        var wrong = standing.Select(p => (p.Key, Tall: p.Value[5] * Table.Find(p.Key)!.MetersPerPixel)).Where(p => p.Tall is < 1.52f or > 1.82f).Select(p => $"{p.Key} : {p.Tall:F2} m").ToList();
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
     [Fact]
     public void Une_maison_depasse_toujours_nettement_un_homme()
     {
