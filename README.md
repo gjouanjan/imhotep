@@ -22,6 +22,7 @@ de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers
   Une entrée du menu : `SiteMenu.Of(scene).Add(ordre, texte, action)`. Les vitesses d'un chantier : `Simulation.SpeedLevels` (×1 est le temps réel à l'échelle réelle).
 - Les sauvegardes restent dans le dossier du premier prototype (`custom_user_dir_name` de `project.godot`) : le changer les ferait disparaître du jeu.
 - Police : Roboto Condensed, licence SIL OFL (`game/fonts`).
+- Hiéroglyphes : Noto Sans Egyptian Hieroglyphs, licence SIL OFL (`outils/hieroglyphes`) ; seules les images produites partent dans le jeu.
 
 ### L'écran de chargement
 
