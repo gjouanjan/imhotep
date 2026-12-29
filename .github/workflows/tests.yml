@@ -38,8 +38,10 @@ jobs:
             filtre: FullyQualifiedName~.KarnakTests.
           - lot: louxor
             filtre: FullyQualifiedName~.LouxorTests.
+          - lot: ramesseum
+            filtre: FullyQualifiedName~.RamesseumTests.
           - lot: reste
-            filtre: FullyQualifiedName!~.PhyleTests.&FullyQualifiedName!~.RampDecisionTests.&FullyQualifiedName!~.KheopsTests.&FullyQualifiedName!~.RhomboidaleTests.&FullyQualifiedName!~.PyramideRougeTests.&FullyQualifiedName!~.KhephrenTests.&FullyQualifiedName!~.MykerinosTests.&FullyQualifiedName!~.KarnakTests.&FullyQualifiedName!~.LouxorTests.
+            filtre: FullyQualifiedName!~.PhyleTests.&FullyQualifiedName!~.RampDecisionTests.&FullyQualifiedName!~.KheopsTests.&FullyQualifiedName!~.RhomboidaleTests.&FullyQualifiedName!~.PyramideRougeTests.&FullyQualifiedName!~.KhephrenTests.&FullyQualifiedName!~.MykerinosTests.&FullyQualifiedName!~.KarnakTests.&FullyQualifiedName!~.LouxorTests.&FullyQualifiedName!~.RamesseumTests.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

@@ -51,7 +51,7 @@
         { "certitude": "hypothese", "texte": "On ne sait pas comment il est entré dans la cour. Les trois possibilités, et ce qu'elles coûtent, sont imaginées." }
       ] },
     { "salle": "facade", "part": 0.6, "de": 100, "a": 200, "delai_s": 120, "cede": "colosse", "degager_s": 120, "titre": "Tirer mille tonnes",
-      "texte": "Le bateau a remonté le canal et le roi repose sur la berge, couché sur un traîneau fait de troncs entiers. Il y a deux cents mètres jusqu'à sa place. Cent soixante hommes tirent à l'image ; il en fallait des milliers.",
+      "texte": "Le bateau a remonté le canal et le roi repose sur la berge, assis sur un traîneau fait de troncs entiers. Il y a deux cents mètres jusqu'à sa place. Cent soixante hommes tirent à l'image ; il en fallait des milliers.",
       "avis": "Le poids, on n'y peut rien. Ce qu'il y a dessous, si.",
       "ordres": [
         { "nom": "Mouiller une piste d'argile", "aspect": "argile", "texte": "On étale du limon sur toute la voie et des porteurs d'eau marchent devant les patins. Il faut d'abord préparer la piste.", "arret_s": 240, "lenteur": 1, "risque": 0.05, "contremaitre": true },

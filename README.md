@@ -566,6 +566,28 @@ L'entrée que Ramsès II ajoute au temple d'Aménophis III : un pylône de 24 m�
 
 Sources, choix et mesures : [docs/conception/louxor.md](docs/conception/louxor.md).
 
+## Le Ramesséum
+
+![Le roi de granit entre par l'ouverture du mur nord](docs/captures/ramesseum_colosse.jpg)
+
+Le temple de millions d'années de Ramsès II, joué en entier : deux pylônes, deux cours, une salle de quarante-huit colonnes, quarante-quatre magasins de brique voûtés et un roi assis de seize mètres, d'un seul bloc. Lancement direct : `res://scenes/Tombe.tscn -- --monument ramesseum`.
+
+**Tab** coupe le pylône et montre les cours. **M** rouvre la question en cours : chemin du colosse, voûte des magasins, vieux puits, façon de tirer mille tonnes.
+
+![La pierre et la brique montent ensemble](docs/captures/ramesseum_montee.jpg)
+
+![Le colosse posé avant les murs, dans son coffre](docs/captures/ramesseum_coffre.jpg)
+
+![Les deux cours achevées](docs/captures/ramesseum_cour.jpg)
+
+![Pylône et grande salle coupés](docs/captures/ramesseum_coupe.jpg)
+
+![La Belle Fête de la Vallée](docs/captures/ramesseum_fete.jpg)
+
+![Le domaine entier](docs/captures/ramesseum_acheve.jpg)
+
+Sources, choix et mesures : [docs/conception/ramesseum.md](docs/conception/ramesseum.md).
+
 ## Ajouter un monument
 
 Copier `game/data/monuments/djeser.json` (gradins) ou `kheops.json` (`"forme": "lisse"`), changer les valeurs et lancer avec

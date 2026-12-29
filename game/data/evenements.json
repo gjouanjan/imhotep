@@ -94,7 +94,22 @@
       "certitude": "hypothese", "sait": "Une scène du Moyen Empire montre un homme versant de l'eau devant le traîneau d'un colosse. Les porteurs de Louxor, eux, sont imaginés." },
     { "id": "porte_garde", "visuel": "garde", "pour": "porte", "saison": "Shemu", "mois": [1, 2, 3, 4], "chance": 0.12, "duree_s": 30,
       "texte": "Un garde du temple fait sa ronde. Son chien aboie contre un colosse.",
-      "certitude": "hypothese", "sait": "Les temples avaient leurs portiers et leurs gardes. Le chien est imaginé." }
+      "certitude": "hypothese", "sait": "Les temples avaient leurs portiers et leurs gardes. Le chien est imaginé." },
+    { "id": "domaine_vent", "visuel": "vent", "pour": "domaine", "saison": "Shemu", "mois": [1, 2], "chance": 0.3, "duree_s": 34,
+      "texte": "Le vent descend de la montagne. Les maçons couvrent les briques fraîches de nattes.",
+      "certitude": "hypothese", "sait": "Au printemps, des vents chargés de sable soufflent encore plusieurs jours de suite en Haute-Égypte. Cette journée-là est imaginée." },
+    { "id": "domaine_ibis", "visuel": "ibis", "pour": "domaine", "saison": "Peret", "mois": [1, 2], "chance": 0.3, "duree_s": 26,
+      "texte": "Des ibis quittent les champs mouillés et suivent le canal.",
+      "certitude": "hypothese", "sait": "L'ibis sacré vivait alors dans la vallée du Nil. Ce vol est imaginé." },
+    { "id": "domaine_scribe", "visuel": "scribe", "pour": "domaine", "saison": "Akhet", "mois": [1, 2, 3, 4], "chance": 0.16, "duree_s": 26,
+      "texte": "Un scribe compte les briques du jour et note qui en doit encore.",
+      "certitude": "atteste", "sait": "Un rouleau de cuir de l'an 5 de Ramsès II, au Louvre, compte les briques dues par quarante chefs d'équipe : deux mille chacun. La visite de ce scribe-là est imaginée." },
+    { "id": "domaine_eau", "visuel": "porteurs_eau", "pour": "domaine", "saison": "Shemu", "mois": [3, 4], "chance": 0.25, "duree_s": 34,
+      "texte": "Les porteurs d'eau remontent du canal, vers les fosses à brique.",
+      "certitude": "hypothese", "sait": "Des peintures de la tombe de Rekhmirê montrent l'eau puisée, la terre pétrie et les briques moulées. Les porteurs d'ici sont imaginés." },
+    { "id": "domaine_garde", "visuel": "garde", "pour": "domaine", "saison": "Shemu", "mois": [1, 2, 3, 4], "chance": 0.12, "duree_s": 30,
+      "texte": "Un garde fait le tour des greniers. Son chien a trouvé un chat.",
+      "certitude": "hypothese", "sait": "Les temples avaient leurs portiers et leurs gardes. Le chien et le chat sont imaginés." }
   ],
   // La fin d'un chantier, avant le jugement du roi. Les lignes se partagent la durée, moins les huit dernières secondes où s'affiche le nom de l'ouvrage.
   "fins": [
@@ -113,6 +128,9 @@
     { "pour": "porte", "duree_s": 34,
       "lignes": ["Les cordes sont roulées. De Karnak, la barque d'Amon vient voir sa nouvelle porte.", "Elle passe entre les deux aiguilles de granit, puis sous le regard des six colosses.", "La porte la prend dans son ombre. Chaque année, elle reviendra par ce chemin."],
       "certitude": "atteste", "sait": "Chaque année, à la fête d'Opet, Amon allait de Karnak à Louxor. Les murs de la grande colonnade montrent le cortège, souvent venu par le fleuve. Cette première entrée par le pylône est imaginée." },
+    { "pour": "domaine", "duree_s": 40,
+      "lignes": ["Amon a passé le fleuve. Pour la Belle Fête de la Vallée, sa barque vient chez le roi.", "Elle passe le pylône, traverse la cour et s'arrête aux pieds du géant.", "Ici, le pain, la bière et l'encens ne devront plus jamais manquer."],
+      "certitude": "atteste", "sait": "Chaque année, à la Belle Fête de la Vallée, Amon quittait Karnak et visitait les temples royaux de la rive ouest. Sa halte aux pieds du colosse est imaginée." },
     // {0} : les matins choisis par le joueur ; {1} : ce que le soleil touche dans le sanctuaire, d'après l'axe creusé (voir Finale.cs).
     { "pour": "temple", "duree_s": 34,
       "lignes": ["{0} : avant l'aube, les prêtres attendent dans le noir.", "Le soleil se lève sur l'autre rive et franchit la porte.", "{1}"],
