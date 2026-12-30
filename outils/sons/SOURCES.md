@@ -27,3 +27,9 @@ Licence lue sur chaque page le 23 décembre 2026 ; adresse : `https://opengamear
 | sea-and-river-wave-sounds | RandomMind |
 | water-splash-and-sand-footsteps | Peludo |
 | wind1 | Luke.RUSTLTD |
+
+## Voix du récit
+
+La voix d'Imhotep (`game/assets/recit/*/r_*.mp3`) est produite par ordinateur avec Supertonic 3 (voix M5), par `outils/recit`.
+Le modèle est sous licence OpenRAIL-M : ses auteurs ne réclament aucun droit sur les sons produits, mais demandent de signaler
+qu'il s'agit d'une voix de synthèse. C'est fait dans les crédits du jeu.

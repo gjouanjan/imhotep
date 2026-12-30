@@ -152,7 +152,7 @@ public partial class CampaignMapHud : CanvasLayer
         var b = new Button { Position = new Vector2(k * CardWidth + 4, 30), Size = new Vector2(CardWidth - 8, CardHeight), ToggleMode = true, FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand, MouseFilter = Control.MouseFilterEnum.Pass, TooltipText = ready ? m.Name : $"{m.Name} : en préparation" };
         foreach (var (style, back, edge, width) in new[] { ("normal", ready ? "f6e3b8" : "cdb88f", ready ? "d8a23a" : "7d6238", ready ? 3 : 1), ("hover", "fff2d0", "f0c050", 3), ("pressed", "ffe7a8", "ffcf4a", 4), ("hover_pressed", "ffedb8", "ffcf4a", 4) })
             b.AddThemeStyleboxOverride(style, MapStyle.Box(new Color(back), new Color(edge), width, 3));
-        var picture = new TextureRect { Texture = PictureOf(m.Id), Position = new Vector2(6, 6), Size = new Vector2(CardWidth - 20, 88), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = Control.MouseFilterEnum.Ignore,
+        var picture = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Texture = PictureOf(m.Id), Position = new Vector2(6, 6), Size = new Vector2(CardWidth - 20, 88), StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = Control.MouseFilterEnum.Ignore,
             TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps, SelfModulate = ready ? Colors.White : new Color(0.72f, 0.66f, 0.56f, 0.7f) };
         b.AddChild(picture);
         Label Line(string text, float y, int size, Color ink)

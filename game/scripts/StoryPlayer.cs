@@ -314,6 +314,7 @@ public partial class StoryPlayer : CanvasLayer
         (_camFrom, _zoomFrom) = (_main.Camera.Position, _main.Camera.Zoom.X);
         (_at, _time, _said, _ended, _next) = (step, at, -1, false, -1);
         _play.QueueRedraw();
+        if (StorySession.Trial) GD.Print($"Étape {Step.Chapter}.{Step.Index} : {Step.Title}, {_record.Finds.Count} trouvailles");
         float clock = Step.Start + at;
         _main.Sim.Tell(Step.At(at), Step.Players, clock);
         _leader = -1;
@@ -444,12 +445,13 @@ public partial class StoryPlayer : CanvasLayer
         float dt = (float)Math.Min(delta, 0.1);
         bool running = _playing && _notebook == null && !Loading.Busy && !_ended;
         _clock += delta;
+        if (StorySession.Trial) Try();
         if (running)
         {
             _time += dt;
             StartVoice();
             // La voix donne l'heure : un ralentissement de l'image ne décale pas les sous-titres.
-            if (_voice.Playing && _voice.GetPlaybackPosition() is > 0.3f and var said && Math.Abs(said + VoiceDelay - _time) is > 0.25f and < 3) _time = said + VoiceDelay;
+            if (!StorySession.Trial && _voice.Playing && _voice.GetPlaybackPosition() is > 0.3f and var said && Math.Abs(said + VoiceDelay - _time) is > 0.25f and < 3) _time = said + VoiceDelay;
             if (_time >= Step.Seconds)
             {
                 if (_at + 1 < _book.Steps.Count) Begin(_at + 1, 0, false);
@@ -522,9 +524,10 @@ public partial class StoryPlayer : CanvasLayer
     private void Speak(bool talks)
     {
         float loud = 0;
-        if (_voice.Playing && !_voice.StreamPaused)
+        int bus = AudioServer.GetBusIndex(Sounds.VoiceBus); // absent quand le jeu est lancé muet, pour un essai
+        if (bus >= 0 && _voice.Playing && !_voice.StreamPaused)
         {
-            float db = AudioServer.GetBusPeakVolumeLeftDb(AudioServer.GetBusIndex(Sounds.VoiceBus), 0) - AudioServer.GetBusVolumeDb(AudioServer.GetBusIndex(Sounds.VoiceBus));
+            float db = AudioServer.GetBusPeakVolumeLeftDb(bus, 0) - AudioServer.GetBusVolumeDb(bus);
             loud = Mathf.Clamp((db + 34) / 26, 0, 1);
         }
         _mouth = Mathf.Lerp(_mouth, loud, 0.45f);
@@ -541,6 +544,7 @@ public partial class StoryPlayer : CanvasLayer
 
     private void Finish()
     {
+        if (StorySession.Trial) GD.Print($"Visite finie : {_record.Finds.Count} trouvailles sur {_book.Finds.Count}");
         (_ended, _playing) = (true, false);
         _record.Finished = true;
         _record.Step = 0;
@@ -564,10 +568,12 @@ public partial class StoryPlayer : CanvasLayer
 
     private IEnumerable<StoryBook.Find> Pending() => _book.Finds.Where(f => f.At == (Step.Chapter, Step.Index) && !_record.Finds.Contains(f.Id) && FindAt(f) != null);
 
+    private static readonly bool Screenless = DisplayServer.GetName() == "headless";
+
     /// <summary>Place d'une trouvaille à l'écran ; null si elle est cachée pour l'instant.</summary>
     private Vector2? FindAt(StoryBook.Find f)
     {
-        var size = _main.GetViewportRect().Size;
+        var size = Screenless ? new Vector2(1600, 900) : _main.GetViewportRect().Size;
         if (f.Screen is { } s)
         {
             if (_paper.Find(f.Id) is { } onPaper) return onPaper;
@@ -577,9 +583,13 @@ public partial class StoryPlayer : CanvasLayer
         bool below = f.Place.StartsWith("salle");
         if (below != (_main.Cutaway is { Mix: > 0.6f })) return null;
         var world = _main.StoryPlace(f.Place, Step.Start + _time, _leader);
-        var at = _main.GetViewport().CanvasTransform * world;
+        // Sans écran (essai automatique), Godot ne met pas à jour cette transformation : la refaire d'après la caméra.
+        var at = Screenless ? (world - _main.Camera.GlobalPosition) * _main.Camera.Zoom + size / 2 : _main.GetViewport().CanvasTransform * world;
         return new Rect2(Vector2.Zero, size).Grow(-30).HasPoint(at) ? at : null;
     }
+
+    /// <summary>Sous les sous-titres : la lueur attend qu'ils passent, au lieu de gêner la lecture.</summary>
+    private bool Hidden(Vector2 at) => _box.IsVisibleInTree() && _box.GetGlobalRect().Grow(18).HasPoint(at);
 
     private void DrawGlints()
     {
@@ -587,7 +597,7 @@ public partial class StoryPlayer : CanvasLayer
         float k = HudFrame.Factor(_main.GetViewportRect().Size), t = (float)_clock;
         foreach (var f in Pending())
         {
-            if (FindAt(f) is not { } at || _time < 1.2f) continue;
+            if (FindAt(f) is not { } at || _time < 1.2f || Hidden(at)) continue;
             float beat = 0.5f + 0.5f * Mathf.Sin(t * 3.1f), r = (15 + 5 * beat) * k;
             bool over = at.DistanceTo(_glints.GetLocalMousePosition()) < 34 * k;
             for (int g = 4; g > 0; g--) _glints.DrawCircle(at, r * (0.7f + g * 0.45f), new Color(1, 0.86f, 0.42f, 0.09f));
@@ -606,7 +616,7 @@ public partial class StoryPlayer : CanvasLayer
         float k = HudFrame.Factor(_main.GetViewportRect().Size);
         foreach (var f in Pending().ToList())
         {
-            if (FindAt(f) is not { } at || at.DistanceTo(mouse) > 38 * k) continue;
+            if (FindAt(f) is not { } at || Hidden(at) || at.DistanceTo(mouse) > 38 * k) continue;
             _record.Finds.Add(f.Id);
             StorySession.Save();
             Sounds.Interface("clic");
@@ -615,6 +625,13 @@ public partial class StoryPlayer : CanvasLayer
             return true;
         }
         return false;
+    }
+
+    /// <summary>Essai automatique : clique chaque lueur dès qu'elle paraît, puis referme le carnet.</summary>
+    private void Try()
+    {
+        if (_notebook != null) { CloseNotebook(); return; }
+        if (_time > 1.2f) foreach (var f in Pending().ToList()) if (FindAt(f) is { } at && Pick(at)) { GD.Print($"  {f.Id} à {_time:F1} s sur {Step.Seconds:F0}, en {at}"); return; }
     }
 
     private void OpenNotebook()

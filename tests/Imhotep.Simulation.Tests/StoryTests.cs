@@ -53,6 +53,18 @@ public class StoryTests
     }
 
     [Fact]
+    public void L_enceinte_et_les_tableaux_ont_toutes_leurs_images()
+    {
+        string root = Path.Combine(TestData.RepoRoot, "game", "assets", "recit", "djeser");
+        var pieces = System.Text.Json.JsonDocument.Parse(Data("recit/enceinte.json")).RootElement.EnumerateObject().ToList();
+        Assert.True(pieces.Count > 20);
+        foreach (var piece in pieces)
+            Assert.True(File.Exists(Path.Combine(root, "enceinte", piece.Name + ".webp")), piece.Name);
+        string code = File.ReadAllText(Path.Combine(TestData.RepoRoot, "game", "scripts", "StoryTableau.cs"));
+        foreach (var s in Book.Steps.Where(s => s.Tableau.Length > 0)) Assert.Contains($"[\"{s.Tableau}\"]", code);
+    }
+
+    [Fact]
     public void Le_chantier_raconte_va_du_sable_a_la_pyramide_achevee()
     {
         var (book, sim) = (Book, Site());

@@ -78,7 +78,7 @@ public partial class StoryTableau : Control
         return new Rect2(new Vector2(Mathf.Clamp(at.X, Size.X - wide.X, 0), Mathf.Clamp(at.Y, Size.Y - wide.Y, 0)), wide);
     }
 
-    /// <summary>Une place de l'image (de 0 à 1) dans la fenêtre. « Lauer » et « Firth » : leur portrait, fixe à l'écran.</summary>
+    /// <summary>Une place de l'image (de 0 à 1) dans la fenêtre. « Lauer » et « Firth » : leur vignette, fixe à l'écran.</summary>
     public Vector2? At(Vector2 place)
     {
         if (!Visible) return null;
@@ -114,8 +114,8 @@ public partial class StoryTableau : Control
             case "colonnade": Dust(new Color(1, 0.9f, 0.7f)); break;
             case "serdab" when k == 2: Dust(new Color(1, 0.86f, 0.62f)); break;
             case "graffiti": Writing(); break;
-            case "fouille": Sitter("firth", "Cecil Firth", 0.05f); break;
-            case "lauer": Sitter("lauer", "Jean-Philippe Lauer", 0.02f); break;
+            case "fouille": Sitter("firth", "Les fouilles de Cecil Firth", 0.05f); break;
+            case "lauer": Sitter("lauer", "Le chantier de J.-P. Lauer", 0.02f); break;
             case "socle": Signs(); break;
             case "suite": Names(); break;
             case "echafaudages": Years(); break;
@@ -170,7 +170,7 @@ public partial class StoryTableau : Control
         DrawString(font, at - new Vector2(wide / 2, 0), text, HorizontalAlignment.Left, -1, px, new Color(WoodStyle.Title, alpha));
     }
 
-    /// <summary>Portrait encadré d'un découvreur.</summary>
+    /// <summary>Vignette encadrée : l'œuvre d'un découvreur (aucun portrait libre de droits n'est livré).</summary>
     private void Sitter(string find, string name, float from)
     {
         float a = Ease((_part - from) / 0.06f);
@@ -197,7 +197,7 @@ public partial class StoryTableau : Control
         }
         Halo(new Vector2(0.28f, 0.62f), new Vector2(0.075f, 0.16f), king);
         Halo(new Vector2(0.60f, 0.655f), new Vector2(0.16f, 0.10f), his);
-        Caption(f.Position + new Vector2(0.28f, 0.88f) * f.Size, "Netjérikhet, le roi", king);
+        Caption(f.Position + new Vector2(0.28f, 0.385f) * f.Size, "Netjérikhet, le roi", king);
         Caption(f.Position + new Vector2(0.60f, 0.79f) * f.Size, "Imhotep", _part > 0.66f ? Ease((_part - 0.66f) / 0.05f) : 0, 34);
     }
 

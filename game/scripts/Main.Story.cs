@@ -24,6 +24,7 @@ public partial class Main
         sim.BeginStory();
         Build(sim);
         Loading.At(0.8f);
+        GD.Print($"Visite ouverte : {id}");
         Wall = new Enclosure { Name = "Enceinte" };
         AddChild(Wall);
         Wall.Init(_entities, _ground, sim.Grid);
@@ -131,6 +132,7 @@ public partial class Main
         } + Shift(1);
         if (parts[0] == "sommet") lift = plan.Layers - 1;
         if (parts[0] == "monument") lift = Math.Max(0, Sim.Site.HeightAt(plan.OriginBX + plan.Definition.Base.Width / 2, plan.OriginBY + plan.Definition.Base.Depth / 2) * 0.4f);
+        if (parts[0] == "rampe") lift = site.RampSlope(at.X, at.Y) ?? 0;
         if (parts[0] == "attelage" && leader >= 0) lift = site.RampSlope(at.X, at.Y) ?? Sim.Sledges.Z[leader];
         return Iso.ToScreen(at.X, at.Y) - new Vector2(0, lift * Iso.BlockLayerH);
     }

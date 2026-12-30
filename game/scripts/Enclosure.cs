@@ -16,7 +16,7 @@ public partial class Enclosure : Node
     public const float Gate = 91.5f;
 
     /// <summary>Le rendu 3D tire vers le gris : ramené au blanc chaud des pierres du jeu.</summary>
-    private static readonly Color Lime = new(1.10f, 0.99f, 0.81f);
+    private static readonly Color Lime = new(1.22f, 1.11f, 0.94f);
 
     private sealed class Piece { public required Sprite2D Sprite; public required string Name; public required float Order; public int Stage = -1; public float Rise; }
 
@@ -79,9 +79,9 @@ public partial class Enclosure : Node
                 for (int y = Box.Y0; y < Box.Y1; y++)
                     for (int x = Box.X0; x < Box.X1; x++)
                         if (grid.Get(x, y, Grid.Surface) == Terrain.Road) for (int k = 0; k < 3; k++) Quad(x - 0.3f + k * 0.1f, y - 0.3f + k * 0.1f, x + 1.3f - k * 0.1f, y + 1.3f - k * 0.1f, new Color("dcb87c", 0.7f));
-            Quad(Box.X0, Box.Y0, Box.X1, Box.Y1, new Color("e6d0a2", 0.55f));
-            Quad(Box.X0 + 9, Box.Y0 + 29, Box.X1 - 7, Box.Y1 - 6, new Color("efdcb4", 0.75f)); // grande cour du sud
-            Quad(Box.X1 - 7, Box.Y0 + 21, Box.X1 - 2, Box.Y1 - 12, new Color("efdcb4", 0.6f)); // cour du heb-sed
+            Quad(Box.X0, Box.Y0, Box.X1, Box.Y1, new Color("e6d0a2", 0.38f));
+            Quad(Box.X0 + 9, Box.Y0 + 29, Box.X1 - 7, Box.Y1 - 6, new Color("efdcb4", 0.5f)); // grande cour du sud
+            Quad(Box.X1 - 7, Box.Y0 + 21, Box.X1 - 2, Box.Y1 - 12, new Color("efdcb4", 0.42f)); // cour du heb-sed
             // Ombres portées, vers le nord-est comme le reste du chantier.
             var shade = new Color(0.30f, 0.19f, 0.10f, 0.28f);
             Quad(Box.X0 + 0.5f, Box.Y0 - 0.2f, Box.X0 + 1.25f, Box.Y1 - 0.5f, shade);

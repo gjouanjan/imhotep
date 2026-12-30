@@ -1671,7 +1671,7 @@
    "texte": "Tirer ensemble, voilà tout son art. Une voix donne la cadence, et vingt hommes ne font plus qu'un seul effort. Les équipes avaient un nom, dont elles étaient fières ; on en connaît surtout un peu plus tard, à Gizeh.",
    "voir": "Une célèbre peinture de haleurs, dans la tombe de Djéhoutihotep, à Deir el-Bersha.",
    "image": "res://assets/recit/djeser/carnet/haleur.webp",
-   "lieu": "entrepot:2,2"
+   "lieu": "rampe:4.5,0"
   },
   {
    "id": "verseur",

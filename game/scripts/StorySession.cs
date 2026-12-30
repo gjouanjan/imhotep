@@ -74,9 +74,13 @@ public static class StorySession
         Loading.Open(tree, CampaignSession.SiteScene, "Imhotep rassemble ses souvenirs", new[] { "entites.png", "sols.png", "blocs.png", "pistes.png" }.Select(f => "res://assets/sprites/" + f).ToArray());
     }
 
+    /// <summary>« --visite-essai » : la visite se déroule seule, chaque trouvaille est cliquée (voir outils/recit/README.md).</summary>
+    public static bool Trial { get; private set; }
+
     /// <summary>Lancement direct, pour les essais et les captures : « --recit djeser --etape 2.7 ».</summary>
     internal static void Read(Dictionary<string, string> args)
     {
+        Trial = args.ContainsKey("visite-essai");
         if (!args.TryGetValue("recit", out var id)) return;
         Current = id.Length > 0 && id != "1" ? id : "djeser";
         if (args.TryGetValue("etape", out var at) && at.Split('.') is { Length: 2 } p) OpenAt = Book(Current).IndexOf(int.Parse(p[0]), int.Parse(p[1]));

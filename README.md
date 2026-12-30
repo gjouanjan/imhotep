@@ -1,4 +1,21 @@
-# IMHOTEP : prototypes Djéser, pyramide rhomboïdale, pyramide rouge, Khéops, Khéphren, Mykérinos, Abou Simbel, le Sphinx et la salle hypostyle de Karnak
+# IMHOTEP, découvreur de construction
+
+Imhotep raconte, de sa voix, comment et pourquoi un monument de l'Égypte ancienne a été bâti : le but, les défis, la construction, la visite,
+la redécouverte, puis l'avant et l'aujourd'hui. **Djéser** est le premier monument raconté (34 étapes, un quart d'heure environ) ; les vingt autres sont sur la frise du
+temps, « en préparation ». Moteur : **Godot 4.7 + C#**.
+
+- **Récit** : `game/data/recit/djeser.json`, produit par `outils/recit/assembler.py` (texte, voix, sous-titres, mise en scène). L'état du chantier à un instant du récit
+  est calculé, jamais joué : `src/Imhotep.Simulation/Story` et `Simulation.Story.cs`. On peut donc sauter d'une étape à l'autre.
+- **Écran de visite** : `StoryPlayer.cs` (voix, sous-titres, caméra, chapitres), `StoryPaper.cs` (croquis), `StoryTableau.cs` (tableaux plein écran), `Enclosure.cs` (enceinte).
+- **Carnet de découvreur** : dix-huit trouvailles à cliquer dans la visite (`StoryNotebook.cs`). **Frise du temps** : `CampaignMap.cs` et `CampaignMapHud.cs`.
+- **Images** : `outils/recit/README.md`. **Voix** : produite par ordinateur, voir `outils/sons/SOURCES.md`.
+- Essais : `-- --recit djeser --etape 2.7`, ou plusieurs images d'un coup avec `--planche DOSSIER --etapes 2.3@0.5,3.4@0.2`.
+
+Le jeu de gestion d'origine n'est plus accessible depuis l'accueil. Il reste téléchargeable dans la version
+[version-gestion](https://github.com/gjouanjan/imhotep/releases/tag/version-gestion). Son code sert encore à dessiner les chantiers et à préparer les prochains récits :
+tout ce qui suit le décrit.
+
+# Le moteur de chantier (ancien jeu de gestion)
 
 Premier système de jeu : la **construction pierre par pierre** (section 5 du cahier des charges), sur une maquette
 de la pyramide à degrés de Djéser (4 800 blocs de 5 m, 62 m de haut, ouvriers de 1,70 m ; environ 270 h en temps réel à ×1 avec les réglages de départ, un peu moins d'une heure à ×280). Moteur : **Godot 4.7 + C#**.
