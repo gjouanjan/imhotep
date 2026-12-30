@@ -1,0 +1,245 @@
+{
+  // L'état actuel de chaque monument, pour la vue « aujourd'hui » et son avant/après. Mode d'emploi : docs/conception/aujourdhui.md.
+  // « certitude » : atteste, discute ou hypothese. « pyramide » et « tombe » règlent l'usure dessinée ; « pylone » donne la hauteur restante de ses seize tranches, en mètres. Le reste des temples
+  // et du Sphinx est dans le code (TodayTemple.cs).
+  // Hauteurs en mètres au-dessus du sol. Sources relues le 30 décembre 2026.
+  "djeser": {
+    "autrefois": "vers 2650 av. J.-C.",
+    "resume": "Les six gradins tiennent toujours, mais le parement de calcaire fin a disparu.",
+    "changements": [
+      { "titre": "Le parement a disparu", "texte": "Le calcaire fin a été repris au fil des siècles. On voit le cœur de petites pierres, aux angles rongés.", "certitude": "atteste", "source": "Pyramid of Djoser, Wikipédia (en)" },
+      { "titre": "Quatorze ans de restauration", "texte": "Menacée d'effondrement, la pyramide a été consolidée de 2006 à 2020. Elle a rouvert en mars 2020.", "certitude": "atteste", "source": "Archaeology Magazine, 9 mars 2020 ; Al Jazeera, 5 mars 2020" },
+      { "titre": "Le Nil s'est éloigné", "texte": "Le fleuve a changé de lit. Des champs, des palmiers et des villages occupent la vallée.", "certitude": "atteste", "source": "Lits anciens du Nil, forages et cartes de la région memphite" }
+    ],
+    "limite": "L'enceinte de Djéser et ses chapelles, en partie remontées par J.-P. Lauer, sont seulement évoquées.",
+    "pyramide": { "sommet_perdu_m": 1, "faces": 0.02, "aretes": 0.22 }
+  },
+  "rhomboidale": {
+    "autrefois": "vers 2600 av. J.-C.",
+    "resume": "C'est la pyramide d'Égypte qui a gardé la plus grande part de son parement.",
+    "changements": [
+      { "titre": "Un parement presque entier", "texte": "La plus grande part du calcaire poli est toujours en place : aucune autre pyramide d'Égypte n'en a gardé autant.", "certitude": "atteste", "source": "Bent Pyramid, Wikipédia (en)" },
+      { "titre": "Des angles arrachés", "texte": "Des pierres manquent au pied et le long des arêtes, là où elles étaient les plus faciles à prendre.", "certitude": "atteste", "source": "Photographies du site de Dahchour" },
+      { "titre": "Rouverte en 2019", "texte": "Fermée aux visiteurs depuis 1965, elle a rouvert en juillet 2019.", "certitude": "atteste", "source": "Bent Pyramid, Wikipédia (en) ; Euronews, 13 juillet 2019" }
+    ],
+    "limite": "L'emplacement exact de chaque pierre manquante est simplifié.",
+    "voisins": [ { "monument": "pyramide_rouge", "nom": "Pyramide rouge", "x": -8, "y": -62, "base_m": 220, "hauteur_m": 105 } ],
+    "pyramide": { "parement": [ { "de": 5, "a": 104, "bord": 5, "aretes": 0.55, "trous": 0.08 }, { "de": 0, "a": 6, "bord": 2, "aretes": 4, "trous": 0.38 } ], "sommet_perdu_m": 3, "faces": 0.05, "aretes": 0.25 }
+  },
+  "pyramide_rouge": {
+    "autrefois": "vers 2590 av. J.-C.",
+    "resume": "Sans son parement blanc, elle montre le calcaire rougeâtre qui lui a donné son nom.",
+    "changements": [
+      { "titre": "De blanche à rouge", "texte": "Le calcaire blanc est parti. Il reste le calcaire local, aux reflets de rouille : d'où son nom actuel.", "certitude": "atteste", "source": "Red Pyramid, Wikipédia (en)" },
+      { "titre": "Un pyramidion recollé", "texte": "Des morceaux de pyramidion ont été retrouvés et assemblés ; ils sont exposés au pied. Sa pente ne correspond pas à celle du monument.", "certitude": "discute", "source": "Red Pyramid, Wikipédia (en)" },
+      { "titre": "Longtemps en zone militaire", "texte": "Un camp voisin l'a tenue fermée pendant des années. On peut aujourd'hui descendre dans ses chambres.", "certitude": "atteste", "source": "Red Pyramid, Wikipédia (en)" }
+    ],
+    "limite": "Les gravats au pied sont placés librement.",
+    "pyramide": { "parement": [ { "de": 0, "a": 3, "bord": 1, "aretes": 6, "trous": 0.86 } ], "sommet_perdu_m": 1, "faces": 0.10, "aretes": 0.40 }
+  },
+  "kheops": {
+    "autrefois": "vers 2560 av. J.-C.",
+    "resume": "La Grande Pyramide a perdu son parement et environ huit mètres de hauteur.",
+    "changements": [
+      { "titre": "Huit mètres de moins", "texte": "146,6 m à l'achèvement, 138,5 m aujourd'hui. Le pyramidion manquait déjà dans l'Antiquité : Pline décrit une plate-forme au sommet.", "certitude": "atteste", "source": "Great Pyramid of Giza, Wikipédia (en)" },
+      { "titre": "Le parement repris pour Le Caire", "texte": "Des séismes l'ont ébranlé au Moyen Âge, puis les pierres sont parties bâtir la ville. Seules quelques-unes restent au pied.", "certitude": "atteste", "source": "Great Pyramid of Giza, Wikipédia (en)" },
+      { "titre": "La ville au pied du plateau", "texte": "Le Caire et Gizeh ont remplacé le port et les champs, jusqu'au bord du désert.", "certitude": "atteste", "source": "Cartes et photographies du plateau" }
+    ],
+    "limite": "Les immeubles, les routes et les parkings sont évoqués, pas relevés.",
+    "voisins": [
+      { "monument": "khephren", "nom": "Pyramide de Khéphren", "x": -34, "y": 36, "base_m": 215.3, "hauteur_m": 143.5 },
+      { "monument": "mykerinos", "nom": "Pyramide de Mykérinos", "x": -57.4, "y": 73.9, "base_m": 104.6, "hauteur_m": 65.5 }
+    ],
+    "pyramide": { "parement": [ { "de": 0, "a": 3, "bord": 1, "aretes": 8, "trous": 0.90 } ], "sommet_perdu_m": 8.1, "faces": 0.10, "aretes": 0.45 }
+  },
+  "khephren": {
+    "autrefois": "vers 2530 av. J.-C.",
+    "resume": "Elle garde à son sommet une coiffe de calcaire de Tourah : le dernier reste de sa robe blanche.",
+    "changements": [
+      { "titre": "La coiffe du sommet", "texte": "Le parement de calcaire tient encore dans le haut de la pyramide. En dessous, il a disparu.", "certitude": "atteste", "source": "Pyramid of Khafre, Wikipédia (en)" },
+      { "titre": "Sept mètres de moins", "texte": "143,5 m à l'achèvement, 136,4 m aujourd'hui. Le pyramidion et une partie de la pointe manquent.", "certitude": "atteste", "source": "Pyramid of Khafre, Wikipédia (en)" },
+      { "titre": "Quand le reste est-il parti ?", "texte": "On ne connaît pas la date. Le parement était sans doute encore là en 1646.", "certitude": "discute", "source": "Pyramid of Khafre, Wikipédia (en)" }
+    ],
+    "limite": "Le bord de la coiffe est irrégulier comme le vrai, mais n'en suit pas chaque pierre.",
+    "voisins": [ { "monument": "mykerinos", "nom": "Pyramide de Mykérinos", "x": -24, "y": 38.5, "base_m": 104.6, "hauteur_m": 65.5 } ],
+    "pyramide": { "parement": [ { "de": 101, "a": 137, "bord": 8, "aretes": 0, "trous": 0 }, { "de": 0, "a": 3, "bord": 1, "aretes": 5, "trous": 0.75 } ], "sommet_perdu_m": 7.1, "faces": 0.12, "aretes": 0.45 }
+  },
+  "mykerinos": {
+    "autrefois": "vers 2500 av. J.-C.",
+    "resume": "Il lui reste sept rangs de granit rose au pied, et une grande entaille au nord.",
+    "changements": [
+      { "titre": "Sept rangs de granit", "texte": "Le granit montait sur seize à dix-huit rangs. Il en reste sept, en partie jamais dressés.", "certitude": "atteste", "source": "Pyramid of Menkaure, Wikipédia (en)" },
+      { "titre": "On a voulu la démolir", "texte": "En 1196, Al-Aziz Uthman, fils de Saladin, y fit travailler huit mois durant. Les hommes n'ôtaient qu'une ou deux pierres par jour : ils n'ont laissé qu'une entaille sur la face nord, cachée d'ici.", "certitude": "atteste", "source": "Pyramid of Menkaure, Wikipédia (en)" },
+      { "titre": "Un sarcophage au fond de la mer", "texte": "Le sarcophage de basalte, embarqué sur le Beatrice, a coulé en route vers la Grande-Bretagne, au large de l'Espagne.", "certitude": "atteste", "source": "Pyramid of Menkaure, Wikipédia (en)" },
+      { "titre": "Un peu plus basse", "texte": "Environ 65,5 m à l'achèvement, 61 m aujourd'hui.", "certitude": "atteste", "source": "Pyramid of Menkaure, Wikipédia (en)" }
+    ],
+    "limite": "Les rangs de granit du jeu sont plus hauts que les vrais : la hauteur totale gardée est la bonne, pas leur nombre.",
+    "pyramide": { "parement": [ { "de": 0, "a": 7, "bord": 2, "aretes": 1.5, "trous": 0.10 } ], "sommet_perdu_m": 4.5, "faces": 0.12, "aretes": 0.42 }
+  },
+  "sphinx": {
+    "autrefois": "vers 2520 av. J.-C.",
+    "resume": "Le Sphinx a perdu son nez, sa barbe et ses couleurs ; ses pattes sont rhabillées de pierres neuves.",
+    "changements": [
+      { "titre": "Le nez brisé", "texte": "Il a été abattu à coups d'outils, bien avant Napoléon. L'historien al-Maqrizi accuse un homme en 1378.", "certitude": "discute", "source": "Sphinx de Gizeh, Wikipédia (fr)" },
+      { "titre": "La barbe au musée", "texte": "Des morceaux de la barbe sont conservés à Londres et au Caire.", "certitude": "atteste", "source": "Sphinx de Gizeh, Wikipédia (fr)" },
+      { "titre": "Un corps rongé, puis réparé", "texte": "Le vent, le sel et l'eau creusent les couches tendres du corps. Pattes et flancs ont été repris en maçonnerie, de l'Antiquité à nos jours.", "certitude": "atteste", "source": "Sphinx de Gizeh, Wikipédia (fr)" },
+      { "titre": "La stèle du Songe", "texte": "Thoutmosis IV l'a dressée entre les pattes, plus de mille ans après la statue.", "certitude": "atteste", "source": "Sphinx de Gizeh, Wikipédia (fr)" }
+    ],
+    "limite": "Les réparations et l'usure des murs du temple sont dessinées à grands traits. Vue d'ici, la patte sud cache la stèle."
+  },
+  "abou_simbel": {
+    "autrefois": "vers 1255 av. J.-C.",
+    "resume": "Le temple entier a été découpé et remonté plus haut, pour échapper au lac Nasser.",
+    "changements": [
+      { "titre": "Un temple déplacé", "texte": "De 1964 à 1968, il a été scié en blocs et remonté 65 m plus haut, 200 m en retrait. La falaise autour de lui est une colline artificielle.", "certitude": "atteste", "source": "Temples d'Abou Simbel, Wikipédia (fr)" },
+      { "titre": "Un colosse brisé", "texte": "Un séisme a fait tomber le buste du deuxième colosse. Ses morceaux sont restés à ses pieds.", "certitude": "atteste", "source": "Temples d'Abou Simbel, Wikipédia (fr)" },
+      { "titre": "Les couleurs parties", "texte": "La façade était peinte. Il ne reste que le grès nu.", "certitude": "atteste", "source": "Temples d'Abou Simbel, Wikipédia (fr)" },
+      { "titre": "Un lac à la place du fleuve", "texte": "Le barrage d'Assouan a noyé la vallée. L'ancien site est sous l'eau.", "certitude": "atteste", "source": "Temples d'Abou Simbel, Wikipédia (fr)" }
+    ],
+    "limite": "Le temple est montré à la même place que dans ton chantier, pour comparer."
+  },
+  "karnak_hypostyle": {
+    "autrefois": "vers 1270 av. J.-C.",
+    "resume": "La forêt de 134 colonnes est debout, mais elle a perdu son toit et presque toutes ses couleurs.",
+    "changements": [
+      { "titre": "Le toit est tombé", "texte": "La salle était sombre. Elle est aujourd'hui ouverte sur le ciel ; quelques architraves et fenêtres de pierre tiennent encore.", "certitude": "atteste", "source": "Great Hypostyle Hall, Wikipédia (en)" },
+      { "titre": "Onze colonnes effondrées", "texte": "Le 3 octobre 1899, onze colonnes sont tombées l'une sur l'autre : l'eau avait miné leurs fondations. Georges Legrain les a remontées, jusqu'en 1902.", "certitude": "atteste", "source": "Great Hypostyle Hall, Wikipédia (en) ; Université de Memphis" },
+      { "titre": "Les couleurs reviennent un peu", "texte": "Un nettoyage récent des colonnes a fait réapparaître une part de la peinture, cachée sous la poussière.", "certitude": "atteste", "source": "Archaeology Magazine, 11 août 2021 ; Egyptian Streets, 21 janvier 2024" }
+    ],
+    "limite": "Quelles architraves restent en place est simplifié."
+  },
+  "louxor": {
+    "autrefois": "vers 1265 av. J.-C.",
+    "resume": "Un obélisque manque : il est à Paris, place de la Concorde, depuis 1836.",
+    "changements": [
+      { "titre": "Un obélisque à Paris", "texte": "L'obélisque de l'ouest, offert à la France, a été dressé place de la Concorde en 1836. L'autre n'a pas bougé.", "certitude": "atteste", "source": "Obélisque de Louxor, ministère de la Culture" },
+      { "titre": "Une mosquée dans la cour", "texte": "La mosquée d'Abou el-Haggag a été bâtie sur les colonnes, quand le temple était enseveli. Elle sert toujours.", "certitude": "atteste", "source": "Luxor Temple, Wikipédia (en)" },
+      { "titre": "L'allée des sphinx rouverte", "texte": "La voie de 2,7 km qui mène à Karnak a été dégagée et inaugurée en novembre 2021.", "certitude": "atteste", "source": "The Art Newspaper, 25 novembre 2021" },
+      { "titre": "Mâts et couleurs disparus", "texte": "Il ne reste des mâts que leurs rainures dans le pylône. Le grès est nu.", "certitude": "atteste", "source": "Photographies du site" }
+    ],
+    "limite": "Les colosses ont été relevés récemment ; leurs parties manquantes sont simplifiées.",
+    "pylone": [19, 21, 21, 22, 22, 22, 21, 21, 22, 22, 23, 23, 22, 22, 21, 20]
+  },
+  "ramesseum": {
+    "autrefois": "vers 1258 av. J.-C.",
+    "resume": "Le temple est en ruine, et son colosse de mille tonnes gît en morceaux dans la première cour.",
+    "changements": [
+      { "titre": "Le géant à terre", "texte": "La statue assise de Ramsès II est brisée au sol. Elle a inspiré à Shelley son poème « Ozymandias ».", "certitude": "atteste", "source": "Ramesseum, Wikipédia (en)" },
+      { "titre": "Un pylône à demi écroulé", "texte": "Le premier pylône s'est affaissé. On y lit encore des scènes de la bataille de Qadesh.", "certitude": "atteste", "source": "Ramesseum, Wikipédia (en)" },
+      { "titre": "Une salle ouverte au ciel", "texte": "Trente-neuf des quarante-huit colonnes de la salle hypostyle seraient encore debout.", "certitude": "discute", "source": "Ramesseum, Wikipédia (en) ; le compte varie selon les auteurs" },
+      { "titre": "Une tête à Londres", "texte": "Le buste d'une autre statue du roi, le « Jeune Memnon », est au British Museum.", "certitude": "atteste", "source": "Ramesseum, Wikipédia (en)" }
+    ],
+    "limite": "La place exacte des murs et des colonnes tombés est simplifiée.",
+    "pylone": [3, 7, 11, 14, 16, 17, 18, 13, 15, 18, 19, 18, 15, 11, 7, 3]
+  },
+  "kv62": {
+    "autrefois": "vers 1323 av. J.-C.",
+    "resume": "Toutânkhamon est toujours dans sa tombe, mais son trésor est au musée.",
+    "changements": [
+      { "titre": "Un trésor parti au musée", "texte": "Découverte par Howard Carter en novembre 1922, la tombe a été vidée. Ses objets rejoignent le Grand Musée égyptien, à Gizeh.", "certitude": "atteste", "source": "KV62, Wikipédia (en)" },
+      { "titre": "Le roi sous une vitrine", "texte": "Depuis 2007, la momie repose dans l'antichambre, sous une vitrine climatisée.", "certitude": "atteste", "source": "KV62, Wikipédia (en)" },
+      { "titre": "Le sarcophage n'a pas bougé", "texte": "Il est dans la chambre funéraire, sous une plaque de verre, avec le plus grand des trois cercueils.", "certitude": "atteste", "source": "KV62, Wikipédia (en)" }
+    ],
+    "limite": "Passerelles, éclairage et vitrine sont évoqués, pas relevés.",
+    "tombe": { "decor_perdu": 0.10, "sarcophage": "en_place" }
+  },
+  "kv17": {
+    "autrefois": "vers 1279 av. J.-C.",
+    "resume": "La plus belle tombe de la vallée a perdu son sarcophage et plusieurs reliefs.",
+    "changements": [
+      { "titre": "Le sarcophage à Londres", "texte": "Trouvé par Belzoni en 1817, le sarcophage d'albâtre est au musée de John Soane depuis 1824.", "certitude": "atteste", "source": "KV17, Wikipédia (en)" },
+      { "titre": "Des parois découpées", "texte": "Champollion, Rosellini et Lepsius ont emporté des reliefs. Ils sont à Paris, Florence et Berlin.", "certitude": "atteste", "source": "KV17, Wikipédia (en)" },
+      { "titre": "Peintures abîmées", "texte": "Les moulages humides de Belzoni ont arraché de la peinture. Une crue, puis des fouilles, ont fissuré des murs.", "certitude": "atteste", "source": "KV17, Wikipédia (en)" }
+    ],
+    "limite": "La place des manques sur les parois est supposée.",
+    "tombe": { "decor_perdu": 0.22, "sarcophage": "absent" }
+  },
+  "kv7": {
+    "autrefois": "vers 1213 av. J.-C.",
+    "resume": "La grande tombe de Ramsès II a été ravagée par les crues.",
+    "changements": [
+      { "titre": "Au moins dix crues", "texte": "L'eau a rempli la tombe de boue et de gravats. Une grande part du décor est perdue.", "certitude": "atteste", "source": "KV 07, Theban Mapping Project ; KV7, Wikipédia (en)" },
+      { "titre": "Un chantier de sauvetage", "texte": "L'équipe de Christian Leblanc dégage les salles. Des tiges d'acier retiennent les plafonds fissurés.", "certitude": "atteste", "source": "KV 07, Theban Mapping Project" },
+      { "titre": "Une momie voyageuse", "texte": "Les prêtres ont caché Ramsès II dans la tombe de son père, puis à Deir el-Bahari, où il a été retrouvé en 1881.", "certitude": "atteste", "source": "KV 07, Theban Mapping Project" }
+    ],
+    "limite": "La hauteur des gravats dans chaque salle est supposée.",
+    "tombe": { "decor_perdu": 0.62, "sarcophage": "absent", "visite": false, "debris": 0.22 }
+  },
+  "kv11": {
+    "autrefois": "vers 1155 av. J.-C.",
+    "resume": "Ouverte depuis l'Antiquité, la tombe de Ramsès III a vu son sarcophage partagé entre deux musées.",
+    "changements": [
+      { "titre": "Un sarcophage en deux villes", "texte": "La cuve est au Louvre, le couvercle au Fitzwilliam Museum de Cambridge.", "certitude": "atteste", "source": "KV11, Wikipédia (en) ; Fitzwilliam Museum" },
+      { "titre": "Une équipe au travail", "texte": "Depuis 2017, une mission allemande et égyptienne étudie et protège la tombe.", "certitude": "atteste", "source": "KV11, Wikipédia (en)" },
+      { "titre": "Le fond de la tombe a souffert", "texte": "Les peintures d'entrée restent vives ; les salles du fond ont été abîmées par l'eau.", "certitude": "atteste", "source": "Theban Mapping Project" }
+    ],
+    "limite": "La place des manques sur les parois est supposée.",
+    "tombe": { "decor_perdu": 0.28, "sarcophage": "absent" }
+  },
+  "kv9": {
+    "autrefois": "vers 1137 av. J.-C.",
+    "resume": "Le grand plafond étoilé de Ramsès VI est toujours là, parmi mille signatures de voyageurs antiques.",
+    "changements": [
+      { "titre": "Mille graffitis antiques", "texte": "Les visiteurs grecs et romains ont laissé environ 995 inscriptions, du Ier siècle av. J.-C. au IVe siècle.", "certitude": "atteste", "source": "KV9, Wikipédia (en)" },
+      { "titre": "Un sarcophage en morceaux", "texte": "Brisé par les pilleurs, le sarcophage de pierre a été en partie remonté. Son visage est au British Museum.", "certitude": "atteste", "source": "Theban Mapping Project ; British Museum" },
+      { "titre": "Le ciel de Nout", "texte": "Les Livres du Jour et de la Nuit couvrent encore le plafond de la chambre funéraire.", "certitude": "atteste", "source": "KV9, Wikipédia (en)" }
+    ],
+    "limite": "Les graffitis ne sont pas dessinés.",
+    "tombe": { "decor_perdu": 0.10, "sarcophage": "brise" }
+  },
+  "kv20": {
+    "autrefois": "vers 1470 av. J.-C.",
+    "resume": "La tombe d'Hatchepsout est bouchée : une crue a rempli de débris le chemin de sa chambre.",
+    "changements": [
+      { "titre": "Personne n'y descend plus", "texte": "Depuis 1994, des débris apportés par une crue barrent l'accès à la chambre funéraire.", "certitude": "atteste", "source": "KV20, Wikipédia (en)" },
+      { "titre": "Deux sarcophages partis", "texte": "Celui d'Hatchepsout est au Caire. Celui de Thoutmosis Ier est à Boston.", "certitude": "atteste", "source": "KV20, Wikipédia (en)" },
+      { "titre": "Quinze dalles écrites", "texte": "La roche était trop tendre pour être sculptée. Howard Carter a trouvé des dalles de calcaire portant l'Amdouat, prévues pour les murs.", "certitude": "atteste", "source": "KV20, Wikipédia (en)" }
+    ],
+    "limite": "La hauteur des débris est supposée.",
+    "tombe": { "decor_perdu": 0.80, "sarcophage": "absent", "visite": false, "debris": 0.34 }
+  },
+  "kv34": {
+    "autrefois": "vers 1425 av. J.-C.",
+    "resume": "Le sarcophage de Thoutmosis III est resté dans sa chambre en forme de cartouche.",
+    "changements": [
+      { "titre": "Retrouvée en 1898", "texte": "Pillée dans l'Antiquité puis oubliée, la tombe a été fouillée par Victor Loret.", "certitude": "atteste", "source": "KV34, Wikipédia (en)" },
+      { "titre": "Le sarcophage en place", "texte": "Les pilleurs l'ont abîmé, mais il n'a jamais quitté la chambre funéraire.", "certitude": "atteste", "source": "KV34, Wikipédia (en)" },
+      { "titre": "Un escalier dans la falaise", "texte": "L'entrée s'ouvre haut dans le rocher. On y monte par un escalier moderne.", "certitude": "atteste", "source": "KV34, Wikipédia (en)" }
+    ],
+    "limite": "Passerelles et éclairage sont évoqués, pas relevés.",
+    "tombe": { "decor_perdu": 0.12, "sarcophage": "en_place" }
+  },
+  "kv35": {
+    "autrefois": "vers 1400 av. J.-C.",
+    "resume": "La tombe d'Amenhotep II a servi de cachette à une dizaine de momies royales.",
+    "changements": [
+      { "titre": "La cachette des rois", "texte": "Le 9 mars 1898, Victor Loret y trouve Amenhotep II dans son sarcophage, et d'autres souverains cachés par les prêtres : Thoutmosis IV, Amenhotep III, Mérenptah…", "certitude": "atteste", "source": "KV35, Wikipédia (en)" },
+      { "titre": "Les momies au Caire", "texte": "Elles ont rejoint en 2021 le Musée national de la civilisation égyptienne, en grand cortège.", "certitude": "atteste", "source": "KV35, Wikipédia (en)" },
+      { "titre": "Le sarcophage en place", "texte": "Il est toujours dans la partie basse de la chambre funéraire.", "certitude": "atteste", "source": "KV35, Wikipédia (en)" }
+    ],
+    "limite": "Passerelles et éclairage sont évoqués, pas relevés.",
+    "tombe": { "decor_perdu": 0.12, "sarcophage": "en_place" }
+  },
+  "wv22": {
+    "autrefois": "vers 1352 av. J.-C.",
+    "resume": "Après vingt ans de restauration, la tombe d'Amenhotep III a rouvert le 4 octobre 2025.",
+    "changements": [
+      { "titre": "Vingt ans de soins", "texte": "Une équipe japonaise de l'université Waseda a sauvé les peintures qui restaient.", "certitude": "atteste", "source": "WV22, Wikipédia (en) ; CBS News, octobre 2025" },
+      { "titre": "Il ne reste que le couvercle", "texte": "La cuve du sarcophage a disparu. Le couvercle brisé a été recomposé.", "certitude": "atteste", "source": "WV22, Wikipédia (en)" },
+      { "titre": "Des visages au Louvre", "texte": "Plusieurs portraits du roi ont été découpés dans les parois en 1828 et 1829.", "certitude": "atteste", "source": "WV22, Wikipédia (en)" }
+    ],
+    "limite": "La place des manques sur les parois est supposée.",
+    "tombe": { "decor_perdu": 0.40, "sarcophage": "brise" }
+  },
+  "kv57": {
+    "autrefois": "vers 1292 av. J.-C.",
+    "resume": "Les dessins inachevés d'Horemheb montrent encore comment on décorait une tombe.",
+    "changements": [
+      { "titre": "Un décor resté en chantier", "texte": "Quadrillage, esquisse, correction, sculpture, peinture : toutes les étapes se lisent encore sur les murs de la chambre.", "certitude": "atteste", "source": "KV57, Wikipédia (en)" },
+      { "titre": "Retrouvée en 1908", "texte": "Edward Ayrton ouvre la tombe en février 1908. Des gravats y ont encore été retirés en 2006 et 2007.", "certitude": "atteste", "source": "KV57, Wikipédia (en)" },
+      { "titre": "Un sarcophage de granit rouge", "texte": "Il est toujours dans la chambre funéraire. Son couvercle, ôté dans l'Antiquité, s'est brisé.", "certitude": "atteste", "source": "KV57, Wikipédia (en)" }
+    ],
+    "limite": "Dans ta partie, le décor a été achevé ; le vrai ne l'a jamais été.",
+    "tombe": { "decor_perdu": 0.15, "sarcophage": "en_place" }
+  }
+}

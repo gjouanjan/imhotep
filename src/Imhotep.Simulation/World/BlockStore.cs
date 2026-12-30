@@ -153,6 +153,25 @@ public sealed class BlockStore
         Touch(id);
     }
 
+    /// <summary>Une pierre emportée au fil des siècles (vue « aujourd'hui », sur une copie du chantier).</summary>
+    internal void Lose(int id)
+    {
+        if (!IsInMonument(id)) return;
+        if (State[id] == BlockState.Finished) FinishedCount--;
+        State[id] = BlockState.Planned;
+        PlacedCount--;
+        Touch(id);
+    }
+
+    /// <summary>Une pierre usée par le vent : elle perd sa taille soignée.</summary>
+    internal void Wear(int id, byte quality)
+    {
+        if (State[id] == BlockState.Finished) FinishedCount--;
+        State[id] = BlockState.Placed;
+        Quality[id] = Math.Min(Quality[id], quality);
+        Touch(id);
+    }
+
     /// <summary>Signale au rendu qu'un bloc a changé d'aspect.</summary>
     public void Touch(int id) => _dirtySlices.Add(SliceKey(BX[id], BY[id], Layer[id]));
 

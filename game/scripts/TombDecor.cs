@@ -37,6 +37,8 @@ public sealed partial class TombDecor
         _inside = inside;
         _sim = sim;
         _entities = entities;
+        _coffin = SpriteBank.NewSprite();
+        if (sim.Today) return; // le camp et le trésor sont partis ; TodayTomb et TodayTemple posent le reste
         Apron();
         if (sim.IsRockTemple)
         {
@@ -44,7 +46,6 @@ public sealed partial class TombDecor
             entities.AddChild(_shore = new TempleShore { Name = "Bord du Nil" });
             _shore.Init(new Vector2(x, y), entities);
         }
-        _coffin = SpriteBank.NewSprite();
         if (sim.IsTemple) _coffin.TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps;
         else _coffin.Scale *= Size("tresor_sarcophage");
         _coffin.Visible = false;
@@ -269,6 +270,7 @@ public sealed partial class TombDecor
 
     public void Refresh(double delta, float alpha)
     {
+        if (_sim.Today) return;
         ShowDeposits();
         _shore?.Refresh((float)delta * Math.Min(_sim.Speed, 3));
         _time += (float)delta * Math.Min(_sim.Speed, 3);

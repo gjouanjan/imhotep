@@ -14,12 +14,12 @@ public partial class SphinxView : Node2D
     private TombSimulation _sim = null!;
     private ShaderMaterial _rock = null!;
     private Scaffolds _scaffolds = null!;
-    private SphinxCamp _camp = null!;
+    private SphinxCamp? _camp;
     private readonly Dictionary<int, Sprite2D> _chips = new();
     private readonly List<Stone> _stones = new();
     private readonly List<Pillar> _pillars = new();
     private readonly List<Sledge> _sledges = new();
-    private PlateauDecor _around = null!;
+    private PlateauDecor? _around;
     private float _redraw;
     private int _shown = -1;
     private string _look = "";
@@ -44,8 +44,11 @@ public partial class SphinxView : Node2D
     {
         _sim = sim;
         Position = Iso.ToScreen(sim.Plan.FacadeAt.X, sim.Plan.FacadeAt.Y);
-        AddChild(_around = new PlateauDecor { Name = "Plateau" });
-        _around.Init(sim, entities, Position);
+        if (!sim.Today) // TodayTemple pose le plateau d'aujourd'hui
+        {
+            AddChild(_around = new PlateauDecor { Name = "Plateau" });
+            _around.Init(sim, entities, Position);
+        }
 
         ShaderMaterial Shaded(string shader) => new() { Shader = GD.Load<Shader>($"res://shaders/{shader}.gdshader") };
         var far = Shaded("falaise_loin");
@@ -54,14 +57,14 @@ public partial class SphinxView : Node2D
         far.SetShaderParameter("brut", Image("loin"));
         far.SetShaderParameter("bords", 2200f); // le plateau continue au-delà de l'image : elle s'y fond
         foreach (string s in new[] { "brut", "degrossi", "sculpte", "peint", "habille", "sculpte_barbe", "peint_barbe", "sculpte_brise", "peint_brise" }) _rock.SetShaderParameter(s, Image(s));
+        if (sim.Today) _rock.SetShaderParameter("sculpte", Image("aujourdhui"));
         _rock.SetShaderParameter("colonnes", sim.Bands);
         AddChild(new Polygon2D { Material = far, ZIndex = -26, Polygon = Corners(Frame(far, "cadre", "loin")) });
         AddChild(new Polygon2D { Material = _rock, ZIndex = -25, Polygon = Corners(Frame(_rock, "cadre", "brut")) });
         Frame(_rock, "cadre_statue", "sculpte"); Frame(_rock, "cadre_barbe", "peint_barbe"); Frame(_rock, "cadre_brise", "peint_brise");
 
         AddChild(_scaffolds = new Scaffolds { Sim = sim, Rise = Rise, ZIndex = -12 });
-        AddChild(_camp = new SphinxCamp { Name = "Chantier" });
-        _camp.Init(sim, entities);
+        if (!sim.Today) { AddChild(_camp = new SphinxCamp { Name = "Chantier" }); _camp.Init(sim, entities); }
         for (int b = 0; b < sim.Bands; b++)
         {
             int c = sim.ChipCell(b);
@@ -135,11 +138,13 @@ public partial class SphinxView : Node2D
         // Une colonne intacte garde toute sa roche, avec ses bosses.
         for (int b = 0; b < _sim.Bands; b++) lines[b] = new Vector3(Rise(_sim.LineAt(b, FaceWork.Cut) + (_sim.Started(b) ? 0 : 5f)), Rise(_sim.LineAt(b, FaceWork.Carve)), Rise(_sim.LineAt(b, FaceWork.Paint)));
         _rock.SetShaderParameter("lignes", lines);
-        _rock.SetShaderParameter("brise", _sim.ColossusBroken);
-        _rock.SetShaderParameter("barbe", _sim.Looks("barbe"));
-        _rock.SetShaderParameter("pare", _sim.Looks("habille"));
-        _rock.SetShaderParameter("nu", _sim.Looks("nu"));
-        _rock.SetShaderParameter("comble", _sim.Looks("comble"));
+        // Aujourd'hui, une seule image : barbe, couleurs et parement sont tombés, quels qu'aient été les choix du joueur.
+        bool then = !_sim.Today;
+        _rock.SetShaderParameter("brise", then && _sim.ColossusBroken);
+        _rock.SetShaderParameter("barbe", then && _sim.Looks("barbe"));
+        _rock.SetShaderParameter("pare", then && _sim.Looks("habille"));
+        _rock.SetShaderParameter("nu", then && _sim.Looks("nu"));
+        _rock.SetShaderParameter("comble", then && _sim.Looks("comble"));
         foreach (var (b, s) in _chips)
         {
             int level = Math.Min(4, (_sim.ChipsAt(b) + 3) / 4);
@@ -147,13 +152,13 @@ public partial class SphinxView : Node2D
             if (level > 0) SpriteBank.Show(s, SpriteBank.Get($"stock_rubble_1x1_lvl{level}"));
         }
         _scaffolds.QueueRedraw();
-        _camp.Changed();
+        _camp?.Changed();
         string look = _sim.Looks("granit") ? "granit" : _sim.Looks("calcaire") ? "calcaire" : "";
         bool faced = look != "" && _sim.RoomDone(_sim.Plan.Pillars.Values.First());
         if (_shown == _sim.StonesLaid && _look == look + faced) return;
         // Le parement vient quand les murs et la cour sont faits : jusque-là, le calcaire du fossé reste brut.
-        var color = !faced || !_sim.StonesDone ? Masonry.Rough : look == "granit" ? Masonry.Granite : Masonry.Limestone;
-        foreach (var s in _stones) s.Set(s.Order < _sim.StonesLaid, color);
+        var color = _sim.Today ? new Color("c39f74") : !faced || !_sim.StonesDone ? Masonry.Rough : look == "granit" ? Masonry.Granite : Masonry.Limestone;
+        foreach (var s in _stones) s.Set(s.Order < _sim.StonesLaid && !(_sim.Today && s.Gone), color);
         foreach (var p in _pillars) p.Set(p.Order < _sim.StonesLaid, color);
         (_shown, _look) = (_sim.StonesLaid, look + faced);
     }
@@ -163,8 +168,8 @@ public partial class SphinxView : Node2D
 
     public void Refresh(double delta)
     {
-        _around.Refresh((float)delta);
-        _camp.Refresh((float)delta);
+        _around?.Refresh((float)delta);
+        _camp?.Refresh((float)delta);
         foreach (var s in _sledges) s.Move();
         if ((_redraw -= (float)delta) > 0 || !_sim.FacadeChanged) return;
         (_redraw, _sim.FacadeChanged) = (0.1f, false);
@@ -180,6 +185,8 @@ public partial class SphinxView : Node2D
         public Texture2D Grain = null!;
         private Color _color = Masonry.Rough;
         private float _shift;
+        /// <summary>Emportée depuis : les murs s'arrêtent à des hauteurs inégales, sans pierre en l'air.</summary>
+        public bool Gone => Shape.Z + Shape.High > 3.2f + 3.6f * MathF.Abs(MathF.Sin(Shape.X * 0.21f + 1) * MathF.Cos(Shape.Y * 0.17f));
 
         /// <summary>Une assise passe devant celle qui la porte : la clé de tri monte avec elle, le dessin redescend d'autant.</summary>
         public void Put(Vector2 foot)
@@ -248,7 +255,8 @@ public partial class SphinxView : Node2D
             DrawSetTransform(new Vector2(0, _shift));
             var box = Masonry.Box(-Shape.Wide / 2, -Shape.Deep / 2, Shape.Wide, Shape.Deep);
             Masonry.Prism(this, box, -_deep, -0.02f, _laid ? _color : Masonry.Rough, Grain, 4);
-            if (_laid) Masonry.Prism(this, box, 0, Shape.High, _color, Grain, 4);
+            float high = Sim.Today ? Shape.High * (0.12f + 0.55f * MathF.Abs(MathF.Sin(Order * 2.3f))) : Shape.High;
+            if (_laid) Masonry.Prism(this, box, 0, high, _color, Grain, 4);
         }
     }
 

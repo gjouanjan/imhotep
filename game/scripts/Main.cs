@@ -178,6 +178,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         AddFinale(args);
         if (Sim.IsComplete && !args.ContainsKey("jugement")) _judgement.Skip(); // « --jugement » : pour les captures
         AddChild(_judgement);
+        AddToday();
         var oaths = new OathWatch { Name = "Serments" };
         oaths.Init(monumentId, () => Sim.Foreman, () => Simulation.Judgement.SoFar(Sim), () => Sim.Supply, () => Sim.IsComplete);
         AddChild(oaths);
@@ -275,6 +276,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         }
         if (args.TryGetValue("evenement", out var seen)) _moments!.Show(seen, GetFloat(args, "evenement-t", 8));
         if (args.ContainsKey("finale")) _finale!.Play(GetFloat(args, "finale", 0));
+        if (args.TryGetValue("aujourdhui", out var era)) _today?.Open(era); // « 0,5 » : part d'autrefois ; « loupe » ; « :savoir » en plus, pour les captures
         if (args.TryGetValue("screenshot", out var shotPath)) CaptureLater(shotPath, GetFloat(args, "shot-delay", 3f), GetFloat(args, "zoom", 0.5f), args.ContainsKey("underground"));
 
         _config = config;
@@ -567,7 +569,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     private RampScreen? _ramp;
     private JudgementScreen? _judgement;
     /// <summary>Vrai de l'achèvement à la fermeture du jugement, scène de fin comprise, puis le temps que le jour revienne.</summary>
-    public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true } or { Lit: true });
+    public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true } or { Lit: true } || _today is { Shown: true });
     internal bool JudgementShown => _judgement is { Shown: true };
     private FlawScreen? _flaw;
     private SlopeScreen? _slope;
@@ -604,6 +606,19 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         _judgement!.Replay = () => _finale.Play();
         if (Sim.IsComplete) _finale.Skip();
         AddChild(_finale);
+    }
+
+    private TodayScreen? _today;
+
+    /// <summary>Le monument achevé, à côté de ce qu'il est de nos jours (touche O).</summary>
+    private void AddToday()
+    {
+        if (_measuring || TodayWorld.Book.Of(Sim.Plan.Definition.Id) == null) return;
+        _today = new TodayScreen { Name = "Aujourd'hui" };
+        _today.Init(new TodayScreen.Stage(Sim.Plan.Definition.Id, Sim.Plan.Definition.Name, Camera, () => Sim, () => { var w = new TodayPyramid(); w.Init(Sim, _around); return w; },
+            () => Sim.IsComplete && !_measuring, () => Occupied || !HudShown || _judgement is { Pending: true } or { Shown: true } || Cutaway is { Moving: true }, FinaleHud, () => { _knowledge.Later(); CalmForFinale(); }, WholeMonument, this));
+        AddChild(_today);
+        _judgement!.Today = () => _today.Open();
     }
 
     /// <summary>Dans l'emprise d'un bâtiment du chantier, ou derrière la silhouette d'une pyramide de reine.</summary>
@@ -651,7 +666,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     private bool ChoosingForeman => IsInstanceValid(_foreman);
     private IEnumerable<string> Learnt() => Sim.Skills is { } s ? s.Catalogue.Skills.Where((_, k) => s.Has(k)).Select(d => d.Id) : Array.Empty<string>();
     internal bool Occupied => ChoosingForeman || _tutorial.Touring || _workshop != null || _tools.SkillsOpen || _knowledge.Reading
-        || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true } || _slope is { Shown: true } || _edge is { Shown: true } || _granite is { Shown: true } || _demand is { Shown: true } || _finale is { Playing: true };
+        || _ramp is { Shown: true } || _flaw is { Shown: true } || _flood is { Shown: true } || _slope is { Shown: true } || _edge is { Shown: true } || _granite is { Shown: true } || _demand is { Shown: true } || _finale is { Playing: true } || _today is { Shown: true };
 
     private WorkshopScreen? _workshop;
     private bool _hudShown = true;

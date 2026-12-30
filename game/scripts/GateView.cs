@@ -26,7 +26,7 @@ public partial class GateView : BuiltView
     private ShaderMaterial _front = null!;
     private Polygon2D _pylon = null!;
     private Flags _flags = null!;
-    private ThebanDecor _around = null!;
+    private ThebanDecor? _around;
     private readonly List<Scaffold> _scaffolds = new();
     private readonly List<Block> _blocks = new();
     private readonly List<Giant> _giants = new();
@@ -74,11 +74,12 @@ public partial class GateView : BuiltView
         if (G != sim.G) { Release(); G = sim.G; }
         _foot = new Vector2(sim.Plan.FacadeAt.X, sim.Plan.FacadeAt.Y);
         Position = Iso.ToScreen(_foot.X, _foot.Y);
-        if (sim.IsDomain) { var west = new RamesseumDecor { Name = "Abords" }; AddChild(_around = west); west.Init(sim, entities, Position); BuildDomain(); }
+        if (sim.Today) { if (sim.IsDomain) BuildRuins(); }
+        else if (sim.IsDomain) { var west = new RamesseumDecor { Name = "Abords" }; AddChild(_around = west); west.Init(sim, entities, Position); BuildDomain(); }
         else { var east = new LouxorDecor { Name = "Abords" }; AddChild(_around = east); east.Init(sim, entities, Position); }
         AddChild(_back = new Backdrop { View = this, ZIndex = -20, Visible = !sim.IsDomain, TextureFilter = TextureFilterEnum.LinearWithMipmaps });
         AddChild(_mass = new Mass { View = this, ZIndex = -18, TextureFilter = TextureFilterEnum.LinearWithMipmaps });
-        (_pylon, _front) = Facing("pylone", "qadech", G.Half, G.Tower / 8, GateShape.Rows);
+        (_pylon, _front) = Facing("pylone", "qadech", G.Half, G.Tower / 8, GateShape.Rows, sim.Today);
         _pylon.ZIndex = -17;
         AddChild(_pylon);
         AddChild(_flags = new Flags { View = this, ZIndex = -16, Visible = false });
@@ -96,6 +97,7 @@ public partial class GateView : BuiltView
             _blocks.Add(block);
         }
         AddSledges(entities);
+        if (sim.Today) foreach (Node2D n in new Node2D[] { _back, _mass }) n.Material = HallView.Old();
         for (int m = 0; m < G.Monoliths.Length; m++)
         {
             var g = new Giant { View = this, Index = m, TextureFilter = TextureFilterEnum.LinearWithMipmaps };
@@ -112,7 +114,7 @@ public partial class GateView : BuiltView
     }
 
     /// <summary>Un pylône en images : la pierre brute, taillée, peinte, que le shader découpe selon l'avancement.</summary>
-    private static (Polygon2D, ShaderMaterial) Facing(string name, string subject, float half, float slice, int slices)
+    private static (Polygon2D, ShaderMaterial) Facing(string name, string subject, float half, float slice, int slices, bool old = false)
     {
         var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/pylone.gdshader") };
         Rect2 raw = Frame(name + "_brut"), done = Frame($"{name}_peint_{subject}"), all = raw.Merge(done).Grow(4);
@@ -122,6 +124,7 @@ public partial class GateView : BuiltView
         m.SetShaderParameter("demi", half);
         m.SetShaderParameter("pas", slice);
         m.SetShaderParameter("tranches", slices);
+        m.SetShaderParameter("vieux", old ? 1f : 0f);
         return (new Polygon2D { Name = name, Material = m, Polygon = new[] { all.Position, new Vector2(all.End.X, all.Position.Y), all.End, new Vector2(all.Position.X, all.End.Y) } }, m);
     }
 
@@ -216,18 +219,18 @@ public partial class GateView : BuiltView
         _front.SetShaderParameter("porte", !_sim.Raised ? 99f : _sim.HallEmptied ? 0f : _sim.RampAt(-G.Half));
         _front.SetShaderParameter("coupe", Cut ? CutAt : 99f);
         _pylon.Visible = _sim.StonesLaid > 0;
-        _flags.Visible = _sim.FacadeDone && !Cut;
+        _flags.Visible = _sim.FacadeDone && !Cut && !_sim.Today;
         foreach (var s in _scaffolds) s.Set();
         foreach (var b in _blocks) b.QueueRedraw();
         foreach (var g in _giants) g.Set();
         if (_sim.IsDomain) ShowDomain(); else _back.QueueRedraw();
         _mass.QueueRedraw();
-        _around.EarthLeft(_sim.EarthBaskets == 0 || _sim.HallEmptied ? 0 : Math.Max(0, _sim.HallGround(-G.Half - 1, -3)) * 0.75f);
+        _around?.EarthLeft(_sim.EarthBaskets == 0 || _sim.HallEmptied ? 0 : Math.Max(0, _sim.HallGround(-G.Half - 1, -3)) * 0.75f);
     }
 
     public override void Refresh(double delta)
     {
-        _around.Refresh((float)delta);
+        _around?.Refresh((float)delta);
         MoveSledges();
         int now = _sim.MonolithsSet;
         if (now < _giants.Count && _sim.Convoy.Phase != HaulPhase.Waiting) _giants[now].Set();
@@ -289,6 +292,7 @@ public partial class GateView : BuiltView
             }
             else BuiltView.Quad(this, P(x, y, 0), P(x + wide, y, 0), P(x + wide, y + deep, 0), P(x, y + deep, 0), new Color(HallView.Shade, built > 9 ? 0.26f : 0.08f), null);
             foreach (var (cx, cy) in columns.OrderBy(c => c.X + c.Y)) Column(cx, cy, fill, built);
+            if (sim.Today) { Lintels(x, y, wide, deep); return; }
             if (!roof || built < Shaft + 0.3f) return;
             float top = Math.Min(built, G.WallHigh);
             var foot = Masonry.Box(x, y, wide, deep);
@@ -298,6 +302,20 @@ public partial class GateView : BuiltView
             for (float a = y + 0.8f; a < y + deep - 0.8f; a += 1.6f) DrawColoredPolygon(new[] { P(x + wide, a, 9.1f), P(x + wide, a + 0.9f, 9.1f), P(x + wide, a + 0.9f, 9.9f), P(x + wide, a, 9.9f) }, (int)(a * 5) % 2 == 0 ? new Color("28607f", 0.7f) : new Color("a97e28", 0.7f));
             if (deep > wide) for (float a = y + 2.4f; a < y + deep; a += 2.4f) DrawLine(P(x, a, top), P(x + wide, a, top), new Color("8a6b42", 0.45f), 4);
             else for (float a = x + 2.4f; a < x + wide; a += 2.4f) DrawLine(P(a, y, top), P(a, y + deep, top), new Color("8a6b42", 0.45f), 4);
+        }
+
+        /// <summary>Les dalles du toit sont tombées ; les architraves tiennent encore, avec des manques.</summary>
+        private void Lintels(float x, float y, float wide, float deep)
+        {
+            bool along = deep > wide;
+            foreach (float side in new[] { 0.28f, 0.72f })
+                for (float a = 0; a < (along ? deep : wide) - 1; a += 4.4f)
+                {
+                    float long_ = Math.Min(4.4f, (along ? deep : wide) - a);
+                    if (((uint)((int)(a * 10 + x * 7 + y * 13 + side * 100)) * 2654435761u >> 8) % 100 < 24) continue;
+                    var box = along ? Masonry.Box(x + wide * side - 0.7f, y + a, 1.4f, long_) : Masonry.Box(x + a, y + deep * side - 0.7f, long_, 1.4f);
+                    Masonry.Prism(this, box, Shaft, Shaft + 1.3f, HallView.Stone, TombArt.Ground(3, 0.45f), 4);
+                }
         }
 
         public override void _Draw()
@@ -422,6 +440,13 @@ public partial class GateView : BuiltView
                 for (float x = x0 + 1.9f; x < x1; x += 1.9f) DrawLine(P(x, near, top), P(x, far, top), new Color("8a5f36", 0.45f), 4);
                 for (float y = near - 2; y > far; y -= 2) DrawLine(P(x0, y, top), P(x1, y, top), new Color("8a5f36", 0.45f), 4);
                 DrawLine(P(x0, near, top), P(x1, near, top), Ink, 4);
+                if (sim.Today)
+                {
+                    // La tranche d'à côté est plus basse : on voit le cœur de l'ouvrage.
+                    float next = View.Cut || b == 7 ? top : b == 15 ? 0 : Math.Min(top, sim.BuiltOf(b + 1));
+                    for (float z = next; z < top && b < 15; z += 1) Quad(P(x1, near, z + 1), P(x1, far, z + 1), P(x1, far, z), P(x1, near, z), HallView.Stone.Darkened(0.30f + 0.05f * ((int)z % 3)));
+                    continue;
+                }
                 if (!View.Cut)
                 {
                     // Les billes sur la voie des traîneaux.
@@ -590,7 +615,8 @@ public partial class GateView : BuiltView
         {
             var sim = View._sim;
             bool here = sim.MonolithsSet == Index && sim.Convoy.Phase != HaulPhase.Waiting, set = sim.MonolithsSet > Index;
-            Visible = here || set && !G.IsDomain || Stone.Kind == MonolithKind.Obelisk;   // au Ramesséum, un roi en place est dessiné avec sa cour
+            Visible = here || set && !G.IsDomain || Stone.Kind == MonolithKind.Obelisk;
+            if (sim.Today && (G.IsDomain || Stone.Kind == MonolithKind.Obelisk && Stone.X > 0)) Visible = false; // à Paris ; et le géant du Ramesséum gît dans ses ruines. Au Ramesséum, un roi en place est dessiné avec sa cour
             if (!Visible) return;
             // Un état fixe ne se redessine qu'une fois ; l'obélisque peut se fendre après coup.
             int state = here ? -2 : set ? sim.ObeliskCracked ? 2 : 1 : 0;
@@ -600,6 +626,7 @@ public partial class GateView : BuiltView
             // Un obélisque en route passe devant la rampe qui le porte, jusque sous sa pointe.
             _ahead = here && Stone.Kind == MonolithKind.Obelisk ? 26 * Iso.TileH / 2f : 0;
             Position = Iso.ToScreen(View._foot.X + x, View._foot.Y + y) + new Vector2(0, _ahead);
+            if (sim.Today) Material ??= HallView.Old(Stone.Kind == MonolithKind.Obelisk ? 0.5f : 0.35f); // la dorure et les couleurs sont parties
             QueueRedraw();
         }
 

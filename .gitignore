@@ -18,6 +18,7 @@
 !game/assets/louxor/*.import
 !game/assets/tombes/*.import
 !game/assets/cartouches/*.import
+!game/assets/aujourdhui/*.import
 export_credentials.cfg
 # .NET
 bin/

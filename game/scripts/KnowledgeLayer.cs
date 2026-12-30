@@ -108,6 +108,12 @@ public partial class KnowledgeLayer : CanvasLayer
     public void HideHud() => _quiet = true;
     /// <summary>Un livre couvre l'écran : contexte du monument, récit ou panthéon.</summary>
     public bool Reading => _briefing != null || _story != null || _book != null || _pantheon.Visible;
+    /// <summary>Écarte l'annonce d'une fiche nouvelle : elle reste à lire dans le panthéon.</summary>
+    public void Later()
+    {
+        _toast?.QueueFree();
+        _toast = null;
+    }
     private bool _quiet;
 
     private void ShowBriefing(string monumentId)
@@ -232,7 +238,7 @@ public partial class KnowledgeLayer : CanvasLayer
         var go = KnowledgeTheme.Button("Lire son histoire", true);
         go.Pressed += () => OpenPantheon(m.Id);
         var later = KnowledgeTheme.Button("Plus tard");
-        later.Pressed += () => { _toast?.QueueFree(); _toast = null; };
+        later.Pressed += Later;
         row.AddChild(go);
         row.AddChild(later);
         box.AddChild(row);

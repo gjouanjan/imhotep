@@ -17,6 +17,8 @@ public partial class JudgementScreen : CanvasLayer
     public Func<Simulation.Campaign.Foreman?> Oaths = () => null;
     /// <summary>Rejoue la scène de fin du chantier ; null : pas de bouton.</summary>
     public Action? Replay;
+    /// <summary>Compare l'ouvrage achevé et ce qu'il est de nos jours ; null si le monument n'a pas cette vue.</summary>
+    public Action? Today;
     private string _monument = "", _name = "";
     private Func<MonumentDefinition.ReignDef?> _reign = () => null;
     private Func<Judgement?> _judge = () => null;
@@ -128,6 +130,12 @@ public partial class JudgementScreen : CanvasLayer
             var again = KnowledgeTheme.Button("Revoir la fin du chantier", false, 19);
             again.Pressed += () => { Close(); _seen = false; Replay(); }; // le jugement revient après la scène
             buttons.AddChild(again);
+        }
+        if (Today != null)
+        {
+            var now = KnowledgeTheme.Button("Voir le monument aujourd'hui", false, 19);
+            now.Pressed += () => { Close(); Today(); };
+            buttons.AddChild(now);
         }
         buttons.AddChild(close);
         box.AddChild(buttons);

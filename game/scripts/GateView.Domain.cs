@@ -88,6 +88,7 @@ public partial class GateView
     private void ShowDomain()
     {
         foreach (var p in _parts) p.Check();
+        if (_sim.Today) return;
         Solids();
         float high = Math.Min(G.InnerHigh, MathF.Floor(Rear * (G.InnerHigh + 1)));
         float[] top = new float[GateShape.Rows], carve = new float[GateShape.Rows], paint = new float[GateShape.Rows];
@@ -592,10 +593,10 @@ public partial class GateView
     /// Un magasin : quatre murs, puis la voûte qui avance rang par rang depuis le mur du fond, puis l'enduit clair. Sur cintres, on voit les
     /// demi-cercles de bois devant le dernier rang ; sans bois, les rangs de briques sont couchés contre les précédents.
     /// </summary>
-    private void Vault(Part on, int k)
+    private void Vault(Part on, int k, float? left = null)
     {
         var m = _sim.Magazines[k];
-        float share = _sim.MagazineShare(k), x0 = m.X, x1 = m.X + m.Long, y0 = m.Y, y1 = m.Y + m.Wide;
+        float share = left ?? _sim.MagazineShare(k), x0 = m.X, x1 = m.X + m.Long, y0 = m.Y, y1 = m.Y + m.Wide;
         const float wall = GateShape.MagazineWall, thick = 0.65f;
         const int arc = 9;
         if (share <= 0)
@@ -604,7 +605,7 @@ public partial class GateView
             return;
         }
         float high = wall * Math.Min(1, share / TombSimulation.WallsShare), done = Mathf.Clamp((share - TombSimulation.WallsShare) / (TombSimulation.VaultShare - TombSimulation.WallsShare), 0, 1), white = Mathf.Clamp((share - TombSimulation.VaultShare) / (1 - TombSimulation.VaultShare), 0, 1);
-        bool south = m.X < 0, bent = !_sim.Looks("cintres");
+        bool south = m.X < 0, bent = _sim.Today || !_sim.Looks("cintres");
         if (k % 4 == 0) Quad(on, P(x0, y1, 0), P(x1, y1, 0), P(x1 + 1.4f, y1 + 0.6f, 0), P(x0 + 1.4f, y1 + 0.6f, 0), new Color(HallView.Shade, 0.16f), null);
         // La cuve : on voit le sol tant que la voûte n'est pas passée.
         if (done < 1)

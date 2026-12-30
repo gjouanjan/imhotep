@@ -143,7 +143,7 @@ public partial class RamesseumDecor : ThebanDecor
     }
 
     /// <summary>La montagne thébaine : un talus, une première falaise, une terrasse, puis la grande falaise claire et son plateau.</summary>
-    private partial class Mountain : Node2D
+    internal partial class Mountain : Node2D
     {
         private static float Noise(float x, int salt)
         {

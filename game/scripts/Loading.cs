@@ -250,6 +250,7 @@ public partial class Loading : CanvasLayer
         HallView.Release();
         GateView.Release();
         Furniture.Release();
+        Visitors.Release();
         for (int pass = 0; pass < 2; pass++)
         {
             GC.Collect();

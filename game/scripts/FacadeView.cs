@@ -51,6 +51,7 @@ public partial class FacadeView : Node2D
         _land.SetShaderParameter("bruit", noise);
         _land.SetShaderParameter("pied", new Vector2(sim.Plan.FacadeAt.X, sim.Plan.FacadeAt.Y));
         _land.SetShaderParameter("aval", 1f); // devant la falaise, x va vers le nord
+        if (sim.Today) _land.SetShaderParameter("nil", new Vector2(74, 5200)); // le lac Nasser
         AddChild(new Polygon2D { Material = _land, ZIndex = -28, Position = -Position, Polygon = Corners(new Rect2(Position, Vector2.Zero).Grow(40000)) });
 
         _far = Shaded("falaise_loin");
@@ -99,7 +100,7 @@ public partial class FacadeView : Node2D
     {
         var lines = new Vector3[32];
         for (int b = 0; b < _sim.Bands; b++) lines[b] = new Vector3(_sim.LineAt(b, FaceWork.Cut), _sim.LineAt(b, FaceWork.Carve), _sim.LineAt(b, FaceWork.Paint));
-        foreach (var m in Close) { m.SetShaderParameter("lignes", lines); m.SetShaderParameter("brise", _sim.ColossusBroken); }
+        foreach (var m in Close) { m.SetShaderParameter("lignes", lines); m.SetShaderParameter("brise", _sim.ColossusBroken || _sim.Today); }
         _veil.Visible = _sim.TempleOpen;
         foreach (var (b, s) in _chips)
         {

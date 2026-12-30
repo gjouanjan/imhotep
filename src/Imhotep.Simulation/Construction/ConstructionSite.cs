@@ -230,6 +230,18 @@ public sealed partial class ConstructionSite
         while (CurrentCourse < Plan.Courses.Count && PlacedPerCourse[CurrentCourse] >= Plan.Courses[CurrentCourse].Count) CurrentCourse++;
     }
 
+    /// <summary>Relit la hauteur de chaque case d'après les pierres encore en place (vue « aujourd'hui »).</summary>
+    internal void Measure(BlockStore blocks)
+    {
+        Array.Clear(Height);
+        for (int id = 0; id < blocks.Count; id++)
+        {
+            if (!blocks.IsInMonument(id)) continue;
+            int k = (blocks.BY[id] - Plan.OriginBY) * Plan.Definition.Base.Width + (blocks.BX[id] - Plan.OriginBX);
+            Height[k] = (short)Math.Max(Height[k], blocks.Layer[id] + 1);
+        }
+    }
+
     /// <summary>Un bloc de la dernière assise a été descellé : elle redevient l'assise en cours.</summary>
     public void OnRemoved(int bx, int by, int layer, int course)
     {

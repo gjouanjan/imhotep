@@ -32,6 +32,8 @@ public sealed partial class Simulation
     public SledgeStore Sledges { get; }
     public Rng Rng { get; }
     public long Tick { get; internal set; }
+    /// <summary>Copie du chantier achevé, montrée telle que le monument est de nos jours (voir Today/Weathering.cs).</summary>
+    public bool Today { get; internal set; }
 
     /// <summary>Vitesse de jeu : 0 = pause, 1, 2, 3, 5 (§19.1).</summary>
     public int Speed { get; set; } = 1;

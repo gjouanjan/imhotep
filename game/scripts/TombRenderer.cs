@@ -20,6 +20,10 @@ public partial class TombRenderer : Node2D
     private const float GhostBase = 0.35f * DepthPx;
 
     private TombSimulation _sim = null!;
+    /// <summary>Ce que les siècles ont fait de cette tombe ; null sur le chantier.</summary>
+    private Simulation.Today.TombWear? _wear;
+    private readonly HashSet<int> _deck = new();
+    private Texture2D _gone = null!;
     private Texture2D _rock = null!, _floor = null!, _sand = null!, _gravel = null!, _earth = null!;
     private float[] _corner = Array.Empty<float>(); // profondeur de chaque coin de case
     private Room[] _rooms = Array.Empty<Room>();
@@ -55,6 +59,7 @@ public partial class TombRenderer : Node2D
     public void Init(TombSimulation sim, Node2D entities)
     {
         _sim = sim;
+        if (sim.Today && !sim.IsTemple) { _wear = TodayWorld.Book.Of(sim.Config.Tomb.Id)?.Tomb ?? new(); _gone = TombArt.Gone(_wear.Lost); if (_wear.Open) Deck(); }
         TextureRepeat = TextureRepeatEnum.Enabled;
         var plan = sim.Plan;
         _rock = TombArt.Ground(3); _floor = TombArt.Ground(3, 0.42f); _sand = TombArt.Ground(0); _gravel = TombArt.Ground(4); _earth = TombArt.Ground(2);
@@ -116,6 +121,7 @@ public partial class TombRenderer : Node2D
             float d = PillarDepth(cell, room);
             p.Position = Iso.ToScreen(cell % plan.Width + 0.5f, cell / plan.Width + 0.5f) - new Vector2(0, d * WorkerRenderer.SortPerLayer);
             p.DrawLift = d * (DepthPx + WorkerRenderer.SortPerLayer);
+            if (_wear != null) p.TextureRepeat = TextureRepeatEnum.Enabled;
             _inside.AddChild(p);
             _rooms[room].Pillars.Add(p);
         }
@@ -187,7 +193,7 @@ public partial class TombRenderer : Node2D
     private void ShowStatues()
     {
         var plan = _sim.Plan;
-        static string State(CellStage s) => s >= CellStage.Painted ? "peint" : s >= CellStage.Dressed ? "taille" : "brut";
+        string State(CellStage s) => s >= CellStage.Painted && !_sim.Today ? "peint" : s >= CellStage.Dressed ? "taille" : "brut";
         foreach (var k in _kings)
         {
             var near = new[] { k.Cell + 1, k.Cell + plan.Width, k.Cell + 1 - plan.Width, k.Cell - 1 + plan.Width }.Select(c => plan.CellAt[c]).Where(c => c >= 0).Select(c => _sim.Stage[c]).ToList();
@@ -410,6 +416,14 @@ public partial class TombRenderer : Node2D
             var (s, flame, frames, lift, flip, k) = _lamps[i];
             float lit = Lit?.Invoke(_sim.Plan.Cells[k].Room) ?? 1;
             s.Visible = flame.Visible = Inside && _sim.Stage[k] != CellStage.Rock && lit > 0.05f;
+            if (_sim.Today)
+            {
+                // L'électricité : une lumière blanche qui ne vacille pas ; rien là où l'on ne va plus.
+                flame.Visible = false;
+                s.Visible &= _wear is not { Open: false };
+                s.Modulate = new Color(0.95f, 1.22f, 2.5f, 0.8f);
+                continue;
+            }
             if (!s.Visible) continue;
             SpriteBank.Show(flame, frames[(int)(_time * 8f + i * 2) % frames.Length], flip, lift);
             s.Modulate = new Color(1, 1, 1, lit * strength * (0.86f + 0.14f * Mathf.Sin(_time * 7f + i * 2.1f) * Mathf.Sin(_time * 3.1f + i)));
@@ -469,7 +483,7 @@ public partial class TombRenderer : Node2D
         if (_sim.IsBuilt) { DrawHallRoom(node); return; }
         var plan = _sim.Plan;
         var def = _sim.Config.Tomb.Rooms[node.Index];
-        bool selected = node.Index == SelectedRoom, propped = _sim.Propped(node.Index);
+        bool selected = node.Index == SelectedRoom, propped = _wear is { } worn ? worn.Rubble > 0 && node.Index % 2 == 1 : _sim.Propped(node.Index);
         foreach (int k in plan.RoomCells[node.Index].OrderBy(k => plan.Cells[k].X + plan.Cells[k].Y))
         {
             var c = plan.Cells[k];
@@ -504,6 +518,7 @@ public partial class TombRenderer : Node2D
             if (!Open(c.X, c.Y + 1)) Lip(node, e, d);
             if (propped && !Open(c.X, c.Y - 1) && c.X % 2 == 0) Prop(node, (a + b) / 2 + new Vector2(0, 6), ha);
             if (propped && !Open(c.X - 1, c.Y) && c.Y % 2 == 0) Prop(node, (a + e) / 2 + new Vector2(0, 6), ha);
+            if (_deck.Contains(c.Cell)) Planks(node, c, a, b, d, e);
             if (_sim.Rubble[k] > 0)
             {
                 var pile = SpriteBank.Get($"stock_rubble_1x1_lvl{Math.Min(4, (int)_sim.Rubble[k])}");
@@ -574,11 +589,62 @@ public partial class TombRenderer : Node2D
         {
             if (from < GhostBase) Strip(from, GhostBase, GhostBase, 1f);
             Strip(Math.Max(from, GhostBase), hl, hr, 0.4f);
+            if (_wear != null) Worn(node, l, r, from, hl, hr, along + side * 7.3f + c.Room * 2.1f, light, 0.4f);
             node.DrawLine(l - new Vector2(0, hl), r - new Vector2(0, hr), new Color(RockEdge, 0.6f), 3);
             return;
         }
         Strip(Math.Min(from, Math.Min(hl, hr)), hl, hr, 1f);
+        if (_wear != null) Worn(node, l, r, Math.Min(from, Math.Min(hl, hr)), hl, hr, along + side * 7.3f + c.Room * 2.1f, light, 1);
         node.DrawLine(l - new Vector2(0, hl), r - new Vector2(0, hr), RockEdge, 4);
+    }
+
+    /// <summary>Ce que le temps a pris à une paroi : enduit tombé, couleurs pâlies, boue des crues au pied.</summary>
+    private void Worn(Node2D node, Vector2 l, Vector2 r, float low, float hl, float hr, float at, float light, float alpha)
+    {
+        const float span = 4; // mètres couverts par l'image
+        Vector2 Up(float y) => new(0, -y);
+        Vector2 Uv(float x, float z) => new(x / span, -z / DepthPx / span);
+        var tint = new Color(light, light, light, alpha);
+        node.DrawPolygon(new[] { l + Up(hl), r + Up(hr), r + Up(low), l + Up(low) }, new[] { tint, tint, tint, tint }, new[] { Uv(at, hl), Uv(at + 1, hr), Uv(at + 1, low), Uv(at, low) }, _gone);
+        float mud = Math.Min(0.9f * DepthPx, Math.Min(hl, hr));
+        if (low > 0 || mud < 4) return;
+        Color foot = new Color("a98a62", alpha * Math.Min(0.85f, 0.15f + _wear!.Lost)) * new Color(light, light, light), none = new(foot, 0);
+        node.DrawPolygon(new[] { l + Up(mud), r + Up(mud), r, l }, new[] { none, none, foot, foot });
+    }
+
+    /// <summary>Le plancher de bois des visiteurs, de l'entrée au bord de la chambre funéraire.</summary>
+    private void Deck()
+    {
+        var way = _sim.Procession.Where(c => _sim.Plan.CellAt[c] >= 0).ToList();
+        int stop = Math.Max(1, way.Count - 3);
+        for (int k = 0; k < stop; k++)
+        {
+            _deck.Add(way[k]);
+            if (k + 1 >= stop) break;
+            int a = way[k], b = way[k + 1], w = _sim.Plan.Width, corner = a / w * w + b % w;
+            if (corner != a && corner != b && _sim.Plan.CellAt[corner] >= 0) _deck.Add(corner);
+        }
+    }
+
+    public bool OnDeck(int cell) => _deck.Contains(cell);
+
+    private void Planks(Node2D node, RockCell c, Vector2 a, Vector2 b, Vector2 d, Vector2 e)
+    {
+        const float high = 0.13f * DepthPx;
+        Vector2 up = new(0, -high);
+        int w = _sim.Plan.Width;
+        Color wood = new("a77f52"), dark = new("5d4128"), line = new("7d5b38");
+        node.DrawColoredPolygon(new[] { a + up, b + up, d + up, e + up }, wood);
+        if (!_deck.Contains(c.Cell + 1)) node.DrawColoredPolygon(new[] { b + up, d + up, d, b }, dark.Darkened(0.2f));
+        if (!_deck.Contains(c.Cell + w)) node.DrawColoredPolygon(new[] { e + up, d + up, d, e }, dark);
+        // Les planches sont en travers de la marche.
+        bool alongX = _deck.Contains(c.Cell + 1) || _deck.Contains(c.Cell - 1) && !_deck.Contains(c.Cell + w);
+        for (int k = 0; k < 5; k++)
+        {
+            float t = k / 5f;
+            var (p, q) = alongX ? (a.Lerp(b, t), e.Lerp(d, t)) : (a.Lerp(e, t), b.Lerp(d, t));
+            node.DrawLine(p + up, q + up, c.Stepped ? dark : line, c.Stepped ? 4 : 2);
+        }
     }
 
     private static void Steps(Node2D node, Vector2 a, Vector2 b, Vector2 d, Vector2 e, Color floor)
@@ -658,6 +724,7 @@ public partial class TombRenderer : Node2D
                     (top, bottom, texture) = (t, b, Owner2._decorated.Sheet(stage == CellStage.Painted));
                 else texture = Owner2.WallTexture(stage, (x + y * 4 + variant) % TombArt.Variants, h);
                 DrawPolygon(new[] { p + up, q + up, q, p }, new[] { light, light, light, light }, new[] { top, new Vector2(bottom.X, top.Y), bottom, new Vector2(top.X, bottom.Y) }, texture);
+                if (Owner2._wear != null) Owner2.Worn(this, p, q, 0, h, h, x * 1.7f + y * 0.9f + variant * 0.8f, light.R, 1);
             }
             Face(left, front, l, s2, 0);
             Face(front, right, r, s1, 1);
@@ -682,7 +749,7 @@ public partial class TombRenderer : Node2D
                 int x = c % plan.Width, y = c / plan.Width;
                 Vector2 a = Owner2.Corner(x, y), b = Owner2.Corner(x + 1, y), d = Owner2.Corner(x + 1, y + 1), e = Owner2.Corner(x, y + 1);
                 if (!temple) Tile(this, Owner2._sand, x, y, a, b, d, e, Colors.White, Colors.White, Colors.White, Colors.White);
-                foreach (var (ground, cell, radius) in new[] { (Owner2._earth, plan.StoreCell, 3f), (Owner2._gravel, plan.DumpCell, 3.4f) })
+                if (!Owner2._sim.Today) foreach (var (ground, cell, radius) in new[] { (Owner2._earth, plan.StoreCell, 3f), (Owner2._gravel, plan.DumpCell, 3.4f) })
                 {
                     Color ca = Near(cell, x, y, radius), cb = Near(cell, x + 1, y, radius), cd = Near(cell, x + 1, y + 1, radius), ce = Near(cell, x, y + 1, radius);
                     if (ca.A + cb.A + cd.A + ce.A > 0) Tile(this, ground, x, y, a, b, d, e, ca, cb, cd, ce);

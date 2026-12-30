@@ -14,6 +14,8 @@ uniform float ligne_taille = 99.0;
 uniform float ligne_peinture = 99.0;
 uniform float ternie = 0.0;          // la poussière du chantier s'est posée sur la peinture fraîche
 
+uniform float vieux = 0.0;            // aujourd'hui : le grès patiné
+
 varying vec2 p;
 
 void vertex() { p = VERTEX; }
@@ -36,5 +38,6 @@ void fragment() {
 	else { z = hb; c = cb; }
 	if (z < terre - 0.08 || z > sommet || z < -1.0) discard;
 	c *= mix(0.72, 1.0, smoothstep(0.0, 1.1, z - terre)); // la terre renvoie moins de jour au pied du fût
+	c = mix(c, mix(vec3(dot(c, vec3(0.34, 0.46, 0.20))) * vec3(1.13, 0.95, 0.72), c, 0.3) * (0.95 + 0.07 * sin(p.x * 0.013 + p.y * 0.031)), vieux);
 	COLOR = vec4(c, 1.0);
 }

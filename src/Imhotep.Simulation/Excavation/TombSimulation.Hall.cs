@@ -77,7 +77,7 @@ public sealed partial class TombSimulation
             for (int k = 0; k < StonesLaid; k++) _built[_lots[k].Row]++;
             _builtFor = StonesLaid;
         }
-        return _built[row];
+        return Today && row < Ruined.Count ? Math.Min(_built[row], Ruined[row]) : _built[row];
     }
 
     // ------------------------------------------------------------------ la terre
