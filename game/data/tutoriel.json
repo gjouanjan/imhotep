@@ -37,14 +37,6 @@
   },
 
   "visites": {
-    "carte": [
-      { "id": "accueil", "titre": "Bienvenue en Égypte", "image": "role", "bouton": "Montre-moi",
-        "texte": "Je suis Imhotep, bâtisseur du roi Djéser. Ton rôle : **élever les monuments d'Égypte, l'un après l'autre**. Tu ne poses pas les pierres toi-même. Tu décides, les équipes exécutent." },
-      { "id": "fiche", "titre": "Le monument à bâtir", "cible": "fiche",
-        "texte": "Ce rouleau présente le site choisi sur la carte. La campagne commence ici, à **Saqqarah**, avec la pyramide à degrés. Chaque monument achevé ouvre les suivants et rend ses couleurs à sa région." },
-      { "id": "ouvrir", "titre": "À toi de jouer", "cible": "ouvrir", "bouton": "Compris",
-        "texte": "Clique sur ce bouton pour entrer sur le chantier. Tu pourras revenir à la carte quand tu veux : le chantier est enregistré." }
-    ],
     "vallee": [
       { "id": "accueil", "titre": "La Vallée des Rois", "image": "tombe",
         "texte": "Ici, on ne monte pas des pierres : **on creuse la roche**. Dix tombes royales se construisent, dans l'ordre des règnes." },
