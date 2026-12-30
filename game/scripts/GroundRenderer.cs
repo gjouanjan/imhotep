@@ -16,6 +16,8 @@ public partial class GroundRenderer : Node2D
     private enum Tile { Sand = 0, Ripple = 1, Site = 2, Bedrock = 3, Gravel = 4, Silt = 5, Field = 6, Mud = 7, Water = 8, Shallow = 9, Paving = 10, Rock = 11, Gallery = 12 }
 
     private Simulation.Simulation _sim = null!;
+    /// <summary>Vue « aujourd'hui » : la ville touche le désert, au lieu des champs.</summary>
+    public bool City { get; init; }
     private Surroundings? _around;
     private Crops _crops = null!;
     private ShaderMaterial _material = null!;
@@ -72,8 +74,8 @@ public partial class GroundRenderer : Node2D
         _material.SetShaderParameter("carte", _surface);
         _material.SetShaderParameter("ombres", _shadow);
         _material.SetShaderParameter("taille", new Vector2(g.Width, g.Height));
-        _material.SetShaderParameter("nil", new Vector2(sim.Site.NileX0, sim.Site.NileX0 + 10));
-        if (sim.Site.BasinTiles is { } basin) _material.SetShaderParameter("bassin", new Vector3(basin.X0, basin.Y0, basin.Y1 + 1));
+        _material.SetShaderParameter("nil", sim.Today ? new Vector2(1e6f, 1e6f) : new Vector2(sim.Site.NileX0, sim.Site.NileX0 + 10));
+        if (!sim.Today && sim.Site.BasinTiles is { } basin) _material.SetShaderParameter("bassin", new Vector3(basin.X0, basin.Y0, basin.Y1 + 1));
         Material = _material;
         Underground = false;
     }
@@ -86,9 +88,10 @@ public partial class GroundRenderer : Node2D
         _material.SetShaderParameter("zoom", zoom);
         // Les champs suivent le calendrier : inondés, verts, puis dorés. Le changement prend quelques secondes.
         var season = _sim.Supply?.Date.Season switch { Season.Akhet => new Vector2(1, 0), Season.Shemu or Season.Epagomenal => new Vector2(0, 1), _ => Vector2.Zero };
+        if (_sim.Today) season = Vector2.Zero; // l'eau du barrage arrive toute l'année
         _season = _season is { } from ? from.MoveToward(season, (float)delta * 0.25f) : season;
         _material.SetShaderParameter("saison", _season.Value);
-        _crops.Refresh((float)delta, _sim.Supply?.Date);
+        _crops.Refresh((float)delta, _sim.Today ? null : _sim.Supply?.Date);
         var need = view.Grow(64);
         if (!_rect.Encloses(need)) { _rect = need.Grow(400 / Math.Max(zoom, 0.1f)); QueueRedraw(); }
 
@@ -130,9 +133,9 @@ public partial class GroundRenderer : Node2D
             for (int x = 0; x < g.Width; x++)
             {
                 var t = g.Get(x, y, Grid.Surface);
-                var (tile, variant) = Ground(t, x, y);
+                var (tile, variant) = _sim.Today ? Modern(t, x, y) : Ground(t, x, y);
                 if (tile == Tile.Field && _around?.At(x, y)?.District.Kind != "palmeraie") _crops.Add(x, y);
-                int road = t == Terrain.Road ? 1 + RoadMask(x, y) : 0;
+                int road = t == Terrain.Road && !_sim.Today ? 1 + RoadMask(x, y) : 0;
                 img.SetPixel(x, y, Color.Color8((byte)tile, (byte)variant, (byte)road));
             }
         return img;
@@ -142,7 +145,7 @@ public partial class GroundRenderer : Node2D
     private void PaintWorks()
     {
         _groundVersion = _sim.GroundVersion;
-        for (int g = 0; g < _sim.GroundSpots.Count; g++)
+        for (int g = 0; g < _sim.GroundSpots.Count && !_sim.Today; g++)
         {
             var s = _sim.GroundSpots[g];
             if (s.Shaft) continue;
@@ -152,6 +155,28 @@ public partial class GroundRenderer : Node2D
                 : _sim.GroundBaskets[g] > 0 ? (Tile.Site, 1) : (Tile.Sand, h % 100 < 85 ? 0 : 1);
             _surfaceImage.SetPixel(s.TileX, s.TileY, Color.Color8((byte)tile, (byte)variant, 0));
         }
+    }
+
+    /// <summary>Le sol de nos jours : plus de camp, de quai ni de fleuve ; le désert, puis les champs ou les rues poussiéreuses de la ville.</summary>
+    private (Tile tile, int variant) Modern(Terrain t, int x, int y)
+    {
+        uint h = Hash(x, y);
+        int any = (int)(h % 4);
+        if (t == Terrain.Monument) return (Tile.Bedrock, 1 + any % 2);
+        var p = _sim.Plan;
+        int near = Math.Max(Math.Max(p.TileX0 - x, x - p.TileX0 - p.TileW + 1), Math.Max(p.TileY0 - y, y - p.TileY0 - p.TileD + 1));
+        if (near <= 1) return h % 3 == 0 ? (Tile.Gravel, any) : (Tile.Site, any & 2);
+        if (near <= 3 && h % 3 != 0) return (Tile.Site, h % 9 == 0 ? 1 : any & 2);
+        int valley = _sim.Site.NileX0 - (City ? 5 : 7) + (int)(Smooth(y / 6f, 4.2f) * 3);
+        if (x >= valley)
+        {
+            if (City) return h % 11 == 0 ? (Tile.Gravel, any) : (Tile.Site, h % 9 == 0 ? 1 : 0);
+            if (x == valley) return (Tile.Mud, any);
+            return Mathf.PosMod(y, 7) == 3 || Mathf.PosMod(x, 11) == 5 ? (Tile.Mud, 0) : (Tile.Field, (int)(Hash(x / 5 + 9, Mathf.FloorToInt((y - 3) / 7f)) % 4));
+        }
+        bool rim = x == 0 || y == 0 || y == _sim.Grid.Height - 1;
+        if (!rim && Smooth(x / 9f + 20, y / 6f) > 0.6f) return (Tile.Ripple, (int)(Smooth(x / 4f, y / 4f) * 3.99f));
+        return (Tile.Sand, rim ? 0 : (h % 100) switch { < 80 => 0, < 93 => 1, < 95 => 3, _ => 0 });
     }
 
     private (Tile tile, int variant) Ground(Terrain t, int x, int y)

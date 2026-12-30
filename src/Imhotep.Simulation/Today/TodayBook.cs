@@ -57,6 +57,8 @@ public sealed class TodayEntry
     [JsonPropertyName("changements")] public List<Change> Changes { get; set; } = new();
     /// <summary>Ce que l'image simplifie ou suppose.</summary>
     [JsonPropertyName("limite")] public string Limits { get; set; } = "";
+    /// <summary>Pyramides que l'on voit aujourd'hui à côté, et qui n'existaient pas encore à l'achèvement.</summary>
+    [JsonPropertyName("voisins")] public List<World.Surroundings.Neighbour> Neighbours { get; set; } = new();
     [JsonPropertyName("pyramide")] public Wear? Pyramid { get; set; }
     [JsonPropertyName("tombe")] public TombWear? Tomb { get; set; }
 }

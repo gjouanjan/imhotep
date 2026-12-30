@@ -36,6 +36,9 @@ public partial class BlockRenderer : Node
     private static readonly Color DressedGranite = new("d0a5a0");
     private Color[] _stoneTints = Array.Empty<Color>(); // par matériau : un calcaire local peut tirer sur le rouge
 
+    /// <summary>Teinte d'un gradin que le soleil et le sable ont bruni (vue « aujourd'hui »).</summary>
+    public Color Patina { get; init; } = Colors.White;
+
     public int SliceCount => _slices.Count;
     public int LastRebuiltSlices { get; private set; }
     /// <summary>Blocs et tronçons de rampe réellement dessinés (les blocs enfouis sont exclus).</summary>
@@ -231,7 +234,7 @@ public partial class BlockRenderer : Node
             int bx = _blocks.BX[id], by = _blocks.BY[id], layer = _blocks.Layer[id];
             bool finished = _blocks.State[id] == BlockState.Finished;
             if (_smooth) { AddSmooth(id, bx, by, layer, q, finished); continue; }
-            var tint = Colors.White.Darkened((1f - q) * 0.16f);
+            var tint = Patina.Darkened((1f - q) * 0.16f);
             if (by == _cutRow - 1) tint *= StageTint(_plan.Courses[_blocks.Course[id]].Stage, _plan.Stages.Count);
             // Le parement garde une taille grossière tant qu'il n'est pas dressé.
             var course = _plan.Courses[_blocks.Course[id]];

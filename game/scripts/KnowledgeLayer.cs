@@ -102,6 +102,8 @@ public partial class KnowledgeLayer : CanvasLayer
     public void HideHud() => _quiet = true;
     /// <summary>Un livre couvre l'écran : contexte du monument, récit ou panthéon.</summary>
     public bool Reading => _briefing != null || _story != null || _pantheon.Visible;
+    /// <summary>L'annonce d'une fiche nouvelle attend encore qu'on la lise ou qu'on l'écarte.</summary>
+    public bool Announcing => _toast != null;
     private bool _quiet;
 
     private void ShowBriefing(string monumentId)

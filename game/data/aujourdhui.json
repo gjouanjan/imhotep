@@ -11,7 +11,7 @@
       { "titre": "Le Nil s'est éloigné", "texte": "Le fleuve a changé de lit. Des champs, des palmiers et des villages occupent la vallée.", "certitude": "atteste", "source": "Lits anciens du Nil, forages et cartes de la région memphite" }
     ],
     "limite": "L'enceinte de Djéser et ses chapelles, en partie remontées par J.-P. Lauer, sont seulement évoquées.",
-    "pyramide": { "sommet_perdu_m": 1, "faces": 0.10, "aretes": 0.45 }
+    "pyramide": { "sommet_perdu_m": 1, "faces": 0.02, "aretes": 0.22 }
   },
   "rhomboidale": {
     "autrefois": "vers 2600 av. J.-C.",
@@ -22,7 +22,8 @@
       { "titre": "Rouverte en 2019", "texte": "Fermée aux visiteurs depuis 1965, elle a rouvert en juillet 2019.", "certitude": "atteste", "source": "Bent Pyramid, Wikipédia (en) ; Euronews, 13 juillet 2019" }
     ],
     "limite": "L'emplacement exact de chaque pierre manquante est simplifié.",
-    "pyramide": { "parement": [ { "de": 5, "a": 104, "bord": 5, "aretes": 1.7, "trous": 0.012 }, { "de": 0, "a": 6, "bord": 2, "aretes": 5, "trous": 0.30 } ], "sommet_perdu_m": 3, "faces": 0.05, "aretes": 0.25 }
+    "voisins": [ { "monument": "pyramide_rouge", "nom": "Pyramide rouge", "x": -8, "y": -62, "base_m": 220, "hauteur_m": 105 } ],
+    "pyramide": { "parement": [ { "de": 5, "a": 104, "bord": 5, "aretes": 0.55, "trous": 0.08 }, { "de": 0, "a": 6, "bord": 2, "aretes": 4, "trous": 0.38 } ], "sommet_perdu_m": 3, "faces": 0.05, "aretes": 0.25 }
   },
   "pyramide_rouge": {
     "autrefois": "vers 2590 av. J.-C.",
@@ -44,6 +45,10 @@
       { "titre": "La ville au pied du plateau", "texte": "Le Caire et Gizeh ont remplacé le port et les champs, jusqu'au bord du désert.", "certitude": "atteste", "source": "Cartes et photographies du plateau" }
     ],
     "limite": "Les immeubles, les routes et les parkings sont évoqués, pas relevés.",
+    "voisins": [
+      { "monument": "khephren", "nom": "Pyramide de Khéphren", "x": -34, "y": 36, "base_m": 215.3, "hauteur_m": 143.5 },
+      { "monument": "mykerinos", "nom": "Pyramide de Mykérinos", "x": -57.4, "y": 73.9, "base_m": 104.6, "hauteur_m": 65.5 }
+    ],
     "pyramide": { "parement": [ { "de": 0, "a": 3, "bord": 1, "aretes": 8, "trous": 0.90 } ], "sommet_perdu_m": 8.1, "faces": 0.10, "aretes": 0.45 }
   },
   "khephren": {
@@ -55,6 +60,7 @@
       { "titre": "Quand le reste est-il parti ?", "texte": "On ne connaît pas la date. Le parement était sans doute encore là en 1646.", "certitude": "discute", "source": "Pyramid of Khafre, Wikipédia (en)" }
     ],
     "limite": "Le bord de la coiffe est irrégulier comme le vrai, mais n'en suit pas chaque pierre.",
+    "voisins": [ { "monument": "mykerinos", "nom": "Pyramide de Mykérinos", "x": -24, "y": 38.5, "base_m": 104.6, "hauteur_m": 65.5 } ],
     "pyramide": { "parement": [ { "de": 101, "a": 137, "bord": 8, "aretes": 0, "trous": 0 }, { "de": 0, "a": 3, "bord": 1, "aretes": 5, "trous": 0.75 } ], "sommet_perdu_m": 7.1, "faces": 0.12, "aretes": 0.45 }
   },
   "mykerinos": {
