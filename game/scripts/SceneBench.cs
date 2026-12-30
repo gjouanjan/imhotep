@@ -37,7 +37,7 @@ public partial class SceneBench : Node
 
         const string map = CampaignSession.MapScene, valley = "res://scenes/ValleeDesRois.tscn", site = CampaignSession.SiteScene;
         _phases.Add(("Carte d'Égypte, vue de départ", map, () => { }, null));
-        _phases.Add(("Carte d'Égypte, tout le pays en couleur", map, () => { Map.ToggleColor(); Map.Camera.Overview(); }, null));
+        _phases.Add(("Carte d'Égypte, tout le pays", map, () => { Map.Camera.Overview(); }, null));
         _phases.Add(("Carte d'Égypte, zoom maximal en mouvement", map, () => Map.Camera.TargetZoom = 4, t => Map.Camera.Focus(Map.Camera.MapSize * (0.5f + 0.25f * Mathf.Sin(t)))));
         _phases.Add(("Vallée des Rois, vue de départ", valley, () => { }, null));
         _phases.Add(("Vallée des Rois, ensemble et plans souterrains", valley, () => Valley.BenchOverview(), null));

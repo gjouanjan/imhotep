@@ -124,6 +124,7 @@ public partial class PantheonScreen : Control
         reveal.TooltipText = "Affiche tout le savoir sans attendre. Ta progression reste enregistrée.";
         reveal.SizeFlagsVertical = SizeFlags.ShrinkCenter;
         reveal.Toggled += on => { _revealAll = on; Refresh(); };
+        reveal.Visible = _progress.Completed.Count < _kb.Catalogue.Count;
         row.AddChild(reveal);
         var close = KnowledgeTheme.Button("Fermer", size: 16);
         close.SizeFlagsVertical = SizeFlags.ShrinkCenter;

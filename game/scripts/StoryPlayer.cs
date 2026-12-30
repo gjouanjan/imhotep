@@ -27,7 +27,9 @@ public partial class StoryPlayer : CanvasLayer
     private bool _dragging, _seeking;
     private Vector2 _pressed;
 
-    private ColorRect _veil = null!;
+    private ColorRect _veil = null!, _lamp = null!;
+    private ShaderMaterial _lampLight = null!;
+    private float _night;
     private HudFrame _frame = null!;
     private Control _glints = null!, _track = null!, _face = null!;
     private Label _line = null!, _head = null!, _step = null!, _count = null!, _hint = null!;
@@ -39,6 +41,9 @@ public partial class StoryPlayer : CanvasLayer
     private StoryTableau _tableau = null!;
     private StoryNotebook? _notebook;
     private TextureRect _portrait = null!;
+    // Six visages : repos, bouche entrouverte, ouverte, arrondie, yeux clos, sourire.
+    private readonly AtlasTexture _faces = new() { Atlas = GD.Load<Texture2D>("res://assets/recit/djeser/visages.webp") };
+    private float _mouth, _shape;
 
     private StoryBook.Step Step => _book.Steps[_at];
     public string StepName => $"{Step.Chapter}.{Step.Index} « {Step.Title} »";
@@ -65,6 +70,10 @@ public partial class StoryPlayer : CanvasLayer
         AddChild(_voice);
         if (_main.Cutaway != null) _main.Cutaway.CameraFree = true;
 
+        _lampLight = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/lampe_visite.gdshader") };
+        _lamp = new ColorRect { Material = _lampLight, MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        _lamp.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        AddChild(_lamp);
         _tableau = new StoryTableau { Visible = false };
         _tableau.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_tableau);
@@ -82,6 +91,7 @@ public partial class StoryPlayer : CanvasLayer
         _paper = new StoryPaper { Book = _book };
         _frame.AddChild(_paper);
         _frame.Visible = !_bare;
+        MoveChild(_glints, -1);
         Begin(_at, _time, true);
     }
 
@@ -134,18 +144,17 @@ public partial class StoryPlayer : CanvasLayer
 
     private void BuildBottom()
     {
-        _box = new PanelContainer { AnchorLeft = 0.5f, AnchorRight = 0.5f, AnchorTop = 1, AnchorBottom = 1, GrowHorizontal = Control.GrowDirection.Both, GrowVertical = Control.GrowDirection.Begin, OffsetBottom = -96, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _box = new PanelContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
         _box.AddThemeStyleboxOverride("panel", Glass(0.74f, 16, 12));
         _frame.AddChild(_box);
         _line = KnowledgeTheme.Label("", 27, new Color("fff3d8"), KnowledgeTheme.BodyFont, true);
-        (_line.CustomMinimumSize, _line.HorizontalAlignment, _line.MouseFilter) = (new Vector2(900, 0), HorizontalAlignment.Center, Control.MouseFilterEnum.Ignore);
+        (_line.CustomMinimumSize, _line.HorizontalAlignment, _line.MouseFilter) = (new Vector2(1010, 0), HorizontalAlignment.Center, Control.MouseFilterEnum.Ignore);
         _box.AddChild(_line);
 
         // Imhotep, à gauche du sous-titre.
-        _face = new Control { AnchorTop = 1, AnchorBottom = 1, OffsetLeft = 26, OffsetTop = -300, OffsetRight = 236, OffsetBottom = -72, MouseFilter = Control.MouseFilterEnum.Ignore, ClipContents = true };
+        _face = new Control { AnchorTop = 1, AnchorBottom = 1, OffsetLeft = 10, OffsetTop = -322, OffsetRight = 260, OffsetBottom = -72, MouseFilter = Control.MouseFilterEnum.Ignore, ClipContents = true };
         _frame.AddChild(_face);
-        _portrait = new TextureRect { Texture = GD.Load<Texture2D>("res://assets/tutoriel/imhotep.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = Control.MouseFilterEnum.Ignore,
-            TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps };
+        _portrait = new TextureRect { Texture = _faces, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps };
         _portrait.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         _face.AddChild(_portrait);
         _frame.MoveChild(_face, _box.GetIndex());
@@ -233,6 +242,13 @@ public partial class StoryPlayer : CanvasLayer
             float room = Span(last).To - from + 6;
             string name = _book.Chapters[c].Title;
             int size = 16;
+            if (c == _book.Chapters.Count - 1)
+            {
+                // Le dernier chapitre est court : son nom s'appuie sur le bord droit.
+                float wide = font.GetStringSize(name, HorizontalAlignment.Left, -1, 15).X;
+                _track.DrawString(font, new Vector2(_track.Size.X - wide, 18), name, HorizontalAlignment.Left, -1, 15, c == Step.Chapter ? WoodStyle.Title : WoodStyle.Soft);
+                continue;
+            }
             while (size > 12 && font.GetStringSize(name, HorizontalAlignment.Left, -1, size).X > room) size--;
             if (font.GetStringSize(name, HorizontalAlignment.Left, -1, size).X <= room + 4)
                 _track.DrawString(font, new Vector2(from + 1, 18), name, HorizontalAlignment.Left, -1, size, c == Step.Chapter ? WoodStyle.Title : WoodStyle.Soft);
@@ -306,7 +322,10 @@ public partial class StoryPlayer : CanvasLayer
             // L'attelage que l'on suivra : celui qui sera chargé et bien visible au milieu de l'étape.
             float when = Step.Start + Step.Seconds * 0.5f;
             _main.Sim.Tell(Step.At(Step.Seconds * 0.5f), Step.Players, when);
-            _leader = _main.Sim.StoryLeader(when, 0.16f);
+            // Au milieu de l'étape, il attaque la rampe.
+            for (float along = 0.06f; along < 0.5f && _leader < 0; along += 0.01f)
+                if (_main.Sim.StoryLeader(when, along) is var s and >= 0 && _main.Sim.Site.RampSlope(_main.Sim.Sledges.X[s], _main.Sim.Sledges.Y[s]) != null) _leader = s;
+            if (_leader < 0) _leader = _main.Sim.StoryLeader(when, 0.16f);
             _main.Sim.Tell(Step.At(at), Step.Players, clock);
         }
         var want = ViewAt(at);
@@ -333,6 +352,14 @@ public partial class StoryPlayer : CanvasLayer
         if (sameStep) return;
         _record.Step = _at;
         if (!_bare) StorySession.Save();
+    }
+
+    /// <summary>Montre un instant précis, tout fondu terminé (images de contrôle).</summary>
+    internal void Show(int step, float part)
+    {
+        Begin(step, part * _book.Steps[step].Seconds, false);
+        (_blend, _dark, _hold, _night) = (1, 0, 1, Step.Lamp > 0 ? 1 - Step.Lamp * 0.45f : 0);
+        _main.Cutaway?.Go(ViewAt(_time), true);
     }
 
     private bool NextTo(StoryBook.Step before) => Math.Abs(_book.IndexOf(before.Chapter, before.Index) - _at) <= 1;
@@ -449,6 +476,15 @@ public partial class StoryPlayer : CanvasLayer
             Place(pos, zoom);
         }
 
+        _night = Mathf.MoveToward(_night, Step.Lamp > 0 && !_free ? 1 - Step.Lamp * 0.45f : 0, dt);
+        _lamp.Visible = _night > 0;
+        if (_lamp.Visible)
+        {
+            _lampLight.SetShaderParameter("ecran", _main.GetViewportRect().Size);
+            _lampLight.SetShaderParameter("force", _night);
+            _lampLight.SetShaderParameter("rayon", 0.30f + 0.42f * Step.Lamp);
+            _lampLight.SetShaderParameter("temps", (float)_clock);
+        }
         _dark = Mathf.MoveToward(_dark, 0, dt / 0.7f);
         _veil.Color = new Color(0.04f, 0.02f, 0.01f, _dark);
         _tableau.Tell(Part, _time, dt, _dark);
@@ -464,7 +500,9 @@ public partial class StoryPlayer : CanvasLayer
         float voice = (float)(_voice.Stream?.GetLength() ?? 0);
         bool talks = k >= 0 && _time < voice + VoiceDelay + 0.8f;
         _box.Visible = GameSettings.Subtitles && talks;
-        if (k != _said) { _said = k; _line.Text = k >= 0 ? Step.Lines[k].Text : ""; _box.ResetSize(); }
+        if (k != _said) { _said = k; _line.Text = k >= 0 ? Step.Lines[k].Text : ""; }
+        _box.Size = Vector2.Zero; // se resserre sur son texte
+        _box.Position = new Vector2((_frame.Size.X - _box.Size.X) / 2, _frame.Size.Y - 92 - _box.Size.Y);
         // La plaque du titre s'efface après quelques secondes.
         float seen = _ended ? 0 : Mathf.Clamp((Step.Index == 0 ? 4.2f : 3f) - _time, 0, 1) * Mathf.Clamp(_time * 3, 0, 1);
         _title.Modulate = new Color(1, 1, 1, seen);
@@ -474,9 +512,31 @@ public partial class StoryPlayer : CanvasLayer
         // Il hoche doucement la tête en parlant, et se retire quand il se tait.
         float up = talks ? 1 : 0.0f;
         _hold = Mathf.MoveToward(_hold, up, 0.04f);
-        _portrait.Position = new Vector2(0, (1 - _hold) * 240 + (talks && _playing ? Mathf.Sin((float)_clock * 5.2f) * 1.6f : 0));
+        _portrait.Position = new Vector2(0, (1 - _hold) * 250);
+        Speak(talks);
         _hint.Text = _free ? "" : Pending().Any() && _time > 3 ? "Quelque chose brille : cliquez dessus" : "";
         _hint.Modulate = new Color(1, 1, 1, _record.Finds.Count < 3 ? 0.65f + 0.35f * Mathf.Sin((float)_clock * 3) : 0);
+    }
+
+    /// <summary>La bouche suit le volume de la voix ; les yeux clignent ; entre deux phrases, il se tait ou sourit.</summary>
+    private void Speak(bool talks)
+    {
+        float loud = 0;
+        if (_voice.Playing && !_voice.StreamPaused)
+        {
+            float db = AudioServer.GetBusPeakVolumeLeftDb(AudioServer.GetBusIndex(Sounds.VoiceBus), 0) - AudioServer.GetBusVolumeDb(AudioServer.GetBusIndex(Sounds.VoiceBus));
+            loud = Mathf.Clamp((db + 34) / 26, 0, 1);
+        }
+        _mouth = Mathf.Lerp(_mouth, loud, 0.45f);
+        if ((_shape -= (float)GetProcessDeltaTime()) <= 0)
+        {
+            // Une nouvelle forme au plus dix fois par seconde : au-delà, les lèvres tremblent.
+            _shape = 0.1f;
+            float blink = Mathf.PosMod((float)_clock, 4.3f);
+            int face = _mouth > 0.62f ? (int)(_clock * 3) % 4 == 0 ? 3 : 2 : _mouth > 0.22f ? 1 : blink < 0.16f ? 4 : !talks ? 5 : 0;
+            float wide = _faces.Atlas.GetWidth() / 3f, high = _faces.Atlas.GetHeight() / 2f;
+            _faces.Region = new Rect2(face % 3 * wide, face / 3 * high, wide, high);
+        }
     }
 
     private void Finish()
@@ -496,8 +556,8 @@ public partial class StoryPlayer : CanvasLayer
         Sounds.Speaking = false;
         string id = _book.Monument;
         StorySession.Leave();
-        HomeScreen.Focus = id;
-        CampaignSession.ReturnHome(GetTree(), "Retour à la frise du temps");
+        CampaignMap.Focus = id;
+        Loading.Open(GetTree(), CampaignSession.MapScene, "Retour à la frise du temps");
     }
 
     // ------------------------------------------------------------------ trouvailles

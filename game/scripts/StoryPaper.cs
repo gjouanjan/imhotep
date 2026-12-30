@@ -137,7 +137,7 @@ public partial class StoryPaper : Control
         Glyphs(0.4f, new Vector2(294, 188), "𓄡𓏏", 42, Ink);
         Say(0.5f, new Vector2(338, 276), "Netjérikhet", 26, Red);
         Say(0.55f, new Vector2(338, 298), "de son vivant", 18, Ink);
-        Glyphs(0.75f, new Vector2(284, 356), "𓂦𓊃𓂋", 50, Ink);
+        Glyphs(0.75f, new Vector2(262, 352), "𓂦𓊃𓂋", 36, Ink);
         Say(0.85f, new Vector2(338, 392), "Djéser", 26, Red);
         Say(0.9f, new Vector2(338, 414), "le nom donné plus tard", 18, Ink);
     }
@@ -199,12 +199,12 @@ public partial class StoryPaper : Control
         (string, string, string)[] all = { ("carnet/ciseau", "Ciseau de cuivre", "à raffûter sans cesse"), ("croquis/maillet", "Maillet de bois", "pour frapper le ciseau"), ("croquis/dolerite", "Boule de dolérite", "pour écraser le granit"), ("croquis/bloc", "Petit bloc", "une équipe le manie") };
         for (int k = 0; k < 4; k++)
         {
-            float x = k % 2 * 222 + 18, y = k / 2 * 186 + 62, t = 0.06f + k * 0.17f;
+            float x = k % 2 * 222 + 18, y = k / 2 * 176 + 56, t = 0.06f + k * 0.17f;
             Picture(t, $"res://assets/recit/djeser/{all[k].Item1}.webp", new Rect2(x + 30, y, 150, 112));
             Say(t + 0.05f, new Vector2(x + 106, y + 136), all[k].Item2, 22, Red);
             Say(t + 0.08f, new Vector2(x + 106, y + 157), all[k].Item3, 18, Ink);
         }
-        Say(0.78f, new Vector2(Wide / 2, 426), "Ni fer, ni poulie", 22, Ink);
+        Say(0.78f, new Vector2(Wide / 2, 424), "Ni fer, ni poulie", 22, Ink);
     }
 
     /// <summary>Une tranche de maçonnerie : lits de pierre à plat, ou penchés vers le cœur.</summary>
@@ -254,7 +254,7 @@ public partial class StoryPaper : Control
         if (!Pictures.TryGetValue(Map, out var map)) Pictures[Map] = map = GD.Load<Texture2D>(Map);
         var box = new Rect2(18, 60, Wide - 36, High - 78);
         var (saq, tur, asw) = StoryMap.Quarries;
-        var from = new Rect2(saq.X - 330, saq.Y - 150, 900, 900 * box.Size.Y / box.Size.X);
+        var from = new Rect2(saq.X - 600, saq.Y - 75, 1390, 1390 * box.Size.Y / box.Size.X);
         float zoom = box.Size.X / from.Size.X;
         from.Position = new Vector2(from.Position.X, Math.Min(from.Position.Y, 1800 - from.Size.Y));
         DrawTextureRectRegion(map, box, from);
@@ -276,7 +276,7 @@ public partial class StoryPaper : Control
         Dot(0.1f, saq, "Saqqarah", "calcaire ordinaire", HorizontalAlignment.Right);
         Dot(0.3f, tur, "Tourah", "calcaire fin, blanc", HorizontalAlignment.Left);
         Dot(0.5f, asw, "Assouan", "granit rose", HorizontalAlignment.Right);
-        Say(0.8f, On(asw.Lerp(saq, 0.5f)) + new Vector2(84, 40), "plus de 800 km", 20, Red);
+        Say(0.8f, On(asw.Lerp(saq, 0.5f)) + new Vector2(96, 0), "plus de 800 km", 20, Red);
     }
 
     private void Plans()

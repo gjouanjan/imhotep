@@ -17,7 +17,9 @@ public partial class StoryNotebook : CanvasLayer
     private readonly Dictionary<string, Button> _marks = new();
     private HudFrame _frame = null!;
 
-    public void Init(StoryBook book, StorySession.Record record, Action<int> go, Action close) => (_book, _record, _go, _close) = (book, record, go, close);
+    private string _back = "";
+
+    public void Init(StoryBook book, StorySession.Record record, Action<int> go, Action close, string back = "Reprendre la visite") => (_book, _record, _go, _close, _back) = (book, record, go, close, back);
 
     public override void _Ready()
     {
@@ -53,7 +55,7 @@ public partial class StoryNotebook : CanvasLayer
         _card = new VBoxContainer { Position = new Vector2(702, 40), Size = new Vector2(570, 640) };
         _card.AddThemeConstantOverride("separation", 8);
         book.AddChild(_card);
-        var close = KnowledgeTheme.Button("Reprendre la visite", true, 20);
+        var close = KnowledgeTheme.Button(_back, true, 20);
         (close.AnchorLeft, close.AnchorRight, close.AnchorTop, close.AnchorBottom, close.GrowHorizontal, close.GrowVertical, close.OffsetRight, close.OffsetBottom) = (1, 1, 1, 1, Control.GrowDirection.Begin, Control.GrowDirection.Begin, -48, -34);
         close.Pressed += _close;
         book.AddChild(close);

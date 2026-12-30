@@ -15,6 +15,9 @@ public partial class Enclosure : Node
     /// <summary>Rangée de l'entrée, près de l'angle sud-est.</summary>
     public const float Gate = 91.5f;
 
+    /// <summary>Le rendu 3D tire vers le gris : ramené au blanc chaud des pierres du jeu.</summary>
+    private static readonly Color Lime = new(1.10f, 0.99f, 0.81f);
+
     private sealed class Piece { public required Sprite2D Sprite; public required string Name; public required float Order; public int Stage = -1; public float Rise; }
 
     private static Dictionary<string, float[]>? _cuts;
@@ -53,7 +56,7 @@ public partial class Enclosure : Node
     private static Sprite2D Sprite(float x, float y)
     {
         // Trié sur le milieu du morceau ; un mur au sud ou à l'est passe devant ce qu'il entoure.
-        return new Sprite2D { Position = Iso.ToScreen(x, y), Centered = false, Scale = Vector2.One / 3f, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps };
+        return new Sprite2D { Position = Iso.ToScreen(x, y), Centered = false, Scale = Vector2.One / 3f, Modulate = Lime, TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps };
     }
 
     private static void Show(Sprite2D s, string name)
@@ -64,13 +67,18 @@ public partial class Enclosure : Node
     }
 
     /// <summary>Le sol des cours, plus clair, et l'ombre des murs.</summary>
-    private static Node2D Ground(float alpha)
+    private static Node2D Ground(float alpha, Grid? grid = null)
     {
-        var g = new Node2D { Name = "Cours", ZIndex = -9, Modulate = new Color(1, 1, 1, alpha) };
+        var g = new Node2D { Name = "Cours", ZIndex = 1, Modulate = new Color(1, 1, 1, alpha) };
         Vector2 P(float x, float y) => Iso.ToScreen(x, y);
         void Quad(float x0, float y0, float x1, float y1, Color c) => g.DrawColoredPolygon(new[] { P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1) }, c);
         g.Draw += () =>
         {
+            // Les pistes du chantier disparaissent sous le sable des cours.
+            if (grid != null)
+                for (int y = Box.Y0; y < Box.Y1; y++)
+                    for (int x = Box.X0; x < Box.X1; x++)
+                        if (grid.Get(x, y, Grid.Surface) == Terrain.Road) for (int k = 0; k < 3; k++) Quad(x - 0.3f + k * 0.1f, y - 0.3f + k * 0.1f, x + 1.3f - k * 0.1f, y + 1.3f - k * 0.1f, new Color("dcb87c", 0.7f));
             Quad(Box.X0, Box.Y0, Box.X1, Box.Y1, new Color("e6d0a2", 0.55f));
             Quad(Box.X0 + 9, Box.Y0 + 29, Box.X1 - 7, Box.Y1 - 6, new Color("efdcb4", 0.75f)); // grande cour du sud
             Quad(Box.X1 - 7, Box.Y0 + 21, Box.X1 - 2, Box.Y1 - 12, new Color("efdcb4", 0.6f)); // cour du heb-sed
@@ -83,11 +91,10 @@ public partial class Enclosure : Node
         return g;
     }
 
-    public void Init(Simulation.Simulation sim, Node2D entities, Node2D world)
+    public void Init(Node2D entities, Node2D ground, Grid grid)
     {
-        world.AddChild(this);
-        _courts = Ground(0);
-        world.AddChild(_courts);
+        _courts = Ground(0, grid);
+        ground.AddChild(_courts);
         foreach (var (name, x, y, order) in Layout())
         {
             var s = Sprite(x, y);
@@ -116,9 +123,9 @@ public partial class Enclosure : Node
     }
 
     /// <summary>De nos jours : murs arasés, sauf l'entrée, ses abords et la colonnade, relevés par Jean-Philippe Lauer.</summary>
-    public static void Ruins(Node2D entities, Node2D world, Action<float, float, float, float> take)
+    public static void Ruins(Node2D entities, Node2D ground, Action<float, float, float, float> take)
     {
-        world.AddChild(Ground(0.6f));
+        ground.AddChild(Ground(0.6f));
         foreach (var (name, x, y, _) in Layout())
         {
             if (name == "maison" && y < 55) continue;
@@ -128,7 +135,7 @@ public partial class Enclosure : Node
             var s = Sprite(x, y);
             string side = name[(name.IndexOf('_') + 1)..];
             Show(s, name == "maison" ? "maison2" : raised ? name + "3" : $"ruine_{side}");
-            s.Modulate = new Color("ead2ab");
+            s.Modulate = new Color(1.0f, 0.86f, 0.66f);
             entities.AddChild(s);
             take(x - 1, y - 1, 2, 2);
         }

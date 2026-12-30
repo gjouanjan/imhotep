@@ -13,8 +13,8 @@ public partial class StoryTableau : Control
     // Une ou plusieurs vues par tableau : point visé (de 0 à 1) et grossissement au début et à la fin.
     private static readonly Dictionary<string, View[]> All = new()
     {
-        ["colonnade"] = new[] { new View("colonnade", new(0.5f, 0.55f), 1.02f, new(0.42f, 0.50f), 1.55f) },
-        ["serdab"] = new[] { new View("serdab", new(0.5f, 0.5f), 1.0f, new(0.448f, 0.53f), 2.6f), new View("statue", new(0.5f, 0.5f), 1.05f, new(0.52f, 0.36f), 1.6f, 0.34f) },
+        ["colonnade"] = new[] { new View("p219", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.55f), 1.28f), new View("colonnade", new(0.5f, 0.55f), 1.02f, new(0.42f, 0.50f), 1.45f, 0.39f) },
+        ["serdab"] = new[] { new View("serdab", new(0.5f, 0.5f), 1.0f, new(0.448f, 0.53f), 2.4f), new View("p220", new(0.45f, 0.5f), 1.0f, new(0.6f, 0.45f), 1.4f, 0.32f), new View("statue", new(0.5f, 0.5f), 1.05f, new(0.52f, 0.36f), 1.6f, 0.62f) },
         ["graffiti"] = new[] { new View("graffiti", new(0.52f, 0.5f), 1.12f, new(0.46f, 0.5f), 1.02f) },
         ["fouille"] = new[] { new View("fouille_a", new(0.5f, 0.5f), 1.0f, new(0.46f, 0.5f), 1.1f), new View("fouille_b", new(0.46f, 0.5f), 1.1f, new(0.448f, 0.53f), 2.2f, 0.28f), new View("statue", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.42f), 1.25f, 0.64f) },
         ["socle"] = new[] { new View("socle", new(0.48f, 0.5f), 1.0f, new(0.56f, 0.6f), 1.5f) },
@@ -86,6 +86,12 @@ public partial class StoryTableau : Control
         {
             case "lauer" or "fouille": return Portrait().GetCenter();
             case "socle": var s = Frame(0); return s.Position + new Vector2(0.60f, 0.655f) * s.Size;
+            case "serdab":
+                // Les deux trous : sur le coffre fermé, puis sur la coupe ; de l'intérieur, on ne les voit plus.
+                int now = Current();
+                if (now == 2) return null;
+                var h = Frame(now);
+                return h.Position + (now == 0 ? new Vector2(0.448f, 0.53f) : new Vector2(0.355f, 0.487f)) * h.Size;
             default: var f = Frame(Current()); return f.Position + place * f.Size;
         }
     }
@@ -106,7 +112,7 @@ public partial class StoryTableau : Control
         switch (_name)
         {
             case "colonnade": Dust(new Color(1, 0.9f, 0.7f)); break;
-            case "serdab" when k == 1: Dust(new Color(1, 0.86f, 0.62f)); break;
+            case "serdab" when k == 2: Dust(new Color(1, 0.86f, 0.62f)); break;
             case "graffiti": Writing(); break;
             case "fouille": Sitter("firth", "Cecil Firth", 0.05f); break;
             case "lauer": Sitter("lauer", "Jean-Philippe Lauer", 0.02f); break;
@@ -147,7 +153,8 @@ public partial class StoryTableau : Control
             var at = f.Position + new Vector2(r == 2 ? 640 : 470, 330 + r * 128) * u;
             if (r == 2 && _part > 0.52f) for (int g = 0; g < 7; g++) DrawCircle(at + new Vector2(120, -22) * u, (190 - g * 24) * u, new Color(1, 0.82f, 0.42f, 0.045f * Ease((_part - 0.52f) / 0.08f)));
             DrawString(Hieroglyphs, at + Vector2.One * 1.5f * u, said, HorizontalAlignment.Left, -1, r == 2 ? (int)(size * 1.25f) : size, new Color(0.95f, 0.8f, 0.6f, 0.35f));
-            DrawString(Hieroglyphs, at, said, HorizontalAlignment.Left, -1, r == 2 ? (int)(size * 1.25f) : size, new Color(0.13f, 0.08f, 0.05f, 0.82f));
+            DrawStringOutline(Hieroglyphs, at, said, HorizontalAlignment.Left, -1, r == 2 ? (int)(size * 1.25f) : size, Math.Max(2, (int)(3 * u)), new Color(0.13f, 0.08f, 0.05f, 0.62f));
+            DrawString(Hieroglyphs, at, said, HorizontalAlignment.Left, -1, r == 2 ? (int)(size * 1.25f) : size, new Color(0.13f, 0.08f, 0.05f, 0.9f));
         }
         if (_part > 0.56f) Caption(f.Position + new Vector2(770, 700) * u, "« Djéser », écrit à l'encre", Ease((_part - 0.56f) / 0.06f));
     }

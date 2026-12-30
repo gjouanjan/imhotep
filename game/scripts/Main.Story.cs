@@ -25,7 +25,8 @@ public partial class Main
         Build(sim);
         Loading.At(0.8f);
         Wall = new Enclosure { Name = "Enceinte" };
-        Wall.Init(sim, _entities, this);
+        AddChild(Wall);
+        Wall.Init(_entities, _ground, sim.Grid);
 
         Camera = new IsoCamera { Name = "Camera", UserControl = false, Closest = 10, Farthest = 0.08f };
         AddChild(Camera);
@@ -51,7 +52,8 @@ public partial class Main
         Story.Init(this, StorySession.Book(id), StorySession.OpenAt >= 0 ? StorySession.OpenAt : StorySession.Of(id).Step, args);
         AddChild(Story);
         Loading.At(1);
-        if (args.TryGetValue("screenshot", out var shot)) CaptureStory(shot, GetFloat(args, "shot-delay", 3f));
+        if (args.TryGetValue("planche", out var folder)) CaptureTour(folder, args.GetValueOrDefault("etapes", ""));
+        else if (args.TryGetValue("screenshot", out var shot)) CaptureStory(shot, GetFloat(args, "shot-delay", 3f));
     }
 
     /// <summary>Une image du récit : chantier, caméra et rideau, tels que le veut cet instant.</summary>
@@ -107,6 +109,8 @@ public partial class Main
         var at = parts[0] switch
         {
             "monument" => new Vector2(cx, cy),
+            "puits" => new Vector2(Sim.PitCenter.X, Sim.PitCenter.Y),
+            "bateau" => new Vector2(site.BoatX, site.BoatY),
             "sommet" => new Vector2(cx, cy),
             "carriere" => new Vector2(18.6f, site.QuarrySlots[6].Y),
             "entrepot" => new Vector2(site.YardTiles.X1, site.EntryY + 5f),
@@ -133,9 +137,33 @@ public partial class Main
 
     internal static float ParseFloat(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
+    /// <summary>Images de contrôle : « --planche dossier --etapes 2.3@0.5,2.7@0.9 » ; sans liste, le milieu de chaque étape.</summary>
+    private async void CaptureTour(string folder, string steps)
+    {
+        var book = StorySession.Book(StorySession.Current!);
+        var list = steps.Length > 0 ? steps.Split(',') : book.Steps.Select(s => $"{s.Chapter}.{s.Index}@0.5").ToArray();
+        foreach (string at in list)
+        {
+            RenderingServer.RenderLoopEnabled = false;
+            var p = at.Split('@', '.');
+            float part = at.Contains('@') ? ParseFloat(at[(at.IndexOf('@') + 1)..]) : 0.5f;
+            Story!.Show(book.IndexOf(int.Parse(p[0]), int.Parse(p[1])), part);
+            for (int k = 0; k < 40; k++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            RenderingServer.RenderLoopEnabled = true;
+            for (int k = 0; k < 3; k++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            var image = GetViewport().GetTexture().GetImage();
+            image.SavePng($"{folder}/{p[0]}_{int.Parse(p[1]):00}_{part * 100:000}.png");
+            GD.Print($"{at} {Story.StepName} : {Sim.StoryStones.Built} pierres, {Workers.VisibleCount} personnages");
+        }
+        GetTree().Quit();
+    }
+
     private async void CaptureStory(string path, float delay)
     {
+        RenderingServer.RenderLoopEnabled = false; // rien à dessiner pendant l'attente
         await ToSignal(GetTree().CreateTimer(delay), SceneTreeTimer.SignalName.Timeout);
+        RenderingServer.RenderLoopEnabled = true;
+        for (int k = 0; k < 4; k++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         GetViewport().GetTexture().GetImage().SavePng(path);
         GD.Print($"Capture enregistrée : {path} ; récit, étape {Story!.StepName}, {Sim.StoryStones.Built} pierres sur {Sim.StoryStones.Total}, {Workers.VisibleCount} personnages");

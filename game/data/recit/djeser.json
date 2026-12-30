@@ -40,8 +40,8 @@
       },
       {
        "t": 1,
-       "lieu": "monument",
-       "zoom": 0.5
+       "lieu": "village:4,-2",
+       "zoom": 1.1
       }
      ],
      "croquis": [
@@ -373,12 +373,12 @@
      "plans": [
       {
        "t": 0,
-       "lieu": "monument",
+       "lieu": "puits",
        "zoom": 2.6
       },
       {
        "t": 0.28,
-       "lieu": "monument",
+       "lieu": "puits",
        "zoom": 4.2
       },
       {
@@ -534,22 +534,22 @@
       {
        "t": 0,
        "lieu": "salle:galerie_est",
-       "zoom": 1.5
+       "zoom": 2.4
       },
       {
        "t": 0.45,
        "lieu": "salle:couloir_steles",
-       "zoom": 1.7
+       "zoom": 2.7
       },
       {
        "t": 0.6,
        "lieu": "salle:chambre_bleue",
-       "zoom": 3.4
+       "zoom": 4.4
       },
       {
        "t": 1,
        "lieu": "salle:chambre_bleue",
-       "zoom": 4.2
+       "zoom": 5.4
       }
      ],
      "vue": "interieur",
@@ -777,12 +777,12 @@
        "zoom": 3.0
       },
       {
-       "t": 0.72,
+       "t": 0.64,
        "lieu": "attelage",
-       "zoom": 3.4
+       "zoom": 3.2
       },
       {
-       "t": 0.86,
+       "t": 0.8,
        "lieu": "rampe",
        "zoom": 1.1
       },
@@ -1089,12 +1089,12 @@
       {
        "t": 0,
        "lieu": "salle:descenderie",
-       "zoom": 2.2
+       "zoom": 3.0
       },
       {
        "t": 1,
        "lieu": "salle:puits:0,-3",
-       "zoom": 3.0
+       "zoom": 4.2
       }
      ],
      "vue": "interieur",
@@ -1118,12 +1118,12 @@
       {
        "t": 0,
        "lieu": "salle:puits",
-       "zoom": 3.6
+       "zoom": 5.0
       },
       {
        "t": 1,
        "lieu": "salle:puits",
-       "zoom": 2.2
+       "zoom": 2.8
       }
      ],
      "vue": "interieur",
@@ -1155,12 +1155,12 @@
       {
        "t": 0,
        "lieu": "salle:chambre_bleue",
-       "zoom": 3.0
+       "zoom": 4.4
       },
       {
        "t": 1,
        "lieu": "salle:chambre_bleue:1,-1",
-       "zoom": 4.6
+       "zoom": 6.6
       }
      ],
      "vue": "interieur",
@@ -1188,12 +1188,12 @@
       {
        "t": 0,
        "lieu": "salle:chambre_steles",
-       "zoom": 3.2
+       "zoom": 4.6
       },
       {
        "t": 1,
        "lieu": "salle:chambre_steles",
-       "zoom": 4.4
+       "zoom": 6.4
       }
      ],
      "vue": "interieur",
@@ -1221,12 +1221,12 @@
       {
        "t": 0,
        "lieu": "salle:galerie_vases:-2,0",
-       "zoom": 3.6
+       "zoom": 5.0
       },
       {
        "t": 1,
        "lieu": "salle:galerie_vases:2,0",
-       "zoom": 4.0
+       "zoom": 5.6
       }
      ],
      "vue": "interieur",
@@ -1339,17 +1339,17 @@
       {
        "t": 0,
        "lieu": "salle:puits",
-       "zoom": 2.4
+       "zoom": 3.4
       },
       {
        "t": 0.35,
        "lieu": "salle:galerie_est",
-       "zoom": 3.2
+       "zoom": 4.4
       },
       {
        "t": 1,
        "lieu": "salle:chambre_bleue",
-       "zoom": 4.2
+       "zoom": 6.0
       }
      ],
      "vue": "interieur",
@@ -1701,7 +1701,7 @@
    "texte": "Le courant pousse vers le nord, le vent souffle vers le sud : le Nil est une route à deux sens. Le batelier connaît les bancs de sable, qui changent chaque année. Sans lui, pas de pierre blanche ni de granit.",
    "voir": "Les papyrus du ouadi el-Jarf racontent les voyages de l'un d'eux, Merer, sous Khéops.",
    "image": "res://assets/recit/djeser/carnet/batelier.webp",
-   "lieu": "quai:2,-2"
+   "lieu": "bateau:0,0"
   },
   {
    "id": "djeser",

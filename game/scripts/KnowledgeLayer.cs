@@ -66,10 +66,12 @@ public partial class KnowledgeLayer : CanvasLayer
     {
         Layer = 50;
         _kb = KnowledgeBase.Load(f => Godot.FileAccess.GetFileAsString($"res://data/savoir/{f}"));
-        _demo = _args.ContainsKey("unlock");
+        // Hors d'un chantier, le savoir est ouvert en entier : on vient découvrir, rien n'est à débloquer.
+        bool browse = _main is KnowledgeBrowser && !_args.ContainsKey("unlock");
+        _demo = browse || _args.ContainsKey("unlock");
         _progress = _demo ? new PantheonProgress() : PantheonProgress.LoadFromFile(ProgressPath);
         if (_demo)
-            foreach (var id in _args["unlock"] == "all" ? _kb.Catalogue.Select(m => m.Id) : _args["unlock"].Split(',')) _progress.Complete(_kb, id);
+            foreach (var id in browse || _args["unlock"] == "all" ? _kb.Catalogue.Select(m => m.Id) : _args["unlock"].Split(',')) _progress.Complete(_kb, id);
 
         else
         {

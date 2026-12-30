@@ -45,7 +45,7 @@ public partial class TodayPyramid : TodayWorld
         _visitors = new Visitors { Name = "Visiteurs" };
         _entities.AddChild(_visitors);
         Neighbours(around);
-        if (_walled) Enclosure.Ruins(_entities, this, Take);
+        if (_walled) Enclosure.Ruins(_entities, _ground, Take);
         Terrace();
         Rubble();
         Roads(solids);
