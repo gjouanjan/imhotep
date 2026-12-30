@@ -38,6 +38,9 @@ public sealed class TombWalls
 
     public Texture2D Sheet(bool painted) => painted ? _painted : _drafted;
 
+    /// <summary>Toute une paroi dans l'image peinte, en points ; null si elle n'y est pas.</summary>
+    public Rect2? Area(string room, string side) => _places.TryGetValue(room, out var sides) && sides.TryGetValue(side, out var r) ? new Rect2(r[0], r[1], r[2], r[3]) : null;
+
     /// <summary>
     /// Où se trouve, dans l'image, le mètre n° « along » d'une paroi compté depuis la gauche de l'écran : rend le coin haut gauche et le coin
     /// bas droit, entre deux hauteurs en mètres au-dessus du sol. Null si la paroi n'est pas dans l'image.

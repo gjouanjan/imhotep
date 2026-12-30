@@ -34,6 +34,9 @@ public sealed class KnowledgeBase
     /// <summary>Articles sur les dieux, la tombe, le temple et la vie : toujours ouverts.</summary>
     public List<Article> Articles { get; private set; } = new();
     public Dictionary<string, MonumentSheet> Sheets { get; } = new();
+    /// <summary>Les dix tombes royales qui ont leur livre animé.</summary>
+    public static readonly string[] RoyalTombs = { "kv20", "kv34", "kv35", "wv22", "kv62", "kv57", "kv17", "kv7", "kv11", "kv9" };
+    public Dictionary<string, RoyalBook> Books { get; } = new();
 
     private Dictionary<string, CatalogueEntry> _entries = new();
     private Dictionary<string, Person> _people = new();
@@ -44,6 +47,7 @@ public sealed class KnowledgeBase
     public ArchiveImage? Image(string id) => _images.GetValueOrDefault(id);
     public Story? Story(string id) => Stories.Find(s => s.Id == id);
     public Article? Article(string id) => Articles.Find(a => a.Id == id);
+    public RoyalBook? Book(string id) => Books.GetValueOrDefault(id);
     public MonumentSheet? Sheet(string id) => Sheets.GetValueOrDefault(id);
 
     /// <summary>Monuments dont l'achèvement révèle ce personnage, dans l'ordre chronologique.</summary>
@@ -72,6 +76,8 @@ public sealed class KnowledgeBase
         };
         foreach (var m in kb.Catalogue.Where(m => m.HasSheet))
             kb.Sheets[m.Id] = Parse<MonumentSheet>(read, $"monuments/{m.Id}.json");
+
+        foreach (var id in RoyalTombs) kb.Books[id] = Parse<RoyalBook>(read, $"tombes/{id}.json");
 
         var errors = kb.Validate();
         if (errors.Count > 0) throw new KnowledgeException(errors);
@@ -163,6 +169,7 @@ public sealed class KnowledgeBase
             foreach (var k in a.Knowledge) Certain(k.Certainty, $"article « {a.Id} »");
             foreach (var id in a.Monuments.Where(id => !Catalogue.Any(m => m.Id == id))) e.Add($"article « {a.Id} » : monument « {id} » inconnu.");
         }
+        foreach (var (id, b) in Books) e.AddRange(b.Errors(id, images));
         foreach (var (id, s) in Sheets)
         {
             if (s.Id != id) e.Add($"fiche « {id} » : l'id interne est « {s.Id} ».");
