@@ -196,7 +196,7 @@ public partial class TombBook : Control
         _count = KnowledgeTheme.Label("", 15, KnowledgeTheme.InkSoft);
         box.AddChild(_count);
         _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = SizeFlags.ExpandFill };
-        _text = KnowledgeTheme.RichText(20);
+        _text = KnowledgeTheme.RichText(22);
         _text.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _scroll.AddChild(_text);
         box.AddChild(_scroll);
@@ -267,7 +267,7 @@ public partial class TombBook : Control
     {
         var s = _stage!.Steps[step];
         _title.Text = s.Title;
-        string where = s.Room.Length > 0 && _chapters[_chapter].Id == "visite" ? $"Salle {s.Room}" : s.Date;
+        string where = s.Room.Length > 0 && _chapters[_chapter].Id == "visite" ? $"Salle {s.Room}" : Capital(s.Date);
         _count.Text = $"{_chapters[_chapter].Name}, {step + 1} sur {_stage.Steps.Count}";
         _text.Text = (where.Length > 0 ? $"[color=#{KnowledgeTheme.GoldDark.ToHtml(false)}][b]{KnowledgeTheme.Esc(where)}[/b][/color]\n" : "") + KnowledgeTheme.Esc(s.Text);
         _scroll.ScrollVertical = 0;
@@ -276,6 +276,8 @@ public partial class TombBook : Control
         _credit.Text = s.Image.StartsWith("archive:") && _kb.Image(s.Image[8..]) is { } i ? $"{i.Title}. {i.Author}, {i.Date}. {i.Licence}." : _stage.Note;
         Buttons();
     }
+
+    public static string Capital(string s) => s.Length == 0 ? s : char.ToUpper(s[0]) + s[1..];
 
     private void Buttons()
     {

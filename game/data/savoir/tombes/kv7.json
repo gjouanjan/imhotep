@@ -1,0 +1,245 @@
+{
+ "id": "kv7",
+ "roi": "ramses_ii",
+ "accroche": "Le plus long règne, dans la tombe la plus malmenée par l'eau",
+ "regne": [
+  {
+   "date": "1279 av. J.-C.",
+   "titre": "Le jeune Ramsès",
+   "texte": "Fils de Séthi Ier, associé très tôt aux affaires, il devient roi vers vingt-cinq ans. Il commence tout de suite sa tombe, son temple de millions d'années et une nouvelle capitale, Pi-Ramsès.",
+   "image": "ramses_casque_bleu_socle"
+  },
+  {
+   "date": "1274 av. J.-C., an 5",
+   "titre": "Qadesh",
+   "texte": "En Syrie, de faux déserteurs le trompent : l'armée hittite l'attend derrière la ville. Encerclé, il charge et tient jusqu'à l'arrivée des renforts. Personne ne gagne vraiment, mais il le racontera partout comme une victoire.",
+   "image": "paroi_char_bataille"
+  },
+  {
+   "date": "an 21",
+   "titre": "Le premier grand traité",
+   "texte": "Avec le roi hittite Hattousili III, il signe la paix. Nous avons les deux versions du texte, l'égyptienne et l'autre, en cunéiforme. Une copie est exposée aux Nations unies.",
+   "image": "papyrus_deroule"
+  },
+  {
+   "date": "an 24 environ",
+   "titre": "Abou Simbel et Néfertari",
+   "texte": "En Nubie, il fait tailler deux temples dans la falaise, l'un pour lui, l'autre pour sa grande épouse Néfertari. C'est vers ce moment qu'on perd la trace de la reine.",
+   "image": "archive:abou_simbel_frith"
+  },
+  {
+   "date": "à partir de l'an 30",
+   "titre": "Treize jubilés",
+   "texte": "Il fête son premier jubilé à trente ans de règne, puis recommence tous les trois ans environ. Il a eu une centaine d'enfants et en a enterré beaucoup.",
+   "image": "roi_manteau_sed"
+  },
+  {
+   "date": "1213 av. J.-C., an 67",
+   "titre": "Quatre-vingt-dix ans",
+   "texte": "Il meurt après soixante-six ans de règne. La plupart des Égyptiens n'ont jamais connu d'autre roi. Son treizième fils, Mérenptah, lui succède, déjà âgé.",
+   "image": "cercueil_dore"
+  }
+ ],
+ "visite": [
+  {
+   "titre": "Un premier couloir couvert de reliefs",
+   "texte": "La Litanie de Rê s'y déroulait. L'eau a arraché une grande partie du décor : on ne voit plus que des îlots de couleur.",
+   "salle": "B",
+   "image": "paroi:B/g"
+  },
+  {
+   "titre": "Le puits",
+   "texte": "Il devait boire l'eau des orages. Il était déjà plein après les premières crues.",
+   "salle": "E",
+   "image": "paroi:E/g"
+  },
+  {
+   "titre": "La salle à quatre piliers",
+   "texte": "Comme chez son père, le Livre des Portes et le roi devant Osiris. Le sol est resté sous des mètres de débris jusqu'à la fin du XXe siècle.",
+   "salle": "F",
+   "image": "paroi:F/g"
+  },
+  {
+   "titre": "Vers la chambre",
+   "texte": "Les textes du rituel de l'Ouverture de la bouche accompagnaient le corps du roi.",
+   "salle": "H",
+   "image": "paroi:H/g"
+  },
+  {
+   "titre": "Le virage",
+   "texte": "Ici, la tombe tourne à angle droit, comme les plus anciennes. On cherchait peut-être à éviter une veine de schiste qui gonfle quand elle est mouillée.",
+   "salle": "I",
+   "image": "paroi:I/g"
+  },
+  {
+   "titre": "Une chambre immense",
+   "texte": "Cent quatre-vingt-un mètres carrés, huit piliers, un sol creusé au milieu. Le plafond s'est effondré par endroits. Du sarcophage d'albâtre, on n'a retrouvé que des éclats.",
+   "salle": "J",
+   "image": "paroi:J/g"
+  },
+  {
+   "titre": "Les pièces du fond",
+   "texte": "Toute une suite de salles, avec des banquettes et des niches. On y rangeait le mobilier du roi le plus riche de son temps. Tout a disparu.",
+   "salle": "Jd",
+   "image": "coffre_bijoux"
+  }
+ ],
+ "scene": {
+  "genre": "crues",
+  "titre": "Dix crues au moins",
+  "etapes": [
+   {
+    "date": "1213 av. J.-C.",
+    "titre": "Une tombe trop bien placée",
+    "texte": "KV7 est au pied d'une pente, là où les orages rassemblent l'eau. Au moment de l'enterrement, elle est propre et sèche.",
+    "effet": "propre",
+    "image": "sarcophage_calcaire"
+   },
+   {
+    "date": "Antiquité",
+    "titre": "Le premier orage",
+    "texte": "Il ne pleut presque jamais à Thèbes. Mais quand un orage éclate, l'eau dévale la montagne et ramasse tout. La boue entre par la porte mal bouchée.",
+    "effet": "crue:1"
+   },
+   {
+    "date": "au fil des siècles",
+    "titre": "Couche après couche",
+    "texte": "Chaque crue laisse de la boue, du sable et des cailloux qui durcissent en séchant. La couche suivante se pose dessus.",
+    "effet": "crue:3"
+   },
+   {
+    "date": "au fil des siècles",
+    "titre": "Presque au plafond",
+    "texte": "Les géologues ont compté au moins dix crues. La roche, un schiste argileux, boit l'eau, gonfle et fait éclater les piliers et les peintures.",
+    "effet": "crue:6"
+   },
+   {
+    "date": "1829 à 1845",
+    "titre": "Les premiers explorateurs",
+    "texte": "Champollion rampe sur les débris en 1829, puis Lepsius. Ils lisent les murs à plat ventre, entre la boue et le plafond.",
+    "effet": "fouille:0.35",
+    "image": "archive:kv7_lepsius"
+   },
+   {
+    "date": "1913 à 1921",
+    "titre": "Burton puis Carter",
+    "texte": "Harry Burton dégage le début de la tombe en 1913 et 1914, Carter reprend un peu plus tard, puis renonce : trop de travail pour trop peu d'objets.",
+    "effet": "fouille:0.55",
+    "image": "panier_gravats"
+   },
+   {
+    "date": "depuis 1991",
+    "titre": "La fouille de Christian Leblanc",
+    "texte": "Depuis 1991, une équipe franco-égyptienne vide la tombe, au ciseau, comme on fouille une roche. Il lui a fallu plus de dix ans pour atteindre toutes les salles.",
+    "effet": "fouille:0.97",
+    "image": "echelle"
+   }
+  ]
+ },
+ "voyage": [
+  {
+   "date": "1213 av. J.-C.",
+   "titre": "L'enterrement",
+   "texte": "Mérenptah conduit son père à la tombe. Soixante-dix jours ont passé depuis la mort du roi.",
+   "lieu": "kv7",
+   "image": "barque_funeraire_nil"
+  },
+  {
+   "date": "an 29 de Ramsès III",
+   "titre": "Des voleurs surpris",
+   "texte": "Pendant les troubles de la grève des ouvriers, des hommes essaient déjà d'arracher des pierres de la tombe. Un papyrus de Turin garde leur accusation.",
+   "lieu": "kv7",
+   "image": "breche_mur"
+  },
+  {
+   "date": "XXIe dynastie",
+   "titre": "Chez son père",
+   "texte": "Les prêtres emmènent Ramsès II dans la tombe de Séthi Ier. Ils notent chaque étape à l'encre sur le cercueil.",
+   "lieu": "kv17",
+   "image": "scribe_accroupi"
+  },
+  {
+   "date": "vers 970 av. J.-C.",
+   "titre": "Dans la falaise",
+   "texte": "Le voyage continue jusqu'à la cachette de Deir el-Bahari, avec une cinquantaine d'autres momies.",
+   "lieu": "cachette",
+   "image": "descente_cercueil"
+  },
+  {
+   "date": "1881",
+   "titre": "Retrouvé",
+   "texte": "Une famille de Gournah, les Abd el-Rassoul, connaissait la cachette depuis dix ans et vendait des objets un par un. En juillet 1881, Émile Brugsch y descend et reconnaît les noms.",
+   "lieu": "caire",
+   "image": "descente_corde"
+  },
+  {
+   "date": "septembre 1976",
+   "titre": "Un malade à Paris",
+   "texte": "Des champignons attaquent la momie. Elle est soignée à Paris et reçue avec les honneurs dus à un chef d'État. Le fameux passeport au nom de Ramsès, lui, est une légende.",
+   "lieu": "paris",
+   "image": "cercueil_peint_debout"
+  },
+  {
+   "date": "3 avril 2021",
+   "titre": "La parade d'or",
+   "texte": "Vingt-deux rois et reines traversent Le Caire sur des chars dorés, jusqu'au musée national de la Civilisation égyptienne.",
+   "lieu": "caire",
+   "image": "char_dore"
+  }
+ ],
+ "galerie": [
+  {
+   "date": "1849",
+   "titre": "Le plan de Lepsius",
+   "texte": "L'expédition n'a pu mesurer que ce que les gravats laissaient libre. Compare avec le plan de la visite.",
+   "image": "archive:kv7_lepsius"
+  },
+  {
+   "date": "1857",
+   "titre": "Abou Simbel dans le sable",
+   "texte": "Un des quatre colosses de Ramsès II, avant qu'on ne le dégage.",
+   "image": "archive:abou_simbel_frith"
+  },
+  {
+   "date": "1816",
+   "titre": "Le « jeune Memnon »",
+   "texte": "Belzoni fait tirer jusqu'au Nil un buste de Ramsès II pris au Ramesséum, son temple funéraire. Il est au British Museum.",
+   "image": "archive:ramesseum_belzoni"
+  },
+  {
+   "titre": "Ce que la boue a mangé",
+   "texte": "La chambre telle qu'elle pouvait être : dans la vraie tombe, il n'en reste que des fragments.",
+   "image": "paroi:J/g"
+  }
+ ],
+ "certitudes": [
+  {
+   "certitude": "atteste",
+   "texte": "Au moins dix crues ont été comptées dans les couches de débris."
+  },
+  {
+   "certitude": "atteste",
+   "texte": "Le traité avec les Hittites est conservé en égyptien, à Karnak et au Ramesséum, et en cunéiforme."
+  },
+  {
+   "certitude": "discute",
+   "texte": "Le nombre exact d'enfants du roi : selon les listes et les auteurs, entre quatre-vingt-huit et cent trois."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "Le passeport de Ramsès II est une histoire qu'on répète souvent. Aucun document ne la confirme."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "L'épaisseur de chaque couche de boue et les parts dégagées par chaque fouille sont des ordres de grandeur."
+  }
+ ],
+ "sources": [
+  "Wikipedia (en), « KV7 »",
+  "Wikipedia (en), « Ramesses II »",
+  "Wikipedia (en), « Royal Cache »"
+ ],
+ "decor": [
+  "cercueil_dore_couche"
+ ]
+}

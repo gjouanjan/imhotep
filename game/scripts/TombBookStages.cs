@@ -169,6 +169,14 @@ public abstract partial class BookStage : Control
         if (whole <= view.Size.X)
         {
             Rock(view);
+            // Paroi haute et courte : on la montre en grand, et le regard descend le long du mur.
+            float big = Math.Min(view.Size.X / src.Size.X, k * 1.9f);
+            if (big > k * 1.15f)
+            {
+                float seen = view.Size.Y / big, down = (src.Size.Y - seen) * Mathf.Clamp(along, 0, 1);
+                DrawTextureRectRegion(sheet ?? Walls!.Sheet(true), new Rect2(view.Position + new Vector2((view.Size.X - src.Size.X * big) / 2, 0), new Vector2(src.Size.X * big, view.Size.Y)), new Rect2(src.Position + new Vector2(0, down), new Vector2(src.Size.X, seen)), tint);
+                return 0;
+            }
             DrawTextureRectRegion(sheet ?? Walls!.Sheet(true), new Rect2(view.Position + new Vector2((view.Size.X - whole) / 2, 0), new Vector2(whole, view.Size.Y)), src, tint);
             return 0;
         }
@@ -266,7 +274,7 @@ public partial class ReignStage : BookStage
             var c = new Vector2(70 + (W - 140) * k / last, y0);
             DrawCircle(c, k == Index ? 8 : 5, k <= Index ? KnowledgeTheme.Gold : new Color("8d7a60"), true, -1, true);
         }
-        Say(Now.Date, new Vector2(70 + (W - 140) * Index / last, y0 + 32), 20, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
+        Say(TombBook.Capital(Now.Date), new Vector2(70 + (W - 140) * Index / last, y0 + 32), 20, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
     }
 }
 
@@ -380,8 +388,9 @@ public partial class VisitStage : BookStage
         var view = new Rect2(0, Floor, W, H - Floor);
         float along = During(2, Now.Seconds - 0.5f);
         string side = Now.Image.StartsWith("paroi:") ? Now.Image[6..] : "";
-        var wall = side.Length > 0 ? WallOf(Now.Image) : along < 0.5f ? Walls?.Area(Now.Room, "g") ?? Walls?.Area(Now.Room, "d") : Walls?.Area(Now.Room, "d") ?? Walls?.Area(Now.Room, "g");
-        bool two = side.Length == 0 && Walls?.Area(Now.Room, "g") != null && Walls?.Area(Now.Room, "d") != null;
+        bool shown = Now.Image.Length > 0 && side.Length == 0; // l'étape a son image : elle passe devant la paroi
+        var wall = side.Length > 0 ? WallOf(Now.Image) : shown ? null : along < 0.5f ? Walls?.Area(Now.Room, "g") ?? Walls?.Area(Now.Room, "d") : Walls?.Area(Now.Room, "d") ?? Walls?.Area(Now.Room, "g");
+        bool two = side.Length == 0 && !shown && Walls?.Area(Now.Room, "g") != null && Walls?.Area(Now.Room, "d") != null;
         float pan = two ? (along < 0.5f ? along * 2 : (along - 0.5f) * 2) : along;
         if (wall is { } w) Wall(w, view, pan);
         else
@@ -414,7 +423,7 @@ public partial class VisitStage : BookStage
         Lamp(lamp, 0.8f);
         var name = _plan.Tomb.Rooms[here];
         Say($"{name.Id}. {name.Name}", new Vector2(W / 2, 28), 21, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
-        Say($"{name.Length:0.#} m de long, {name.Width:0.#} m de large, {name.Height:0.#} m de haut{(name.Drop > 0 ? $", descend de {name.Drop:0.#} m" : "")}", new Vector2(W / 2, Floor - 14), 16, KnowledgeTheme.Papyrus, KnowledgeTheme.BodyFont);
+        Say($"{name.Length:0.#} m de long, {name.Width:0.#} m de large, {name.Height:0.#} m de haut{(name.Drop > 0 ? $", descend de {name.Drop:0.#} m" : "")}".Replace('.', ','), new Vector2(W / 2, Floor - 14), 16, KnowledgeTheme.Papyrus, KnowledgeTheme.BodyFont);
     }
 }
 
@@ -500,7 +509,7 @@ public partial class JourneyStage : BookStage
         if (Now.Date.Length > 0)
         {
             DrawRect(new Rect2(0, H - 44, W, 44), new Color("140d08", 0.6f));
-            Say(Now.Date, new Vector2(W / 2, H - 14), 22, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
+            Say(TombBook.Capital(Now.Date), new Vector2(W / 2, H - 14), 22, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
         }
     }
 }

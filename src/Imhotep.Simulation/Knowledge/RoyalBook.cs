@@ -18,8 +18,8 @@ public sealed class RoyalBook
         ["kv17"] = new("KV17", 741, 840), ["kv20"] = new("KV20", 578, 858), ["kv34"] = new("KV34", 704, 706), ["kv35"] = new("KV35", 869, 752), ["kv38"] = new("KV38", 778, 659),
         ["kv55"] = new("KV55", 799, 864), ["kv57"] = new("KV57", 828, 801), ["kv60"] = new("KV60", 597, 844), ["kv62"] = new("KV62", 818, 852), ["wv22"] = new("WV22", 1334, 825),
         ["cachette"] = new("Cachette royale (TT320)", 290, 862), ["deir_el_bahari"] = new("Deir el-Bahari", 300, 1004),
-        ["nil"] = new("Le Nil", 560, 1215), ["caire"] = new("Le Caire", 330, 330), ["alexandrie"] = new("Alexandrie", 270, 480), ["louxor"] = new("Louxor", 1010, 1215),
-        ["paris"] = new("Paris", 1560, 1000), ["londres"] = new("Londres", 1640, 1100), ["cambridge"] = new("Cambridge", 1500, 1200), ["boston"] = new("Boston", 1700, 1180), ["tokyo"] = new("Tokyo", 1640, 900),
+        ["nil"] = new("Le Nil", 560, 1160), ["caire"] = new("Le Caire", 330, 330), ["alexandrie"] = new("Alexandrie", 270, 480), ["louxor"] = new("Louxor", 1010, 1165),
+        ["paris"] = new("Paris", 1560, 940), ["londres"] = new("Londres", 1640, 1020), ["cambridge"] = new("Cambridge", 1500, 1130), ["boston"] = new("Boston", 1700, 1090), ["tokyo"] = new("Tokyo", 1640, 850),
     };
 
     public readonly record struct Place(string Name, float X, float Y);

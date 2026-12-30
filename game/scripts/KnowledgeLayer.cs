@@ -98,7 +98,7 @@ public partial class KnowledgeLayer : CanvasLayer
             var parts = view.Split(':');
             if (parts[0] == "contexte") ShowBriefing(parts.Length > 1 ? parts[1] : monument);
             else if (parts[0] == "recit") ShowStory(parts[1]);
-            else if (parts[0] == "livre") OpenBook(parts[1], start: string.Join(':', parts.Skip(2)));
+            else if (parts[0] == "livre") Callable.From(() => OpenBook(parts[1], start: string.Join(':', parts.Skip(2)))).CallDeferred(); // après « --advance »
             else { OpenPantheon(); _pantheon.CallDeferred(PantheonScreen.MethodName.Go, parts[0], parts.Length > 1 ? parts[1] : ""); }
         }
         else if (!automated && !_main.MonumentResumed) ShowBriefing(monument);

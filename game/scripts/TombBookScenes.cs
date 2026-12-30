@@ -93,7 +93,7 @@ public partial class DescentScene : BookStage
             DrawLine(p, p + new Vector2(random.Next(-14, 15), random.Next(4, 12)), new Color("6f654c", 0.7f), 1.5f);
         }
         Say("calcaire", new Vector2(W - 22, 200), 17, new Color("6b4c26"), KnowledgeTheme.ItalicFont, HorizontalAlignment.Right);
-        Say("marne, qui s'effrite", new Vector2(24, 520), 17, new Color("3a3424"), KnowledgeTheme.ItalicFont, HorizontalAlignment.Left);
+        Say("marne, qui s'effrite", new Vector2(420, 540), 17, new Color("3a3424"), KnowledgeTheme.ItalicFont, HorizontalAlignment.Left);
 
         float go = During(0.2f, 3.2f), lamp = Mathf.Lerp(_u0, _u, go);
         foreach (var p in _cut.Parts) DrawColoredPolygon(_cut.Void(p), new Color("23170e"));
@@ -135,9 +135,29 @@ public partial class DescentScene : BookStage
         float depth = Mathf.Lerp(part.Z0, part.Z1, Mathf.Clamp((lamp - part.U0) / (part.U1 - part.U0), 0, 1));
         var box = new Rect2(W - 262, 26, 238, 74);
         DrawRect(box, new Color("140d08", 0.72f));
-        Say($"{lamp:0} m parcourus", box.Position + new Vector2(119, 31), 21, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
-        Say($"{depth:0} m sous l'entrée", box.Position + new Vector2(119, 58), 19, KnowledgeTheme.Papyrus);
-        if (Picture(Now.Image) is { } tex) Put(tex, new Vector2(180, 420), new Vector2(230, 190), During(1.5f, 2.6f));
+        // Le plan du jeu suit l'axe ; les totaux affichés sont ceux des relevés, 210 et 97 mètres.
+        Say($"{lamp / _cut.Length * 210:0} m parcourus", box.Position + new Vector2(119, 31), 21, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
+        Say($"{depth / _cut.Depth * 97:0} m sous l'entrée", box.Position + new Vector2(119, 58), 19, KnowledgeTheme.Papyrus);
+        if (Now.Effect.Length > 0 && Now.Room == "J2") Chamber(During(2.6f, 3.6f));
+    }
+
+    /// <summary>La chambre vue de près, dans une loupe : à l'échelle de la coupe, elle tient dans un ongle.</summary>
+    private void Chamber(float show)
+    {
+        var view = new Rect2(24, 330, 330, 206);
+        var spot = _cut.Floor(_cut.Parts[^1].U0);
+        DrawLine(view.End - new Vector2(0, 120), spot, new Color(KnowledgeTheme.Gold, 0.6f * show), 2, true);
+        DrawRect(view.Grow(4), new Color(KnowledgeTheme.Gold, show));
+        DrawRect(view, new Color(new Color("5a452c"), show));
+        DrawRect(new Rect2(view.Position + new Vector2(0, 150), new Vector2(view.Size.X, 56)), new Color(new Color("8a7350"), show));
+        int slabs = Now.Effect == "dalles" ? (int)(15 * During(3.4f, 7)) : 15;
+        if (Walls?.Area("J2", "g") is { } wall)
+            for (int k = 0; k < slabs; k++)
+                DrawTextureRectRegion(Walls.Sheet(true), new Rect2(view.Position + new Vector2(9 + k * 21, 34), new Vector2(19, 118)), new Rect2(wall.Position + new Vector2(wall.Size.X * k / 15, 40), new Vector2(wall.Size.X / 15, wall.Size.Y - 60)), new Color(1, 1, 1, show));
+        for (int k = 0; k < 3; k++) DrawRect(new Rect2(view.Position + new Vector2(62 + k * 94, 6), new Vector2(18, 158)), new Color(new Color("a58a60"), show));
+        if (Seen("sarcophages") && Picture("sarcophage_paupiere") is { } stone)
+            for (int k = 0; k < 2; k++) Put(stone, view.Position + new Vector2(108 + k * 112, 160), new Vector2(84, 74), show);
+        Lamp(view.Position + new Vector2(300, 172), 1.1f);
     }
 }
 
@@ -154,11 +174,12 @@ public partial class NightHoursScene : BookStage
         var neck = foot - new Vector2(0, h * 0.82f);
         float step = pose == 1 ? Mathf.Sin(Clock * 3 + phase) * h * 0.12f : h * 0.09f;
         DrawCircle(neck - new Vector2(-h * 0.02f, h * 0.10f), h * 0.075f, c, true, -1, true);
-        DrawLine(neck, hip, c, 3, true);
-        DrawPolyline(new[] { foot + new Vector2(-step, 0), hip, foot + new Vector2(step, 0) }, c, 2.6f, true);
+        float w = Math.Max(2.6f, h * 0.055f);
+        DrawLine(neck, hip, c, w * 1.5f, true);
+        DrawPolyline(new[] { foot + new Vector2(-step, 0), hip, foot + new Vector2(step, 0) }, c, w, true);
         var hand = pose switch { 2 => new Vector2(h * 0.22f, -h * 0.16f + Mathf.Sin(Clock * 2 + phase) * 3), 3 => new Vector2(h * 0.26f, h * 0.12f), _ => new Vector2(h * 0.14f, h * 0.22f) };
-        DrawPolyline(new[] { neck + new Vector2(0, h * 0.05f), neck + hand * 0.6f + new Vector2(0, h * 0.05f), neck + hand }, c, 2.4f, true);
-        DrawPolyline(new[] { neck + new Vector2(0, h * 0.05f), neck + new Vector2(-h * 0.10f, h * 0.25f) }, c, 2.4f, true);
+        DrawPolyline(new[] { neck + new Vector2(0, h * 0.05f), neck + hand * 0.6f + new Vector2(0, h * 0.05f), neck + hand }, c, w * 0.85f, true);
+        DrawPolyline(new[] { neck + new Vector2(0, h * 0.05f), neck + new Vector2(-h * 0.10f, h * 0.25f) }, c, w * 0.85f, true);
     }
 
     private void Snake(Vector2 head, float length, float swell, Color c, float width = 4, float wave = 60)
@@ -182,8 +203,10 @@ public partial class NightHoursScene : BookStage
         DrawSetTransform(Vector2.Zero);
     }
 
-    private void Boat(Vector2 c, int hour)
+    private void Boat(Vector2 at, int hour)
     {
+        DrawSetTransform(at, 0, Vector2.One * 1.5f);
+        var c = Vector2.Zero;
         // À la quatrième et à la cinquième heure, la barque devient serpent pour glisser sur le sable.
         bool snake = hour is 4 or 5;
         var hull = new List<Vector2>();
@@ -197,6 +220,7 @@ public partial class NightHoursScene : BookStage
         Man(c + new Vector2(0, -8), 54, Line, 3);
         DrawCircle(c + new Vector2(1, -66), 7, Red, true, -1, true);
         foreach (float x in new[] { -96f, -72, -48, 48, 72, 96 }) Man(c + new Vector2(x, -8 - 10 * Mathf.Pow(x / 128, 4)), 46, Line, x == 96 ? 2 : 0, x);
+        DrawSetTransform(Vector2.Zero);
     }
 
     public override void _Draw()
@@ -218,7 +242,6 @@ public partial class NightHoursScene : BookStage
         }
         DrawLine(new Vector2(0, 62), new Vector2(W, 62), Line, 2);
         foreach (float y in new[] { 200f, 404 }) DrawLine(new Vector2(0, y), new Vector2(W, y), Line, 1.6f);
-        Say("registre du haut", new Vector2(12, 78), 13, new Color(Line, 0.5f), KnowledgeTheme.ItalicFont, HorizontalAlignment.Left);
 
         float river = 372;
         float x0 = Mathf.Lerp(-170, 440, slide), bob = 3 * Mathf.Sin(Clock * 1.6f);
@@ -258,6 +281,8 @@ public partial class NightHoursScene : BookStage
                 DrawSetTransform(new Vector2(440, 482), 0, new Vector2(1.9f, 0.62f));
                 DrawCircle(Vector2.Zero, 74, new Color("c9a15e"), true, -1, true); DrawArc(Vector2.Zero, 74, 0, Mathf.Tau, 60, Line, 3, true);
                 DrawSetTransform(Vector2.Zero);
+                Man(new Vector2(250, 190), 92, Line, 3); Man(new Vector2(630, 190), 92, Line, 2); Beetle(new Vector2(440, 160), 24);
+                foreach (int k in new[] { 0, 1, 2, 3, 4, 5 }) Man(new Vector2(k < 3 ? 60 + k * 58 : 528 + k * 58, 192), 84, Line, 1, k);
                 Snake(new Vector2(352, 500), 180, 6, Line, 5); Falcon(new Vector2(440, 500));
                 for (int k = 0; k < 46; k++) { float x = k * 19.5f, f = 8 + 7 * Mathf.Sin(Clock * 7 + k * 1.7f); DrawColoredPolygon(new Vector2[] { new(x, H), new(x + 9, H - 14 - f), new(x + 18, H) }, k % 2 == 0 ? Red : new Color("d9732e")); }
                 break;
@@ -277,7 +302,7 @@ public partial class NightHoursScene : BookStage
                 foreach (int k in Enumerable.Range(0, 4)) { var p = new Vector2(680 + k * 46, 352); DrawLine(p + new Vector2(6, -34), p + new Vector2(0, 14), Line, 3.5f, true); }
                 Man(new Vector2(590, 398), 74, Line, 2);
                 foreach (int k in Enumerable.Range(0, 10)) Man(new Vector2(90 + k * 78, 530), 84, Line, 1, k);
-                foreach (int k in Enumerable.Range(0, 4)) DrawRect(new Rect2(150 + k * 170, 130, 70, 56), Line, false, 3);
+                foreach (int k in Enumerable.Range(0, 4)) { DrawRect(new Rect2(150 + k * 170, 130, 70, 56), Line, false, 3); DrawCircle(new Vector2(185 + k * 170, 160), 10, Red, true, -1, true); Man(new Vector2(110 + k * 170, 190), 88, Line, 2, k); }
                 break;
             case 8:
                 foreach (int row in new[] { 0, 1 })
@@ -323,10 +348,10 @@ public partial class NightHoursScene : BookStage
                 DrawCircle(dawn, 26, Red, true, -1, true); Beetle(dawn + new Vector2(0, 46), 24);
                 break;
         }
-        if (hour > 0) Boat(new Vector2(hour == 12 ? Mathf.Lerp(-170, 380, slide) : hour == 7 ? Mathf.Lerp(-170, 330, slide) : x0, river + bob - 4), hour);
+        if (hour > 0) Boat(new Vector2(hour == 12 ? Mathf.Lerp(-170, 380, slide) : hour == 7 ? Mathf.Lerp(-170, 270, slide) : x0, river + bob - 4), hour);
         // La nuit s'épaissit jusqu'à la septième heure, puis le jour revient.
-        float dark = hour == 0 ? 0.1f : 0.30f * Mathf.Sin(Mathf.Pi * hour / 13f);
-        DrawRect(new Rect2(0, 63, W, H - 63), new Color("101a38", dark));
+        float dark = hour == 0 ? 0.1f : 0.20f * Mathf.Sin(Mathf.Pi * hour / 13f);
+        DrawRect(new Rect2(0, 63, W, H - 63), new Color("16306b", dark));
 
         void Sand() { for (int k = 0; k < 26; k++) DrawArc(new Vector2(k * 36, 404), 22, Mathf.Pi, Mathf.Tau, 12, new Color("b98d4e", 0.6f), 2, true); DrawRect(new Rect2(0, 380, W, 24), new Color("d7b577", 0.8f)); }
         void Osiris(Vector2 f, float t) { DrawColoredPolygon(new[] { f + new Vector2(-8, 0), f + new Vector2(8, 0), f + new Vector2(11, -t * 0.7f), f + new Vector2(-11, -t * 0.7f) }, new Color("f7efd9")); DrawPolyline(new[] { f + new Vector2(-8, 0), f + new Vector2(8, 0), f + new Vector2(11, -t * 0.7f), f + new Vector2(-11, -t * 0.7f), f + new Vector2(-8, 0) }, Line, 2, true); DrawCircle(f + new Vector2(0, -t * 0.79f), t * 0.08f, new Color("5b7f52"), true, -1, true); DrawColoredPolygon(new[] { f + new Vector2(-7, -t * 0.84f), f + new Vector2(7, -t * 0.84f), f + new Vector2(2, -t * 1.08f), f + new Vector2(-2, -t * 1.08f) }, new Color("f7efd9")); }
@@ -363,7 +388,7 @@ public partial class CacheScene : BookStage
         foreach (var (id, _, area) in zones)
         {
             var here = Steps.Take(Index + 1).Where(s => s.Effect == id).SelectMany(s => s.Names.Select(n => (Step: s, Name: n))).ToList();
-            int columns = id == "Jb" ? 5 : id == "Jc" ? 4 : 1, shown = 0;
+            int columns = id == "Jb" ? 5 : id == "Jc" ? 3 : 1, shown = 0;
             for (int k = 0; k < here.Count; k++)
             {
                 bool fresh = here[k].Step == Now;
@@ -371,16 +396,16 @@ public partial class CacheScene : BookStage
                 if (gone && id != "J") t = 1 - During(1 + k * 0.25f, 2 + k * 0.25f);
                 if (t <= 0) continue;
                 int row = k / columns, col = k % columns;
-                float cell = area.Size.X / columns, tall = id == "J" ? 120 : 82;
-                var c = area.Position + new Vector2(cell * (col + 0.5f), id == "J" ? 105 : 70 + row * 104) + (gone ? new Vector2(0, -160 * (1 - t)) : new Vector2(-300 * (1 - t), 0));
+                float cell = area.Size.X / columns, tall = id == "J" ? 120 : 76;
+                var c = area.Position + new Vector2(cell * (col + 0.5f), id == "J" ? 105 : 64 + row * 98) + (gone ? new Vector2(0, -160 * (1 - t)) : new Vector2(-300 * (1 - t), 0));
                 bool bare = id == "Jc" || here[k].Name.EndsWith('*');
                 if (fresh) Glow(c, 70, new Color("ffcf7a", 0.5f * t));
                 if (bare) Mummy(c, tall * 0.92f, t); else if (Picture(Coffins[(k + 1) % 2 == 0 ? 1 : 0]) is { } tex) Put(tex, c, new Vector2(cell, tall), t);
-                Say(here[k].Name.TrimEnd('*'), c + new Vector2(0, tall / 2 + 13), 13, new Color(fresh ? KnowledgeTheme.Gold : KnowledgeTheme.Papyrus, t), halo: new Color("1c1009", t));
+                Say(here[k].Name.TrimEnd('*'), c + new Vector2(0, tall / 2 + 13), id == "Jc" ? 12 : 13, new Color(fresh ? KnowledgeTheme.Gold : KnowledgeTheme.Papyrus, t), halo: new Color("1c1009", t));
             }
         }
         var lamp = Array.Find(zones, z => z.Id == Now.Effect) is { Id: not null } zone ? zone.Area.GetCenter() + new Vector2(0, -60) : new Vector2(W / 2, 300);
-        Dark(lamp + new Vector2(10 * Mathf.Sin(Clock), 0), gone || Now.Effect.Length == 0 ? 900 : 620);
+        Dark(lamp + new Vector2(10 * Mathf.Sin(Clock), 0), gone || Now.Effect.Length == 0 ? 950 : 800);
         if (Picture(Now.Image) is { } picture) Put(picture, new Vector2(W / 2, 160), new Vector2(420, 250), During(0.8f, 1.8f));
     }
 
@@ -405,7 +430,7 @@ public partial class FacesScene : BookStage
     {
         var src = Walls!.Area("I", "d")!.Value;
         float k = Math.Max(W / src.Size.X, H / src.Size.Y);
-        var at = new Rect2(new Vector2((W - src.Size.X * k) / 2, (H - src.Size.Y * k) / 2), src.Size * k);
+        var at = new Rect2(new Vector2(W - src.Size.X * k, (H - src.Size.Y * k) / 2), src.Size * k);
         bool cut = Seen("decoupe"), salt = Seen("sels"), clean = Seen("restaure");
         float age = salt ? Now.Effect == "sels" ? During(1, 6) : 1 : 0, care = clean ? Now.Effect == "restaure" ? During(1, 8) : 1 : 0;
         DrawTextureRectRegion(Walls.Sheet(true), at, src);
@@ -488,7 +513,7 @@ public partial class ShrinesScene : BookStage
             else { var r = new Rect2(c - size / 2, size); DrawRect(r, shell.Color.Darkened((1 - depth) * 0.8f)); DrawRect(r, new Color("2a1a0c"), false, 2); if (s < 4 && s < level) { DrawRect(new Rect2(c.X - 15, r.Position.Y - 2, 30, 6), new Color("2a1a0c")); } }
             if (s == level) { float beat = 0.5f + 0.5f * Mathf.Sin(Clock * 4); DrawRect(new Rect2(c - size / 2, size).Grow(3), new Color(1, 1, 1, 0.35f + 0.45f * beat), false, 3); }
         }
-        Say($"{Shells[level].Long:0.##} m de long", new Vector2(c.X, H - 36), 19, KnowledgeTheme.Papyrus);
+        Say($"{Shells[level].Long:0.##} m de long".Replace('.', ','), new Vector2(c.X, H - 36), 19, KnowledgeTheme.Papyrus);
 
         // À gauche : ce qu'on ouvre. L'enveloppe d'avant s'écarte en grandissant.
         var center = new Vector2(262, 290);
@@ -501,7 +526,7 @@ public partial class ShrinesScene : BookStage
             float a = s * 2.4f, life = (Clock * 0.25f + s * 0.137f) % 1;
             DrawCircle(center + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (60 + life * 230), 2.2f * (1 - life), new Color("ffe08a", 0.8f * (1 - life)));
         }
-        Say($"{level + 1}. {Shells[level].Name}", new Vector2(262, 44), 25, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
+        Say($"{level + 1}. {TombBook.Capital(Shells[level].Name)}", new Vector2(262, 44), 25, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
         for (int s = 0; s < Shells.Length; s++) DrawCircle(new Vector2(262 + (s - 4) * 24, H - 30), s == level ? 8 : 5, s <= level ? KnowledgeTheme.Gold : new Color("6d4f33"), true, -1, true);
     }
 }
@@ -628,7 +653,8 @@ public partial class CeilingScene : BookStage
             Ink(hippo, 4, new(150, 240), new(146, 190), new(130, 150), new(150, 112), new(190, 92), new(214, 74), new(262, 76), new(272, 96), new(240, 108), new(226, 128), new(252, 168), new(246, 206), new(222, 222), new(224, 240));
             Ink(hippo, 3, new(226, 140), new(262, 156), new(268, 190)); DrawCircle(new Vector2(234, 88), 3, new Color(Gold, hippo), true, -1, true); Ink(hippo, 3, new(206, 76), new(200, 62), new(212, 70));
             Ink(hippo, 3, new(118, 236), new(112, 180), new(118, 120), new(130, 80), new(124, 60)); for (int k = 0; k < 7; k++) Ink(hippo, 2, new(114 + k, 200 - k * 18), new(104 + k, 192 - k * 18));
-            DrawDashedLine(new Vector2(268, 190), new Vector2(538, 160), new Color(Gold, hippo), 2, 8);
+            Vector2[] rope = { new(268, 190), new(320, 112), new(430, 96), new(538, 160) };
+            for (int k = 1; k < rope.Length; k++) DrawDashedLine(rope[k - 1], rope[k], new Color(Gold, hippo), 2, 8);
             foreach (var p in new Vector2[] { new(146, 190), new(190, 92), new(262, 76), new(252, 168), new(222, 222) }) Star(p, 5, hippo);
             Say("Reret, l'Hippopotame", new Vector2(196, 40), 19, new Color(Gold, hippo), KnowledgeTheme.TitleFont);
         }
@@ -720,8 +746,8 @@ public partial class FloodScene : BookStage
         if (layers < 1 && dug == 0) DrawRect(new Rect2(_cut.Floor((burial.U0 + burial.U1) / 2) + new Vector2(-14, -12), new Vector2(28, 12)), new Color("f3ead2"));
         var box = new Rect2(24, H - 74, 300, 52);
         DrawRect(box, new Color("140d08", 0.72f));
-        Say(dug > 0 ? $"{dug * 100:0} % dégagés" : layers < 0.5f ? "la tombe est propre" : $"{Math.Floor(layers + 0.01f):0} crue{(layers >= 2 ? "s" : "")}", box.GetCenter() + new Vector2(0, 8), 21, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
-        if (Picture(Now.Image) is { } tex) Put(tex, new Vector2(W - 130, 100), new Vector2(200, 170), During(1, 2));
+        Say(dug > 0 ? $"{dug * 100:0} % dégagés" : layers < 0.01f ? raining ? "l'eau entre" : "la tombe est propre" : $"{Math.Ceiling(layers - 0.01f):0} crue{(layers > 1.01f ? "s" : "")}", box.GetCenter() + new Vector2(0, 8), 21, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
+        if (Picture(Now.Image) is { } tex) Put(tex, new Vector2(W - 140, 112), new Vector2(230, 190), During(1, 2));
     }
 }
 
@@ -786,7 +812,7 @@ public partial class CollisionScene : BookStage
         DrawRect(new Rect2(24, H - 66, 520, 42), new Color("140d08", 0.72f));
         var legend = new (Color, string)[] { (new("c9905a"), "Sethnakht"), (new("d96a4a"), "le détour"), (new("eec271"), "Ramsès III") };
         for (int k = 0; k < 3; k++) { DrawRect(new Rect2(44 + k * 172, H - 53, 16, 16), legend[k].Item1); Say(legend[k].Item2, new Vector2(68 + k * 172, H - 38), 18, KnowledgeTheme.Papyrus, align: HorizontalAlignment.Left); }
-        if (Picture(Now.Image) is { } tex) Put(tex, new Vector2(W - 130, 96), new Vector2(190, 160), During(1, 2));
+        if (Picture(Now.Image) is { } tex) Put(tex, new Vector2(W - 150, H - 96), new Vector2(230, 170), During(1, 2));
     }
 }
 
@@ -826,12 +852,13 @@ public partial class NutScene : BookStage
         var body = new List<Vector2>();
         for (int k = 0; k <= 60; k++) body.Add(On(k / 60f));
         Limb(20, Spine[1] + new Vector2(6, 14), new(176, 300), new(148, 420), new(128, 506));
-        Limb(26, Spine[^1], new(716, 330), new(708, 430), new(720, 506));
-        Limb(30, new(720, 506), new(746, 512));
+        Limb(34, Spine[^1] + new Vector2(-14, 6), new(676, 330), new(672, 430), new(684, 506));
+        Limb(24, new(684, 506), new(712, 513));
+        Limb(36, Spine[^1], new(712, 330), new(704, 430), new(716, 506));
+        Limb(26, new(716, 506), new(746, 513));
         DrawPolyline(body.ToArray(), edge, 63, true); DrawPolyline(body.ToArray(), skin, 58, true); DrawCircle(Spine[^1], 31, edge, true, -1, true); DrawCircle(Spine[^1], 29, skin, true, -1, true);
         Limb(20, Spine[1] + new Vector2(-14, 10), new(150, 296), new(116, 420), new(90, 506));
         // La tête tournée vers le couchant, sa longue chevelure.
-        DrawColoredPolygon(new Vector2[] { new(246, 118), new(290, 120), new(280, 186), new(264, 250), new(238, 244), new(246, 190) }, new Color("1d2c57"));
         DrawCircle(new Vector2(214, 196), 36, edge, true, -1, true); DrawCircle(new Vector2(214, 196), 33.5f, skin, true, -1, true);
         DrawColoredPolygon(new Vector2[] { new(200, 162), new(242, 158), new(262, 200), new(258, 250), new(236, 236), new(238, 196) }, new Color("1d2c57"));
         DrawPolyline(new Vector2[] { new(196, 186), new(206, 181), new(218, 186), new(206, 190), new(196, 186) }, edge, 2.5f, true); DrawCircle(new Vector2(206, 186), 3.4f, edge, true, -1, true);
@@ -861,6 +888,8 @@ public partial class NutScene : BookStage
         Say("orient", new Vector2(742, 544), 18, KnowledgeTheme.Papyrus, KnowledgeTheme.ItalicFont);
         int hour = Math.Clamp((int)(t * 13), 1, 12);
         Say(day ? "le jour, dans la barque" : t >= 0.99f ? "la naissance" : t <= 0.01f ? "le soir" : hour == 1 ? "1re heure de la nuit" : $"{hour}e heure de la nuit", new Vector2(W / 2, 44), 24, KnowledgeTheme.Gold, KnowledgeTheme.TitleFont);
-        if (Picture(Now.Image) is { } tex) Put(tex, new Vector2(440, 350), new Vector2(230, 230), During(1, 2) * (day ? 0 : 1));
+        if (Picture(Now.Image) is { } tex) Put(tex, new Vector2(440, 350), new Vector2(330, 250), During(1, 2) * (day ? 0 : 1));
+        // Chou, le dieu de l'air, porte le ciel à bout de bras.
+        else if (Picture("chou_hd") is { } air) Put(air, new Vector2(440, 350), new Vector2(240, 300), 1 - light);
     }
 }

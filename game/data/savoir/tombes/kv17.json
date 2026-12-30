@@ -1,0 +1,237 @@
+{
+ "id": "kv17",
+ "roi": "sethi_ier",
+ "accroche": "La plus belle tombe de la Vallée",
+ "regne": [
+  {
+   "date": "vers 1294 av. J.-C.",
+   "titre": "Le fils du vieux soldat",
+   "texte": "Son père Ramsès Ier ne règne qu'un an ou deux. Séthi, officier lui aussi, porte le nom de Seth, dieu du désert et de l'orage. Dans sa tombe, on écrira son nom avec Osiris à la place de Seth.",
+   "image": "roi_casque_bleu"
+  },
+  {
+   "date": "an 1",
+   "titre": "La route d'Horus",
+   "texte": "Dès la première année, il reprend la route militaire du Sinaï et ses puits fortifiés. Les murs de Karnak en donnent presque une carte.",
+   "image": "puits_margelle"
+  },
+  {
+   "date": "ans suivants",
+   "titre": "Jusqu'à Qadesh",
+   "texte": "Il prend la ville de Qadesh, en Syrie, que l'Égypte ne saura pas garder. Son fils, le futur Ramsès II, l'accompagne.",
+   "image": "paroi_char_bataille"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "La grande salle de Karnak",
+   "texte": "Il fait élever et décorer la moitié nord de la salle hypostyle : des reliefs si fins qu'on les reconnaît au premier regard, à côté de ceux de son fils.",
+   "image": "archive:karnak_good"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "Abydos, la mémoire des rois",
+   "texte": "Dans son temple d'Abydos, une liste gravée nomme soixante-seize rois, depuis Ménès. Hatchepsout et Akhenaton n'y sont pas : on les a oubliés exprès.",
+   "image": "paroi_offrande_triade"
+  },
+  {
+   "date": "vers 1279 av. J.-C.",
+   "titre": "Mort jeune encore",
+   "texte": "Il règne neuf à onze ans et meurt avant la cinquantaine. Sa tombe est presque finie. Son visage, admirablement conservé, est l'un des plus beaux de toutes les momies royales.",
+   "image": "cercueil_dore"
+  }
+ ],
+ "visite": [
+  {
+   "titre": "Le Soleil accueille le roi",
+   "texte": "Dès le premier couloir, tout est peint : du jamais vu. La Litanie de Rê salue les soixante-quinze formes du soleil.",
+   "salle": "B",
+   "image": "paroi:B/g"
+  },
+  {
+   "titre": "Le puits",
+   "texte": "Belzoni y trouve, en 1817, une corde laissée par les voleurs antiques. Elle tombe en poussière quand il la touche.",
+   "salle": "E",
+   "image": "paroi:E/g"
+  },
+  {
+   "titre": "La salle à quatre piliers",
+   "texte": "Le Livre des Portes montre les peuples du monde : Égyptiens, Asiatiques, Nubiens et Libyens, chacun avec sa coiffure et son vêtement.",
+   "salle": "F",
+   "image": "paroi:F/g"
+  },
+  {
+   "titre": "La salle des dessins",
+   "texte": "Ici, le chantier s'est arrêté au dessin. Les lignes noires sont si sûres que Belzoni l'a baptisée « salle des dessins », tout simplement.",
+   "salle": "Fa",
+   "image": "paroi:Fa/g"
+  },
+  {
+   "titre": "L'antichambre",
+   "texte": "Le roi face aux dieux, un à un : Isis, Horus, Hathor, Anubis, Néfertoum. Les couleurs semblaient fraîches de la veille.",
+   "salle": "I",
+   "image": "paroi:I/d"
+  },
+  {
+   "titre": "La chambre au ciel d'étoiles",
+   "texte": "Une salle à six piliers, puis une voûte bleu nuit couverte de constellations. Dessous, un sarcophage d'albâtre, si mince qu'une bougie l'éclairait en transparence.",
+   "salle": "J",
+   "image": "paroi:J/g"
+  },
+  {
+   "titre": "La salle aux banquettes",
+   "texte": "Une banquette fait le tour de la pièce, pour poser les objets du roi. Belzoni l'appelle « salle du buffet ».",
+   "salle": "Jb",
+   "image": "paroi:Jb/g"
+  },
+  {
+   "titre": "La Vache céleste",
+   "texte": "Un texte étrange raconte comment Rê, las des hommes, monte au ciel sur le dos de Nout changée en vache.",
+   "salle": "Je",
+   "image": "paroi:Je/g"
+  }
+ ],
+ "scene": {
+  "genre": "ciel",
+  "titre": "Lire le plafond d'étoiles",
+  "etapes": [
+   {
+    "date": "Plafond de la chambre J",
+    "titre": "Lève la tête",
+    "texte": "Au-dessus du sarcophage, la voûte est un ciel de nuit. C'est le premier plafond astronomique d'une tombe royale. Voici les vraies étoiles ; les figures vont s'allumer une à une.",
+    "effet": "nuit"
+   },
+   {
+    "date": "Ciel du nord",
+    "titre": "Le Taureau du nord",
+    "texte": "Les sept étoiles de notre Grande Ourse sont Meskhetiou. On y voit la cuisse d'un taureau, ou l'animal entier. Ces étoiles ne se couchent jamais : on les appelait « les impérissables ».",
+    "effet": "ourse"
+   },
+   {
+    "date": "Ciel du nord",
+    "titre": "L'Hippopotame qui tient la corde",
+    "texte": "Reret, debout, un crocodile sur le dos, retient le Taureau par une corde ou un pieu. Tant qu'elle tient bon, le ciel tourne rond. On discute encore des étoiles qui la composent.",
+    "effet": "hippo"
+   },
+   {
+    "date": "Ciel du nord",
+    "titre": "Le Lion et les autres",
+    "texte": "Un lion couché, un crocodile, un homme qui perce de sa lance : ce ne sont pas nos constellations. Personne n'a pu toutes les retrouver dans le ciel.",
+    "effet": "lion"
+   },
+   {
+    "date": "Ciel du sud",
+    "titre": "Orion, le roi des étoiles",
+    "texte": "Sah, notre Orion, voyage debout dans une barque. Il est une forme d'Osiris. Il se retourne vers celle qui le suit.",
+    "effet": "orion"
+   },
+   {
+    "date": "Ciel du sud",
+    "titre": "Sirius annonce la crue",
+    "texte": "Sopdet, notre Sirius, est l'étoile la plus brillante. Elle disparaît soixante-dix jours, puis revient à l'aube, juste avant la crue du Nil. Ce retour ouvre l'année.",
+    "effet": "sirius"
+   },
+   {
+    "date": "Ciel du sud",
+    "titre": "Une horloge de trente-six étoiles",
+    "texte": "Les décans se lèvent l'un après l'autre. En les regardant passer, un prêtre savait l'heure de la nuit. Chacun règne dix jours.",
+    "effet": "decans"
+   }
+  ]
+ },
+ "voyage": [
+  {
+   "date": "vers 1279 av. J.-C.",
+   "titre": "Sous la voûte",
+   "texte": "Séthi est déposé dans son sarcophage d'albâtre, incrusté de signes bleus. Un tunnel part de dessous et s'enfonce encore à cent soixante-quatorze mètres : on l'a vidé jusqu'au bout en 2010, sans savoir à quoi il servait.",
+   "lieu": "kv17",
+   "image": "sarcophage_calcaire"
+  },
+  {
+   "date": "XXIe et XXIIe dynasties",
+   "titre": "De cachette en cachette",
+   "texte": "Les voleurs ont arraché la tête du roi ; les prêtres la remettent en place sous les bandelettes. Sa momie finit dans la cachette de Deir el-Bahari.",
+   "lieu": "cachette",
+   "image": "descente_cercueil"
+  },
+  {
+   "date": "1881",
+   "titre": "Au Caire",
+   "texte": "On sort le roi de la cachette avec son fils Ramsès II. Il est aujourd'hui au musée national de la Civilisation égyptienne.",
+   "lieu": "caire",
+   "image": "cercueil_peint_debout"
+  },
+  {
+   "date": "1821 à 1825",
+   "titre": "Le sarcophage traverse la mer",
+   "texte": "Belzoni l'expédie à Londres. Le British Museum le trouve trop cher. L'architecte John Soane l'achète deux mille livres et donne trois soirées à la lampe pour le montrer. Il est toujours dans sa maison.",
+   "lieu": "londres",
+   "image": "sarcophage_calcaire"
+  },
+  {
+   "date": "1829",
+   "titre": "Un mur au Louvre",
+   "texte": "Champollion fait scier une paroi où Hathor offre son collier au roi. Il voulait la sauver ; c'est aussi une blessure. Un autre panneau est à Florence.",
+   "lieu": "paris",
+   "image": "hathor_plumes_hd"
+  }
+ ],
+ "galerie": [
+  {
+   "date": "1857",
+   "titre": "Une visite à la torche",
+   "texte": "Une gravure de presse. La fumée des torches et les moulages au papier mouillé ont terni les couleurs que Belzoni avait vues intactes.",
+   "image": "archive:kv17_belzoni"
+  },
+  {
+   "date": "1849",
+   "titre": "Le plan de la tombe",
+   "texte": "En bas, KV17 : une succession de salles dans l'axe, puis la grande chambre et ses annexes.",
+   "image": "archive:plans_lepsius"
+  },
+  {
+   "titre": "Les heures de la nuit",
+   "texte": "Dans la chambre, l'Amdouat et le Livre des Portes se répondent. Tout est en relief, et tout est peint.",
+   "image": "paroi:J/g"
+  },
+  {
+   "titre": "Un escalier peint",
+   "texte": "Même les escaliers sont couverts de textes et de dieux. Aucun roi avant Séthi n'avait osé.",
+   "image": "paroi:C/g"
+  },
+  {
+   "titre": "Les piliers et les portes",
+   "texte": "Le roi est présenté à Osiris et à Hathor : un tableau que Belzoni jugeait le plus beau de la tombe.",
+   "image": "paroi:F/d"
+  }
+ ],
+ "certitudes": [
+  {
+   "certitude": "atteste",
+   "texte": "KV17 est la première tombe de la Vallée décorée de l'entrée jusqu'à la chambre."
+  },
+  {
+   "certitude": "atteste",
+   "texte": "Le sarcophage est au Soane's Museum de Londres, le panneau de Champollion au Louvre."
+  },
+  {
+   "certitude": "discute",
+   "texte": "À quoi servait le long tunnel sous le sarcophage ? Rejoindre les eaux souterraines d'Osiris ? On l'ignore."
+  },
+  {
+   "certitude": "discute",
+   "texte": "À quelles étoiles correspondent l'Hippopotame, le Lion et le Crocodile ? Seuls Orion, Sirius et la Grande Ourse font l'accord."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "Les étoiles d'Orion et de la Grande Ourse sont placées à l'œil, et les figures très simplifiées."
+  }
+ ],
+ "sources": [
+  "Wikipedia (en), « Tomb of Seti I »",
+  "Wikipedia (en), « Seti I »",
+  "Wikipedia (en), « Egyptian astronomy »"
+ ],
+ "decor": [
+  "cercueil_dore_couche"
+ ]
+}
