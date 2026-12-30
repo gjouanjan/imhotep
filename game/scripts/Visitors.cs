@@ -27,6 +27,8 @@ public partial class Visitors : Node2D
 
     /// <summary>Place à l'écran d'un point de la grille.</summary>
     public Func<Vector2, Vector2> Ground { get; init; } = p => Iso.ToScreen(p.X, p.Y);
+    /// <summary>Profondeur du sol sous ce point, en mètres, au fond d'une tombe.</summary>
+    public Func<Vector2, float>? Deep { get; init; }
     private static float Meter => Iso.PxPerMeter is > 40 ? 1 : 0.1f;
 
     public Visitors() => YSortEnabled = true;
@@ -93,8 +95,11 @@ public partial class Visitors : Node2D
                     if (_dice.Randf() < delta * 0.03f) w.Pause = _dice.RandfRange(3, 9);
                 }
             }
-            w.Sprite.Position = Ground(w.At + w.Aside);
-            bool seen = view.HasPoint(w.Sprite.Position);
+            var at = w.At + w.Aside;
+            float deep = Deep?.Invoke(at) ?? 0, lift = deep * (TombRenderer.DepthPx + WorkerRenderer.SortPerLayer);
+            w.Sprite.Position = Ground(at) - new Vector2(0, deep * WorkerRenderer.SortPerLayer);
+            if (Deep != null) w.Sprite.Offset = new Vector2(-24, -80 + lift / w.Sprite.Scale.Y);
+            bool seen = view.HasPoint(w.Sprite.Position + new Vector2(0, lift));
             w.Sprite.Visible = seen;
             if (!seen) continue;
             int dir = walking ? w.Dir : w.Gaze, frame = walking ? Mathf.PosMod(Mathf.FloorToInt((_time + w.Phase) * 8), 6) : 6 + Mathf.PosMod(Mathf.FloorToInt((_time + w.Phase) * 1.6f), 6);

@@ -19,6 +19,9 @@ public partial class Solids : Node2D
     /// <summary>Met au sol un point de la grille ; une tombe y ajoute sa profondeur.</summary>
     public Func<float, float, Vector2> Ground { get; init; } = Iso.ToScreen;
 
+    /// <summary>Rang de dessin d'un point : son ordonnée à l'écran, sauf au fond d'une tombe où tout suit la règle des personnages.</summary>
+    public Func<float, float, float>? Rank { get; init; }
+
     public Solids()
     {
         YSortEnabled = true;
@@ -28,7 +31,7 @@ public partial class Solids : Node2D
     /// <summary>Commence un objet : tout ce qui suit se dessine à la profondeur de ce point.</summary>
     public Solids At(float x, float y)
     {
-        float depth = Ground(x, y).Y;
+        float depth = Rank?.Invoke(x, y) ?? Ground(x, y).Y;
         var key = (Mathf.FloorToInt(depth / Band), Mathf.FloorToInt(Ground(x, y).X / Chunk));
         if (!_bands.TryGetValue(key, out var list)) _bands[key] = list = new();
         list.Add((depth, _now = new Part()));

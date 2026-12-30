@@ -82,7 +82,7 @@
       { "titre": "Le nez brisé", "texte": "Il a été abattu à coups d'outils, bien avant Napoléon. L'historien al-Maqrizi accuse un homme en 1378.", "certitude": "discute", "source": "Sphinx de Gizeh, Wikipédia (fr)" },
       { "titre": "La barbe au musée", "texte": "Des morceaux de la barbe sont conservés à Londres et au Caire.", "certitude": "atteste", "source": "Sphinx de Gizeh, Wikipédia (fr)" },
       { "titre": "Un corps rongé, puis réparé", "texte": "Le vent, le sel et l'eau creusent les couches tendres du corps. Pattes et flancs ont été repris en maçonnerie, de l'Antiquité à nos jours.", "certitude": "atteste", "source": "Sphinx de Gizeh, Wikipédia (fr)" },
-      { "titre": "La stèle du Songe", "texte": "Thoutmôsis IV l'a dressée entre les pattes, plus de mille ans après la statue.", "certitude": "atteste", "source": "Sphinx de Gizeh, Wikipédia (fr)" }
+      { "titre": "La stèle du Songe", "texte": "Thoutmosis IV l'a dressée entre les pattes, plus de mille ans après la statue.", "certitude": "atteste", "source": "Sphinx de Gizeh, Wikipédia (fr)" }
     ],
     "limite": "Les réparations et l'usure des murs du temple sont dessinées à grands traits."
   },
@@ -189,7 +189,7 @@
     "resume": "La tombe d'Hatchepsout est bouchée : une crue a rempli de débris le chemin de sa chambre.",
     "changements": [
       { "titre": "Personne n'y descend plus", "texte": "Depuis 1994, des débris apportés par une crue barrent l'accès à la chambre funéraire.", "certitude": "atteste", "source": "KV20, Wikipédia (en)" },
-      { "titre": "Deux sarcophages partis", "texte": "Celui d'Hatchepsout est au Caire. Celui de Thoutmôsis Ier est à Boston.", "certitude": "atteste", "source": "KV20, Wikipédia (en)" },
+      { "titre": "Deux sarcophages partis", "texte": "Celui d'Hatchepsout est au Caire. Celui de Thoutmosis Ier est à Boston.", "certitude": "atteste", "source": "KV20, Wikipédia (en)" },
       { "titre": "Quinze dalles écrites", "texte": "La roche était trop tendre pour être sculptée. Howard Carter a trouvé des dalles de calcaire portant l'Amdouat, prévues pour les murs.", "certitude": "atteste", "source": "KV20, Wikipédia (en)" }
     ],
     "limite": "La hauteur des débris est supposée.",
@@ -197,7 +197,7 @@
   },
   "kv34": {
     "autrefois": "vers 1425 av. J.-C.",
-    "resume": "Le sarcophage de Thoutmôsis III est resté dans sa chambre en forme de cartouche.",
+    "resume": "Le sarcophage de Thoutmosis III est resté dans sa chambre en forme de cartouche.",
     "changements": [
       { "titre": "Retrouvée en 1898", "texte": "Pillée dans l'Antiquité puis oubliée, la tombe a été fouillée par Victor Loret.", "certitude": "atteste", "source": "KV34, Wikipédia (en)" },
       { "titre": "Le sarcophage en place", "texte": "Les pilleurs l'ont abîmé, mais il n'a jamais quitté la chambre funéraire.", "certitude": "atteste", "source": "KV34, Wikipédia (en)" },
@@ -210,7 +210,7 @@
     "autrefois": "vers 1400 av. J.-C.",
     "resume": "La tombe d'Amenhotep II a servi de cachette à une dizaine de momies royales.",
     "changements": [
-      { "titre": "La cachette des rois", "texte": "Le 9 mars 1898, Victor Loret y trouve Amenhotep II dans son sarcophage, et d'autres souverains cachés par les prêtres : Thoutmôsis IV, Amenhotep III, Mérenptah…", "certitude": "atteste", "source": "KV35, Wikipédia (en)" },
+      { "titre": "La cachette des rois", "texte": "Le 9 mars 1898, Victor Loret y trouve Amenhotep II dans son sarcophage, et d'autres souverains cachés par les prêtres : Thoutmosis IV, Amenhotep III, Mérenptah…", "certitude": "atteste", "source": "KV35, Wikipédia (en)" },
       { "titre": "Les momies au Caire", "texte": "Elles ont rejoint en 2021 le Musée national de la civilisation égyptienne, en grand cortège.", "certitude": "atteste", "source": "KV35, Wikipédia (en)" },
       { "titre": "Le sarcophage en place", "texte": "Il est toujours dans la partie basse de la chambre funéraire.", "certitude": "atteste", "source": "KV35, Wikipédia (en)" }
     ],

@@ -1,3 +1,4 @@
+using Imhotep.Simulation.Excavation;
 using Imhotep.Simulation.Save;
 using Imhotep.Simulation.World;
 
@@ -14,6 +15,16 @@ public static class Weathering
         var sim = SaveSystem.Deserialize(SaveSystem.Serialize(built));
         sim.Today = true;
         Apply(sim, wear);
+        return sim;
+    }
+
+    /// <summary>Une tombe ou un temple : copie du chantier, encombrée de débris là où l'on ne va plus. Ce qui manque aux murs se voit au dessin.</summary>
+    public static TombSimulation Of(TombSimulation built, TombWear? wear)
+    {
+        var sim = TombSave.Deserialize(TombSave.Serialize(built));
+        sim.Today = true;
+        for (int k = 0; k < sim.Rubble.Length; k++)
+            sim.Rubble[k] = (byte)(wear != null && Roll(sim.Plan.Cells[k].X, sim.Plan.Cells[k].Y) < wear.Rubble ? 1 + (int)(Roll(k, 5) * 4) : 0);
         return sim;
     }
 

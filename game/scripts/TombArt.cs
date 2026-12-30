@@ -236,6 +236,32 @@ public static class TombArt
     }
 
     /// <summary>Halo de lampe à huile, dessiné en mode additif.</summary>
+    /// <summary>
+    /// Enduit tombé d'une paroi : la roche nue par plaques, sur quatre mètres de côté, et un voile de poussière entre elles.
+    /// « lost » : part de la surface disparue.
+    /// </summary>
+    public static ImageTexture Gone(float lost)
+    {
+        const int s = 512;
+        static byte[] Noise(float frequency, int octaves, int seed) =>
+            new FastNoiseLite { NoiseType = FastNoiseLite.NoiseTypeEnum.Perlin, Frequency = frequency, FractalOctaves = octaves, Seed = seed }.GetSeamlessImage(s, s).GetData();
+        byte[] big = Noise(0.008f, 5, 11), grain = Noise(0.05f, 3, 5);
+        var count = new int[256];
+        foreach (byte v in big) count[v]++;
+        int limit = 0;
+        for (int sum = 0; limit < 255 && (sum += count[limit]) < lost * s * s;) limit++;
+        var data = new byte[s * s * 4];
+        for (int k = 0; k < s * s; k++)
+        {
+            float n = grain[k] / 255f, over = big[k] - limit + (n - 0.5f) * 10;
+            Color c;
+            if (over < 0) c = new Color("bd9c70").Lerp(new Color("e0c79c"), n) is var rock && over > -5 ? new Color(rock.Darkened(0.42f), 0.95f) : new Color(rock, 0.97f); // l'épaisseur de l'enduit fait une ombre au bord
+            else c = new Color("cdb28a", Mathf.Clamp(0.10f + lost * 0.35f + (n - 0.5f) * 0.25f + Math.Max(0, 14 - over) * 0.015f, 0, 0.6f));
+            (data[k * 4], data[k * 4 + 1], data[k * 4 + 2], data[k * 4 + 3]) = ((byte)c.R8, (byte)c.G8, (byte)c.B8, (byte)c.A8);
+        }
+        return Mipmapped(Image.CreateFromData(s, s, false, Image.Format.Rgba8, data));
+    }
+
     public static ImageTexture Glow()
     {
         const int s = 128;

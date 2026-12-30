@@ -133,7 +133,7 @@ public partial class TodayScreen : CanvasLayer
         _stage.ShowHud(false);
         Shown = true;
         _entrance.Visible = false;
-        if (_world == null || !ReferenceEquals(_site, _stage.Site())) Loading.During(GetTree(), "Quarante siècles passent…", () => { Raise(); Begin(mode); });
+        if (_world == null || !ReferenceEquals(_site, _stage.Site())) Loading.During(GetTree(), "Les siècles passent…", () => { Raise(); Begin(mode); });
         else Begin(mode);
     }
 

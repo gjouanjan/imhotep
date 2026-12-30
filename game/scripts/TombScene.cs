@@ -106,6 +106,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         AddFinale();
         if (Sim.IsComplete && !args.ContainsKey("jugement")) _judgement.Skip(); // « --jugement » : pour les captures
         AddChild(_judgement);
+        AddToday();
         var oaths = new OathWatch { Name = "Serments" };
         oaths.Init(id, () => Sim.Foreman, () => Simulation.Judgement.SoFar(Sim), () => Sim.Supply, () => Sim.IsComplete);
         AddChild(oaths);
@@ -160,6 +161,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         if (args.ContainsKey("menu")) SiteMenu.Of(this).Toggle();
         if (args.ContainsKey("nohud")) { _hud.SetShown(false); tabs.Visible = false; knowledge.HideHud(); }
         if (args.TryGetValue("evenement", out var seen)) _moments!.Show(seen, args.TryGetValue("evenement-t", out var since) ? float.Parse(since, CultureInfo.InvariantCulture) : 8);
+        if (args.TryGetValue("aujourdhui", out var era)) _today?.Open(era); // comme dans Main
         if (args.ContainsKey("finale")) _finale!.Play(Num("finale", 0));
         if (args.ContainsKey("cartouche")) CallDeferred(nameof(ReadNearest)); // pour les captures
         if (args.TryGetValue("screenshot", out var shot)) Capture(shot);
@@ -191,7 +193,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
 
     private JudgementScreen? _judgement;
     /// <summary>Vrai de l'achèvement à la fermeture du jugement, scène de fin comprise, puis le temps que le jour revienne.</summary>
-    public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _finale is { Holding: true } or { Lit: true });
+    public bool Judging => Sim.IsComplete && (_judgement is { Pending: true } || _today is { Shown: true } || _finale is { Holding: true } or { Lit: true });
     internal bool JudgementShown => _judgement is { Shown: true };
     private RockScreen? _rock;
     private CartoucheCard _cartouche = null!;
@@ -257,6 +259,19 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         if (shown is not null and not "1") _zooms.Play(shown);
     }
 
+    private TodayScreen? _today;
+
+    /// <summary>L'ouvrage achevé, tel qu'on le visite aujourd'hui.</summary>
+    private void AddToday()
+    {
+        _today = new TodayScreen { Name = "Aujourd'hui" };
+        _today.Init(new TodayScreen.Stage(MonumentId, Sim.Config.Tomb.Name, Camera, () => Sim, () => { var w = new TodayTomb(); w.Init(Sim); return w; },
+            () => Sim.IsComplete, () => Occupied || _knowledge.Announcing || _judgement is { Pending: true } || RockShown,
+            on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { View.Select(-1); _cartouche.Close(); }, WholeTomb, this));
+        AddChild(_today);
+        _judgement!.Today = () => _today.Open();
+    }
+
     private Finale? _finale;
 
     /// <summary>La fin du chantier passe avant le jugement ; une tombe rouverte achevée ne la rejoue pas.</summary>
@@ -296,7 +311,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
 
     private ForemanScreen? _foreman;
     private bool ChoosingForeman => IsInstanceValid(_foreman);
-    internal bool Occupied => ChoosingForeman || _tutorial.Touring || _knowledge.Reading || !_hud.Visible || JudgementShown || _finale is { Playing: true };
+    internal bool Occupied => ChoosingForeman || _tutorial.Touring || _knowledge.Reading || !_hud.Visible || JudgementShown || _finale is { Playing: true } || _today is { Shown: true };
     private KnowledgeLayer _knowledge = null!;
     public void Tell(string story) => _knowledge.Tell(story);
     public void OpenTimeline() => _knowledge.OpenTimeline();
@@ -433,7 +448,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         View.Refresh(delta, alpha);
         _workers.UpdateSprites(alpha, delta, Camera.VisibleWorldRect(), Camera.Zoom.X, Sim.Speed);
         _workers.Celebrate = Sim.IsComplete && _finale is not { Playing: true };
-        PointAtNames();
+        if (_today is not { Shown: true }) PointAtNames();
         View.TextureFilter = _entities.TextureFilter = SpriteBank.FilterFor(Camera.Zoom.X * Iso.Figure);
     }
 

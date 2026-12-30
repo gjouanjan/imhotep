@@ -53,6 +53,10 @@ public sealed partial class TombSimulation
     public WorkerStore Workers { get; }
     public Rng Rng { get; }
     public long Tick { get; internal set; }
+    /// <summary>Copie du chantier achevé, dans son état d'aujourd'hui (<see cref="Today.Weathering"/>) : on la regarde, on ne la fait pas avancer.</summary>
+    public bool Today { get; internal set; }
+    /// <summary>Le chemin de l'entrée au fond de la chambre, en cases ; vide tant que le cortège n'est pas passé.</summary>
+    public IReadOnlyList<int> Procession => ProcessionPath;
     public int Speed { get; set; } = 1;
     /// <summary>Paliers communs à tous les chantiers ; ×1 est le temps réel, et ×30 suffit à une tombe (environ deux minutes pour la plus longue).</summary>
     public static readonly int[] SpeedLevels = GamePace.RealTimeLevels[..4];
