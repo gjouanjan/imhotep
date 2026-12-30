@@ -12,7 +12,7 @@ public partial class MapCamera : Camera2D
     public bool WasDragged { get; private set; }
 
     /// <summary>Place prise par le panneau de gauche et la frise : la mise au point vise le centre de l'espace libre.</summary>
-    private Vector2 FreeOffset => new Vector2(215, -70) * _scale;
+    private Vector2 FreeOffset => new Vector2(215, -100) * _scale;
 
     // Tout ce qui suit est réglé pour une fenêtre de 1600 × 900, puis agrandi comme l'interface.
     private float _scale = 1;
@@ -23,7 +23,7 @@ public partial class MapCamera : Camera2D
     private float _travelled;
 
     private Vector2 View => GetViewportRect().Size;
-    private float MinZoom => Mathf.Min((View.X - 880 * _scale) / MapSize.X, (View.Y - 170 * _scale) / MapSize.Y);
+    private float MinZoom => Mathf.Min((View.X - 880 * _scale) / MapSize.X, (View.Y - 245 * _scale) / MapSize.Y);
 
     public override void _EnterTree()
     {
@@ -53,7 +53,7 @@ public partial class MapCamera : Camera2D
 
     public void Frame(Rect2 area)
     {
-        var free = View - new Vector2(460, 190) * _scale;
+        var free = View - new Vector2(460, 250) * _scale;
         TargetZoom = Mathf.Clamp(Mathf.Min(free.X / area.Size.X, free.Y / area.Size.Y), MinZoom, 3f * _scale);
         Focus(area.GetCenter());
     }
@@ -124,7 +124,7 @@ public partial class MapCamera : Camera2D
     {
         var half = View / zoom / 2;
         // Une marge laisse amener les sites du bord dans l'espace libre, à côté du panneau.
-        var slack = new Vector2(420, 170) * _scale / zoom;
+        var slack = new Vector2(420, 240) * _scale / zoom;
         float Axis(float v, float h, float size, float s) => Mathf.Clamp(v, Mathf.Min(h - s, size / 2), Mathf.Max(size - h + s, size / 2));
         return new Vector2(Axis(p.X, half.X, MapSize.X, slack.X), Axis(p.Y, half.Y, MapSize.Y, slack.Y));
     }
