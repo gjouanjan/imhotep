@@ -1,0 +1,249 @@
+{
+ "id": "kv34",
+ "roi": "thoutmosis_iii",
+ "accroche": "Un roi de guerre endormi dans un papyrus de pierre",
+ "regne": [
+  {
+   "date": "vers 1479 av. J.-C.",
+   "titre": "Un roi enfant",
+   "texte": "Thoutmosis III monte sur le trône tout petit. Hatchepsout, sa belle-mère et tante, gouverne à ses côtés pendant une vingtaine d'années. Il grandit près de l'armée et des temples.",
+   "image": "roi_couronne_blanche"
+  },
+  {
+   "date": "an 23",
+   "titre": "Le défilé de Megiddo",
+   "texte": "À peine seul au pouvoir, il marche contre une coalition de princes de Syrie et de Canaan. Contre l'avis de ses officiers, il choisit la route la plus étroite, le col d'Arouna, et surprend l'ennemi devant Megiddo. Le siège dure ensuite sept ou huit mois.",
+   "image": "paroi_char_bataille"
+  },
+  {
+   "date": "an 33",
+   "titre": "Jusqu'à l'Euphrate",
+   "texte": "Il fait transporter des bateaux en pièces sur des chariots, à travers la Syrie, pour franchir l'Euphrate. En une vingtaine d'années, il mène au moins seize campagnes. L'Égypte n'a jamais été aussi étendue.",
+   "image": "bateau_guerre"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "Les annales de Karnak",
+   "texte": "Ses campagnes sont gravées sur les murs de Karnak, jour par jour, avec le compte du butin. C'est le plus long récit militaire d'Égypte ancienne.",
+   "image": "mur_hieroglyphes_grave"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "Un jardin de pierre",
+   "texte": "Il rapporte de Syrie des plantes et des animaux inconnus, et les fait graver dans une salle de Karnak qu'on appelle aujourd'hui le jardin botanique. Deux de ses obélisques sont maintenant à Istanbul et à Rome.",
+   "image": "obelisque_rose_pointe_or"
+  },
+  {
+   "date": "vers 1425 av. J.-C., an 54",
+   "titre": "Il s'envole vers le ciel",
+   "texte": "Le trentième jour du troisième mois de la saison Peret, en l'an 54, le roi s'envole vers le ciel et s'unit au disque : c'est ainsi qu'un officier, Amenemheb, raconte sa mort dans sa propre tombe.",
+   "image": "faucon_dore"
+  }
+ ],
+ "visite": [
+  {
+   "titre": "Une entrée suspendue",
+   "texte": "La tombe s'ouvre haut dans une fente de la falaise, au bout d'un vallon étroit. Il faut aujourd'hui un escalier de métal pour y monter. On espérait sans doute la cacher aux voleurs.",
+   "salle": "A",
+   "image": "entree_tombe_royale"
+  },
+  {
+   "titre": "Le premier couloir",
+   "texte": "Le couloir descend raide dans une roche seulement dressée. À cette époque, on ne décore encore que le puits et la chambre.",
+   "salle": "B"
+  },
+  {
+   "titre": "L'escalier",
+   "texte": "De larges marches usées, taillées à même la roche, avec des banquettes sur les côtés.",
+   "salle": "C",
+   "image": "ciseau_cuivre"
+  },
+  {
+   "titre": "Le puits",
+   "texte": "Un puits profond barre la route. Il arrêtait l'eau des orages, et peut-être les voleurs. Son plafond est peint d'étoiles.",
+   "salle": "E",
+   "image": "paroi:E/g"
+  },
+  {
+   "titre": "La salle à deux piliers",
+   "texte": "L'axe de la tombe tourne ici. Sur les murs, plus de sept cents divinités de l'Amdouat sont dressées en liste, comme un immense répertoire.",
+   "salle": "F",
+   "image": "paroi:F/g"
+  },
+  {
+   "titre": "Une chambre en forme de cartouche",
+   "texte": "Les angles sont arrondis : le roi repose à l'intérieur du signe qui entoure son nom. Tout autour, les douze heures de la nuit se déroulent en figures au trait, sur un fond couleur de papyrus. C'est le plus ancien Amdouat complet que l'on connaisse.",
+   "salle": "J",
+   "image": "paroi:J/g"
+  },
+  {
+   "titre": "Les quatre annexes",
+   "texte": "Quatre petites pièces gardaient les provisions et les objets du roi. On y a retrouvé des statues de bois, des modèles de bateaux, des os de bœuf.",
+   "salle": "Ja",
+   "image": "modele_bateau"
+  }
+ ],
+ "scene": {
+  "genre": "douze_heures",
+  "titre": "Les douze heures de la nuit",
+  "etapes": [
+   {
+    "date": "Au coucher du soleil",
+    "titre": "Le soleil descend",
+    "texte": "Chaque soir, Rê entre dans la terre par l'occident. Il lui faut douze heures pour la traverser et renaître. Le mort voyage avec lui. L'Amdouat, « le livre de ce qui est dans l'au-delà », décrit chaque heure.",
+    "effet": "0"
+   },
+   {
+    "date": "Première heure",
+    "titre": "Entrer dans la nuit",
+    "texte": "Le dieu, devenu bélier, prend place dans sa barque. Des babouins l'acclament et ouvrent les portes. Un scarabée, promesse du matin, voyage déjà avec lui.",
+    "effet": "1"
+   },
+   {
+    "date": "Deuxième heure",
+    "titre": "Les eaux de Wernes",
+    "texte": "La barque entre dans une campagne fertile, traversée par un large fleuve. Des dieux portent des épis. D'autres barques l'escortent.",
+    "effet": "2"
+   },
+   {
+    "date": "Troisième heure",
+    "titre": "Les eaux d'Osiris",
+    "texte": "Le fleuve devient celui d'Osiris. Rê parle aux morts, leur rend le souffle et leur donne des terres.",
+    "effet": "3"
+   },
+   {
+    "date": "Quatrième heure",
+    "titre": "Le désert de Sokar",
+    "texte": "L'eau s'arrête. La barque se change en serpent pour glisser sur le sable. Un chemin en zigzag, coupé de portes et de feu, traverse une obscurité si profonde que le dieu ne voit plus ceux qui l'entourent.",
+    "effet": "4"
+   },
+   {
+    "date": "Cinquième heure",
+    "titre": "La butte et le lac de feu",
+    "texte": "Au plus creux du désert, une butte cache l'œuf de Sokar, le dieu faucon. Dessous s'étend un lac de feu, brûlant pour les ennemis, frais pour les justes. Isis et Nephthys veillent.",
+    "effet": "5"
+   },
+   {
+    "date": "Sixième heure",
+    "titre": "Minuit : les deux corps se rejoignent",
+    "texte": "Au plus profond de la nuit, Rê retrouve son propre corps, qui est aussi Osiris. La lumière se rallume. Un serpent à cinq têtes enveloppe le mort qui s'éveille.",
+    "effet": "6"
+   },
+   {
+    "date": "Septième heure",
+    "titre": "Le combat contre Apophis",
+    "texte": "Le serpent géant Apophis a bu toute l'eau du fleuve pour échouer la barque. La magie d'Isis le paralyse, Serket et le dieu au couteau l'enchaînent, et le voyage reprend.",
+    "effet": "7"
+   },
+   {
+    "date": "Huitième heure",
+    "titre": "Les portes s'ouvrent à la voix",
+    "texte": "Le dieu appelle, et les cavernes s'ouvrent l'une après l'autre. Les morts répondent par des cris qui ressemblent à des bruits d'animaux. Ils reçoivent des vêtements neufs.",
+    "effet": "8"
+   },
+   {
+    "date": "Neuvième heure",
+    "titre": "Les douze rameurs",
+    "texte": "Douze rameurs prennent leurs avirons. Des corbeilles et du pain sont distribués aux morts.",
+    "effet": "9"
+   },
+   {
+    "date": "Dixième heure",
+    "titre": "Sauver les noyés",
+    "texte": "Horus fait remonter à la rive ceux qui se sont noyés dans le Nil : même sans tombe, ils auront une autre vie. Une garde armée de flèches et de lances entoure le soleil.",
+    "effet": "10"
+   },
+   {
+    "date": "Onzième heure",
+    "titre": "Préparer le matin",
+    "texte": "On guérit l'œil du dieu. Dans des fosses de feu, des déesses détruisent ses ennemis. Un serpent qui entoure le monde se prépare à le rajeunir.",
+    "effet": "11"
+   },
+   {
+    "date": "Douzième heure",
+    "titre": "La renaissance",
+    "texte": "La barque traverse un serpent immense, de la queue à la gueule : on y entre vieux, on en ressort enfant. Khépri, le scarabée, pousse le soleil au jour. Le roi renaît avec lui.",
+    "effet": "12"
+   }
+  ]
+ },
+ "voyage": [
+  {
+   "date": "vers 1425 av. J.-C.",
+   "titre": "Dans son cartouche",
+   "texte": "Le roi est déposé dans un sarcophage de quartzite, en forme de cartouche lui aussi. Le sarcophage n'a jamais quitté la chambre.",
+   "lieu": "kv34",
+   "image": "sarcophage_paupiere"
+  },
+  {
+   "date": "XXIe dynastie",
+   "titre": "À l'abri dans la cachette",
+   "texte": "La tombe est pillée. Les prêtres refont les bandelettes du roi et le cachent avec d'autres rois à Deir el-Bahari. Sa momie a beaucoup souffert des voleurs.",
+   "lieu": "cachette",
+   "image": "descente_cercueil"
+  },
+  {
+   "date": "juillet 1881",
+   "titre": "Le bateau des rois",
+   "texte": "Le Service des antiquités vide la cachette en quarante-huit heures. Le long du Nil, dit-on, des femmes crient leur deuil et des hommes tirent des coups de fusil, comme à un enterrement.",
+   "lieu": "nil",
+   "image": "barque_funeraire_nil"
+  },
+  {
+   "date": "1881 à 2021",
+   "titre": "Au musée",
+   "texte": "Émile Brugsch ouvre les bandelettes dès 1881, sans attendre. L'examen officiel a lieu en 1886. Depuis le 3 avril 2021, le roi repose au musée national de la Civilisation égyptienne, au Caire.",
+   "lieu": "caire",
+   "image": "cercueil_peint_debout"
+  }
+ ],
+ "galerie": [
+  {
+   "titre": "La chambre, comme un papyrus déroulé",
+   "texte": "Fond crème, figures au trait, écriture cursive : les peintres ont copié un livre sur les murs. La paroi du jeu en reprend la manière.",
+   "image": "paroi:J/g"
+  },
+  {
+   "titre": "La barque et son équipage",
+   "texte": "À chaque heure, on retrouve la barque au centre, tirée ou portée, avec le dieu bélier sous son dais.",
+   "image": "paroi:J/d"
+  },
+  {
+   "titre": "Le répertoire des dieux",
+   "texte": "Dans la salle à piliers, chaque dieu a sa case, avec son nom et son étoile.",
+   "image": "paroi:F/g"
+  },
+  {
+   "date": "vers 1870 à 1885",
+   "titre": "La Vallée avant la découverte",
+   "texte": "Quand cette photo est prise, personne ne sait que la tombe de Thoutmosis III se cache dans la falaise. Victor Loret la trouve en février 1898.",
+   "image": "archive:vallee_bonfils"
+  }
+ ],
+ "certitudes": [
+  {
+   "certitude": "atteste",
+   "texte": "L'Amdouat de la chambre, le sarcophage resté en place et la liste des divinités sont toujours visibles."
+  },
+  {
+   "certitude": "atteste",
+   "texte": "La date de sa mort est donnée par la tombe d'Amenemheb, un officier qui l'a servi."
+  },
+  {
+   "certitude": "hypothese",
+   "texte": "La forme de la chambre évoque un cartouche ; aucun texte ne dit que c'était le but, mais presque tous les spécialistes le pensent."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "Les douze heures animées gardent quelques motifs de chacune : le vrai livre compte des centaines de figures sur trois registres."
+  }
+ ],
+ "sources": [
+  "Wikipedia (en), « KV34 »",
+  "Wikipedia (en), « Thutmose III »",
+  "Wikipedia (en), « Amduat »"
+ ],
+ "decor": [
+  "cercueil_dore_couche"
+ ]
+}

@@ -1,0 +1,231 @@
+{
+ "id": "kv11",
+ "roi": "ramses_iii",
+ "accroche": "Le dernier grand roi guerrier, et un couloir qui fait un détour",
+ "regne": [
+  {
+   "date": "vers 1186 av. J.-C.",
+   "titre": "Une famille nouvelle",
+   "texte": "Après des années de désordre, Sethnakht prend le pouvoir et fonde la XXe dynastie. Son fils Ramsès III admire tant Ramsès II qu'il donne à ses enfants les mêmes noms que les siens.",
+   "image": "roi_couronne_blanche"
+  },
+  {
+   "date": "ans 5 et 11",
+   "titre": "Les Libyens",
+   "texte": "Des peuples venus de l'ouest cherchent à s'installer dans le Delta. Le roi les repousse deux fois, et établit des prisonniers dans des forteresses.",
+   "image": "stele_massacre"
+  },
+  {
+   "date": "an 8",
+   "titre": "Les peuples de la mer",
+   "texte": "Les grands royaumes voisins s'écroulent. Des peuples entiers arrivent par terre et par bateau. Ramsès III les arrête, et fait graver à Médinet Habou l'une des premières batailles navales de l'histoire.",
+   "image": "bateau_guerre"
+  },
+  {
+   "date": "vers l'an 12",
+   "titre": "Médinet Habou",
+   "texte": "Son temple funéraire, presque intact, est une forteresse peinte. Les reliefs y sont creusés si profond que des oiseaux y nichent.",
+   "image": "porte_monumentale"
+  },
+  {
+   "date": "an 29",
+   "titre": "La première grève",
+   "texte": "Les ouvriers de la Vallée n'ont pas reçu leur grain. Ils posent leurs outils, franchissent les murs et s'assoient derrière les temples : « Nous avons faim. »",
+   "image": "grenier_silo"
+  },
+  {
+   "date": "vers 1153 av. J.-C.",
+   "titre": "Le complot du harem",
+   "texte": "Une épouse, Tiyi, veut faire roi son fils Pentaouret. Le complot réunit des serviteurs, des officiers, même un magicien. Trois procès suivent : trente-huit condamnés à mort. Un scanner de 2012 montre que le roi a eu la gorge tranchée.",
+   "image": "papyrus_pupitre"
+  }
+ ],
+ "visite": [
+  {
+   "titre": "L'entrée",
+   "texte": "De chaque côté, des piliers à tête de vache. La tombe, ouverte depuis l'Antiquité, a accueilli des voyageurs grecs et romains.",
+   "salle": "A",
+   "image": "entree_tombe_royale"
+  },
+  {
+   "titre": "Le couloir de Sethnakht",
+   "texte": "Le roi devant Rê-Horakhty, puis la Litanie de Rê. Sous le nom de Ramsès III, on devine par endroits celui de son père.",
+   "salle": "B",
+   "image": "paroi:B/g"
+  },
+  {
+   "titre": "Les petites chambres",
+   "texte": "Dix petites pièces bordent les couloirs : une boulangerie, des bateaux, des armes, des champs. Aucune autre tombe royale n'en a autant.",
+   "salle": "Ba",
+   "image": "paroi:Ba/g"
+  },
+  {
+   "titre": "La chambre des harpistes",
+   "texte": "Deux harpistes aveugles jouent devant les dieux. James Bruce les dessine en 1769 et tout le monde croit à une invention. On appelle parfois KV11 « la tombe de Bruce ».",
+   "salle": "Cg",
+   "image": "archive:kv11_harpistes"
+  },
+  {
+   "titre": "Le détour",
+   "texte": "Un mur plus loin se trouve une autre tombe. L'axe se décale ici vers la droite et remonte un peu.",
+   "salle": "D1",
+   "image": "paroi:D1/g"
+  },
+  {
+   "titre": "La salle à piliers",
+   "texte": "Le Livre des Portes et les peuples du monde, comme chez Séthi Ier.",
+   "salle": "F",
+   "image": "paroi:F/g"
+  },
+  {
+   "titre": "La chambre aux huit piliers",
+   "texte": "Longue de treize mètres, elle a beaucoup souffert des crues. Le Livre de la Terre y montrait le soleil porté par des bras géants.",
+   "salle": "J",
+   "image": "paroi:J/g"
+  }
+ ],
+ "scene": {
+  "genre": "collision",
+  "titre": "La tombe qui en heurte une autre",
+  "etapes": [
+   {
+    "date": "vers 1186 av. J.-C.",
+    "titre": "Sethnakht ouvre le chantier",
+    "texte": "L'équipe creuse vite et droit. Trois couloirs sont déjà taillés et décorés au nom de Sethnakht.",
+    "effet": "creuse",
+    "salle": "C",
+    "image": "ciseaux_maillet"
+   },
+   {
+    "date": "vers 1185 av. J.-C.",
+    "titre": "Un pic passe au travers",
+    "texte": "Le pic d'un ouvrier perce la roche et tombe dans le vide. Derrière, il y a la tombe d'Amenmes, KV10, un roi que l'on avait presque oublié. Personne n'avait gardé de plan.",
+    "effet": "choc",
+    "salle": "D1",
+    "image": "breche_mur"
+   },
+   {
+    "date": "vers 1184 av. J.-C.",
+    "titre": "Le chantier abandonné",
+    "texte": "On arrête tout. Sethnakht meurt peu après. On l'enterre ailleurs, dans la tombe de la reine Taousert, KV14, agrandie pour lui.",
+    "effet": "arret",
+    "salle": "D1",
+    "image": "porte_scellee"
+   },
+   {
+    "date": "règne de Ramsès III",
+    "titre": "Ramsès III tourne le problème",
+    "texte": "Le fils reprend la tombe du père. Les tailleurs élargissent la salle, déplacent l'axe de quelques mètres et relèvent le sol pour passer au-dessus de l'autre tombe.",
+    "effet": "decale",
+    "salle": "E",
+    "image": "table_dessin"
+   },
+   {
+    "date": "règne de Ramsès III",
+    "titre": "Droit devant",
+    "texte": "Une fois l'obstacle passé, on repart droit : puits, salle à piliers, vestibules, une chambre à huit piliers.",
+    "effet": "creuse",
+    "salle": "J",
+    "image": "lampes_atelier"
+   },
+   {
+    "date": "vers 1153 av. J.-C.",
+    "titre": "Cent quatre-vingt-huit mètres",
+    "texte": "À l'arrivée, l'une des plus longues tombes de la Vallée. Le décrochement se voit d'un coup d'œil sur le plan, et tous les visiteurs y passent sans savoir pourquoi le mur tourne.",
+    "effet": "creuse",
+    "salle": "L",
+    "image": "sarcophage_paupiere"
+   }
+  ]
+ },
+ "voyage": [
+  {
+   "date": "vers 1153 av. J.-C.",
+   "titre": "Des amulettes pour une blessure",
+   "texte": "Les embaumeurs glissent dans la plaie du cou un œil oudjat, pour que le roi guérisse dans l'autre monde. L'un de ses gros orteils a été coupé, lui aussi.",
+   "lieu": "kv11",
+   "image": "amulettes_grandes"
+  },
+  {
+   "date": "XXIe dynastie",
+   "titre": "Dans la cachette",
+   "texte": "Ramsès III rejoint Ramsès II et Séthi Ier à Deir el-Bahari. À ses côtés, un jeune homme sans nom, mal embaumé, enveloppé dans une peau de chèvre : peut-être Pentaouret.",
+   "lieu": "cachette",
+   "image": "descente_cercueil"
+  },
+  {
+   "date": "1881 à 1886",
+   "titre": "Au Caire",
+   "texte": "Sa momie, au visage dur sous les résines, a inspiré les films de momies d'Hollywood.",
+   "lieu": "caire",
+   "image": "cercueil_peint_debout"
+  },
+  {
+   "date": "XIXe siècle",
+   "titre": "La cuve au Louvre",
+   "texte": "Le consul Henry Salt vend la cuve de granit rose du sarcophage au roi de France. Elle pèse environ dix-huit tonnes et occupe toute une crypte du musée.",
+   "lieu": "paris",
+   "image": "sarcophage_paupiere"
+  },
+  {
+   "date": "1823",
+   "titre": "Le couvercle à Cambridge",
+   "texte": "Belzoni offre le couvercle au Fitzwilliam Museum. Le sarcophage d'un seul roi est ainsi partagé entre deux pays.",
+   "lieu": "cambridge",
+   "image": "sarcophage_granit_ouvert"
+  }
+ ],
+ "galerie": [
+  {
+   "date": "1809",
+   "titre": "Les harpistes",
+   "texte": "La planche de l'expédition de Bonaparte. Les peintures ont pâli depuis ; ces dessins gardent les couleurs.",
+   "image": "archive:kv11_harpistes"
+  },
+  {
+   "titre": "Dans les petites chambres",
+   "texte": "Des dieux du Nil, des champs, des bateaux : tout ce qu'il faut au roi pour l'éternité, rangé pièce par pièce.",
+   "image": "paroi:Ca/g"
+  },
+  {
+   "titre": "La Litanie de Rê",
+   "texte": "« Louange à toi, Rê, à la haute puissance. » Le roi salue une à une les formes du soleil.",
+   "image": "paroi:C/g"
+  },
+  {
+   "titre": "La chambre funéraire",
+   "texte": "Restituée par le jeu : dans la vraie salle, les crues ont fait tomber la plus grande partie du décor.",
+   "image": "paroi:J/g"
+  }
+ ],
+ "certitudes": [
+  {
+   "certitude": "atteste",
+   "texte": "La percée dans KV10 et le décalage de l'axe se voient sur place et sur tous les plans."
+  },
+  {
+   "certitude": "atteste",
+   "texte": "Le papyrus judiciaire de Turin raconte le procès des conspirateurs."
+  },
+  {
+   "certitude": "atteste",
+   "texte": "Le scanner publié en 2012 montre une blessure profonde à la gorge."
+  },
+  {
+   "certitude": "hypothese",
+   "texte": "Le jeune homme à la peau de chèvre serait Pentaouret : l'ADN dit seulement qu'il peut être un fils du roi."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "KV10 est figurée par un simple trait ; seule la rencontre avec la salle D1 est exacte."
+  }
+ ],
+ "sources": [
+  "Wikipedia (en), « KV11 »",
+  "Wikipedia (en), « Ramesses III »",
+  "Wikipedia (en), « Harem conspiracy »"
+ ],
+ "decor": [
+  "cercueil_dore_couche"
+ ]
+}

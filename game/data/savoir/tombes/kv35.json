@@ -1,0 +1,247 @@
+{
+ "id": "kv35",
+ "roi": "amenhotep_ii",
+ "accroche": "Le roi athlète, gardien d'une cachette de rois",
+ "regne": [
+  {
+   "date": "vers 1427 av. J.-C.",
+   "titre": "Dix-huit ans et déjà roi",
+   "texte": "Amenhotep II succède à Thoutmosis III à dix-huit ans. Il a grandi à Memphis, au milieu des chevaux et des arsenaux de Perou-nefer.",
+   "image": "roi_casque_bleu"
+  },
+  {
+   "date": "vers 1427 av. J.-C.",
+   "titre": "Le roi sportif",
+   "texte": "Une stèle de Gizeh vante ses exploits. Debout sur un char, il aurait percé des cibles de cuivre épaisses d'une paume. À la rame, il aurait tenu bon quand deux cents hommes s'épuisaient. Il faut sans doute y voir un peu d'exagération royale.",
+   "image": "entrainement_archers"
+  },
+  {
+   "date": "ans 3, 7 et 9",
+   "titre": "Trois campagnes",
+   "texte": "Il mène plusieurs campagnes en Syrie et en Canaan. Ses stèles comptent soigneusement les prisonniers, les chevaux et les chars.",
+   "image": "char_dore"
+  },
+  {
+   "date": "après l'an 9",
+   "titre": "La paix avec le Mitanni",
+   "texte": "Après des années de guerre, l'Égypte et le Mitanni, le grand royaume rival de Syrie, se rapprochent. Ce calme durera plusieurs générations.",
+   "image": "papyrus_deroule"
+  },
+  {
+   "date": "an 23",
+   "titre": "Une lettre du roi",
+   "texte": "Il écrit à Ousersatet, vice-roi de Nubie, un vieux compagnon. Le roi parle en buvant du vin, et se moque de leurs ennemis d'autrefois. Ousersatet, très fier, fait graver la lettre sur une stèle.",
+   "image": "scribe_accroupi_peint"
+  },
+  {
+   "date": "vers 1400 av. J.-C.",
+   "titre": "La fin",
+   "texte": "Il meurt après environ vingt-six ans de règne, vers quarante ou cinquante ans. Thoutmosis IV, son fils, lui succède.",
+   "image": "cercueil_dore"
+  }
+ ],
+ "visite": [
+  {
+   "titre": "L'entrée",
+   "texte": "La tombe s'ouvre au pied de la falaise, dans un petit vallon à l'ouest. Victor Loret la découvre le 9 mars 1898, moins d'un mois après celle de Thoutmosis III.",
+   "salle": "A",
+   "image": "facade_hypogee"
+  },
+  {
+   "titre": "L'escalier",
+   "texte": "Le plan reprend celui de Thoutmosis III : couloirs, puits, salle à deux piliers, puis un virage à angle droit. Il deviendra le modèle des tombes suivantes.",
+   "salle": "C"
+  },
+  {
+   "titre": "Le puits",
+   "texte": "Un puits profond, avec une petite pièce au fond. Loret l'a franchi sur une échelle, à la lueur des bougies. De l'autre côté gisait un bateau de bois, avec un corps dessus.",
+   "salle": "E",
+   "image": "echelle"
+  },
+  {
+   "titre": "La salle à piliers",
+   "texte": "Le sol était jonché d'objets cassés par les voleurs : morceaux de bateaux, statues de bois, fleurs séchées.",
+   "salle": "F",
+   "image": "barque_modele_rames"
+  },
+  {
+   "titre": "La chambre au ciel étoilé",
+   "texte": "Six piliers, un plafond bleu sombre semé d'étoiles d'or, et l'Amdouat tout autour comme sur un papyrus. Au fond, dans une crypte plus basse, le roi était encore dans son sarcophage, une guirlande de fleurs au cou.",
+   "salle": "J",
+   "image": "paroi:J/g"
+  },
+  {
+   "titre": "La salle murée",
+   "texte": "Derrière un mur de pierres, neuf cercueils alignés. Loret lit les noms à la bougie : ce sont des rois. Il n'en croit pas ses yeux.",
+   "salle": "Jb",
+   "image": "porte_scellee"
+  },
+  {
+   "titre": "La salle des trois momies",
+   "texte": "Trois momies sans cercueil, couchées côte à côte : une femme aux longs cheveux, un jeune garçon, une femme plus jeune. Il faudra plus d'un siècle pour nommer la première.",
+   "salle": "Jc",
+   "image": "osiris_vegetant"
+  }
+ ],
+ "scene": {
+  "genre": "cachette",
+  "titre": "La cachette des rois",
+  "etapes": [
+   {
+    "date": "XXIe dynastie",
+    "titre": "Le propriétaire",
+    "texte": "Quand les voleurs ont tout pris, il reste le roi. Des prêtres de la XXIe dynastie refont ses bandelettes et le recouchent dans son propre sarcophage. Sa tombe est encore solide, on peut la refermer.",
+    "effet": "J",
+    "noms": [
+     "Amenhotep II"
+    ]
+   },
+   {
+    "date": "vers 1000 av. J.-C.",
+    "titre": "Les premiers hôtes",
+    "texte": "Les pillages vident toute la Vallée. Pour sauver les corps, les prêtres rassemblent les rois dans quelques tombes faciles à garder. Ici arrivent un fils et un petit-fils d'Amenhotep II.",
+    "effet": "Jb",
+    "noms": [
+     "Thoutmosis IV",
+     "Amenhotep III"
+    ]
+   },
+   {
+    "date": "vers 1000 av. J.-C.",
+    "titre": "La XIXe dynastie",
+    "texte": "Puis Mérenptah, le fils de Ramsès II, Séthi II et Siptah, le jeune roi au pied déformé.",
+    "effet": "Jb",
+    "noms": [
+     "Mérenptah",
+     "Séthi II",
+     "Siptah"
+    ]
+   },
+   {
+    "date": "vers 1000 av. J.-C.",
+    "titre": "Les derniers Ramsès",
+    "texte": "Trois Ramsès les rejoignent. Le corps de Ramsès VI a été mis en pièces à coups de hache par les voleurs ; les prêtres l'ont reconstitué sur une planche.",
+    "effet": "Jb",
+    "noms": [
+     "Ramsès IV",
+     "Ramsès V",
+     "Ramsès VI"
+    ]
+   },
+   {
+    "titre": "Une femme sans nom",
+    "texte": "La neuvième est une femme, posée dans un couvercle au nom d'un autre. On l'appelle « la femme inconnue D ». Peut-être la reine Taousert, mais rien ne le prouve.",
+    "effet": "Jb",
+    "noms": [
+     "femme inconnue D"
+    ]
+   },
+   {
+    "date": "identifiée en 2010",
+    "titre": "La dame aux longs cheveux",
+    "texte": "Dans l'autre salle, celle qu'on appelait « la vieille dame » est identifiée en 2010 par son ADN et par une mèche de cheveux gardée dans la tombe de Toutankhamon : c'est la reine Tiyi, épouse d'Amenhotep III.",
+    "effet": "Jc",
+    "noms": [
+     "Tiyi*"
+    ]
+   },
+   {
+    "titre": "Le garçon et la jeune dame",
+    "texte": "Le garçon porte encore la mèche de l'enfance ; ce serait un prince, peut-être Ouebensenou. Son ADN dit que « la jeune dame » est la mère de Toutankhamon, et une fille de Tiyi. Son nom reste inconnu.",
+    "effet": "Jc",
+    "noms": [
+     "un prince*",
+     "la jeune dame*"
+    ]
+   },
+   {
+    "date": "1898 à 1900",
+    "titre": "La porte se rouvre",
+    "texte": "Loret veut tout emporter, puis reçoit l'ordre de refermer la tombe. Howard Carter y revient ensuite, et les rois de la salle murée partent pour Le Caire. Amenhotep II et les trois momies restent là encore des années.",
+    "effet": "depart"
+   }
+  ]
+ },
+ "voyage": [
+  {
+   "date": "vers 1400 av. J.-C.",
+   "titre": "Un roi qui ne bouge pas",
+   "texte": "Amenhotep II est l'un des rares rois retrouvés dans sa propre tombe, dans son propre sarcophage.",
+   "lieu": "kv35",
+   "image": "sarcophage_paupiere"
+  },
+  {
+   "date": "1901",
+   "titre": "Des voleurs, encore",
+   "texte": "En novembre 1901, la tombe est cambriolée malgré les gardes. La momie est fouillée, un bateau est volé. Howard Carter, alors inspecteur, mène l'enquête en comparant des traces de pas.",
+   "lieu": "kv35",
+   "image": "breche_mur"
+  },
+  {
+   "date": "vers 1930",
+   "titre": "Le départ",
+   "texte": "Le roi quitte enfin sa tombe pour la gare de Louxor, plus de trente ans après sa découverte.",
+   "lieu": "louxor",
+   "image": "sarcophage_traineau"
+  },
+  {
+   "date": "aujourd'hui",
+   "titre": "Au musée",
+   "texte": "Sa momie est conservée au Caire. Elle mesure environ 1,67 m. En 2021, le grand cortège des rois l'a conduite au musée national de la Civilisation égyptienne, à Fostat.",
+   "lieu": "caire",
+   "image": "cercueil_peint_debout"
+  }
+ ],
+ "galerie": [
+  {
+   "titre": "L'Amdouat d'Amenhotep II",
+   "texte": "Même livre et même manière que chez son père, mais les piliers montrent maintenant le roi en pied, face aux dieux.",
+   "image": "paroi:J/g"
+  },
+  {
+   "titre": "Silhouettes et colonnes",
+   "texte": "Les personnages sont faits de quelques traits. Seuls les dieux des piliers ont un vrai corps, dessiné avec soin.",
+   "image": "paroi:J/d"
+  },
+  {
+   "date": "1922",
+   "titre": "Le vallon des rois",
+   "texte": "Tout autour de cette cuvette s'ouvrent les tombes dont les occupants furent rassemblés dans KV35.",
+   "image": "archive:vallee_burton"
+  }
+ ],
+ "certitudes": [
+  {
+   "certitude": "atteste",
+   "texte": "Les noms des rois étaient écrits par les prêtres sur les linceuls et les cercueils."
+  },
+  {
+   "certitude": "atteste",
+   "texte": "L'analyse de l'ADN publiée en 2010 relie la « vieille dame » et la « jeune dame » à la famille de Toutankhamon."
+  },
+  {
+   "certitude": "discute",
+   "texte": "La jeune dame est-elle Néfertiti, Kiya ou une autre fille d'Amenhotep III ? Son nom n'est écrit nulle part."
+  },
+  {
+   "certitude": "discute",
+   "texte": "Les exploits sportifs de la stèle de Gizeh : un vrai goût du roi, et une part de légende royale."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "L'ordre d'arrivée des cercueils dans la scène est imaginé ; seule leur place dans les deux salles est connue."
+  }
+ ],
+ "sources": [
+  "Wikipedia (en), « KV35 »",
+  "Wikipedia (en), « Amenhotep II »",
+  "Wikipedia (en), « The Elder Lady »",
+  "Wikipedia (en), « The Younger Lady »"
+ ],
+ "decor": [
+  "cercueil_dore_couche",
+  "cercueil_peint_debout",
+  "cercueil_noir_debout",
+  "sarcophage_paupiere"
+ ]
+}

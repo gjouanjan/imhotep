@@ -45,10 +45,32 @@ public class KnowledgeTests
         Assert.Contains("kv11", story.Monuments);
     }
 
+    /// <summary>Les livres animés : une vraie salle par étape de visite, une vraie paroi, un roi qui a ses cartouches.</summary>
+    [Fact]
+    public void Every_royal_tomb_has_a_book_that_matches_its_plan()
+    {
+        var names = RoyalName.FromJson(File.ReadAllText(Path.Combine(DataDir, "..", "cartouches.json")));
+        Assert.Equal(10, Kb.Books.Count);
+        Assert.Equal(10, Kb.Books.Values.Select(b => b.Scene.Kind).Distinct().Count());
+        foreach (var (id, book) in Kb.Books)
+        {
+            var tomb = Excavation.TombDefinition.FromJson(File.ReadAllText(Path.Combine(DataDir, "..", "monuments", $"{id}.json")));
+            var rooms = tomb.Rooms.Select(r => r.Id).ToHashSet();
+            Assert.Empty(book.Steps.Select(s => s.Room).Where(r => r.Length > 0 && !rooms.Contains(r)).Select(r => $"{id} : salle {r}"));
+            Assert.Equal(book.Tour.Count, book.Tour.Select(s => s.Room).Distinct().Count());
+            Assert.Contains(tomb.Rooms.First(r => r.Type == "chambre_funeraire").Id, book.Tour.Select(s => s.Room));
+            var walls = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(TestData.RepoRoot, "game", "assets", "tombes", $"{id}.json"))).RootElement;
+            foreach (var wall in book.Steps.Where(s => s.Image.StartsWith("paroi:")).Select(s => s.Image[6..].Split('/')))
+                Assert.True(walls.TryGetProperty(wall[0], out var sides) && sides.TryGetProperty(wall[1], out _), $"{id} : paroi {wall[0]}/{wall[1]}");
+            Assert.True(names.ContainsKey($"{book.King}:1") && names.ContainsKey($"{book.King}:2"), id);
+            Assert.All(book.Steps, s => Assert.InRange(s.Text.Length, 40, 420));
+        }
+    }
+
     [Fact]
     public void Every_article_has_its_pictures_and_no_picture_is_left_over()
     {
-        var used = Kb.Articles.SelectMany(a => a.Pictures.Select(p => p.File).Concat(a.Signs.Length > 0 ? new[] { $"signes_{a.Id}" } : Array.Empty<string>())).ToHashSet();
+        var used = Kb.Articles.SelectMany(a => a.Pictures.Select(p => p.File).Concat(a.Signs.Length > 0 ? new[] { $"signes_{a.Id}" } : Array.Empty<string>())).Concat(Kb.Books.Values.SelectMany(b => b.Pictures)).ToHashSet();
         var files = Directory.GetFiles(Path.Combine(DataDir, "illustrations"), "*.webp").Select(f => Path.GetFileNameWithoutExtension(f)!).ToHashSet();
         Assert.Empty(used.Except(files));
         Assert.Empty(files.Except(used));
@@ -59,6 +81,9 @@ public class KnowledgeTests
     [Theory]
     [InlineData("articles.json", "\"groupe\": \"vivre\"", "\"groupe\": \"vie\"", "vie")]
     [InlineData("recits.json", "\"image\": \"ramesseum_belzoni\"", "\"image\": \"absente\"", "absente")]
+    [InlineData("tombes/kv17.json", "\"lieu\": \"cachette\"", "\"lieu\": \"nulle_part\"", "nulle_part")]
+    [InlineData("tombes/kv7.json", "\"genre\": \"crues\"", "\"genre\": \"deluge\"", "deluge")]
+    [InlineData("tombes/kv62.json", "archive:kv62_masque", "archive:absente", "absente")]
     [InlineData("recits.json", "\"deir_el_medineh\"", "\"nulle_part\"", "nulle_part")]
     [InlineData("personnages.json", "\"id\": \"nimaathap\", \"certitude\": \"hypothese\"", "\"id\": \"inconnue\", \"certitude\": \"hypothese\"", "inconnue")]
     [InlineData("personnages.json", "\"certitude\": \"hypothese\"", "\"certitude\": \"certain\"", "certitude")]

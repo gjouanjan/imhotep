@@ -1,0 +1,253 @@
+{
+ "id": "kv62",
+ "roi": "toutankhamon",
+ "accroche": "Le petit tombeau d'un roi oublié, et le plus grand trésor jamais retrouvé",
+ "regne": [
+  {
+   "date": "vers 1341 av. J.-C.",
+   "titre": "Toutânkhaton",
+   "texte": "L'enfant naît sans doute à Amarna, la capitale d'Akhenaton, et porte le nom du dieu Aton. L'ADN de sa momie dit que ses parents étaient frère et sœur.",
+   "image": "archive:amarna_verte"
+  },
+  {
+   "date": "vers 1336 av. J.-C.",
+   "titre": "Roi vers huit ou neuf ans",
+   "texte": "Il monte sur le trône encore enfant. Le vizir Aÿ et le général Horemheb gouvernent à ses côtés. Il épouse Ânkhésenamon, fille de Néfertiti.",
+   "image": "fauteuil_dore"
+  },
+  {
+   "date": "ans 3 et 4",
+   "titre": "Le retour des anciens dieux",
+   "texte": "La cour quitte Amarna. Le roi change de nom : Toutânkhamon, « image vivante d'Amon ». Une grande stèle raconte qu'il a trouvé les temples en ruine et les a relevés.",
+   "image": "amon_hd"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "Un jeune homme et ses cannes",
+   "texte": "Il aime la chasse et les chars. Mais son pied gauche est abîmé, et il a souffert du paludisme. Plus de cent trente cannes l'attendaient dans la tombe, certaines usées.",
+   "image": "char_dore_petit"
+  },
+  {
+   "date": "vers 1327 av. J.-C.",
+   "titre": "Mort à dix-neuf ans environ",
+   "texte": "Sa jambe gauche s'est brisée peu avant sa mort. L'infection et le paludisme ont pu l'emporter ; on en débat encore. Deux petites filles mort-nées reposaient avec lui.",
+   "image": "masque_or"
+  },
+  {
+   "date": "soixante-dix jours plus tard",
+   "titre": "Un enterrement pressé",
+   "texte": "Sa grande tombe n'est pas prête. On agrandit un petit tombeau de la Vallée et on y entasse tout. Aÿ, son successeur, se fait peindre en train de lui ouvrir la bouche.",
+   "image": "paroi_ouverture_bouche"
+  }
+ ],
+ "visite": [
+  {
+   "titre": "Seize marches",
+   "texte": "Le 4 novembre 1922, une première marche apparaît sous des cabanes d'ouvriers. Au bas des seize marches, une porte murée porte le sceau de la nécropole : le chacal et neuf captifs.",
+   "salle": "A",
+   "image": "porte_scellee"
+  },
+  {
+   "titre": "Le couloir",
+   "texte": "Neuf mètres de couloir, comblés jusqu'au plafond d'éclats de calcaire. Des voleurs y avaient creusé un passage, rebouché dans l'Antiquité.",
+   "salle": "B",
+   "image": "panier_gravats"
+  },
+  {
+   "titre": "L'antichambre",
+   "texte": "« Voyez-vous quelque chose ? — Oui, des merveilles. » Le 26 novembre 1922, Carter regarde par un trou, une bougie à la main. Six à sept cents objets s'entassent : lits en forme d'animaux, chars démontés, coffres, trône.",
+   "salle": "I",
+   "image": "lit_dore_lions"
+  },
+  {
+   "titre": "L'annexe",
+   "texte": "Plus de deux mille objets dans une pièce minuscule, jetés les uns sur les autres : huiles, vins, corbeilles, jeux. Les voleurs l'avaient mise sens dessus dessous.",
+   "salle": "Ia",
+   "image": "jarres_vin_ratelier"
+  },
+  {
+   "titre": "La chambre funéraire",
+   "texte": "La seule pièce peinte. Sur le mur du fond, Aÿ ouvre la bouche du roi, puis Nout et Osiris l'accueillent. À l'ouest, douze babouins comptent les heures de la nuit. Les quatre chapelles laissaient à peine de quoi se glisser.",
+   "salle": "J",
+   "image": "paroi:J/g"
+  },
+  {
+   "titre": "Le Trésor",
+   "texte": "Anubis couché montait la garde sur son coffre. Derrière lui, la chapelle dorée des canopes, protégée par quatre déesses, des bateaux, et deux tout petits cercueils.",
+   "salle": "Ja",
+   "image": "anubis_porte"
+  }
+ ],
+ "scene": {
+  "genre": "chapelles",
+  "titre": "Neuf enveloppes d'or et de pierre",
+  "etapes": [
+   {
+    "date": "février 1923",
+    "titre": "La première chapelle",
+    "texte": "Une boîte de bois doré, longue de cinq mètres, remplit presque la chambre. Ses panneaux ont été montés dans l'ordre, sur place ; quelques-uns sont à l'envers, signe de hâte.",
+    "effet": "0"
+   },
+   {
+    "date": "1923 à 1924",
+    "titre": "La deuxième chapelle",
+    "texte": "Un voile de lin brodé de marguerites de bronze doré la recouvrait. Carter tire le verrou, et découvre dessous une porte que personne n'a ouverte depuis l'enterrement.",
+    "effet": "1"
+   },
+   {
+    "date": "janvier 1924",
+    "titre": "La troisième chapelle",
+    "texte": "La corde nouée et le sceau de terre sont intacts. Les voleurs ne sont jamais venus jusqu'ici.",
+    "effet": "2",
+    "image": "archive:kv62_sceau"
+   },
+   {
+    "date": "janvier 1924",
+    "titre": "La quatrième chapelle",
+    "texte": "Encore des portes d'or, gravées de déesses aux ailes ouvertes. Entre les chapelles, on avait glissé des arcs, des flèches et des éventails.",
+    "effet": "3"
+   },
+   {
+    "date": "12 février 1924",
+    "titre": "Le sarcophage",
+    "texte": "Une cuve de quartzite jaune, dont les quatre coins sont tenus par des déesses ailées. Son couvercle est en granit rouge : l'original n'était sans doute pas prêt. Il s'était fendu en deux.",
+    "effet": "4"
+   },
+   {
+    "date": "octobre 1925",
+    "titre": "Le premier cercueil",
+    "texte": "Bois doré, bras croisés. Sur le front du roi, une petite guirlande de fleurs, encore un peu colorée.",
+    "effet": "5"
+   },
+   {
+    "date": "octobre 1925",
+    "titre": "Le deuxième cercueil",
+    "texte": "Bois doré incrusté de pâte de verre rouge et bleue. Le visage n'est pas tout à fait le même : il a peut-être été fait pour quelqu'un d'autre.",
+    "effet": "6"
+   },
+   {
+    "date": "28 octobre 1925",
+    "titre": "Le cercueil d'or",
+    "texte": "L'ensemble était si lourd que personne ne comprenait pourquoi. Le troisième cercueil est en or massif : 110 kilos.",
+    "effet": "7"
+   },
+   {
+    "date": "novembre 1925",
+    "titre": "Le masque et le roi",
+    "texte": "Sous le masque d'or, la momie, collée par les huiles versées à l'enterrement. Cent quarante-trois bijoux et amulettes étaient glissés dans ses bandelettes, avec un poignard au fer tombé du ciel.",
+    "effet": "8"
+   }
+  ]
+ },
+ "voyage": [
+  {
+   "date": "vers 1327 av. J.-C.",
+   "titre": "Deux vols, puis l'oubli",
+   "texte": "Des voleurs entrent deux fois peu après l'enterrement. Les gardiens remettent un peu d'ordre et scellent la porte. Une crue, puis les cabanes des ouvriers de Ramsès VI, cachent l'entrée pour trois mille ans.",
+   "lieu": "kv62",
+   "image": "breche_mur"
+  },
+  {
+   "date": "1923 à 1930",
+   "titre": "Dix ans d'inventaire",
+   "texte": "Carter et son équipe photographient, consolident et emballent 5 398 objets. Chaque caisse descend jusqu'au Nil sur un petit train poussé à la main, dont on déplace les rails au fur et à mesure.",
+   "lieu": "louxor",
+   "image": "bois_ficele"
+  },
+  {
+   "date": "1923 à 1932",
+   "titre": "Au musée du Caire",
+   "texte": "Les objets voyagent par bateau et par train. Le dernier envoi quitte la tombe en février 1932.",
+   "lieu": "caire",
+   "image": "coffret_bijoux"
+  },
+  {
+   "date": "1972",
+   "titre": "La file d'attente",
+   "texte": "Exposés au British Museum, une cinquantaine d'objets attirent plus d'un million six cent mille visiteurs en neuf mois.",
+   "lieu": "londres",
+   "image": "masque_or"
+  },
+  {
+   "date": "2025",
+   "titre": "Tous réunis",
+   "texte": "Le Grand Musée égyptien, près des pyramides, expose pour la première fois tout le trésor ensemble.",
+   "lieu": "caire",
+   "image": "chapelle_doree"
+  },
+  {
+   "date": "aujourd'hui",
+   "titre": "Le roi est resté chez lui",
+   "texte": "Seul Toutânkhamon n'a pas quitté sa tombe. Depuis 2007, il repose dans une vitrine climatisée de l'antichambre.",
+   "lieu": "kv62",
+   "image": "cercueil_couche_or"
+  }
+ ],
+ "galerie": [
+  {
+   "date": "années 1920",
+   "titre": "Un nœud de trois mille ans",
+   "texte": "La corde et le sceau de la chapelle, photographiés avant d'être coupés. Derrière cette porte, rien n'avait bougé.",
+   "image": "archive:kv62_sceau"
+  },
+  {
+   "date": "29 octobre 1925",
+   "titre": "Le masque en place",
+   "texte": "Le masque tel que Carter l'a vu, encore sur la momie, avec les perles et le collier de fleurs.",
+   "image": "archive:kv62_masque"
+  },
+  {
+   "date": "1922",
+   "titre": "La Vallée l'année de la découverte",
+   "texte": "Harry Burton, photographe du Metropolitan Museum, prête son œil au chantier pendant dix ans.",
+   "image": "archive:vallee_burton"
+  },
+  {
+   "date": "vers 1870 à 1885",
+   "titre": "Avant",
+   "texte": "Sous ces gravats, personne ne soupçonne rien.",
+   "image": "archive:vallee_bonfils"
+  },
+  {
+   "titre": "Les peintures de la chambre",
+   "texte": "De grandes figures sur fond jaune, faites en peu de jours. Le plâtre était encore humide quand on a refermé : des taches brunes y ont poussé.",
+   "image": "paroi:J/g"
+  }
+ ],
+ "certitudes": [
+  {
+   "certitude": "atteste",
+   "texte": "L'inventaire de Carter, les photographies de Burton et les 5 398 objets."
+  },
+  {
+   "certitude": "discute",
+   "texte": "De quoi est mort le roi ? Fracture, infection, paludisme : les études de la momie ne s'accordent pas."
+  },
+  {
+   "certitude": "discute",
+   "texte": "Des pièces cachées derrière les murs ? Les radars de 2015, 2016 et 2018 n'ont rien confirmé. Une étude de 2026 rouvre la question ; la prudence reste de mise."
+  },
+  {
+   "certitude": "hypothese",
+   "texte": "Une partie du trésor aurait été préparée pour un autre souverain, peut-être Néfernéferouaton."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "Les quatre chapelles sont dessinées avec le même modèle ; les largeurs des cercueils sont approchées."
+  }
+ ],
+ "sources": [
+  "Wikipedia (en), « Tomb of Tutankhamun »",
+  "Wikipedia (en), « Tutankhamun »",
+  "Griffith Institute, « Tutankhamun: Anatomy of an Excavation »"
+ ],
+ "decor": [
+  "coffre_dore",
+  "chapelle_doree",
+  "sarcophage_granit_ouvert",
+  "cercueil_dore",
+  "cercueil_dore_couche",
+  "cercueil_couche_or",
+  "masque_or"
+ ]
+}

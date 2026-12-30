@@ -716,6 +716,24 @@ Tout est en données, dans `game/data/savoir/` :
 Pour ajouter une fiche : écrire `monuments/<id>.json`, puis mettre `"fiche": true` dans le catalogue. Les tests refusent un
 personnage inconnu, une date hors d'ordre, une image sans licence libre ou un monument jouable sans fiche.
 
+### Les livres animés des tombes royales
+
+Touche **L** sur le chantier d'une tombe, onglet « Livre de la tombe », ou bouton « Ouvrir le livre animé » de sa fiche. Rien ne
+s'ouvre tout seul pendant le chantier.
+
+![Visite à la lampe](docs/captures/livre_visite.jpg)
+![Une scène propre à la tombe](docs/captures/livre_scene.jpg)
+
+Six chapitres pour chacune des dix tombes jouables : le règne, la visite à la lampe salle par salle, une scène animée propre à la
+tombe, le voyage du roi ou de son trésor sur la carte, les images, et ce que l'on sait vraiment. Une salle s'ouvre à la visite
+quand le joueur l'a finie ; la scène, le voyage et les images quand la tombe est achevée (ou avec « Tout révéler »).
+
+- Textes : `game/data/savoir/tombes/<id>.json`, relus par `RoyalBook.Errors()` : salle, lieu, image ou scène inconnue refusés.
+- Scènes : `game/scripts/TombBookScenes.cs`, une classe par `genre` ; les autres chapitres sont dans `TombBookStages.cs`.
+- Après avoir cité une nouvelle illustration : `python3 outils/savoir/illustrer.py CHEMIN/imhotep-images`, puis un import Godot.
+- Capture : `-- --savoir livre:<id>[:chapitre[:étape[:secondes]]] --unlock all`, chapitres `regne`, `visite`, `scene`, `voyage`,
+  `galerie`, `savoir`.
+
 Pour brancher une nouvelle scène de chantier : implémenter `IMonumentScene`, puis ajouter un `KnowledgeLayer`.
 
 Captures et démonstration : `-- --savoir contexte|frise|familles|monuments[:id] --unlock all` (rien n'est alors enregistré).

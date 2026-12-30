@@ -1,0 +1,247 @@
+{
+ "id": "kv20",
+ "roi": "hatchepsout",
+ "accroche": "La reine qui se fit roi, au fond du plus long couloir de la Vallée",
+ "regne": [
+  {
+   "date": "vers 1479 av. J.-C.",
+   "titre": "Une reine régente",
+   "texte": "Thoutmosis II meurt jeune. Son fils, Thoutmosis III, est encore un petit enfant. Hatchepsout, fille de Thoutmosis Ier et veuve du roi, gouverne à la place du garçon, comme d'autres reines l'ont fait avant elle.",
+   "image": "reine_blanche"
+  },
+  {
+   "date": "au plus tard an 7",
+   "titre": "Elle devient roi",
+   "texte": "En l'an 7 au plus tard, Hatchepsout ne se contente plus de la régence : elle porte tous les noms et tous les titres d'un pharaon. Les deux rois comptent les années ensemble. Sur les statues, on la montre souvent avec le pagne, la coiffe rayée et la fausse barbe.",
+   "image": "roi_assis_dore_hd"
+  },
+  {
+   "date": "an 9",
+   "titre": "Les bateaux du pays de Pount",
+   "texte": "Une flotte part sur la mer Rouge vers le pays de Pount. Elle en rapporte de l'encens, de l'or, de l'ébène, et trente et un arbres à myrrhe vivants, racines en panier. L'expédition est racontée en images sur les murs de Deir el-Bahari.",
+   "image": "voilier_charge"
+  },
+  {
+   "date": "vers l'an 15",
+   "titre": "Un temple au pied de la falaise",
+   "texte": "À Deir el-Bahari, ses bâtisseurs dressent trois terrasses à portiques contre la montagne. Senmout, son grand intendant, y a laissé son image. La tombe KV20 est creusée de l'autre côté de la même falaise.",
+   "image": "archive:hatchepsout_beato"
+  },
+  {
+   "date": "an 16",
+   "titre": "Des obélisques couverts d'or",
+   "texte": "Pour son jubilé, elle fait dresser à Karnak deux obélisques de granit rose. L'un est toujours debout, haut de près de trente mètres. Le texte de sa base raconte que la carrière a demandé sept mois de travail.",
+   "image": "obelisque_rose_dore"
+  },
+  {
+   "date": "vers 1458 av. J.-C., an 22",
+   "titre": "Le soir du règne",
+   "texte": "Elle meurt après une vingtaine d'années de pouvoir. Thoutmosis III règne enfin seul. On ne connaît aucun récit de sa mort.",
+   "image": "cercueil_dore"
+  },
+  {
+   "date": "après l'an 42 de Thoutmosis III",
+   "titre": "Le nom effacé",
+   "texte": "Longtemps après, Thoutmosis III fait marteler son nom de roi et abattre ses statues. Pourquoi si tard ? On pense aujourd'hui moins à une vengeance qu'au souci d'assurer la succession de son fils. Son nom n'est relu par les savants qu'au XIXe siècle.",
+   "image": "gravure_mur"
+  }
+ ],
+ "visite": [
+  {
+   "titre": "L'entrée, au pied de la falaise",
+   "texte": "La tombe s'ouvre tout au fond du vallon, contre la paroi. Des dépôts de fondation au nom d'Hatchepsout, retrouvés par Carter en février 1903, ont permis de nommer la tombe avant même de l'ouvrir.",
+   "salle": "A",
+   "image": "vases_albatre"
+  },
+  {
+   "titre": "Un couloir de près de cinquante mètres",
+   "texte": "Le premier couloir mesure presque cinquante mètres et tourne déjà. Aucune autre tombe de la Vallée ne s'enroule ainsi, dans le sens des aiguilles d'une montre.",
+   "salle": "B",
+   "image": "lampe_huile"
+  },
+  {
+   "titre": "Une première halte",
+   "texte": "Au bout du premier couloir, une salle toute simple, sans un signe sur les murs. En 1824, James Burton n'est pas allé plus loin : au-delà, les déblais étaient devenus aussi durs que du ciment.",
+   "salle": "C1",
+   "image": "panier_gravats"
+  },
+  {
+   "titre": "Une deuxième halte",
+   "texte": "Chaque salle marque un changement de pente. Les tailleurs ont suivi les bonnes couches de calcaire, puis ils ont fini par en sortir : plus on descend, plus la roche s'effrite.",
+   "salle": "C2",
+   "image": "ciseau_cuivre"
+  },
+  {
+   "titre": "L'air se fait rare",
+   "texte": "Ici, les bougies des fouilleurs s'éteignaient ou fondaient dans la chaleur. Carter décrit un air empoisonné par des siècles de fientes de chauves-souris.",
+   "salle": "D2",
+   "image": "lampes_torches"
+  },
+  {
+   "titre": "L'antichambre",
+   "texte": "Le plafond de cette salle s'était effondré. Un escalier descend en son milieu vers la chambre funéraire, juste dessous.",
+   "salle": "J1",
+   "image": "comblement_puits"
+  },
+  {
+   "titre": "La chambre aux trois piliers",
+   "texte": "Trois piliers dans l'axe, un plafond en partie tombé, et une roche trop mauvaise pour être peinte. Quinze dalles de calcaire portaient à la place des murs les textes de l'Amdouat, tracés en rouge et en noir. C'est là que se trouvaient les deux sarcophages.",
+   "salle": "J2",
+   "image": "paroi:J2/g"
+  },
+  {
+   "titre": "Les petites annexes",
+   "texte": "Trois petites pièces basses s'ouvrent autour de la chambre. On y rangeait sans doute les provisions et le mobilier du roi. Il n'en restait que des miettes.",
+   "salle": "J2a",
+   "image": "jarres_scellees"
+  }
+ ],
+ "scene": {
+  "genre": "descente",
+  "titre": "Descendre à 97 mètres",
+  "etapes": [
+   {
+    "date": "vers 1470 av. J.-C.",
+    "titre": "Deux cent dix mètres de roche",
+    "texte": "C'est la tombe la plus longue et la plus profonde de la Vallée. Suis la lampe : le couloir commence dans un bon calcaire, sous la falaise.",
+    "salle": "B"
+   },
+   {
+    "titre": "La courbe",
+    "texte": "Le tracé tourne sans cesse. Peut-être voulait-on passer sous la montagne pour arriver juste derrière le temple de Deir el-Bahari. La mauvaise roche aurait forcé à dévier. C'est une hypothèse.",
+    "salle": "D1"
+   },
+   {
+    "titre": "Le calcaire s'arrête",
+    "texte": "Sous le calcaire vient la marne, une roche grise qui gonfle et s'effrite. Impossible d'y dresser un mur bien lisse, encore moins d'y graver un relief.",
+    "salle": "D2"
+   },
+   {
+    "titre": "Quinze dalles pour remplacer les murs",
+    "texte": "Puisque la roche ne tient pas, on apporte des dalles de calcaire et on y dessine les heures de la nuit à l'encre rouge et noire. C'est l'un des plus anciens exemplaires de l'Amdouat.",
+    "effet": "dalles",
+    "salle": "J2"
+   },
+   {
+    "titre": "Deux rois dans la même chambre",
+    "texte": "Hatchepsout fait déposer son père Thoutmosis Ier près d'elle. Un sarcophage taillé pour elle est retaillé pour lui, à la hâte. Tous deux sont en quartzite.",
+    "effet": "sarcophages",
+    "salle": "J2"
+   },
+   {
+    "date": "février 1903",
+    "titre": "Carter vide les couloirs",
+    "texte": "Howard Carter travaille pour Theodore Davis. Les déblais, durcis par les crues, se cassent à la pioche. Chaque panier remonte à dos d'homme sur plus de deux cents mètres.",
+    "effet": "deblais",
+    "salle": "D2"
+   },
+   {
+    "date": "1903 à 1904",
+    "titre": "Une pompe pour respirer",
+    "texte": "Une pompe et un long tuyau envoient de l'air au fond. Des ampoules électriques remplacent les bougies, qui fondaient. La chambre est dégagée début 1904.",
+    "effet": "air",
+    "salle": "J2"
+   }
+  ]
+ },
+ "voyage": [
+  {
+   "date": "vers 1458 av. J.-C.",
+   "titre": "La dernière demeure",
+   "texte": "Hatchepsout est déposée dans KV20, à côté de son père. Un coffre à canopes l'accompagne.",
+   "lieu": "kv20",
+   "image": "sarcophage_granit_ouvert"
+  },
+  {
+   "date": "règne de Thoutmosis III",
+   "titre": "Le père déménage",
+   "texte": "Thoutmosis III fait creuser KV38 pour son grand-père Thoutmosis Ier, et l'y transporte. Hatchepsout reste seule dans KV20.",
+   "lieu": "kv38",
+   "image": "sarcophage_traineau"
+  },
+  {
+   "date": "XXIe dynastie",
+   "titre": "Un petit coffre au nom de la reine",
+   "texte": "Dans la cachette de Deir el-Bahari, on a trouvé un coffret de bois à son nom. Il contenait des viscères momifiés et une dent.",
+   "lieu": "cachette",
+   "image": "coffret_colliers"
+  },
+  {
+   "date": "2007",
+   "titre": "Une momie contestée",
+   "texte": "Une femme trouvée dans KV60 a été présentée en 2007 comme Hatchepsout, à cause de cette dent. Le lien a été mis en doute dès 2011 : la dent ne vient peut-être pas de la même mâchoire.",
+   "lieu": "kv60",
+   "image": "cercueil_noir_debout"
+  },
+  {
+   "date": "1904",
+   "titre": "Un sarcophage au Caire",
+   "texte": "Le sarcophage d'Hatchepsout et son coffre à canopes sont remontés des profondeurs et entrent au musée du Caire.",
+   "lieu": "caire",
+   "image": "sarcophage_paupiere"
+  },
+  {
+   "date": "1904",
+   "titre": "Un sarcophage à Boston",
+   "texte": "Le service égyptien donne à Theodore Davis le second sarcophage, celui de Thoutmosis Ier. Il l'offre au musée des Beaux-Arts de Boston, où l'on peut toujours le voir.",
+   "lieu": "boston",
+   "image": "sarcophage_paupiere"
+  }
+ ],
+ "galerie": [
+  {
+   "date": "vers 1870 à 1888",
+   "titre": "Deir el-Bahari avant les fouilles",
+   "texte": "À droite, les ruines du temple d'Hatchepsout, encore encombrées. La tombe KV20 est de l'autre côté de la falaise.",
+   "image": "archive:hatchepsout_beato"
+  },
+  {
+   "date": "1849",
+   "titre": "Le plan de Lepsius",
+   "texte": "En haut, le début de KV20, tel que l'expédition prussienne l'a relevé : elle non plus n'avait pas pu aller jusqu'au bout. La courbe se voit déjà.",
+   "image": "archive:plans_lepsius"
+  },
+  {
+   "titre": "Les heures de la nuit",
+   "texte": "Voilà à quoi les dalles peintes de la chambre pouvaient ressembler : des colonnes de signes cursifs et des silhouettes, comme sur un papyrus déroulé.",
+   "image": "paroi:J2/g"
+  },
+  {
+   "date": "1922",
+   "titre": "La Vallée sous la cime",
+   "texte": "La montagne en forme de pyramide qui domine toutes les tombes. KV20 est l'une des plus anciennes à s'être mise sous sa protection.",
+   "image": "archive:vallee_burton"
+  }
+ ],
+ "certitudes": [
+  {
+   "certitude": "atteste",
+   "texte": "Les deux sarcophages, les dalles de l'Amdouat et les dépôts de fondation au nom d'Hatchepsout ont été retrouvés dans KV20."
+  },
+  {
+   "certitude": "discute",
+   "texte": "La tombe a-t-elle été commencée pour Thoutmosis Ier, puis agrandie par sa fille, ou creusée tout entière pour elle ? Les spécialistes ne sont pas d'accord."
+  },
+  {
+   "certitude": "discute",
+   "texte": "La momie de KV60 est-elle celle d'Hatchepsout ? L'annonce de 2007 repose sur une dent, et elle a été contestée."
+  },
+  {
+   "certitude": "hypothese",
+   "texte": "Un tracé qui devait passer sous la montagne jusqu'au temple de Deir el-Bahari : l'idée est séduisante, aucun texte ne la confirme."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "La coupe animée déplie la tombe en ligne droite et grossit la hauteur des salles."
+  }
+ ],
+ "sources": [
+  "Wikipedia (en), « KV20 »",
+  "Wikipedia (en), « Hatshepsut »",
+  "H. Carter et T. Davis, « The Tomb of Hâtshopsîtû », 1906 (cité par Wikipédia)"
+ ],
+ "decor": [
+  "cercueil_dore_couche",
+  "sarcophage_paupiere"
+ ]
+}
