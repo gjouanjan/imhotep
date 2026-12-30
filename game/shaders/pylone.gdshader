@@ -17,6 +17,8 @@ uniform float ligne_peinture[16];
 uniform float porte = 99.0;          // jusqu'où le passage est encore muré
 uniform float coupe = 99.0;          // la vue de la cour coupe le pylône
 
+uniform float vieux = 0.0;            // aujourd'hui : le grès patiné
+
 varying vec2 p;
 
 void vertex() { p = VERTEX; }
@@ -37,6 +39,7 @@ void fragment() {
 	int m = tranches / 2;
 	int b = x < 0.0 ? clamp(int(floor((x + demi) / pas)), 0, m - 1) : clamp(m + int(floor((x - 3.0) / pas)), m, tranches - 1);
 	bool passage = abs(x) < 3.0 + 0.075 * max(hb, 0.0) && hb > -1.0;
+	if (passage && vieux > 0.5 && tranches < 8) discard; // le second pylône du Ramesséum a perdu sa porte
 	vec3 c;
 	if (passage && hb < porte) { z = hb; c = texture(brut, ub).rgb; }
 	else if (h > -1.0 && h >= ligne_peinture[b] - 0.05) { z = h; c = texture(peint, u).rgb; }
@@ -44,5 +47,6 @@ void fragment() {
 	else if (hb > -1.0 && !passage && hb < ligne_taille[b]) { z = hb; c = texture(brut, ub).rgb; }
 	else discard;
 	if (z > min(sommet[b], coupe) + 0.03) discard;
+	c = mix(c, mix(vec3(dot(c, vec3(0.34, 0.46, 0.20))) * vec3(1.13, 0.95, 0.72), c, 0.3) * (0.95 + 0.07 * sin(p.x * 0.013 + p.y * 0.031)), vieux);
 	COLOR = vec4(c, 1.0);
 }

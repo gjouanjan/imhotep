@@ -60,6 +60,8 @@ public sealed class TodayEntry
     /// <summary>Pyramides que l'on voit aujourd'hui à côté, et qui n'existaient pas encore à l'achèvement.</summary>
     [JsonPropertyName("voisins")] public List<World.Surroundings.Neighbour> Neighbours { get; set; } = new();
     [JsonPropertyName("pyramide")] public Wear? Pyramid { get; set; }
+    /// <summary>Hauteur restante de chacune des seize tranches du pylône, en mètres.</summary>
+    [JsonPropertyName("pylone")] public List<int> Pylon { get; set; } = new();
     [JsonPropertyName("tombe")] public TombWear? Tomb { get; set; }
 }
 

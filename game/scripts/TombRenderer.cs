@@ -193,7 +193,7 @@ public partial class TombRenderer : Node2D
     private void ShowStatues()
     {
         var plan = _sim.Plan;
-        static string State(CellStage s) => s >= CellStage.Painted ? "peint" : s >= CellStage.Dressed ? "taille" : "brut";
+        string State(CellStage s) => s >= CellStage.Painted && !_sim.Today ? "peint" : s >= CellStage.Dressed ? "taille" : "brut";
         foreach (var k in _kings)
         {
             var near = new[] { k.Cell + 1, k.Cell + plan.Width, k.Cell + 1 - plan.Width, k.Cell - 1 + plan.Width }.Select(c => plan.CellAt[c]).Where(c => c >= 0).Select(c => _sim.Stage[c]).ToList();

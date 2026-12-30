@@ -55,6 +55,8 @@ public sealed partial class TombSimulation
     public long Tick { get; internal set; }
     /// <summary>Copie du chantier achevé, dans son état d'aujourd'hui (<see cref="Today.Weathering"/>) : on la regarde, on ne la fait pas avancer.</summary>
     public bool Today { get; internal set; }
+    /// <summary>Aujourd'hui : hauteur restante de chaque tranche d'un pylône, en mètres.</summary>
+    internal IReadOnlyList<int> Ruined { get; set; } = Array.Empty<int>();
     /// <summary>Le chemin de l'entrée au fond de la chambre, en cases ; vide tant que le cortège n'est pas passé.</summary>
     public IReadOnlyList<int> Procession => ProcessionPath;
     public int Speed { get; set; } = 1;

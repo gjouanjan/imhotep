@@ -64,6 +64,43 @@ public partial class Solids : Node2D
     /// <summary>Pan de mur tourné vers l'est, à l'ombre.</summary>
     public void East(float x, float y0, float y1, float z0, float z1, Color c) => Quad(Point(x, y1, z1), Point(x, y0, z1), Point(x, y0, z0), Point(x, y1, z0), c, c.Darkened(0.08f));
 
+    /// <summary>
+    /// Une ruine de blocs : la hauteur restante de chaque case de « step » mètres, en assises. Seules les faces découvertes sont dessinées.
+    /// </summary>
+    public void Ruin(float x, float y, float wide, float deep, float step, Func<float, float, float> high, Color stone, float course = 1.1f)
+    {
+        int nx = Mathf.CeilToInt(wide / step), ny = Mathf.CeilToInt(deep / step);
+        var h = new float[nx + 1, ny + 1];
+        for (int i = 0; i < nx; i++) for (int j = 0; j < ny; j++) h[i, j] = Math.Max(0, MathF.Round(high((i + 0.5f) / nx, (j + 0.5f) / ny) / course) * course);
+        for (int j = 0; j < ny; j++)
+            for (int i = 0; i < nx; i++)
+            {
+                if (h[i, j] <= 0) continue;
+                float a = x + i * step, b = y + j * step, top = h[i, j];
+                Color Tone(int k) => stone.Lightened((Hash(i * 7 + k * 3, j * 5 + k) % 100) / 100f * 0.13f).Darkened((Hash(i + k, j) % 100) / 100f * 0.07f);
+                At(a + step / 2, b + step / 2);
+                for (float z = h[i, j + 1]; z < top - 0.01f; z += course) { South(a, a + step, b + step, z, z + course, Tone((int)(z * 3))); South(a, a + step, b + step, z, z + 0.07f, stone.Darkened(0.35f)); }
+                for (float z = h[i + 1, j]; z < top - 0.01f; z += course) { East(a + step, b, b + step, z, z + course, Tone((int)(z * 3) + 1).Darkened(0.32f)); East(a + step, b, b + step, z, z + 0.07f, stone.Darkened(0.55f)); }
+                Quad(Point(a, b, top), Point(a + step, b, top), Point(a + step, b + step, top), Point(a, b + step, top), Tone(9).Lightened(0.12f));
+            }
+    }
+
+    /// <summary>Fût rond, coupole ou minaret, d'un rayon à l'autre.</summary>
+    public void Round(float x, float y, float r0, float r1, float z0, float z1, Color c, bool cap = true)
+    {
+        const int n = 14;
+        Vector2 On(int k, float r, float z) => Point(x + r * Mathf.Cos(k * Mathf.Tau / n), y + r * Mathf.Sin(k * Mathf.Tau / n), z);
+        for (int k = 0; k < n; k++)
+        {
+            float a = (k + 0.5f) * Mathf.Tau / n, facing = Mathf.Cos(a) + Mathf.Sin(a);
+            if (facing < -0.2f) continue;
+            float light = 0.62f + 0.38f * Mathf.Clamp(0.5f + 0.5f * (Mathf.Sin(a) - 0.75f * Mathf.Cos(a)), 0, 1);
+            var tone = new Color(c.R * light, c.G * light, c.B * light);
+            Quad(On(k, r1, z1), On(k + 1, r1, z1), On(k + 1, r0, z0), On(k, r0, z0), tone);
+        }
+        if (cap && r1 > 0.05f) for (int k = 0; k < n; k += 2) Quad(On(k, r1, z1), On(k + 1, r1, z1), On(k + 2, r1, z1), Point(x, y, z1), c.Lightened(0.14f));
+    }
+
     /// <summary>À appeler une fois tout posé.</summary>
     public void Build()
     {

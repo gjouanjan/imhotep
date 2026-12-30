@@ -74,6 +74,7 @@ public sealed partial class TombSimulation
     /// <summary>Altitude, en mètres, au-dessus de laquelle ce travail est fait dans une colonne ; au-dessus du sommet tant que rien n'est commencé.</summary>
     public float LineAt(int band, FaceWork kind)
     {
+        if (Today && kind == FaceWork.Paint) return 99; // les couleurs sont parties
         int j = band * 3 + (int)kind;
         float rows = FaceRows[j];
         if (rows >= Front!.Height) return 0;

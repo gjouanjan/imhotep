@@ -21,7 +21,7 @@ public partial class TodayTomb : TodayWorld
     {
         string id = built.Config.Tomb.Id;
         _wear = Book.Of(id)?.Tomb ?? new();
-        _sim = Weathering.Of(built, _wear);
+        _sim = Weathering.Of(built, Book.Of(id));
         _entities = new Node2D { Name = "Entites", YSortEnabled = true };
         _view = new TombRenderer { Name = "Coupe" };
         AddChild(_view);

@@ -21,7 +21,7 @@ public partial class HallView : BuiltView
 
     private Backdrop _back = null!;
     private Mass _mass = null!;
-    private KarnakDecor _around = null!;
+    private KarnakDecor? _around;
     private readonly ShaderMaterial[] _rows = new ShaderMaterial[HallShape.Rows];
     private readonly List<Column> _columns = new();
     private readonly List<Beam> _beams = new();
@@ -48,8 +48,11 @@ public partial class HallView : BuiltView
         _sim = sim;
         _foot = new Vector2(sim.Plan.FacadeAt.X, sim.Plan.FacadeAt.Y);
         Position = Iso.ToScreen(_foot.X, _foot.Y);
-        AddChild(_around = new KarnakDecor { Name = "Abords" });
-        _around.Init(sim, entities, Position);
+        if (!sim.Today) // TodayTemple pose les abords d'aujourd'hui
+        {
+            AddChild(_around = new KarnakDecor { Name = "Abords" });
+            _around.Init(sim, entities, Position);
+        }
         AddChild(_back = new Backdrop { View = this, ZIndex = -20, TextureFilter = TextureFilterEnum.LinearWithMipmaps });
         AddChild(_mass = new Mass { View = this, ZIndex = -18, TextureFilter = TextureFilterEnum.LinearWithMipmaps });
 
@@ -65,6 +68,7 @@ public partial class HallView : BuiltView
             foreach (float y in spots)
             {
                 var c = new Column { View = this, Row = b, Rank = k, At = new Vector2(HallShape.RowX[b], y), Name = $"Colonne{b}_{k}" };
+                c.Raise();
                 entities.AddChild(c);
                 _columns.Add(c);
                 var s = new Scaffold { View = this, Row = b, At = c.At, Visible = false };
@@ -87,6 +91,7 @@ public partial class HallView : BuiltView
             _blocks.Add(block);
         }
         AddSledges(entities);
+        if (sim.Today) foreach (Node2D n in new Node2D[] { _back, _mass }.Concat(_beams)) n.Material = Old();
         Choices();
         Show();
     }
@@ -97,6 +102,14 @@ public partial class HallView : BuiltView
         b.TextureRepeat = TextureRepeatEnum.Enabled;
         entities.AddChild(b);
         _beams.Add(b);
+    }
+
+    /// <summary>La pierre d'aujourd'hui, pour ce qui n'est dessiné que peint.</summary>
+    internal static ShaderMaterial Old(float faded = 0.88f)
+    {
+        var m = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/vieux.gdshader") };
+        m.SetShaderParameter("pali", faded);
+        return m;
     }
 
     private static Vector4 Vector(Rect2 r) => new(r.Position.X, r.Position.Y, r.Size.X, r.Size.Y);
@@ -158,6 +171,7 @@ public partial class HallView : BuiltView
             m.SetShaderParameter("terre", _fill[b]);
             m.SetShaderParameter("sommet", Math.Min(_sim.BuiltOf(b), SeenTop(b)) + 0.04f);
             m.SetShaderParameter("ligne_taille", _sim.Raised ? _sim.LineAt(b, FaceWork.Carve) : 99f);
+            if (_sim.Today) { m.SetShaderParameter("vieux", 0.75f); m.SetShaderParameter("ternie", 1f); m.SetShaderParameter("ligne_peinture", HallShape.Nave(b) ? 15.6f : 11.4f); continue; } // un reste de peinture, là-haut
             m.SetShaderParameter("ligne_peinture", _sim.Raised ? _sim.LineAt(b, FaceWork.Paint) : 99f);
         }
         foreach (var c in _columns) c.Set();
@@ -166,6 +180,7 @@ public partial class HallView : BuiltView
         foreach (var b in _blocks) b.QueueRedraw();
         _back.QueueRedraw();
         _mass.QueueRedraw();
+        if (_around == null) return;
         _around.Outside = Look == HallLook.Outside;
         _around.EarthLeft(_fill.Average());
     }
@@ -201,7 +216,7 @@ public partial class HallView : BuiltView
 
     public override void Refresh(double delta)
     {
-        _around.Refresh((float)delta);
+        _around?.Refresh((float)delta);
         MoveSledges();
         if ((_redraw -= (float)delta) > 0 || !_sim.FacadeChanged) return;
         (_redraw, _sim.FacadeChanged) = (0.15f, false);
@@ -266,7 +281,8 @@ public partial class HallView : BuiltView
         private bool _ring;
         private Collar? _collar;
 
-        public override void _Ready()
+        /// <summary>Le fût ; posé sans attendre l'entrée dans l'arbre, car la vue « aujourd'hui » se prépare en dehors.</summary>
+        public void Raise()
         {
             var f = Frame(HallShape.Nave(Row) ? "grande_brute" : "petite_brute").Grow(4);
             AddChild(new Polygon2D { Material = View._rows[Row], Polygon = new[] { f.Position, new Vector2(f.End.X, f.Position.Y), f.End, new Vector2(f.Position.X, f.End.Y) } });
@@ -335,6 +351,8 @@ public partial class HallView : BuiltView
         private (float Low, float High, int State) _is = (-1, -1, -1);
         private static Texture2D? _beam, _grille;
         internal static void Release() => (_beam, _grille) = (null, null);
+        /// <summary>Tombée depuis : plus d'une sur trois dans les bas-côtés, presque aucune fenêtre haute encore debout.</summary>
+        private bool Fallen => ((uint)(Row * 374761393 + (int)(From * 10) * 668265263) * 2654435761u >> 8) % 100 is var r && r < (Window ? 62 : HallShape.Nave(Row) ? 18 : 42);
 
         public void Set()
         {
@@ -346,6 +364,7 @@ public partial class HallView : BuiltView
             if (View.Look != HallLook.Open && (View.Look == HallLook.Outside || Row >= 8)) high = 0;
             // La claustra du sud est devant la nef : la vue ouverte la coupe au ras de la terre.
             if (Window && Row == 9) high = Math.Min(high, sim.Raised ? 0 : ground + 0.35f);
+            if (sim.Today && Fallen) high = 0;
             low = Math.Max(low, Math.Min(ground, 99));
             Visible = high > low + 0.05f;
             if (!Visible) return;
@@ -506,7 +525,7 @@ public partial class HallView : BuiltView
         public override void _Draw()
         {
             var sim = View._sim;
-            Picture(this, "pylone", P(0, -HallShape.Deep - 0.5f, 0));
+            if (!sim.Today) Picture(this, "pylone", P(0, -HallShape.Deep - 0.5f, 0));
             float north = sim.BuiltOf(0);
             // Sol : la cour d'avant, puis le dallage.
             var ground = new[] { P(-HallShape.HalfWidth, -HallShape.Deep, 0), P(HallShape.HalfWidth, -HallShape.Deep, 0), P(HallShape.HalfWidth, 0, 0), P(-HallShape.HalfWidth, 0, 0) };
@@ -518,6 +537,7 @@ public partial class HallView : BuiltView
             if (paved)
                 for (float y = 0; y >= -HallShape.Deep; y -= 1.5f) DrawLine(P(-HallShape.HalfWidth, y, 0), P(HallShape.HalfWidth, y, 0), new Color("8a6b42", 0.28f), 3);
             if (sim.EarthBaskets == 0) Footings();
+            if (sim.Today) { Broken(); return; }
             // Mur du nord, vu de l'intérieur, avec sa porte ; son épaisseur dépasse au-dessus.
             if (north > 0)
             {
@@ -531,7 +551,26 @@ public partial class HallView : BuiltView
                 float door = Math.Min(north, 9);
                 DrawColoredPolygon(new[] { P(a, HallShape.CrossLane + 2.3f, 0), P(a, HallShape.CrossLane - 2.3f, 0), P(a, HallShape.CrossLane - 2.3f, door), P(a, HallShape.CrossLane + 2.3f, door) }, new Color("4a3325"));
             }
-            Porch();
+            if (!sim.Today) Porch();
+        }
+
+        /// <summary>Le mur du nord aujourd'hui : gravé, sans couleurs, ébréché en tête.</summary>
+        private void Broken()
+        {
+            const int parts = 26;
+            float a = -HallShape.HalfWidth, b = -HallShape.WallOut, step = HallShape.Deep / parts;
+            var tint = new Color(0.9f, 0.87f, 0.84f);
+            var image = Image("mur_nord_taille");
+            float High(int k) => MathF.Round((HallShape.WingTop - 1.2f - 3.4f * MathF.Abs(MathF.Sin(k * 0.9f) * MathF.Sin(k * 0.37f + 1)) - (k > 19 ? (k - 19) * 0.9f : 0)) / 1.05f) * 1.05f;
+            for (int k = parts - 1; k >= 0; k--)
+            {
+                float y0 = -k * step, y1 = y0 - step, h = High(k), u0 = k / (float)parts, u1 = (k + 1) / (float)parts, v = 1 - h / HallShape.WingTop;
+                if (k == 0 || High(k - 1) < h) { float low = k == 0 ? 0 : High(k - 1); DrawColoredPolygon(new[] { P(b, y0, h), P(a, y0, h), P(a, y0, low), P(b, y0, low) }, Stone.Darkened(0.08f)); }
+                DrawPolygon(new[] { P(a, y0, h), P(a, y1, h), P(a, y1, 0), P(a, y0, 0) }, new[] { tint, tint, tint, tint }, new[] { new Vector2(u0, v), new Vector2(u1, v), new Vector2(u1, 1), new Vector2(u0, 1) }, image);
+                DrawColoredPolygon(new[] { P(b, y0, h), P(b, y1, h), P(a, y1, h), P(a, y0, h) }, Stone.Lightened(0.1f + 0.05f * (k % 3)));
+                DrawPolyline(new[] { P(b, y0, h), P(a, y0, h), P(a, y1, h) }, new Color("6b4a2c", 0.5f), 4);
+            }
+            DrawColoredPolygon(new[] { P(a, HallShape.CrossLane + 2.3f, 0), P(a, HallShape.CrossLane - 2.3f, 0), P(a, HallShape.CrossLane - 2.3f, 7), P(a, HallShape.CrossLane + 2.3f, 7) }, new Color("4a3325"));
         }
 
         /// <summary>Semelles des colonnes, tant qu'aucune terre ne les couvre : petits blocs d'Akhénaton, ou grandes dalles.</summary>

@@ -19,10 +19,12 @@ public static class Weathering
     }
 
     /// <summary>Une tombe ou un temple : copie du chantier, encombrée de débris là où l'on ne va plus. Ce qui manque aux murs se voit au dessin.</summary>
-    public static TombSimulation Of(TombSimulation built, TombWear? wear)
+    public static TombSimulation Of(TombSimulation built, TodayEntry? now)
     {
+        var wear = now?.Tomb;
         var sim = TombSave.Deserialize(TombSave.Serialize(built));
         sim.Today = true;
+        sim.Ruined = now?.Pylon ?? new();
         for (int k = 0; k < sim.Rubble.Length; k++)
             sim.Rubble[k] = (byte)(wear != null && Roll(sim.Plan.Cells[k].X, sim.Plan.Cells[k].Y) < wear.Rubble ? 1 + (int)(Roll(k, 5) * 4) : 0);
         return sim;

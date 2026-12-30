@@ -163,8 +163,11 @@ public partial class LouxorDecor : ThebanDecor
     }
 
     /// <summary>Le temple d'Aménophis III, du fond vers la cour neuve : sanctuaire, salle à colonnes, cour du soleil, grande colonnade.</summary>
-    private partial class OldTemple : Node2D
+    internal partial class OldTemple : Node2D
     {
+        /// <summary>De nos jours : ni toits, ni corniches, ni couleurs.</summary>
+        public bool Ruined;
+
         public override void _Ready() => TextureRepeat = TextureRepeatEnum.Enabled;
 
         private void Box(float x, float y, float wide, float deep, float high, float slope = 0)
@@ -176,6 +179,7 @@ public partial class LouxorDecor : ThebanDecor
 
         private void Cornice(float x, float y, float wide, float high)
         {
+            if (Ruined) return;
             int n = (int)(wide / 0.9f);
             for (int k = 0; k < n; k++)
             {
@@ -188,6 +192,13 @@ public partial class LouxorDecor : ThebanDecor
 
         private void Roof(float x, float y, float wide, float deep, float low, float high)
         {
+            if (Ruined)
+            {
+                foreach (float side in new[] { 0.26f, 0.74f })
+                    if (deep > wide) Masonry.Prism(this, Masonry.Box(x + wide * side - 0.7f, y, 1.4f, deep * 0.94f), low, high - 0.4f, HallView.Stone, TombArt.Ground(3, 0.45f), 4);
+                    else Masonry.Prism(this, Masonry.Box(x, y + deep * side - 0.7f, wide, 1.4f), low, high - 0.4f, HallView.Stone, TombArt.Ground(3, 0.45f), 4);
+                return;
+            }
             Masonry.Prism(this, Masonry.Box(x, y, wide, deep), low, high, HallView.Stone, TombArt.Ground(3, 0.45f), 4);
             for (float a = y + 2.4f; a < y + deep; a += 2.4f) DrawLine(HallView.P(x, a, high), HallView.P(x + wide, a, high), new Color("8a6b42", 0.35f), 4);
         }

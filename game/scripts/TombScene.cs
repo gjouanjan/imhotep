@@ -265,11 +265,19 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     private void AddToday()
     {
         _today = new TodayScreen { Name = "Aujourd'hui" };
-        _today.Init(new TodayScreen.Stage(MonumentId, Sim.Config.Tomb.Name, Camera, () => Sim, () => { var w = new TodayTomb(); w.Init(Sim); return w; },
+        _today.Init(new TodayScreen.Stage(MonumentId, Sim.Config.Tomb.Name, Camera, () => Sim, () => Now(),
             () => Sim.IsComplete, () => Occupied || _knowledge.Announcing || _judgement is { Pending: true } || RockShown,
-            on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { View.Select(-1); _cartouche.Close(); }, WholeTomb, this));
+            on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { View.Select(-1); _cartouche.Close(); ShowHall(HallLook.Open); ShowGate(GateLook.Front); if (Sim.IsRockTemple) { ShowInside(false); View.Facade!.Jump(); } }, WholeTomb, this));
         AddChild(_today);
         _judgement!.Today = () => _today.Open();
+    }
+
+    private TodayWorld Now()
+    {
+        if (!Sim.IsTemple) { var tomb = new TodayTomb(); tomb.Init(Sim); return tomb; }
+        var temple = new TodayTemple();
+        temple.Init(Sim);
+        return temple;
     }
 
     private Finale? _finale;
