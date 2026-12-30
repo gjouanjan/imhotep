@@ -231,6 +231,20 @@ funéraire à l'entrée. La lumière du soir reste jusqu'au jugement refermé.
 - Un nouveau monument n'a rien à régler : la caméra se cale sur ses mesures, et l'ordre des lampes suit le chemin du cortège.
 - Capture : `--finale 25` (instant, en secondes), sur un chantier achevé.
 
+### Le monument aujourd'hui
+
+![La Grande Pyramide, moitié autrefois, moitié aujourd'hui](docs/captures/aujourdhui_kheops.jpg)
+![Le Sphinx aujourd'hui](docs/captures/aujourdhui_sphinx.jpg)
+
+Une fois le chantier achevé, le bouton « Voir le monument aujourd'hui », le jugement du roi ou la touche O ouvrent le même lieu de nos jours :
+la ruine de **ta** partie, avec ses visiteurs. Les vingt et un monuments jouables ont le leur.
+
+- **Rideau** : on le tire à la souris, de l'ouvrage neuf à la ruine. **Loupe** (L) : l'autre époque, là où elle passe. **Autrefois** et **Aujourd'hui** (Tab) : l'une ou l'autre en entier.
+- Molette et clic droit : on s'approche et on se déplace dans les deux époques à la fois. O ou Échap : retour au chantier, qui n'a pas bougé.
+- « Ce qui a changé » : trois ou quatre faits, leur certitude et leur source.
+- Données : `game/data/aujourdhui.json`. Choix, limites et mode d'emploi : [docs/conception/aujourdhui.md](docs/conception/aujourdhui.md).
+- Capture : `--aujourdhui 0.5` (place du rideau, 0 = tout aujourd'hui) ou `--aujourdhui loupe`, sur un chantier achevé.
+
 ## Avant la première pierre
 
 Un monument ne se pose plus sur le sable. L'ordre des travaux est le suivant :
@@ -686,6 +700,7 @@ Il n'est pas signé : si Windows affiche un avertissement, choisir « Informatio
 | M | Donner son ordre devant une malfaçon, un changement de pente ou une roche qui trahit, sinon retour à la carte (campagne) |
 | N | Préparer la crue |
 | J | Revoir le jugement du roi, une fois le monument achevé |
+| O | Voir le monument aujourd'hui et comparer les deux époques, une fois achevé |
 | F5 et F9 | Sauvegarde et chargement rapides (temps affichés) |
 | F10 | Couper ou remettre le son, partout dans le jeu |
 | F3 | Afficher ou masquer le panneau de mesures |
