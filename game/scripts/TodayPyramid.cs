@@ -15,7 +15,7 @@ public partial class TodayPyramid : TodayWorld
     private Node2D _entities = null!;
     private Visitors _visitors = null!;
     private ScenicBatch _still = null!;
-    private bool _giza;
+    private bool _giza, _walled;
     private TodayEntry _entry = null!;
     private readonly HashSet<(int, int)> _taken = new();
 
@@ -23,6 +23,7 @@ public partial class TodayPyramid : TodayWorld
     {
         var id = built.Plan.Definition.Id;
         _giza = id is "kheops" or "khephren" or "mykerinos";
+        _walled = id == "djeser";
         _entry = Book.Of(id) ?? new TodayEntry();
         _sim = Weathering.Of(built, _entry.Pyramid ?? new Wear());
         _ground = new GroundRenderer { Name = "Sol", ZIndex = -10, City = _giza };
@@ -44,6 +45,7 @@ public partial class TodayPyramid : TodayWorld
         _visitors = new Visitors { Name = "Visiteurs" };
         _entities.AddChild(_visitors);
         Neighbours(around);
+        if (_walled) Enclosure.Ruins(_entities, this, Take);
         Terrace();
         Rubble();
         Roads(solids);
@@ -130,20 +132,23 @@ public partial class TodayPyramid : TodayWorld
     private void Roads(Solids s)
     {
         float parkX = X1 + 6, parkY = Math.Max(Y1 + 4.5f, _sim.Camp.Where(b => b.Kind.StartsWith("pyramide") && b.X < X1 + 2).Select(b => b.Y + b.Depth + 2.5f).DefaultIfEmpty(0).Max());
+        // À Saqqarah, on arrive devant l'entrée de l'enceinte relevée par Lauer, au sud-est.
+        if (_walled) (parkX, parkY) = (Surroundings.Precinct.X1 + 4, Enclosure.Gate + 1);
         var asphalt = new Color("6f675e");
-        Road(this, new[] { new Vector2(ValleyX + 26, parkY + 2), new Vector2(parkX + 6, parkY + 2), new Vector2(parkX, parkY + 2), new Vector2(X0 - 5, parkY + 2), new Vector2(X0 - 60, parkY + 2) }, 0.75f, asphalt, true);
+        Road(this, new[] { new Vector2(ValleyX + 26, parkY + 2), new Vector2(parkX + 6, parkY + 2), new Vector2(parkX, parkY + 2), new Vector2(_walled ? parkX - 1 : X0 - 5, parkY + 2), new Vector2(_walled ? parkX - 1.2f : X0 - 60, parkY + 2) }, 0.75f, asphalt, true);
         Road(this, new[] { new Vector2(parkX + 0.4f, parkY), new Vector2(parkX + 7.5f, parkY) }, 2.9f, asphalt.Lightened(0.05f), false);
-        Take(X0 - 60, parkY + 1, ValleyX + 86 - X0, 2);
+        Take(_walled ? parkX - 2 : X0 - 60, parkY + 1, ValleyX + 86 - X0, 2);
         Take(parkX - 2, parkY - 2, 11, 4);
         // Allée dallée au pied de la face sud et de la face est.
-        var walk = new[] { new Vector2(parkX - 1, parkY - 0.6f), new Vector2(X1 + 2.2f, Y1 + 2.2f), new Vector2(X0 + 1, Y1 + 2.2f) };
+        var walk = _walled ? new[] { new Vector2(parkX - 1, parkY - 0.6f), new Vector2(parkX - 2.5f, Enclosure.Gate), new Vector2(X1 - 1, Enclosure.Gate), new Vector2(X1 - 1, Y1 + 2.2f), new Vector2(X0 + 1, Y1 + 2.2f) }
+            : new[] { new Vector2(parkX - 1, parkY - 0.6f), new Vector2(X1 + 2.2f, Y1 + 2.2f), new Vector2(X0 + 1, Y1 + 2.2f) };
         Road(this, walk, 0.42f, new Color("dcc79c"), false);
         Road(this, new[] { new Vector2(X1 + 2.2f, Y1 + 2.2f), new Vector2(X1 + 2.2f, Y0 + 2) }, 0.42f, new Color("dcc79c"), false);
         Color[] bands = { new("2f7f8f"), new("c0532f"), new("d8a23a"), new("4d7a4a"), new("8a3f55") };
         for (int k = 0; k < 11; k++) if (k != 6) s.Bus(parkX - 0.2f + k * 0.62f, parkY - 1.15f, false, bands[k % 5]);
         Color[] paints = { new("e8e6e0"), new("a9adb0"), new("7f2f28"), new("e8e6e0"), new("3f5f7a"), new("d9d2c0") };
         for (int k = 0; k < 20; k++) if (Roll(k, 9) < 0.8f) s.Car(parkX - 0.3f + k * 0.36f, parkY + 0.65f, false, paints[k * 7 % 6]);
-        for (int k = 0; k < 7; k++) { float x = Mathf.Lerp(X0 - 3, ValleyX + 8, Roll(k, 12)); if (k % 3 == 0) s.Bus(x, parkY + 1.72f, true, bands[k % 5]); else s.Car(x, parkY + (k % 2 == 0 ? 1.76f : 2.1f), true, paints[k % 6]); }
+        for (int k = 0; k < 7; k++) { float x = Mathf.Lerp(_walled ? parkX + 8 : X0 - 3, ValleyX + 8, Roll(k, 12)); if (k % 3 == 0) s.Bus(x, parkY + 1.72f, true, bands[k % 5]); else s.Car(x, parkY + (k % 2 == 0 ? 1.76f : 2.1f), true, paints[k % 6]); }
         s.Booth(parkX - 1.9f, parkY - 0.9f, 0.6f, 0.45f, 3, new Color("dccfae"), new Color("b9a27a"));
         s.Booth(X0 - 0.8f, Y1 + 3f, 0.4f, 0.4f, 2.8f, new Color("dccfae"), new Color("b9a27a"));
         for (int k = 0; k < 4; k++) s.Awning(X1 + 3.2f, Y1 - 6f + k * 0.8f, 0.45f, 0.45f, 2.6f, new Color(k % 2 == 0 ? "efe3c6" : "c98b52"));

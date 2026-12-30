@@ -1,0 +1,105 @@
+using Imhotep.Simulation.Agents;
+using Imhotep.Simulation.Core;
+using Imhotep.Simulation.Monuments;
+using Imhotep.Simulation.Story;
+using Imhotep.Simulation.World;
+
+namespace Imhotep.Simulation.Tests;
+
+public class StoryTests
+{
+    private static string Data(string file) => File.ReadAllText(Path.Combine(TestData.RepoRoot, "game", "data", file));
+    private static StoryBook Book => StoryBook.FromJson(Data("recit/djeser.json"));
+
+    private static Simulation Site()
+    {
+        var sim = new Simulation(new SimConfig { Monument = MonumentDefinition.FromJson(Data("monuments/djeser.json")), Seed = 7 }.WithMonumentCrew());
+        sim.BeginStory();
+        return sim;
+    }
+
+    private static void Tell(Simulation sim, StoryBook.Step s, float at) => sim.Tell(s.At(at), s.Players, s.Start + at);
+
+    private static string Print(Simulation sim) => string.Join("|",
+        string.Join(",", sim.Blocks.State.Select(b => (int)b)), string.Join(",", sim.Site.RampTop), string.Join(",", sim.Site.Height), string.Join(",", sim.Workers.X.Select(x => x.ToString("F2"))),
+        string.Join(",", sim.Grid.Cells.Select(c => (int)c)), string.Join(",", sim.GroundBaskets), sim.PitLoads, sim.VaultBuilt);
+
+    [Fact]
+    public void Le_recit_compte_six_chapitres_et_dix_huit_trouvailles()
+    {
+        var book = Book;
+        Assert.Equal(6, book.Chapters.Count);
+        Assert.Equal(34, book.Steps.Count);
+        Assert.InRange(book.Seconds / 60, 12, 20);
+        Assert.InRange(book.Chapters[2].Steps.Sum(s => s.Seconds) / 60, 5, 15); // « pas plus de 15 minutes sur les plus grands édifices »
+        Assert.Equal(18, book.Finds.Count);
+        Assert.Equal(18, book.Finds.Select(f => f.Id).Distinct().Count());
+        Assert.All(book.Finds, f => Assert.Contains(f.Family, StoryBook.Families));
+        Assert.All(book.Finds, f => Assert.True(f.Text.Length > 60 && f.Where.Length > 10 && (f.Place.Length > 0 || f.Screen is { Length: 2 }), f.Id));
+    }
+
+    [Fact]
+    public void Voix_sous_titres_et_images_sont_livres_avec_le_jeu()
+    {
+        foreach (var s in Book.Steps)
+        {
+            Assert.True(File.Exists(Path.Combine(TestData.RepoRoot, "game", s.Voice["res://".Length..])), s.Voice);
+            Assert.NotEmpty(s.Lines);
+            Assert.True(s.Lines.Zip(s.Lines.Skip(1)).All(p => p.First.At < p.Second.At), s.Title);
+            Assert.True(s.Lines[^1].At < s.Seconds, s.Title);
+            Assert.All(s.Lines, l => Assert.True(l.Text.Length <= 170, l.Text));
+        }
+        foreach (var f in Book.Finds) Assert.True(File.Exists(Path.Combine(TestData.RepoRoot, "game", f.Picture["res://".Length..])), f.Picture);
+    }
+
+    [Fact]
+    public void Le_chantier_raconte_va_du_sable_a_la_pyramide_achevee()
+    {
+        var (book, sim) = (Book, Site());
+        int before = 0;
+        foreach (var s in book.Steps)
+            for (float at = 0; at <= s.Seconds; at += 1.5f)
+            {
+                Tell(sim, s, at);
+                Assert.True(sim.StoryStones.Built >= before, s.Title);
+                before = sim.StoryStones.Built;
+                Assert.Equal(before, sim.Blocks.PlacedCount);
+                for (int i = 0; i < sim.Workers.Count; i++)
+                    Assert.True(sim.Grid.InBounds((int)sim.Workers.X[i], (int)sim.Workers.Y[i]) && sim.Workers.Z[i] is >= 0 and <= 21, $"{s.Title} : ouvrier {i}, {sim.Workers.Role[i]}");
+            }
+        Assert.True(sim.IsComplete);
+        Assert.True(sim.SubstructureComplete);
+        Assert.Equal(1f, sim.StoryWall);
+    }
+
+    [Fact]
+    public void Revenir_en_arriere_ou_sauter_donne_la_meme_image()
+    {
+        var (book, told, jumped) = (Book, Site(), Site());
+        int[] order = { 25, 6, 14, 3, 17, 9, 16, 12, 8, 33, 10 };
+        foreach (int k in order) Tell(jumped, book.Steps[k], book.Steps[k].Seconds * 0.6f);
+        for (int k = 0; k <= 10; k++) for (float at = 0; at < book.Steps[k].Seconds; at += 3) Tell(told, book.Steps[k], at);
+        Tell(told, book.Steps[10], book.Steps[10].Seconds * 0.6f);
+        Assert.Equal(Print(told), Print(jumped));
+    }
+
+    [Fact]
+    public void Les_attelages_roulent_sans_sauter_et_montent_sur_la_rampe()
+    {
+        var (book, sim) = (Book, Site());
+        var s = book.Steps[book.IndexOf(2, 10)];
+        float high = 0;
+        for (float at = 5; at < s.Seconds * 0.9f; at += 0.1f)
+        {
+            Tell(sim, s, at);
+            for (int k = 0; k < sim.Sledges.Count; k++)
+            {
+                high = Math.Max(high, sim.Sledges.Z[k]);
+                float step = MathF.Abs(sim.Sledges.X[k] - sim.Sledges.PrevX[k]) + MathF.Abs(sim.Sledges.Y[k] - sim.Sledges.PrevY[k]);
+                Assert.True(step < 0.3f, $"attelage {k} : {step} en un vingtième de seconde");
+            }
+        }
+        Assert.True(high > 12, $"plus haut attelage : {high}");
+        Assert.Contains(Enumerable.Range(0, sim.Workers.Count), i => sim.Workers.State[i] == WorkerState.Adjusting && sim.Workers.Z[i] > 10);
+    }
+}

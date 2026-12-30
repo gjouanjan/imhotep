@@ -17,6 +17,8 @@ public static class GameSettings
     public static int MusicVolume { get; private set; } = 60;
     public static int SiteVolume { get; private set; } = 80;
     public static int SignalVolume { get; private set; } = 80;
+    public static int VoiceVolume { get; private set; } = 90;
+    public static bool Subtitles { get; private set; } = true;
     public static bool Muted { get; private set; }
     /// <summary>Multiplicateur du déplacement de la caméra au clavier.</summary>
     public static float CameraFactor => CameraSpeeds[CameraSpeed].Factor;
@@ -33,6 +35,8 @@ public static class GameSettings
             MusicVolume = Math.Clamp(f.GetValue("son", "musique", MusicVolume).AsInt32(), 0, 100);
             SiteVolume = Math.Clamp(f.GetValue("son", "chantier", SiteVolume).AsInt32(), 0, 100);
             SignalVolume = Math.Clamp(f.GetValue("son", "annonces", SignalVolume).AsInt32(), 0, 100);
+            VoiceVolume = Math.Clamp(f.GetValue("son", "voix", VoiceVolume).AsInt32(), 0, 100);
+            Subtitles = f.GetValue("recit", "sous_titres", true).AsBool();
             Muted = f.GetValue("son", "muet", false).AsBool();
             full = f.GetValue("affichage", "plein_ecran", false).AsBool();
             maximized = f.GetValue("affichage", "agrandie", false).AsBool();
@@ -54,6 +58,8 @@ public static class GameSettings
 
     public static void SetMusicVolume(int v) { MusicVolume = v; Sounds.ApplyVolumes(); }
     public static void SetSiteVolume(int v) { SiteVolume = v; Sounds.ApplyVolumes(); }
+    public static void SetVoiceVolume(int v) { VoiceVolume = v; Sounds.ApplyVolumes(); }
+    public static void SetSubtitles(bool on) { Subtitles = on; Save(); }
     public static void SetSignalVolume(int v) { SignalVolume = v; Sounds.ApplyVolumes(); }
 
     public static void SetMuted(bool on)
@@ -103,8 +109,58 @@ public static class GameSettings
         f.SetValue("son", "musique", MusicVolume);
         f.SetValue("son", "chantier", SiteVolume);
         f.SetValue("son", "annonces", SignalVolume);
+        f.SetValue("son", "voix", VoiceVolume);
+        f.SetValue("recit", "sous_titres", Subtitles);
         f.SetValue("son", "muet", Muted);
         f.Save(FilePath);
+    }
+
+    /// <summary>Réglages d'une visite racontée et de l'accueil ; renvoie le premier contrôle.</summary>
+    public static Control FillStory(VBoxContainer box)
+    {
+        CheckBox Tick(string text, bool on, Action<bool> set)
+        {
+            var c = new CheckBox { Text = text, ButtonPressed = on };
+            c.AddThemeFontSizeOverride("font_size", 21);
+            c.Toggled += v => set(v);
+            box.AddChild(c);
+            return c;
+        }
+        var full = Tick("Plein écran (F11)", GameWindow.Fullscreen, GameWindow.SetFullscreen);
+        void Follow() => full.SetPressedNoSignal(GameWindow.Fullscreen);
+        GameWindow.Changed += Follow;
+        full.TreeExiting += () => GameWindow.Changed -= Follow;
+        Tick("Sous-titres", Subtitles, SetSubtitles);
+        var grid = new GridContainer { Columns = 2 };
+        grid.AddThemeConstantOverride("h_separation", 18);
+        box.AddChild(grid);
+        foreach (var (name, value, set) in new (string, int, Action<int>)[] { ("Voix d'Imhotep", VoiceVolume, SetVoiceVolume), ("Musique", MusicVolume, SetMusicVolume), ("Bruits du chantier", SiteVolume, SetSiteVolume), ("Boutons", SignalVolume, SetSignalVolume) })
+        {
+            var l = new Label { Text = name };
+            l.AddThemeFontSizeOverride("font_size", 21);
+            grid.AddChild(l);
+            var slider = new HSlider { MaxValue = 100, Step = 5, Value = value, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(330, 34) };
+            slider.ValueChanged += v => set((int)v);
+            slider.DragEnded += _ => Save();
+            slider.FocusExited += Save;
+            grid.AddChild(slider);
+        }
+        _mute = Tick("Couper le son (F10)", Muted, SetMuted);
+        box.AddChild(new HSeparator());
+        WoodStyle.Caption(box, "Commandes");
+        var keys = new GridContainer { Columns = 2 };
+        keys.AddThemeConstantOverride("h_separation", 26);
+        keys.AddThemeConstantOverride("v_separation", 3);
+        box.AddChild(keys);
+        foreach (var (key, what) in new[] { ("Espace", "Pause ou reprise"), ("Flèches gauche et droite", "Étape précédente ou suivante"), ("1 à 6", "Aller à un chapitre"), ("Souris : glisser, molette", "Regarder librement autour de soi"),
+            ("Entrée", "Revenir à la scène racontée"), ("C et S", "Carnet, sous-titres"), ("Échap", "Quitter la visite") })
+        {
+            var l = new Label { Text = key };
+            l.AddThemeColorOverride("font_color", WoodStyle.Title);
+            keys.AddChild(l);
+            keys.AddChild(new Label { Text = what });
+        }
+        return full;
     }
 
     /// <summary>Remplit un panneau de réglages (accueil et menu d'un chantier) ; renvoie le premier contrôle.</summary>

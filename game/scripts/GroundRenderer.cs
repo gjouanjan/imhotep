@@ -87,11 +87,11 @@ public partial class GroundRenderer : Node2D
         _material.SetShaderParameter("temps", _time);
         _material.SetShaderParameter("zoom", zoom);
         // Les champs suivent le calendrier : inondés, verts, puis dorés. Le changement prend quelques secondes.
-        var season = _sim.Supply?.Date.Season switch { Season.Akhet => new Vector2(1, 0), Season.Shemu or Season.Epagomenal => new Vector2(0, 1), _ => Vector2.Zero };
+        var season = _sim.Date?.Season switch { Season.Akhet => new Vector2(1, 0), Season.Shemu or Season.Epagomenal => new Vector2(0, 1), _ => Vector2.Zero };
         if (_sim.Today) season = Vector2.Zero; // l'eau du barrage arrive toute l'année
         _season = _season is { } from ? from.MoveToward(season, (float)delta * 0.25f) : season;
         _material.SetShaderParameter("saison", _season.Value);
-        _crops.Refresh((float)delta, _sim.Today ? null : _sim.Supply?.Date);
+        _crops.Refresh((float)delta, _sim.Today ? null : _sim.Date);
         var need = view.Grow(64);
         if (!_rect.Encloses(need)) { _rect = need.Grow(400 / Math.Max(zoom, 0.1f)); QueueRedraw(); }
 
