@@ -6,12 +6,11 @@ using Imhotep.Simulation.Campaign;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Carte d'Égypte du mode Campagne. L'Égypte est d'abord une esquisse à l'encre ; chaque monument achevé
-/// rend ses couleurs à sa région. Un bateau remonte ou descend le Nil jusqu'au site choisi.
+/// Carte d'Égypte et frise du temps : on y choisit la construction à découvrir. L'Égypte est d'abord une esquisse à l'encre ;
+/// chaque monument raconté rend ses couleurs à sa région. Un bateau remonte ou descend le Nil jusqu'au site choisi.
 /// Images et positions : outils/carte/generer_carte.py. Contenu : data/campagne/egypte.json.
 ///
-/// Arguments (après « -- ») : --carte-capture image.png --carte-site karnak --carte-zoom 2 --carte-ensemble --carte-couleur
-/// --carte-acheves djeser,meidoum --carte-ere nouvel_empire (aperçu, sans rien enregistrer)
+/// Arguments (après « -- ») : --carte-capture image.png --carte-choix kheops --carte-zoom 2 --carte-ensemble
 /// </summary>
 public partial class CampaignMap : Node2D
 {
@@ -35,12 +34,14 @@ public partial class CampaignMap : Node2D
     private sealed record Decor(string Id, Vector2 Position, Sprite2D Ink, Sprite2D Color);
 
     public CampaignDefinition Definition { get; private set; } = null!;
-    public CampaignProgress Progress { get; private set; } = null!;
+    /// <summary>Les monuments de la frise, du plus ancien au plus récent.</summary>
+    public List<CampaignMonument> Told { get; private set; } = new();
+    /// <summary>Monument à présenter à l'ouverture de la carte (celui dont on revient).</summary>
+    public static string? Focus { get; set; }
+    public string Chosen { get; private set; } = "";
     public List<Place> Places { get; } = new();
     public Place? Hovered { get; private set; }
     public Place? Selected { get; private set; }
-    public string? EraFilter { get; private set; }
-    public bool FullColor { get; private set; }
     public MapCamera Camera { get; private set; } = null!;
 
     private readonly List<Vector2> _nile = new();
@@ -48,8 +49,6 @@ public partial class CampaignMap : Node2D
     private ImageTexture _revealTexture = null!;
     private readonly byte[] _reveal = new byte[RevealSize * RevealSize];
     private readonly Dictionary<string, float> _awake = new();   // site -> éveil de 0 à 1 (animé)
-    private float _fullAmount;
-    private Vector2 _fullCenter;
     private bool _revealDirty = true;
     private Vector2 _size;
     private Color _clearColor;
@@ -75,7 +74,7 @@ public partial class CampaignMap : Node2D
             GD.PushError($"Carte impossible à ouvrir : {e}");
             ProcessMode = ProcessModeEnum.Disabled;
             foreach (var child in GetChildren()) child.QueueFree();
-            HomeScreen.Notice = "La carte n'a pas pu s'ouvrir. Il manque peut-être de la mémoire : ferme quelques programmes, puis réessaie. Tes parties sont conservées.";
+            HomeScreen.Notice = "La carte n'a pas pu s'ouvrir. Il manque peut-être de la mémoire : ferme quelques programmes, puis réessaie. Ton carnet est conservé.";
             Callable.From(() => CampaignSession.ReturnHome(GetTree())).CallDeferred();
         }
     }
@@ -84,12 +83,7 @@ public partial class CampaignMap : Node2D
     {
         var args = ParseArgs();
         Definition = CampaignSession.Definition;
-        Progress = CampaignSession.Progress;
-        if (args.TryGetValue("carte-acheves", out var done))
-        {
-            Progress = new CampaignProgress(Definition, CampaignSession.IsPlayable);   // aperçu : copie jamais enregistrée
-            foreach (var id in done.Split(',')) Progress.Complete(id);
-        }
+        Told = Definition.Monuments.Where(m => CampaignSession.IsPlayable(m.Id)).OrderBy(m => CampaignSession.YearOf(m)).ThenBy(m => m.Year).ToList();
 
         _clearColor = RenderingServer.GetDefaultClearColor();
         RenderingServer.SetDefaultClearColor(new Color("241a14"));
@@ -108,32 +102,13 @@ public partial class CampaignMap : Node2D
         AddChild(_knowledge);
         Loading.At(1);
         _knowledge.HideHud(); // la carte a son propre bouton
-        Tutorial.On(this, new TutorialScene { Tour = "carte", Camera = Camera, Covered = () => _knowledge.Reading }, args);
-
-        string? justCompleted = CampaignSession.JustCompleted;
-        CampaignSession.JustCompleted = null;
-        string title = CampaignSession.NewTitle is { } t ? t.Higher ? $"Ton nouveau titre : {t.Title}." : $"Ton renom baisse. Ton titre : {t.Title}." : "";
-        CampaignSession.NewTitle = null;
         RefreshStates();
-        foreach (var p in Places.Where(p => p.IsSite))
-            _awake[p.Id] = justCompleted != null && Definition.Monument(justCompleted).Site == p.Id ? 0 : AwakeTarget(p);
-
-        var start = Site(justCompleted != null ? Definition.Monument(justCompleted).Site : StartSite());
-        _boatAt = _boatTarget = NearestNile(start.Ground);
-        Select(start, travel: false);
-        if (justCompleted != null) _hud.Announce($"{Definition.Monument(justCompleted).Name} : monument achevé !{(title.Length > 0 ? "\n" + title : "")}");
-        else if (title.Length > 0) _hud.Announce(title); // un monument refait remplace son ancien bilan
-        else if (CampaignSession.ProgressWasDamaged) _hud.Announce("Progression illisible : l'ancien fichier est conservé, la campagne repart du début.");
+        foreach (var p in Places.Where(p => p.IsSite)) _awake[p.Id] = Focus != null && Definition.Monument(Focus).Site == p.Id ? 0.6f : AwakeTarget(p);
+        string start = args.GetValueOrDefault("carte-choix") ?? Focus ?? Told.FirstOrDefault(m => StorySession.Exists(m.Id))?.Id ?? Told[0].Id;
+        Focus = null;
+        Choose(start, travel: false);
 
         PlaceBoat(sailing: false);
-        if (args.ContainsKey("carte-couleur")) { ToggleColor(); _fullAmount = 1; }
-        if (args.TryGetValue("carte-ere", out var era)) ToggleEra(era);
-        if (args.TryGetValue("carte-site", out var site))
-        {
-            if (site == "aucun") Select(null);
-            else Select(Site(site), travel: false);
-            _boatAt = _boatTarget;
-        }
         if (args.TryGetValue("carte-zoom", out var zoom))
         {
             Camera.TargetZoom = float.Parse(zoom, CultureInfo.InvariantCulture);
@@ -146,11 +121,6 @@ public partial class CampaignMap : Node2D
     }
 
     public override void _ExitTree() => RenderingServer.SetDefaultClearColor(_clearColor);
-
-    /// <summary>Premier chantier ouvert, sinon le dernier monument achevé, sinon le premier site de la campagne.</summary>
-    private string StartSite() =>
-        (Definition.Monuments.FirstOrDefault(m => Progress.StateOf(m.Id) == MonumentState.Available)
-         ?? (Progress.Completed.Count > 0 ? Definition.Monument(Progress.Completed[^1]) : Definition.Monuments[0])).Site;
 
     public Place Site(string id) => Places.First(p => p.IsSite && p.Id == id);
 
@@ -253,7 +223,9 @@ public partial class CampaignMap : Node2D
     {
         foreach (var p in Places.Where(p => p.IsSite))
         {
-            p.State = Progress.SiteState(p.Id);
+            var here = Told.Where(m => m.Site == p.Id).ToList();
+            p.State = here.Any(m => StorySession.Exists(m.Id) && StorySession.Of(m.Id).Finished) ? MonumentState.Completed : here.Any(m => StorySession.Exists(m.Id)) ? MonumentState.Available
+                : here.Count > 0 ? MonumentState.ComingSoon : MonumentState.Locked;
             UpdateSprite(p);
         }
     }
@@ -262,16 +234,15 @@ public partial class CampaignMap : Node2D
     {
         if (p.IsSite)
         {
-            bool inked = !FullColor && (p.State is MonumentState.Locked or MonumentState.ComingSoon);
+            bool inked = p.State is MonumentState.Locked or MonumentState.ComingSoon;
             p.Sprite.RegionRect = new Rect2(p.Column * _cell, inked ? _cell : 0, _cell, _cell);
         }
-        bool dim = EraFilter != null && !(p.IsSite && Definition.MonumentsAt(p.Id).Any(m => m.Era == EraFilter));
-        p.Sprite.Modulate = dim ? new Color(1, 1, 1, 0.3f) : Colors.White;
+        p.Sprite.Modulate = p.State == MonumentState.Locked ? new Color(1, 1, 1, 0.4f) : Colors.White;
     }
 
-    /// <summary>Un site achevé éveille largement sa région, un chantier ouvert déjà un peu.</summary>
+    /// <summary>Une découverte menée au bout éveille largement sa région ; une découverte ouverte, déjà un peu.</summary>
     private float AwakeTarget(Place p) =>
-        Definition.MonumentsAt(p.Id).Any(m => Progress.IsCompleted(m.Id)) ? 1f : p.State == MonumentState.Available ? 0.6f : 0f;
+        p.State == MonumentState.Completed ? 1f : p.State == MonumentState.Available ? 0.6f : 0f;
 
     private void UpdateReveal(double delta)
     {
@@ -283,19 +254,16 @@ public partial class CampaignMap : Node2D
             _awake[p.Id] = next;
             _revealDirty = true;
         }
-        float full = Mathf.MoveToward(_fullAmount, FullColor ? 1 : 0, step * 1.6f);
-        if (full != _fullAmount) { _fullAmount = full; _revealDirty = true; }
         if (!_revealDirty) return;
         _revealDirty = false;
 
         float cell = _size.X / RevealSize;
         var sources = Places.Where(p => p.IsSite && _awake[p.Id] > 0).Select(p => (p.Position, Radius: 330f * _awake[p.Id])).ToList();
-        float fullRadius = _fullAmount * 2100f;
         for (int y = 0; y < RevealSize; y++)
             for (int x = 0; x < RevealSize; x++)
             {
                 var at = new Vector2((x + 0.5f) * cell, (y + 0.5f) * cell);
-                float v = fullRadius > 0 ? Mathf.Clamp((fullRadius - at.DistanceTo(_fullCenter)) / 160f, 0, 1) : 0;
+                float v = 0;
                 foreach (var (pos, radius) in sources)
                 {
                     if (v >= 1) break;
@@ -308,51 +276,29 @@ public partial class CampaignMap : Node2D
 
     // ------------------------------------------------------------------ interactions
 
-    public void Select(Place? place, bool travel = true)
+    /// <summary>Choisit un monument, depuis la frise ou depuis la carte : l'une suit toujours l'autre.</summary>
+    public void Choose(string monument, bool travel = true)
     {
-        if (place is { IsSite: false }) return;
+        Chosen = monument;
+        Select(Site(Definition.Monument(monument).Site), travel);
+        _hud.Present(Definition.Monument(monument));
+    }
+
+    private void Select(Place place, bool travel)
+    {
         Selected = place;
-        if (place != null)
         {
             _boatTarget = NearestNile(place.Ground);
             _boatSpeed = Mathf.Max(18f, Mathf.Abs(_boatTarget - _boatAt) / 2.6f);
             if (!travel) _boatAt = _boatTarget;
-            Camera.Focus(place.Position);
+            // La fiche tient la gauche de l'écran, la frise le bas : le site se place entre les deux.
+            Camera.Focus(place.Position + new Vector2(-90, 60) * (2 / Camera.TargetZoom));
         }
-        _hud.ShowSite(place);
     }
 
-    public void ToggleEra(string era)
+    public void Begin(int step = -1)
     {
-        EraFilter = EraFilter == era ? null : era;
-        foreach (var p in Places) UpdateSprite(p);
-        _hud.RefreshEras();
-        if (EraFilter == null) return;
-        FrameSites(p => Definition.MonumentsAt(p.Id).Any(m => m.Era == EraFilter));
-    }
-
-    public void FrameSites(Func<Place, bool> which)
-    {
-        var chosen = Places.Where(p => p.IsSite && which(p)).ToList();
-        if (chosen.Count == 0) return;
-        var r = chosen[0].Bounds;
-        foreach (var p in chosen) r = r.Merge(p.Bounds);
-        Camera.Frame(r.Grow(26));
-    }
-
-    public void ToggleColor()
-    {
-        FullColor = !FullColor;
-        _fullCenter = _boat.Position;
-        foreach (var p in Places) UpdateSprite(p);
-        _hud.RefreshColorButton();
-    }
-
-    public void Launch(string monument, bool restart = false)
-    {
-        if (!CampaignSession.IsPlayable(monument)) return;
-        if (restart) CampaignSession.ShelveSite(monument);
-        CampaignSession.OpenSite(GetTree(), monument);
+        if (StorySession.Exists(Chosen)) StorySession.Open(GetTree(), Chosen, step);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -361,27 +307,22 @@ public partial class CampaignMap : Node2D
         {
             if (Camera.WasDragged) return;
             var hit = PlaceAt(GetCanvasTransform().AffineInverse() * click.Position);
-            if (hit is { IsSite: true }) Select(hit);
+            if (hit is { IsSite: true } && Told.Where(m => m.Site == hit.Id).ToList() is { Count: > 0 } here) Choose(here[(here.FindIndex(m => m.Id == Chosen) + 1) % here.Count].Id);
             return;
         }
         if (@event is not InputEventKey { Pressed: true, Echo: false } key) return;
         switch (key.Keycode)
         {
-            case Key.Escape: Select(null); break;
-            case Key.C: ToggleColor(); break;
+            case Key.Escape: CampaignSession.ReturnHome(GetTree()); break;
             case Key.Home: Camera.Overview(); break;
-            case Key.Pagedown: Step(1); break;
-            case Key.Pageup: Step(-1); break;
+            case Key.Right or Key.Pagedown: Step(1); break;
+            case Key.Left or Key.Pageup: Step(-1); break;
+            case Key.Enter or Key.Space: Begin(); break;
         }
     }
 
-    /// <summary>Parcourt les sites au clavier, dans l'ordre de la campagne.</summary>
-    private void Step(int dir)
-    {
-        var order = Definition.Monuments.Select(m => m.Site).Distinct().ToList();
-        int i = Selected == null ? (dir > 0 ? -1 : 0) : order.IndexOf(Selected.Id);
-        Select(Site(order[(i + dir + order.Count) % order.Count]));
-    }
+    /// <summary>Parcourt la frise au clavier.</summary>
+    public void Step(int dir) => Choose(Told[(Told.FindIndex(m => m.Id == Chosen) + dir + Told.Count) % Told.Count].Id);
 
     private Place? PlaceAt(Vector2 world) =>
         Places.Where(p => p.Bounds.HasPoint(world)).OrderByDescending(p => p.Position.Y).FirstOrDefault();
@@ -408,7 +349,7 @@ public partial class CampaignMap : Node2D
 
     private void AnimateDecors()
     {
-        float t = (float)_time, dim = EraFilter != null ? 0.3f : 1f;
+        float t = (float)_time;
         foreach (var d in _decors)
         {
             var sway = d.Id switch
@@ -420,8 +361,8 @@ public partial class CampaignMap : Node2D
             d.Ink.Position = d.Color.Position = ((d.Position + sway) / _pixel).Round() * _pixel;
             float cell = _size.X / RevealSize;
             float awake = _reveal[(int)(d.Position.Y / cell) * RevealSize + (int)(d.Position.X / cell)] / 255f;
-            d.Color.Modulate = new Color(1, 1, 1, awake * dim);
-            d.Ink.Modulate = new Color(1, 1, 1, (1 - awake) * dim * 0.8f);
+            d.Color.Modulate = new Color(1, 1, 1, awake);
+            d.Ink.Modulate = new Color(1, 1, 1, (1 - awake) * 0.8f);
         }
     }
 
@@ -439,7 +380,7 @@ public partial class CampaignMap : Node2D
     {
         foreach (var p in Places)
         {
-            if (!p.IsSite) continue;
+            if (!p.IsSite || p.State == MonumentState.Locked) continue;
             bool strong = p == Hovered || p == Selected;
             var ink = new Color(MapStyle.Ink, p.Sprite.Modulate.A * (strong ? 1f : 0.5f));
             if (p.Ground.DistanceTo(p.Position) > 14)

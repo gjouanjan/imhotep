@@ -1,14 +1,12 @@
 using Godot;
-using Imhotep.Simulation.Campaign;
-using Imhotep.Simulation.Save;
 
 namespace Imhotep.Game;
 
 /// <summary>
 /// Écran d'accueil : le rendu de référence, avec un vrai menu sur la stèle. Souris ou clavier (flèches, Entrée).
-/// Arguments (après « -- ») : --accueil image.png [--accueil-vue nouvelle|charger|reglages|guide:PAGE]
-/// --accueil-jouer (essai automatique : clique sur « Nouvelle partie », puis « Commencer » si la question est posée)
-/// --accueil-ouvrir kheops (essai automatique : « Continuer » sur ce chantier)
+/// Arguments (après « -- ») : --accueil image.png [--accueil-vue carnet|reglages|credits]
+/// --accueil-jouer (essai automatique : clique sur « Frise du temps »)
+/// --accueil-visite (essai automatique : clique sur « Commencer la visite »)
 /// </summary>
 public partial class HomeScreen : Control
 {
@@ -39,16 +37,15 @@ public partial class HomeScreen : Control
         _art = GD.Load<Texture2D>("res://assets/habillage/accueil.jpg");
         _edge = GD.Load<Texture2D>("res://assets/habillage/accueil_bord.jpg");
         _chosen = GD.Load<Texture2D>("res://assets/habillage/accueil_choix.png");
-        var slots = CampaignSession.Slots;
-        var current = slots.Current;
-        string? last = current?.Sites.FirstOrDefault(CampaignSession.IsPlayable);
-        string resume = current == null ? "Aucune partie commencée." : last != null ? CampaignSession.NameOf(last) : "La carte d'Égypte";
-
-        Entry("Continuer", resume, () => Continue(last), current != null);
-        Entry("Nouvelle partie", "Commencer la campagne au temps de Djéser.", () => NewGame(current != null));
-        Entry("Charger une partie", slots.Shelved.Count == 0 ? "Aucune partie rangée pour le moment." : "Reprendre une partie rangée.", LoadGame, slots.Shelved.Count > 0);
-        Entry("Puits de savoir", "Les monuments, les rois et les bâtisseurs que tu as découverts.", () => _knowledge.OpenPantheon());
-        Entry("Réglages", "Affichage, caméra et commandes.", ShowSettings);
+        const string Id = "djeser";
+        var record = StorySession.Of(Id);
+        var book = StorySession.Book(Id);
+        bool begun = record.Step > 0 && record.Step < book.Steps.Count;
+        Entry(begun ? "Reprendre la visite" : "Commencer la visite", begun ? $"Djéser, chapitre {book.Steps[record.Step].Chapter + 1} : {book.Steps[record.Step].Title}" : "La pyramide de Djéser, racontée par Imhotep.", () => StorySession.Open(GetTree(), Id));
+        Entry("Frise du temps", "La carte d'Égypte et ses monuments, du plus ancien au plus récent.", () => CampaignSession.ReturnToMap(GetTree()));
+        Entry("Carnet", $"Carnet de découvreur : {record.Finds.Count} trouvaille{(record.Finds.Count > 1 ? "s" : "")} sur {book.Finds.Count}.", OpenNotebook);
+        Entry("Puits de savoir", "Les monuments, les rois, les dieux et les bâtisseurs.", () => _knowledge.OpenPantheon());
+        Entry("Réglages", "Affichage, voix, musique et commandes.", ShowSettings);
         Entry("Quitter", "Revenir au bureau.", () => GetTree().Quit());
 
         _hint = new Label { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
@@ -56,9 +53,9 @@ public partial class HomeScreen : Control
         _hint.AddThemeColorOverride("font_color", new Color("fff1d0"));
         _hint.AddThemeColorOverride("font_outline_color", new Color("3a2210"));
         AddChild(_hint);
-        _guide = WoodStyle.Carve(new Button { Text = "Comment jouer ? (H)", FocusMode = FocusModeEnum.None }, true, 18, 9);
+        _guide = WoodStyle.Carve(new Button { Text = "Crédits", FocusMode = FocusModeEnum.None }, true, 18, 9);
         _guide.AddThemeFontOverride("font", WoodStyle.Plain("Titre"));
-        _guide.Pressed += () => GuideScreen.Open(GetTree());
+        _guide.Pressed += ShowCredits;
         AddChild(_guide);
 
         MakeBirds();
@@ -73,9 +70,9 @@ public partial class HomeScreen : Control
 
         var args = Main.ParseArgs(OS.GetCmdlineUserArgs());
         if (args.TryGetValue("accueil-vue", out var view))
-            Callable.From(() => { if (view == "nouvelle") NewGame(true); else if (view == "charger") LoadGame(); else if (view.StartsWith("guide:")) GuideScreen.Open(GetTree(), view[6..]); else ShowSettings(); }).CallDeferred();
-        if (args.ContainsKey("accueil-jouer") && Notice == null) Callable.From(PressNewGame).CallDeferred();
-        if (args.TryGetValue("accueil-ouvrir", out var site) && Notice == null) Callable.From(() => Continue(site)).CallDeferred();
+            Callable.From(() => { if (view == "carnet") OpenNotebook(); else if (view == "credits") ShowCredits(); else ShowSettings(); }).CallDeferred();
+        if (args.ContainsKey("accueil-jouer") && Notice == null) Callable.From(() => _entries[1].Button.EmitSignal(BaseButton.SignalName.Pressed)).CallDeferred();
+        if (args.ContainsKey("accueil-visite") && Notice == null) Callable.From(() => _entries[0].Button.EmitSignal(BaseButton.SignalName.Pressed)).CallDeferred();
         if (Notice is { } notice)
         {
             Notice = null;
@@ -122,8 +119,8 @@ public partial class HomeScreen : Control
         _hint.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(19 * _scale));
         _hint.AddThemeConstantOverride("outline_size", Mathf.RoundToInt(7 * _scale));
         _guide.AddThemeFontSizeOverride("font_size", Mathf.RoundToInt(21 * _scale));
-        _guide.Size = new Vector2(236, 46) * _scale;
-        _guide.Position = new Vector2(Math.Min(At(1600, 0).X, Size.X) - 262 * _scale, 24 * _scale); // jamais hors de la fenêtre
+        _guide.Size = new Vector2(150, 46) * _scale;
+        _guide.Position = new Vector2(Math.Min(At(1600, 0).X, Size.X) - 176 * _scale, 24 * _scale); // jamais hors de la fenêtre
         QueueRedraw();
     }
 
@@ -181,32 +178,6 @@ public partial class HomeScreen : Control
 
     // ------------------------------------------------------------------ actions
 
-    private void Continue(string? site)
-    {
-        if (site == null) { CampaignSession.ReturnToMap(GetTree()); return; }
-        TombSession.Fresh = false;
-        CampaignSession.OpenSite(GetTree(), site);
-    }
-
-    private const string NewGameCaption = "Une nouvelle partie commence";
-
-    private void NewGame(bool ask)
-    {
-        if (!ask) { CampaignSession.ReturnToMap(GetTree(), NewGameCaption); return; }
-        var box = OpenPanel("Nouvelle partie", 520);
-        Paragraph(box, "Ta partie actuelle sera rangée dans « Charger une partie ». Rien n'est effacé, tu pourras la reprendre quand tu veux.");
-        var row = Row(box);
-        Action(row, "Commencer", () => Try(() => { CampaignSession.Slots.Shelve(); CampaignSession.Forget(); CampaignSession.ReturnToMap(GetTree(), NewGameCaption); }), true).GrabFocus();
-        Action(row, "Annuler", ClosePanel);
-    }
-
-    /// <summary>Le même chemin que le joueur : le bouton du menu, puis celui du panneau.</summary>
-    private void PressNewGame()
-    {
-        _entries[1].Button.EmitSignal(BaseButton.SignalName.Pressed);
-        _panel?.FindChildren("*", nameof(Button), true, false).OfType<Button>().First().EmitSignal(BaseButton.SignalName.Pressed);
-    }
-
     private void ShowNotice(string text)
     {
         var box = OpenPanel("Un souci est survenu", 520);
@@ -214,34 +185,30 @@ public partial class HomeScreen : Control
         Action(Row(box), "Compris", ClosePanel, true).GrabFocus();
     }
 
-    private void LoadGame()
+    private void OpenNotebook()
     {
-        var box = OpenPanel("Charger une partie", 620);
-        Paragraph(box, "La partie en cours, s'il y en a une, sera rangée à son tour.");
-        var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(0, Math.Min(4, Math.Max(1, CampaignSession.Slots.Shelved.Count)) * 62) };
-        box.AddChild(scroll);
-        var list = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        scroll.AddChild(list);
-        bool first = true;
-        foreach (var slot in CampaignSession.Slots.Shelved)
-        {
-            int done = CampaignSession.CompletedIn(slot);
-            string sites = slot.Sites.Count == 0 ? "" : $", dernier chantier : {CampaignSession.NameOf(slot.Sites[0])}";
-            var b = Action(list, $"{slot.LastPlayed:dd/MM/yyyy à HH:mm}\n{done} monument{(done > 1 ? "s" : "")} achevé{(done > 1 ? "s" : "")}{sites}",
-                () => Try(() => { CampaignSession.Slots.Open(slot); CampaignSession.Forget(); CampaignSession.ReturnToMap(GetTree(), "Ta partie reprend"); }));
-            b.Alignment = HorizontalAlignment.Left;
-            b.AddThemeFontSizeOverride("font_size", 18);
-            if (first) b.GrabFocus();
-            first = false;
-        }
-        var back = Action(Row(box), "Retour", ClosePanel);
-        if (first) back.GrabFocus();
+        const string Id = "djeser";
+        StoryNotebook? open = null;
+        void Close() { open!.QueueFree(); FocusFirst(); }
+        open = new StoryNotebook();
+        open.Init(StorySession.Book(Id), StorySession.Of(Id), step => StorySession.Open(GetTree(), Id, step), Close, "Retour à l'accueil");
+        AddChild(open);
+    }
+
+    private void ShowCredits()
+    {
+        var box = OpenPanel("Crédits", 720);
+        Paragraph(box, "La voix d'Imhotep est produite par ordinateur (Supertonic 3, licence OpenRAIL-M). Aucun comédien n'a été enregistré.");
+        Paragraph(box, "Photographies et gravures anciennes : domaine public. Musiques et bruits : voir le fichier des sources du projet. Polices : Noto Sans Egyptian Hieroglyphs et leurs voisines, licence SIL OFL.");
+        Paragraph(box, "Tableaux en trois dimensions : calculés avec Blender. Sable : Poly Haven, CC0. Le jeu est fait avec Godot Engine.");
+        Paragraph(box, "Les restitutions suivent les travaux publiés sur Saqqarah ; ce qui n'est pas connu a été dessiné au plus vraisemblable.");
+        Action(Row(box), "Retour", ClosePanel, true).GrabFocus();
     }
 
     private void ShowSettings()
     {
         var box = OpenPanel("Réglages", 620);
-        GameSettings.Fill(box).GrabFocus();
+        GameSettings.FillStory(box).GrabFocus();
         Action(Row(box), "Retour", ClosePanel);
     }
 
@@ -306,22 +273,8 @@ public partial class HomeScreen : Control
         return b;
     }
 
-    /// <summary>Un fichier verrouillé ou un disque plein ne doit pas faire planter le menu.</summary>
-    private void Try(Action action)
-    {
-        try { action(); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            GD.PushWarning($"Parties : {e.Message}");
-            var box = OpenPanel("Impossible de déplacer la partie", 560);
-            Paragraph(box, "Windows a refusé l'accès aux fichiers de sauvegarde. Ferme les programmes qui les utilisent, puis recommence.");
-            Action(Row(box), "Retour", ClosePanel).GrabFocus();
-        }
-    }
-
     public override void _UnhandledInput(InputEvent e)
     {
-        if (e is InputEventKey { Pressed: true, Echo: false, Keycode: Key.H } && _panel == null) { GuideScreen.Open(GetTree()); return; }
         if (e is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape } || _panel == null) return;
         ClosePanel();
         GetViewport().SetInputAsHandled();

@@ -68,6 +68,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     public override void _Ready()
     {
         var args = ParseArgs(OS.GetCmdlineUserArgs());
+        if (StorySession.Current is { } told) { OpenStory(told, args); return; }
         bool bench = args.ContainsKey("bench");
         string? campaignId = CampaignSession.CurrentMonument;
         string monumentId = campaignId ?? Forced?.Monument ?? (args.TryGetValue("monument", out var m) ? m : bench ? "djeser_benchmark" : "djeser");
@@ -391,7 +392,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         Loading.At(0.75f);
         SetUnderground(_underground);
         _frame = SiteFrame();
-        MiniMap.Of(this).Init(this);
+        if (!sim.Told) MiniMap.Of(this).Init(this);
     }
 
     /// <summary>Pyramide ouverte en son milieu, pour voir les projets emboîtés.</summary>
@@ -710,6 +711,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 
     public override void _Process(double delta)
     {
+        if (Story != null || Sim == null) return; // le récit conduit lui-même la scène
         if (_workshop != null) return; // mini-jeu ouvert : rien ne bouge sur le chantier
         long start = Stopwatch.GetTimestamp();
         _alpha = Sim.Advance(delta, StepBudgetMs);
@@ -751,6 +753,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
 
     public override void _UnhandledInput(InputEvent @event)
     {
+        if (Story != null) return;
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click)
         {
             if (Cutaway is { Mix: > 0.5f } cut)

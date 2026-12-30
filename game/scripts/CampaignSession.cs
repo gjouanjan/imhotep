@@ -60,6 +60,9 @@ public static class CampaignSession
         return _dates.TryGetValue(m.Id, out var d) ? d : (m.Year, m.Year);
     }
 
+    /// <summary>Année où commence la construction, négative avant notre ère.</summary>
+    public static int YearOf(CampaignMonument m) => DatesOf(m).Start;
+
     /// <summary>« 2667 à 2648 av. J.-C. »</summary>
     public static string SpanOf(CampaignMonument m) => DatesOf(m) is var (start, end) ? KnowledgeBase.FormatSpan(start, end) : "";
 

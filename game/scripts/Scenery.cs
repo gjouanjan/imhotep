@@ -303,6 +303,7 @@ public partial class Scenery : Node
     private bool Free(int x, int y)
     {
         if (!_sim.Grid.InBounds(x, y) || At(x, y) != Terrain.Sand || _taken.Contains((x, y))) return false;
+        if (_sim.Told && Surroundings.Precinct is var p && x >= p.X0 - 2 && x <= p.X1 + 2 && y >= p.Y0 - 2 && y <= p.Y1 + 2) return false; // la future enceinte
         var s = _sim.Site;
         return !(x > 18 && x < s.NileX0 - 1 && y > s.EntryY - 11 && y < s.YardTiles.Y1 + 11);
     }

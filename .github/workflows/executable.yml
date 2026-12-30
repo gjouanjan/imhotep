@@ -16,7 +16,7 @@ env:
   GODOT_TEMPLATES: 4.7.2.stable.mono
 jobs:
   fabriquer:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -83,23 +83,27 @@ jobs:
           essai tombe -- --monument kv62
           essai carte -- --carte
           essai accueil
-          # Le chemin du joueur : « Nouvelle partie », sans partie en cours, puis avec une partie à ranger.
-          essai nouvelle -- --accueil-jouer
-          grep -q "Carte ouverte" nouvelle.log
-          saves="$APPDATA/Godot/app_userdata/Imhotep - prototype technique/saves"
-          mkdir -p "$saves" && echo essai > "$saves/chantier_djeser.imhsave"
-          essai rangee -- --accueil-jouer
-          grep -q "Carte ouverte" rangee.log
-          test ! -e "$saves/chantier_djeser.imhsave" && ls "$saves/parties"/*/chantier_djeser.imhsave
+          # Le chemin du visiteur : la frise du temps, puis la visite racontée depuis l'accueil.
+          essai frise -- --accueil-jouer
+          grep -q "Carte ouverte" frise.log
+          essai visite -- --accueil-visite
+          grep -q "Visite ouverte : djeser" visite.log
+          # La visite entière, en accéléré : les 34 étapes s'enchaînent et chaque trouvaille du carnet est cliquée.
+          timeout 420 ./Imhotep.exe --headless --fixed-fps 12 --quit-after 11800 --log-file "$PWD/recit.log" -- --recit djeser --visite-essai
+          cat recit.log
+          ! grep -qE "ERROR|Exception" recit.log
+          grep -q "Visite finie : 18 trouvailles sur 18" recit.log
 
   publier:
     needs: essayer
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           name: Imhotep-Windows
@@ -109,6 +113,15 @@ jobs:
         run: |
           set -euo pipefail
           tag=derniere-version
+          # Une seule fois : le jeu de gestion reste téléchargeable, avec son code, avant d'être remplacé par la visite racontée.
+          if ! gh release view version-gestion > /dev/null 2>&1; then
+            avant=b7cf9e1
+            gh release view $tag --json body --jq .body | grep -q "commit $avant"   # c'est bien elle que l'on range
+            gh release download $tag --pattern Imhotep.exe --dir gestion
+            gh release create version-gestion gestion/Imhotep.exe --prerelease --target "$(git rev-parse $avant)" --title "Imhotep, version de gestion (archive)" \
+              --notes "Le jeu de gestion de chantier, tel qu'il était le 30 décembre 2026 (commit $avant), avant la visite racontée. Il se lance comme la version courante."
+            rm -r gestion
+          fi
           printf '%s\n\n%s\n' \
             "Télécharge **Imhotep.exe** ci-dessous et double-clique : rien à installer. Windows peut afficher un avertissement, car le fichier n'est pas signé." \
             "Version du $(TZ=Europe/Paris date '+%d/%m/%Y à %H:%M'), commit ${GITHUB_SHA::7} : $(git log -1 --format=%b | head -1)" > notes.md

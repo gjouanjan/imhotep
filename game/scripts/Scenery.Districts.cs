@@ -414,7 +414,7 @@ public partial class Scenery
 
     private void Hands()
     {
-        var work = Crops.At(_sim.Supply?.Date);
+        var work = Crops.At(_sim.Date);
         if (work == _work) return;
         _work = work;
         foreach (var (s, always) in _hands) s.SelfModulate = (always ? work != Crops.Work.Flood : work is Crops.Work.Sowing) ? Colors.White : Colors.Transparent;

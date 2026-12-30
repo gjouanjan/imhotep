@@ -4,41 +4,35 @@ using Imhotep.Simulation.Campaign;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Interface de la carte : titre et avancement, fiche du site choisi (contexte avant chantier), régions,
-/// frise des six époques, et noms des lieux dessinés à taille constante par-dessus la carte.
+/// La frise du temps, sous la carte d'Égypte : les monuments du plus ancien au plus récent. Choisir l'un d'eux déplace la carte ;
+/// cliquer sur la carte déplace la frise. À gauche, sa fiche et le bouton qui ouvre la découverte.
 /// </summary>
 public partial class CampaignMapHud : CanvasLayer
 {
-    private const float PanelWidth = 420, InnerWidth = 340;      // rouleau de papyrus, et sa colonne de texte
-    private const int PictureHeight = 132, RowHeight = 35, MaxRows = 4;
+    private const float PanelWidth = 420, InnerWidth = 340, CardWidth = 118, CardHeight = 154;
+
+    private static readonly Dictionary<string, string> Short = new()
+    {
+        ["djeser"] = "Djéser", ["rhomboidale"] = "Rhomboïdale", ["pyramide_rouge"] = "Rouge", ["kheops"] = "Khéops", ["khephren"] = "Khéphren", ["sphinx"] = "Sphinx", ["mykerinos"] = "Mykérinos",
+        ["kv20"] = "Hatchepsout", ["kv34"] = "Thoutmosis III", ["kv35"] = "Amenhotep II", ["wv22"] = "Amenhotep III", ["kv62"] = "Toutânkhamon", ["kv57"] = "Horemheb", ["karnak_hypostyle"] = "Karnak",
+        ["kv17"] = "Séthi Ier", ["louxor"] = "Louxor", ["abou_simbel"] = "Abou Simbel", ["ramesseum"] = "Ramesséum", ["kv7"] = "Ramsès II", ["kv11"] = "Ramsès III", ["kv9"] = "Ramsès VI",
+    };
 
     private CampaignMap _map = null!;
     private HudFrame _frame = null!;
-    private Control _names = null!;
-    private Label _progress = null!, _site = null!, _monument = null!, _facts = null!, _context = null!, _status = null!, _announce = null!;
-    private PanelContainer _sitePanel = null!, _announcePanel = null!;
-    private VBoxContainer _list = null!;
-    private ScrollContainer _scroll = null!;
-    private AtlasTexture _picture = null!;
+    private Control _names = null!, _line = null!;
+    private Label _site = null!, _monument = null!, _facts = null!, _context = null!, _status = null!;
+    private PanelContainer _sitePanel = null!;
     private TextureRect _image = null!;
-    private Label _region = null!;
-    private Button _action = null!, _restart = null!, _enter = null!, _colorButton = null!;
-    private readonly Dictionary<string, EraTile> _eras = new();
+    private Button _action = null!, _again = null!, _notebook = null!;
+    private ScrollContainer _scroll = null!;
+    private readonly Dictionary<string, Button> _cards = new();
     private readonly List<Control> _panels = new();
-    private string? _chosen;
-    private string _scene = "";
-    private double _announceTime;
+    private StoryNotebook? _open;
 
     public void Init(CampaignMap map) => _map = map;
 
-    public bool MouseOverPanel
-    {
-        get
-        {
-            var m = GetViewport().GetMousePosition();
-            return _panels.Any(p => p.Visible && p.GetGlobalRect().HasPoint(m));
-        }
-    }
+    public bool MouseOverPanel => _open != null || GetViewport().GetMousePosition() is var m && _panels.Any(p => p.Visible && p.GetGlobalRect().HasPoint(m));
 
     public override void _Ready()
     {
@@ -47,26 +41,9 @@ public partial class CampaignMapHud : CanvasLayer
         _names.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         _names.Draw += DrawNames;
         _frame.AddChild(_names);
-        BuildLeftColumn();
-        BuildRegions();
-        BuildEras();
-
-        _announcePanel = Panel();
-        _announcePanel.AnchorLeft = _announcePanel.AnchorRight = 0.5f;
-        _announcePanel.GrowHorizontal = Control.GrowDirection.Both;
-        _announcePanel.OffsetTop = 18;
-        _announcePanel.AddThemeStyleboxOverride("panel", MapStyle.Framed("bouton_or_survol", 10, 10, 26, 14, 14, tiled: false));
-        _announce = Text(_announcePanel, 24);
-        _announcePanel.Visible = false;
-        _panels.Remove(_announcePanel);
-    }
-
-    private PanelContainer Panel()
-    {
-        var p = new PanelContainer { Theme = MapStyle.Theme };
-        _frame.AddChild(p);
-        _panels.Add(p);
-        return p;
+        BuildCard();
+        BuildMenu();
+        BuildLine();
     }
 
     private static Label Text(Node parent, int size, Color? color = null, bool wrap = false)
@@ -79,295 +56,206 @@ public partial class CampaignMapHud : CanvasLayer
         return l;
     }
 
-    private void BuildLeftColumn()
+    private PanelContainer Panel(StyleBox style)
     {
-        _sitePanel = Tutorial.Mark(Panel(), "fiche");
-        _sitePanel.Position = new Vector2(10, 10);
-        _sitePanel.CustomMinimumSize = new Vector2(PanelWidth, 0);
-        _sitePanel.AddThemeStyleboxOverride("panel", MapStyle.Framed("rouleau", 40, 44, (int)(PanelWidth - InnerWidth) / 2, 46, 44));
-        var site = new VBoxContainer();
-        site.AddThemeConstantOverride("separation", 6);
-        _sitePanel.AddChild(site);
-        _site = Text(site, 28);
-        _site.AddThemeFontOverride("font", MapStyle.TitleFont);
-        _site.HorizontalAlignment = HorizontalAlignment.Center;
-        BuildPicture(site);
-        _scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        site.AddChild(_scroll);
-        _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-        _list.AddThemeConstantOverride("separation", 3);
-        _scroll.AddChild(_list);
-        site.AddChild(new HSeparator());
-        _monument = Text(site, 24, null, wrap: true);
-        _facts = Text(site, 18, MapStyle.Faded, wrap: true);
-        _context = Text(site, 20, null, wrap: true);
-        _status = Text(site, 18, null, wrap: true);
-        _action = new Button { CustomMinimumSize = new Vector2(260, 44), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-        MapStyle.Carve(_action, gold: true);
-        _action.AddThemeFontSizeOverride("font_size", 23);
-        _action.Pressed += () => { if (_chosen != null) _map.Launch(_chosen); };
-        site.AddChild(Tutorial.Mark(_action, "ouvrir"));
-        _restart = AddButton(site, "Recommencer depuis le début", () => { if (_chosen != null) _map.Launch(_chosen, restart: true); });
-        _restart.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
-        _restart.TooltipText = "Ouvre un chantier neuf. L'ancien est mis de côté dans le dossier des sauvegardes.";
-        MapStyle.Carve(_restart);
-        _enter = AddButton(site, "Entrer sur le site", () => { if (_scene == ValleyScene.ScenePath) CampaignSession.OpenValley(GetTree()); else if (_scene.Length > 0) Loading.Open(GetTree(), _scene, "En route"); });
-        MapStyle.Carve(_enter);
+        var p = new PanelContainer { Theme = MapStyle.Theme };
+        p.AddThemeStyleboxOverride("panel", style);
+        _frame.AddChild(p);
+        _panels.Add(p);
+        return p;
     }
 
-    /// <summary>Le monument dans son paysage, cerclé d'or, avec le nom de la région en légende.</summary>
-    private void BuildPicture(Node parent)
+    private static Button Add(Node parent, string text, Action pressed, bool gold = false)
     {
-        var frame = new PanelContainer();
-        frame.AddThemeStyleboxOverride("panel", MapStyle.Box(MapStyle.Gold, MapStyle.Ink, 2, 4));
-        parent.AddChild(frame);
-        _picture = new AtlasTexture { Atlas = MapStyle.Art("illustrations") };
-        var image = _image = new TextureRect { Texture = _picture, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, ClipContents = true, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, CustomMinimumSize = new Vector2(0, PictureHeight) };
-        frame.AddChild(image);
-        var tag = new PanelContainer();
-        tag.AddThemeStyleboxOverride("panel", MapStyle.Box(new Color(MapStyle.PapyrusLight, 0.92f), MapStyle.Ink, 1, 4));
-        image.AddChild(tag);
-        _region = Text(tag, 17);
-    }
-
-    private void BuildRegions()
-    {
-        var panel = Panel();
-        panel.AnchorLeft = panel.AnchorRight = 1;
-        panel.GrowHorizontal = Control.GrowDirection.Begin;
-        panel.OffsetRight = -12;
-        panel.OffsetTop = 12;
-        panel.AddThemeStyleboxOverride("panel", MapStyle.Framed("mosaique", 24, 24, 28, 28, 28));
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", 4);
-        panel.AddChild(box);
-        MapStyle.Carve(AddButton(box, "Toute l'Égypte", () => _map.Camera.Overview()));
-        foreach (var r in _map.Definition.Regions)
-        {
-            var sites = _map.Definition.Sites.Where(s => s.Region == r.Id).Select(s => s.Id).ToHashSet();
-            MapStyle.Carve(AddButton(box, r.Name, () => _map.FrameSites(p => sites.Contains(p.Id))));
-        }
-        box.AddChild(new HSeparator());
-        MapStyle.Carve(AddButton(box, "Panthéon du savoir (P)", () => _map.OpenPantheon()));
-        MapStyle.Carve(AddButton(box, "Guide du bâtisseur (H)", () => GuideScreen.Open(GetTree())));
-        _colorButton = AddButton(box, "", _map.ToggleColor);
-        MapStyle.Carve(_colorButton);
-        MapStyle.Carve(AddButton(box, "Menu principal", () => CampaignSession.ReturnHome(GetTree())));
-        RefreshColorButton();
-    }
-
-    private static Button AddButton(Node parent, string text, Action onPress)
-    {
-        var b = new Button { Text = text, FocusMode = Control.FocusModeEnum.None };
-        b.Pressed += onPress;
+        var b = new Button { Text = text, FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        MapStyle.Carve(b, gold: gold);
+        b.Pressed += pressed;
         parent.AddChild(b);
         return b;
     }
 
-    public void RefreshColorButton() => _colorButton.Text = _map.FullColor ? "Voir ma progression (C)" : "Tout en couleur (C)";
-
-    /// <summary>Barre sombre à montants dorés : une case par époque sur la ligne du temps, et l'onglet du titre au-dessus.</summary>
-    private void BuildEras()
+    private void BuildCard()
     {
-        var stack = new VBoxContainer { Theme = MapStyle.Theme, MouseFilter = Control.MouseFilterEnum.Ignore };
-        stack.AnchorLeft = stack.AnchorRight = 0.5f;
-        stack.AnchorTop = stack.AnchorBottom = 1;
-        stack.GrowHorizontal = Control.GrowDirection.Both;
-        stack.GrowVertical = Control.GrowDirection.Begin;
-        stack.OffsetBottom = -10;
-        stack.AddThemeConstantOverride("separation", -8);          // l'onglet s'emboîte dans le bord doré
-        _frame.AddChild(stack);
+        _sitePanel = Panel(MapStyle.Framed("rouleau", 40, 44, (int)(PanelWidth - InnerWidth) / 2, 46, 44));
+        _sitePanel.Position = new Vector2(10, 10);
+        _sitePanel.CustomMinimumSize = new Vector2(PanelWidth, 0);
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 7);
+        _sitePanel.AddChild(box);
+        _monument = Text(box, 27, null, wrap: true);
+        _monument.AddThemeFontOverride("font", MapStyle.TitleFont);
+        _monument.HorizontalAlignment = HorizontalAlignment.Center;
+        var frame = new PanelContainer();
+        frame.AddThemeStyleboxOverride("panel", MapStyle.Box(MapStyle.Gold, MapStyle.Ink, 2, 4));
+        box.AddChild(frame);
+        _image = new TextureRect { StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, CustomMinimumSize = new Vector2(0, 150) };
+        frame.AddChild(_image);
+        _site = Text(box, 18, MapStyle.Faded, wrap: true);
+        _facts = Text(box, 18, MapStyle.Faded, wrap: true);
+        _context = Text(box, 20, null, wrap: true);
+        _status = Text(box, 19, null, wrap: true);
+        _action = Add(box, "", () => _map.Begin(), gold: true);
+        (_action.CustomMinimumSize, _action.SizeFlagsHorizontal) = (new Vector2(280, 48), Control.SizeFlags.ShrinkCenter);
+        _action.AddThemeFontSizeOverride("font_size", 24);
+        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        row.AddThemeConstantOverride("separation", 8);
+        box.AddChild(row);
+        _notebook = Add(row, "", OpenNotebook);
+        _again = Add(row, "Depuis le début", () => _map.Begin(0));
+    }
 
-        var tab = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter };
-        tab.AddThemeStyleboxOverride("panel", MapStyle.Framed("onglet", 22, 8, 36, 8, 4, tiled: false));
-        stack.AddChild(tab);
-        _panels.Add(tab);
-        var title = new HBoxContainer();
-        title.AddThemeConstantOverride("separation", 16);
-        tab.AddChild(title);
-        var name = Text(title, 24, MapStyle.GoldLight);
-        name.Text = "Kemet, la Terre noire";
-        name.AddThemeFontOverride("font", MapStyle.TitleFont);
-        _progress = Text(title, 20, MapStyle.PapyrusLight);
+    private void BuildMenu()
+    {
+        var panel = Panel(MapStyle.Framed("mosaique", 24, 24, 28, 28, 28));
+        panel.AnchorLeft = panel.AnchorRight = 1;
+        panel.GrowHorizontal = Control.GrowDirection.Begin;
+        (panel.OffsetRight, panel.OffsetTop) = (-12, 12);
+        var box = new VBoxContainer();
+        box.AddThemeConstantOverride("separation", 5);
+        panel.AddChild(box);
+        Add(box, "Toute l'Égypte", () => _map.Camera.Overview());
+        Add(box, "Puits de savoir (P)", () => _map.OpenPantheon());
+        Add(box, "Réglages", () => StorySettings.Open(this, () => { }));
+        Add(box, "Accueil", () => CampaignSession.ReturnHome(GetTree()));
+    }
 
-        var bar = new PanelContainer { CustomMinimumSize = new Vector2(0, 104) };
-        bar.AddThemeStyleboxOverride("panel", MapStyle.Framed("frise", 28, 16, 30, 16, 14, tiled: false));
-        stack.AddChild(bar);
-        _panels.Add(bar);
+    /// <summary>L'image d'un monument, telle que le jeu la possède déjà.</summary>
+    private static Texture2D? PictureOf(string id) =>
+        MapStyle.MonumentPicture(id) ?? (ResourceLoader.Exists($"res://assets/habillage/tableaux/{id}.png") ? GD.Load<Texture2D>($"res://assets/habillage/tableaux/{id}.png") : null);
+
+    private void BuildLine()
+    {
+        var bar = Panel(MapStyle.Framed("frise", 28, 16, 30, 14, 12, tiled: false));
+        (bar.AnchorRight, bar.AnchorTop, bar.AnchorBottom, bar.GrowVertical) = (1, 1, 1, Control.GrowDirection.Begin);
+        (bar.OffsetLeft, bar.OffsetRight, bar.OffsetBottom) = (10, -10, -8);
         var row = new HBoxContainer();
-        row.AddThemeConstantOverride("separation", 0);
+        row.AddThemeConstantOverride("separation", 8);
         bar.AddChild(row);
-        foreach (var era in _map.Definition.Eras)
+        var before = Add(row, "‹", () => _map.Step(-1));
+        _scroll = new ScrollContainer { VerticalScrollMode = ScrollContainer.ScrollMode.Disabled, HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, CardHeight + 32) };
+        row.AddChild(_scroll);
+        var after = Add(row, "›", () => _map.Step(1));
+        foreach (var b in new[] { before, after }) { b.AddThemeFontSizeOverride("font_size", 40); b.CustomMinimumSize = new Vector2(46, 0); }
+        _line = new Control { CustomMinimumSize = new Vector2(_map.Told.Count * CardWidth, CardHeight + 32), MouseFilter = Control.MouseFilterEnum.Pass };
+        _line.Draw += DrawLine;
+        _scroll.AddChild(_line);
+        _scroll.GuiInput += e =>
         {
-            var tile = new EraTile(era);
-            tile.Pressed += () => _map.ToggleEra(era.Id);
-            row.AddChild(tile);
-            _eras[era.Id] = tile;
-        }
-        RefreshEras();
-    }
-
-    public void RefreshEras()
-    {
-        var progress = _map.Progress;
-        foreach (var era in _map.Definition.Eras)
-        {
-            var all = _map.Definition.Monuments.Where(m => m.Era == era.Id).ToList();
-            bool open = all.Any(m => progress.StateOf(m.Id) is MonumentState.Available or MonumentState.Completed);
-            _eras[era.Id].Show(all.Count(m => progress.IsCompleted(m.Id)), all.Count, open, _map.EraFilter == era.Id);
-        }
-        int n = progress.Completed.Count, ready = _map.Definition.Monuments.Count(m => CampaignSession.IsPlayable(m.Id));
-        int renown = Renown.Of(progress);
-        string next = CampaignSession.Foremen.TitleAfter(renown) is { } t ? $"{renown} sur {t.Renown} pour le titre suivant" : renown.ToString();
-        _progress.Text = $"{CampaignSession.Foremen.TitleOf(progress)}  ·  renom {next}  ·  {n} monument{(n > 1 ? "s" : "")} achevé{(n > 1 ? "s" : "")} sur {ready} jouables, {_map.Definition.Monuments.Count} à terme";
-    }
-
-    public void Announce(string text)
-    {
-        _announce.Text = text;
-        _announcePanel.Visible = true;
-        _announceTime = 6;
-    }
-
-    // ------------------------------------------------------------------ fiche du site
-
-    public void ShowSite(CampaignMap.Place? place)
-    {
-        _sitePanel.Visible = place != null;
-        if (place == null) return;
-        var site = _map.Definition.Sites.First(s => s.Id == place.Id);
-        _site.Text = site.Name;
-        _picture.Region = new Rect2(0, place.Column * PictureHeight, InnerWidth, PictureHeight);
-        _region.Text = _map.Definition.Regions.First(r => r.Id == site.Region).Name;
-        foreach (var c in _list.GetChildren()) { _list.RemoveChild(c); c.QueueFree(); }
-
-        // Certains sites ont leur propre scène à explorer (Vallée des Rois). Le bouton n'apparaît que si elle existe.
-        _scene = site.Scene.Length > 0 && ResourceLoader.Exists(site.Scene) ? site.Scene : "";
-        _enter.Visible = _scene.Length > 0;
-
-        var monuments = _map.Definition.MonumentsAt(place.Id).ToList();
-        var group = new ButtonGroup();
-        // Choix par défaut : le chantier ouvert, sinon le dernier monument achevé ici, sinon le premier.
-        var first = monuments.FirstOrDefault(m => _map.Progress.StateOf(m.Id) == MonumentState.Available)
-                    ?? monuments.LastOrDefault(m => _map.Progress.IsCompleted(m.Id)) ?? monuments[0];
-        foreach (var m in monuments)
-        {
-            var state = _map.Progress.StateOf(m.Id);
-            string mark = state is MonumentState.Completed or MonumentState.Available ? "» " : "· ";
-            var b = AddButton(_list, mark + m.Name + (state == MonumentState.Completed ? " (achevé)" : ""), () => ShowMonument(m));
-            if (state is MonumentState.Completed or MonumentState.Available)
-                foreach (var c in new[] { "font_color", "font_hover_color" }) b.AddThemeColorOverride(c, MapStyle.Green);
-            else if (!CampaignSession.IsPlayable(m.Id))
-            {
-                b.AddThemeColorOverride("font_color", MapStyle.Faded);
-                b.TooltipText = "À venir : ce chantier n'existe pas encore dans le jeu.";
-            }
-            b.ToggleMode = true;
-            b.ButtonGroup = group;
-            b.Alignment = HorizontalAlignment.Left;
-            b.ClipText = true;
-            b.AddThemeFontSizeOverride("font_size", 19);
-            b.SetPressedNoSignal(m == first);
-        }
-        _scroll.Visible = monuments.Count > 1;
-        _scroll.ScrollVertical = 0;
-        // La liste a pu changer entre-temps, si l'on passe vite d'un site à l'autre.
-        if (monuments.IndexOf(first) is var row and >= MaxRows && _list.GetChild<Control>(row) is var line)
-            Callable.From(() => { if (IsInstanceValid(line) && line.GetParent() == _list) _scroll.EnsureControlVisible(line); }).CallDeferred();
-        ShowMonument(first);
-    }
-
-    private string LedBy(string id) => CampaignSession.Foremen.Houses.Find(h => h.Id == _map.Progress.ForemanOf(id)) is { } house ? $" Avec la {char.ToLower(house.Name[0])}{house.Name[1..]}." : "";
-
-    private string RenownOf(string id) => _map.Progress.JudgementOf(id) is { } j ? $" Renom {RenownMark.Signed(Renown.Of(j))} : {string.Join(", ", Renown.Marks(j).Select(m => $"{m.Name.ToLower()} {m.Sign}"))}." : "";
-
-    private string OathsOf(string id) => CampaignSession.Oaths.Oaths.Where(o => _map.Progress.OathsKept(id).Contains(o.Id)).Select(o => o.Name).ToList() is { Count: > 0 } kept
-        ? $" {kept.Count} serment{(kept.Count > 1 ? "s" : "")} tenu{(kept.Count > 1 ? "s" : "")}." : "";
-
-    private void ShowMonument(CampaignMonument m)
-    {
-        _chosen = m.Id;
-        _monument.Text = m.Name;
-        _facts.Text = $"{CampaignSession.SpanOf(m)} · {m.Pharaoh}";
-        _context.Text = m.Context;
-        _image.Texture = MapStyle.MonumentPicture(m.Id) ?? _picture;   // à défaut, l'illustration du site
-        bool playable = CampaignSession.IsPlayable(m.Id);
-        var state = _map.Progress.StateOf(m.Id) is var s && s == MonumentState.Locked && !playable ? MonumentState.ComingSoon : s;
-        (_status.Text, var color) = state switch
-        {
-            MonumentState.Completed => ((_map.Progress.JudgementOf(m.Id)?.Summary ?? "Monument achevé.") + RenownOf(m.Id) + LedBy(m.Id) + OathsOf(m.Id), MapStyle.Green),
-            MonumentState.Available => ("Chantier ouvert.", MapStyle.Green),
-            MonumentState.ComingSoon => ("Ce chantier arrivera dans une prochaine version.", MapStyle.Faded),
-            _ => ("À achever avant : " + string.Join(", ", _map.Progress.MissingFor(m.Id).Select(i => _map.Definition.Monument(i).Name)) + ".", MapStyle.Red),
+            if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelUp or MouseButton.WheelDown } w) { _scroll.ScrollHorizontal += w.ButtonIndex == MouseButton.WheelDown ? 180 : -180; _scroll.AcceptEvent(); }
         };
-        _status.AddThemeColorOverride("font_color", color);
-        _action.Visible = playable;
-        _action.TooltipText = state == MonumentState.Locked ? "Pour découvrir le chantier dès maintenant. L'achever ainsi ne compte pas dans la campagne." : "";
-        _action.Text = state == MonumentState.Completed ? "Revoir le chantier" : CampaignSession.HasSavedSite(m.Id) ? "Reprendre le chantier" : state == MonumentState.Locked ? "Essayer hors campagne" : "Ouvrir le chantier";
-        _restart.Visible = _action.Visible && CampaignSession.CanRestart(m.Id);
-        _scroll.CustomMinimumSize = new Vector2(0, Math.Min(_list.GetChildCount(), MaxRows + 0.5f) * RowHeight);   // une demi-ligne visible invite à défiler
-        // Le conteneur ne rétrécit pas seul quand le nouveau texte est plus court.
+        for (int k = 0; k < _map.Told.Count; k++) _line.AddChild(Card(_map.Told[k], k));
+    }
+
+    private Button Card(CampaignMonument m, int k)
+    {
+        bool ready = StorySession.Exists(m.Id);
+        var b = new Button { Position = new Vector2(k * CardWidth + 4, 30), Size = new Vector2(CardWidth - 8, CardHeight), ToggleMode = true, FocusMode = Control.FocusModeEnum.None, MouseDefaultCursorShape = Control.CursorShape.PointingHand, MouseFilter = Control.MouseFilterEnum.Pass, TooltipText = ready ? m.Name : $"{m.Name} : en préparation" };
+        foreach (var (style, back, edge, width) in new[] { ("normal", ready ? "f6e3b8" : "cdb88f", ready ? "d8a23a" : "7d6238", ready ? 3 : 1), ("hover", "fff2d0", "f0c050", 3), ("pressed", "ffe7a8", "ffcf4a", 4), ("hover_pressed", "ffedb8", "ffcf4a", 4) })
+            b.AddThemeStyleboxOverride(style, MapStyle.Box(new Color(back), new Color(edge), width, 3));
+        var picture = new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Texture = PictureOf(m.Id), Position = new Vector2(6, 6), Size = new Vector2(CardWidth - 20, 88), StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, ClipContents = true, MouseFilter = Control.MouseFilterEnum.Ignore,
+            TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps, SelfModulate = ready ? Colors.White : new Color(0.72f, 0.66f, 0.56f, 0.7f) };
+        b.AddChild(picture);
+        Label Line(string text, float y, int size, Color ink)
+        {
+            var l = new Label { Text = text, Position = new Vector2(0, y), Size = new Vector2(CardWidth - 8, 22), HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = Control.MouseFilterEnum.Ignore };
+            l.AddThemeFontSizeOverride("font_size", size);
+            l.AddThemeColorOverride("font_color", ink);
+            b.AddChild(l);
+            return l;
+        }
+        Line(Short.GetValueOrDefault(m.Id, m.Name), 95, 17, MapStyle.Text);
+        Line($"{-CampaignSession.YearOf(m)} av. J.-C.", 115, 14, MapStyle.Faded);
+        Line(!ready ? "en préparation" : StorySession.Of(m.Id).Finished ? "découvert" : "à découvrir", 132, 14, ready ? MapStyle.Green : MapStyle.Faded);
+        b.Pressed += () => _map.Choose(m.Id);
+        _cards[m.Id] = b;
+        return b;
+    }
+
+    /// <summary>Le fil du temps au-dessus des cartes : époques, puis les siècles sautés.</summary>
+    private void DrawLine()
+    {
+        var font = MapStyle.TitleFont;
+        _line.DrawLine(new Vector2(0, 24), new Vector2(_line.Size.X, 24), new Color(MapStyle.GoldLight, 0.5f), 2);
+        string era = "";
+        for (int k = 0; k < _map.Told.Count; k++)
+        {
+            var m = _map.Told[k];
+            float x = k * CardWidth + CardWidth / 2;
+            _line.DrawCircle(new Vector2(x, 24), m.Id == _map.Chosen ? 6 : 4, MapStyle.GoldLight);
+            if (m.Era == era) continue;
+            era = m.Era;
+            var e = _map.Definition.Eras.First(e => e.Id == era);
+            _line.DrawString(font, new Vector2(k * CardWidth + 6, 17), $"{e.Name}, {e.Dates}", HorizontalAlignment.Left, -1, 18, MapStyle.GoldLight);
+        }
+    }
+
+    // ------------------------------------------------------------------ fiche
+
+    public void Present(CampaignMonument m)
+    {
+        foreach (var (id, b) in _cards) b.SetPressedNoSignal(id == m.Id);
+        _line.QueueRedraw();
+        int at = _map.Told.FindIndex(t => t.Id == m.Id);
+        Callable.From(() => _scroll.CreateTween().TweenProperty(_scroll, "scroll_horizontal", (int)((at + 0.5f) * CardWidth - _scroll.Size.X / 2), 0.45).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out)).CallDeferred();
+
+        bool ready = StorySession.Exists(m.Id);
+        var site = _map.Definition.Sites.First(s => s.Id == m.Site);
+        _monument.Text = m.Name;
+        _image.Texture = PictureOf(m.Id);
+        _site.Text = $"{site.Name}, {_map.Definition.Regions.First(r => r.Id == site.Region).Name}";
+        _facts.Text = $"{CampaignSession.SpanOf(m)}, {m.Pharaoh}";
+        _context.Text = m.Context;
+        _status.Visible = !ready;
+        _status.Text = "Imhotep prépare encore ce récit.";
+        _status.AddThemeColorOverride("font_color", MapStyle.Red);
+        _action.Visible = _notebook.Visible = ready;
+        _again.Visible = ready && StorySession.Of(m.Id).Step > 0;
+        if (ready)
+        {
+            var (book, record) = (StorySession.Book(m.Id), StorySession.Of(m.Id));
+            _action.Text = record.Step > 0 ? "Reprendre la visite" : record.Finished ? "Revoir la construction" : "Découvrir la construction";
+            _notebook.Text = $"Carnet {record.Finds.Count}/{book.Finds.Count}";
+        }
         _sitePanel.ResetSize();
+    }
+
+    public void OpenNotebook()
+    {
+        if (_open != null || !StorySession.Exists(_map.Chosen)) return;
+        void Close() { _open?.QueueFree(); _open = null; }
+        _open = new StoryNotebook();
+        _open.Init(StorySession.Book(_map.Chosen), StorySession.Of(_map.Chosen), step => _map.Begin(step), Close, "Retour à la frise");
+        AddChild(_open);
     }
 
     // ------------------------------------------------------------------ noms des lieux
 
-    public override void _Process(double delta)
-    {
-        _names.QueueRedraw();
-        // Une fiche longue raccourcit sa liste plutôt que de passer sous le bandeau du bas, qui cacherait les boutons.
-        float over = _sitePanel.Position.Y + _sitePanel.Size.Y - (_frame.Size.Y - 102);
-        if (_sitePanel.Visible && over > 0 && _scroll.CustomMinimumSize.Y > 1.5f * RowHeight)
-        {
-            _scroll.CustomMinimumSize = new Vector2(0, Math.Max(1.5f * RowHeight, _scroll.CustomMinimumSize.Y - over));
-            _sitePanel.ResetSize();
-            if (_list.GetChildren().OfType<Button>().FirstOrDefault(b => b.ButtonPressed) is { } line) Callable.From(() => { if (IsInstanceValid(line) && line.GetParent() == _list) _scroll.EnsureControlVisible(line); }).CallDeferred();
-        }
-        if (_announceTime > 0 && (_announceTime -= delta) <= 0) _announcePanel.Visible = false;
-    }
+    public override void _Process(double delta) => _names.QueueRedraw();
 
     private void DrawNames()
     {
-        // Positions dans le cadre de l'interface, lui-même agrandi avec la fenêtre.
         var xf = _map.GetViewport().CanvasTransform.Scaled(Vector2.One / _frame.Scale);
-        float zoom = _map.Camera.Zoom.X / _frame.Scale.X;
         var font = MapStyle.Theme.DefaultFont;
-        // Les noms utiles d'abord ; un nom qui en recouvrirait un autre est omis (il revient au survol ou en zoomant).
         var taken = new List<Rect2>();
-        foreach (var p in _map.Places.OrderByDescending(Priority))
+        int Rank(CampaignMap.Place p) => p == _map.Selected ? 4 : p == _map.Hovered && (!p.IsSite || p.State != MonumentState.Locked) ? 3 : p.IsSite && p.State != MonumentState.Locked ? 2 : 0;
+        foreach (var p in _map.Places.OrderByDescending(Rank))
         {
-            int prio = Priority(p);
-            if (prio == 0 || p.Sprite.Modulate.A < 1 && prio < 4) continue;
+            int rank = Rank(p);
+            if (rank == 0) continue;
             var at = xf * (p.Position + new Vector2(0, p.IsSite ? 14 : 9));
-            bool strong = prio >= 4;
-            DrawTag(font, at, p.Name, strong ? 21 : 18, strong ? MapStyle.Gold : MapStyle.PapyrusLight, taken, strong);
+            int size = rank >= 3 ? 21 : 18;
+            var s = font.GetStringSize(p.Name, HorizontalAlignment.Left, -1, size);
+            var r = new Rect2((at - new Vector2(s.X / 2 + 6, 0)).Round(), new Vector2(s.X + 12, s.Y + 2).Round());
+            if (rank < 3 && taken.Any(t => t.Intersects(r))) continue;
+            taken.Add(r);
+            _names.DrawRect(r.Grow(1.5f), new Color(MapStyle.Ink, 0.9f));
+            _names.DrawRect(r, new Color(rank == 4 ? MapStyle.Gold : MapStyle.PapyrusLight, 0.94f));
+            _names.DrawString(font, r.Position + new Vector2(6, font.GetAscent(size) + 1), p.Name, HorizontalAlignment.Left, -1, size, MapStyle.Text);
         }
-        if (_map.Hovered is { IsSite: false } h)
-        {
-            var size = font.GetMultilineStringSize(h.Text, HorizontalAlignment.Left, 300, 18);
-            var at = (xf * h.Position + new Vector2(24, -size.Y / 2)).Min(_names.Size - size - new Vector2(24, 24)).Round();
-            _names.DrawStyleBox(MapStyle.Box(MapStyle.PapyrusLight, MapStyle.Ink), new Rect2(at - new Vector2(10, 8), size + new Vector2(20, 16)));
-            _names.DrawMultilineString(font, at + new Vector2(0, font.GetAscent(18)), h.Text, HorizontalAlignment.Left, 300, 18, -1, MapStyle.Text);
-        }
-
-        int Priority(CampaignMap.Place p)
-        {
-            if (p == _map.Hovered) return 6;
-            if (p == _map.Selected) return 5;
-            if (p.State == MonumentState.Available && p.IsSite) return 3;
-            if (p.IsSite) return zoom >= 1.1f ? 2 : 0;
-            return zoom >= 1.9f ? 1 : 0;
-        }
-    }
-
-    private void DrawTag(Font font, Vector2 top, string text, int size, Color back, List<Rect2> taken, bool force)
-    {
-        var s = font.GetStringSize(text, HorizontalAlignment.Left, -1, size);
-        var r = new Rect2((top - new Vector2(s.X / 2 + 6, 0)).Round(), new Vector2(s.X + 12, s.Y + 2).Round());
-        if (!force && taken.Any(t => t.Intersects(r))) return;
-        taken.Add(r);
-        _names.DrawRect(r.Grow(1.5f), new Color(MapStyle.Ink, 0.9f));
-        _names.DrawRect(r, new Color(back, 0.94f));
-        _names.DrawString(font, r.Position + new Vector2(6, font.GetAscent(size) + 1), text, HorizontalAlignment.Left, -1, size, MapStyle.Text);
+        if (_map.Hovered is not { IsSite: false } h) return;
+        var text = font.GetMultilineStringSize(h.Text, HorizontalAlignment.Left, 300, 18);
+        var spot = (xf * h.Position + new Vector2(24, -text.Y / 2)).Min(_names.Size - text - new Vector2(24, 24)).Round();
+        _names.DrawStyleBox(MapStyle.Box(MapStyle.PapyrusLight, MapStyle.Ink), new Rect2(spot - new Vector2(10, 8), text + new Vector2(20, 16)));
+        _names.DrawMultilineString(font, spot + new Vector2(0, font.GetAscent(18)), h.Text, HorizontalAlignment.Left, 300, 18, -1, MapStyle.Text);
     }
 }

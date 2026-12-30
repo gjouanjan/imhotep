@@ -20,6 +20,8 @@ public abstract partial class SectionView : Node2D
     private float _zoomFrom, _zoomTo, _outsideZoom = 0.75f, _progress = 1;
 
     public SiteView View { get; private set; }
+    /// <summary>La caméra est conduite par le récit : le changement de vue ne la déplace pas.</summary>
+    public bool CameraFree { get; set; }
     /// <summary>De 0 (extérieur) à 2 (intérieur).</summary>
     public float Mix => _mix;
     public bool Moving => _progress < 1;
@@ -52,7 +54,10 @@ public abstract partial class SectionView : Node2D
         _camFrom = cam.Position; _zoomFrom = cam.Zoom.X;
         (_camTo, _zoomTo) = view == SiteView.Outside ? (_outsidePos, _outsideZoom) : Frame(view);
         _progress = instant ? 1 : 0;
-        if (instant) { _mix = (int)view; cam.Position = _camTo; cam.Zoom = new Vector2(_zoomTo, _zoomTo); cam.TargetZoom = _zoomTo; Apply(); }
+        if (!instant) return;
+        _mix = (int)view;
+        if (!CameraFree) { cam.Position = _camTo; cam.Zoom = new Vector2(_zoomTo, _zoomTo); cam.TargetZoom = _zoomTo; }
+        Apply();
     }
 
     /// <summary>Change le point que la caméra retrouvera en sortant de la coupe.</summary>
@@ -78,10 +83,9 @@ public abstract partial class SectionView : Node2D
             _progress = Math.Min(1, _progress + (float)delta / Math.Max(0.5f, 1.15f * span));
             float t = Ease(_progress);
             _mix = Mathf.Lerp(_from, (int)View, t);
-            cam.Position = _camFrom.Lerp(_camTo, t);
+            if (!CameraFree) cam.Position = _camFrom.Lerp(_camTo, t);
             float z = Mathf.Exp(Mathf.Lerp(Mathf.Log(_zoomFrom), Mathf.Log(_zoomTo), t));
-            cam.Zoom = new Vector2(z, z);
-            cam.TargetZoom = z;
+            if (!CameraFree) { cam.Zoom = new Vector2(z, z); cam.TargetZoom = z; }
         }
         Apply();
         RefreshRooms(delta, alpha, gameSpeed);

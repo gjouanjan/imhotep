@@ -23,6 +23,10 @@ public partial class Sounds : Node
     private static readonly float[] Pans = { -0.7f, -0.35f, 0, 0.35f, 0.7f };
 
     private static Sounds? _current;
+    public const string VoiceBus = "Voix";
+    /// <summary>Imhotep parle : la musique et le chantier baissent.</summary>
+    public static bool Speaking { get; set; }
+    private static float _duck;
 
     /// <summary>Morceaux d'un lieu. En boucle à l'accueil et sur la carte ; ailleurs, un morceau puis un long silence habité.</summary>
     private sealed record Playlist(bool Loop, params string[] Pieces);
@@ -85,7 +89,7 @@ public partial class Sounds : Node
             AudioServer.SetBusName(AudioServer.BusCount - 1, name);
             AudioServer.SetBusSend(AudioServer.BusCount - 1, send);
         }
-        foreach (var name in new[] { MusicBus, SiteBus, SignalBus }) Bus(name, "Master");
+        foreach (var name in new[] { MusicBus, SiteBus, SignalBus, VoiceBus }) Bus(name, "Master");
         for (int k = 0; k < Pans.Length; k++)
         {
             Bus(SiteBus + k, SiteBus);
@@ -99,12 +103,12 @@ public partial class Sounds : Node
     {
         MakeBuses();
         AudioServer.SetBusMute(0, GameSettings.Muted);
-        foreach (var (bus, volume) in new[] { (MusicBus, GameSettings.MusicVolume), (SiteBus, GameSettings.SiteVolume), (SignalBus, GameSettings.SignalVolume) })
+        foreach (var (bus, volume) in new[] { (MusicBus, GameSettings.MusicVolume), (SiteBus, GameSettings.SiteVolume), (SignalBus, GameSettings.SignalVolume), (VoiceBus, GameSettings.VoiceVolume) })
         {
             int k = AudioServer.GetBusIndex(bus);
             AudioServer.SetBusMute(k, volume <= 0);
             // L'oreille juge en décibels : à mi-course, le son paraît deux fois moins fort (-10 dB).
-            AudioServer.SetBusVolumeDb(k, volume <= 0 ? Silent : 33.2f * MathF.Log10(volume / 100f));
+            AudioServer.SetBusVolumeDb(k, volume <= 0 ? Silent : 33.2f * MathF.Log10(volume / 100f) + (bus == SiteBus ? _duck : 0));
         }
     }
 
@@ -206,7 +210,9 @@ public partial class Sounds : Node
 
     private void Music(float step)
     {
-        bool busy = _signal.Playing;
+        float duck = Mathf.MoveToward(_duck, Speaking ? -8 : 0, step * 12);
+        if (duck != _duck) { _duck = duck; ApplyVolumes(); }
+        bool busy = _signal.Playing || Speaking;
         float goal = _leaving ? Silent : busy ? -10 : 0;
         // Fondu de sortie d'environ une seconde et demie ; l'entrée est franche, les morceaux commencent doucement.
         _music.VolumeDb = Mathf.MoveToward(_music.VolumeDb, goal, step * (_leaving ? 40 : 18));

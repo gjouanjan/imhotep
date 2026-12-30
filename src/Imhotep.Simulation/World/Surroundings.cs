@@ -119,11 +119,17 @@ public sealed class Surroundings
     public Surroundings Fitted()
     {
         var kept = new List<Placed>();
+        if (_sim.Told) Places = Places.Select(p => p.District.Kind == "necropole" && Crosses(p) ? p with { Y0 = p.Y0 - (p.Y1 - Precinct.Y0) - 3, Y1 = Precinct.Y0 - 3 } : p).Where(p => !Crosses(p)).ToList();
         foreach (var p in Places)
             if (!kept.Any(k => k.Overlaps(p)) && Enumerable.Range(p.Y0, p.Y1 - p.Y0 + 1).All(y => Enumerable.Range(p.X0, p.X1 - p.X0 + 1).All(x => CanBuild(x, y)))) kept.Add(p);
         Places = kept;
         return this;
     }
+
+    /// <summary>Emprise de l'enceinte que le récit de Djéser élève autour de la pyramide (544 m sur 277 m) : les quartiers lui laissent la place.</summary>
+    public static readonly (int X0, int Y0, int X1, int Y1) Precinct = (63, 42, 91, 96);
+
+    private static bool Crosses(Placed p) => p.X0 <= Precinct.X1 + 1 && p.X1 >= Precinct.X0 - 2 && p.Y0 <= Precinct.Y1 + 1 && p.Y1 >= Precinct.Y0 - 2;
 
     private (int X, int Y) Origin(string anchor) => anchor switch
     {

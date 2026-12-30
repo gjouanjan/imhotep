@@ -128,7 +128,7 @@ public partial class GroundworkRenderer : Node2D
             float swing = Mathf.PosMod(_time * 0.35f + g * 0.37f, 2);
             PitGear.Tripod(this, Iso.ToScreen(s.X, s.Y), Meter, Mathf.Lerp(-1.6f, 0.6f, Mathf.Abs(1 - swing)));
         }
-        DrawCord(ground.X0 / 2f, ground.Y0 / 2f, ground.X1 / 2f, ground.Y1 / 2f);
+        if (!_sim.Told || _sim.StoryNow.Ground > 0) DrawCord(ground.X0 / 2f, ground.Y0 / 2f, ground.X1 / 2f, ground.Y1 / 2f);
     }
 
     // ------------------------------------------------------------------ grand puits : chevalet, cordes et hommes

@@ -18,7 +18,7 @@ public sealed partial class Simulation
     private const int PeoplePerBaker = 20;
 
     /// <summary>Date du calendrier de règne ; null sans calendrier.</summary>
-    public ReignDate? Date => Supply?.Date;
+    public ReignDate? Date => StoryDate ?? Supply?.Date;
 
     /// <summary>Le temps utile d'un pas pour ceux qui travaillent : des ouvriers mal nourris vont moins vite.</summary>
     private float Vigorous(float dt) => Supply == null ? dt : dt * Supply.Vigor;

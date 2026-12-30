@@ -28,6 +28,7 @@ public partial class Boot : Node
         // Mesures et captures restent muettes, sauf demande.
         if (args.Count == 0 || args.ContainsKey("son")) Sounds.Start(GetTree());
         args.Remove("son");
+        StorySession.Read(args);
         string scene = args.Count == 0 || args.Keys.Any(k => k.StartsWith("accueil")) ? HomeScreen.ScenePath
             : args.Keys.All(k => k.StartsWith("carte")) ? CampaignSession.MapScene : CampaignSession.SiteScene;
         if (scene == HomeScreen.ScenePath && args.Count == 0) CampaignSession.ReturnHome(GetTree(), "Bienvenue en Égypte");
