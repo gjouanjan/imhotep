@@ -1,0 +1,238 @@
+{
+ "id": "wv22",
+ "roi": "amenhotep_iii",
+ "accroche": "Le roi Soleil d'Égypte, seul dans la vallée de l'Ouest",
+ "regne": [
+  {
+   "date": "vers 1390 av. J.-C.",
+   "titre": "Un héritier comblé",
+   "texte": "Amenhotep III devient roi encore enfant. L'Égypte est riche, en paix, et l'or de Nubie arrive par caravanes. Il régnera environ trente-huit ans.",
+   "image": "roi_assis_dore_hd"
+  },
+  {
+   "date": "premières années",
+   "titre": "Des scarabées pour journal",
+   "texte": "Le roi fait graver des nouvelles sous de gros scarabées, envoyés partout : son mariage avec Tiyi, une chasse aux taureaux, et plus de cent lions tués en dix ans.",
+   "image": "stele_chasse_lion"
+  },
+  {
+   "date": "an 5",
+   "titre": "Une campagne en Nubie",
+   "texte": "C'est la seule guerre connue du règne. Ensuite, le roi préfère les ambassades et les mariages. Les lettres d'Amarna montrent les rois de Babylone et du Mitanni qui lui réclament de l'or.",
+   "image": "pesee_grain"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "La grande épouse Tiyi",
+   "texte": "Tiyi n'est pas de sang royal, et pourtant le roi la montre partout, à sa taille. Des rois étrangers lui écrivent directement.",
+   "image": "reine_deux_plumes"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "Six cents Sekhmet",
+   "texte": "Dans son temple et à Karnak, il aligne des centaines de statues de la déesse lionne, peut-être une pour chaque jour et chaque nuit de l'année. On les retrouve aujourd'hui dans tous les grands musées.",
+   "image": "archive:sekhmet_met"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "Le plus grand temple de la rive",
+   "texte": "Son temple funéraire était le plus vaste de Thèbes. Il n'en reste presque que les deux géants de l'entrée, les colosses de Memnon.",
+   "image": "archive:memnon_roberts"
+  },
+  {
+   "date": "ans 30, 34 et 37",
+   "titre": "Trois jubilés",
+   "texte": "À Malqatta, il fait creuser un lac immense et construire un palais de brique pour ses fêtes. À son troisième jubilé, le roi est déjà un vieil homme.",
+   "image": "roi_manteau_sed"
+  },
+  {
+   "date": "vers 1352 av. J.-C.",
+   "titre": "Le soleil se couche",
+   "texte": "Il meurt vers cinquante ans, les dents en très mauvais état. Son fils Amenhotep IV va bientôt s'appeler Akhenaton et bouleverser la religion.",
+   "image": "cercueil_dore"
+  }
+ ],
+ "visite": [
+  {
+   "titre": "L'entrée, loin des autres",
+   "texte": "La tombe est dans la vallée de l'Ouest, presque déserte. Des dépôts de fondation portent le nom de Thoutmosis IV : le père avait peut-être commencé la tombe.",
+   "salle": "A",
+   "image": "ouadi"
+  },
+  {
+   "titre": "Le premier couloir",
+   "texte": "Une descente nette, bien taillée, sans décor. Les explorateurs français Jollois et de Villiers y entrent en août 1799.",
+   "salle": "B"
+  },
+  {
+   "titre": "Le puits",
+   "texte": "Sept mètres et demi de profondeur, et au-dessus des murs peints : le roi reçoit la vie de la main des dieux.",
+   "salle": "E",
+   "image": "paroi:E/g"
+  },
+  {
+   "titre": "La salle à deux piliers",
+   "texte": "Ici la tombe tourne. Un graffito d'un « an 3 » laisse penser que le chantier a commencé très tôt.",
+   "salle": "F",
+   "image": "ostraca"
+  },
+  {
+   "titre": "L'antichambre",
+   "texte": "Le roi est accueilli par Hathor, Anubis et la déesse de l'Occident. Derrière lui se tient son ka, son double, portant son nom sur la tête.",
+   "salle": "I",
+   "image": "paroi:I/d"
+  },
+  {
+   "titre": "La chambre aux six piliers",
+   "texte": "L'Amdouat court sur un fond jaune d'or. Dans la partie basse reposait un sarcophage de granit. Il n'en reste que le couvercle, long de trois mètres, en forme de cartouche.",
+   "salle": "J",
+   "image": "paroi:J/g"
+  },
+  {
+   "titre": "Une suite pour la reine",
+   "texte": "Une grande salle à pilier s'ouvre sur la chambre, avec sa propre annexe. Elle était sans doute prévue pour Tiyi.",
+   "salle": "Jb",
+   "image": "trone_marchepied"
+  },
+  {
+   "titre": "Une seconde suite",
+   "texte": "Une deuxième salle semblable, peut-être pour Satamon, fille du roi et élevée au rang de grande épouse.",
+   "salle": "Jc",
+   "image": "coffre_bijoux"
+  }
+ ],
+ "scene": {
+  "genre": "visages",
+  "titre": "Les visages volés",
+  "etapes": [
+   {
+    "date": "vers 1360 av. J.-C.",
+    "titre": "Les meilleurs peintres du règne",
+    "texte": "Sur le plâtre bleu et jaune, le roi est peint d'un trait sûr, le visage jeune, face aux dieux. Promène la lampe : c'est ainsi que les anciens l'ont laissé.",
+    "effet": "peint"
+   },
+   {
+    "date": "XIXe siècle",
+    "titre": "Au couteau",
+    "texte": "Au XIXe siècle, on scie le plâtre peint autour des têtes du roi pour les emporter. Plusieurs de ces visages sont aujourd'hui au Louvre. Sur les murs, il reste des trous rectangulaires.",
+    "effet": "decoupe"
+   },
+   {
+    "date": "pendant plus d'un siècle",
+    "titre": "La roche travaille",
+    "texte": "L'humidité fait remonter les sels de la roche. Ils cristallisent, poussent le plâtre et le décollent. La poussière et les chauves-souris noircissent les couleurs. Des piliers se fendent.",
+    "effet": "sels"
+   },
+   {
+    "date": "à partir de 1989",
+    "titre": "Grain par grain",
+    "texte": "Des équipes japonaises de l'université Waseda travaillent dans la tombe à partir de 1989, puis avec l'Unesco. On nettoie au coton et au pinceau, on recolle les écailles, on renforce les piliers.",
+    "effet": "restaure"
+   },
+   {
+    "date": "4 octobre 2025",
+    "titre": "La tombe rouvre",
+    "texte": "Après plus de vingt ans de restauration, la tombe est ouverte au public le 4 octobre 2025. On a laissé les trous : ils font maintenant partie de son histoire.",
+    "effet": "ouvert"
+   }
+  ]
+ },
+ "voyage": [
+  {
+   "date": "vers 1352 av. J.-C.",
+   "titre": "Dans la vallée de l'Ouest",
+   "texte": "Le roi est enterré avec un riche mobilier. Des ouchebtis, les serviteurs de l'au-delà, on a retrouvé plus de quatre-vingts exemplaires, souvent en morceaux.",
+   "lieu": "wv22",
+   "image": "ouchebtis_panier"
+  },
+  {
+   "date": "an 13 de Smendès",
+   "titre": "Rebandé, puis caché",
+   "texte": "Les prêtres restaurent sa momie sous le roi Smendès, puis la déposent dans la tombe d'Amenhotep II. Elle est très abîmée : les embaumeurs avaient glissé de la résine sous la peau pour lui rendre des formes.",
+   "lieu": "kv35",
+   "image": "cercueil_peint_debout"
+  },
+  {
+   "date": "1898 à 2021",
+   "titre": "Au Caire",
+   "texte": "Loret trouve la momie en 1898. Elle est aujourd'hui au Caire avec les autres rois.",
+   "lieu": "caire",
+   "image": "cercueil_noir_debout"
+  },
+  {
+   "date": "XIXe siècle",
+   "titre": "Des visages à Paris",
+   "texte": "Des fragments peints découpés dans la tombe entrent au Louvre, où ils sont toujours.",
+   "lieu": "paris",
+   "image": "bloc_cartouches_trace"
+  },
+  {
+   "date": "depuis 1989",
+   "titre": "Une équipe venue du Japon",
+   "texte": "Sakuji Yoshimura puis Jiro Kondo, de l'université Waseda à Tokyo, mènent la fouille et la restauration avec les Égyptiens.",
+   "lieu": "tokyo",
+   "image": "banc_pigments"
+  }
+ ],
+ "galerie": [
+  {
+   "date": "1849",
+   "titre": "Le relevé de Lepsius",
+   "texte": "L'expédition prussienne copie les peintures vers 1845. Ses planches gardent la mémoire de scènes perdues depuis.",
+   "image": "archive:wv22_lepsius"
+  },
+  {
+   "date": "vers 1390 à 1352 av. J.-C.",
+   "titre": "Une Sekhmet du roi",
+   "texte": "L'une des centaines de statues de la déesse lionne commandées par Amenhotep III.",
+   "image": "archive:sekhmet_met"
+  },
+  {
+   "date": "1846",
+   "titre": "Les colosses sous l'eau",
+   "texte": "Pendant la crue, le Nil venait baigner les pieds des deux géants de son temple funéraire.",
+   "image": "archive:memnon_roberts"
+  },
+  {
+   "date": "1846",
+   "titre": "Le temple de Louxor",
+   "texte": "La cour et la grande colonnade derrière cette entrée sont l'œuvre d'Amenhotep III ; le pylône est de Ramsès II.",
+   "image": "archive:luxor_roberts"
+  },
+  {
+   "titre": "L'Amdouat sur fond d'or",
+   "texte": "Les heures de la nuit, dans les tons jaunes de la chambre.",
+   "image": "paroi:J/g"
+  }
+ ],
+ "certitudes": [
+  {
+   "certitude": "atteste",
+   "texte": "Les visages découpés dans les murs sont conservés en partie au Louvre."
+  },
+  {
+   "certitude": "atteste",
+   "texte": "Les dépôts de fondation retrouvés par Carter en 1915 portent le nom de Thoutmosis IV."
+  },
+  {
+   "certitude": "hypothese",
+   "texte": "Les deux suites auraient été prévues pour Tiyi et Satamon. Rien ne prouve qu'elles y aient été enterrées."
+  },
+  {
+   "certitude": "discute",
+   "texte": "Le roi a-t-il partagé le trône avec son fils à la fin de sa vie ? Le débat dure depuis un siècle."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "La scène montre deux visages sur une paroi du jeu ; dans la vraie tombe, ils ont été pris à plusieurs endroits."
+  }
+ ],
+ "sources": [
+  "Wikipedia (en), « WV22 »",
+  "Wikipedia (en), « Amenhotep III »",
+  "Wikipedia (en), « Tiye »"
+ ],
+ "decor": [
+  "cercueil_dore_couche"
+ ]
+}

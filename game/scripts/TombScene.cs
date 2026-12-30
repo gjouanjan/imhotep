@@ -26,6 +26,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     // Ce que le panthéon du savoir attend d'un chantier.
     public string MonumentId => Sim.Config.Tomb.Id;
     public bool MonumentComplete => Sim.IsComplete;
+    public bool RoomFinished(string room) => Sim.Config.Tomb.Rooms.FindIndex(r => r.Id == room) is >= 0 and var k && Sim.RoomDone(k);
     public bool MonumentResumed => Sim.Tick > 0;
     public int GameSpeed { get => Sim.Speed; set => Sim.Speed = value; }
     public bool CameraControl { set => Camera.UserControl = value; }
@@ -266,8 +267,8 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
     {
         _today = new TodayScreen { Name = "Aujourd'hui" };
         _today.Init(new TodayScreen.Stage(MonumentId, Sim.Config.Tomb.Name, Camera, () => Sim, () => Now(),
-            () => Sim.IsComplete, () => Occupied || _knowledge.Announcing || _judgement is { Pending: true } || RockShown,
-            on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { View.Select(-1); _cartouche.Close(); ShowHall(HallLook.Open); ShowGate(GateLook.Front); if (Sim.IsRockTemple) { ShowInside(false); View.Facade!.Jump(); } }, WholeTomb, this));
+            () => Sim.IsComplete, () => Occupied || _judgement is { Pending: true } || RockShown,
+            on => { _hud.SetShown(on); SideTabs.Of(this).Visible = on; }, () => { _knowledge.Later(); View.Select(-1); _cartouche.Close(); ShowHall(HallLook.Open); ShowGate(GateLook.Front); if (Sim.IsRockTemple) { ShowInside(false); View.Facade!.Jump(); } }, WholeTomb, this));
         AddChild(_today);
         _judgement!.Today = () => _today.Open();
     }

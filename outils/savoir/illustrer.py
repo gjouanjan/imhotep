@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Illustrations des articles du puits de savoir : python3 outils/savoir/illustrer.py CHEMIN/imhotep-images
+"""Illustrations des articles et des livres du puits de savoir : python3 outils/savoir/illustrer.py CHEMIN/imhotep-images
 
-Prend les éléments détourés de la bible (dépôt privé, inspiration/decoupes/bible) que cite game/data/savoir/articles.json, les met
+Prend les éléments détourés de la bible (dépôt privé, inspiration/decoupes/bible) que citent game/data/savoir/articles.json et tombes/*.json, les met
 à la bonne taille d'écran, et dessine les noms en hiéroglyphes avec la police Noto Sans Egyptian Hieroglyphs (licence OFL).
 """
 import json, re, sys
@@ -14,12 +14,18 @@ OUT = R / "game/data/savoir/illustrations"
 POLICE = R / "outils/hieroglyphes/NotoSansEgyptianHieroglyphs-Regular.ttf"
 
 articles = json.loads(re.sub(r"^\s*//.*$", "", (R / "game/data/savoir/articles.json").read_text(), flags=re.M))
+livres = [json.loads(f.read_text()) for f in sorted((R / "game/data/savoir/tombes").glob("*.json"))]
 index = json.loads((BIBLE / "index.json").read_text())
 OUT.mkdir(parents=True, exist_ok=True)
 voulu = set()
-for a in articles:
-    for p in a["illustrations"]:
-        nom = p["fichier"]
+def etapes(livre):
+    yield from livre.get("decor", [])
+    for partie in (livre["regne"], livre["visite"], livre["scene"]["etapes"], livre["voyage"], livre["galerie"]):
+        yield from (e["image"] for e in partie if e.get("image") and ":" not in e["image"])
+
+
+for a in articles + livres:
+    for nom in ([p["fichier"] for p in a["illustrations"]] if "illustrations" in a else etapes(a)):
         voulu.add(nom)
         if (OUT / f"{nom}.webp").exists(): continue
         im = Image.open(BIBLE / index[nom]["famille"] / f"{nom}.png").convert("RGBA")

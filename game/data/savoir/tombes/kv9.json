@@ -1,0 +1,222 @@
+{
+ "id": "kv9",
+ "roi": "ramses_vi",
+ "accroche": "Deux rois, un ciel entier au plafond, et mille signatures de touristes",
+ "regne": [
+  {
+   "date": "vers 1147 av. J.-C.",
+   "titre": "Ramsès V commence",
+   "texte": "Le jeune Ramsès V fait ouvrir la tombe. Il meurt après quatre ans à peine. Son visage porte des marques qui ressemblent à la variole.",
+   "image": "roi_blanc_marchant"
+  },
+  {
+   "date": "vers 1143 av. J.-C.",
+   "titre": "L'oncle prend la suite",
+   "texte": "Ramsès VI, un fils de Ramsès III, devient roi à son tour. Il fait effacer les noms de ses prédécesseurs, et garde leur tombe pour lui.",
+   "image": "roi_double_couronne_rose"
+  },
+  {
+   "date": "an 2",
+   "titre": "Deux fois moins d'ouvriers",
+   "texte": "L'équipe de Deir el-Médineh passe de cent vingt hommes à soixante. L'Égypte s'appauvrit. Le temps des immenses chantiers se termine.",
+   "image": "maison_contremaitre"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "L'empire se défait",
+   "texte": "L'Égypte quitte ses dernières places de Canaan. Ramsès VI est le dernier roi dont on trouve le nom dans les mines de cuivre et de turquoise du Sinaï.",
+   "image": "coulee_cuivre"
+  },
+  {
+   "date": "vers 1136 av. J.-C.",
+   "titre": "La fin d'un règne court",
+   "texte": "Il meurt après environ huit ans, vers la quarantaine. Vingt ans plus tard, les voleurs sont déjà dans sa tombe.",
+   "image": "cercueil_dore"
+  }
+ ],
+ "visite": [
+  {
+   "titre": "Un couloir haut et droit",
+   "texte": "Plus d'escaliers, plus de virages : le soleil entre presque jusqu'au milieu. À gauche le Livre des Portes, à droite le Livre des Cavernes.",
+   "salle": "B",
+   "image": "paroi:B/g"
+  },
+  {
+   "titre": "Le ciel commence",
+   "texte": "Au plafond, tout au long des couloirs, des tables d'étoiles et des heures. On lit la nuit en marchant.",
+   "salle": "D",
+   "image": "paroi:D/d"
+  },
+  {
+   "titre": "La salle du puits, sans puits",
+   "texte": "Le puits n'est plus creusé ; la salle garde son nom et ses peintures. Ici Osiris reçoit le roi.",
+   "salle": "E",
+   "image": "paroi:E/g"
+  },
+  {
+   "titre": "La salle à piliers",
+   "texte": "C'est à partir d'ici que Ramsès VI continue l'œuvre de Ramsès V. Le roi offre l'encens aux dieux sur chaque pilier.",
+   "salle": "F",
+   "image": "paroi:F/g"
+  },
+  {
+   "titre": "Au-dessus d'une autre tombe",
+   "texte": "En creusant, les ouvriers ont crevé le plafond de KV12, une tombe voisine. Il a fallu reboucher et descendre un peu plus.",
+   "salle": "G",
+   "image": "paroi:G/g"
+  },
+  {
+   "titre": "L'Amdouat",
+   "texte": "Les heures de la nuit, une fois encore, sur des murs blancs. Des visiteurs grecs ont signé par-dessus.",
+   "salle": "H",
+   "image": "paroi:H/g"
+  },
+  {
+   "titre": "La chambre sous le corps de Nout",
+   "texte": "Le Livre de la Terre sur les murs, et au-dessus deux immenses déesses dos à dos : le jour et la nuit. Le sarcophage de granit gît en morceaux au milieu.",
+   "salle": "J",
+   "image": "paroi:J/g"
+  }
+ ],
+ "scene": {
+  "genre": "nout",
+  "titre": "Le soleil dans le corps de Nout",
+  "etapes": [
+   {
+    "date": "Au coucher du soleil",
+    "titre": "Le soir, elle avale le soleil",
+    "texte": "Nout est le ciel. Son corps se courbe au-dessus de la terre, mains et pieds posés sur l'horizon, et Chou, le dieu de l'air, la soutient. Chaque soir, le disque rouge entre dans sa bouche.",
+    "effet": "0"
+   },
+   {
+    "date": "Heures 1 à 4",
+    "titre": "Première partie de la nuit",
+    "texte": "Dans son corps, le soleil passe d'heure en heure. Chaque porte a son gardien et son texte : c'est le Livre de la Nuit.",
+    "effet": "0.3"
+   },
+   {
+    "date": "Heures 5 à 8",
+    "titre": "Le milieu de la nuit",
+    "texte": "Les morts s'éveillent au passage de la lumière. Une barque tirée par des chacals porte le dieu.",
+    "effet": "0.62"
+   },
+   {
+    "date": "Heures 9 à 12",
+    "titre": "L'approche de l'aube",
+    "texte": "Les décans, au-dessus, marquent le temps. Des tables d'étoiles disent quelle étoile se tient au-dessus de l'oreille ou de l'épaule d'un veilleur assis.",
+    "effet": "0.92",
+    "image": "archive:kv9_lepsius"
+   },
+   {
+    "date": "Au lever du soleil",
+    "titre": "Elle le remet au monde",
+    "texte": "À l'orient, Nout donne naissance au soleil. Il sort rouge et neuf, enfant du ciel. Le roi, couché juste dessous, compte bien naître avec lui.",
+    "effet": "1"
+   },
+   {
+    "date": "Du matin au soir",
+    "titre": "Le jour, dans la barque",
+    "texte": "Le Livre du Jour raconte la suite : la barque traverse le ciel d'est en ouest, et Apophis attaque encore. Puis vient le soir, et tout recommence.",
+    "effet": "1.95"
+   }
+  ]
+ },
+ "voyage": [
+  {
+   "date": "an 2 de Ramsès VI",
+   "titre": "Ramsès V attend son tour",
+   "texte": "Ramsès V n'est enterré que près de deux ans après sa mort. Partageait-il cette tombe avec son oncle ? On n'en est pas sûr.",
+   "lieu": "kv9",
+   "image": "sarcophage_traineau"
+  },
+  {
+   "date": "vingt ans plus tard",
+   "titre": "À la hache",
+   "texte": "Des voleurs brisent le sarcophage et mettent la momie en pièces pour prendre les bijoux.",
+   "lieu": "kv9",
+   "image": "hache_cuivre"
+  },
+  {
+   "date": "XXIe dynastie",
+   "titre": "Recousu, puis caché",
+   "texte": "Les prêtres rassemblent ce qu'il reste du roi, l'attachent sur une planche et le portent chez Amenhotep II, avec Ramsès V.",
+   "lieu": "kv35",
+   "image": "cercueil_noir_debout"
+  },
+  {
+   "date": "1898",
+   "titre": "Au musée",
+   "texte": "Victor Loret retrouve les deux rois dans la salle murée de KV35. Ils partent pour Le Caire peu après.",
+   "lieu": "caire",
+   "image": "cercueil_peint_debout"
+  },
+  {
+   "date": "XIXe siècle",
+   "titre": "Un visage de pierre",
+   "texte": "Le visage du sarcophage est au British Museum. Dans la tombe, on a réassemblé en 2004 deux cent cinquante morceaux de la cuve.",
+   "lieu": "londres",
+   "image": "sarcophage_paupiere"
+  }
+ ],
+ "galerie": [
+  {
+   "date": "1849",
+   "titre": "L'horloge du plafond",
+   "texte": "Un homme assis, une grille, des étoiles : chaque ligne donne l'heure où une étoile passe à telle place.",
+   "image": "archive:kv9_lepsius"
+  },
+  {
+   "titre": "Le Livre des Portes",
+   "texte": "Presque complet dans cette tombe : c'est l'une des meilleures copies pour l'étudier.",
+   "image": "paroi:B/g"
+  },
+  {
+   "titre": "Le Livre de la Terre",
+   "texte": "Aker, le double lion, et des disques portés par des bras : ces images n'existent presque nulle part ailleurs.",
+   "image": "paroi:J/d"
+  },
+  {
+   "date": "1922",
+   "titre": "Sous les cabanes",
+   "texte": "Les cabanes des ouvriers de Ramsès VI étaient posées juste sur l'escalier de Toutânkhamon. Elles l'ont protégé jusqu'en 1922.",
+   "image": "archive:vallee_burton"
+  },
+  {
+   "titre": "Des touristes grecs et romains",
+   "texte": "Près de mille graffitis, du Ier siècle avant J.-C. au IVe siècle. On croyait la tombe de Memnon. L'un d'eux écrit : « Je n'ai rien aimé, sauf le sarcophage ! »",
+   "image": "paroi:H/d"
+  }
+ ],
+ "certitudes": [
+  {
+   "certitude": "atteste",
+   "texte": "Les noms de Ramsès V se lisent encore dans la première moitié de la tombe."
+  },
+  {
+   "certitude": "atteste",
+   "texte": "Les 995 graffitis grecs et latins ont été relevés et publiés."
+  },
+  {
+   "certitude": "discute",
+   "texte": "Ramsès V a-t-il été enterré ici, avec Ramsès VI, ou ailleurs ? Les textes ne suffisent pas à trancher."
+  },
+  {
+   "certitude": "discute",
+   "texte": "Les marques sur la peau de Ramsès V : la variole est probable, pas prouvée."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "La vraie Nout du plafond est double, pour le jour et pour la nuit ; la scène n'en dessine qu'une."
+  }
+ ],
+ "sources": [
+  "Wikipedia (en), « KV9 »",
+  "Wikipedia (en), « Ramesses VI »",
+  "Wikipedia (en), « Ramesses V »",
+  "Wikipedia (en), « Book of the Night »"
+ ],
+ "decor": [
+  "cercueil_dore_couche",
+  "chou_hd"
+ ]
+}

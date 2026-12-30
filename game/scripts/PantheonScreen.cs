@@ -13,6 +13,8 @@ public partial class PantheonScreen : Control
     public Action? Closed;
     /// <summary>Un récit est choisi dans une fiche.</summary>
     public Action<string>? StoryChosen;
+    /// <summary>Le livre animé d'une tombe est choisi ; vrai si « Tout révéler » l'ouvre en entier.</summary>
+    public Action<string, bool>? BookChosen;
 
     private KnowledgeBase _kb = null!;
     private PantheonProgress _progress = null!;
@@ -405,6 +407,13 @@ public partial class PantheonScreen : Control
         bool open = Unlocked(m.Id);
         var t = new StringBuilder($"{KnowledgeTheme.TitleTag}[font_size=36]{Esc(m.Name)}[/font_size][/font]\n");
         t.Append(Color(KnowledgeTheme.InkSoft, $"{Esc(m.Place)}, {KnowledgeBase.FormatSpan(m.Start, m.End)}")).Append("\n\n");
+        if (_kb.Book(m.Id) != null)
+        {
+            var book = KnowledgeTheme.Button("Ouvrir le livre animé", true, 20);
+            book.TooltipText = "Le roi, la visite à la lampe, l'histoire de la tombe et le voyage de la momie.";
+            book.Pressed += () => BookChosen?.Invoke(m.Id, Unlocked(m.Id));
+            _gallery.AddChild(book);
+        }
         if (s == null)
         {
             t.Append("La fiche complète de ce monument n'est pas encore écrite. Sa place sur la frise et ses personnages sont déjà prêts.\n\n");

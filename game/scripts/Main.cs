@@ -616,7 +616,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         if (_measuring || TodayWorld.Book.Of(Sim.Plan.Definition.Id) == null) return;
         _today = new TodayScreen { Name = "Aujourd'hui" };
         _today.Init(new TodayScreen.Stage(Sim.Plan.Definition.Id, Sim.Plan.Definition.Name, Camera, () => Sim, () => { var w = new TodayPyramid(); w.Init(Sim, _around); return w; },
-            () => Sim.IsComplete && !_measuring, () => Occupied || !HudShown || _knowledge.Announcing || _judgement is { Pending: true } or { Shown: true } || Cutaway is { Moving: true }, FinaleHud, CalmForFinale, WholeMonument, this));
+            () => Sim.IsComplete && !_measuring, () => Occupied || !HudShown || _judgement is { Pending: true } or { Shown: true } || Cutaway is { Moving: true }, FinaleHud, () => { _knowledge.Later(); CalmForFinale(); }, WholeMonument, this));
         AddChild(_today);
         _judgement!.Today = () => _today.Open();
     }

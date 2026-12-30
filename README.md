@@ -240,7 +240,7 @@ Une fois le chantier achevé, le bouton « Voir le monument aujourd'hui », le j
 la ruine de **ta** partie, avec ses visiteurs. Les vingt et un monuments jouables ont le leur.
 
 - **Rideau** : on le tire à la souris, de l'ouvrage neuf à la ruine. **Loupe** (L) : l'autre époque, là où elle passe. **Autrefois** et **Aujourd'hui** (Tab) : l'une ou l'autre en entier.
-- Molette et clic droit : on s'approche et on se déplace dans les deux époques à la fois. O ou Échap : retour au chantier, qui n'a pas bougé.
+- Molette, et glisser à côté du rideau : on s'approche et on se déplace dans les deux époques à la fois. O ou Échap : retour au chantier, qui n'a pas bougé.
 - « Ce qui a changé » : trois ou quatre faits, leur certitude et leur source.
 - Données : `game/data/aujourdhui.json`. Choix, limites et mode d'emploi : [docs/conception/aujourdhui.md](docs/conception/aujourdhui.md).
 - Capture : `--aujourdhui 0.5` (place du rideau, 0 = tout aujourd'hui) ou `--aujourdhui loupe`, sur un chantier achevé.
@@ -730,6 +730,24 @@ Tout est en données, dans `game/data/savoir/` :
 
 Pour ajouter une fiche : écrire `monuments/<id>.json`, puis mettre `"fiche": true` dans le catalogue. Les tests refusent un
 personnage inconnu, une date hors d'ordre, une image sans licence libre ou un monument jouable sans fiche.
+
+### Les livres animés des tombes royales
+
+Touche **L** sur le chantier d'une tombe, onglet « Livre de la tombe », ou bouton « Ouvrir le livre animé » de sa fiche. Rien ne
+s'ouvre tout seul pendant le chantier.
+
+![Visite à la lampe](docs/captures/livre_visite.jpg)
+![Une scène propre à la tombe](docs/captures/livre_scene.jpg)
+
+Six chapitres pour chacune des dix tombes jouables : le règne, la visite à la lampe salle par salle, une scène animée propre à la
+tombe, le voyage du roi ou de son trésor sur la carte, les images, et ce que l'on sait vraiment. Une salle s'ouvre à la visite
+quand le joueur l'a finie ; la scène, le voyage et les images quand la tombe est achevée (ou avec « Tout révéler »).
+
+- Textes : `game/data/savoir/tombes/<id>.json`, relus par `RoyalBook.Errors()` : salle, lieu, image ou scène inconnue refusés.
+- Scènes : `game/scripts/TombBookScenes.cs`, une classe par `genre` ; les autres chapitres sont dans `TombBookStages.cs`.
+- Après avoir cité une nouvelle illustration : `python3 outils/savoir/illustrer.py CHEMIN/imhotep-images`, puis un import Godot.
+- Capture : `-- --savoir livre:<id>[:chapitre[:étape[:secondes]]] --unlock all`, chapitres `regne`, `visite`, `scene`, `voyage`,
+  `galerie`, `savoir`.
 
 Pour brancher une nouvelle scène de chantier : implémenter `IMonumentScene`, puis ajouter un `KnowledgeLayer`.
 

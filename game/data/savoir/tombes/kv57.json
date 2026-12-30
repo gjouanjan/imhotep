@@ -1,0 +1,236 @@
+{
+ "id": "kv57",
+ "roi": "horemheb",
+ "accroche": "Le général devenu roi, et des murs arrêtés en plein travail",
+ "regne": [
+  {
+   "date": "avant 1323 av. J.-C.",
+   "titre": "Un homme de l'armée",
+   "texte": "Horemheb n'est pas prince. Originaire d'Hérakléopolis, il devient chef des armées sous Toutânkhamon et porte-parole du roi.",
+   "image": "soldat_lance"
+  },
+  {
+   "date": "avant 1323 av. J.-C.",
+   "titre": "Une première tombe à Saqqarah",
+   "texte": "Avant d'être roi, il se fait bâtir une superbe tombe à Saqqarah, avec des reliefs de prisonniers et de soldats. Sa première femme, Amenia, y repose. Devenu pharaon, il y fait ajouter le cobra royal sur son front.",
+   "image": "chapelle_pylone"
+  },
+  {
+   "date": "vers 1323 av. J.-C.",
+   "titre": "Pharaon",
+   "texte": "Aÿ meurt sans héritier. Horemheb est couronné à Karnak pendant la fête d'Opet. Il épouse Moutnedjemet.",
+   "image": "paroi_couronnement"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "Remettre de l'ordre",
+   "texte": "Un grand décret, gravé à Karnak, punit les soldats qui volent les paysans et les juges qui se laissent acheter. C'est l'un des plus longs textes de loi d'Égypte.",
+   "image": "stele_cintree_peinte"
+  },
+  {
+   "date": "tout le règne",
+   "titre": "Effacer Amarna",
+   "texte": "Il démonte les temples d'Aton et cache leurs petits blocs dans ses pylônes de Karnak. Sans le vouloir, il les a sauvés : on en a retrouvé des dizaines de milliers.",
+   "image": "pylone_chantier"
+  },
+  {
+   "date": "vers 1295 av. J.-C.",
+   "titre": "Un héritier choisi",
+   "texte": "Sans enfant vivant, il désigne un vieux compagnon d'armes, Paramessou. Ce sera Ramsès Ier, le grand-père de Ramsès II.",
+   "image": "cercueil_dore"
+  }
+ ],
+ "visite": [
+  {
+   "titre": "L'entrée",
+   "texte": "Edward Ayrton la trouve le 22 février 1908 pour Theodore Davis. Il faut ramper sur des gravats pour entrer.",
+   "salle": "A",
+   "image": "entree_tombe_royale"
+  },
+  {
+   "titre": "Un couloir tout droit",
+   "texte": "Jusqu'ici les tombes royales tournaient. Celle d'Horemheb file presque droit dans la montagne : le chemin du soleil. Toutes les suivantes l'imiteront.",
+   "salle": "B"
+  },
+  {
+   "titre": "Le puits",
+   "texte": "Au-dessus du vide, le roi offre du vin et reçoit la vie devant Hathor, Isis, Osiris et Horus, en relief peint sur fond bleu-gris.",
+   "salle": "E",
+   "image": "paroi:E/d"
+  },
+  {
+   "titre": "La salle à piliers",
+   "texte": "Le mur du fond était peint comme les autres, pour faire croire que la tombe s'arrêtait là. Les voleurs ne s'y sont pas trompés.",
+   "salle": "F",
+   "image": "breche_mur"
+  },
+  {
+   "titre": "L'antichambre",
+   "texte": "Les couleurs les plus fraîches de la Vallée. Pour la première fois, les figures sont sculptées en relief avant d'être peintes.",
+   "salle": "I",
+   "image": "paroi:I/d"
+  },
+  {
+   "titre": "La chambre funéraire",
+   "texte": "Six piliers, et le Livre des Portes, encore jamais écrit dans une tombe royale. Ici un dieu est fini, là il n'est qu'un trait rouge. Le chantier s'est arrêté net à la mort du roi.",
+   "salle": "J",
+   "image": "paroi:J/g"
+  },
+  {
+   "titre": "L'annexe d'Osiris",
+   "texte": "Une petite pièce avec un grand Osiris debout devant un pilier djed, son symbole de solidité.",
+   "salle": "Jb",
+   "image": "paroi:Jb/g"
+  },
+  {
+   "titre": "La salle arrière",
+   "texte": "Dans les pièces du fond gisaient des os de plusieurs personnes. On ignore si Horemheb est parmi elles.",
+   "salle": "Jc",
+   "image": "cercueil_noir_debout"
+  }
+ ],
+ "scene": {
+  "genre": "relief",
+  "titre": "Du rocher à la couleur",
+  "etapes": [
+   {
+    "date": "Étape 1",
+    "titre": "Le rocher nu",
+    "texte": "Les carriers laissent un mur rugueux. Tout ce que tu vas voir existe encore dans la tombe : chaque étape s'y lit sur un mur différent, comme dans une leçon.",
+    "effet": "roche"
+   },
+   {
+    "date": "Étape 2",
+    "titre": "L'enduit",
+    "texte": "On bouche les trous avec du plâtre et de la paille, puis on passe une couche fine, qu'on polit à la pierre.",
+    "effet": "enduit"
+   },
+   {
+    "date": "Étape 3",
+    "titre": "La grille",
+    "texte": "Des cordelettes trempées dans l'ocre rouge claquent contre le mur. Elles laissent des carreaux réguliers : le corps d'un dieu tient toujours dans le même nombre de cases.",
+    "effet": "grille"
+   },
+   {
+    "date": "Étape 4",
+    "titre": "L'esquisse rouge",
+    "texte": "Un dessinateur reporte les figures et les textes, à l'ocre rouge, d'après un modèle sur papyrus.",
+    "effet": "esquisse"
+   },
+   {
+    "date": "Étape 5",
+    "titre": "La correction noire",
+    "texte": "Le maître repasse derrière lui, en noir. Il redresse une épaule, déplace une main. Ces repentirs se voient encore à l'œil nu.",
+    "effet": "correction",
+    "image": "scribe_accroupi_peint"
+   },
+   {
+    "date": "Étape 6",
+    "titre": "Le ciseau",
+    "texte": "Les sculpteurs suivent la ligne noire et abaissent le fond. Horemheb est le premier à vouloir du relief dans la Vallée : c'est bien plus long que la peinture.",
+    "effet": "relief",
+    "image": "ciseaux_maillet"
+   },
+   {
+    "date": "Étape 7",
+    "titre": "La couleur",
+    "texte": "Fond bleu-gris, peaux ocre, colliers turquoise : les peintres finissent. Dans la chambre, ils n'ont pas eu le temps. Leur roi était mort.",
+    "effet": "couleur",
+    "image": "banc_pigments"
+   }
+  ]
+ },
+ "voyage": [
+  {
+   "date": "vers 1295 av. J.-C.",
+   "titre": "Un chantier fermé trop tôt",
+   "texte": "Horemheb est déposé dans un sarcophage de granit rouge, gardé par des déesses aux ailes ouvertes. Les murs restent inachevés autour de lui.",
+   "lieu": "kv57",
+   "image": "sarcophage_paupiere"
+  },
+  {
+   "date": "XXIe dynastie",
+   "titre": "Des scribes de passage",
+   "texte": "À l'encre, sur une porte, le scribe Boutehamon et ses collègues notent leur inspection. La tombe a peut-être servi d'atelier pour refaire des momies.",
+   "lieu": "kv57",
+   "image": "scribe_accroupi"
+  },
+  {
+   "date": "1908",
+   "titre": "Des os dans le sarcophage",
+   "texte": "Ayrton et Davis trouvent un crâne et des os de plusieurs corps. Rien ne permet de dire lequel est le roi. Horemheb est un pharaon perdu.",
+   "lieu": "kv57",
+   "image": "cercueil_noir_debout"
+  },
+  {
+   "date": "1908",
+   "titre": "Le mobilier",
+   "texte": "Six divinités de bois, un coffre à canopes d'albâtre brisé et des lits cassés rejoignent le musée du Caire.",
+   "lieu": "caire",
+   "image": "canopes_albatre"
+  },
+  {
+   "date": "2006 et 2007",
+   "titre": "On fouille encore",
+   "texte": "L'équipe de Geoffrey Martin reprend le puits et la chambre. Des étiquettes de jarres de vin vont jusqu'à l'an 14 : le roi aurait régné moins longtemps qu'on ne le croyait.",
+   "lieu": "kv57",
+   "image": "jarres_vin_ratelier"
+  }
+ ],
+ "galerie": [
+  {
+   "date": "début du XXe siècle",
+   "titre": "Devant Anubis",
+   "texte": "Copie peinte des premières années après la découverte. Regarde le fond bleu-gris et la finesse du collier.",
+   "image": "archive:kv57_anubis"
+  },
+  {
+   "date": "début du XXe siècle",
+   "titre": "Le roi et Isis",
+   "texte": "La déesse donne la vie au roi. Le trait est celui des grands ateliers de Karnak.",
+   "image": "archive:kv57_isis"
+  },
+  {
+   "titre": "Le Livre des Portes",
+   "texte": "Douze portes gardées par des serpents séparent les heures de la nuit. La barque passe si le mort connaît leurs noms.",
+   "image": "paroi:J/d"
+  },
+  {
+   "titre": "Fond bleu-gris",
+   "texte": "Cette teinte ne se retrouve nulle part ailleurs avec autant d'éclat.",
+   "image": "paroi:I/g"
+  }
+ ],
+ "certitudes": [
+  {
+   "certitude": "atteste",
+   "texte": "Les étapes du décor sont visibles sur les murs de KV57 : grille, trait rouge, corrections noires, relief ébauché, peinture."
+  },
+  {
+   "certitude": "atteste",
+   "texte": "C'est la première tombe de la Vallée en relief peint, et la première où figure le Livre des Portes."
+  },
+  {
+   "certitude": "discute",
+   "texte": "La durée du règne : quatorze ans d'après les étiquettes de vin, ou près de vingt-huit d'après d'autres textes."
+  },
+  {
+   "certitude": "discute",
+   "texte": "Les os trouvés dans la tombe : aucun n'est attribué au roi avec certitude."
+  },
+  {
+   "certitude": "simplification",
+   "texte": "La paroi animée est composée pour le jeu ; elle passe par toutes les étapes, ce qu'aucun mur réel ne montre à lui seul."
+  }
+ ],
+ "sources": [
+  "Wikipedia (en), « KV57 »",
+  "Wikipedia (en), « Horemheb »"
+ ],
+ "decor": [
+  "cercueil_dore_couche",
+  "ciseau_cuivre",
+  "pierre_ponce",
+  "palette_scribe"
+ ]
+}

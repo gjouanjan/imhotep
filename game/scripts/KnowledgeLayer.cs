@@ -13,6 +13,8 @@ public interface IMonumentScene
     bool MonumentResumed { get; }
     /// <summary>Vitesse de la simulation, 0 = pause.</summary>
     int GameSpeed { get; set; }
+    /// <summary>Vrai si cette salle est finie : le livre de la tombe l'ouvre alors à la visite.</summary>
+    bool RoomFinished(string room) => MonumentComplete;
     /// <summary>Le roi rend son jugement : les autres annonces attendent qu'il soit refermé.</summary>
     bool Judging => false;
     /// <summary>Faux tant qu'un écran du savoir couvre le chantier.</summary>
@@ -36,7 +38,7 @@ public sealed class KnowledgeBrowser : IMonumentScene
 /// Relie le savoir au jeu : contexte présenté avant de poser la première pierre, déblocage quand le
 /// monument est achevé, et panthéon consultable à tout moment (touche P), partie en cours ou en pause (§27.3).
 ///
-/// Arguments de démonstration : --savoir contexte|frise|familles|monuments[:id]|recit:id --unlock all|id1,id2
+/// Arguments de démonstration : --savoir contexte|frise|familles|monuments[:id]|recit:id|livre:id[:chapitre[:étape[:secondes]]] --unlock all|id1,id2
 /// (avec --unlock, rien n'est enregistré).
 /// </summary>
 public partial class KnowledgeLayer : CanvasLayer
@@ -49,6 +51,7 @@ public partial class KnowledgeLayer : CanvasLayer
     private PantheonScreen _pantheon = null!;
     private BriefingScreen? _briefing;
     private StoryScreen? _story;
+    private TombBook? _book;
     private string _waiting = "";
     private readonly HashSet<string> _told = new();
     private PanelContainer? _toast;
@@ -78,11 +81,13 @@ public partial class KnowledgeLayer : CanvasLayer
 
         // La carte, la vallée et l'accueil ont leur propre bouton.
         if (_main is not KnowledgeBrowser) SideTabs.Of(GetParent()).Add(30, "savoir", "Savoir\nhistorique", "Panthéon du savoir (P)", () => OpenPantheon());
+        if (_kb.Book(_main.MonumentId) != null) SideTabs.Of(GetParent()).Add(31, "lecture", "Livre de\nla tombe", "Le livre animé de cette tombe : le roi, la visite, l'histoire (L)", () => OpenBook(_main.MonumentId));
 
         _pantheon = new PantheonScreen { Visible = false };
         _pantheon.Init(_kb, _progress);
         _pantheon.Closed += ClosePantheon;
         _pantheon.StoryChosen += ShowStory;
+        _pantheon.BookChosen += (id, open) => OpenBook(id, open);
         _frame = HudFrame.On(this);
         _frame.AddChild(_pantheon);
 
@@ -93,6 +98,7 @@ public partial class KnowledgeLayer : CanvasLayer
             var parts = view.Split(':');
             if (parts[0] == "contexte") ShowBriefing(parts.Length > 1 ? parts[1] : monument);
             else if (parts[0] == "recit") ShowStory(parts[1]);
+            else if (parts[0] == "livre") Callable.From(() => OpenBook(parts[1], start: string.Join(':', parts.Skip(2)))).CallDeferred(); // après « --advance »
             else { OpenPantheon(); _pantheon.CallDeferred(PantheonScreen.MethodName.Go, parts[0], parts.Length > 1 ? parts[1] : ""); }
         }
         else if (!automated && !_main.MonumentResumed) ShowBriefing(monument);
@@ -101,9 +107,13 @@ public partial class KnowledgeLayer : CanvasLayer
     /// <summary>Captures sans interface : pas d'annonce.</summary>
     public void HideHud() => _quiet = true;
     /// <summary>Un livre couvre l'écran : contexte du monument, récit ou panthéon.</summary>
-    public bool Reading => _briefing != null || _story != null || _pantheon.Visible;
-    /// <summary>L'annonce d'une fiche nouvelle attend encore qu'on la lise ou qu'on l'écarte.</summary>
-    public bool Announcing => _toast != null;
+    public bool Reading => _briefing != null || _story != null || _book != null || _pantheon.Visible;
+    /// <summary>Écarte l'annonce d'une fiche nouvelle : elle reste à lire dans le panthéon.</summary>
+    public void Later()
+    {
+        _toast?.QueueFree();
+        _toast = null;
+    }
     private bool _quiet;
 
     private void ShowBriefing(string monumentId)
@@ -148,6 +158,27 @@ public partial class KnowledgeLayer : CanvasLayer
         AddChild(_story);
     }
 
+    /// <summary>Le livre animé d'une tombe royale. Le chantier attend tant qu'il est ouvert ; rien ne l'ouvre à la place du joueur.</summary>
+    public void OpenBook(string id, bool revealed = false, string start = "")
+    {
+        if (_book != null || _story != null || _kb.Book(id) is not { } book) return;
+        bool pause = !_pantheon.Visible, here = _main.MonumentId == id;
+        int speed = _main.GameSpeed;
+        if (pause) { _main.GameSpeed = 0; _main.CameraControl = false; }
+        Sounds.Interface("ouvrir");
+        bool open = revealed || _progress.IsUnlocked(id) || here && _main.MonumentComplete;
+        _book = new TombBook();
+        _book.Init(_kb, book, open, room => open || here && _main.RoomFinished(room), !pause ? "Fermer" : here ? "Reprendre le chantier" : "Fermer", start);
+        _book.Closed += () =>
+        {
+            _book!.QueueFree();
+            _book = null;
+            Sounds.Interface("fermer");
+            if (pause) { _main.CameraControl = true; _main.GameSpeed = speed; }
+        };
+        AddChild(_book);
+    }
+
     public void OpenPantheon(string monumentId = "")
     {
         _toast?.QueueFree();
@@ -175,7 +206,7 @@ public partial class KnowledgeLayer : CanvasLayer
 
     public override void _Process(double delta)
     {
-        if (_waiting.Length > 0 && _briefing == null && !_pantheon.Visible) { ShowStory(_waiting); _waiting = ""; }
+        if (_waiting.Length > 0 && _briefing == null && _book == null && !_pantheon.Visible) { ShowStory(_waiting); _waiting = ""; }
         string id = _main.MonumentId;
         if (!_main.MonumentComplete || _handled == id || _main.Judging) return;
         _handled = id;
@@ -207,7 +238,7 @@ public partial class KnowledgeLayer : CanvasLayer
         var go = KnowledgeTheme.Button("Lire son histoire", true);
         go.Pressed += () => OpenPantheon(m.Id);
         var later = KnowledgeTheme.Button("Plus tard");
-        later.Pressed += () => { _toast?.QueueFree(); _toast = null; };
+        later.Pressed += Later;
         row.AddChild(go);
         row.AddChild(later);
         box.AddChild(row);
@@ -224,10 +255,23 @@ public partial class KnowledgeLayer : CanvasLayer
             if (key.Keycode is Key.Enter or Key.KpEnter or Key.Escape) _story.Closed?.Invoke();
             GetViewport().SetInputAsHandled();
         }
+        else if (_book != null)
+        {
+            if (key.Keycode is Key.Escape or Key.L) _book.Closed?.Invoke();
+            else if (key.Keycode == Key.Right) _book.Step(1);
+            else if (key.Keycode == Key.Left) _book.Step(-1);
+            else if (key.Keycode == Key.Space) _book.TogglePlay();
+            GetViewport().SetInputAsHandled();
+        }
         else if (_briefing != null)
         {
             if (key.Keycode is Key.Enter or Key.KpEnter or Key.Escape) _briefing.Started?.Invoke();
             // Tant que le contexte est affiché, aucune touche ne doit lancer ou charger la partie derrière.
+            GetViewport().SetInputAsHandled();
+        }
+        else if (key.Keycode == Key.L && _kb.Book(_main.MonumentId) != null && !_pantheon.Visible && !_main.Judging)
+        {
+            OpenBook(_main.MonumentId);
             GetViewport().SetInputAsHandled();
         }
         else if (key.Keycode == Key.P || (key.Keycode == Key.Escape && _pantheon.Visible))
