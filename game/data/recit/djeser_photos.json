@@ -18,6 +18,15 @@
   "page": "https://commons.wikimedia.org/wiki/File:HeinrichFreiherrvonMenu.JPG"
  },
  {
+  "id": "planche",
+  "image": "res://assets/recit/djeser/photos/planche.webp",
+  "legende": "La pyramide pendant les fouilles, dans un livre de l'époque",
+  "annee": "vers 1930",
+  "source": "Wellcome Collection",
+  "licence": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:View_of_the_step_pyramid_of_Sakkara_showing_excavations_Wellcome_M0001945EA.jpg"
+ },
+ {
   "id": "fouilles",
   "image": "res://assets/recit/djeser/photos/fouilles.webp",
   "legende": "Les fouilles du complexe",
@@ -36,6 +45,15 @@
   "page": "https://commons.wikimedia.org/wiki/File:Djoser-tombe-sud-firth.jpg"
  },
  {
+  "id": "statue",
+  "image": "res://assets/recit/djeser/photos/statue.webp",
+  "legende": "La statue du roi Djéser au musée du Caire",
+  "annee": "début du XXe siècle",
+  "source": "Archives photographiques du Museo Egizio, Turin",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cairo,_Egyptian_Museum,_Antiquities,_photo_42_of_97_-_Archivio_fotografico_Museo_Egizio,_Turin_Album3_039_(cropped).jpg"
+ },
+ {
   "id": "lauer1",
   "image": "res://assets/recit/djeser/photos/lauer1.webp",
   "legende": "Jean-Philippe Lauer sur son chantier, devant les colonnes qu'il relève",
@@ -43,5 +61,32 @@
   "source": "Achille Dassonville, fonds de la MMSH (CNRS, Aix-Marseille Université), MédiHAL",
   "licence": "Licence Ouverte 2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Fonds_Achille_Dassonville_(1890-1967)_-_Egypte_-_Jean-Philippe_Lauer_(1902-2001)_pose_devant_l'anastylose_en_cours_de_fouilles,_à_l'entrée_du_complexe_funéraire_de_Djéser,_Saqqarah_(MédiHAL_4087167).jpg"
+ },
+ {
+  "id": "lauer2",
+  "image": "res://assets/recit/djeser/photos/lauer2.webp",
+  "legende": "Jean-Philippe Lauer au pied du mur d'enceinte",
+  "annee": "1935",
+  "source": "Achille Dassonville, fonds de la MMSH (CNRS, Aix-Marseille Université), MédiHAL",
+  "licence": "Licence Ouverte 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fonds_Achille_Dassonville_(1890-1967)_-_Egypte_-_L'architecte_Jean-Philippe_Lauer_(1902-2001)_à_coté_du_complexe_funéraire_de_Djéser_à_Saqqarah_(MédiHAL_4100603).jpg"
+ },
+ {
+  "id": "vue1935",
+  "image": "res://assets/recit/djeser/photos/vue1935.webp",
+  "legende": "La pyramide et les premières colonnes relevées, pendant les travaux de Lauer",
+  "annee": "1935",
+  "source": "Achille Dassonville, fonds de la MMSH (CNRS, Aix-Marseille Université), MédiHAL",
+  "licence": "Licence Ouverte 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fonds_Achille_Dassonville_(1890-1967)_-_Egypte_-_Vue_sur_le_complexe_funéraire_de_Djoser_et_la_pyramide_à_degrés_à_Saqqarah_(MédiHAL_4100708).jpg"
+ },
+ {
+  "id": "fete",
+  "image": "res://assets/recit/djeser/photos/fete.webp",
+  "legende": "Les chapelles de la fête royale, au pied de la pyramide",
+  "annee": "XXe siècle",
+  "source": "Archives photographiques du Museo Egizio, Turin",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Saqqara,_Pyramid_of_Djoser_and_nearby_tombs,_Pictures,_photo_6_of_8_-_Archivio_fotografico_Museo_Egizio,_Turin_INV87_002.jpg"
  }
 ]
