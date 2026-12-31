@@ -17,12 +17,12 @@ public partial class StoryTableau : Control
         ["serdab"] = new[] { new View("serdab", new(0.5f, 0.5f), 1.0f, new(0.448f, 0.53f), 2.4f), new View("p220", new(0.45f, 0.5f), 1.0f, new(0.6f, 0.45f), 1.4f, 0.32f), new View("statue", new(0.5f, 0.5f), 1.05f, new(0.52f, 0.36f), 1.6f, 0.62f) },
         ["graffiti"] = new[] { new View("graffiti", new(0.52f, 0.5f), 1.12f, new(0.46f, 0.5f), 1.02f) },
         // Les « photo: » sont de vraies photographies ; celle qui n'est pas livrée est passée.
-        ["fouille"] = new[] { new View("fouille_a", new(0.5f, 0.5f), 1.0f, new(0.46f, 0.5f), 1.1f), new View("photo:fouilles", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.05f),
+        ["fouille"] = new[] { new View("photo:planche", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.1f), new View("photo:fouilles", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.11f),
             new View("fouille_b", new(0.46f, 0.5f), 1.1f, new(0.448f, 0.53f), 2.2f, 0.22f), new View("statue", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.42f), 1.25f, 0.32f), new View("photo:statue", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.3f), 1.2f, 0.52f), new View("photo:firth", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.2f, 0.75f) },
         ["caveau"] = new[] { new View("caveau_a", new(0.5f, 0.42f), 1.12f, new(0.53f, 0.55f), 1.3f), new View("caveau_b", new(0.53f, 0.55f), 1.3f, new(0.5f, 0.5f), 1.0f, 0.52f) },
         ["socle"] = new[] { new View("socle", new(0.48f, 0.5f), 1.0f, new(0.56f, 0.6f), 1.5f) },
         ["lauer"] = new[] { new View("lauer_a", new(0.4f, 0.5f), 1.02f, new(0.44f, 0.5f), 1.08f), new View("photo:lauer1", new(0.5f, 0.5f), 1.0f, new(0.62f, 0.72f), 2.1f, 0.10f), new View("photo:lauer2", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.2f, 0.36f),
-            new View("lauer_b", new(0.44f, 0.5f), 1.08f, new(0.5f, 0.5f), 1.0f, 0.50f), new View("photo:vue1935", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.78f) },
+            new View("lauer_b", new(0.44f, 0.5f), 1.08f, new(0.5f, 0.5f), 1.0f, 0.50f), new View("photo:vue1935", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.73f), new View("photo:fete", new(0.5f, 0.5f), 1.0f, new(0.4f, 0.7f), 1.2f, 0.87f) },
         ["echafaudages"] = new[] { new View("echafaudages", new(0.55f, 0.5f), 1.4f, new(0.5f, 0.5f), 1.0f) },
         ["suite"] = new[] { new View("suite", new(0.2f, 0.62f), 1.9f, new(0.5f, 0.5f), 1.0f) },
     };
