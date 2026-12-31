@@ -65,7 +65,7 @@ public class StoryRhomboidaleTests
     {
         var photos = JsonDocument.Parse(Data("recit/rhomboidale_photos.json")).RootElement.EnumerateArray().ToList();
         Assert.NotEmpty(photos);
-        string[] free = { "domaine public", "CC0", "CC BY 4.0", "Licence Ouverte 2.0" };
+        string[] free = { "domaine public", "CC0", "CC BY 2.0", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "Licence Ouverte 2.0", "usage libre" };
         foreach (var p in photos)
         {
             string Of(string key) => p.GetProperty(key).GetString()!;

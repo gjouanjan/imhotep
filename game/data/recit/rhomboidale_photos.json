@@ -16,5 +16,95 @@
   "source": "Rodolfo Vittorio Lanzone, Archives photographiques du Museo Egizio, Turin",
   "licence": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:Miscellanea,_Dahshur,_The_Bent_Pyramid,_1870,_photo_1_of_1_-_Archivio_fotografico_Museo_Egizio,_Turin_Album1_009.jpg"
+ },
+ {
+  "id": "statue",
+  "image": "res://assets/recit/rhomboidale/photos/statue.webp",
+  "legende": "Le roi Snéfrou, au Grand Musée égyptien",
+  "annee": "2025",
+  "source": "Hyspaosines",
+  "licence": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:King_Snefru_at_GEM_(54976260211).jpg"
+ },
+ {
+  "id": "stele",
+  "image": "res://assets/recit/rhomboidale/photos/stele.webp",
+  "legende": "Une stèle de Snéfrou venue de Dahchour, au musée du Caire",
+  "annee": "2007",
+  "source": "Jon Bodsworth, Egypt Archive",
+  "licence": "usage libre",
+  "page": "https://commons.wikimedia.org/wiki/File:Snefru_stele.jpg"
+ },
+ {
+  "id": "parement",
+  "image": "res://assets/recit/rhomboidale/photos/parement.webp",
+  "legende": "Le parement de calcaire, encore en place au-dessus des pierres arrachées",
+  "annee": "2008",
+  "source": "Lexie",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bent_Pyramid_Casing.jpg"
+ },
+ {
+  "id": "porte",
+  "image": "res://assets/recit/rhomboidale/photos/porte.webp",
+  "legende": "La porte de la face nord, vue de l'intérieur",
+  "annee": "2007",
+  "source": "Ivrienen",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:View_of_the_outer_door_at_the_Bent_Pyramid_in_Dahshur.jpg"
+ },
+ {
+  "id": "couloir",
+  "image": "res://assets/recit/rhomboidale/photos/couloir.webp",
+  "legende": "Le long couloir, vu d'en bas vers l'entrée",
+  "annee": "2021",
+  "source": "BrendonJH",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Descending_Passageway_of_the_Bent_Pyramid.jpg"
+ },
+ {
+  "id": "voute",
+  "image": "res://assets/recit/rhomboidale/photos/voute.webp",
+  "legende": "À l'intérieur de la pyramide, l'escalier des visiteurs",
+  "annee": "2007",
+  "source": "Ivrienen",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_Snofrus_Bent_Pyramid_in_Dahshur_(3).JPG"
+ },
+ {
+  "id": "troncs",
+  "image": "res://assets/recit/rhomboidale/photos/troncs.webp",
+  "legende": "Des poutres de bois, dans un passage de la pyramide",
+  "annee": "2007",
+  "source": "Ivrienen",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wooden_bars_in_the_Bent_Pyramid.jpg"
+ },
+ {
+  "id": "fakhry",
+  "image": "res://assets/recit/rhomboidale/photos/fakhry.webp",
+  "legende": "Ahmed Fakhry, au centre, entre les physiciens Luis Alvarez et Jerry Anderson",
+  "annee": "années 1960",
+  "source": "Laboratoire Lawrence de Berkeley",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Luis_Alvarez,_Ahmed_Fakhry,_Jerry_Anderson_-_Pyramid_Project.JPG"
+ },
+ {
+  "id": "temple_bas",
+  "image": "res://assets/recit/rhomboidale/photos/temple_bas.webp",
+  "legende": "Ce qui reste du temple bas",
+  "annee": "2000",
+  "source": "Roland Unger",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:DahshurBentPyrValleyTemple.jpg"
+ },
+ {
+  "id": "coude",
+  "image": "res://assets/recit/rhomboidale/photos/coude.webp",
+  "legende": "Le changement de pente, de près",
+  "annee": "2023",
+  "source": "Darer101",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:11-degree_angle_change_of_the_Bent_Pyramid_at_Dahshur.jpg"
  }
 ]

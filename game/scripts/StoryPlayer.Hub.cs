@@ -69,7 +69,7 @@ public partial class StoryPlayer
         Add("Choisir un chapitre", "Aller droit à une étape du récit", ShowChapters);
         Add("Informations", "La fiche du monument : dates, dimensions, histoire", ShowKnowledge);
         Add($"Carnet {_record.Finds.Count}/{_book.Finds.Count}", "Le carnet de découvreur (C)", OpenNotebook);
-        if (StoryPhotos.Of(_book.Monument).Count > 0) Add("Photos d'archives", "Les fouilles et les découvreurs, en vraies photographies", () => ShowPhoto(0));
+        if (StoryPhotos.Of(_book.Monument).Count > 0) Add("Photos", "Le monument, les fouilles et les découvreurs, en vraies photographies", () => ShowPhoto(0));
         Add("Réglages", "Volumes, sous-titres, plein écran", OpenSettings);
         Add("Frise du temps", "Revenir à la frise (Échap)", Leave);
 

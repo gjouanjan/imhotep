@@ -37,11 +37,12 @@ public partial class StoryTableau : Control
         ["suite_kheops"] = new[] { new View("kheops/suite", new(0.46f, 0.56f), 1.12f, new(0.5f, 0.5f), 1.0f) },
         // La pyramide rhomboïdale : images dans assets/recit/rhomboidale/tableaux ; « suite » est l'image de Djéser, cinq pyramides à la même échelle.
         ["cercueil"] = new[] { new View("rhomboidale/rouge", new(0.5f, 0.35f), 1.2f, new(0.5f, 0.65f), 1.35f), new View("rhomboidale/cercueil_fond", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.56f), 1.12f, 0.29f) },
-        ["porte_nord"] = new[] { new View("rhomboidale/porte_nord", new(0.5f, 0.5f), 1.0f, new(0.54f, 0.48f), 1.7f) },
-        ["voute"] = new[] { new View("rhomboidale/voute", new(0.5f, 0.75f), 1.35f, new(0.5f, 0.3f), 1.2f) },
+        ["porte_nord"] = new[] { new View("rhomboidale/porte_nord", new(0.5f, 0.5f), 1.0f, new(0.52f, 0.49f), 1.2f), new View("photo:parement", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.6f), 1.2f, 0.27f),
+            new View("rhomboidale/porte_nord", new(0.52f, 0.49f), 1.3f, new(0.54f, 0.48f), 1.8f, 0.55f), new View("photo:porte", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.2f, 0.80f) },
+        ["voute"] = new[] { new View("photo:voute", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.6f), 1.15f), new View("rhomboidale/voute", new(0.5f, 0.75f), 1.35f, new(0.5f, 0.3f), 1.2f, 0.20f) },
         ["troncs"] = new[] { new View("rhomboidale/troncs", new(0.5f, 0.5f), 1.0f, new(0.52f, 0.42f), 1.45f) },
         ["vent"] = new[] { new View("rhomboidale/vent", new(0.5f, 0.5f), 1.0f, new(0.49f, 0.5f), 1.35f) },
-        ["porte_ouest"] = new[] { new View("photo:lepsius", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.1f), new View("rhomboidale/troncs", new(0.5f, 0.45f), 1.2f, new(0.48f, 0.4f), 1.4f, 0.13f), new View("rhomboidale/porte_ouest", new(0.5f, 0.5f), 1.0f, new(0.44f, 0.5f), 1.9f, 0.42f) },
+        ["porte_ouest"] = new[] { new View("photo:lepsius", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.1f), new View("rhomboidale/troncs", new(0.5f, 0.45f), 1.2f, new(0.48f, 0.4f), 1.4f, 0.13f), new View("photo:fakhry", new(0.5f, 0.5f), 1.0f, new(0.46f, 0.42f), 1.5f, 0.42f), new View("rhomboidale/porte_ouest", new(0.5f, 0.5f), 1.0f, new(0.44f, 0.5f), 1.9f, 0.62f) },
         ["suite_rhomboidale"] = new[] { new View("suite", new(0.66f, 0.58f), 1.4f, new(0.5f, 0.5f), 1.0f) },
         ["suite"] = new[] { new View("suite", new(0.2f, 0.62f), 1.9f, new(0.5f, 0.5f), 1.0f) },
     };
@@ -203,7 +204,7 @@ public partial class StoryTableau : Control
             case "voute" or "troncs": Dust(new Color(1, 0.86f, 0.62f)); break;
             case "vent": Wind(); break;
             case "porte_ouest" when Views[k].Picture == "rhomboidale/troncs": Caption(new Vector2(Size.X / 2, 150 * Unit), "Abdel Salam Hussein, 1946-1949", Ease((_part - 0.17f) / 0.05f), 26); break;
-            case "porte_ouest" when Views[k].Picture == "rhomboidale/porte_ouest": Caption(new Vector2(Size.X / 2, 150 * Unit), "Ahmed Fakhry, 1951-1955", Ease((_part - 0.46f) / 0.05f), 26); break;
+            case "porte_ouest" when Views[k].Picture == "rhomboidale/porte_ouest": Caption(new Vector2(Size.X / 2, 150 * Unit), "Ahmed Fakhry, 1951-1955", Ease((_part - 0.65f) / 0.05f), 26); break;
             case "suite_rhomboidale": NamesFromBent(); break;
             case "galerie": Dust(new Color(1, 0.86f, 0.62f)); break;
             case "marques": RedMarks(); break;
