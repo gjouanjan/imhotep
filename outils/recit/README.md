@@ -12,6 +12,8 @@
    Le récit saute celles qui manquent. Wikimedia refuse vite les téléchargements en série : les demander une à une et ne pas insister.
 
 8. Khéops : `texte_kheops.py`, `scene_kheops.py`, `voix_kheops.json`, `tableaux_kheops.py` (rendus Blender) et `images_kheops.py DECOUPES RENDUS` (carnet, papyrus, rangement des rendus).
+9. Pyramide rhomboïdale : les mêmes fichiers, avec `rhomboidale` dans leur nom. Tranches de `pierres` : 1 pyramide aiguë, 2 enveloppe, 3 pente raide, 4 pointe.
+   De 2 à 2,05, le passage entre les deux chambres se perce ; de 2,85 à 3, les fissures s'ouvrent et les troncs de cèdre se calent (`ProfileView.cs`).
 
 Dans `scene_djeser.py` et `scene_kheops.py` : `cortege` (trajet du convoi), `reperes` (noms posés sur la scène), `coupe` (changement de plan sous un voile sombre), `photo:<id>` à la place d'un croquis ou d'un tableau.
 
@@ -37,6 +39,8 @@ Tout ce qui suit marche déjà pour Khéops et se règle dans `scene_<monument>.
 - `vue="interieur"` montre la coupe nord-sud ; `salle:<id>:dy,dz` vise une salle, en mètres vers le sud et vers le haut. `coupe` cadre la pyramide ouverte.
 - `fermeture` : 0 ouvert, 1 scellé (herses, bouchons, sortie des hommes), 2 pillé, pour les chapitres d'après.
 - `ACHEVE` : les trois vues du monument achevé et les noms posés sur la coupe.
+- Une pyramide bâtie en deux projets (rhomboïdale) : `bande` à 1 prépare le terrain de l'enveloppe, puis `pierres` passe à la tranche suivante ; remettre `rampe` à 0 avant, à 1 après.
+- Lieux en plus : `satellite` (petite pyramide) et `temple_bas`.
 - La butte de roche gardée au centre reste sous le sable jusqu'à l'étape où `terrain` avance.
 
 Reste à écrire pour chaque monument : ses croquis (`StoryPaper.<Monument>.cs`), ses tableaux (`StoryTableau.cs`), son nom dans `HomeScreen.cs` et des tests comme `StoryKheopsTests.cs`.

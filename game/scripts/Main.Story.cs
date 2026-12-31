@@ -138,6 +138,8 @@ public partial class Main
             "serdab" => new Vector2(cx + 2.5f, plan.TileY0 - 1.5f),
             "entree_nord" => new Vector2(cx, plan.TileY0 - 0.5f),
             "ville" => Town(),
+            "satellite" => Satellite(),
+            "temple_bas" when site.Forecourt is { } f => new Vector2(f.X0 - 1, f.Y0 - 2),
             "chaussee" => new Vector2(plan.TileX0 + plan.TileW + 3, plan.TileY0 + 3),
             "enceinte" => new Vector2(Wall!.MidX, Wall.MidY),
             "mur_est" => new Vector2(Wall!.X1, Wall.GateY),
@@ -151,6 +153,13 @@ public partial class Main
         if (parts[0] == "rampe") lift = site.RampSlope(at.X, at.Y) ?? 0;
         if (parts[0] == "attelage" && leader >= 0) lift = site.RampSlope(at.X, at.Y) ?? Sim.Sledges.Z[leader];
         return Iso.ToScreen(at.X, at.Y) - new Vector2(0, lift * Iso.BlockLayerH);
+    }
+
+    /// <summary>Milieu de la petite pyramide qui accompagne la grande.</summary>
+    private Vector2 Satellite()
+    {
+        var plan = Sim.Plan;
+        return plan.Definition.Annexes?.FirstOrDefault(a => a.Kind == "pyramide") is { } a ? new Vector2(plan.TileX0 + a.X + a.Width / 2f, plan.TileY0 + a.Y + a.Depth / 2f) : new Vector2(plan.TileX0, plan.TileY0);
     }
 
     /// <summary>Milieu de la ville des bâtisseurs : le plus grand quartier de maisons au sud du chantier.</summary>

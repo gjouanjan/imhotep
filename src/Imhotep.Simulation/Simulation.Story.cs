@@ -48,11 +48,11 @@ public sealed partial class Simulation
     public void BeginStory()
     {
         // Ordre de pose : le mastaba, son élargissement vers l'est au-dessus des onze puits, puis les deux pyramides.
-        // Une pyramide lisse, d'un seul projet, se raconte phase par phase : socle, reine, galerie, roi, ciel, pointe.
+        // Une pyramide lisse se raconte phase par phase, projets successifs compris (la rhomboïdale enveloppe sa première pyramide).
         var phases = Plan.Wrap != null ? (Config.Monument.Phases ?? new()).Where(p => p.Type == "assises" && p.UntilCourse > 0).Select(p => p.UntilCourse).ToList() : new();
         int part(int b)
         {
-            if (phases.Count > 0) return Math.Min(phases.Count - 1, phases.Count(to => Blocks.Layer[b] > to));
+            if (phases.Count > 0) return Math.Min(phases.Count - 1, phases.Count(to => Blocks.Course[b] > to));
             int stage = Plan.Courses[Blocks.Course[b]].Stage, x = Blocks.BX[b] - Plan.OriginBX, y = Blocks.BY[b] - Plan.OriginBY;
             if (stage != 1) return stage == 0 ? 0 : 3;
             return Plan.Stages.Count > 2 && x >= 22 && y is >= 5 and < 17 && Blocks.Layer[b] < 2 ? 1 : 2;
@@ -157,8 +157,9 @@ public sealed partial class Simulation
     private void TellPit(StoryState now, float clock)
     {
         int loads = (int)(now.Pit * PitLoadsTotal + 0.001f), vault = (int)(now.Vault * VaultStones + 0.001f);
-        int rest = DigPlan.Count - PitCells;
-        int dug = PitCells + (int)(now.Rooms * rest + 0.001f), fine = (int)(now.Adorned * FinishPlan.Count + 0.001f);
+        int first = RoomCells.Count > 0 ? PitCells : 0; // seul le grand puits de Djéser se creuse à part
+        int rest = DigPlan.Count - first;
+        int dug = first + (int)(now.Rooms * rest + 0.001f), fine = (int)(now.Adorned * FinishPlan.Count + 0.001f);
         if (loads != PitLoads || vault != VaultBuilt || dug != DigPlanNext || fine != FinishNext)
         {
             foreach (int c in DigPlan) Grid.Cells[c] = Terrain.Rock;
@@ -167,7 +168,7 @@ public sealed partial class Simulation
             DigPlanNext = dug;
             FinishNext = fine;
             if (RoomCells.Count > 0) OpenPitCells();
-            for (int k = PitCells; k < dug; k++) Grid.Cells[DigPlan[k]] = Terrain.Gallery;
+            for (int k = first; k < dug; k++) Grid.Cells[DigPlan[k]] = Terrain.Gallery;
             for (int k = 0; k < fine; k++) Grid.Cells[FinishPlan[k]] = Terrain.Adorned;
             Grid.LevelVersion[Grid.Underground]++;
         }
@@ -384,6 +385,7 @@ public sealed partial class Simulation
         var (stage, c, done) = StoryCourse();
         var list = Plan.Stages[stage];
         int k = Plan.Courses[c].Layer;
+        if (Plan.Wrap is { Columns.Count: 0 } && k > Plan.FrontalTop(stage)) (k, done) = (Plan.FrontalTop(stage), 0); // plus haut, on lève au levier : les attelages s'arrêtent au bout de la rampe
         float x = list[k].X0, next = list[Math.Min(k + 1, list.Count - 1)].X0;
         if (Plan.Wrap is { Columns.Count: > 0 } wrap && k >= Plan.FrontalTop(stage)) { if (k > Plan.FrontalTop(stage)) return wrap.LandingX; next = wrap.LandingX * 2f - 0.9f; }
         return (x + (next - x) * done) / 2f + 0.45f;

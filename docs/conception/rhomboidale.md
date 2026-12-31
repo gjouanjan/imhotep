@@ -48,3 +48,22 @@ Une partie par ligne, jouée sans écran, du premier panier de sable au dernier 
 
 Deux autres parties (graines 1 et 4), menées avec un calendrier provisoire, ont fini aussi : pente adoucie en 256 000 s de simulation, pente gardée sans étai en 304 000 s et onze tassements.
 Adoucir tient donc la promesse faite au roi ; garder la pente donne 29 m de plus et coûte environ deux ans de retard.
+
+## Le récit
+
+Raconté par Imhotep en 38 étapes (`outils/recit/texte_rhomboidale.py`). Le fil : le changement de pente en plein chantier. Le joueur n'a rien à décider, c'est la pente historique qui est montrée.
+
+| Certitude | Ce que dit le récit | Source |
+|---|---|---|
+| Attesté | Entrée nord à 11,80 m, couloir de 79 m ; entrée ouest à 33 m ; deux herses obliques, une seule fermée, l'autre retenue par une pièce de bois ; aucun sarcophage | [Bent Pyramid](https://en.wikipedia.org/wiki/Bent_Pyramid) |
+| Attesté | Réouverture en juillet 2019, après une fermeture en 1965 ; petite pyramide de 26 m, couloir montant sous encorbellement | même page |
+| Attesté | Perring date sa découverte du 20 octobre 1839 ; courant d'air pendant deux jours ; Hussein dégage les cèdres (1946-1949) ; Fakhry fouille de 1951 à 1955 et trouve la porte ouest derrière une seule pierre du parement | [Rigano, New Perspectives on the Interior of the Bent Pyramid](https://www.academia.edu/88947252) |
+| Attesté | Quarante bateaux de bois en une année, sur la pierre de Palerme ; Néfermaât, vizir et fils du roi | [Sneferu](https://en.wikipedia.org/wiki/Sneferu) |
+| Attesté | Quarante plaques posées dans la chambre basse, quarante jours, pas d'autre salle comparable à la chambre haute dans la partie observée | [LiveScience, 2016](https://www.livescience.com/54596-pyramid-interior-revealed-using-cosmic-rays.html) |
+| Attesté | Port, chaussée et temple bas, prospections de Nicole Alexanian et de son équipe | [nil.md](nil.md) |
+| Discuté | Le rôle des troncs de cèdre : étais, ou support d'un aménagement funéraire. Imhotep donne les deux avis | Rigano |
+| Discuté | Le lieu du tombeau. Le récit suit l'avis le plus courant, la pyramide rouge, et le dit | [Sneferu](https://en.wikipedia.org/wiki/Sneferu) |
+| Imaginé | Le cercueil de cèdre et les gestes de la mise au tombeau ; l'image du passage percé « plus tard », dont la date est inconnue | |
+| Imaginé | Les visages, les conversations et les dates précises du chantier | |
+
+Images : tableaux calculés avec Blender (`tableaux_rhomboidale.py`), photo de R. V. Lanzone (1870, CC0), plan de Lepsius (1849, domaine public), oies de Meïdoum (copie de C. K. Wilkinson, CC0).

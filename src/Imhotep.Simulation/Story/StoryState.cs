@@ -3,7 +3,7 @@ namespace Imhotep.Simulation.Story;
 /// <summary>
 /// État du chantier à un instant du récit. Tout est une part de 0 à 1, sauf <see cref="Stones"/> qui compte les tranches bâties :
 /// à Djéser, 1 = le mastaba, 2 = son élargissement au-dessus des onze puits, 3 = quatre gradins, 4 = six gradins ;
-/// pour une pyramide lisse, une tranche par phase « assises » de sa fiche. <see cref="Sealed"/> : herses, bouchons, puis sortie des derniers hommes.
+/// pour une pyramide lisse, une tranche par phase « assises » de sa fiche (à la rhomboïdale : aiguë, enveloppe, pente raide, sommet). <see cref="Sealed"/> : herses, bouchons, puis sortie des derniers hommes.
 /// </summary>
 public readonly record struct StoryState(float Ground, float Pit, float Vault, float Rooms, float Adorned, float Band, float Shafts, float Stones, float Ramp, float Casing, float Wall, float Sealed = 0)
 {

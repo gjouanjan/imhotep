@@ -35,6 +35,14 @@ public partial class StoryTableau : Control
         ["barque"] = new[] { new View("kheops/barque_a", new(0.5f, 0.4f), 1.0f, new(0.5f, 0.55f), 1.35f), new View("kheops/barque_b", new(0.45f, 0.5f), 1.25f, new(0.5f, 0.5f), 1.0f, 0.57f) },
         ["papyrus"] = new[] { new View("kheops/papyrus_a", new(0.4f, 0.5f), 1.0f, new(0.30f, 0.62f), 1.5f), new View("kheops/papyrus_b", new(0.5f, 0.5f), 1.05f, new(0.5f, 0.5f), 1.0f, 0.36f) },
         ["suite_kheops"] = new[] { new View("kheops/suite", new(0.46f, 0.56f), 1.12f, new(0.5f, 0.5f), 1.0f) },
+        // La pyramide rhomboïdale : images dans assets/recit/rhomboidale/tableaux ; « suite » est l'image de Djéser, cinq pyramides à la même échelle.
+        ["cercueil"] = new[] { new View("rhomboidale/rouge", new(0.5f, 0.35f), 1.2f, new(0.5f, 0.65f), 1.35f), new View("rhomboidale/cercueil_fond", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.56f), 1.12f, 0.29f) },
+        ["porte_nord"] = new[] { new View("rhomboidale/porte_nord", new(0.5f, 0.5f), 1.0f, new(0.54f, 0.48f), 1.7f) },
+        ["voute"] = new[] { new View("rhomboidale/voute", new(0.5f, 0.75f), 1.35f, new(0.5f, 0.3f), 1.2f) },
+        ["troncs"] = new[] { new View("rhomboidale/troncs", new(0.5f, 0.5f), 1.0f, new(0.52f, 0.42f), 1.45f) },
+        ["vent"] = new[] { new View("rhomboidale/vent", new(0.5f, 0.5f), 1.0f, new(0.49f, 0.5f), 1.35f) },
+        ["porte_ouest"] = new[] { new View("photo:lepsius", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.1f), new View("rhomboidale/troncs", new(0.5f, 0.45f), 1.2f, new(0.48f, 0.4f), 1.4f, 0.13f), new View("rhomboidale/porte_ouest", new(0.5f, 0.5f), 1.0f, new(0.44f, 0.5f), 1.9f, 0.42f) },
+        ["suite_rhomboidale"] = new[] { new View("suite", new(0.66f, 0.58f), 1.4f, new(0.5f, 0.5f), 1.0f) },
         ["suite"] = new[] { new View("suite", new(0.2f, 0.62f), 1.9f, new(0.5f, 0.5f), 1.0f) },
     };
 
@@ -68,6 +76,7 @@ public partial class StoryTableau : Control
         _views = All[name].Where(v => !IsPhoto(v) || PhotoOf(v) != null).ToArray();
         foreach (var v in _views) if (IsPhoto(v)) _ = PhotoOf(v)!.Texture; else Load(v.Picture);
         if (name == "sarcophage") foreach (string piece in new[] { "corps", "devant", "couvercle" }) Load("kheops/sarcophage_" + piece);
+        if (name == "cercueil") foreach (string piece in new[] { "kheops/sarcophage_corps", "rhomboidale/cercueil_devant", "rhomboidale/cercueil_couvercle" }) Load(piece);
         if (name == "papyrus") Load("kheops/papyrus_feuille");
         if (name == "caveau") { Load("caveau_corps"); Load("caveau_bouchon"); }
     }
@@ -188,7 +197,14 @@ public partial class StoryTableau : Control
             case "caveau": Burial(); break;
             case "socle": Signs(); break;
             case "suite": Names(); break;
-            case "sarcophage" when k == 1: Entomb(); break;
+            case "sarcophage" when k == 1: Entomb("kheops/sarcophage_"); break;
+            case "cercueil" when k == 0: Caption(new Vector2(Size.X / 2, 150 * Unit), "Dans la pyramide rouge, deux kilomètres au nord", Ease((_part - 0.06f) / 0.05f), 26); break;
+            case "cercueil": Entomb("rhomboidale/cercueil_"); break;
+            case "voute" or "troncs": Dust(new Color(1, 0.86f, 0.62f)); break;
+            case "vent": Wind(); break;
+            case "porte_ouest" when k == 1: Caption(new Vector2(Size.X / 2, 150 * Unit), "Abdel Salam Hussein, 1946-1949", Ease((_part - 0.17f) / 0.05f), 26); break;
+            case "porte_ouest" when k == 2: Caption(new Vector2(Size.X / 2, 150 * Unit), "Ahmed Fakhry, 1951-1955", Ease((_part - 0.46f) / 0.05f), 26); break;
+            case "suite_rhomboidale": NamesFromBent(); break;
             case "galerie": Dust(new Color(1, 0.86f, 0.62f)); break;
             case "marques": RedMarks(); break;
             case "barque" when k == 1: Caption(new Vector2(Size.X / 2, 150 * Unit), "La barque de Khéops, 43 mètres de long", Ease((_part - 0.62f) / 0.05f), 28); break;

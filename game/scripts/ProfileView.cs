@@ -24,6 +24,7 @@ public partial class ProfileView : SectionView
     /// <summary>Centre de la base à l'écran, et trajet d'un mètre vers le nord : oblique sur le chantier, horizontal vu de face.</summary>
     private Vector2 _origin, _alongY;
     private float _facing = -1, _wallBuilt = -1, _wallDug = -1;
+    private int _outer, _wallOuter = -1; // assises de l'enveloppe finale
     private int _wallPlan = -1;
     private float _cx, _cy, _time, _built, _front, _half, _top;
     private int _selected = -1, _hover = -1;
@@ -146,8 +147,24 @@ public partial class ProfileView : SectionView
     {
         const float far = 400;
         IEnumerable<Vector2[]> Keep(float y0, float z0, float y1, float z1) => Geometry2D.IntersectPolygons(shape, new Vector2[] { new(y0, z0), new(y1, z0), new(y1, z1), new(y0, z1) });
-        if (_built > 0) foreach (var p in Keep(-far, 0, far, _built)) yield return p;
+        if (_built > 0) foreach (var p in Core() is { } core ? Geometry2D.IntersectPolygons(shape, core) : Keep(-far, 0, far, _built)) yield return p;
         if (below && _front > (late ? 500 : -far)) foreach (var p in Keep(-far, -far, _front, 0)) yield return p;
+    }
+
+    /// <summary>Contour en gradins de l'ancien projet, tant que l'enveloppe ne le dépasse pas : les couloirs s'arrêtent à sa face.</summary>
+    private Vector2[]? Core()
+    {
+        var stages = Main.Sim.Plan.Stages;
+        int high = Mathf.RoundToInt(_built / _def.CourseMeters);
+        if (stages.Count < 2 || _outer >= Math.Min(high, stages[^2].Count)) return null;
+        var side = new List<Vector2>();
+        for (int c = 0; c < high; c++)
+        {
+            float half = stages[c < _outer ? ^1 : ^2][c].Depth / 2f * _def.BlockMeters;
+            side.Add(new Vector2(half, c * _def.CourseMeters));
+            side.Add(new Vector2(half, (c + 1) * _def.CourseMeters));
+        }
+        return side.Concat(side.AsEnumerable().Reverse().Select(p => new Vector2(-p.X, p.Y))).ToArray();
     }
 
     private float RoomProgress(ProfileDef.RoomDef r)
@@ -252,7 +269,11 @@ public partial class ProfileView : SectionView
     protected override void Apply()
     {
         var sim = Main.Sim;
-        _built = (sim.Site.AllPlaced ? sim.Plan.Layers : sim.Plan.Courses[sim.Site.CurrentCourse].Layer) * _def.CourseMeters;
+        // Autour d'un projet déjà bâti, l'enveloppe monte de l'extérieur : le cœur, avec ses salles, reste à sa hauteur.
+        var course = sim.Plan.Courses[Math.Min(sim.Site.CurrentCourse, sim.Plan.Courses.Count - 1)];
+        bool wrapping = course.Stage == sim.Plan.Stages.Count - 1;
+        _outer = sim.Site.AllPlaced ? sim.Plan.Layers : wrapping ? course.Layer : 0;
+        _built = (sim.Site.AllPlaced ? sim.Plan.Layers : Math.Max(course.Layer, course.Stage > 0 ? sim.Plan.Stages[course.Stage - 1].Count : 0)) * _def.CourseMeters;
         // Le front de taille avance du pied de la descenderie jusqu'au bout de la chambre souterraine.
         float dug = sim.DigPlan.Count == 0 ? 1 : sim.DugCells / (float)sim.DigPlan.Count;
         var under = _def.Rooms.Where(r => r.Low < 0 && r.Kind != "puits").ToList();
@@ -277,7 +298,7 @@ public partial class ProfileView : SectionView
         _slab.Modulate = new Color(1, 1, 1, cut * site);
         _wall.Visible = dive > 0;
         _wall.Modulate = new Color(1, 1, 1, Ease(Mathf.Clamp(dive * 2.6f, 0, 1)));
-        if (_wall.Visible && (_wallBuilt != _built || _wallDug != _facing || _wallPlan != sim.PlanVersion)) { (_wallBuilt, _wallDug, _wallPlan) = (_built, _facing, sim.PlanVersion); _top = sim.Plan.Layers * _def.CourseMeters; _wall.QueueRedraw(); }
+        if (_wall.Visible && (_wallBuilt != _built || _wallOuter != _outer || _wallDug != _facing || _wallPlan != sim.PlanVersion)) { (_wallBuilt, _wallOuter, _wallDug, _wallPlan) = (_built, _outer, _facing, sim.PlanVersion); _top = sim.Plan.Layers * _def.CourseMeters; _wall.QueueRedraw(); }
         _rooms.Modulate = _glow.Modulate = _labels.Modulate = new Color(1, 1, 1, Math.Max(open, _wall.Modulate.A * dive));
         if (Mix > 0) _backdrop.Cover(Main.Camera.VisibleWorldRect().Grow(300)); else _backdrop.Cover(new Rect2());
     }
@@ -341,6 +362,8 @@ public partial class ProfileView : SectionView
                 float Out(int k) => Math.Max(0.01f, _half - faces.Recess(k) / (float)faces.Grain * _def.BlockMeters);
                 (a, b) = smooth ? (Out(c), Out(c + 1)) : (_half - faces.Inset(c) * _def.BlockMeters, _half - faces.Inset(c) * _def.BlockMeters);
             }
+            bool bare = c >= _outer; // l'ancien projet, encore sans son enveloppe
+            if (bare) a = b = plan.Stages[^2][c].Depth / 2f * _def.BlockMeters;
             uint h = (uint)(c * 2654435761u) >> 8;
             float tone = 0.40f + h % 17 / 700f + 0.10f * c / plan.Layers;
             Stones(new Vector2[] { new(-a, z0), new(a, z0), new(b, z1), new(-b, z1) }, new Color(tone, tone * 0.82f, tone * 0.62f));
@@ -348,7 +371,7 @@ public partial class ProfileView : SectionView
             const float skin = 3.2f;
             bool granite = plan.Definition.Stones.LowCasing is { } foot && c < foot.Courses && foot.Material.StartsWith("granit");
             foreach (int side in new[] { -1, 1 })
-                if (b > skin) Stones(new Vector2[] { new(side * a, z0), new(side * b, z1), new(side * (b - skin), z1), new(side * (a - skin), z0) }, granite ? new Color("d39a8c") : new Color("cdbf9d"), granite);
+                if (b > skin && !bare) Stones(new Vector2[] { new(side * a, z0), new(side * b, z1), new(side * (b - skin), z1), new(side * (a - skin), z0) }, granite ? new Color("d39a8c") : new Color("cdbf9d"), granite);
         }
         // Contour des projets que la forme finale a enveloppés.
         for (int g = 0; g < plan.Stages.Count - 1; g++)
@@ -418,6 +441,13 @@ public partial class ProfileView : SectionView
         }
     }
 
+    /// <summary>Le passage tel qu'il est percé à cet instant, depuis la chambre basse.</summary>
+    private Vector2[] Bore(ProfileDef.RoomDef r)
+    {
+        Vector2 a = new(r.Y0, r.Z0), b = a.Lerp(new Vector2(r.Y1, r.Z1), Bored), up = new(0, r.Height);
+        return new[] { a, b, b + up, a + up };
+    }
+
     private void PaintRooms(Layer on)
     {
         float px = 1f / Main.Camera.Zoom.X; // un pixel d'écran
@@ -429,11 +459,13 @@ public partial class ProfileView : SectionView
         for (int k = 0; k < _shapes.Length; k++)
         {
             var r = _def.Rooms[k];
+            if (r.Id == "tunnel" && Bored <= 0) continue;
+            var shape = r.Id == "tunnel" && Bored < 1 ? Bore(r) : _shapes[k];
             if (r.Kind is "conduit" or "puits" or "brute" || r.Dug) continue;
             float grow = r.Kind is "granit" or "decharge" ? 1.5f : r.Kind == "couloir" ? 0.4f : 0.9f;
             bool granite = r.Kind is "granit" or "decharge";
             var stone = granite ? new Color("eec0ae") : new Color("f6e8c8");
-            foreach (var big in Geometry2D.OffsetPolygon(_shapes[k], grow, Geometry2D.PolyJoinType.Miter))
+            foreach (var big in Geometry2D.OffsetPolygon(shape, grow, Geometry2D.PolyJoinType.Miter))
                 foreach (var part in Existing(big, false))
                 {
                     if (Area(part) < 0.01f) continue;
@@ -445,7 +477,9 @@ public partial class ProfileView : SectionView
         for (int k = 0; k < _shapes.Length; k++)
         {
             var r = _def.Rooms[k];
-            var parts = Existing(_shapes[k], below, r.Kind == "puits").ToList();
+            if (r.Id == "tunnel" && Bored <= 0) continue;
+            var shape = r.Id == "tunnel" && Bored < 1 ? Bore(r) : _shapes[k];
+            var parts = Existing(shape, below, r.Kind == "puits").ToList();
             if (parts.Count == 0) continue;
             if (r.Kind == "conduit")
             {
@@ -490,6 +524,31 @@ public partial class ProfileView : SectionView
         on.DrawColoredPolygon(new[] { P(y0, z0), P(y1, z0), P(y1, z1), P(y0, z1) }, c);
     }
 
+    /// <summary>Pendant un récit, les fissures s'ouvrent quand la pente raide approche du coude, puis on cale les troncs un à un.</summary>
+    private float Strain => !Main.Sim.Told ? 1 : Mathf.Clamp((Main.Sim.StoryNow.Stones - 2.85f) / 0.15f, 0, 1);
+
+    /// <summary>Part percée du passage qui relie les deux appartements : on l'a taillé après coup.</summary>
+    private float Bored => !Main.Sim.Told ? 1 : Mathf.Clamp((Main.Sim.StoryNow.Stones - 2f) / 0.05f, 0, 1);
+
+    /// <summary>Une fissure qui descend dans la voûte, rebouchée au plâtre.</summary>
+    private void Crack(Layer on, ProfileDef.RoomDef r, float grow)
+    {
+        for (int n = 0; n < 2; n++)
+        {
+            float x = r.Y0 + (r.Y1 - r.Y0) * (n == 0 ? 0.30f : 0.72f), top = r.Z0 + r.Height * (n == 0 ? 0.62f : 0.48f), low = Mathf.Lerp(top, r.Z0 + r.Height * 0.06f, Mathf.Clamp(grow * 1.6f - n * 0.4f, 0, 1));
+            var line = new List<Vector2>();
+            for (int k = 0; k <= 9; k++)
+            {
+                float z = top - (top - r.Z0) * k / 9f;
+                if (z < low) break;
+                line.Add(P(x + 0.34f * Mathf.Sin(k * 2.3f + n * 1.7f) + (k - 4) * (n == 0 ? 0.07f : -0.06f), z));
+            }
+            if (line.Count < 2) continue;
+            on.DrawPolyline(line.ToArray(), new Color("f3ead6", 0.75f), 1.1f, true);
+            on.DrawPolyline(line.ToArray(), new Color("1d120c", 0.95f), 0.42f, true);
+        }
+    }
+
     private void Details(Layer on, ProfileDef.RoomDef r, float px)
     {
         Vector2 a = new(r.Y0, r.Z0), b = new(r.Y1, r.Z1);
@@ -511,8 +570,10 @@ public partial class ProfileView : SectionView
                     float z = r.Z0 + r.Height * (0.3f + 0.7f * k / 9), inset = ((r.Y1 - r.Y0) / 2 - 0.25f) * k / 9;
                     if (k < 9) Line(on, new Vector2(r.Y0 + inset, z), new Vector2(r.Y1 - inset, z), new Color("2e1d12", 0.45f), 0.3f);
                 }
+                if (Main.Sim.Told && Main.Sim.Config.Monument.Faces is { CanBend: true } && Strain > 0) Crack(on, r, Strain);
                 if (r.Beams) for (int k = 0; k < 4; k++)
                 {
+                    if (Strain < 0.4f + k * 0.15f) break;
                     // Troncs de cèdre calés d'un mur à l'autre.
                     float z = r.Z0 + 2.2f + k * 1.9f;
                     Box(on, r.Y0, z, r.Y1, z + 0.38f, new Color("7a4a26"));

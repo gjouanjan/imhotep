@@ -1,4 +1,4 @@
-"""Photos d'archives d'un récit. Usage : python3 photos.py DOSSIER_DES_ORIGINAUX [djeser|kheops]
+"""Photos d'archives d'un récit. Usage : python3 photos.py DOSSIER_DES_ORIGINAUX [djeser|kheops|rhomboidale]
 Lit <id>.jpg pour chaque photo, la recadre (jamais de retouche des personnes) et écrit game/data/recit/<monument>_photos.json.
 Une photo absente du dossier est laissée de côté : le récit s'en passe. Licences lues sur la page de chaque fichier de Wikimedia Commons.
 """
@@ -29,9 +29,13 @@ KHEOPS = [
  ("gizeh1867", None, "Le Sphinx encore dans le sable, et les pyramides de Khéphren et de Khéops", "1867", BONFILS, DP, "Pyramides_de_Chéops_et_de_Cheffren,_le_sphynx,_et_la_temple_de_Cheffren_-_Bonfils._LCCN2004666849.jpg"),
  ("petrie1880", None, "Flinders Petrie devant le tombeau où il s'est installé, à Gizeh", "1880", "Flinders Petrie", DP, "Petrie in Giza in 1880.jpg"),
 ]
+RHOMBOIDALE = [
+ ("lepsius", (0.03, 0.03, 0.975, 0.97), "Le plan de Dahchour dressé par l'expédition de Lepsius", "1849", "Carl Richard Lepsius", DP, "Pyramiden und Todtenfeld von Dahschur (Dahshûr) (NYPL b14291191-37538).jpg"),
+ ("lanzone", (0.05, 0.40, 0.98, 0.80), "La pyramide rhomboïdale", "1870", "Rodolfo Vittorio Lanzone, Archives photographiques du Museo Egizio, Turin", CC0, "Miscellanea, Dahshur, The Bent Pyramid, 1870, photo 1 of 1 - Archivio fotografico Museo Egizio, Turin Album1 009.jpg"),
+]
 # Photos déjà livrées avec les fiches du Puits de savoir.
-LIVREES = {"avant": "djeser_bonfils", "entree": "kheops_entree", "ascension": "kheops_ascension", "gizeh1867": "khephren_temple"}
-if MONUMENT == "kheops": PHOTOS = KHEOPS
+LIVREES = {"avant": "djeser_bonfils", "entree": "kheops_entree", "ascension": "kheops_ascension", "gizeh1867": "khephren_temple", "lepsius": "dahchour_lepsius", "lanzone": "rhomboidale_1870"}
+PHOTOS = {"kheops": KHEOPS, "rhomboidale": RHOMBOIDALE}.get(MONUMENT, PHOTOS)
 os.makedirs(DEST, exist_ok=True); liste = []
 for id, coupe, legende, annee, source, licence, page in PHOTOS:
     f = os.path.join(sys.argv[1], id + ".jpg")

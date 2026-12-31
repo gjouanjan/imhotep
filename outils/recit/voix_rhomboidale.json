@@ -1,0 +1,786 @@
+{
+ "0_0": [
+  {
+   "a": 0.12,
+   "dit": "Je suis Imotèpe. Une cinquantaine d'années ont passé depuis la pyramide de Djésère."
+  },
+  {
+   "a": 6.17,
+   "dit": "Un nouveau roi règne sur l'Égypte : Snéfrou."
+  },
+  {
+   "a": 9.19,
+   "dit": "On se souviendra de lui comme d'un bon roi."
+  },
+  {
+   "a": 11.99,
+   "dit": "Et aucun pharaon, pas même son fils Kéopse, ne remuera autant de pierre que lui."
+  }
+ ],
+ "0_1": [
+  {
+   "a": 0.12,
+   "dit": "À Méïdoume, on lui bâtit d'abord une pyramide à degrés, comme la mienne, mais plus haute."
+  },
+  {
+   "a": 6.13,
+   "dit": "Seulement, Snéfrou veut autre chose."
+  },
+  {
+   "a": 8.76,
+   "dit": "Plus de marches. Quatre faces bien lisses, qui montent d'un seul trait jusqu'au ciel."
+  },
+  {
+   "a": 14.29,
+   "dit": "Personne n'en a jamais bâti."
+  }
+ ],
+ "0_2": [
+  {
+   "a": 0.12,
+   "dit": "Il choisit Dachoure, à neuf kilomètres au sud de ma pyramide."
+  },
+  {
+   "a": 4.49,
+   "dit": "La place ne manque pas, et la pierre non plus."
+  },
+  {
+   "a": 7.46,
+   "dit": "Mais regardez le sol : du sable, des graviers, de l'argile."
+  },
+  {
+   "a": 11.74,
+   "dit": "Pas de roche solide. Retenez bien ce détail."
+  },
+  {
+   "a": 15.16,
+   "dit": "Il va tout changer."
+  }
+ ],
+ "1_0": [
+  {
+   "a": 0.12,
+   "dit": "Premier défi : la pente. Trop douce, la pyramide paraît écrasée."
+  },
+  {
+   "a": 5.11,
+   "dit": "Trop raide, elle pèse de tout son poids sur une petite base."
+  },
+  {
+   "a": 9.19,
+   "dit": "Personne ne connaît la bonne réponse, puisque personne n'a jamais essayé."
+  },
+  {
+   "a": 14.07,
+   "dit": "On commence avec près de soixante degrés."
+  },
+  {
+   "a": 17.0,
+   "dit": "C'est très audacieux."
+  }
+ ],
+ "1_1": [
+  {
+   "a": 0.12,
+   "dit": "Deuxième défi : le sol. Sur la roche, une pyramide ne bouge pas."
+  },
+  {
+   "a": 5.04,
+   "dit": "Sur du gravier, elle s'enfonce un peu."
+  },
+  {
+   "a": 7.61,
+   "dit": "Si elle s'enfonçait partout pareil, ce ne serait rien."
+  },
+  {
+   "a": 11.27,
+   "dit": "Mais un côté descend plus que l'autre."
+  },
+  {
+   "a": 13.6,
+   "dit": "Alors la pierre, qui ne sait pas plier, se fend."
+  }
+ ],
+ "1_2": [
+  {
+   "a": 0.12,
+   "dit": "Troisième défi : les chambres."
+  },
+  {
+   "a": 2.3,
+   "dit": "Comment couvrir une grande pièce, sous tant de pierre ?"
+  },
+  {
+   "a": 5.82,
+   "dit": "Chaque rang avance un peu plus que celui d'en dessous, jusqu'à ce que les murs se rejoignent."
+  },
+  {
+   "a": 11.45,
+   "dit": "C'est simple, et c'est solide."
+  },
+  {
+   "a": 13.44,
+   "dit": "À condition que rien ne bouge."
+  }
+ ],
+ "2_0": [
+  {
+   "a": 0.12,
+   "dit": "On enlève le sable, on tasse le gravier, on le met à niveau."
+  },
+  {
+   "a": 4.45,
+   "dit": "Puis on pose des pierres de fondation, bien serrées les unes contre les autres."
+  },
+  {
+   "a": 10.0,
+   "dit": "Nos hommes font tout ce qu'il faut faire."
+  },
+  {
+   "a": 12.38,
+   "dit": "Ils ne peuvent pas savoir ce que le sol fera, sous un million de mètres cubes."
+  }
+ ],
+ "2_1": [
+  {
+   "a": 0.12,
+   "dit": "Avant la première pierre, on creuse."
+  },
+  {
+   "a": 2.6,
+   "dit": "Une longue tranchée en pente, et tout au bout, une fosse de plus de vingt mètres de profondeur."
+  },
+  {
+   "a": 9.09,
+   "dit": "C'est là que l'on bâtira une chambre, à l'air libre, rang après rang."
+  },
+  {
+   "a": 13.17,
+   "dit": "Ensuite, la pyramide viendra se poser par-dessus."
+  }
+ ],
+ "2_2": [
+  {
+   "a": 0.12,
+   "dit": "Et maintenant, on monte. Cette première pyramide mesure cent cinquante-sept mètres de côté."
+  },
+  {
+   "a": 6.49,
+   "dit": "Ses pierres penchent vers le cœur, comme je le faisais à Sakkara."
+  },
+  {
+   "a": 11.06,
+   "dit": "Les carrières sont tout près, à quelques centaines de mètres."
+  },
+  {
+   "a": 15.0,
+   "dit": "Les traîneaux ne s'arrêtent jamais."
+  }
+ ],
+ "2_3": [
+  {
+   "a": 0.12,
+   "dit": "Le calcaire blanc arrive par le fleuve."
+  },
+  {
+   "a": 2.95,
+   "dit": "Pour lui, on a creusé un vrai port : un bassin long de cent quarante-cinq mètres, entouré de murs de brique."
+  },
+  {
+   "a": 10.37,
+   "dit": "Une chaussée part du bassin et grimpe vers le chantier."
+  },
+  {
+   "a": 14.23,
+   "dit": "Les bateaux accostent, se vide, et repartent aussitôt."
+  }
+ ],
+ "2_4": [
+  {
+   "a": 0.12,
+   "dit": "L'Égypte n'a presque pas de grands arbres."
+  },
+  {
+   "a": 2.65,
+   "dit": "Le bois des chantiers, le meilleur, vient de loin, du Liban, par la mer."
+  },
+  {
+   "a": 8.03,
+   "dit": "Une vieille pierre gravée raconte qu'une année, Snéfrou fit venir quarante bateaux chargés de bois."
+  },
+  {
+   "a": 14.79,
+   "dit": "Gardez ces troncs en mémoire."
+  },
+  {
+   "a": 16.9,
+   "dit": "Ils vont servir."
+  }
+ ],
+ "2_5": [
+  {
+   "a": 0.12,
+   "dit": "Un jour, les hommes entendent craquer la pierre."
+  },
+  {
+   "a": 3.35,
+   "dit": "Dans le long couloir du nord, les blocs ne sont plus en face les uns des autres."
+  },
+  {
+   "a": 8.91,
+   "dit": "Ils ont glissé de vingt-trois centimètres."
+  },
+  {
+   "a": 11.95,
+   "dit": "Le sol s'est enfoncé sous la pyramide."
+  },
+  {
+   "a": 14.58,
+   "dit": "Et elle n'est même pas à moitié faite."
+  }
+ ],
+ "2_6": [
+  {
+   "a": 0.12,
+   "dit": "Que faire ? On ne démolit pas : on serre."
+  },
+  {
+   "a": 3.36,
+   "dit": "Tout autour, nous ajoutons un corset de pierre, épais de quinze mètres."
+  },
+  {
+   "a": 8.57,
+   "dit": "La base passe à cent quatre-vingt-neuf mètres."
+  },
+  {
+   "a": 11.46,
+   "dit": "La pente, elle, s'adoucit un peu : cinquante-quatre degrés."
+  },
+  {
+   "a": 15.5,
+   "dit": "Il a fallu défaire la rampe, et la rebâtir plus loin."
+  }
+ ],
+ "2_7": [
+  {
+   "a": 0.12,
+   "dit": "Entrons un instant. Il y a une deuxième chambre, plus haut, dans la pierre même."
+  },
+  {
+   "a": 5.71,
+   "dit": "Elle a son propre couloir et sa propre porte, à l'ouest."
+  },
+  {
+   "a": 9.52,
+   "dit": "Une pyramide avec deux entrées, c'est très rare."
+  },
+  {
+   "a": 12.79,
+   "dit": "Plus tard, des hommes ont creusé ce passage tordu, pour relier les deux chambres."
+  }
+ ],
+ "2_8": [
+  {
+   "a": 0.12,
+   "dit": "Le corset tient. Alors on continue."
+  },
+  {
+   "a": 2.93,
+   "dit": "Les attelages montent la rampe, l'un derrière l'autre."
+  },
+  {
+   "a": 6.26,
+   "dit": "L'ancienne pyramide a disparu sous la nouvelle."
+  },
+  {
+   "a": 9.57,
+   "dit": "Trente mètres. Quarante mètres."
+  },
+  {
+   "a": 12.1,
+   "dit": "De loin, tout est magnifique."
+  },
+  {
+   "a": 14.2,
+   "dit": "Mais c'est à l'intérieur qu'il faut regarder."
+  }
+ ],
+ "2_9": [
+  {
+   "a": 0.12,
+   "dit": "Les chambres se fissurent à leur tour."
+  },
+  {
+   "a": 2.62,
+   "dit": "On rebouche les fentes avec du plâtre."
+  },
+  {
+   "a": 5.1,
+   "dit": "Et dans la chambre haute, on coince de gros troncs de cèdre, d'un mur à l'autre."
+  },
+  {
+   "a": 10.37,
+   "dit": "Pour retenir les murs ? Sans doute."
+  },
+  {
+   "a": 13.12,
+   "dit": "D'autres savants pensent qu'ils soutenaient autre chose."
+  },
+  {
+   "a": 16.42,
+   "dit": "On en discute encore."
+  }
+ ],
+ "2_10": [
+  {
+   "a": 0.12,
+   "dit": "À quarante-sept mètres de haut, tout s'arrête."
+  },
+  {
+   "a": 2.83,
+   "dit": "Si l'on continue tout droit, la pyramide dépassera cent trente mètres, et pèsera bien trop lourd."
+  },
+  {
+   "a": 9.64,
+   "dit": "Quelqu'un a dû oser le dire au roi."
+  },
+  {
+   "a": 11.85,
+   "dit": "Alors, on casse la pente : quarante-trois degrés."
+  },
+  {
+   "a": 15.49,
+   "dit": "Moins haute, plus légère. Sauvée, peut-être."
+  }
+ ],
+ "2_11": [
+  {
+   "a": 0.12,
+   "dit": "Au-dessus du coude, on pose les pierres autrement : bien à plat, et non plus penchées."
+  },
+  {
+   "a": 6.48,
+   "dit": "Elles poussent moins sur les murs."
+  },
+  {
+   "a": 8.7,
+   "dit": "La rampe s'arrête avant le sommet."
+  },
+  {
+   "a": 10.96,
+   "dit": "Les derniers blocs montent au levier, d'un gradin à l'autre."
+  },
+  {
+   "a": 14.82,
+   "dit": "Et la pointe se pose, à cent cinq mètres du sol."
+  }
+ ],
+ "2_12": [
+  {
+   "a": 0.12,
+   "dit": "Les tailleurs redescendent, et la rampe s'efface sous leurs pieds."
+  },
+  {
+   "a": 4.57,
+   "dit": "Regardez-la bien, maintenant qu'elle est lisse."
+  },
+  {
+   "a": 7.46,
+   "dit": "Cette silhouette cassée, il n'y en a pas deux au monde."
+  },
+  {
+   "a": 11.34,
+   "dit": "Est-ce une erreur ? Moi, j'y vois plutôt des bâtisseurs qui ont compris à temps."
+  }
+ ],
+ "2_13": [
+  {
+   "a": 0.12,
+   "dit": "Au sud, une petite pyramide accompagne la grande."
+  },
+  {
+   "a": 3.78,
+   "dit": "Elle n'était sans doute pas pour un corps, mais pour le ka du roi, sa force de vie."
+  },
+  {
+   "a": 9.41,
+   "dit": "À l'intérieur, un couloir monte sous une voûte de plus en plus serrée."
+  },
+  {
+   "a": 14.45,
+   "dit": "Souvenez-vous-en, le jour où vous verrez la Grande Galerie de Kéops."
+  }
+ ],
+ "2_14": [
+  {
+   "a": 0.12,
+   "dit": "Snéfrou est-il content ? Il faut croire que non."
+  },
+  {
+   "a": 3.51,
+   "dit": "À deux kilomètres au nord, il commence une autre pyramide."
+  },
+  {
+   "a": 7.91,
+   "dit": "Cette fois, une seule pente, douce, de la base à la pointe : quarante-trois degrés, celle qui a sauvé la nôtre."
+  },
+  {
+   "a": 16.03,
+   "dit": "On l'appellera la pyramide rouge."
+  }
+ ],
+ "2_15": [
+  {
+   "a": 0.12,
+   "dit": "Puis le roi meurt, après un très long règne."
+  },
+  {
+   "a": 2.9,
+   "dit": "Les prêtres l'embaume. Et un traîneau l'emporte."
+  },
+  {
+   "a": 6.22,
+   "dit": "Où va-t-il ? Je dois être honnête : personne n'en est sûr."
+  },
+  {
+   "a": 10.32,
+   "dit": "Beaucoup de savants pensent qu'il est passé devant cette pyramide sans s'y arrêter, pour rejoindre la rouge."
+  }
+ ],
+ "2_16": [
+  {
+   "a": 0.12,
+   "dit": "Suivon-le jusque-là. Voici, dans la pyramide rouge, une chambre au plafond très haut, en rangs serrés."
+  },
+  {
+   "a": 7.63,
+   "dit": "Lentement, avec des bandes de lin, on dépose le roi."
+  },
+  {
+   "a": 11.5,
+   "dit": "Aucun cercueil n'a été retrouvé : celui-ci, je l'imagine."
+  },
+  {
+   "a": 15.65,
+   "dit": "Un prêtre dit les dernières paroles."
+  },
+  {
+   "a": 18.08,
+   "dit": "Puis le couvercle se referme."
+  }
+ ],
+ "2_17": [
+  {
+   "a": 0.12,
+   "dit": "Et chez nous, où est le tombeau ?"
+  },
+  {
+   "a": 2.32,
+   "dit": "Ici, au cœur. Une chambre sous le sol, une autre dans la pierre, presque l'une au-dessus de l'autre."
+  },
+  {
+   "a": 9.13,
+   "dit": "Tout était prêt pour un roi."
+  },
+  {
+   "a": 10.98,
+   "dit": "Mais on n'y a trouvé ni sarcophage, ni momie."
+  },
+  {
+   "a": 14.08,
+   "dit": "Cette pyramide garde peut-être seulement son secret."
+  }
+ ],
+ "3_0": [
+  {
+   "a": 0.12,
+   "dit": "À nous, maintenant. La porte est sur la face nord, à près de douze mètres de haut."
+  },
+  {
+   "a": 5.97,
+   "dit": "Tout autour, le parement est encore là, lisse et serré, comme au premier jour."
+  },
+  {
+   "a": 11.5,
+   "dit": "Aucune autre pyramide n'en a gardé autant."
+  },
+  {
+   "a": 14.26,
+   "dit": "Un escalier de bois mène à l'entrée."
+  },
+  {
+   "a": 16.72,
+   "dit": "Attention à la tête."
+  }
+ ],
+ "3_1": [
+  {
+   "a": 0.12,
+   "dit": "Le couloir descend sur près de quatre-vingts mètres."
+  },
+  {
+   "a": 3.69,
+   "dit": "Il est à peine plus haut qu'une table."
+  },
+  {
+   "a": 6.0,
+   "dit": "On avance plié en deux, souvent à reculons."
+  },
+  {
+   "a": 9.11,
+   "dit": "L'air devient lourd. Et là, à douze mètres de l'entrée, touchez la paroi : voici le joint qui a glissé."
+  },
+  {
+   "a": 16.24,
+   "dit": "Le premier craquement, c'était ici."
+  }
+ ],
+ "3_2": [
+  {
+   "a": 0.12,
+   "dit": "Redressez-vous, enfin. Vous êtes à plus de vingt mètres sous terre."
+  },
+  {
+   "a": 5.11,
+   "dit": "Levez la lampe : les quatre murs se rapprochent, rang après rang, sur dix-sète mètres."
+  },
+  {
+   "a": 11.71,
+   "dit": "Tout en haut, il ne reste qu'une fente."
+  },
+  {
+   "a": 14.06,
+   "dit": "Personne n'a rien écrit ici."
+  },
+  {
+   "a": 16.14,
+   "dit": "Seulement la pierre, et le silence."
+  }
+ ],
+ "3_3": [
+  {
+   "a": 0.12,
+   "dit": "Une échelle, puis un trou dans le mur."
+  },
+  {
+   "a": 2.73,
+   "dit": "C'est le passage creusé d'une chambre à l'autre."
+  },
+  {
+   "a": 5.41,
+   "dit": "On y rampe, sur le ventre."
+  },
+  {
+   "a": 7.3,
+   "dit": "Ceux qui l'ont percé savaient exactement où aller : ils arrivent droit dans le couloir du haut."
+  },
+  {
+   "a": 14.07,
+   "dit": "Les jours de grand vent, on y entend parfois un long murmure."
+  }
+ ],
+ "3_4": [
+  {
+   "a": 0.12,
+   "dit": "Et les voici : les troncs de cèdre."
+  },
+  {
+   "a": 2.41,
+   "dit": "Ils sont là depuis quatre mille six cents ans, serrés entre les deux murs."
+  },
+  {
+   "a": 7.67,
+   "dit": "Approchez la main, sans toucher."
+  },
+  {
+   "a": 9.94,
+   "dit": "Ce bois a poussé au Liban, il a traversé la mer."
+  },
+  {
+   "a": 13.53,
+   "dit": "Et peut-être, il a empêché une montagne de se refermer."
+  }
+ ],
+ "3_5": [
+  {
+   "a": 0.12,
+   "dit": "Prenons le couloir de l'ouest."
+  },
+  {
+   "a": 2.16,
+   "dit": "Pour le fermer, on avait prévu deux énormes dalles, posées sur des glissières."
+  },
+  {
+   "a": 8.1,
+   "dit": "Il suffisait d'enlever une cale."
+  },
+  {
+   "a": 10.16,
+   "dit": "La première a glissé : le passage est bouché."
+  },
+  {
+   "a": 13.47,
+   "dit": "La seconde attend toujours, retenue par un morceau de bois."
+  },
+  {
+   "a": 17.59,
+   "dit": "Personne n'est jamais revenu."
+  }
+ ],
+ "4_0": [
+  {
+   "a": 0.12,
+   "dit": "En dizuit cent trente-neuf, l'Anglais Djonne Pérrine fait dégager le couloir."
+  },
+  {
+   "a": 5.39,
+   "dit": "Il fait si cho que les ouvriers étouffent."
+  },
+  {
+   "a": 8.22,
+   "dit": "Soudain, un vent frais se lève, de l'intérieur."
+  },
+  {
+   "a": 11.41,
+   "dit": "Il souffle pendant deux jours, si fort que les lampes s'éteignent presque."
+  },
+  {
+   "a": 16.24,
+   "dit": "Pérrine comprend : il existe une autre ouverture."
+  }
+ ],
+ "4_1": [
+  {
+   "a": 0.12,
+   "dit": "Il ne la trouvera pas."
+  },
+  {
+   "a": 1.8,
+   "dit": "Un siècle plus tard, l'Égyptien Abdel Salam Hussein découvre les troncs de cèdre, cachés sous un tas de pierres."
+  },
+  {
+   "a": 9.63,
+   "dit": "Puis Amède Fakri reprend les fouilles."
+  },
+  {
+   "a": 12.2,
+   "dit": "Et sur la face ouest, il trouve enfin la deuxième porte."
+  },
+  {
+   "a": 16.2,
+   "dit": "Une seule pierre, bien taillée, la cachait."
+  }
+ ],
+ "4_2": [
+  {
+   "a": 0.12,
+   "dit": "Fakri cherche aussi dans le sable, en contrebas."
+  },
+  {
+   "a": 3.63,
+   "dit": "Il y découvre un temple, et sur ses murs, une longue file de femmes."
+  },
+  {
+   "a": 8.56,
+   "dit": "Chacune porte des offrandes, et chacune est un domaine du roi."
+  },
+  {
+   "a": 12.96,
+   "dit": "Voilà qui nourrissait le chantier : l'Égypte entière, sculptée dans la pierre."
+  }
+ ],
+ "4_3": [
+  {
+   "a": 0.12,
+   "dit": "Et le port, qui aurait pu l'imaginer ?"
+  },
+  {
+   "a": 2.54,
+   "dit": "Il dormait sous le sable et les champs."
+  },
+  {
+   "a": 5.17,
+   "dit": "Des archéologues allemands et égyptiens, avec Nicole Alexaniane, l'ont repéré avec des appareils qui sondent le sol."
+  },
+  {
+   "a": 13.29,
+   "dit": "Le bassin, la chaussée, un jardin, des maisons : tout ce que vous avez vu vient de là."
+  }
+ ],
+ "4_4": [
+  {
+   "a": 0.12,
+   "dit": "En deux mille quinze, des savants posent quarante plaques dans la chambre basse."
+  },
+  {
+   "a": 5.4,
+   "dit": "Pendant quarante jours, des particules venues du ciel traversent la pierre et y laissent leur trace."
+  },
+  {
+   "a": 12.38,
+   "dit": "La chambre haute apparaît, comme sur une photographie."
+  },
+  {
+   "a": 16.03,
+   "dit": "Pas d'autre grande salle, dans ce qu'ils ont vu."
+  },
+  {
+   "a": 18.63,
+   "dit": "Mais tout n'a pas été regardé."
+  }
+ ],
+ "5_0": [
+  {
+   "a": 0.12,
+   "dit": "La voici, le jour où nous l'avons finie."
+  },
+  {
+   "a": 2.8,
+   "dit": "Et la voici aujourd'hui. Les angles sont abîmés, le pied aussi : on y a pris des pierres."
+  },
+  {
+   "a": 9.42,
+   "dit": "Mais regardez les faces. Presque partout, elles portent encore leur robe."
+  },
+  {
+   "a": 14.74,
+   "dit": "Des grandes pyramides, c'est la mieux habillée."
+  }
+ ],
+ "5_1": [
+  {
+   "a": 0.12,
+   "dit": "Elle est restée fermée aux visiteurs pendant plus de cinquante ans."
+  },
+  {
+   "a": 4.8,
+   "dit": "Depuis deux mille dix-neuf, on peut de nouveau y descendre."
+  },
+  {
+   "a": 9.15,
+   "dit": "Il y a peu de monde. Dachour est plus calme que Guizé."
+  },
+  {
+   "a": 13.3,
+   "dit": "Vous serez peut-être seul, face à elle, comme nous l'étions au premier matin."
+  }
+ ],
+ "5_2": [
+  {
+   "a": 0.12,
+   "dit": "Sans ces fissures, il n'y aurait pas eu la pyramide rouge."
+  },
+  {
+   "a": 4.25,
+   "dit": "Sans la rouge, il n'y aurait pas eu Kéops."
+  },
+  {
+   "a": 7.14,
+   "dit": "Les mêmes équipes, les mêmes familles, d'un chantier à l'autre."
+  },
+  {
+   "a": 10.91,
+   "dit": "On retient les réussites. Moi, je voulais vous montrer l'erreur qui les a rendues possibles."
+  }
+ ]
+}

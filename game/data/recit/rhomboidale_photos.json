@@ -1,0 +1,20 @@
+[
+ {
+  "id": "lepsius",
+  "image": "res://assets/recit/rhomboidale/photos/lepsius.webp",
+  "legende": "Le plan de Dahchour dressé par l'expédition de Lepsius",
+  "annee": "1849",
+  "source": "Carl Richard Lepsius",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Pyramiden_und_Todtenfeld_von_Dahschur_(Dahshûr)_(NYPL_b14291191-37538).jpg"
+ },
+ {
+  "id": "lanzone",
+  "image": "res://assets/recit/rhomboidale/photos/lanzone.webp",
+  "legende": "La pyramide rhomboïdale",
+  "annee": "1870",
+  "source": "Rodolfo Vittorio Lanzone, Archives photographiques du Museo Egizio, Turin",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Miscellanea,_Dahshur,_The_Bent_Pyramid,_1870,_photo_1_of_1_-_Archivio_fotografico_Museo_Egizio,_Turin_Album1_009.jpg"
+ }
+]
