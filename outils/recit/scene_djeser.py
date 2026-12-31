@@ -56,6 +56,13 @@ SCENE = {
  (5, 2): dict(plans=[p(0, "monument", 0.5), p(1, "monument:0,-2", 0.3)], tableau="suite", epoque=1, pause=6),
 }
 
+# Le monument achevé, après la visite : trois vues, et les noms posés sur les deux dernières.
+ACHEVE = {"vues": [
+  {"nom": "Le monument", "bulle": "La pyramide et son enceinte, le jour où elles sont finies", "lieu": "monument:0,-2", "zoom": 0.46},
+  {"nom": "Où est le tombeau ?", "bulle": "La pyramide et, dessous, le caveau du roi", "lieu": "coupe", "zoom": 0.40},
+  {"nom": "Descendre au tombeau", "bulle": "Le caveau, les chambres bleues et les galeries de près", "lieu": "salle:puits:1,1", "zoom": 2.4}],
+ "reperes": [{"lieu": "salle:puits", "texte": "Le caveau du roi, 28 m sous la pyramide", "vers": [-330, 30]}, {"lieu": "salle:chambre_bleue", "texte": "La chambre bleue", "vers": [190, 40]}, {"lieu": "salle:descenderie", "texte": "Le couloir du nord", "vers": [130, -70]}]}
+
 def t(id, nom, famille, etape, texte, voir, **k): return {"id": id, "nom": nom, "famille": famille, "etape": etape, "texte": texte, "voir": voir, "image": f"res://assets/recit/djeser/carnet/{id}.webp", **k}
 
 TROUVAILLES = [

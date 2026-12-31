@@ -3,15 +3,17 @@
 1. `texte_djeser.py` : le texte dit par Imhotep, chapitre par chapitre, et la voix de chaque étape (Supertonic 3, voix M5, sur l'ordinateur, gratuit).
    `voix_djeser.json` : pour chaque phrase, l'orthographe donnée à la voix (« Djézère », « À l'èste »...) et l'instant où elle commence. Chaque phrase est dite à part, en plusieurs prises, et on garde celle qu'une reconnaissance vocale comprend exactement.
 2. `scene_djeser.py` : la mise en scène de chaque étape (caméra, avancement du chantier, croquis, tableau, trouvailles du carnet).
-3. `assembler.py` : réunit les deux dans `game/data/recit/djeser.json`, avec les temps des sous-titres.
+3. `assembler.py MONUMENT [DOSSIER_DES_VOIX]` : réunit les deux dans `game/data/recit/<monument>.json`, avec les temps des sous-titres.
 4. `images.py` : vignettes du carnet et croquis. `images_p.py CHEMIN/imhotep-images` : planches P219 à P221 de Guillaume (colonnade, serdab, visages d'Imhotep).
 5. `tableaux3d.py` et `enceinte3d.py` : tableaux et enceinte calculés avec Blender (`pip install bpy`), textures de Poly Haven (CC0).
    `ranger3d.py TABLEAUX ENCEINTE` met ces rendus à la taille du jeu.
 6. `funerailles3d.py` : le traîneau funéraire du roi (Blender) ; la mise au tombeau elle-même est la scène « caveau » de `tableaux3d.py`.
-7. `photos.py DOSSIER` : photos d'archives libres de droits, recadrées et jamais retouchées, avec auteur et licence dans `game/data/recit/djeser_photos.json`.
+7. `photos.py DOSSIER [MONUMENT]` : photos d'archives libres de droits, recadrées et jamais retouchées, avec auteur et licence dans `game/data/recit/djeser_photos.json`.
    Le récit saute celles qui manquent. Wikimedia refuse vite les téléchargements en série : les demander une à une et ne pas insister.
 
-Dans `scene_djeser.py` : `cortege` (trajet du convoi), `reperes` (noms posés sur la scène), `coupe` (changement de plan sous un voile sombre), `photo:<id>` à la place d'un croquis ou d'un tableau.
+8. Khéops : `texte_kheops.py`, `scene_kheops.py`, `voix_kheops.json`, `tableaux_kheops.py` (rendus Blender) et `images_kheops.py DECOUPES RENDUS` (carnet, papyrus, rangement des rendus).
+
+Dans `scene_djeser.py` et `scene_kheops.py` : `cortege` (trajet du convoi), `reperes` (noms posés sur la scène), `coupe` (changement de plan sous un voile sombre), `photo:<id>` à la place d'un croquis ou d'un tableau.
 
 Contrôle : `-- --recit djeser --planche DOSSIER --etapes 2.3@0.5,3.4@0.2` écrit une image par étape et par instant.
 Essai complet, sans écran, en une minute environ : `godot --headless --fixed-fps 12 --path game -- --recit djeser --visite-essai`
@@ -26,3 +28,15 @@ Essai complet, sans écran, en une minute environ : `godot --headless --fixed-fp
 - Carnet : `StoryNotebook.cs`. Frise du temps : `CampaignMap.cs` et `CampaignMapHud.cs`. Progression du visiteur : `StorySession.cs`.
 - Ouvrir une étape précise : `-- --recit djeser --etape 2.7`. Les chapitres et les étapes se comptent à partir de 0.
 - Voix, sons et licences : `outils/sons/SOURCES.md`.
+
+## Raconter une autre pyramide lisse
+
+Tout ce qui suit marche déjà pour Khéops et se règle dans `scene_<monument>.py` :
+
+- `pierres` va de tranche en tranche, une par phase « assises » de la fiche du monument ; la rampe droite, puis la rampe tournante, suivent seules.
+- `vue="interieur"` montre la coupe nord-sud ; `salle:<id>:dy,dz` vise une salle, en mètres vers le sud et vers le haut. `coupe` cadre la pyramide ouverte.
+- `fermeture` : 0 ouvert, 1 scellé (herses, bouchons, sortie des hommes), 2 pillé, pour les chapitres d'après.
+- `ACHEVE` : les trois vues du monument achevé et les noms posés sur la coupe.
+- La butte de roche gardée au centre reste sous le sable jusqu'à l'étape où `terrain` avance.
+
+Reste à écrire pour chaque monument : ses croquis (`StoryPaper.<Monument>.cs`), ses tableaux (`StoryTableau.cs`), son nom dans `HomeScreen.cs` et des tests comme `StoryKheopsTests.cs`.

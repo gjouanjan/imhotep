@@ -1988,5 +1988,53 @@
     0.42
    ]
   }
- ]
+ ],
+ "acheve": {
+  "vues": [
+   {
+    "nom": "Le monument",
+    "bulle": "La pyramide et son enceinte, le jour où elles sont finies",
+    "lieu": "monument:0,-2",
+    "zoom": 0.46
+   },
+   {
+    "nom": "Où est le tombeau ?",
+    "bulle": "La pyramide et, dessous, le caveau du roi",
+    "lieu": "coupe",
+    "zoom": 0.4
+   },
+   {
+    "nom": "Descendre au tombeau",
+    "bulle": "Le caveau, les chambres bleues et les galeries de près",
+    "lieu": "salle:puits:1,1",
+    "zoom": 2.4
+   }
+  ],
+  "reperes": [
+   {
+    "lieu": "salle:puits",
+    "texte": "Le caveau du roi, 28 m sous la pyramide",
+    "vers": [
+     -330,
+     30
+    ]
+   },
+   {
+    "lieu": "salle:chambre_bleue",
+    "texte": "La chambre bleue",
+    "vers": [
+     190,
+     40
+    ]
+   },
+   {
+    "lieu": "salle:descenderie",
+    "texte": "Le couloir du nord",
+    "vers": [
+     130,
+     -70
+    ]
+   }
+  ]
+ }
 }

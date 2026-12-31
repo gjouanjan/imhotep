@@ -104,6 +104,14 @@ public partial class BlockRenderer : Node
         set { if (_cutColumn != value) { _cutColumn = value; _rampVersion = -1; _blocks.MarkAllDirty(); } }
     }
 
+    private float _bedrock = 1;
+    /// <summary>La butte de roche, de 0 (encore sous le sable) à 1 (dégagée).</summary>
+    public float Bedrock
+    {
+        get => _bedrock;
+        set { value = MathF.Round(value * 24) / 24; if (_bedrock != value) { _bedrock = value; _rampVersion = -1; } }
+    }
+
     private bool IsSolid(int bx, int by, int layer)
     {
         if (bx >= _cutColumn) return false;
@@ -166,18 +174,19 @@ public partial class BlockRenderer : Node
         if (_smooth) RebuildBedrockAndWrap();
     }
 
-    private void AddPiece(int bx, int by, int layer, int cell, int light = 0)
+    private void AddPiece(int bx, int by, int layer, int cell, int light = 0, float alpha = 1)
     {
+        if (alpha <= 0) return;
         int key = BlockStore.SliceKey(bx, by, layer);
         if (!_ramp.TryGetValue(key, out var list)) _ramp[key] = list = new();
-        list.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), Colors.White, cell, light));
+        list.Add(new(Iso.BlockSpriteTopLeft(bx, by, layer), new Color(1, 1, 1, alpha), cell, light));
     }
 
     private void RebuildBedrockAndWrap()
     {
         for (int by = _plan.OriginBY; by < _plan.OriginBY + _plan.Definition.Base.Depth; by++)
             for (int bx = _plan.OriginBX; bx < _plan.OriginBX + _plan.Definition.Base.Width && bx < _cutColumn; bx++)
-                for (int layer = 0; layer < _plan.BedrockAt(bx, by); layer++) AddPiece(bx, by, layer, BlockArt.Rock(bx, by, layer));
+                for (int layer = 0; layer < _plan.BedrockAt(bx, by); layer++) AddPiece(bx, by, layer, BlockArt.Rock(bx, by, layer), 0, _bedrock);
         if (_plan.Wrap is not { } wrap) return;
         for (int c = 0; c < wrap.Columns.Count; c++)
         {

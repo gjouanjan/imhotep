@@ -61,9 +61,7 @@ public partial class StoryPlayer
             return b;
         }
         void Look(SiteView view, string text, string tip) { var b = Add(text, tip, () => SetLook(view)); b.ToggleMode = true; _looks[view] = b; }
-        Look(SiteView.Outside, "Le monument", "La pyramide et son enceinte, le jour où elles sont finies");
-        Look(SiteView.Cutaway, "Où est le tombeau ?", "La pyramide et, dessous, le caveau du roi");
-        Look(SiteView.Inside, "Descendre au tombeau", "Le caveau, les chambres bleues et les galeries de près");
+        foreach (var view in new[] { SiteView.Outside, SiteView.Cutaway, SiteView.Inside }) Look(view, _book.End.Looks[(int)view].Name, _book.End.Looks[(int)view].Tip);
         _today = Add("Avant / aujourd'hui", "Tirer le rideau entre la pyramide neuve et celle d'aujourd'hui", ToggleToday);
         _today.ToggleMode = true;
         WoodStyle.Caption(box, "Découvrir", 22);
@@ -101,6 +99,9 @@ public partial class StoryPlayer
         if (StorySession.Trial) GetTree().CreateTimer(1.5).Timeout += Leave;
     }
 
+    /// <summary>La visite est finie : le monument achevé est devant nous.</summary>
+    internal bool Arrived => _hub != null;
+
     /// <summary>Quitte le monument achevé et relance le récit à cette étape.</summary>
     private void Restart(int step)
     {
@@ -124,8 +125,7 @@ public partial class StoryPlayer
         if (view != SiteView.Outside) SetToday(false);
         _look = view;
         foreach (var (v, b) in _looks) b.SetPressedNoSignal(v == view);
-        var (place, zoom) = view switch { SiteView.Cutaway => ("coupe", 0.40f), SiteView.Inside => ("salle:puits:1,1", 2.4f), _ => ("monument:0,-2", 0.46f) };
-        zoom = _main.Camera.Fitted(zoom);
+        var (place, zoom) = (_book.End.Looks[(int)view].Place, _main.Camera.Fitted(_book.End.Looks[(int)view].Zoom));
         _main.Cutaway?.Go(view, instant);
         (_tripFrom, _tripZoomFrom, _tripPlace, _tripZoomTo, _trip) = (_main.Camera.Position, _main.Camera.Zoom.X, place, zoom, instant ? 1 : 0);
         if (instant) Place(TripTo, _tripZoomTo);
@@ -188,20 +188,13 @@ public partial class StoryPlayer
 
     // ------------------------------------------------------------------ noms posés sur la scène
 
-    private static readonly StoryBook.Mark[] HubMarks =
-    {
-        new() { Place = "salle:puits", Text = "Le caveau du roi, 28 m sous la pyramide", Toward = new float[] { -330, 30 } },
-        new() { Place = "salle:chambre_bleue", Text = "La chambre bleue", Toward = new float[] { 190, 40 } },
-        new() { Place = "salle:descenderie", Text = "Le couloir du nord", Toward = new float[] { 130, -70 } },
-    };
-
     private void DrawMarks()
     {
         bool hub = _hub != null;
         if (hub ? _look == SiteView.Outside || _trip < 1 || _sheet != null : _tableau.Visible || _main.Cutaway == null) return;
         var seen = _main.GetViewport().CanvasTransform;
         float unit = HudFrame.Factor(_marks.Size);
-        foreach (var m in hub ? HubMarks : Step.Marks.AsEnumerable())
+        foreach (var m in hub ? _book.End.Marks : Step.Marks.AsEnumerable())
         {
             float a = hub ? 1 : Mathf.Clamp((Part - m.From) * Step.Seconds / 0.8f, 0, 1) * Mathf.Clamp((m.To - Part) * Step.Seconds / 0.8f + (m.To >= 1 ? 1 : 0), 0, 1);
             if (a <= 0) continue;

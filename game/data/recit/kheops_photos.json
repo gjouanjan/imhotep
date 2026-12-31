@@ -1,0 +1,38 @@
+[
+ {
+  "id": "entree",
+  "image": "res://assets/recit/kheops/photos/entree.webp",
+  "legende": "L'entrée d'origine, sous ses chevrons de pierre",
+  "annee": "1867",
+  "source": "Maison Bonfils, Bibliothèque du Congrès",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Entrée_de_la_grande_pyramide_de_Chéops_-_Bonfils._LCCN2004666759.jpg"
+ },
+ {
+  "id": "ascension",
+  "image": "res://assets/recit/kheops/photos/ascension.webp",
+  "legende": "Des touristes escaladent la Grande Pyramide",
+  "annee": "1867",
+  "source": "Maison Bonfils, Bibliothèque du Congrès",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Ascension_de_la_grande_pyramide_par_un_touriste_-_Bonfils._LCCN2004666847.jpg"
+ },
+ {
+  "id": "gizeh1867",
+  "image": "res://assets/recit/kheops/photos/gizeh1867.webp",
+  "legende": "Le Sphinx encore dans le sable, et les pyramides de Khéphren et de Khéops",
+  "annee": "1867",
+  "source": "Maison Bonfils, Bibliothèque du Congrès",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Pyramides_de_Chéops_et_de_Cheffren,_le_sphynx,_et_la_temple_de_Cheffren_-_Bonfils._LCCN2004666849.jpg"
+ },
+ {
+  "id": "petrie1880",
+  "image": "res://assets/recit/kheops/photos/petrie1880.webp",
+  "legende": "Flinders Petrie devant le tombeau où il s'est installé, à Gizeh",
+  "annee": "1880",
+  "source": "Flinders Petrie",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Petrie_in_Giza_in_1880.jpg"
+ }
+]
