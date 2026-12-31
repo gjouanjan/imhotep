@@ -11,6 +11,8 @@ Temple de millions d'années de Ramsès II, sur la rive ouest de Thèbes (`game/
 | Attesté | Grande salle de 39,6 × 29,65 m, quarante-huit colonnes, celles du milieu d'environ 10 m ; deux petites salles à huit colonnes derrière elle | id. |
 | Attesté | Colosse assis de granit d'Assouan, d'un seul bloc, nommé « Soleil des princes » ; statue de la reine mère Touy dans la même cour | id. |
 | Discuté | Hauteur du colosse, de 16 à 19 m ; environ mille tonnes | id., [Wikipedia](https://en.wikipedia.org/wiki/Ramesseum) |
+| Attesté | Petit temple à sanctuaire double, accolé au nord du grand et doté de sa propre entrée, attribué à Touy et à Néfertari | G. Lecuyot ; [C. Leblanc, Bulletin du Cercle Victor Loret 7, 1993](https://www.mom.fr/bulletin_loret/loret/loret_0990-5952_1993_bul_7/PDF/loret_0990-5952_1993_bul_7_p63-76.pdf) |
+| Attesté | Presque tout ce petit temple a été démonté sous Achoris (XXIXe dynastie) et remployé à Médinet Habou | id. |
 | Attesté | Magasins de brique crue à voûtes inclinées contre un mur du fond, sans grand coffrage | A. J. Spencer, « Brick Architecture in Ancient Egypt », 1979 |
 | Attesté | Début avant la fin de l'an 2, décor dès l'an 5 ; achevé vers l'an 21 ou 22 (discuté) | C. Leblanc, mission française de Thèbes-Ouest |
 | Attesté | Puits du Moyen Empire sous les magasins, avec une caisse de papyrus, un serpent de bronze et des baguettes d'ivoire | J. E. Quibell, « The Ramesseum », 1898 |
@@ -24,7 +26,8 @@ Temple de millions d'années de Ramsès II, sur la rive ouest de Thèbes (`game/
 - **Une charge sur trois** part vers la grande salle : l'arrière du temple monte en même temps que le pylône. Il n'est pas joué pierre par pierre.
 - **Quarante-quatre magasins** au nord et au sud. Les vrais étaient plus nombreux et entouraient aussi l'arrière. Leur nombre, leur longueur et leur ordre sont simplifiés. Chacun agrandit la réserve de grain du chantier.
 - **Touy** est placée de l'autre côté de l'allée, pour que les deux statues se voient.
-- **Hauteur du second pylône, palais, salles du fond, enceinte** : simplifiés ou supposés. Le petit temple de Touy et de Néfertari, au nord de la grande salle, n'est pas dessiné.
+- **Hauteur du second pylône, palais, salles du fond, enceinte** : simplifiés ou supposés.
+- **Le petit temple de Touy et de Néfertari** (décor, aucune décision) est accolé au nord de la grande salle, avec sa propre entrée et deux sanctuaires côte à côte : cela est attesté. Il n'en reste que les fondations, et nous n'avons pas pu lire le relevé publié (C. Desroches Noblecourt, « Le mammisi de Ramsès au Ramesseum », Memnonia I, 1991). **Sont donc supposés** : ses mesures (33 × 11 m, 5,40 m de haut), la cour, le portique à quatre colonnes à visage d'Hathor (sur le modèle du petit temple d'Abou Simbel, dédié à Néfertari), les scènes des murs et la place des deux statues. Leur taille, 2,27 m, est celle de la statue de Touy conservée. Il monte à la fin du chantier, quand la rue du nord est libre.
 - **Cent soixante haleurs** à l'image ; il en fallait des milliers. Un homme ou une pierre en vaut plusieurs.
 - **La campagne** ouvre le temple après la grande salle de Karnak. Médinet Habou en dépend.
 
@@ -56,7 +59,7 @@ Graine 42 ; un risque peut tourner autrement dans une autre partie. Attendu en l
 
 ## Les images
 
-`python3 outils/ramesseum/generer.py` (numpy, numba, scipy, Pillow) : les deux pylônes viennent des volumes et des décors de Louxor (`outils/louxor`), le colosse, Touy et le pilier osiriaque de la bible graphique, dans le dépôt privé (variable `IMHOTEP_IMAGES`). Le reste est dessiné par le code.
+`python3 outils/ramesseum/generer.py` (numpy, numba, scipy, Pillow) : les deux pylônes viennent des volumes et des décors de Louxor (`outils/louxor`), le colosse, Touy, le pilier osiriaque, la colonne à visage d'Hathor et les deux reines debout de la bible graphique, dans le dépôt privé (variable `IMHOTEP_IMAGES`). Le reste est dessiné par le code.
 
 Le code : `GateShape.cs` (plan), `TombSimulation.Domain.cs` (magasins, colosse), `GateView.Domain.cs` (temple), `RamesseumDecor.cs` (canal, quai, villages, montagne), `Finale.cs`, tests dans `RamesseumTests.cs`.
 

@@ -71,9 +71,47 @@ def osiride():
     L.ecrit("osiride", c, a, a, -68 * k, -302 * k, pas)
 
 
+def simple(source, hauteur, nom, pied, pas, pierre=False):
+    """Un dessin peint de la bible, réduit tel quel. « pied » : le milieu de sa base, en parts de l'image."""
+    im = L.Image.open(os.path.join(B.SOURCE, "decoupes", "bible", source + ".png")).convert("RGBA")
+    k = hauteur * 78.4 / im.height / pas
+    im = im.resize((round(im.width * k), round(im.height * k)), L.Image.LANCZOS)
+    c = np.asarray(im, np.float32) / 255
+    c, a = c[..., :3], c[..., 3]
+    if pierre: c = c * H('f6e2b8') / .98
+    L.ecrit(nom, c, a, a, -pied[0] * im.width * pas, -pied[1] * im.height * pas, pas)
+
+
+def reines():
+    """Le petit temple de Touy et de Néfertari : colonne à visage d'Hathor (4,40 m), les deux reines debout (2,27 m, taille de la statue de Touy)."""
+    pas = 2.0 if ESSAI else 1.0
+    simple("colonnes/colonne_hathor_peinte", 4.4, "hathor", (.5, .955), pas)
+    simple("dieux/reine_deux_plumes", 2.27, "reine_nefertari", (.5, .91), pas / 2, True)
+    simple("dieux/reine_blanche", 2.27, "reine_touy", (.5, .91), pas / 2, True)
+
+
+def mur_reines():
+    """Ses murs, à plat : le roi devant la déesse Mout, dont Touy porte aussi le nom. Trente-trois mètres sur trois mètres quarante."""
+    D, ppm = L.D, 20 if ESSAI else 48
+    D.pour("ramses_ii")
+    pl = D.Planche(33, 3.4, ppm, fin=2)
+    pl.rect(0, 0, 33, .42, "6b4a34", None); pl.rect(0, .42, 33, .48, D.OR); pl.rect(0, .5, 33, .56, D.ROUGE)
+    for k in range(9):
+        D.scene(pl, k * 33 / 9, .58, 33 / 9, 2.2, k, "mout", False)
+        if k: pl.trait([(k * 33 / 9, .58), (k * 33 / 9, 2.78)], .04, D.NOIR)
+    pl.rect(0, 2.8, 33, 2.84, D.ROUGE); pl.rect(0, 2.86, 33, 2.9, D.BLEU)
+    D.frise(pl, 2.94, .42)
+    c, mk = pl.rend()
+    v, u = np.mgrid[0:mk.shape[0], 0:mk.shape[1]].astype(np.float32) / ppm
+    lisse = K.pierre(u, u * 0, v, 1.1) * .35 + H('ecd4a6') * .65
+    o = K.relief(mk, True, 1.1, .8)[..., None]
+    for nom, q in (("reines_taille", lisse * o), ("reines_peint", (c * .84 + lisse * .16) * (.35 + .65 * o))):
+        L.ecrit(nom, q, np.ones(mk.shape, np.float32), None, 0, 0, 78.4 / ppm)
+
+
 if __name__ == "__main__":
     choix = [n for n in sys.argv[1:] if n != "essai"]
-    for nom, f in (("pylone", premier), ("second", second), ("geant", geant), ("touy", touy), ("osiride", osiride)):
+    for nom, f in (("pylone", premier), ("second", second), ("geant", geant), ("touy", touy), ("osiride", osiride), ("reines", reines), ("mur_reines", mur_reines)):
         if not choix or nom in choix: f()
     chemin = os.path.join(SORTIE, "plan.json")
     if os.path.exists(chemin): L.plan = {**json.load(open(chemin)), **L.plan}

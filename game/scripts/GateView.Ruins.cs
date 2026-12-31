@@ -43,6 +43,7 @@ public partial class GateView
         AddChild(_innerFace);
         Old(Colossus);
         Old(on => Stump(on, G.WallOut - 2.5f, HallFrom, 2.5f, -HallFrom - Simulation.Excavation.GateShape.Deep, 1.5f, 8));
+        Old(QueensGround);
         for (int k = stores / 2 - 1; k >= 0; k--) { int m = k; Old(on => Vault(on, m, Left(m)), -15); }
         Old(on => Ridge(on, false), -15);
     }
@@ -62,6 +63,19 @@ public partial class GateView
             float next = k is 0 or 2 ? Inner[k + 1] : 0;
             for (float z = next; z < h; z++) Quad(on, P(x1, y1, z + 1), P(x1, y0, z + 1), P(x1, y0, z), P(x1, y1, z), HallView.Stone.Darkened(0.30f + 0.05f * ((int)z % 3)), null);
         }
+    }
+
+    /// <summary>Le petit temple de Touy et de Néfertari, démonté sous Achoris pour bâtir à Médinet Habou : le plan se lit encore au sol, et c'est tout.</summary>
+    private static void QueensGround(Part on)
+    {
+        const float x0 = QueensX, x1 = QueensX + QueensWide, mid = x0 + QueensWide / 2;
+        Paving(on, x0, HallTo, x1, QueensFront, false);
+        Stump(on, x0, HallTo, QueensWide, 1, 0.5f, 51);
+        Stump(on, mid - 0.5f, HallTo + 1, 1, 14, 0.4f, 52);
+        Stump(on, x0, QueensDoors - 1, QueensWide, 1, 0.4f, 53);
+        foreach (float x in new[] { x0 + 1.2f, x0 + 4.4f, x1 - 4.4f, x1 - 1.9f }) Stoned(on, x - 0.6f, QueensDoors + 3.2f, 1.2f, 1.2f, 0, 0.3f, null, false);
+        Stump(on, x1 - 1, HallTo, 1, QueensFront - HallTo, 0.5f, 54);
+        Stump(on, x0, QueensFront - 1, 4, 1, 0.4f, 55); Stump(on, x0 + 7, QueensFront - 1, 4, 1, 0.4f, 56);
     }
 
     /// <summary>Un mur arasé, avec quelques blocs encore en place.</summary>
