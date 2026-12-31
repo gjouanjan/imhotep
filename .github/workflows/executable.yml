@@ -89,7 +89,7 @@ jobs:
           essai visite -- --accueil-visite
           grep -q "Visite ouverte : djeser" visite.log
           # Les visites entières, en accéléré : les étapes s'enchaînent et le carnet se remplit.
-          for recit in djeser rhomboidale pyramide_rouge kheops; do
+          for recit in djeser rhomboidale pyramide_rouge kheops khephren; do
             timeout 500 ./Imhotep.exe --headless --fixed-fps 12 --quit-after 13500 --log-file "$PWD/recit_$recit.log" -- --recit $recit --visite-essai
             cat recit_$recit.log
             ! grep -qE "ERROR|Exception" recit_$recit.log || exit 1

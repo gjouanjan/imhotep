@@ -14,6 +14,7 @@
 8. Khéops : `texte_kheops.py`, `scene_kheops.py`, `voix_kheops.json`, `tableaux_kheops.py` (rendus Blender) et `images_kheops.py DECOUPES RENDUS` (carnet, papyrus, rangement des rendus).
 9. Pyramide rhomboïdale : les mêmes fichiers, avec `rhomboidale` dans leur nom. Tranches de `pierres` : 1 pyramide aiguë, 2 enveloppe, 3 pente raide, 4 pointe.
 10. Pyramide rouge : les mêmes fichiers, avec `pyramide_rouge` dans leur nom. Tranches de `pierres` : 1 grandes assises, 2 les trois salles, 3 cœur jusqu'à 70 m, 4 pointe. `enceinte` y élève le temple de l'est ; `fermeture` 1 montre le cercueil, 2 le sol arraché et l'escalier des visiteurs (`cercueil`, `escalier` et `en_long` dans la fiche du monument).
+11. Khéphren : les mêmes fichiers, avec `khephren` dans leur nom. Tranches de `pierres` : 1 l'assise de granit et le toit de la chambre, 2 le cœur jusqu'à 76 m, 3 la pointe. `fermeture` 1 ferme le sarcophage et fait tomber la herse, 2 la relève à moitié et casse le couvercle (`sarcophage` et `herse` dans la fiche du monument). Images de contrôle : lancer Godot avec `--fixed-fps 30`, sinon les croquis n'ont pas le temps de s'ouvrir.
    De 2 à 2,05, le passage entre les deux chambres se perce ; de 2,85 à 3, les fissures s'ouvrent et les troncs de cèdre se calent (`ProfileView.cs`).
 
 Dans `scene_djeser.py` et `scene_kheops.py` : `cortege` (trajet du convoi), `reperes` (noms posés sur la scène), `coupe` (changement de plan sous un voile sombre), `photo:<id>` à la place d'un croquis ou d'un tableau.

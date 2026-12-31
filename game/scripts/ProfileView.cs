@@ -238,6 +238,7 @@ public partial class ProfileView : SectionView
             if (built.Count == 0 && _def.Rooms.Any(r => r.Kind == "encorbellement")) built = _def.Rooms.Where(r => r.Kind == "encorbellement").ToList();
             if (built.Any(r => r.Kind == "encorbellement")) built = built.Where(r => r.Kind == "encorbellement").ToList();
             if (built.Count == 0) built = _def.Rooms.Where(r => r.Low > 20 && r.Kind is not ("conduit" or "puits")).ToList();
+            if (built.Count == 0) built = _def.Rooms; // rien n'est encore creusé, et tout est sous la pyramide
             // Le cadrage vise la vue de face, où la caméra arrive.
             float before = _facing;
             Face(1);
@@ -602,6 +603,19 @@ public partial class ProfileView : SectionView
                     on.DrawPolygon(beam.Select(P).ToArray(), new[] { new Color("dcaa98") }, beam.Select(m => new Vector2(m.X / 5.2f + k * 0.37f, -m.Y / 7.8f)).ToArray(), _granite);
                     Line(on, new Vector2(r.Y0, z - 1.65f), new Vector2(r.Y1, z - 1.65f), new Color("4a2d26", 0.8f), 0.35f);
                 }
+                break;
+            case "chambre_chevrons" when r.SunkCoffin && Main.Sim.Told:
+                // Le sarcophage est encastré dans le sol, dans le sens nord-sud ; le couvercle s'y pose aux funérailles, et finit de travers, cassé.
+                float lid = r.Z0 + 0.45f, left = (r.Y0 + r.Y1) / 2 - 1.3f;
+                SlabBox(on, left, r.Z0 - 0.6f, left + 2.6f, lid, new Color("7a4c40"));
+                if (Sealed is > 0 and < 2) SlabBox(on, left - 0.06f, lid, left + 2.66f, lid + 0.24f, new Color("a56f60"));
+                else if (Sealed >= 2) SlabBox(on, left + 1.7f, lid, left + 3.1f, lid + 0.24f, new Color("a56f60"));
+                break;
+            case "couloir" when r.Portcullis > 0 && Main.Sim.Told:
+                // La herse attend dans le plafond, retenue par ses cales ; Belzoni l'a relevée à moitié.
+                float at = r.Y0 + r.Portcullis, fall = Sealed >= 2 ? 0.45f : Ease(Mathf.Clamp((Sealed - 0.1f) / 0.75f, 0, 1)), under = r.Z0 + (r.Height - 0.1f) * (1 - fall);
+                Line(on, new Vector2(at - 0.1f, r.Z0), new Vector2(at - 0.1f, r.Z0 + r.Height * 2), new Color("3a201a", 0.8f), 0.25f); Line(on, new Vector2(at + 0.8f, r.Z0), new Vector2(at + 0.8f, r.Z0 + r.Height * 2), new Color("3a201a", 0.8f), 0.25f);
+                SlabBox(on, at, under, at + 0.7f, under + r.Height + 0.1f, new Color("c07a68"));
                 break;
             case "granit" when r.Y1 - r.Y0 > 4.5f:
                 // Sarcophage, contre le mur ouest. Dans un récit, on le pose avant les murs ; son couvercle n'y est qu'entre les funérailles et le pillage.

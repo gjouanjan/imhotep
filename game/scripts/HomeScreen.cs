@@ -82,8 +82,8 @@ public partial class HomeScreen : Control
     }
 
     /// <summary>Les monuments racontés, dans l'ordre du temps.</summary>
-    private static readonly string[] Told = new[] { "djeser", "rhomboidale", "pyramide_rouge", "kheops" }.Where(StorySession.Exists).ToArray();
-    private static string Name(string id) => id switch { "kheops" => "Khéops", "rhomboidale" => "La rhomboïdale", "pyramide_rouge" => "La pyramide rouge", _ => "Djéser" };
+    private static readonly string[] Told = new[] { "djeser", "rhomboidale", "pyramide_rouge", "kheops", "khephren" }.Where(StorySession.Exists).ToArray();
+    private static string Name(string id) => id switch { "kheops" => "Khéops", "khephren" => "Khéphren", "rhomboidale" => "La rhomboïdale", "pyramide_rouge" => "La pyramide rouge", _ => "Djéser" };
     private static bool Begun(string id) => StorySession.Of(id) is var r && !r.Finished && r.Step > 0 && r.Step < StorySession.Book(id).Steps.Count;
     private static string Pages(int found, int all) => $"{found} page{(found > 1 ? "s" : "")} sur {all}";
 

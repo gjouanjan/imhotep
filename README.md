@@ -69,6 +69,20 @@ Quinze images libres de droits l'accompagnent, avec leurs auteurs : l'escalier e
 | ![Le sol arraché de la chambre du roi](docs/captures/decouverte_pyramide_rouge_chambre.jpg) La chambre du roi, telle que les pilleurs l'ont laissée. | ![Le rideau entre autrefois et aujourd'hui](docs/captures/decouverte_pyramide_rouge_rideau.jpg) Blanche autrefois, rouge aujourd'hui. |
 | ![La montée vers l'entrée](docs/captures/decouverte_pyramide_rouge_escalier.jpg) La montée vers l'entrée, aujourd'hui. | ![Le pyramidion recollé](docs/captures/decouverte_pyramide_rouge_pyramidion.jpg) Le pyramidion, brisé puis recollé, au pied de la pyramide. |
 
+## La cinquième visite : la pyramide de Khéphren
+
+De retour à Gizeh, le fils de Khéops bâtit juste à côté de son père, sur un rocher plus haut. Trente-huit étapes, dix-sept minutes environ.
+On voit le plateau que l'on aplanit, une première assise de granit rose, une chambre taillée dans la roche, deux entrées que personne n'explique,
+une pierre sombre rapportée du désert de Nubie, puis le temple de granit et ses statues du roi. Le roi est déposé dans son sarcophage, et la herse tombe.
+La redécouverte suit Giovanni Belzoni, le 2 mars 1818, Auguste Mariette et la statue au faucon, puis Luis Alvarez, qui a regardé à travers la pierre.
+Dix-huit images libres de droits l'accompagnent, avec leurs auteurs. Ce qui est imaginé ou discuté est dit comme tel.
+
+| | |
+| --- | --- |
+| ![Le temple de granit et ses statues](docs/captures/decouverte_khephren_temple.jpg) Le temple de granit, au temps du roi. | ![Le roi descend dans son sarcophage](docs/captures/decouverte_khephren_tombeau.jpg) La mise au tombeau, dans la chambre taillée dans la roche. |
+| ![La chambre du roi](docs/captures/decouverte_khephren_chambre.jpg) La chambre du roi, et la signature de Belzoni. | ![Une gravure et une photo de la chambre](docs/captures/decouverte_khephren_belzoni.jpg) La même chambre, vers 1820 et en 2006. |
+| ![Le haut de la pyramide](docs/captures/decouverte_khephren_coiffe.jpg) La coiffe : le parement encore en place. | ![Le rideau entre autrefois et aujourd'hui](docs/captures/decouverte_khephren_rideau.jpg) Autrefois et aujourd'hui. |
+
 ### Et une fois la visite finie
 
 On revient quand on veut devant le monument achevé : voir où se trouve le tombeau, y entrer, tirer le rideau entre autrefois et aujourd'hui,
@@ -96,11 +110,12 @@ La frise range les monuments dans l'ordre de l'histoire et les situe sur la cart
 | Pyramide rhomboïdale de Snéfrou | **À visiter** |
 | Pyramide rouge de Snéfrou | **À visiter** |
 | Grande Pyramide de Khéops | **À visiter** |
-| Khéphren, Mykérinos, Grand Sphinx | En préparation |
+| Pyramide de Khéphren | **À visiter** |
+| Mykérinos, Grand Sphinx | En préparation |
 | Dix tombes de la Vallée des Rois | En préparation |
 | Karnak, Louxor, Abou Simbel, Ramesséum | En préparation |
 
-Les dix-sept monuments en préparation ont déjà leur chantier dessiné dans le jeu ; il leur manque leur récit. D'autres monuments viendront ensuite.
+Les seize monuments en préparation ont déjà leur chantier dessiné dans le jeu ; il leur manque leur récit. D'autres monuments viendront ensuite.
 
 Imhotep a d'abord été un jeu de gestion de chantier. Cette version n'évolue plus, mais elle reste
 [téléchargeable](https://github.com/gjouanjan/imhotep/releases/tag/version-gestion).
