@@ -602,7 +602,7 @@ public partial class Scenery : Node
             }
         }
         var frames = SpriteBank.Frames("fx_torch_stand");
-        for (int k = 0; k < _flames.Count; k++) SpriteBank.Show(_flames[k], frames[(int)(_time * 8f + k * 2) % frames.Length], false, 14);
+        for (int k = 0; k < _flames.Count; k++) SpriteBank.Show(_flames[k], frames[(int)(_time * 8f + k * 2) % frames.Length], true, 14);
     }
 
     private readonly List<Sprite2D> _flames = new();
