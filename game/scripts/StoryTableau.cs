@@ -202,8 +202,8 @@ public partial class StoryTableau : Control
             case "cercueil": Entomb("rhomboidale/cercueil_"); break;
             case "voute" or "troncs": Dust(new Color(1, 0.86f, 0.62f)); break;
             case "vent": Wind(); break;
-            case "porte_ouest" when k == 1: Caption(new Vector2(Size.X / 2, 150 * Unit), "Abdel Salam Hussein, 1946-1949", Ease((_part - 0.17f) / 0.05f), 26); break;
-            case "porte_ouest" when k == 2: Caption(new Vector2(Size.X / 2, 150 * Unit), "Ahmed Fakhry, 1951-1955", Ease((_part - 0.46f) / 0.05f), 26); break;
+            case "porte_ouest" when Views[k].Picture == "rhomboidale/troncs": Caption(new Vector2(Size.X / 2, 150 * Unit), "Abdel Salam Hussein, 1946-1949", Ease((_part - 0.17f) / 0.05f), 26); break;
+            case "porte_ouest" when Views[k].Picture == "rhomboidale/porte_ouest": Caption(new Vector2(Size.X / 2, 150 * Unit), "Ahmed Fakhry, 1951-1955", Ease((_part - 0.46f) / 0.05f), 26); break;
             case "suite_rhomboidale": NamesFromBent(); break;
             case "galerie": Dust(new Color(1, 0.86f, 0.62f)); break;
             case "marques": RedMarks(); break;
