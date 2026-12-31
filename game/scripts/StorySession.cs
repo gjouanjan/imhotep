@@ -68,9 +68,12 @@ public static class StorySession
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { GD.PushWarning($"Carnet non enregistré : {e.Message}"); }
     }
 
-    public static void Open(SceneTree tree, string id, int step = -1)
+    /// <summary>Ouvrir directement sur le monument achevé.</summary>
+    public static bool AtFinished { get; private set; }
+
+    public static void Open(SceneTree tree, string id, int step = -1, bool finished = false)
     {
-        (Current, OpenAt) = (id, step);
+        (Current, OpenAt, AtFinished) = (id, step, finished);
         Loading.Open(tree, CampaignSession.SiteScene, "Imhotep rassemble ses souvenirs", new[] { "entites.png", "sols.png", "blocs.png", "pistes.png" }.Select(f => "res://assets/sprites/" + f).ToArray());
     }
 
@@ -86,5 +89,5 @@ public static class StorySession
         if (args.TryGetValue("etape", out var at) && at.Split('.') is { Length: 2 } p) OpenAt = Book(Current).IndexOf(int.Parse(p[0]), int.Parse(p[1]));
     }
 
-    public static void Leave() => (Current, OpenAt) = (null, -1);
+    public static void Leave() => (Current, OpenAt, AtFinished) = (null, -1, false);
 }

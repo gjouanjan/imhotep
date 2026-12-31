@@ -24,7 +24,7 @@ public partial class CampaignMapHud : CanvasLayer
     private Label _site = null!, _monument = null!, _facts = null!, _context = null!, _status = null!;
     private PanelContainer _sitePanel = null!;
     private TextureRect _image = null!;
-    private Button _action = null!, _again = null!, _notebook = null!;
+    private Button _action = null!, _again = null!, _return = null!, _notebook = null!;
     private ScrollContainer _scroll = null!;
     private readonly Dictionary<string, Button> _cards = new();
     private readonly List<Control> _panels = new();
@@ -97,6 +97,8 @@ public partial class CampaignMapHud : CanvasLayer
         _action = Add(box, "", () => _map.Begin(), gold: true);
         (_action.CustomMinimumSize, _action.SizeFlagsHorizontal) = (new Vector2(280, 48), Control.SizeFlags.ShrinkCenter);
         _action.AddThemeFontSizeOverride("font_size", 24);
+        _return = Add(box, "Revenir au monument achevé", () => _map.Return());
+        _return.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
         var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
         row.AddThemeConstantOverride("separation", 8);
         box.AddChild(row);
@@ -209,11 +211,12 @@ public partial class CampaignMapHud : CanvasLayer
         _status.Text = "Imhotep prépare encore ce récit.";
         _status.AddThemeColorOverride("font_color", MapStyle.Red);
         _action.Visible = _notebook.Visible = ready;
+        _return.Visible = ready && StorySession.Of(m.Id).Finished;
         _again.Visible = ready && StorySession.Of(m.Id).Step > 0;
         if (ready)
         {
             var (book, record) = (StorySession.Book(m.Id), StorySession.Of(m.Id));
-            _action.Text = record.Step > 0 ? "Reprendre la visite" : record.Finished ? "Revoir la construction" : "Découvrir la construction";
+            _action.Text = record.Step > 0 ? "Reprendre la visite" : record.Finished ? "Recommencer la visite" : "Découvrir la construction";
             _notebook.Text = $"Carnet {record.Finds.Count}/{book.Finds.Count}";
         }
         _sitePanel.ResetSize();

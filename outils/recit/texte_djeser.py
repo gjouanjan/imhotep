@@ -43,6 +43,12 @@ C=[
 "Il reste à l'habiller. Les tailleurs passent une règle enduite de rouge. Là où elle laisse une marque, il y a une bosse : on l'enlève au ciseau. Puis on démonte la rampe. Et la pyramide apparaît enfin, blanche, si claire au soleil qu'on doit plisser les yeux."),
 ("L'enceinte","Le mur se déroule autour de la pyramide, avec ses fausses portes. Un éclat signale la seule vraie.",
 "Une demeure royale a besoin de murs. Le nôtre fait plus d'un kilomètre et demi de tour, et dix mètres de haut. On y voit quinze portes. Quatorze sont fausses, taillées dans la pierre, à jamais fermées. Les vivants n'ont qu'une seule entrée. Saurez-vous la trouver ?"),
+("Le dernier voyage du roi","Le cortège passe la vraie porte et traverse les cours. Le corps du roi, enveloppé de lin, est tiré sur un traîneau jusqu'à la face nord.",
+"Un jour, le roi meurt. Sa demeure est prête. On enveloppe son corps dans de longues bandes de lin. Puis un traîneau l'emmène, par la seule vraie porte, jusqu'au pied de la pyramide. Devant lui, les prêtres brûlent de l'encens. Derrière lui, on porte tout ce qu'il aime."),
+("La mise au tombeau","Coupe du grand puits : le corps descend au bout des cordes par l'ouverture ronde du caveau, puis le bouchon de granit la ferme.",
+"Nous descendons le roi par le couloir du nord, jusqu'au-dessus du caveau. L'ouverture est ronde, à peine assez large pour lui. Avec des cordes, lentement, nous le déposons dans sa chambre de granit. Puis le bouchon de pierre descend à son tour. La chambre est fermée."),
+("Où est le tombeau ?","La pyramide achevée et ses souterrains dans la même image, à la vraie profondeur.",
+"Où est le roi, maintenant ? Juste sous la pyramide, au milieu, à vingt-huit mètres de profondeur. De dehors, vous ne verrez rien. C'est voulu : personne ne doit troubler son repos. Des voleurs sont venus quand même, bien plus tard, et ils ont vidé le caveau."),
 ]),
 ("La visite",[
 ("L'entrée et la colonnade","L'angle sud-est de l'enceinte, puis l'allée de colonnes.",

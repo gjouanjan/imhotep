@@ -46,6 +46,11 @@ public sealed class StoryBook
         /// <summary>Rideau du temps : [part de l'étape, part de l'écran laissée à autrefois].</summary>
         [JsonPropertyName("rideau")] public List<float[]> Curtain { get; set; } = new();
 
+        /// <summary>Noms posés sur la scène, avec un trait jusqu'à ce qu'ils désignent.</summary>
+        [JsonPropertyName("reperes")] public List<Mark> Marks { get; set; } = new();
+        /// <summary>Passages du cortège funéraire : à cette part de l'étape, le traîneau se trouve à ce lieu.</summary>
+        [JsonPropertyName("cortege")] public List<Shot> Procession { get; set; } = new();
+
         [JsonIgnore] public int Chapter { get; internal set; }
         [JsonIgnore] public int Index { get; internal set; }
         /// <summary>Seconde du récit où commence l'étape.</summary>
@@ -85,6 +90,17 @@ public sealed class StoryBook
         [JsonPropertyName("t")] public float At { get; set; }
         [JsonPropertyName("lieu")] public string Place { get; set; } = "monument";
         [JsonPropertyName("zoom")] public float Zoom { get; set; } = 0.4f;
+        [JsonPropertyName("coupe")] public bool Cut { get; set; }
+    }
+
+    public sealed class Mark
+    {
+        [JsonPropertyName("de")] public float From { get; set; }
+        [JsonPropertyName("a")] public float To { get; set; } = 1f;
+        [JsonPropertyName("lieu")] public string Place { get; set; } = "";
+        [JsonPropertyName("texte")] public string Text { get; set; } = "";
+        /// <summary>Où va l'étiquette, en pixels depuis le lieu.</summary>
+        [JsonPropertyName("vers")] public float[] Toward { get; set; } = { 180, -90 };
     }
 
     public sealed class Sketch

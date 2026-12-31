@@ -6,6 +6,7 @@
 """
 def p(t, lieu, zoom): return {"t": t, "lieu": lieu, "zoom": zoom}
 def q(id, de, a=1.0): return {"id": id, "de": de, "a": a}
+def r(de, a, lieu, texte, vers): return {"de": de, "a": a, "lieu": lieu, "texte": texte, "vers": list(vers)}
 FULL = ["traineaux", "carriere"]
 
 SCENE = {
@@ -31,6 +32,10 @@ SCENE = {
  (2, 10): dict(etat={"pierres": 4}, debut={"rampe": 1}, pendant=[-0.01, 0.97], plans=[p(0, "monument", 0.6), p(0.4, "monument:-5,0", 0.55), p(1, "monument:-1,-4", 0.42)], acteurs=FULL + ["bateaux"], pause=26),
  (2, 11): dict(etat={"habit": 1, "rampe": 0}, pendant=[0.03, 0.9], plans=[p(0, "sommet", 1.5), p(0.45, "monument:3,3", 1.2), p(1, "monument:-1,-3", 0.44)], croquis=[q("regle", 0.08, 0.5)], pause=16),
  (2, 12): dict(etat={"enceinte": 1}, pendant=[0.02, 0.62], plans=[p(0, "enceinte", 0.36), p(0.6, "enceinte", 0.3), p(0.78, "mur_est:0,-8", 0.95), p(1, "mur_est:0,2", 0.95)], pause=14),
+ # Les funérailles : la vraie porte, puis la face nord ; le corps descend dans le caveau ; enfin, où est le tombeau.
+ (2, 13): dict(plans=[p(0, "monument:3,1", 0.5), p(0.16, "entree:3.4,1", 1.5), p(0.22, "cortege:-0.2,0", 3.4), p(0.60, "cortege:0.7,0", 3.6), {**p(0.601, "cortege:-0.4,0", 3.2), "coupe": True}, p(0.86, "cortege:0.3,0", 4.0), p(1, "temple:0,-1", 1.4)], cortege=[p(0, "entree:4.6,0", 0), p(0.6, "temple:5.6,-1.4", 0)], pause=9),
+ (2, 14): dict(plans=[p(0, "temple", 1.4), p(1, "temple", 1.6)], tableau="caveau", pause=8),
+ (2, 15): dict(plans=[p(0, "monument:0,-2", 0.42), p(0.12, "monument:0,-1", 0.42), p(0.32, "coupe", 0.40), p(0.42, "coupe", 0.40), p(0.62, "salle:puits", 1.9), p(0.78, "salle:puits", 2.1), p(0.97, "coupe", 0.40)], vue="coupe", bascule=0.09, reperes=[r(0.24, 1, "salle:puits", "Le caveau du roi, 28 m sous la pyramide", (270, 60))], pause=8),
  # ------------------------------------------------------------ visite
  (3, 0): dict(plans=[p(0, "entree:3,1", 1.1), p(0.4, "entree", 2.2), p(1, "colonnade", 2.0)], tableau="colonnade", pause=10),
  (3, 1): dict(plans=[p(0, "salle:descenderie", 3.0), p(1, "salle:puits:0,-3", 4.2)], vue="interieur", lampe=0.55, pause=10),
@@ -41,10 +46,10 @@ SCENE = {
  (3, 6): dict(plans=[p(0, "serdab:2,-3", 1.2), p(1, "serdab", 3.2)], tableau="serdab", pause=12),
  # ------------------------------------------------------------ redécouverte
  (4, 0): dict(plans=[p(0, "temple", 1.2), p(1, "temple", 1.6)], tableau="graffiti", pause=6),
- (4, 1): dict(plans=[p(0, "salle:puits", 3.4), p(0.35, "salle:galerie_est", 4.4), p(1, "salle:chambre_bleue", 6.0)], vue="interieur", lampe=0.34, pause=5),
- (4, 2): dict(plans=[p(0, "serdab", 2.4), p(1, "serdab", 3.0)], tableau="fouille", epoque=1, pause=6),
+ (4, 1): dict(plans=[p(0, "salle:puits", 3.4), p(0.35, "salle:galerie_est", 4.4), p(1, "salle:chambre_bleue", 6.0)], vue="interieur", lampe=0.34, croquis=[q("photo:minutoli", 0.11, 0.5), q("photo:avant", 0.56, 0.96)], pause=5),
+ (4, 2): dict(plans=[p(0, "serdab", 2.4), p(1, "serdab", 3.0)], tableau="fouille", epoque=1, pause=12),
  (4, 3): dict(plans=[p(0, "entree", 1.4), p(1, "entree", 1.8)], tableau="socle", epoque=1, pause=6),
- (4, 4): dict(plans=[p(0, "entree:0,-2", 1.2), p(1, "colonnade", 1.6)], tableau="lauer", epoque=1, pause=6),
+ (4, 4): dict(plans=[p(0, "entree:0,-2", 1.2), p(1, "colonnade", 1.6)], tableau="lauer", epoque=1, pause=10),
  # ------------------------------------------------------------ avant et aujourd'hui
  (5, 0): dict(plans=[p(0, "monument:-1,-3", 0.44), p(1, "monument:-1,-3", 0.5)], rideau=[[0, 1], [0.32, 1], [0.52, 0.5], [0.8, 0.5], [1, 0]], epoque=1, pause=7),
  (5, 1): dict(plans=[p(0, "monument:0,-3", 0.6), p(1, "monument:3,-1", 0.95)], tableau="echafaudages", epoque=1, pause=6),

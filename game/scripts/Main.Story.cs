@@ -11,6 +11,7 @@ public partial class Main
 {
     public StoryPlayer? Story { get; private set; }
     internal Enclosure? Wall { get; private set; }
+    internal Funeral? Procession { get; private set; }
     private TodayPyramid? _present;
     private SubViewport? _presentView;
     private TextureRect? _presentPicture;
@@ -28,6 +29,9 @@ public partial class Main
         Wall = new Enclosure { Name = "Enceinte" };
         AddChild(Wall);
         Wall.Init(_entities, _ground, sim.Grid);
+        Procession = new Funeral { Name = "Cortège" };
+        AddChild(Procession);
+        Procession.Init(_entities);
 
         Camera = new IsoCamera { Name = "Camera", UserControl = false, Closest = 10, Farthest = 0.08f };
         AddChild(Camera);
@@ -76,7 +80,7 @@ public partial class Main
         Scenery.Refresh(delta, view, pace, pace);
         _ground.Refresh(delta, view, zoom, pace);
         _works?.Refresh(delta, 1, zoom);
-        Wall?.Refresh(state.Wall, view, zoom);
+        Wall?.Refresh(state.Wall, Cutaway == null ? 1 : 1 - Mathf.Clamp(Cutaway.Mix * 1.6f, 0, 1), view, zoom);
         Cutaway?.Refresh(delta, 1, pace);
 
         bool present = curtain < 0.999f;
@@ -106,6 +110,9 @@ public partial class Main
             if (parts[1] == "puits" && Sim.PitSinking) return cut.PitTop.Lerp(cut.RoomCenter(room), Mathf.Clamp(Sim.PitDepth, 0.25f, 0.9f));
             return cut.RoomCenter(room) + Iso.ToScreen(o.X, o.Y) * cut.Interior.Scale;
         }
+        // À mi-chemin de la pyramide et de son caveau : les deux tiennent dans l'image.
+        if (parts[0] == "coupe") return StoryPlace("monument", clock, leader).Lerp(StoryPlace("salle:puits", clock, leader), 0.52f);
+        if (parts[0] == "cortege") { var o = Shift(1); return Procession!.Here + Iso.ToScreen(o.X, o.Y); }
         float cx = plan.TileX0 + plan.TileW / 2f, cy = plan.TileY0 + plan.TileD / 2f, lift = 0;
         var at = parts[0] switch
         {

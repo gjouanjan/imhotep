@@ -23,7 +23,7 @@ public partial class Enclosure : Node
     private static Dictionary<string, float[]>? _cuts;
     private readonly List<Piece> _pieces = new();
     private Node2D _courts = null!;
-    private float _part = -1;
+    private float _part = -1, _seen = 1;
 
     public float MidX => (Box.X0 + Box.X1) / 2f;
     public float MidY => (Box.Y0 + Box.Y1) / 2f;
@@ -105,11 +105,15 @@ public partial class Enclosure : Node
     }
 
     /// <param name="part">Avancement des travaux, de 0 à 1.</param>
-    public void Refresh(float part, Rect2 view, float zoom)
+    /// <param name="seen">0 dans la vue en coupe : les murs cacheraient les salles souterraines.</param>
+    public void Refresh(float part, float seen, Rect2 view, float zoom)
     {
+        if (part == _part && seen == _seen) return;
+        _courts.Modulate = new Color(1, 1, 1, Mathf.Clamp(part * 2, 0, 1) * seen);
+        if (seen != _seen) foreach (var p in _pieces) (p.Sprite.Modulate, p.Sprite.Visible) = (new Color(Lime, seen), seen > 0 && p.Stage > 0);
+        _seen = seen;
         if (part == _part) return;
         _part = part;
-        _courts.Modulate = new Color(1, 1, 1, Mathf.Clamp(part * 2, 0, 1));
         const float Each = 0.14f; // part du chantier que demande un morceau
         foreach (var p in _pieces)
         {
@@ -117,7 +121,7 @@ public partial class Enclosure : Node
             int stage = done <= 0.02f ? 0 : done < 0.4f ? 1 : done < 0.8f ? 2 : 3;
             if (stage == p.Stage) continue;
             p.Stage = stage;
-            p.Sprite.Visible = stage > 0;
+            p.Sprite.Visible = stage > 0 && seen > 0;
             if (stage > 0) Show(p.Sprite, p.Name + stage);
         }
     }
