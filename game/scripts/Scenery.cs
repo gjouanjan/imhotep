@@ -24,6 +24,8 @@ public partial class Scenery : Node
     private readonly HashSet<(int, int)> _taken = new();
     private readonly List<Sprite2D> _water = new();
     private int _heapLevel = -1, _annexStage = -1, _lit = -1;
+    private ValleyTemple? _valley;
+    private List<Node2D> _covered = new();
     private float _time;
     private bool _underground;
 
@@ -53,6 +55,7 @@ public partial class Scenery : Node
             foreach (var s in _all) s.Visible = !value;
             _still.Visible = !value;
             if (_rock != null) _rock.Visible = !value;
+            if (_valley != null) _valley.Visible = !value;
             _sky.Visible = !value;
             _deep.Visible = value;
         }
@@ -77,7 +80,8 @@ public partial class Scenery : Node
         Terrace();
         Props();
         Districts();
-        HarbourBasin.Add(_sim, _entities);
+        _covered = HarbourBasin.Add(_sim, _entities);
+        _valley = ValleyTemple.Add(_sim, _entities);
         if (_around != null) { QuayLife(); LowerTemple(); Fields(); }
         Plants();
         Animals();
@@ -340,7 +344,7 @@ public partial class Scenery : Node
                 {
                     // Papyrus et roseaux les pieds dans l'eau, sauf devant le quai.
                     bool bank = (x == n0 || x == n1) && !_taken.Contains((x, y));
-                    if (bank && !(x == n0 && Math.Abs(y - _sim.Site.EntryY) < 8) && h % 100 < 46)
+                    if (bank && !(x == n0 && Math.Abs(y - _sim.Site.PortY) < 8) && h % 100 < 46)
                         for (int k = 0; k < clump; k++)
                         {
                             uint r = Hash(x * 16 + k, y * 16 + 5);
@@ -382,8 +386,8 @@ public partial class Scenery : Node
         int vy = site.YardTiles.Y1 + 13, ex = site.EntryX;
         for (int k = 0; k < 4; k++) Animate(k % 2 == 0 ? "chevre_graze_se" : "mouton_graze_se", ex - 14.5f - k % 2 * 1.4f, vy + 2 + k * 1.3f, 4f, k % 3 == 0);
         Animate("chat_sleep_se", ex - 7.4f, vy + 2.6f, 1f);
-        for (int k = 0; k < 3; k++) Animate("oie_walk_se", site.NileX0 - 1.6f - k * 0.5f, site.EntryY + 12.5f + k * 0.6f, 4f);
-        for (int k = 0; k < 4; k++) Animate(k % 2 == 0 ? "ibis_wade_se" : "canard_swim_se", site.NileX0 + 0.9f + k % 2 * 0.6f, site.EntryY - 10 - k * 4, 3f, k > 1);
+        for (int k = 0; k < 3; k++) Animate("oie_walk_se", site.NileX0 - 1.6f - k * 0.5f, site.PortY + 12.5f + k * 0.6f, 4f);
+        for (int k = 0; k < 4; k++) Animate(k % 2 == 0 ? "ibis_wade_se" : "canard_swim_se", site.NileX0 + 0.9f + k % 2 * 0.6f, site.PortY - 10 - k * 4, 3f, k > 1);
         string[] kinds = { "ibis", "heron", "kite", "ibis", "ibis" };
         for (int k = 0; k < kinds.Length; k++)
         {
@@ -571,6 +575,13 @@ public partial class Scenery : Node
     private void Annexes()
     {
         Temple();
+        if (_valley != null)
+        {
+            // Le temple bas monte quand la pyramide est à mi-hauteur ; la chaussée haute le suit et rejoint l'enceinte vers la fin.
+            float raised = _sim.Blocks.PlacedCount / (float)Math.Max(1, _sim.Blocks.Count);
+            _valley.Show((raised - 0.4f) / 0.3f, (raised - 0.5f) / 0.45f);
+            foreach (var wall in _covered) wall.Visible = raised < 0.45f && !_underground;
+        }
         int stage = _sim.IsComplete ? 2 : _sim.Site.AllPlaced || _sim.Site.CurrentCourse >= _sim.Plan.Courses.Count / 3 ? 1 : 0;
         if (stage == _annexStage) return;
         _annexStage = stage;

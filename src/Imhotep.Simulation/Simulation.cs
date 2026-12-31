@@ -249,6 +249,15 @@ public sealed partial class Simulation
         Grid.Fill(wall, Site.BasinGate.First, wall, Site.BasinGate.Last, Grid.Surface, Terrain.Sand);
         Grid.Fill(c.X0, c.Y, c.X1, c.Y, Grid.Surface, Terrain.Building);
         Grid.Fill(e.X0, e.Y0, e.X1, e.Y1, Grid.Surface, Terrain.Building);
+        Grid.Fill(c.X0 - 3, c.Y - 1, c.X0 - 1, c.Y + 1, Grid.Surface, Terrain.Building);
+        for (int k = 1; k < Site.UpperCauseway.Count; k++)
+        {
+            var (a, z) = (Site.UpperCauseway[k - 1], Site.UpperCauseway[k]);
+            float length = MathF.Sqrt((z.X - a.X) * (z.X - a.X) + (z.Y - a.Y) * (z.Y - a.Y)), nx = -(z.Y - a.Y) / length * 0.4f, ny = (z.X - a.X) / length * 0.4f;
+            for (float d = 0; d <= length; d += 0.25f)
+                for (int side = -1; side <= 1; side++)
+                    Grid.Set((int)(a.X + (z.X - a.X) * d / length + nx * side), (int)(a.Y + (z.Y - a.Y) * d / length + ny * side), Grid.Surface, Terrain.Building);
+        }
     }
 
     /// <summary>Piste de traverses : front de carrière → entrepôt → pied de rampe, gravats et quai.</summary>
@@ -271,8 +280,8 @@ public sealed partial class Simulation
         int quayY = Math.Max(yardY, Plan.TileY0 + Plan.TileD + 2);
         Lay(ex, yardY, ex, quayY);                    // quai, en contournant le monument par le sud
         Lay(ex, quayY, q.X0 - 2, quayY);
-        Lay(q.X0 - 2, quayY, q.X0 - 2, ey);
-        Lay(q.X0 - 2, ey, q.X0 - 1, ey);
+        Lay(q.X0 - 2, quayY, q.X0 - 2, Site.PortY);
+        Lay(q.X0 - 2, Site.PortY, q.X0 - 1, Site.PortY);
     }
 
     /// <summary>Bâtiments du camp et annexes du monument : emprise au sol en tuiles (coin nord), image choisie par le rendu.</summary>

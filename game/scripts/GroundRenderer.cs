@@ -208,7 +208,7 @@ public partial class GroundRenderer : Node2D
             case Terrain.Dump: return (Tile.Gravel, any);
             case Terrain.Monument when _sim.GroundSpots.Count > 0: return (Tile.Bedrock, 1 + any % 2); // rocher gardé en place
             case Terrain.Yard: case Terrain.RampZone: case Terrain.Monument: case Terrain.Shaft: return (Tile.Site, h % 9 == 0 ? 1 : any == 3 ? 0 : any & 2);
-            case Terrain.Building when _sim.Site.LowerEnclosure is { } e && x > e.X0 && x < e.X1 && y > e.Y0 && y < e.Y1: return (y == e.Y0 + 4 ? Tile.Site : Tile.Silt, y == e.Y0 + 4 ? 0 : any); // jardin du temple bas
+            case Terrain.Building when _sim.Site.LowerEnclosure is { } e && x > e.X0 && x < e.X1 && y > e.Y0 && y < e.Y1: return (x >= e.X1 - 2 && y < e.Y0 + 3 ? Tile.Site : Tile.Silt, x >= e.X1 - 2 && y < e.Y0 + 3 ? 0 : any); // jardin du temple bas
             case Terrain.Building: return (Tile.Site, 0);
             case Terrain.Quay: return (Tile.Paving, any);
         }
@@ -227,7 +227,7 @@ public partial class GroundRenderer : Node2D
         // Les deux rives du Nil : limon au bord de l'eau, puis champs irrigués en parcelles séparées par des chemins.
         int fromNile = x < site.NileX0 ? site.NileX0 - 1 - x : x - site.NileX0 - 10;
         bool west = x < site.NileX0;
-        bool busy = west && Math.Abs(y - site.EntryY) < 11;
+        bool busy = west && Math.Abs(y - site.PortY) < 11;
         int depth = _around is { Cultivated: var c } ? (west ? c.West : c.East) - 2 + (int)(Smooth(y / 6f, west ? 9.1f : 3.7f) * 4) : west ? 5 : 9 + (int)(Smooth(y / 7f, 3.7f) * 5);
         if (fromNile == 0) return (Tile.Silt, any);
         if (!busy && fromNile < depth)

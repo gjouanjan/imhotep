@@ -500,7 +500,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
         foreach (var b in Sim.Camp) { Add(b.X, b.Y); Add(b.X + b.Width, b.Y + b.Depth); }
         Add(site.YardTiles.X0, site.YardTiles.Y1 + 1); Add(site.HeapTiles.X0, site.HeapTiles.Y0);
         Add(16, site.EntryY - 6); Add(16, site.EntryY + 6);
-        Add(site.NileX0 + 11, site.EntryY - 4); Add(site.NileX0 + 11, site.EntryY + 4);
+        Add(site.NileX0 + 11, site.PortY - 4); Add(site.NileX0 + 11, site.EntryY + 4);
         foreach (var n in _around?.Neighbours ?? new())
         {
             float h = n.BaseMeters / 20f, x = plan.TileX0 + plan.TileW / 2f + n.X, y = plan.TileY0 + plan.TileD / 2f + n.Y;

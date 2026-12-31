@@ -22,6 +22,20 @@ public class HarbourTests
     }
 
     [Fact]
+    public void La_chaussee_haute_relie_le_temple_bas_a_la_pyramide()
+    {
+        var sim = new Simulation(new SimConfig { Monument = Bent() }.WithMonumentCrew());
+        var (site, line) = (sim.Site, sim.Site.UpperCauseway);
+        float length = 0;
+        for (int k = 1; k < line.Count; k++) length += 10 * MathF.Sqrt(MathF.Pow(line[k].X - line[k - 1].X, 2) + MathF.Pow(line[k].Y - line[k - 1].Y, 2));
+        Assert.InRange(length, 695, 715);                                      // 704 m
+        Assert.Equal(site.Forecourt!.Value.X0, line[0].X);
+        Assert.InRange(line[^1].X, sim.Plan.TileX0 + sim.Plan.TileW - 1.5f, sim.Plan.TileX0 + sim.Plan.TileW + 1.5f); // face au côté est
+        Assert.InRange(line[^1].Y, sim.Plan.TileY0 - 7f, sim.Plan.TileY0 - 4f); // au mur nord de l'enceinte
+        Assert.All(line, p => Assert.Equal(Terrain.Building, sim.Grid.Get((int)p.X, (int)p.Y - (p == line[^1] ? 1 : 0), Grid.Surface)));
+    }
+
+    [Fact]
     public void Le_chaland_entre_par_le_fleuve_et_personne_ne_traverse_les_murs()
     {
         var sim = new Simulation(new SimConfig { Monument = Bent(), Seed = 42, PrebuiltFraction = 0.6f }.WithMonumentCrew());

@@ -177,6 +177,10 @@ public sealed class MonumentDefinition
         [JsonPropertyName("longueur")] public int Length { get; set; }
         /// <summary>Chaussée entre l'enclos du temple bas et le mur ouest du bassin.</summary>
         [JsonPropertyName("chaussee")] public int Causeway { get; set; }
+        /// <summary>De combien le port est plus au nord que l'axe de la pyramide ; 0 : en face d'elle, sans chaussée haute.</summary>
+        [JsonPropertyName("nord")] public int North { get; set; }
+        /// <summary>Côté du mur d'enceinte de la pyramide, en cases : la chaussée haute y aboutit, dans l'alignement de la face est.</summary>
+        [JsonPropertyName("enceinte")] public float Precinct { get; set; }
     }
 
     public sealed class CrewDef
@@ -605,7 +609,7 @@ public sealed class MonumentDefinition
         else if (Smooth && (Base.Width != Base.Depth || Steps.Count != Base.Width / 2 || Steps.Where((s, k) => s.Courses != 2 || s.Setback != (k == 0 ? 0 : 1)).Any()))
             e.Add("« forme » lisse : base carrée, et un recul d'un bloc toutes les deux assises jusqu'à la pointe.");
         if (BoatsFrom is not (null or "nord" or "sud")) e.Add("« bateaux_du » : « nord » ou « sud » attendu.");
-        if (Basin is { } port && (BlockMeters == null || port.Length is < 4 or > 20 || port.Causeway is < 4 or > 30 || RiverGap < port.Length + port.Causeway + 24)) e.Add("« bassin » : à l'échelle réelle seulement, de 4 à 20 cases d'eau, de 4 à 30 cases de chaussée, et la place de passer entre le monument et l'enclos.");
+        if (Basin is { } port && (BlockMeters == null || port.Length is < 4 or > 20 || port.Causeway is < 4 or > 30 || RiverGap < port.Length + port.Causeway + 24 || port.North != 0 && (port.North < 30 || port.Precinct <= 0))) e.Add("« bassin » : à l'échelle réelle seulement, de 4 à 20 cases d'eau, de 4 à 30 cases de chaussée, la place de passer entre le monument et l'enclos ; un port décalé l'est d'au moins 30 cases vers le nord, et « enceinte » donne le côté du mur de la pyramide.");
         if (Smooth && Projects != null && Faces == null) e.Add("« forme » lisse : les projets successifs ne sont pas gérés.");
         for (int k = 0; k < Bedrock?.Count; k++)
         {

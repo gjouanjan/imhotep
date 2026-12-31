@@ -3,7 +3,7 @@ using Godot;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Port de Dahchour : murs de brique crue du bassin, chaussée à ciel ouvert et enclos du temple bas (docs/conception/nil.md).
+/// Port de Dahchour : murs de brique crue du bassin, chaussée à ciel ouvert et enclos du jardin (docs/conception/nil.md).
 /// Chaque mur est coupé en tronçons d'une dizaine de mètres, triés en profondeur avec les hommes et les bateaux.
 /// </summary>
 public partial class HarbourBasin : Node2D
@@ -19,13 +19,15 @@ public partial class HarbourBasin : Node2D
     /// <summary>Dernier tronçon du mur : le seul dont on voie le bout.</summary>
     private bool _last;
 
-    public static void Add(Simulation.Simulation sim, Node2D entities)
+    /// <returns>Les tronçons de l'enclos que le temple bas recouvrira.</returns>
+    public static List<Node2D> Add(Simulation.Simulation sim, Node2D entities)
     {
+        var covered = new List<Node2D>();
         var site = sim.Site;
-        if (site.BasinTiles is not { } b || site.Causeway is not { } c || site.LowerEnclosure is not { } e) return;
+        if (site.BasinTiles is not { } b || site.Causeway is not { } c || site.LowerEnclosure is not { } e || site.Forecourt is not { } f) return covered;
         float thick = WallThick / Cell, west = site.BasinWallX + 0.95f - thick, north = b.Y0, south = b.Y1 + 1, shore = b.X1 + 1;
         float axis = c.Y + 0.5f, gate0 = site.BasinGate.First + 0.1f, gate1 = site.BasinGate.Last + 0.9f;
-        void Wall(float x0, float y0, float x1, float y1, float high)
+        void Wall(float x0, float y0, float x1, float y1, float high, bool hidden = false)
         {
             bool along = x1 - x0 > y1 - y0;
             float length = along ? x1 - x0 : y1 - y0;
@@ -34,12 +36,14 @@ public partial class HarbourBasin : Node2D
             {
                 float a = length * k / parts, z = Math.Min(length, length * (k + 1) / parts + 0.01f); // un rien de recouvrement, pour ne pas voir les joints
                 var part = along ? (x0 + a, y0, x0 + z, y1) : (x0, y0 + a, x1, y0 + z);
-                entities.AddChild(new HarbourBasin
+                var wall = new HarbourBasin
                 {
                     _x0 = part.Item1, _y0 = part.Item2, _x1 = part.Item3, _y1 = part.Item4, _high = high, _last = k == parts - 1, _seed = (uint)entities.GetChildCount(), UseParentMaterial = true,
                     _door = !along && high == WallHigh && part.Item2 <= axis && part.Item4 > axis ? axis : float.NaN,
                     Position = Iso.ToScreen((part.Item1 + part.Item3) / 2, (part.Item2 + part.Item4) / 2),
-                });
+                };
+                entities.AddChild(wall);
+                if (hidden) covered.Add(wall);
             }
         }
         // Le bassin : trois murs, rien du côté du fleuve.
@@ -53,19 +57,21 @@ public partial class HarbourBasin : Node2D
         float half = WayWide / 2 / Cell, side = WayThick / Cell, from = e.X1 + 1;
         Wall(from, axis - half - side, west, axis - half, WayHigh);
         Wall(from, axis + half, west, axis + half + side, WayHigh);
-        // L'enclos, percé là où part la chaussée.
-        float t = EncloseThick / Cell, x0 = from - 5.6f, y0 = axis - 4f, y1 = axis + 4f;
+        // L'enclos, plus ancien que le temple : celui-ci recouvre son angle sud-est.
+        float t = EncloseThick / Cell, x0 = from - 5.6f, y0 = e.Y0, y1 = y0 + 8.05f, cut = f.Y0 - 4.76f;
         Wall(x0, y0, from, y0 + t, EncloseHigh);
         Wall(x0, y0 + t, x0 + t, y1 - t, EncloseHigh);
-        Wall(from - t, y0 + t, from, axis - half, EncloseHigh);
-        Wall(from - t, axis + half, from, y1 - t, EncloseHigh);
-        Wall(x0, y1 - t, from, y1, EncloseHigh);
-        entities.AddChild(new Floor { ZIndex = -6, UseParentMaterial = true, Way = (from - t, axis - half, west, axis + half), Shades = new[]
+        Wall(from - t, y0 + t, from, cut, EncloseHigh);
+        Wall(from - t, cut, from, y1 - t, EncloseHigh, true);
+        Wall(x0, y1 - t, f.X0, y1, EncloseHigh);
+        Wall(f.X0, y1 - t, from, y1, EncloseHigh, true);
+        entities.AddChild(new Floor { ZIndex = -6, UseParentMaterial = true, Way = (from, axis - half, west, axis + half), Shades = new[]
         {
             // Le soleil vient du sud-ouest : l'ombre des murs tombe à l'est.
             (west + thick, north, west + thick + 0.3f, gate0), (west + thick, gate1, west + thick + 0.3f, south),
-            (x0 + t, y0 + t, x0 + t + 0.22f, y1 - t), (from, y0, from + 0.22f, axis - half - side), (from, axis + half + side, from + 0.22f, y1),
+            (x0 + t, y0 + t, x0 + t + 0.22f, y1 - t), (from, y0, from + 0.22f, cut),
         } });
+        return covered;
     }
 
     private Vector2 At(float x, float y, float z) => Iso.ToScreen(x, y) - new Vector2(0, z * PxPerMeter) - Position;
