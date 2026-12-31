@@ -24,6 +24,17 @@ public partial class StoryTableau : Control
         ["lauer"] = new[] { new View("lauer_a", new(0.4f, 0.5f), 1.02f, new(0.44f, 0.5f), 1.08f), new View("photo:lauer1", new(0.5f, 0.5f), 1.0f, new(0.62f, 0.72f), 2.1f, 0.10f), new View("photo:lauer2", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.2f, 0.36f),
             new View("lauer_b", new(0.44f, 0.5f), 1.08f, new(0.5f, 0.5f), 1.0f, 0.50f), new View("photo:vue1935", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.78f) },
         ["echafaudages"] = new[] { new View("echafaudages", new(0.55f, 0.5f), 1.4f, new(0.5f, 0.5f), 1.0f) },
+        // Khéops : images dans assets/recit/kheops/tableaux.
+        ["sarcophage"] = new[] { new View("kheops/galerie", new(0.5f, 0.6f), 1.25f, new(0.5f, 0.6f), 1.7f), new View("kheops/sarcophage_fond", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.56f), 1.12f, 0.29f) },
+        ["entree"] = new[] { new View("kheops/entree", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.52f), 1.18f), new View("photo:entree", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.42f), 1.25f, 0.25f), new View("kheops/entree", new(0.5f, 0.70f), 1.5f, new(0.512f, 0.76f), 2.3f, 0.50f) },
+        ["galerie"] = new[] { new View("kheops/galerie", new(0.5f, 0.62f), 1.0f, new(0.5f, 0.50f), 1.5f) },
+        ["chambre"] = new[] { new View("kheops/chambre", new(0.5f, 0.5f), 1.0f, new(0.53f, 0.60f), 1.9f) },
+        ["marques"] = new[] { new View("kheops/marques", new(0.6f, 0.55f), 1.25f, new(0.46f, 0.48f), 1.12f) },
+        ["petrie"] = new[] { new View("kheops/petrie", new(0.5f, 0.5f), 1.0f, new(0.56f, 0.55f), 1.12f), new View("photo:petrie1880", new(0.5f, 0.5f), 1.0f, new(0.6f, 0.4f), 1.5f, 0.14f), new View("photo:gizeh1867", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.15f, 0.30f),
+            new View("kheops/petrie", new(0.6f, 0.6f), 1.3f, new(0.68f, 0.62f), 2.0f, 0.43f), new View("photo:ascension", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.15f, 0.56f), new View("kheops/petrie", new(0.68f, 0.62f), 1.9f, new(0.5f, 0.5f), 1.0f, 0.67f) },
+        ["barque"] = new[] { new View("kheops/barque_a", new(0.5f, 0.4f), 1.0f, new(0.5f, 0.55f), 1.35f), new View("kheops/barque_b", new(0.45f, 0.5f), 1.25f, new(0.5f, 0.5f), 1.0f, 0.57f) },
+        ["papyrus"] = new[] { new View("kheops/papyrus_a", new(0.4f, 0.5f), 1.0f, new(0.30f, 0.62f), 1.5f), new View("kheops/papyrus_b", new(0.5f, 0.5f), 1.05f, new(0.5f, 0.5f), 1.0f, 0.36f) },
+        ["suite_kheops"] = new[] { new View("kheops/suite", new(0.46f, 0.56f), 1.12f, new(0.5f, 0.5f), 1.0f) },
         ["suite"] = new[] { new View("suite", new(0.2f, 0.62f), 1.9f, new(0.5f, 0.5f), 1.0f) },
     };
 
@@ -47,7 +58,7 @@ public partial class StoryTableau : Control
     private static bool IsPhoto(View v) => v.Picture.StartsWith("photo:");
     private static StoryPhotos.Photo? PhotoOf(View v) => StoryPhotos.Find(v.Picture["photo:".Length..]);
 
-    private static Texture2D Load(string name) => Pictures.TryGetValue(name, out var t) ? t : Pictures[name] = GD.Load<Texture2D>($"res://assets/recit/djeser/tableaux/{name}.webp");
+    private static Texture2D Load(string name) => Pictures.TryGetValue(name, out var t) ? t : Pictures[name] = GD.Load<Texture2D>(name.Split('/') is { Length: 2 } p ? $"res://assets/recit/{p[0]}/tableaux/{p[1]}.webp" : $"res://assets/recit/djeser/tableaux/{name}.webp");
 
     public void Set(string name, Main main)
     {
@@ -56,6 +67,8 @@ public partial class StoryTableau : Control
         _name = name;
         _views = All[name].Where(v => !IsPhoto(v) || PhotoOf(v) != null).ToArray();
         foreach (var v in _views) if (IsPhoto(v)) _ = PhotoOf(v)!.Texture; else Load(v.Picture);
+        if (name == "sarcophage") foreach (string piece in new[] { "corps", "devant", "couvercle" }) Load("kheops/sarcophage_" + piece);
+        if (name == "papyrus") Load("kheops/papyrus_feuille");
         if (name == "caveau") { Load("caveau_corps"); Load("caveau_bouchon"); }
     }
 
@@ -95,6 +108,7 @@ public partial class StoryTableau : Control
     public Vector2? At(Vector2 place)
     {
         if (!Visible) return null;
+        if (IsPhoto(Views[Current()])) return Size / 2;
         switch (_name)
         {
             case "lauer" or "fouille": return Size / 2;
@@ -174,6 +188,13 @@ public partial class StoryTableau : Control
             case "caveau": Burial(); break;
             case "socle": Signs(); break;
             case "suite": Names(); break;
+            case "sarcophage" when k == 1: Entomb(); break;
+            case "galerie": Dust(new Color(1, 0.86f, 0.62f)); break;
+            case "marques": RedMarks(); break;
+            case "barque" when k == 1: Caption(new Vector2(Size.X / 2, 150 * Unit), "La barque de Khéops, 43 mètres de long", Ease((_part - 0.62f) / 0.05f), 28); break;
+            case "papyrus" when k == 0: Caption(new Vector2(Size.X / 2, 150 * Unit), "Ouadi el-Jarf, au bord de la mer Rouge", Ease((_part - 0.17f) / 0.05f), 28); break;
+            case "papyrus": Fragments(); break;
+            case "suite_kheops": ThreeKings(); break;
             case "echafaudages": Years(); break;
         }
     }

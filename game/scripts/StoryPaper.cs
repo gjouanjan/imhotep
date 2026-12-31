@@ -17,6 +17,9 @@ public partial class StoryPaper : Control
     private StoryBook.Step? _step;
     private string _id = "";
     private float _t;
+    /// <summary>Secondes que représente une unité de _t : S(5) est l'instant « cinq secondes après l'ouverture du croquis ».</summary>
+    private float _pace = 8;
+    private float S(float seconds) => seconds / _pace;
 
     public override void _Ready()
     {
@@ -36,7 +39,11 @@ public partial class StoryPaper : Control
         if (now != null && now.Id != _id && Shown < 0.05f) _id = now.Id;
         bool open = now != null && now.Id == _id;
         Shown = Mathf.MoveToward(Shown, open ? 1 : 0, dt * 2.2f);
-        if (now != null && now.Id == _id) _t = (part - now.From) * _step!.Seconds / Math.Max(1, Math.Min(8, (now.To - now.From) * _step.Seconds * 0.75f));
+        if (now != null && now.Id == _id)
+        {
+            _pace = Math.Max(1, Math.Min(8, (now.To - now.From) * _step!.Seconds * 0.75f));
+            _t = (part - now.From) * _step.Seconds / _pace;
+        }
         Visible = Shown > 0.01f;
         float u = Shown * Shown * (3 - 2 * Shown);
         Scale = new Vector2(u, 1);
@@ -117,6 +124,16 @@ public partial class StoryPaper : Control
             case "nil": Nile(); break;
             case "projets": Plans(); break;
             case "regle": Ruler(); break;
+            case "noms_kheops": KheopsNames(); break;
+            case "heritage": Heritage(); break;
+            case "nombre": Number(); break;
+            case "etoiles": Stars(); break;
+            case "vide": Hollow(); break;
+            case "merer": Merer(); break;
+            case "levier": Lever(); break;
+            case "tunnel": Tunnel(); break;
+            case "muons": Muons(); break;
+            case "hauteurs": Heights(); break;
             case var id when id.StartsWith("photo:"): Portrait(id["photo:".Length..]); break;
         }
     }

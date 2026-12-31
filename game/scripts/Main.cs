@@ -226,6 +226,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
             // Avance rapide sans rendu (captures, démonstrations) : N secondes de jeu.
             int ticks = (int)(float.Parse(adv, CultureInfo.InvariantCulture) * Sim.Config.TickRate);
             for (int t = 0; t < ticks && !Sim.IsComplete; t++) Sim.Step();
+            if (Sim.Told) Blocks.Bedrock = Mathf.SmoothStep(0, 1, Mathf.Clamp((Sim.StoryNow.Ground - 0.12f) / 0.5f, 0, 1));
             Blocks.Refresh();
         }
 
@@ -411,6 +412,7 @@ public partial class Main : Node2D, IMonumentScene, IMiniMapScene
     /// <summary>Les rangées de devant s'effacent une à une, puis reviennent.</summary>
     private void UpdateOpening(float delta)
     {
+        if (Sim.Told && Cutaway is ProfileView section) Opened = section.View == SiteView.Cutaway || section.View == SiteView.Inside && Opened;
         float goal = Opened ? 1 : 0;
         if (_opening == goal && (goal > 0) == (Math.Min(Blocks.CutRow, Blocks.CutColumn) != int.MaxValue)) return;
         _opening = Mathf.MoveToward(_opening, goal, delta / 0.9f);

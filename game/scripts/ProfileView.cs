@@ -162,6 +162,16 @@ public partial class ProfileView : SectionView
         return P(s.Aggregate(Vector2.Zero, (a, b) => a + b) / s.Length);
     }
 
+    /// <summary>Un point d'une salle, décalé en mètres vers le sud et vers le haut.</summary>
+    public Vector2 RoomPlace(string id, float south, float up)
+    {
+        var s = _shapes[FindRoom(id)];
+        return P(s.Aggregate(Vector2.Zero, (a, b) => a + b) / s.Length + new Vector2(south, up));
+    }
+
+    /// <summary>Milieu de la coupe entière, de la pointe au fond de la dalle.</summary>
+    public Vector2 Middle => P(0, (_top - _def.Below) / 2);
+
     public override int RoomUnder(Vector2 world)
     {
         var at = Meters(world);
@@ -456,7 +466,9 @@ public partial class ProfileView : SectionView
                 on.DrawPolyline(part.Append(part[0]).Select(P).ToArray(), marked ? new Color("ffd84a") : new Color("2b1b14"), marked ? 2.4f * px : Math.Max(0.4f, px), true);
             }
         }
+        Plugs(on);
         Figures(on);
+        LastMen(on);
     }
 
     /// <summary>Partie d'un segment sous le niveau bâti et au-dessus du sol.</summary>
@@ -512,23 +524,94 @@ public partial class ProfileView : SectionView
                 for (int k = 1; k <= 5; k++)
                 {
                     float z = r.Z0 + r.Height * 0.86f * k / 5f;
-                    Box(on, r.Y0, z - 1.65f, r.Y1, z, k == 5 ? new Color("e9d8b4") : new Color("cf9c8a"));
+                    if (z > _built) break;
+                    var beam = new Vector2[] { new(r.Y0, z - 1.65f), new(r.Y1, z - 1.65f), new(r.Y1, z), new(r.Y0, z) };
+                    on.DrawPolygon(beam.Select(P).ToArray(), new[] { new Color("dcaa98") }, beam.Select(m => new Vector2(m.X / 5.2f + k * 0.37f, -m.Y / 7.8f)).ToArray(), _granite);
                     Line(on, new Vector2(r.Y0, z - 1.65f), new Vector2(r.Y1, z - 1.65f), new Color("4a2d26", 0.8f), 0.35f);
                 }
                 break;
             case "granit" when r.Y1 - r.Y0 > 4.5f:
-                // Sarcophage, contre le mur ouest ; plafond de neuf dalles.
-                Box(on, r.Y0 + 1.5f, r.Z0, r.Y0 + 3.8f, r.Z0 + 1.05f, new Color("7a4c40"));
-                Box(on, r.Y0 + 1.5f, r.Z0 + 0.93f, r.Y0 + 3.8f, r.Z0 + 1.05f, new Color("e0ae98"));
+                // Sarcophage, contre le mur ouest. Dans un récit, on le pose avant les murs ; son couvercle n'y est qu'entre les funérailles et le pillage.
+                if (_built < r.Z0 + (Main.Sim.Told ? 0 : 1.05f)) break;
+                Sarcophagus(on, r.Y0 + 1.5f, r.Z0);
+                if (Main.Sim.Told && Sealed is > 0 and < 2) SlabBox(on, r.Y0 + 1.42f, r.Z0 + 1.05f, r.Y0 + 3.88f, r.Z0 + 1.32f, new Color("a56f60"));
                 break;
-            case "granit":
+            case "granit" when _built >= r.High:
                 for (int k = 0; k < 3; k++)
                 {
-                    float y = r.Y0 + 0.7f + k * 0.85f; // trois herses, encore relevées
-                    Box(on, y, r.Z0 + 1.5f, y + 0.5f, r.Z0 + r.Height, new Color("a56f60"));
+                    // Trois herses retenues au-dessus du passage ; on lâche les cordes l'une après l'autre. Les pillards les ont brisées.
+                    float y = r.Y0 + 0.7f + k * 0.85f, down = Ease(Mathf.Clamp((Sealed - 0.04f - (2 - k) * 0.09f) / 0.08f, 0, 1)), low = r.Z0 + 1.5f * (1 - down), top = low + r.Height - 1.7f;
                     Line(on, new Vector2(y, r.Z0), new Vector2(y, r.Z0 + r.Height), new Color("4a2d26", 0.7f), 0.2f);
+                    if (Sealed >= 2) continue;
+                    Line(on, new Vector2(y + 0.25f, top), new Vector2(y + 0.25f, r.Z0 + r.Height), new Color("d9b26a"), 0.35f);
+                    SlabBox(on, y, low, y + 0.5f, top, new Color("a56f60"));
                 }
                 break;
+        }
+    }
+
+    /// <summary>Avancement de la fermeture : 0 ouvert, 1 scellé, 2 rouvert et pillé.</summary>
+    private float Sealed => Main.Sim.Told ? Main.Sim.StoryNow.Sealed : 0;
+
+    /// <summary>Un bloc de granit posé dans la coupe, visible dès que l'assise qui le porte est là.</summary>
+    private void SlabBox(Layer on, float y0, float z0, float y1, float z1, Color c)
+    {
+        var box = new[] { P(y0, z0), P(y1, z0), P(y1, z1), P(y0, z1) };
+        on.DrawColoredPolygon(box, c);
+        on.DrawLine(P(y0, z1), P(y1, z1), c.Lightened(0.35f), 0.35f, true);
+        on.DrawPolyline(box.Append(box[0]).ToArray(), new Color("3a201a", 0.8f), 0.25f, true);
+    }
+
+    private void Sarcophagus(Layer on, float y, float z) { SlabBox(on, y, z, y + 2.3f, z + 1.05f, new Color("7a4c40")); }
+
+    /// <summary>
+    /// Les trois bouchons de granit : ils attendent sur le sol de la Grande Galerie, puis glissent jusqu'au bas du couloir ascendant.
+    /// Ils y sont toujours.
+    /// </summary>
+    private void Plugs(Layer on)
+    {
+        if (!Main.Sim.Told) return;
+        var way = _def.Rooms.Find(r => r.Id == "couloir_montant");
+        var hall = _def.Rooms.Find(r => r.Kind == "galerie");
+        if (way == null || hall == null || _built < hall.High) return;
+        float[] size = { 1.57f, 1.67f, 1.0f };
+        float end = way.Y0 + 0.6f, wait = hall.Y0 + 3.2f;
+        for (int k = 0; k < 3; k++)
+        {
+            float t = Mathf.Clamp((Sealed - 0.40f - k * 0.10f) / 0.14f, 0, 1), y = Mathf.Lerp(wait, end, t * t); // il prend de la vitesse
+            float Floor(float at) => at < hall.Y0 ? Mathf.Lerp(way.Z0, way.Z1, (at - way.Y0) / (way.Y1 - way.Y0)) : Mathf.Lerp(hall.Z0, hall.Z1, (at - hall.Y0) / (hall.Y1 - hall.Y0));
+            float a = Floor(y) + 0.03f, b = Floor(y + size[k]) + 0.03f;
+            var box = new[] { P(y, a), P(y + size[k], b), P(y + size[k], b + 1.1f), P(y, a + 1.1f) };
+            on.DrawColoredPolygon(box, new Color("b67a69"));
+            on.DrawPolyline(box.Append(box[0]).ToArray(), new Color("3a201a", 0.9f), 0.25f, true);
+            (end, wait) = (end + size[k] + 0.1f, wait + size[k] + 0.6f);
+        }
+    }
+
+    /// <summary>Les derniers hommes poussent les bouchons, puis redescendent par le puits de service.</summary>
+    private void LastMen(Layer on)
+    {
+        var hall = _def.Rooms.Find(r => r.Kind == "galerie");
+        var shaft = _def.Rooms.Where(r => r.Kind == "puits").ToList();
+        if (hall == null || shaft.Count < 2 || Sealed is <= 0 or >= 1) return;
+        float slope = (hall.Z1 - hall.Z0) / (hall.Y1 - hall.Y0);
+        var road = new[] { new Vector2(shaft[0].Y0, shaft[0].Z0), new Vector2(shaft[0].Y1, shaft[0].Z1), new Vector2(shaft[1].Y1, shaft[1].Z1) };
+        float first = road[0].DistanceTo(road[1]), all = first + road[1].DistanceTo(road[2]);
+        for (int k = 0; k < 4; k++)
+        {
+            float go = Mathf.Clamp((Sealed - 0.74f - k * 0.05f) / 0.05f, 0, 1), y = Mathf.Lerp(hall.Y0 + 9.6f + k * 1.1f, hall.Y0 + 0.9f, go);
+            if (go < 1) { Figure(on, go > 0 ? "ouvrier_walk" : "ouvrier_lever", North, go > 0 ? 8 : 5, k, y, hall.Z0 + (y - hall.Y0) * slope); continue; }
+            float d = (Sealed - 0.79f - k * 0.05f) / 0.21f * all * 1.15f;
+            if (d > all) continue; // il a rejoint le couloir du bas
+            bool upright = d < first;
+            var at = upright ? road[0].Lerp(road[1], d / first) : road[1].Lerp(road[2], (d - first) / (all - first));
+            var dir = P(upright ? road[0] : road[1]) - P(upright ? road[1] : road[2]);
+            var c = SpriteBank.Clip("ouvrier_walk");
+            var cell = c.Frame(South, (int)(_time * 6 + k) % c.Length);
+            // Le corps suit le boyau, pieds en avant.
+            on.DrawSetTransform(P(at), dir.Angle() + Mathf.Pi / 2, new Vector2(1, 1) * Scale1 * 0.82f);
+            on.DrawTextureRectRegion(SpriteBank.Atlas, new Rect2(-cell.Anchor + new Vector2(0, 30), cell.Region.Size), cell.Region);
+            on.DrawSetTransform(Vector2.Zero);
         }
     }
 
@@ -537,11 +620,11 @@ public partial class ProfileView : SectionView
     private const float PixelsPerPerson = 66f;
     private float Scale1 => PersonMeters / _def.CourseMeters * Iso.BlockLayerH / PixelsPerPerson;
 
-    private void Figure(Layer on, string clip, int dir, float fps, float phase, float y, float z)
+    private void Figure(Layer on, string clip, int dir, float fps, float phase, float y, float z, float size = 1)
     {
         if (z >= 0 ? z + 2 > _built : Mix <= 0 || y > _front) return;
         var c = SpriteBank.Clip(clip);
-        Show(on, c.Frame(dir, Mathf.PosMod((int)((_time + phase) * fps), c.Length)), Imhotep.Game.Clip.Mirrored(dir), y, z, Scale1);
+        Show(on, c.Frame(dir, Mathf.PosMod((int)((_time + phase) * fps), c.Length)), Imhotep.Game.Clip.Mirrored(dir), y, z, Scale1 * size);
     }
 
     private void Show(Layer on, in SpriteCell cell, bool flip, float y, float z, float s)
@@ -555,9 +638,27 @@ public partial class ProfileView : SectionView
     private int South => _facing > 0.5f ? 6 : 7;
     private int North => _facing > 0.5f ? 2 : 3;
 
+    /// <summary>Une torche sur pied dans les salles, une petite lampe à huile posée au sol dans les couloirs bas.</summary>
+    private void Lamp(Layer on, ProfileDef.RoomDef r, float y, float z)
+    {
+        if (Tall(r))
+        {
+            var f = SpriteBank.Frames("fx_torch_stand");
+            Show(on, f[Mathf.PosMod((int)(_time * 8 + y), f.Length)], false, y, z, Scale1);
+            return;
+        }
+        var at = P(y, z + 0.05f);
+        float lick = 1 + 0.2f * Mathf.Sin(_time * 11 + y);
+        on.DrawColoredPolygon(new[] { at + new Vector2(-0.9f, -0.7f), at + new Vector2(0.9f, -0.7f), at + new Vector2(0.55f, 0), at + new Vector2(-0.55f, 0) }, new Color("8a5230"));
+        on.DrawColoredPolygon(new[] { at + new Vector2(-0.35f, -0.8f), at + new Vector2(0.35f, -0.8f), at + new Vector2(0, -0.8f - 1.5f * lick) }, new Color("ffd36a"));
+    }
+
+    /// <summary>Une salle où un homme tient debout : dans les couloirs bas, on ne dessine personne, sa tête traverserait le plafond.</summary>
+    private static bool Tall(ProfileDef.RoomDef r) => r.Height > PersonMeters + 0.1f;
+
     private void Figures(Layer on)
     {
-        bool done = Main.Sim.IsComplete;
+        bool done = Main.Sim.IsComplete, told = Main.Sim.Told;
         foreach (var r in _def.Rooms)
         {
             float Floor(float y) => Mathf.Lerp(r.Z0, r.Z1, (y - r.Y0) / (r.Y1 - r.Y0));
@@ -565,9 +666,11 @@ public partial class ProfileView : SectionView
             {
                 float z = Floor(y);
                 if (z >= 0 ? z + 2 > _built : Mix <= 0 || y > _front) continue;
-                var f = SpriteBank.Frames("fx_torch_stand");
-                Show(on, f[Mathf.PosMod((int)(_time * 8 + y), f.Length)], false, y, z, Scale1);
+                Lamp(on, r, y, z);
             }
+            if (told && done) continue; // le roi repose seul ; pendant la visite, vous êtes seul aussi
+            // Au front de taille du couloir, un homme accroupi.
+            if (told && !Tall(r) && r.Kind == "couloir" && r.Low < 0 && _front > r.Y0 && _front < r.Y1 && Floor(_front) < 0) Figure(on, "excavateur_scoop", South, 6, 0, _front - 0.7f, Floor(_front - 0.7f), 0.85f);
             switch (r.Kind)
             {
                 case "galerie":
@@ -596,7 +699,7 @@ public partial class ProfileView : SectionView
                     if (done) Figure(on, "pretre_stand", South, 3, 0, r.Y0 + 1.5f, r.Z0);
                     else { Figure(on, "tailleur_chisel", South, 7, r.Y0, r.Y0 + 1.6f, r.Z0); Figure(on, "architecte_plan", North, 3, 0, r.Y1 - 1.4f, r.Z0); }
                     break;
-                case "couloir" when r.Low < 0 && !r.Dug && !done && r.Y1 - r.Y0 > 20:
+                case "couloir" when Tall(r) && r.Low < 0 && !r.Dug && !done && r.Y1 - r.Y0 > 20:
                     // Les gravats remontent par la descenderie.
                     float front = Math.Min(_front, r.Y1), run = Math.Max(1, front - r.Y0);
                     for (int k = 0; k < 5; k++)
@@ -628,7 +731,7 @@ public partial class ProfileView : SectionView
             {
                 float z = Mathf.Lerp(r.Z0, r.Z1, (y - r.Y0) / (r.Y1 - r.Y0));
                 if (z >= 0 ? z + 2 > _built : Mix <= 0 || y > _front) continue;
-                var c = P(y, z + 1.6f);
+                var c = P(y, z + (Tall(r) ? 1.6f : 0.4f));
                 float px = radius * flicker * 5f;
                 on.DrawTextureRect(_halo, new Rect2(c - new Vector2(px, px) / 2, new Vector2(px, px)), false, new Color(1, 1, 1, 0.95f));
             }
@@ -640,8 +743,9 @@ public partial class ProfileView : SectionView
     /// <summary>Noms des salles principales, en colonne à droite de la coupe, reliés par un trait fin. Taille constante à l'écran.</summary>
     private void PaintLabels(Layer on)
     {
-        if (Mix > 1.6f) { PaintCaptions(on); return; }
-        if (Mix < 0.9f) return;
+        // Pendant un récit, les noms utiles sont portés par ses propres repères.
+        if (Mix > 1.6f) { if (Main.Story is not { Arrived: true }) PaintCaptions(on); return; }
+        if (Mix < 0.9f || Main.Sim.Told) return;
         float px = 1f / Main.Camera.Zoom.X, fade = Math.Min(1, (Mix - 0.9f) * 10) * Mathf.Clamp((1.6f - Mix) * 2.5f, 0, 1);
         var font = KnowledgeTheme.TitleFont;
         const int size = 20;

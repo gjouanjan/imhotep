@@ -372,6 +372,7 @@ public sealed partial class Simulation
     {
         get
         {
+            if (Told) return _dressed >= _skin.Length ? -1 : Blocks.Layer[_skin[_dressed]]; // le récit peut revenir en arrière
             var casing = Casing;
             while (_polishLayer >= 0 && casing[_polishLayer].All(b => Blocks.State[b] == BlockState.Finished)) _polishLayer--;
             return _polishLayer;
