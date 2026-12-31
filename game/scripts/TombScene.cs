@@ -122,7 +122,7 @@ public partial class TombScene : Node2D, IMonumentScene, IMiniMapScene
         // Les gestes appris dans les tombes déjà achevées. « --savoirs » : tous, pour les captures.
         if (fresh && (CampaignSession.CurrentMonument != null || args.ContainsKey("savoirs")))
             Sim.Inherit(CampaignSession.TombLore.Where(k => args.ContainsKey("savoirs") || CampaignSession.Progress.Skills.Contains(k.Id)));
-        if (fresh && (CampaignSession.CurrentMonument != null || args.ContainsKey("contremaitre")))
+        if (fresh && (CampaignSession.CurrentMonument != null && !args.ContainsKey("screenshot") || args.ContainsKey("contremaitre")))
         {
             string carried = Sim.Lore.Count == 0 ? "" : "Ce que tes équipes ont appris dans d'autres tombes : " + string.Join(", ", Sim.Lore.Select(k => char.ToLower(k.Name[0]) + k.Name[1..])) + ".";
             _foreman = new ForemanScreen { Name = "Contremaître" };

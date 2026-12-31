@@ -130,6 +130,23 @@ public static class SpriteBank
         s.Offset = new Vector2(flip ? c.Anchor.X - c.Region.Size.X : -c.Anchor.X, -c.Anchor.Y - lift / s.Scale.Y);
     }
 
+    /// <summary>
+    /// Torche tenue par une applique : la plaque touche la paroi, au milieu de la case, et la flamme avance vers la salle.
+    /// « north » : paroi du fond, à droite de l'écran ; sinon, paroi de gauche. « foot » : pied de la paroi, à l'écran, sous la plaque.
+    /// Sur une paroi du fond, le dessin est retourné : sans cela, la plaque pend dans le vide.
+    /// </summary>
+    public static void HangTorch(Sprite2D s, in SpriteCell c, bool north, Vector2 foot, float high)
+    {
+        // Un peu devant la paroi, pour l'ordre d'affichage ; « lift » remonte d'autant.
+        s.Position = foot + TorchOffset(north, s.Scale.X);
+        Show(s, c, north, high + TorchFront - PlateY * s.Scale.Y);
+    }
+
+    public static Vector2 TorchOffset(bool north, float scale) => new((north ? -PlateX : PlateX) * scale, TorchFront);
+
+    /// <summary>Milieu de la plaque, à partir du point d'appui du dessin.</summary>
+    private const float PlateX = 10, PlateY = 18, TorchFront = 5;
+
     /// <summary>Filtre d'affichage : pixels nets en vue rapprochée, réduction douce en vue éloignée.</summary>
     public static CanvasItem.TextureFilterEnum FilterFor(float zoom) =>
         zoom >= 0.999f ? CanvasItem.TextureFilterEnum.Nearest : CanvasItem.TextureFilterEnum.LinearWithMipmaps;

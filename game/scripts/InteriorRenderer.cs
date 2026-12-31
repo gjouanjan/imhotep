@@ -11,7 +11,7 @@ namespace Imhotep.Game;
 /// </summary>
 public partial class InteriorRenderer : Node2D
 {
-    private const float WallH = 96, PitWallH = 128, RampRise = 150;
+    private const float TorchHigh = 48, WallH = 96, PitWallH = 128, RampRise = 150;
     private const int MaxLamps = 48;
     private static readonly Color Edge = new("5d4634"), Plan = new("d9694a", 0.7f);
 
@@ -25,7 +25,7 @@ public partial class InteriorRenderer : Node2D
     private Texture2D _rockFloor = null!, _smoothFloor = null!;
     private readonly Dictionary<string, Texture2D> _art = new();
     private readonly Dictionary<int, int> _room = new();       // case → salle
-    private readonly List<(Sprite2D sprite, SpriteCell[] frames, float lift, bool flip, int cell)> _flames = new();
+    private readonly List<(Sprite2D sprite, SpriteCell[] frames, Vector2 foot, float lift, bool north, int cell)> _flames = new();
     private readonly List<(Sprite2D sprite, int cell, bool done)> _things = new();
     private Sprite2D _ladder = null!;
     private int _version = -1;
@@ -82,6 +82,7 @@ public partial class InteriorRenderer : Node2D
             _vault = new Vault { Of = this, Position = Iso.ToScreen(vx + 1, vy + 1) };
             _entities.AddChild(_vault);
         }
+        Panels();
         Furnish();
         Lamps();
         _workers = new WorkerRenderer { Underground = true };
@@ -185,11 +186,7 @@ public partial class InteriorRenderer : Node2D
             if (Sinking && room == 0) { PitCell(node, x, y); continue; }
             string kind = ramp ? "couloir" : _def.Rooms[room].Kind;
             bool done = g.Cells[cell] == Terrain.Adorned;
-            float h = kind == "puits" ? PitWallH : WallH;
             bool west = !Open(x - 1, y), north = !Open(x, y - 1);
-            if (west) Wall(node, e, a, h, Skin(kind, done && !Same(x - 1, y), y, false), 0.80f);
-            if (north) Wall(node, a, b, h, Skin(kind, done && !Same(x, y - 1), x, true), 1f);
-
             bool fine = done && kind is not "couloir";
             var floor = fine ? new Color("e2cba2") : new Color("b89468");
             if (room == _selected) floor = floor.Lerp(new Color("ffd84a"), 0.25f);
@@ -302,11 +299,55 @@ public partial class InteriorRenderer : Node2D
         };
     }
 
-    private static void Wall(Node2D node, Vector2 l, Vector2 r, float h, Texture2D art, float light)
+    /// <summary>
+    /// Une moitié de paroi, triée avec les personnages et le mobilier : elle cache ce qui se trouve dans la salle de derrière.
+    /// Derrière une paroi, il y a toujours au moins une case de roche ; elle se range donc un peu en arrière, et ce qui
+    /// s'appuie contre elle reste devant.
+    /// </summary>
+    private void Panels()
+    {
+        const float back = 0.55f;
+        foreach (int cell in _room.Keys)
+        {
+            var (x, y, _) = _sim.Grid.Coords(cell);
+            foreach (bool north in new[] { false, true })
+            {
+                for (int half = 0; half < 2; half++)
+                {
+                    float along = half * 0.5f + 0.25f;
+                    int k = half;
+                    var piece = new Gear { Paint = on => DrawPanel(on, cell, north, k), Position = north ? Iso.ToScreen(x + along, y - back) : Iso.ToScreen(x - back, y + along) };
+                    _entities.AddChild(piece);
+                    _panels.Add(piece);
+                }
+            }
+        }
+    }
+
+    private readonly List<Gear> _panels = new();
+
+    private void DrawPanel(Gear on, int cell, bool north, int half)
+    {
+        var g = _sim.Grid;
+        var (x, y, l) = g.Coords(cell);
+        int room = _room[cell];
+        if (!Dug(cell) || Sinking && room == 0 || (north ? Open(x, y - 1) : Open(x - 1, y))) return;
+        bool ramp = room == _sim.RoomCells.Count - 1;
+        string kind = ramp ? "couloir" : _def.Rooms[room].Kind;
+        bool planned = _room.ContainsKey(north ? g.Index(x, y - 1, l) : g.Index(x - 1, y, l));
+        var art = Skin(kind, g.Cells[cell] == Terrain.Adorned && !planned, north ? x : y, north);
+        // De gauche à droite à l'écran.
+        Vector2 left = north ? Corner(x, y, ramp) : Corner(x, y + 1, ramp), right = north ? Corner(x + 1, y, ramp) : Corner(x, y, ramp);
+        int part = north ? half : 1 - half;
+        Vector2 o = on.Position;
+        Wall(on, left.Lerp(right, part * 0.5f) - o, left.Lerp(right, part * 0.5f + 0.5f) - o, kind == "puits" ? PitWallH : WallH, art, north ? 1f : 0.80f, part * 0.5f, part * 0.5f + 0.5f);
+    }
+
+    private static void Wall(Node2D node, Vector2 l, Vector2 r, float h, Texture2D art, float light, float u0, float u1)
     {
         var up = new Vector2(0, -h);
         var t = new Color(light, light, light);
-        node.DrawPolygon(new[] { l + up, r + up, r, l }, new[] { t, t, t, t }, new[] { new Vector2(0, 0.004f), new Vector2(1, 0.004f), new Vector2(1, 0.996f), new Vector2(0, 0.996f) }, art);
+        node.DrawPolygon(new[] { l + up, r + up, r, l }, new[] { t, t, t, t }, new[] { new Vector2(u0, 0.004f), new Vector2(u1, 0.004f), new Vector2(u1, 0.996f), new Vector2(u0, 0.996f) }, art);
         // Tranche de la roche au-dessus de la paroi.
         var top = new Vector2(0, -9);
         node.DrawColoredPolygon(new[] { l + up, r + up, r + up + top, l + up + top }, new Color("8a6a4a") * t);
@@ -387,6 +428,8 @@ public partial class InteriorRenderer : Node2D
 
     private void Put(string name, float x, float y, int cell, bool done, bool flip = false)
     {
+        // Rien contre le brasero : ni feu caché, ni réserve qui brûle.
+        if (done && Brazier(_room[cell]).DistanceTo(new Vector2(x, y)) < 1.1f) return;
         var s = SpriteBank.NewSprite(name, Iso.ToScreen(x, y), flip);
         s.Visible = false;
         _entities.AddChild(s);
@@ -436,6 +479,12 @@ public partial class InteriorRenderer : Node2D
         Put("tool_basket", px + 5.3f, py + 4.7f, _sim.RoomCells[0][^1], false);
     }
 
+    private Vector2 Brazier(int r)
+    {
+        var (x, y, _) = _sim.Grid.Coords(_sim.RoomCells[r][0]);
+        return new Vector2(x + _def.Rooms[r].Width - 1.5f, y + _def.Rooms[r].Depth - 0.6f);
+    }
+
     private void Lamps()
     {
         var g = _sim.Grid;
@@ -448,28 +497,28 @@ public partial class InteriorRenderer : Node2D
             {
                 var (x, y, _) = g.Coords(c);
                 bool north = !_room.ContainsKey(c - g.Width), west = !_room.ContainsKey(c - 1);
+                if (ramp) north = false; // le haut de la descenderie débouche dehors : pas de paroi où accrocher une torche
                 if (!north && !west || kind == "steles" && north && (x & 1) == 0 || placed.Any(p => Math.Abs(p.x - x) + Math.Abs(p.y - y) < 3)) continue;
                 placed.Add((x, y));
-                var at = north ? new Vector2(x + 0.5f, y + 0.1f) : new Vector2(x + 0.1f, y + 0.5f);
-                Flame("fx_torch_stand", at, 34 + (ramp ? RiseAt(y + 0.5f) : 0), !north, c);
+                // Pied de la paroi au milieu de la case ; la plaque est fixée à mi-hauteur.
+                var foot = north ? new Vector2(x + 0.5f, y) : new Vector2(x, y + 0.5f);
+                Flame("fx_torch_stand", foot, TorchHigh + (ramp ? RiseAt(foot.Y) : 0), north, c);
             }
             // Un brasero au milieu des grandes salles.
             if (kind is "puits" or "faience" or "vases" or "magasin" && !ramp)
             {
-                var d = _def.Rooms[r];
-                var (x0, y0, _) = g.Coords(_sim.RoomCells[r][0]);
-                Flame("fx_brazier", new Vector2(x0 + d.Width - 1.5f, y0 + d.Depth - 0.6f), 0, false, _sim.RoomCells[r][^1]);
+                Flame("fx_brazier", Brazier(r), 0, false, _sim.RoomCells[r][^1]);
             }
         }
     }
 
-    private void Flame(string name, Vector2 at, float lift, bool flip, int cell)
+    private void Flame(string name, Vector2 at, float lift, bool north, int cell)
     {
         if (_flames.Count >= MaxLamps) return;
         var s = SpriteBank.NewSprite();
         s.Position = Iso.ToScreen(at.X, at.Y);
         _entities.AddChild(s);
-        _flames.Add((s, SpriteBank.Frames(name), lift, flip, cell));
+        _flames.Add((s, SpriteBank.Frames(name), s.Position, lift, north, cell));
     }
 
     // ------------------------------------------------------------------ à chaque image
@@ -488,6 +537,7 @@ public partial class InteriorRenderer : Node2D
             if (!sinking) { _ladderDeep?.QueueRedraw(); _hoist?.QueueRedraw(); }
             _version = version;
             _walls.QueueRedraw();
+            foreach (var p in _panels) p.QueueRedraw();
             _vault?.QueueRedraw();
             foreach (var (s, cell, done) in _things) s.Visible = done ? _sim.Grid.Cells[cell] == Terrain.Adorned : _sim.Grid.Cells[cell] == Terrain.Gallery;
             _ladder.Visible = !sinking && Dug(_sim.RoomCells[0][4]) && !_sim.SubstructureComplete;
@@ -495,12 +545,13 @@ public partial class InteriorRenderer : Node2D
         var lit = new List<Vector3>();
         for (int k = 0; k < _flames.Count; k++)
         {
-            var (s, frames, lift, flip, cell) = _flames[k];
+            var (s, frames, foot, lift, north, cell) = _flames[k];
             s.Visible = Dug(cell);
             if (!s.Visible) continue;
             float high = lift + (_sinking && _room[cell] == 0 ? PitLift : 0);
-            SpriteBank.Show(s, frames[(int)(_time * 8f + k * 2) % frames.Length], flip, high);
-            lit.Add(new Vector3(s.Position.X, s.Position.Y - high + 8, lift > 0 ? 300 : 340));
+            var frame = frames[(int)(_time * 8f + k * 2) % frames.Length];
+            if (lift > 0) SpriteBank.HangTorch(s, frame, north, foot, high); else SpriteBank.Show(s, frame, false, high);
+            lit.Add(new Vector3(s.Position.X, foot.Y - high - (lift > 0 ? 20 : -8), lift > 0 ? 300 : 340));
         }
         if (_sinking)
         {

@@ -364,14 +364,14 @@ public partial class TombRenderer : Node2D
                 bool right = Outside(c, 0, -1), left = Outside(c, -1, 0), onWall = right || left;
                 var flame = SpriteBank.NewSprite();
                 flame.Scale = Vector2.One * (onWall ? 1.1f : 1.3f);
-                var at = onWall ? right ? new Vector2(c.X + 0.5f, c.Y + 0.1f) : new Vector2(c.X + 0.1f, c.Y + 0.5f) : new Vector2(c.X + 0.5f, c.Y + 0.5f);
-                flame.Position = Iso.ToScreen(at.X, at.Y) - new Vector2(0, c.Depth * WorkerRenderer.SortPerLayer);
+                var at = onWall ? right ? new Vector2(c.X + 0.5f, c.Y) : new Vector2(c.X, c.Y + 0.5f) : new Vector2(c.X + 0.5f, c.Y + 0.5f);
+                flame.Position = Iso.ToScreen(at.X, at.Y) + (onWall ? SpriteBank.TorchOffset(right, flame.Scale.X) : Vector2.Zero) - new Vector2(0, c.Depth * WorkerRenderer.SortPerLayer);
                 flame.Visible = false;
                 entities.AddChild(flame);
                 float lift = (onWall ? Math.Min(TorchHeight, c.Height * 0.6f) * DepthPx : 0) - c.Depth * (DepthPx + WorkerRenderer.SortPerLayer);
                 var s = new Sprite2D { Texture = glow, Material = add, Position = CellCenter(c.Cell) - new Vector2(0, onWall ? 60 : 20), Scale = new Vector2(3.4f, 3.4f), ZIndex = 5, Visible = false };
                 AddChild(s);
-                _lamps.Add((s, flame, SpriteBank.Frames(onWall ? "fx_torch_stand" : "fx_brazier"), lift, onWall && !right, k));
+                _lamps.Add((s, flame, SpriteBank.Frames(onWall ? "fx_torch_stand" : "fx_brazier"), lift, right, k));
             }
         }
     }
