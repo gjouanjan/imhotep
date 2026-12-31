@@ -62,6 +62,7 @@ public partial class GateView
         AddChild(_innerFace);
         Piece(() => (Step(_sim.CourtBuilt), Step(_sim.CourtFill), _sim.MonolithsSet, _sim.GiantCracked, Paved, Painted, Cut), FirstCourt);
         Piece(() => (Step(_sim.CourtBuilt), Step(Rear * 40), _sim.GapOpen, _sim.RearGapOpen, Cut, Lines()), NorthWall);
+        Piece(() => (Step(Queens * 24), QueensPainted, Cut), QueensTemple);
         // Au nord, tout est plus près du spectateur que le pylône.
         for (int k = stores.Length / 2 - 1; k >= 0; k--) Store(k, -15);
         Piece(() => (Step(Wall0High), Paved && _sim.StoresDone), p => Rampart(p, false), -15);
@@ -124,6 +125,15 @@ public partial class GateView
         Add(-G.WallOut, HallFrom, 2.5f, -HallFrom + G.CourtEnd, rear); Add(-G.WallOut, G.CourtEnd, 2.5f, -G.CourtEnd - GateShape.Deep, court);
         float inner = Math.Min(G.InnerHigh, r * (G.InnerHigh + 1));
         Add(-G.WallOut, G.CourtEnd - 5, G.WallOut - 3, 5, inner); Add(3, G.CourtEnd - 5, G.WallOut - 3, 5, inner);
+        if (Queens > 0)
+        {
+            float q = Queens * QueensHigh;
+            Add(QueensX, HallTo, QueensWide, QueensDoors - HallTo, Near(q));
+            if (!Cut) Add(QueensX, QueensDoors, QueensWide, 4.6f, Queens < 1 ? 0 : 5.2f);
+            Add(QueensX + QueensWide - 1, QueensDoors, 1, QueensFront - QueensDoors, Near(Math.Min(q, QueensWall + 0.2f)));
+            // Un peu plus épais que le mur : sinon un homme arrêté juste derrière se verrait au travers.
+            Add(QueensX, QueensFront - 1.6f, 4, 2, Near(Math.Min(q, QueensWall + 0.2f))); Add(QueensX + 7, QueensFront - 1.6f, 4, 2, Near(Math.Min(q, QueensWall + 0.2f)));
+        }
         // Les portiques, terre ou toit.
         float bank = Math.Max(_sim.CourtFill, court > roof ? roof : 0);
         Add(-26.5f, G.CourtEnd, 9, 43, bank);
@@ -483,12 +493,114 @@ public partial class GateView
             if (!Cut) Cornice(on, x - 0.4f, y - 2.4f, 0.5f, 4.8f, up + 1.4f, Painted);
         }
         float rear = Rear * G.WallHigh, court = _sim.CourtBuilt;
-        if (_sim.RearGapOpen) { Run(G.WallEnd, -93, rear); Run(-77, G.CourtEnd - G.InnerDeep, rear); } else { Run(G.WallEnd, G.CourtEnd - G.InnerDeep, rear); Door(-80, rear); }
+        if (_sim.RearGapOpen) { Run(G.WallEnd, -93, rear); Run(-77, G.CourtEnd - G.InnerDeep, rear); } else { Run(G.WallEnd, G.CourtEnd - G.InnerDeep, rear); Door(-80, rear); if (Queens > 0) Door(-96.6f, rear); }
         // Le flanc du second pylône est dans son image ; la cour reprend devant lui.
         if (_sim.GapOpen) { Run(G.CourtEnd, -51.5f, court); Run(-35.5f, -GateShape.Deep, court); } else { Run(G.CourtEnd, -GateShape.Deep, court); Door(-37.5f, court); }
     }
 
     /// <summary>La voie préparée pour les colosses : limon mouillé, rondins ou traverses, selon le choix du joueur.</summary>
+    // ------------------------------------------------------------------ le petit temple de Touy et de Néfertari
+
+    /// <summary>Accolé au nord de la grande salle, avec sa propre entrée et deux sanctuaires côte à côte. Ses mesures sont supposées : il n'en reste que les fondations.</summary>
+    private const float QueensX = 29, QueensWide = 11, QueensFront = -100, QueensDoors = -117, QueensHigh = 5.4f, QueensWall = 3.4f;
+    /// <summary>Il monte quand les charges ne passent plus par la rue du nord : une fois le grand temple élevé, au rythme du mur voisin.</summary>
+    private float Queens => _sim.Raised && !_sim.RearGapOpen ? Math.Clamp(0.1f + Beside(FaceWork.Carve), 0, 1) : 0;
+    private bool QueensPainted => Beside(FaceWork.Paint) >= 0.95f;
+    /// <summary>Part gravée ou peinte des quatre pans du mur nord les plus proches du pylône, les derniers travaillés.</summary>
+    private float Beside(FaceWork kind)
+    {
+        float sum = 0;
+        for (int k = 0; k < 4; k++) sum += Math.Clamp((_sim.RowsDone(GateShape.Rows + k, kind) - (G.High - G.WallHigh)) / G.WallHigh, 0, 1);
+        return sum / 4;
+    }
+
+    private void QueensTemple(Part on)
+    {
+        float share = Queens;
+        if (share <= 0) return;
+        const float x0 = QueensX, x1 = QueensX + QueensWide, mid = x0 + QueensWide / 2;
+        bool done = share >= 1, colour = done && QueensPainted;
+        float high = share * QueensHigh, wall = Math.Min(high, QueensWall), low = Near(wall);
+        float[] axes = { x0 + 2.9f, x1 - 2.9f };
+        string Look() => colour ? "reines_peint" : "reines_taille";
+        // Une bande de la fresque, sur une face tournée vers le nord (x constant) ou vers l'est (y constant).
+        void Fresco(float ax, float ay, float bx, float by, float up, Color tint)
+        {
+            if (!done) return;
+            float u = MathF.Abs(ax - bx) + MathF.Abs(ay - by), from = MathF.Abs(ay - QueensFront) / 33;
+            up = Math.Min(up, QueensWall);
+            on.DrawPolygon(new[] { P(ax, ay, up), P(bx, by, up), P(bx, by, 0), P(ax, ay, 0) }, new[] { tint, tint, tint, tint },
+                new[] { new Vector2(from, 1 - up / QueensWall), new Vector2(from + u / 33, 1 - up / QueensWall), new Vector2(from + u / 33, 1), new Vector2(from, 1) }, Image(Look()));
+        }
+        void Opening(float x, float y, float half, float up)
+        {
+            foreach (float s in new[] { -half - 0.45f, half }) Quad(on, P(x + s, y, 0), P(x + s + 0.45f, y, 0), P(x + s + 0.45f, y, up + 0.35f), P(x + s, y, up + 0.35f), new Color("e2c28c"), null);
+            Quad(on, P(x - half, y, up), P(x + half, y, up), P(x + half, y, up + 0.35f), P(x - half, y, up + 0.35f), new Color("e2c28c"), null);
+            Quad(on, P(x - half, y, 0), P(x + half, y, 0), P(x + half, y, up), P(x - half, y, up), new Color("3a2517"), null);
+        }
+        var north = new Color(0.90f, 0.84f, 0.81f);
+        var east = new Color(1.03f, 1, 0.96f);
+        Shadow(on, x1, HallTo, 1.8f, QueensFront - HallTo, 0.18f);
+        Paving(on, x0, HallTo, x1, QueensFront, true);
+
+        // Les deux sanctuaires : fermés sous leur toit, ou ouverts par la coupe.
+        if (Cut)
+        {
+            Stoned(on, x0, HallTo, QueensWide, 1, 0, low);
+            Stoned(on, x0, HallTo + 1, 0.8f, QueensDoors - HallTo - 2, 0, low);
+            if (done) Picture(on, "reine_touy", P(axes[0], HallTo + 3, 0));
+            Stoned(on, mid - 0.5f, HallTo + 1, 1, QueensDoors - HallTo - 2, 0, low);
+            if (done) Picture(on, "reine_nefertari", P(axes[1], HallTo + 3, 0));
+            foreach (var (a, b) in new[] { (x0, axes[0] - 0.8f), (axes[0] + 0.8f, axes[1] - 0.8f), (axes[1] + 0.8f, x1 - 1) }) Stoned(on, a, QueensDoors - 1, b - a, 1, 0, low);
+            Stoned(on, x1 - 1, HallTo + 1, 1, QueensDoors - HallTo - 1, 0, low);
+        }
+        else
+        {
+            Stoned(on, x0, HallTo, QueensWide, QueensDoors - HallTo, 0, high);
+            Fresco(x1, QueensDoors, x1, HallTo, high, north);
+            if (done)
+            {
+                for (float a = HallTo + 2.2f; a < QueensDoors; a += 2.2f) on.DrawLine(P(x0, a, high), P(x1, a, high), new Color("8a6b42", 0.35f), 4);
+                on.DrawLine(P(mid, HallTo, high), P(mid, QueensDoors, high), new Color("8a6b42", 0.35f), 4);
+                Cornice(on, x0, HallTo, QueensWide, QueensDoors - HallTo, high + 0.6f, colour);
+                foreach (float a in axes) Opening(a, QueensDoors, 0.8f, 2.6f);
+            }
+        }
+
+        // Le portique : quatre colonnes à visage d'Hathor, un toit de dalles.
+        const float line = QueensDoors + 3.8f, roof = 4.4f;
+        float[] columns = { x0 + 1.2f, x0 + 4.4f, x1 - 4.4f, x1 - 1.9f };
+        if (done)
+        {
+            if (!Cut) Quad(on, P(x0, QueensDoors, 0), P(x1 - 1, QueensDoors, 0), P(x1 - 1, line, 0), P(x0, line, 0), new Color(HallView.Shade, 0.4f), null);
+            foreach (float x in columns) Picture(on, "hathor", P(x, line, 0), 1, colour ? null : new Color(1.05f, 0.98f, 0.88f));
+            if (!Cut) Slabs(on, x0, QueensDoors, QueensWide, 4.6f, roof, 5.2f, colour);
+        }
+        else foreach (float x in columns) Stoned(on, x - 0.5f, line - 0.5f, 1, 1, 0, Math.Min(roof, high) * 0.7f, null, false);
+
+        // La cour, son mur du nord et son entrée tournée vers le fleuve.
+        Stoned(on, x1 - 1, QueensDoors, 1, QueensFront - QueensDoors - 1, 0, low);
+        Fresco(x1, QueensFront, x1, QueensDoors, low, north);
+        foreach (float x in new[] { x0, x0 + 7 })
+        {
+            Stoned(on, x, QueensFront - 1, 4, 1, 0, low);
+            Fresco(x + 4, QueensFront, x, QueensFront, low, east);
+            if (x > x0) Fresco(x1, QueensFront, x1, QueensFront - 1, low, north);
+            if (x > x0 || Cut) continue;
+            Stoned(on, x0 + 4, QueensFront - 1.1f, 3, 1.3f, 0, Math.Min(high, 4.2f), null, false);
+            if (!done) continue;
+            Opening(mid, QueensFront + 0.2f, 0.85f, 2.8f);
+            Cornice(on, x0 + 4, QueensFront - 1.1f, 3, 1.3f, 4.8f, colour);
+        }
+        // Les deux reines accueillent de part et d'autre de l'entrée, loin du mur qui les cacherait.
+        if (!done) return;
+        foreach (var (name, x) in new[] { ("reine_touy", mid - 2.7f), ("reine_nefertari", mid + 2.7f) })
+        {
+            Shadow(on, x - 0.4f, QueensFront + 0.5f, 1.5f, 0.8f, 0.2f);
+            Picture(on, name, P(x, QueensFront + 0.9f, 0));
+        }
+    }
+
     private void Track(Part on)
     {
         if (_sim.MonolithsDone || !(_sim.Looks("argile") || _sim.Looks("rondins") || _sim.Looks("traverses"))) return;

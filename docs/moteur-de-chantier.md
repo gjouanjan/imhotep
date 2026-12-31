@@ -599,6 +599,8 @@ Le temple de millions d'années de Ramsès II, joué en entier : deux pylônes, 
 
 ![Les deux cours achevées](captures/ramesseum_cour.jpg)
 
+![Le petit temple de Touy et de Néfertari, au nord de la grande salle](captures/ramesseum_reines.jpg)
+
 ![Pylône et grande salle coupés](captures/ramesseum_coupe.jpg)
 
 ![La Belle Fête de la Vallée](captures/ramesseum_fete.jpg)

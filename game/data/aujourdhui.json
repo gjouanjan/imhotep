@@ -127,9 +127,10 @@
       { "titre": "Le géant à terre", "texte": "La statue assise de Ramsès II est brisée au sol. Elle a inspiré à Shelley son poème « Ozymandias ».", "certitude": "atteste", "source": "Ramesseum, Wikipédia (en)" },
       { "titre": "Un pylône à demi écroulé", "texte": "Le premier pylône s'est affaissé. On y lit encore des scènes de la bataille de Qadesh.", "certitude": "atteste", "source": "Ramesseum, Wikipédia (en)" },
       { "titre": "Une salle ouverte au ciel", "texte": "Trente-neuf des quarante-huit colonnes de la salle hypostyle seraient encore debout.", "certitude": "discute", "source": "Ramesseum, Wikipédia (en) ; le compte varie selon les auteurs" },
-      { "titre": "Une tête à Londres", "texte": "Le buste d'une autre statue du roi, le « Jeune Memnon », est au British Museum.", "certitude": "atteste", "source": "Ramesseum, Wikipédia (en)" }
+      { "titre": "Une tête à Londres", "texte": "Le buste d'une autre statue du roi, le « Jeune Memnon », est au British Museum.", "certitude": "atteste", "source": "Ramesseum, Wikipédia (en)" },
+      { "titre": "Un petit temple envolé", "texte": "Le temple de Touy et de Néfertari, mère et épouse du roi, fut démonté sous le pharaon Achoris. Ses pierres ont servi à Médinet Habou.", "certitude": "atteste", "source": "Leblanc, Bulletin du Cercle Victor Loret 7, 1993" }
     ],
-    "limite": "La place exacte des murs et des colonnes tombés est simplifiée.",
+    "limite": "La place exacte des murs et des colonnes tombés est simplifiée ; les mesures du petit temple sont supposées.",
     "pylone": [3, 7, 11, 14, 16, 17, 18, 13, 15, 18, 19, 18, 15, 11, 7, 3]
   },
   "kv62": {
