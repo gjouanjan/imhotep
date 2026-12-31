@@ -32,6 +32,16 @@ KHEOPS = [
 RHOMBOIDALE = [
  ("lepsius", (0.03, 0.03, 0.975, 0.97), "Le plan de Dahchour dressé par l'expédition de Lepsius", "1849", "Carl Richard Lepsius", DP, "Pyramiden und Todtenfeld von Dahschur (Dahshûr) (NYPL b14291191-37538).jpg"),
  ("lanzone", (0.05, 0.40, 0.98, 0.80), "La pyramide rhomboïdale", "1870", "Rodolfo Vittorio Lanzone, Archives photographiques du Museo Egizio, Turin", CC0, "Miscellanea, Dahshur, The Bent Pyramid, 1870, photo 1 of 1 - Archivio fotografico Museo Egizio, Turin Album1 009.jpg"),
+ ("statue", None, "Le roi Snéfrou, au Grand Musée égyptien", "2025", "Hyspaosines", "CC BY 4.0", "King Snefru at GEM (54976260211).jpg"),
+ ("stele", None, "Une stèle de Snéfrou venue de Dahchour, au musée du Caire", "2007", "Jon Bodsworth, Egypt Archive", "usage libre", "Snefru stele.jpg"),
+ ("parement", None, "Le parement de calcaire, encore en place au-dessus des pierres arrachées", "2008", "Lexie", "CC BY 2.0", "Bent Pyramid Casing.jpg"),
+ ("porte", None, "La porte de la face nord, vue de l'intérieur", "2007", "Ivrienen", "CC BY 3.0", "View of the outer door at the Bent Pyramid in Dahshur.jpg"),
+ ("couloir", None, "Le long couloir, vu d'en bas vers l'entrée", "2021", "BrendonJH", "CC BY-SA 4.0", "Descending Passageway of the Bent Pyramid.jpg"),
+ ("voute", None, "À l'intérieur de la pyramide, l'escalier des visiteurs", "2007", "Ivrienen", "CC BY 3.0", "Inside Snofrus Bent Pyramid in Dahshur (3).JPG"),
+ ("troncs", None, "Des poutres de bois, dans un passage de la pyramide", "2007", "Ivrienen", "CC BY 3.0", "Wooden bars in the Bent Pyramid.jpg"),
+ ("fakhry", None, "Ahmed Fakhry, au centre, entre les physiciens Luis Alvarez et Jerry Anderson", "années 1960", "Laboratoire Lawrence de Berkeley", DP, "Luis Alvarez, Ahmed Fakhry, Jerry Anderson - Pyramid Project.JPG"),
+ ("temple_bas", None, "Ce qui reste du temple bas", "2000", "Roland Unger", "CC BY-SA 3.0", "DahshurBentPyrValleyTemple.jpg"),
+ ("coude", None, "Le changement de pente, de près", "2023", "Darer101", "CC BY-SA 4.0", "11-degree angle change of the Bent Pyramid at Dahshur.jpg"),
 ]
 # Photos déjà livrées avec les fiches du Puits de savoir.
 LIVREES = {"avant": "djeser_bonfils", "entree": "kheops_entree", "ascension": "kheops_ascension", "gizeh1867": "khephren_temple", "lepsius": "dahchour_lepsius", "lanzone": "rhomboidale_1870"}
@@ -51,6 +61,10 @@ for page, photo, (x0, y0, x1, y1) in (("lauer", "lauer1", (0.46, 0.50, 0.76, 0.8
     im = im.crop((round(w * x0), round(h * y0), round(w * x1), round(h * y1))).resize((325, 343), Image.LANCZOS)
     tirage = Image.new("RGB", (349, 367), (241, 234, 217)); tirage.paste(im, (12, 12))
     tirage.save(os.path.join(JEU, "assets/recit/djeser/carnet/" + page + ".webp"), quality=90)
+# Rhomboïdale : Ahmed Fakhry et la stèle du roi, en petits tirages dans le carnet.
+for page, photo, (x0, y0, x1, y1) in (("fakhry", "fakhry", (0.385, 0.27, 0.53, 0.465)), ("stele", "stele", (0.26, 0.03, 0.80, 0.98))) if MONUMENT == "rhomboidale" else ():
+    im = Image.open(os.path.join(DEST, photo + ".webp")); w, h = im.size; im = im.crop((round(w * x0), round(h * y0), round(w * x1), round(h * y1))); im = im.resize((round(343 * im.width / im.height), 343), Image.LANCZOS)
+    tirage = Image.new("RGB", (im.width + 24, 367), (241, 234, 217)); tirage.paste(im, (12, 12)); tirage.save(os.path.join(JEU, "assets/recit/rhomboidale/carnet/" + page + ".webp"), quality=90)
 petrie = os.path.join(DEST, "petrie1880.webp")
 if MONUMENT == "kheops" and os.path.exists(petrie):
     im = Image.open(petrie); im = im.resize((round(343 * im.width / im.height), 343), Image.LANCZOS); tirage = Image.new("RGB", (im.width + 24, 367), (241, 234, 217)); tirage.paste(im, (12, 12))

@@ -11,7 +11,7 @@ FULL = ["traineaux", "carriere"]
 
 SCENE = {
  # ------------------------------------------------------------ pourquoi
- (0, 0): dict(plans=[p(0, "vallee", 0.34), p(0.55, "village:2,-8", 0.5), p(1, "village:4,-2", 1.1)], croquis=[q("noms_snefrou", 0.42)], saison="shemou", pause=5),
+ (0, 0): dict(plans=[p(0, "vallee", 0.34), p(0.55, "village:2,-8", 0.5), p(1, "village:4,-2", 1.1)], croquis=[q("photo:statue", 0.03, 0.40), q("noms_snefrou", 0.42)], saison="shemou", pause=5),
  (0, 1): dict(plans=[p(0, "monument", 0.42), p(1, "monument", 0.6)], croquis=[q("lisse", 0.04)], pause=5),
  (0, 2): dict(plans=[p(0, "monument", 0.32), p(1, "monument:2,0", 0.9)], pause=5),
  # ------------------------------------------------------------ défis
@@ -41,7 +41,7 @@ SCENE = {
    reperes=[r(0.26, 1, "salle:chambre_haute", "La chambre haute, dans la pierre", (330, -60)), r(0.32, 1, "salle:chambre_basse", "La chambre basse, 22 m sous le sol", (-300, 40))], pause=7),
  # ------------------------------------------------------------ visite
  (3, 0): dict(plans=[p(0, "entree_nord", 0.8), p(1, "entree_nord", 1.6)], tableau="porte_nord", pause=7),
- (3, 1): dict(plans=[p(0, "salle:entree", 3.6), p(0.62, "salle:descenderie:12,-6", 3.0), p(0.68, "salle:entree:3,-2", 4.6), p(1, "salle:entree:4,-3", 5.4)], vue="interieur", lampe=0.55, pause=8),
+ (3, 1): dict(plans=[p(0, "salle:entree", 3.6), p(0.62, "salle:descenderie:12,-6", 3.0), p(0.68, "salle:entree:3,-2", 4.6), p(1, "salle:entree:4,-3", 5.4)], vue="interieur", lampe=0.55, croquis=[q("photo:couloir", 0.05, 0.45)], pause=8),
  (3, 2): dict(plans=[p(0, "salle:chambre_basse", 3.0), p(1, "salle:chambre_basse", 3.4)], tableau="voute", pause=9),
  (3, 3): dict(plans=[p(0, "salle:chambre_basse:0,2", 3.6), p(0.35, "salle:tunnel", 5.6), p(1, "salle:tunnel:3,2", 6.0)], vue="interieur", lampe=0.6, pause=8),
  (3, 4): dict(plans=[p(0, "salle:chambre_haute", 3.6), p(1, "salle:chambre_haute", 4.2)], tableau="troncs", pause=10),
@@ -49,12 +49,12 @@ SCENE = {
  # ------------------------------------------------------------ redécouverte
  (4, 0): dict(plans=[p(0, "salle:descenderie", 2.6), p(1, "salle:descenderie", 3.2)], tableau="vent", epoque=1, pause=8),
  (4, 1): dict(plans=[p(0, "monument:-4,-2", 0.7), p(1, "monument:-4,-3", 0.9)], tableau="porte_ouest", epoque=1, pause=8),
- (4, 2): dict(plans=[p(0, "temple_bas", 0.9), p(1, "temple_bas", 2.0)], croquis=[q("domaines", 0.12)], pause=6),
+ (4, 2): dict(plans=[p(0, "temple_bas", 0.9), p(1, "temple_bas", 2.0)], croquis=[q("photo:temple_bas", 0.02, 0.27), q("domaines", 0.29)], pause=6),
  (4, 3): dict(plans=[p(0, "quai:-4,1", 0.5), p(0.5, "quai", 1.2), p(1, "quai:-8,2", 0.7)], acteurs=["bateaux"], saison="akhet", pause=7),
  (4, 4): dict(plans=[p(0, "salle:chambre_basse:0,6", 2.0), p(1, "salle:chambre_haute", 2.6)], vue="interieur", lampe=0.7, croquis=[q("plaques", 0.06)], pause=6),
  # ------------------------------------------------------------ avant et aujourd'hui
  (5, 0): dict(plans=[p(0, "monument:-1,-3", 0.38), p(1, "monument:-1,-3", 0.44)], rideau=[[0, 1], [0.18, 1], [0.36, 0.5], [0.7, 0.5], [1, 0]], epoque=1, pause=7),
- (5, 1): dict(plans=[p(0, "monument:0,-2", 0.5), p(1, "monument:2,0", 0.9)], croquis=[q("photo:lanzone", 0.05, 0.6)], epoque=1, pause=6),
+ (5, 1): dict(plans=[p(0, "monument:0,-2", 0.5), p(1, "monument:2,0", 0.9)], croquis=[q("photo:lanzone", 0.04, 0.42), q("photo:coude", 0.46, 0.9)], epoque=1, pause=6),
  (5, 2): dict(plans=[p(0, "monument", 0.4), p(1, "monument:0,-2", 0.3)], tableau="suite_rhomboidale", epoque=1, pause=6),
 }
 

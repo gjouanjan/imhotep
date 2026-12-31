@@ -5,7 +5,7 @@ le monument s'élève sous vos yeux. Pas de ressources à gérer ni de partie à
 
 ![L'accueil : la pyramide à degrés de Djéser en chantier](docs/captures/decouverte_accueil.jpg)
 
-**[Télécharger Imhotep pour Windows](https://github.com/gjouanjan/imhotep/releases/download/derniere-version/Imhotep.exe)** (environ 520 Mo, gratuit, rien à installer)
+**[Télécharger Imhotep pour Windows](https://github.com/gjouanjan/imhotep/releases/download/derniere-version/Imhotep.exe)** (environ 570 Mo, gratuit, rien à installer)
 
 Double-cliquez sur le fichier pour lancer le jeu. Il n'est pas signé : si Windows affiche un avertissement, choisissez « Informations complémentaires », puis « Exécuter quand même ».
 
@@ -46,16 +46,18 @@ Entre Djéser et Khéops, à Dahchour. C'est l'histoire d'une erreur : un sol qu
 des troncs de cèdre calés contre les murs, et la pente que l'on change en plein chantier. On y voit aussi le port, la chaussée et le temple bas.
 Imhotep suit le cortège du roi jusqu'à la pyramide rouge, en disant bien que personne n'est sûr du lieu du tombeau.
 La redécouverte va du courant d'air de John Perring, en 1839, aux quarante plaques de 2015, en passant par la porte trouvée par Ahmed Fakhry et le port de Nicole Alexanian.
+Douze images libres de droits l'accompagnent, avec leurs auteurs : la statue du roi, les couloirs, le parement, le temple bas, Ahmed Fakhry.
 
 | | |
 | --- | --- |
 | ![La pente change en plein chantier](docs/captures/decouverte_rhomboidale_pente.jpg) À quarante-sept mètres, le chantier s'arrête et la pente change. | ![Les troncs de cèdre se calent dans la chambre haute](docs/captures/decouverte_rhomboidale_troncs.jpg) Dans la coupe, les fissures s'ouvrent et les troncs se calent. |
 | ![Le roi descend dans son cercueil](docs/captures/decouverte_rhomboidale_tombeau.jpg) La mise au tombeau, imaginée dans la pyramide rouge. | ![L'entrée de la face nord](docs/captures/decouverte_rhomboidale_visite.jpg) L'entrée, à près de douze mètres de haut, dans un parement encore en place. |
+| ![Ahmed Fakhry entre deux physiciens](docs/captures/decouverte_rhomboidale_fakhry.jpg) Ahmed Fakhry, au centre, qui a trouvé la deuxième porte. | ![Le parement de calcaire](docs/captures/decouverte_rhomboidale_parement.jpg) Le parement, tel qu'on le voit aujourd'hui. |
 
 ### Et une fois la visite finie
 
 On revient quand on veut devant le monument achevé : voir où se trouve le tombeau, y entrer, tirer le rideau entre autrefois et aujourd'hui,
-regarder les photos d'archives des fouilles, lire les informations et le carnet, recommencer ou choisir un chapitre.
+regarder les photos du monument, des fouilles et des découvreurs, lire les informations et le carnet, recommencer ou choisir un chapitre.
 
 ![La pyramide achevée et, dessous, le caveau du roi](docs/captures/decouverte_tombeau.jpg)
 
