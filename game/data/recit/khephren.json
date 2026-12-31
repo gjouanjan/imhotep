@@ -1,0 +1,2325 @@
+{
+ "monument": "khephren",
+ "titre": "La pyramide de Khéphren",
+ "chapitres": [
+  {
+   "titre": "Pourquoi",
+   "etapes": [
+    {
+     "titre": "Le fils qui revient",
+     "voix": "res://assets/recit/khephren/r_0_0.mp3",
+     "duree": 21.8,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "C'est moi, Imhotep. Revenons à Gizeh."
+      },
+      {
+       "a": 3.12,
+       "texte": "Le roi Khéops repose dans la plus haute montagne jamais bâtie."
+      },
+      {
+       "a": 7.44,
+       "texte": "Un de ses fils monte à son tour sur le trône."
+      },
+      {
+       "a": 10.33,
+       "texte": "Il s'appelle Khéphren. Et il a un problème que peu d'enfants connaissent : que construire, après son père ?"
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "vallee",
+       "zoom": 0.34
+      },
+      {
+       "t": 0.55,
+       "lieu": "village:2,-8",
+       "zoom": 0.5
+      },
+      {
+       "t": 1,
+       "lieu": "village:4,-2",
+       "zoom": 1.1
+      }
+     ],
+     "croquis": [
+      {
+       "id": "photo:statue",
+       "de": 0.03,
+       "a": 0.42
+      },
+      {
+       "id": "nom_khephren",
+       "de": 0.45,
+       "a": 1.0
+      }
+     ],
+     "saison": "shemou"
+    },
+    {
+     "titre": "À l'ombre d'un géant",
+     "voix": "res://assets/recit/khephren/r_0_1.mp3",
+     "duree": 22.5,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Regardez ce qu'il voit chaque matin."
+      },
+      {
+       "a": 2.44,
+       "texte": "Cent quarante-six mètres de pierre blanche."
+      },
+      {
+       "a": 5.22,
+       "texte": "Son frère Djédefrê, qui a régné avant lui, a préféré partir : il a bâti plus au nord, loin de ce géant."
+      },
+      {
+       "a": 13.45,
+       "texte": "Khéphren, lui, revient. Il choisit de s'installer juste à côté."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:34,-36",
+       "zoom": 0.4
+      },
+      {
+       "t": 0.5,
+       "lieu": "monument:32,-32",
+       "zoom": 0.55
+      },
+      {
+       "t": 1,
+       "lieu": "monument:14,-16",
+       "zoom": 0.32
+      }
+     ]
+    },
+    {
+     "titre": "Paraître le plus grand",
+     "voix": "res://assets/recit/khephren/r_0_2.mp3",
+     "duree": 22.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Et il est malin. Il choisit un endroit où le plateau est plus haut, d'une dizaine de mètres."
+      },
+      {
+       "a": 6.73,
+       "texte": "Sa pyramide sera un peu plus petite que celle de son père."
+      },
+      {
+       "a": 10.7,
+       "texte": "Mais de loin, c'est elle qui semblera dominer."
+      },
+      {
+       "a": 13.47,
+       "texte": "Encore aujourd'hui, presque tous les visiteurs s'y trompent."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:16,-18",
+       "zoom": 0.32
+      },
+      {
+       "t": 1,
+       "lieu": "monument:4,-4",
+       "zoom": 0.45
+      }
+     ],
+     "croquis": [
+      {
+       "id": "plus_haut",
+       "de": 0.05,
+       "a": 1.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les défis",
+   "etapes": [
+    {
+     "titre": "Un sol qui penche",
+     "voix": "res://assets/recit/khephren/r_1_0.mp3",
+     "duree": 23.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Premier défi : le terrain."
+      },
+      {
+       "a": 1.95,
+       "texte": "Il est haut, oui, mais il penche."
+      },
+      {
+       "a": 4.23,
+       "texte": "D'un côté, il y a trop de roche."
+      },
+      {
+       "a": 6.22,
+       "texte": "De l'autre, il en manque. Il faudra tailler dix mètres dans le rocher, au nord-ouest."
+      },
+      {
+       "a": 12.45,
+       "texte": "Et au sud-est, bâtir un socle avec d'énormes blocs."
+      },
+      {
+       "a": 16.12,
+       "texte": "Tout cela avant la première assise."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.5
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.66
+      }
+     ],
+     "croquis": [
+      {
+       "id": "sol_penche",
+       "de": 0.04,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La pente la plus raide",
+     "voix": "res://assets/recit/khephren/r_1_1.mp3",
+     "duree": 23.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Deuxième défi : la pente. Cinquante-trois degrés, plus raide que chez Khéops."
+      },
+      {
+       "a": 5.9,
+       "texte": "Pour la tracer, un triangle tout simple suffit : trois de large, quatre de haut, cinq en biais."
+      },
+      {
+       "a": 12.38,
+       "texte": "Vous l'avez peut-être appris à l'école."
+      },
+      {
+       "a": 14.91,
+       "texte": "Mais plus c'est raide, plus il est difficile de travailler là-haut."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "carriere",
+       "zoom": 1.0
+      },
+      {
+       "t": 1,
+       "lieu": "carriere:0,2",
+       "zoom": 1.7
+      }
+     ],
+     "croquis": [
+      {
+       "id": "trois_quatre_cinq",
+       "de": 0.04,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Quatre arêtes, un seul point",
+     "voix": "res://assets/recit/khephren/r_1_2.mp3",
+     "duree": 23.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Troisième défi, le plus sournois."
+      },
+      {
+       "a": 2.47,
+       "texte": "Quatre arêtes partent des quatre coins, à plus de cent cinquante mètres du centre."
+      },
+      {
+       "a": 7.89,
+       "texte": "Elles doivent se rejoindre en un seul point, dans le ciel."
+      },
+      {
+       "a": 11.96,
+       "texte": "Une petite erreur en bas, et tout là-haut, la pointe est de travers."
+      },
+      {
+       "a": 16.65,
+       "texte": "Et le monde entier le verra."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.7
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.44
+      }
+     ],
+     "croquis": [
+      {
+       "id": "quatre_aretes",
+       "de": 0.04,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La construction",
+   "etapes": [
+    {
+     "titre": "Tailler le plateau",
+     "voix": "res://assets/recit/khephren/r_2_0.mp3",
+     "duree": 27.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "On commence donc par enlever."
+      },
+      {
+       "a": 2.04,
+       "texte": "Au nord-ouest, les carriers découpent le rocher en damier, bloc après bloc."
+      },
+      {
+       "a": 7.44,
+       "texte": "Rien ne se perd : ces pierres serviront pour la pyramide."
+      },
+      {
+       "a": 11.67,
+       "texte": "La paroi qu'ils ont laissée est toujours là."
+      },
+      {
+       "a": 14.4,
+       "texte": "Et dans le sol, on voit encore les carrés de leur damier."
+      }
+     ],
+     "etat": {
+      "terrain": 1
+     },
+     "pendant": [
+      0.02,
+      0.9
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.45,
+       "lieu": "monument:-4,-4",
+       "zoom": 1.2
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.46
+      }
+     ],
+     "croquis": [
+      {
+       "id": "photo:roche",
+       "de": 0.62,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La fosse du roi",
+     "voix": "res://assets/recit/khephren/r_2_1.mp3",
+     "duree": 30.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Khéops voulait dormir au cœur de la pierre."
+      },
+      {
+       "a": 3.06,
+       "texte": "Son fils choisit la roche."
+      },
+      {
+       "a": 5.02,
+       "texte": "On ouvre une grande fosse à ciel ouvert, au milieu du terrain."
+      },
+      {
+       "a": 9.46,
+       "texte": "Et du côté nord, on perce les couloirs qui y mèneront."
+      },
+      {
+       "a": 13.15,
+       "texte": "C'est plus simple, c'est plus sûr."
+      },
+      {
+       "a": 15.16,
+       "texte": "Pas de galerie géante, cette fois."
+      },
+      {
+       "a": 17.35,
+       "texte": "Le roi veut du solide."
+      }
+     ],
+     "etat": {
+      "galeries": 1
+     },
+     "pendant": [
+      0.06,
+      0.95
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.6
+      },
+      {
+       "t": 0.1,
+       "lieu": "monument",
+       "zoom": 0.6
+      },
+      {
+       "t": 0.4,
+       "lieu": "salle:chambre",
+       "zoom": 2.0
+      },
+      {
+       "t": 0.75,
+       "lieu": "salle:couloir_plat",
+       "zoom": 1.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:couloir_plat:10,0",
+       "zoom": 1.2
+      }
+     ],
+     "vue": "interieur",
+     "bascule": 0.06,
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Un pied de granit",
+     "voix": "res://assets/recit/khephren/r_2_2.mp3",
+     "duree": 28.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Voici la première assise, et une surprise : tout autour, elle est rose."
+      },
+      {
+       "a": 5.61,
+       "texte": "Ce n'est pas du calcaire. C'est du granit, la pierre la plus dure que nous sachions tailler."
+      },
+      {
+       "a": 11.73,
+       "texte": "Pour elle, le cuivre ne suffit pas."
+      },
+      {
+       "a": 13.99,
+       "texte": "Il faut frapper avec des boules de pierre, et user avec du sable, pendant des mois."
+      }
+     ],
+     "etat": {
+      "pierres": 0.18
+     },
+     "debut": {
+      "rampe": 1
+     },
+     "pendant": [
+      0.0,
+      0.9
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.55
+      },
+      {
+       "t": 0.4,
+       "lieu": "monument:-9,9",
+       "zoom": 1.3
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-7,8",
+       "zoom": 1.0
+      }
+     ],
+     "croquis": [
+      {
+       "id": "granit",
+       "de": 0.4,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Huit cents kilomètres",
+     "voix": "res://assets/recit/khephren/r_2_3.mp3",
+     "duree": 25.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Ce granit descend d'Assouan, tout au sud du pays."
+      },
+      {
+       "a": 3.58,
+       "texte": "Plus de huit cents kilomètres sur le fleuve."
+      },
+      {
+       "a": 6.48,
+       "texte": "On attend la crue, quand l'eau porte les bateaux jusqu'au pied du plateau."
+      },
+      {
+       "a": 11.12,
+       "texte": "Un bateau qui coule, c'est une saison perdue."
+      },
+      {
+       "a": 13.77,
+       "texte": "Alors les pilotes parlent au Nil, tout bas."
+      },
+      {
+       "a": 16.72,
+       "texte": "Je l'ai fait, moi aussi."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "quai:-12,3",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.5,
+       "lieu": "quai",
+       "zoom": 1.5
+      },
+      {
+       "t": 1,
+       "lieu": "quai:2,0",
+       "zoom": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere",
+      "bateaux"
+     ],
+     "saison": "akhet"
+    },
+    {
+     "titre": "Un toit pour la fosse",
+     "voix": "res://assets/recit/khephren/r_2_4.mp3",
+     "duree": 30.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Il faut maintenant couvrir la fosse."
+      },
+      {
+       "a": 2.57,
+       "texte": "De grandes dalles de calcaire, dressées deux par deux, s'appuient l'une contre l'autre, comme deux mains qui prient."
+      },
+      {
+       "a": 9.86,
+       "texte": "Le poids glisse sur les côtés, vers la roche."
+      },
+      {
+       "a": 13.15,
+       "texte": "Le lourd sarcophage est sans doute déjà en place, en partie enfoncé dans le sol."
+      }
+     ],
+     "etat": {
+      "pierres": 1
+     },
+     "pendant": [
+      0.08,
+      0.95
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.55
+      },
+      {
+       "t": 0.1,
+       "lieu": "monument",
+       "zoom": 0.55
+      },
+      {
+       "t": 0.35,
+       "lieu": "salle:chambre",
+       "zoom": 2.8
+      },
+      {
+       "t": 0.8,
+       "lieu": "salle:chambre",
+       "zoom": 3.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre",
+       "zoom": 2.4
+      }
+     ],
+     "vue": "interieur",
+     "bascule": 0.07,
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Deux portes",
+     "voix": "res://assets/recit/khephren/r_2_5.mp3",
+     "duree": 25.6,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Regardez les couloirs. Il y en a deux."
+      },
+      {
+       "a": 3.03,
+       "texte": "L'un part du sol, devant la pyramide."
+      },
+      {
+       "a": 5.71,
+       "texte": "L'autre s'ouvre dans la face nord, à plus de onze mètres de haut."
+      },
+      {
+       "a": 9.84,
+       "texte": "Et ils se rejoignent sous la terre."
+      },
+      {
+       "a": 12.16,
+       "texte": "Pourquoi deux portes pour un seul roi ?"
+      },
+      {
+       "a": 14.77,
+       "texte": "Peut-être a-t-on changé de plan en route."
+      },
+      {
+       "a": 17.54,
+       "texte": "Personne ne le sait."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:couloir_bas_plat",
+       "zoom": 1.6
+      },
+      {
+       "t": 0.45,
+       "lieu": "salle:couloir_haut:-6,2",
+       "zoom": 1.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:couloir_plat:12,0",
+       "zoom": 1.1
+      }
+     ],
+     "vue": "interieur",
+     "croquis": [
+      {
+       "id": "deux_portes",
+       "de": 0.05,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La pierre et le lion",
+     "voix": "res://assets/recit/khephren/r_2_6.mp3",
+     "duree": 28.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "La pierre du cœur vient de tout près."
+      },
+      {
+       "a": 2.63,
+       "texte": "Plus bas, vers la vallée, d'autres carriers tournent autour d'une butte de roche."
+      },
+      {
+       "a": 7.75,
+       "texte": "Ils prennent les blocs, ils laissent la butte."
+      },
+      {
+       "a": 10.86,
+       "texte": "Un sculpteur y verra un lion couché, à tête de roi."
+      },
+      {
+       "a": 14.63,
+       "texte": "Vous l'appelez le Sphinx. Beaucoup de savants pensent qu'il porte le visage de Khéphren."
+      }
+     ],
+     "etat": {
+      "pierres": 1.12
+     },
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "carriere:2,0",
+       "zoom": 0.8
+      },
+      {
+       "t": 0.4,
+       "lieu": "carriere",
+       "zoom": 2.0
+      },
+      {
+       "t": 1,
+       "lieu": "carriere:0,1",
+       "zoom": 2.8
+      }
+     ],
+     "croquis": [
+      {
+       "id": "lion",
+       "de": 0.22,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Au rythme du chant",
+     "voix": "res://assets/recit/khephren/r_2_7.mp3",
+     "duree": 33.6,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Suivez cet attelage. Un homme verse de l'eau devant le traîneau, et le sable mouillé glisse mieux."
+      },
+      {
+       "a": 7.13,
+       "texte": "Un autre chante, et tous tirent ensemble."
+      },
+      {
+       "a": 9.85,
+       "texte": "Ils font cela depuis trois générations."
+      },
+      {
+       "a": 12.56,
+       "texte": "Leurs grands-pères ont bâti pour Snéfrou, leurs pères pour Khéops."
+      },
+      {
+       "a": 17.29,
+       "texte": "Ici, on hérite d'une corde comme d'un métier."
+      }
+     ],
+     "etat": {
+      "pierres": 1.5
+     },
+     "pendant": [
+      0.0,
+      0.97
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "attelage",
+       "zoom": 2.6
+      },
+      {
+       "t": 0.55,
+       "lieu": "attelage",
+       "zoom": 3.0
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-4,0",
+       "zoom": 0.55
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Une ville au sud",
+     "voix": "res://assets/recit/khephren/r_2_8.mp3",
+     "duree": 27.8,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Au sud du plateau, voici leur ville."
+      },
+      {
+       "a": 2.71,
+       "texte": "De longues galeries où l'on dort, côte à côte."
+      },
+      {
+       "a": 5.53,
+       "texte": "Des fours à pain, des silos."
+      },
+      {
+       "a": 7.47,
+       "texte": "Et des enclos pour le bétail."
+      },
+      {
+       "a": 9.5,
+       "texte": "Vos archéologues y ont trouvé des montagnes d'ossements : des bœufs, des moutons, des chèvres."
+      },
+      {
+       "a": 16.59,
+       "texte": "Les bâtisseurs de pyramides mangeaient de la viande."
+      }
+     ],
+     "etat": {
+      "pierres": 1.62
+     },
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "ville:-3,-2",
+       "zoom": 0.8
+      },
+      {
+       "t": 0.5,
+       "lieu": "ville",
+       "zoom": 1.7
+      },
+      {
+       "t": 1,
+       "lieu": "ville:2,0",
+       "zoom": 1.4
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Viser le ciel",
+     "voix": "res://assets/recit/khephren/r_2_9.mp3",
+     "duree": 33.5,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "À chaque étage, on vise les quatre arêtes, avec des cordes et des fils à plomb."
+      },
+      {
+       "a": 5.47,
+       "texte": "Plus tard, un Anglais très précis, Flinders Petrie, mesurera tout cela."
+      },
+      {
+       "a": 10.96,
+       "texte": "Il trouvera que les faces tournent, de quelques centimètres, entre le bas et le haut."
+      },
+      {
+       "a": 16.36,
+       "texte": "Une erreur que l'on a rattrapée ?"
+      },
+      {
+       "a": 18.4,
+       "texte": "C'est bien possible."
+      }
+     ],
+     "etat": {
+      "pierres": 2
+     },
+     "pendant": [
+      0.0,
+      0.97
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,-1",
+       "zoom": 0.6
+      },
+      {
+       "t": 0.5,
+       "lieu": "sommet:0,2",
+       "zoom": 1.1
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-2",
+       "zoom": 0.45
+      }
+     ],
+     "croquis": [
+      {
+       "id": "tourne",
+       "de": 0.26,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La pierre du bout du monde",
+     "voix": "res://assets/recit/khephren/r_2_10.mp3",
+     "duree": 24.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Pendant ce temps, des hommes marchent très loin d'ici, dans le désert, au-delà d'Abou Simbel."
+      },
+      {
+       "a": 6.14,
+       "texte": "Ils cherchent une pierre sombre qui, au soleil, brille d'un éclat bleu."
+      },
+      {
+       "a": 10.68,
+       "texte": "Ils la traînent jusqu'au fleuve, sur des dizaines de kilomètres."
+      },
+      {
+       "a": 14.86,
+       "texte": "Le roi veut que son visage soit taillé dans cette pierre-là."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "quai:-8,2",
+       "zoom": 0.7
+      },
+      {
+       "t": 1,
+       "lieu": "quai:-3,0",
+       "zoom": 1.1
+      }
+     ],
+     "croquis": [
+      {
+       "id": "route_pierre",
+       "de": 0.04,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere",
+      "bateaux"
+     ]
+    },
+    {
+     "titre": "Vers la pointe",
+     "voix": "res://assets/recit/khephren/r_2_11.mp3",
+     "duree": 35.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Plus on monte, plus les blocs sont petits."
+      },
+      {
+       "a": 3.01,
+       "texte": "Tout en haut, ils ne font plus qu'un demi-mètre d'épaisseur."
+      },
+      {
+       "a": 6.74,
+       "texte": "Dans notre récit, la rampe s'arrête en chemin, et l'on finit au levier."
+      },
+      {
+       "a": 11.25,
+       "texte": "C'est une possibilité. Et un matin, on pose la dernière pierre."
+      },
+      {
+       "a": 15.84,
+       "texte": "Cent quarante-trois mètres."
+      },
+      {
+       "a": 17.73,
+       "texte": "Les quatre arêtes se touchent."
+      }
+     ],
+     "etat": {
+      "pierres": 3
+     },
+     "pendant": [
+      0.0,
+      0.86
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-3,-3",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.4,
+       "lieu": "sommet:0,2",
+       "zoom": 1.3
+      },
+      {
+       "t": 0.85,
+       "lieu": "sommet",
+       "zoom": 2.2
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-3",
+       "zoom": 0.4
+      }
+     ],
+     "croquis": [
+      {
+       "id": "levier",
+       "de": 0.22,
+       "a": 0.62
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La robe blanche",
+     "voix": "res://assets/recit/khephren/r_2_12.mp3",
+     "duree": 36.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Les tailleurs redescendent, et lissent le calcaire de Tourah."
+      },
+      {
+       "a": 4.32,
+       "texte": "La pyramide devient blanche, avec un ourlet de granit rose."
+      },
+      {
+       "a": 8.49,
+       "texte": "Regardez bien le haut. Ces pierres-là, tout près de la pointe, sont encore en place de votre temps."
+      },
+      {
+       "a": 15.46,
+       "texte": "Ces hommes ne le savent pas, mais leur travail va durer quatre mille cinq cents ans."
+      }
+     ],
+     "etat": {
+      "habit": 1,
+      "rampe": 0
+     },
+     "pendant": [
+      0.02,
+      0.92
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "sommet",
+       "zoom": 1.3
+      },
+      {
+       "t": 0.4,
+       "lieu": "monument:2,2",
+       "zoom": 0.55
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-1",
+       "zoom": 0.36
+      }
+     ]
+    },
+    {
+     "titre": "Le temple aux cinq pièces",
+     "voix": "res://assets/recit/khephren/r_2_13.mp3",
+     "duree": 27.3,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Au pied de la face est, on élève un temple immense."
+      },
+      {
+       "a": 3.69,
+       "texte": "Une entrée, une cour, cinq niches pour les statues, des magasins, et un sanctuaire."
+      },
+      {
+       "a": 9.84,
+       "texte": "Certains blocs pèsent autant que plusieurs centaines de bœufs."
+      },
+      {
+       "a": 14.06,
+       "texte": "Après lui, les autres rois reprendront ce plan."
+      },
+      {
+       "a": 17.46,
+       "texte": "Cette fois, c'est Khéphren que l'on copie."
+      }
+     ],
+     "etat": {
+      "enceinte": 1
+     },
+     "pendant": [
+      0.06,
+      0.9
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:6,0",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.3,
+       "lieu": "temple_est",
+       "zoom": 1.6
+      },
+      {
+       "t": 0.8,
+       "lieu": "temple_est",
+       "zoom": 2.0
+      },
+      {
+       "t": 1,
+       "lieu": "temple_est:1,0",
+       "zoom": 1.4
+      }
+     ],
+     "croquis": [
+      {
+       "id": "cinq_parties",
+       "de": 0.2,
+       "a": 0.78
+      },
+      {
+       "id": "photo:temple_haut",
+       "de": 0.82,
+       "a": 1.0
+      }
+     ]
+    },
+    {
+     "titre": "La forêt de granit",
+     "voix": "res://assets/recit/khephren/r_2_14.mp3",
+     "duree": 29.5,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Une longue chaussée descend jusqu'à la vallée."
+      },
+      {
+       "a": 3.02,
+       "texte": "Tout en bas, il y a un autre temple. Entrez."
+      },
+      {
+       "a": 6.24,
+       "texte": "Des piliers de granit, carrés, nus, sans une inscription."
+      },
+      {
+       "a": 10.52,
+       "texte": "Un sol d'albâtre, presque lumineux."
+      },
+      {
+       "a": 12.77,
+       "texte": "Et le long des murs, le roi, assis, vingt-trois fois."
+      },
+      {
+       "a": 16.7,
+       "texte": "La lumière passe d'un visage à l'autre."
+      },
+      {
+       "a": 19.12,
+       "texte": "Je n'ai rien vu de plus beau."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "vallee",
+       "zoom": 0.4
+      },
+      {
+       "t": 1,
+       "lieu": "vallee",
+       "zoom": 0.5
+      }
+     ],
+     "tableau": "temple_granit"
+    },
+    {
+     "titre": "Le dernier voyage du roi",
+     "voix": "res://assets/recit/khephren/r_2_15.mp3",
+     "duree": 26.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Après environ vingt-cinq ans de règne, Khéphren s'éteint."
+      },
+      {
+       "a": 3.81,
+       "texte": "Son corps est lavé, embaumé, enveloppé de lin."
+      },
+      {
+       "a": 7.26,
+       "texte": "Le cortège remonte la chaussée, depuis la vallée."
+      },
+      {
+       "a": 10.63,
+       "texte": "Près d'un demi-kilomètre, au pas lent des prêtres."
+      },
+      {
+       "a": 13.93,
+       "texte": "L'encens brûle devant lui."
+      },
+      {
+       "a": 15.69,
+       "texte": "Et derrière, un autre fils se demande déjà ce qu'il va construire."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:12,6",
+       "zoom": 0.34
+      },
+      {
+       "t": 0.14,
+       "lieu": "chaussee:6,0",
+       "zoom": 1.2
+      },
+      {
+       "t": 0.22,
+       "lieu": "cortege",
+       "zoom": 3.2
+      },
+      {
+       "t": 0.6,
+       "lieu": "cortege:0.7,0",
+       "zoom": 3.6
+      },
+      {
+       "t": 0.601,
+       "lieu": "cortege:-0.4,0",
+       "zoom": 3.2,
+       "coupe": true
+      },
+      {
+       "t": 0.8,
+       "lieu": "cortege:0.3,0",
+       "zoom": 2.6
+      },
+      {
+       "t": 1,
+       "lieu": "cortege:0,2",
+       "zoom": 0.9
+      }
+     ],
+     "cortege": [
+      {
+       "t": 0,
+       "lieu": "chaussee:9,0",
+       "zoom": 0
+      },
+      {
+       "t": 0.6,
+       "lieu": "chaussee:0,-3",
+       "zoom": 0
+      }
+     ]
+    },
+    {
+     "titre": "La mise au tombeau",
+     "voix": "res://assets/recit/khephren/r_2_16.mp3",
+     "duree": 27.3,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Voici la chambre, sous la pyramide."
+      },
+      {
+       "a": 2.64,
+       "texte": "Le sarcophage de granit est en partie enfoncé dans le sol."
+      },
+      {
+       "a": 6.83,
+       "texte": "Doucement, avec des bandes de lin, on y dépose le roi."
+      },
+      {
+       "a": 10.58,
+       "texte": "Un prêtre murmure les dernières paroles."
+      },
+      {
+       "a": 13.15,
+       "texte": "Puis le couvercle glisse à sa place."
+      },
+      {
+       "a": 15.62,
+       "texte": "Il n'y a plus un bruit. Seulement les lampes."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "entree_nord",
+       "zoom": 1.4
+      },
+      {
+       "t": 1,
+       "lieu": "entree_nord",
+       "zoom": 1.6
+      }
+     ],
+     "tableau": "tombeau_khephren"
+    },
+    {
+     "titre": "La porte qui tombe",
+     "voix": "res://assets/recit/khephren/r_2_17.mp3",
+     "duree": 27.5,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Les hommes ressortent à reculons, en effaçant leurs pas."
+      },
+      {
+       "a": 3.94,
+       "texte": "Derrière eux, une lourde dalle de granit attend dans le plafond du couloir."
+      },
+      {
+       "a": 9.25,
+       "texte": "On retire les cales. Elle descend dans ses rainures, et ferme le chemin."
+      },
+      {
+       "a": 14.46,
+       "texte": "Ensuite, on bouche les couloirs, et l'on cache les deux portes sous le parement."
+      }
+     ],
+     "etat": {
+      "fermeture": 1
+     },
+     "pendant": [
+      0.25,
+      0.85
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:couloir_plat:32,0",
+       "zoom": 3.0
+      },
+      {
+       "t": 0.2,
+       "lieu": "salle:couloir_plat:-29,0",
+       "zoom": 5.0
+      },
+      {
+       "t": 0.85,
+       "lieu": "salle:couloir_plat:-29,0",
+       "zoom": 6.5
+      },
+      {
+       "t": 1,
+       "lieu": "salle:couloir_haut",
+       "zoom": 2.0
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.75
+    },
+    {
+     "titre": "Où est le tombeau ?",
+     "voix": "res://assets/recit/khephren/r_2_18.mp3",
+     "duree": 26.8,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Où est le roi, maintenant ?"
+      },
+      {
+       "a": 1.87,
+       "texte": "Ni très haut, comme son père, ni très profond, comme Djéser."
+      },
+      {
+       "a": 6.21,
+       "texte": "Il est juste sous la pyramide, presque au milieu."
+      },
+      {
+       "a": 9.59,
+       "texte": "Le sol de sa chambre est taillé dans la roche, et la pointe de son toit touche les premières assises."
+      },
+      {
+       "a": 16.74,
+       "texte": "Au-dessus, cent quarante mètres de pierre pleine."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.34
+      },
+      {
+       "t": 0.12,
+       "lieu": "monument",
+       "zoom": 0.34
+      },
+      {
+       "t": 0.32,
+       "lieu": "coupe",
+       "zoom": 0.27
+      },
+      {
+       "t": 0.44,
+       "lieu": "coupe",
+       "zoom": 0.27
+      },
+      {
+       "t": 0.72,
+       "lieu": "salle:chambre",
+       "zoom": 2.6
+      },
+      {
+       "t": 0.8,
+       "lieu": "salle:chambre",
+       "zoom": 2.8
+      },
+      {
+       "t": 1,
+       "lieu": "coupe",
+       "zoom": 0.27
+      }
+     ],
+     "vue": "coupe",
+     "bascule": 0.08,
+     "reperes": [
+      {
+       "de": 0.24,
+       "a": 0.52,
+       "lieu": "salle:chambre",
+       "texte": "La chambre du roi",
+       "vers": [
+        -300,
+        -90
+       ]
+      },
+      {
+       "de": 0.28,
+       "a": 0.52,
+       "lieu": "salle:couloir_haut",
+       "texte": "Les deux entrées",
+       "vers": [
+        160,
+        -150
+       ]
+      },
+      {
+       "de": 0.88,
+       "a": 1,
+       "lieu": "salle:chambre",
+       "texte": "La chambre du roi",
+       "vers": [
+        -300,
+        -90
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La visite",
+   "etapes": [
+    {
+     "titre": "Baissez la tête",
+     "voix": "res://assets/recit/khephren/r_3_0.mp3",
+     "duree": 28.6,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Allons-y."
+      },
+      {
+       "a": 1.37,
+       "texte": "La face nord a perdu son parement, et l'on voit bien les deux portes : une dans la face, l'autre en bas, au ras du sol."
+      },
+      {
+       "a": 10.09,
+       "texte": "Prenez votre lampe. Les murs du couloir haut sont en granit rose, et ils sont lisses sous la main."
+      },
+      {
+       "a": 17.06,
+       "texte": "Le plafond est bas. Pliez les genoux, et descendez."
+      }
+     ],
+     "debut": {
+      "fermeture": 2
+     },
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "entree_nord",
+       "zoom": 0.8
+      },
+      {
+       "t": 1,
+       "lieu": "entree_nord",
+       "zoom": 1.6
+      }
+     ],
+     "tableau": "entree_khephren"
+    },
+    {
+     "titre": "Sous la herse",
+     "voix": "res://assets/recit/khephren/r_3_1.mp3",
+     "duree": 29.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Arrêtez-vous. Levez la lampe, au-dessus de vous : voici la dalle de granit."
+      },
+      {
+       "a": 6.23,
+       "texte": "Elle est toujours dans ses rainures, relevée."
+      },
+      {
+       "a": 9.43,
+       "texte": "Vous passez dessous. Ensuite, enfin, on se redresse."
+      },
+      {
+       "a": 13.83,
+       "texte": "Un long couloir tout droit file vers le sud, dans la roche."
+      },
+      {
+       "a": 17.96,
+       "texte": "Écoutez vos pas. On dirait que quelqu'un vous suit."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:couloir_haut",
+       "zoom": 3.0
+      },
+      {
+       "t": 0.35,
+       "lieu": "salle:couloir_plat:-29,0",
+       "zoom": 6.0
+      },
+      {
+       "t": 0.6,
+       "lieu": "salle:couloir_plat:-28,0",
+       "zoom": 6.0
+      },
+      {
+       "t": 1,
+       "lieu": "salle:couloir_plat:6,0",
+       "zoom": 3.0
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.55,
+     "croquis": [
+      {
+       "id": "photo:couloir",
+       "de": 0.56,
+       "a": 0.96
+      }
+     ]
+    },
+    {
+     "titre": "La chambre annexe",
+     "voix": "res://assets/recit/khephren/r_3_2.mp3",
+     "duree": 23.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "L'autre chemin, celui du bas, passe devant une petite salle."
+      },
+      {
+       "a": 4.25,
+       "texte": "Elle est vide. Était-ce la première chambre du roi, avant que l'on change d'avis ?"
+      },
+      {
+       "a": 9.63,
+       "texte": "Un magasin pour les offrandes ?"
+      },
+      {
+       "a": 11.65,
+       "texte": "Une cachette ? Chaque savant a son idée."
+      },
+      {
+       "a": 14.49,
+       "texte": "Moi, j'aime bien les pièces qui gardent leur secret."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:couloir_bas_plat",
+       "zoom": 3.0
+      },
+      {
+       "t": 0.5,
+       "lieu": "salle:annexe",
+       "zoom": 4.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:annexe",
+       "zoom": 5.4
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.55
+    },
+    {
+     "titre": "La chambre du roi",
+     "voix": "res://assets/recit/khephren/r_3_3.mp3",
+     "duree": 30.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Et voici la chambre. Quatorze mètres de long, et un toit en pente, comme une tente de pierre."
+      },
+      {
+       "a": 6.71,
+       "texte": "Au fond, le sarcophage, dans le sol."
+      },
+      {
+       "a": 9.34,
+       "texte": "Son couvercle est cassé, le roi n'est plus là."
+      },
+      {
+       "a": 12.46,
+       "texte": "Mais regardez le mur. Il y a une grande inscription noire."
+      },
+      {
+       "a": 17.06,
+       "texte": "Ce n'est pas du tout de l'égyptien."
+      },
+      {
+       "a": 19.18,
+       "texte": "Nous allons y venir."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre",
+       "zoom": 3.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre",
+       "zoom": 4.2
+      }
+     ],
+     "tableau": "chambre_khephren"
+    },
+    {
+     "titre": "Le temple de la vallée",
+     "voix": "res://assets/recit/khephren/r_3_4.mp3",
+     "duree": 28.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Avant de partir, descendez au temple de la vallée, à côté du Sphinx."
+      },
+      {
+       "a": 5.27,
+       "texte": "Il est encore debout."
+      },
+      {
+       "a": 6.84,
+       "texte": "Posez les yeux sur les angles : certains blocs tournent le coin du mur, taillés d'une seule pièce."
+      },
+      {
+       "a": 14.1,
+       "texte": "Au sol, vous verrez des creux, bien alignés."
+      },
+      {
+       "a": 17.46,
+       "texte": "C'est là que se tenaient les statues du roi."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "vallee",
+       "zoom": 0.4
+      },
+      {
+       "t": 1,
+       "lieu": "vallee",
+       "zoom": 0.5
+      }
+     ],
+     "tableau": "temple_jour"
+    }
+   ]
+  },
+  {
+   "titre": "La redécouverte",
+   "etapes": [
+    {
+     "titre": "Ils étaient déjà venus",
+     "voix": "res://assets/recit/khephren/r_4_0.mp3",
+     "duree": 24.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Au Moyen Âge, quelqu'un a ouvert la pyramide."
+      },
+      {
+       "a": 2.81,
+       "texte": "Il a laissé son nom sur le mur, en arabe : maître Mohammed Ahmed, tailleur de pierre."
+      },
+      {
+       "a": 9.22,
+       "texte": "Puis on a oublié le chemin."
+      },
+      {
+       "a": 11.01,
+       "texte": "On a même cru, en lisant le vieil Hérodote, qu'il n'y avait aucune chambre là-dedans."
+      },
+      {
+       "a": 16.45,
+       "texte": "Une montagne pleine, disait-on."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre",
+       "zoom": 2.4
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre",
+       "zoom": 3.6
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.6,
+     "croquis": [
+      {
+       "id": "pleine",
+       "de": 0.42,
+       "a": 1.0
+      }
+     ]
+    },
+    {
+     "titre": "Le géant de Padoue",
+     "voix": "res://assets/recit/khephren/r_4_1.mp3",
+     "duree": 27.3,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Arrive un homme de près de deux mètres, Giovanni Belzoni."
+      },
+      {
+       "a": 4.39,
+       "texte": "Il est né à Padoue, et il a gagné sa vie dans les foires, en portant des gens sur ses épaules."
+      },
+      {
+       "a": 11.03,
+       "texte": "Il regarde longtemps la pyramide de Khéops."
+      },
+      {
+       "a": 14.05,
+       "texte": "Là-bas, la porte n'est pas au milieu."
+      },
+      {
+       "a": 16.37,
+       "texte": "Elle est décalée, vers l'est."
+      },
+      {
+       "a": 18.35,
+       "texte": "Et s'il cherchait au même endroit, ici ?"
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-10,8",
+       "zoom": 0.5
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-8,6",
+       "zoom": 0.8
+      }
+     ],
+     "croquis": [
+      {
+       "id": "photo:belzoni",
+       "de": 0.03,
+       "a": 0.5
+      },
+      {
+       "id": "decalee",
+       "de": 0.53,
+       "a": 1.0
+      }
+     ],
+     "epoque": 1
+    },
+    {
+     "titre": "Le deux mars",
+     "voix": "res://assets/recit/khephren/r_4_2.mp3",
+     "duree": 32.5,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Il cherche, et il trouve. Le deux mars dix-huit cent dix-huit, il est devant la dalle de granit."
+      },
+      {
+       "a": 7.07,
+       "texte": "Avec des leviers, centimètre par centimètre, ses hommes la soulèvent."
+      },
+      {
+       "a": 12.02,
+       "texte": "Il se glisse dessous. La chambre !"
+      },
+      {
+       "a": 14.84,
+       "texte": "Le sarcophage est ouvert, et vide."
+      },
+      {
+       "a": 17.23,
+       "texte": "Alors il écrit son nom sur le mur, en lettres énormes."
+      },
+      {
+       "a": 21.18,
+       "texte": "C'était cela, l'inscription."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:couloir_plat:-29,0",
+       "zoom": 4.0
+      },
+      {
+       "t": 1,
+       "lieu": "salle:couloir_plat:-29,0",
+       "zoom": 5.0
+      }
+     ],
+     "tableau": "belzoni",
+     "epoque": 1
+    },
+    {
+     "titre": "Le roi et le faucon",
+     "voix": "res://assets/recit/khephren/r_4_3.mp3",
+     "duree": 28.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "En dix-huit cent soixante, le Français Auguste Mariette fouille le temple de la vallée."
+      },
+      {
+       "a": 6.16,
+       "texte": "Dans un puits, il trouve des statues renversées."
+      },
+      {
+       "a": 9.6,
+       "texte": "L'une d'elles est presque intacte."
+      },
+      {
+       "a": 11.58,
+       "texte": "C'est Khéphren, dans la pierre du bout du monde."
+      },
+      {
+       "a": 14.51,
+       "texte": "Et derrière sa tête, un faucon ouvre ses ailes."
+      },
+      {
+       "a": 18.01,
+       "texte": "Le dieu Horus protège le roi."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "vallee",
+       "zoom": 0.4
+      },
+      {
+       "t": 1,
+       "lieu": "vallee",
+       "zoom": 0.5
+      }
+     ],
+     "tableau": "mariette",
+     "epoque": 1
+    },
+    {
+     "titre": "Regarder à travers la pierre",
+     "voix": "res://assets/recit/khephren/r_4_4.mp3",
+     "duree": 28.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Un siècle plus tard, le physicien Luis Alvarez et l'Égyptien Ahmed Fakhry installent un appareil dans la chambre."
+      },
+      {
+       "a": 8.22,
+       "texte": "Il compte des particules venues du ciel, qui traversent la pierre."
+      },
+      {
+       "a": 12.76,
+       "texte": "Y a-t-il une salle cachée, au-dessus ?"
+      },
+      {
+       "a": 15.24,
+       "texte": "Dans la partie qu'ils ont regardée, non."
+      },
+      {
+       "a": 17.66,
+       "texte": "Rien que de la pierre. Khéphren avait voulu du solide."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre",
+       "zoom": 2.8
+      },
+      {
+       "t": 1,
+       "lieu": "coupe",
+       "zoom": 0.4
+      }
+     ],
+     "vue": "coupe",
+     "croquis": [
+      {
+       "id": "photo:fakhry",
+       "de": 0.03,
+       "a": 0.34
+      },
+      {
+       "id": "rayons",
+       "de": 0.37,
+       "a": 1.0
+      }
+     ],
+     "epoque": 1
+    }
+   ]
+  },
+  {
+   "titre": "Avant et aujourd'hui",
+   "etapes": [
+    {
+     "titre": "Le rideau du temps",
+     "voix": "res://assets/recit/khephren/r_5_0.mp3",
+     "duree": 24.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "La voici, le jour où nous l'avons finie."
+      },
+      {
+       "a": 2.86,
+       "texte": "Et la voici aujourd'hui."
+      },
+      {
+       "a": 4.62,
+       "texte": "On a pris presque tout son calcaire, et une bonne partie de son granit, pour bâtir ailleurs."
+      },
+      {
+       "a": 11.03,
+       "texte": "Elle a perdu sept mètres. Mais levez les yeux."
+      },
+      {
+       "a": 14.48,
+       "texte": "Tout en haut, il reste quelque chose que son père n'a plus."
+      }
+     ],
+     "debut": {
+      "fermeture": 1
+     },
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-1,-3",
+       "zoom": 0.32
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-1,-3",
+       "zoom": 0.38
+      }
+     ],
+     "rideau": [
+      [
+       0,
+       1
+      ],
+      [
+       0.14,
+       1
+      ],
+      [
+       0.3,
+       0.5
+      ],
+      [
+       0.7,
+       0.5
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "epoque": 1
+    },
+    {
+     "titre": "La coiffe blanche",
+     "voix": "res://assets/recit/khephren/r_5_1.mp3",
+     "duree": 26.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "C'est sa coiffe : le vrai parement, posé par ces hommes que vous avez suivis."
+      },
+      {
+       "a": 5.48,
+       "texte": "Il n'est plus blanc, le temps l'a bruni."
+      },
+      {
+       "a": 7.96,
+       "texte": "Mais c'est la seule des trois à garder ainsi le haut de sa robe."
+      },
+      {
+       "a": 12.2,
+       "texte": "Grâce à elle, vous pouvez imaginer les autres."
+      },
+      {
+       "a": 15.62,
+       "texte": "Toutes lisses, toutes brillantes, au bord du désert."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,-2",
+       "zoom": 0.45
+      },
+      {
+       "t": 1,
+       "lieu": "monument:2,0",
+       "zoom": 0.8
+      }
+     ],
+     "tableau": "coiffe",
+     "epoque": 1
+    },
+    {
+     "titre": "Et le petit-fils ?",
+     "voix": "res://assets/recit/khephren/r_5_2.mp3",
+     "duree": 25.3,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Khéops, Khéphren, et bientôt Mykérinos."
+      },
+      {
+       "a": 3.15,
+       "texte": "Sa pyramide sera bien plus petite, mais il la voudra presque toute rose."
+      },
+      {
+       "a": 8.24,
+       "texte": "C'est une autre histoire. Khéphren, lui, n'a pas cherché à battre son père."
+      },
+      {
+       "a": 13.13,
+       "texte": "Il s'est assis à côté de lui."
+      },
+      {
+       "a": 15.07,
+       "texte": "Et depuis quatre mille cinq cents ans, on ne regarde plus l'un sans l'autre."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.4
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-2",
+       "zoom": 0.3
+      }
+     ],
+     "tableau": "suite_khephren",
+     "epoque": 1
+    }
+   ]
+  }
+ ],
+ "trouvailles": [
+  {
+   "id": "corde",
+   "nom": "La corde à nœuds",
+   "famille": "Objets",
+   "etape": "1.1",
+   "texte": "Trois, quatre, cinq : avec ces trois longueurs, l'angle est toujours droit, et la pente toujours la même. La pyramide de Khéphren suit ce triangle de très près. L'ont-ils fait exprès ? Beaucoup le pensent.",
+   "voir": "La pente mesurée par Petrie est de 53 degrés et 10 minutes. Celle du triangle : 53 degrés et 8 minutes.",
+   "image": "res://assets/recit/khephren/carnet/corde.webp"
+  },
+  {
+   "id": "boules",
+   "nom": "Les boules de dolérite",
+   "famille": "Objets",
+   "etape": "2.2",
+   "texte": "Des pierres rondes, lourdes et noires, plus dures que le granit. On frappe, et la surface s'écrase en poudre. Ensuite viennent le sable, l'eau et la patience.",
+   "voir": "On en a ramassé des centaines dans les carrières d'Assouan.",
+   "image": "res://assets/recit/khephren/carnet/boules.webp"
+  },
+  {
+   "id": "sarcophage",
+   "nom": "Le sarcophage",
+   "famille": "Objets",
+   "etape": "2.16",
+   "texte": "Un seul bloc de granit, encastré dans le sol de la chambre. Son couvercle glissait dans des rainures. Belzoni l'a trouvé de travers, et cassé.",
+   "voir": "Il est toujours à sa place, au fond de la chambre.",
+   "image": "res://assets/recit/khephren/carnet/sarcophage.webp"
+  },
+  {
+   "id": "herse",
+   "nom": "La herse de granit",
+   "famille": "Objets",
+   "etape": "2.17",
+   "texte": "Une dalle qui descend dans deux rainures et ferme le couloir. Il suffit de retirer les cales. Pour la remonter, il a fallu de longs leviers et beaucoup de courage.",
+   "voir": "Dans le couloir du haut : les visiteurs passent dessous.",
+   "image": "res://assets/recit/khephren/carnet/herse.webp"
+  },
+  {
+   "id": "statue",
+   "nom": "Le roi et le faucon",
+   "famille": "Objets",
+   "etape": "4.3",
+   "texte": "Un roi assis, calme, dans une pierre sombre venue du désert de Nubie. De face, on ne voit que lui. De côté, un faucon apparaît, les ailes ouvertes autour de sa tête.",
+   "voir": "Au musée du Caire. Elle est aussi sur les billets égyptiens de dix livres.",
+   "image": "res://assets/recit/khephren/carnet/statue.webp"
+  },
+  {
+   "id": "inscription",
+   "nom": "La signature de Belzoni",
+   "famille": "Objets",
+   "etape": "4.2",
+   "texte": "« Scoperta da G. Belzoni. 2. mar. 1818 » : découverte par G. Belzoni, le 2 mars 1818. Aujourd'hui, écrire sur un monument est interdit, et c'est très bien ainsi.",
+   "voir": "Sur un long mur de la chambre, en lettres noires.",
+   "image": "res://assets/recit/khephren/carnet/inscription.webp"
+  },
+  {
+   "id": "pilote",
+   "nom": "Le pilote du Nil",
+   "famille": "Métiers",
+   "etape": "2.3",
+   "texte": "Il connaît chaque banc de sable entre Assouan et Gizeh. Avec des dizaines de tonnes de granit à bord, il n'a pas droit à l'erreur. Il navigue le jour, et il écoute l'eau.",
+   "voir": "Le port de Khéphren se trouvait devant son temple de la vallée.",
+   "image": "res://assets/recit/khephren/carnet/pilote.webp"
+  },
+  {
+   "id": "eleveur",
+   "nom": "L'éleveur du chantier",
+   "famille": "Métiers",
+   "etape": "2.8",
+   "texte": "Il amène les bœufs, les moutons et les chèvres depuis le delta. Les archéologues ont étudié les os retrouvés dans la ville : il y avait de quoi nourrir de viande des milliers de personnes.",
+   "voir": "Les os ont été étudiés par l'équipe de Mark Lehner, à Heit el-Ghourab.",
+   "image": "res://assets/recit/khephren/carnet/eleveur.webp"
+  },
+  {
+   "id": "arpenteur",
+   "nom": "L'homme qui vise",
+   "famille": "Métiers",
+   "etape": "2.9",
+   "texte": "Il ne porte rien, il ne tire rien. Il regarde. À chaque étage, il vérifie que les quatre arêtes filent toujours vers le même point. Tout le chantier attend son signe.",
+   "voir": "Sa toute petite erreur se mesure encore, près du sommet.",
+   "image": "res://assets/recit/khephren/carnet/arpenteur.webp"
+  },
+  {
+   "id": "sculpteur",
+   "nom": "Le sculpteur du roi",
+   "famille": "Métiers",
+   "etape": "2.10",
+   "texte": "Il a devant lui une pierre très dure et le visage d'un roi. Pas de ciseau de fer : des pierres, du sable, des mois de polissage. On ne connaît pas son nom.",
+   "voir": "Son chef-d'œuvre est au musée du Caire.",
+   "image": "res://assets/recit/khephren/carnet/sculpteur.webp"
+  },
+  {
+   "id": "khephren",
+   "nom": "Khéphren",
+   "famille": "Personnes",
+   "etape": "0.0",
+   "texte": "Fils de Khéops, il a régné environ vingt-cinq ans. Son nom égyptien est Khafrê. Comme son frère Djédefrê, il se fait appeler « fils de Rê », le dieu du soleil.",
+   "voir": "Son visage est au musée du Caire, et peut-être aussi sur le Sphinx.",
+   "image": "res://assets/recit/khephren/carnet/khephren.webp"
+  },
+  {
+   "id": "belzoni",
+   "nom": "Giovanni Belzoni",
+   "famille": "Personnes",
+   "etape": "4.1",
+   "texte": "Né à Padoue en 1778. Il se montre dans les foires, étudie les machines à eau, puis part en Égypte. Il y ouvre la pyramide de Khéphren et la tombe de Séthi Ier. Ses méthodes étaient rudes, mais il dessinait et notait tout.",
+   "voir": "Ses dessins sont dans le grand livre publié à Londres en 1820.",
+   "image": "res://assets/recit/khephren/carnet/belzoni.webp"
+  },
+  {
+   "id": "mariette",
+   "nom": "Auguste Mariette",
+   "famille": "Personnes",
+   "etape": "4.3",
+   "texte": "Un Français venu acheter des manuscrits, et resté pour fouiller. Il dégage le temple de granit, puis crée le service des Antiquités et le premier musée du Caire, pour que les trésors restent en Égypte.",
+   "voir": "Son tombeau est dans le jardin du musée du Caire.",
+   "image": "res://assets/recit/khephren/carnet/mariette.webp"
+  },
+  {
+   "id": "alvarez",
+   "nom": "Luis Alvarez",
+   "famille": "Personnes",
+   "etape": "4.4",
+   "texte": "Prix Nobel de physique en 1968. Il a eu l'idée de regarder à travers une pyramide avec des particules venues du ciel. Il n'a rien trouvé, mais sa méthode a fait école.",
+   "voir": "La même idée a révélé un grand vide dans la pyramide de Khéops, en 2017.",
+   "image": "res://assets/recit/khephren/carnet/alvarez.webp"
+  },
+  {
+   "id": "sphinx",
+   "nom": "Le Grand Sphinx",
+   "famille": "Lieux",
+   "etape": "2.6",
+   "texte": "Soixante-treize mètres de long, taillés dans la butte que les carriers avaient laissée. Il se tient juste à côté du temple de la vallée et de la chaussée de Khéphren.",
+   "voir": "Au bas du plateau de Gizeh, tourné vers le soleil levant.",
+   "image": "res://assets/recit/khephren/carnet/sphinx.webp"
+  },
+  {
+   "id": "ville",
+   "nom": "La ville des bâtisseurs",
+   "famille": "Lieux",
+   "etape": "2.8",
+   "texte": "Des galeries longues de trente-cinq mètres, des boulangeries, des magasins. Un grand mur de pierre la séparait des pyramides. Les Égyptiens l'appellent aujourd'hui Heit el-Ghourab, le mur du corbeau.",
+   "voir": "Au sud du Sphinx. Elle date des règnes de Khéphren et de Mykérinos.",
+   "image": "res://assets/recit/khephren/carnet/ville.webp"
+  },
+  {
+   "id": "temple",
+   "nom": "Le temple de granit",
+   "famille": "Lieux",
+   "etape": "2.14",
+   "texte": "Seize piliers d'un seul bloc, un sol d'albâtre, vingt-trois places pour les statues du roi. C'est l'un des temples les mieux conservés de l'Ancien Empire.",
+   "voir": "À côté du Sphinx. On le traverse en allant le voir.",
+   "image": "res://assets/recit/khephren/carnet/temple.webp"
+  },
+  {
+   "id": "coiffe",
+   "nom": "La coiffe",
+   "famille": "Lieux",
+   "etape": "5.1",
+   "texte": "Près de la pointe, le parement de calcaire est resté en place. Trop haut, trop risqué pour ceux qui venaient prendre la pierre. C'est le meilleur moyen d'imaginer les pyramides d'autrefois.",
+   "voir": "Levez les yeux : on la reconnaît de très loin.",
+   "image": "res://assets/recit/khephren/carnet/coiffe.webp"
+  }
+ ],
+ "acheve": {
+  "vues": [
+   {
+    "nom": "Le monument",
+    "bulle": "La pyramide de Khéphren, le jour où elle est finie",
+    "lieu": "monument:0,-1",
+    "zoom": 0.36
+   },
+   {
+    "nom": "Où est le tombeau ?",
+    "bulle": "La pyramide ouverte, et la chambre taillée dans la roche",
+    "lieu": "coupe",
+    "zoom": 0.27
+   },
+   {
+    "nom": "Entrer dans la pyramide",
+    "bulle": "La chambre du roi et son sarcophage, de près",
+    "lieu": "salle:chambre:0,-1",
+    "zoom": 2.6
+   }
+  ],
+  "reperes": [
+   {
+    "lieu": "salle:chambre",
+    "texte": "La chambre du roi",
+    "vers": [
+     -255,
+     -60
+    ]
+   },
+   {
+    "lieu": "salle:couloir_haut",
+    "texte": "L'entrée du haut",
+    "vers": [
+     150,
+     -150
+    ]
+   },
+   {
+    "lieu": "salle:couloir_bas",
+    "texte": "L'entrée du bas",
+    "vers": [
+     150,
+     120
+    ]
+   },
+   {
+    "lieu": "salle:annexe",
+    "texte": "La chambre annexe",
+    "vers": [
+     -60,
+     150
+    ]
+   }
+  ]
+ }
+}

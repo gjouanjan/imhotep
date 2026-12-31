@@ -51,6 +51,23 @@ La rotation est attestée ; qu'elle soit un rattrapage voulu est une hypothèse 
 | 15e assise | Des statues d'une pierre du désert lointain | 160 hommes pour 2 ans, 68 pour 2 ans, ou personne |
 | Dernière pierre | Le temple haut | cinq parties (2 ans), une chapelle (9 mois), ou laissé au successeur |
 
+## Le récit
+
+Raconté par Imhotep en 38 étapes (`outils/recit/texte_khephren.py`). Le fil : que construire après son père ? Les demandes du roi ne se jouent plus.
+
+| Certitude | Ce que dit le récit | Source |
+|---|---|---|
+| Attesté | Base de 215,25 m, 143,5 m de haut, pente de 53°10' ; rocher taillé au nord-ouest, rehaussé au sud-est ; première assise de granit ; faces légèrement tournées entre le bas et le haut | [Petrie, chap. 8](https://www.ronaldbirdsall.com/gizeh/petrie/c8.html), [Pyramid of Khafre](https://en.wikipedia.org/wiki/Pyramid_of_Khafre) |
+| Attesté | Deux entrées, à 11,54 m et au ras du sol ; herse de granit ; chambre de 14,15 m sur 5 m taillée dans la roche, toit de dalles en chevrons ; sarcophage encastré dans le sol | mêmes sources |
+| Attesté | Belzoni entre le 2 mars 1818 et signe sur le mur ; une inscription arabe nomme maître Mohammed Ahmed, tailleur de pierre | [récit de Belzoni](https://chestofbooks.com/reference/A-Library-Of-Wonders-And-Curiosities/Belzoni-s-Own-Researches.html) |
+| Attesté | Temple de la vallée : piliers de granit, sol d'albâtre, vingt-trois places de statues ; temple haut en cinq parties ; chaussée de 494,6 m | [Giza Project, Harvard](https://giza.fas.harvard.edu/sites/1778/full/) |
+| Attesté | La pierre sombre vient du Gebel el-Asr, au nord-ouest d'Abou Simbel ; Mariette trouve la statue au faucon dans un puits du temple | mêmes sources |
+| Attesté | Alvarez et Fakhry : 19 % de la pyramide examinés, aucune salle trouvée | mêmes sources |
+| Discuté | Le visage du Sphinx, la raison des deux entrées, le rôle de la chambre annexe, le triangle 3-4-5, la cause de la torsion | |
+| Imaginé | Les gestes de la mise au tombeau ; le sarcophage posé avant le toit (« sans doute ») ; la rampe jusqu'à 76 m puis le levier (« une possibilité ») | |
+
+Images : tableaux calculés avec Blender (`tableaux_khephren.py`) ; le corps et le couvercle de la mise au tombeau, et la vue finale, sont ceux de Khéops. La statue du temple et du puits est dessinée, sans son faucon : la vraie est montrée en photo. Photos libres et auteurs : `outils/recit/photos.py`, dix-huit images.
+
 ## Chantiers complets mesurés
 
 | Conduite | Arêtes | Graine | Dernière pierre | Fini | Écart à la pointe | Qualité | Blessés |

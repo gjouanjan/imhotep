@@ -55,6 +55,16 @@ public partial class StoryTableau : Control
         ["pyramidion"] = new[] { new View("pyramide_rouge/pyramidion", new(0.5f, 0.5f), 1.0f, new(0.56f, 0.78f), 1.5f), new View("photo:pyramidion", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.55f), 1.2f, 0.42f) },
         ["soir_rouge"] = new[] { new View("pyramide_rouge/soir", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.2f), new View("photo:soir", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.46f) },
         ["suite_rouge"] = new[] { new View("suite", new(0.74f, 0.55f), 1.7f, new(0.5f, 0.5f), 1.0f) },
+        // Khéphren : images dans assets/recit/khephren/tableaux ; la mise au tombeau reprend le corps et le couvercle de Khéops, et la vue finale est la sienne.
+        ["tombeau_khephren"] = new[] { new View("khephren/tombeau_fond", new(0.5f, 0.5f), 1.22f, new(0.5f, 0.55f), 1.06f) },
+        ["temple_granit"] = new[] { new View("khephren/temple", new(0.5f, 0.5f), 1.0f, new(0.30f, 0.52f), 1.35f) },
+        ["entree_khephren"] = new[] { new View("khephren/entree", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.55f), 1.12f), new View("photo:angle", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.55f), 1.2f, 0.26f), new View("khephren/entree", new(0.5f, 0.8f), 1.7f, new(0.55f, 0.18f), 2.3f, 0.46f) },
+        ["chambre_khephren"] = new[] { new View("khephren/chambre", new(0.5f, 0.45f), 1.0f, new(0.52f, 0.6f), 1.45f), new View("photo:sarcophage", new(0.5f, 0.5f), 1.0f, new(0.45f, 0.5f), 1.2f, 0.36f), new View("photo:chambre", new(0.5f, 0.5f), 1.0f, new(0.45f, 0.35f), 1.2f, 0.6f) },
+        ["temple_jour"] = new[] { new View("khephren/temple_jour", new(0.45f, 0.5f), 1.0f, new(0.52f, 0.55f), 1.35f), new View("photo:temple", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.15f, 0.28f), new View("khephren/temple_jour", new(0.6f, 0.75f), 1.5f, new(0.5f, 0.8f), 1.35f, 0.48f), new View("photo:port", new(0.5f, 0.5f), 1.0f, new(0.6f, 0.5f), 1.15f, 0.84f) },
+        ["belzoni"] = new[] { new View("photo:entree1820", new(0.5f, 0.5f), 1.0f, new(0.45f, 0.55f), 1.25f), new View("khephren/herse", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.58f), 1.9f, 0.24f), new View("photo:chambre1820", new(0.5f, 0.5f), 1.0f, new(0.45f, 0.6f), 1.25f, 0.52f), new View("photo:inscription", new(0.5f, 0.5f), 1.0f, new(0.55f, 0.45f), 1.3f, 0.74f) },
+        ["mariette"] = new[] { new View("photo:mariette1853", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.15f), new View("khephren/puits", new(0.5f, 0.5f), 1.0f, new(0.53f, 0.6f), 1.7f, 0.22f), new View("photo:statue", new(0.5f, 0.5f), 1.0f, new(0.45f, 0.25f), 1.7f, 0.58f) },
+        ["coiffe"] = new[] { new View("khephren/coiffe", new(0.5f, 0.5f), 1.0f, new(0.52f, 0.42f), 1.5f), new View("photo:coiffe", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.3f), 1.35f, 0.42f) },
+        ["suite_khephren"] = new[] { new View("kheops/suite", new(0.52f, 0.5f), 1.2f, new(0.5f, 0.5f), 1.0f) },
         ["suite"] = new[] { new View("suite", new(0.2f, 0.62f), 1.9f, new(0.5f, 0.5f), 1.0f) },
     };
 
@@ -89,6 +99,7 @@ public partial class StoryTableau : Control
         foreach (var v in _views) if (IsPhoto(v)) _ = PhotoOf(v)!.Texture; else Load(v.Picture);
         if (name == "sarcophage") foreach (string piece in new[] { "corps", "devant", "couvercle" }) Load("kheops/sarcophage_" + piece);
         if (name is "cercueil" or "cercueil_rouge") foreach (string piece in new[] { "kheops/sarcophage_corps", "rhomboidale/cercueil_devant", "rhomboidale/cercueil_couvercle" }) Load(piece);
+        if (name == "tombeau_khephren") foreach (string piece in new[] { "kheops/sarcophage_corps", "khephren/tombeau_devant", "khephren/tombeau_couvercle" }) Load(piece);
         if (name == "papyrus") Load("kheops/papyrus_feuille");
         if (name == "caveau") { Load("caveau_corps"); Load("caveau_bouchon"); }
     }
@@ -212,7 +223,11 @@ public partial class StoryTableau : Control
             case "sarcophage" when k == 1: Entomb("kheops/sarcophage_"); break;
             case "cercueil" when k == 0: Caption(new Vector2(Size.X / 2, 150 * Unit), "Dans la pyramide rouge, deux kilomètres au nord", Ease((_part - 0.06f) / 0.05f), 26); break;
             case "cercueil" or "cercueil_rouge" when k == 1: Entomb("rhomboidale/cercueil_"); break;
-            case "voute" or "troncs" or "antichambre" or "porte_haute" or "sol_arrache" when !IsPhoto(views[k]): Dust(new Color(1, 0.86f, 0.62f)); break;
+            case "tombeau_khephren": Entomb("khephren/tombeau_", 0.6f); break;
+            case "belzoni" when _part > 0.80f: Diptych("chambre1820", "inscription", Ease((_part - 0.80f) / 0.04f)); break;
+            case "temple_granit": Dust(new Color(1, 0.93f, 0.80f)); break;
+            case "mariette" when k == 1: Caption(new Vector2(Size.X / 2, 150 * Unit), "Le temple de la vallée, 1860", Ease((_part - 0.26f) / 0.05f), 26); break;
+            case "voute" or "troncs" or "chambre_khephren" or "antichambre" or "porte_haute" or "sol_arrache" when !IsPhoto(views[k]): Dust(new Color(1, 0.86f, 0.62f)); break;
             case "vent": Wind(); break;
             case "porte_ouest" when Views[k].Picture == "rhomboidale/troncs": Caption(new Vector2(Size.X / 2, 150 * Unit), "Abdel Salam Hussein, 1946-1949", Ease((_part - 0.17f) / 0.05f), 26); break;
             case "porte_ouest" when Views[k].Picture == "rhomboidale/porte_ouest": Caption(new Vector2(Size.X / 2, 150 * Unit), "Ahmed Fakhry, 1951-1955", Ease((_part - 0.65f) / 0.05f), 26); break;
@@ -225,8 +240,22 @@ public partial class StoryTableau : Control
             case "barque" when k == 1: Caption(new Vector2(Size.X / 2, 150 * Unit), "La barque de Khéops, 43 mètres de long", Ease((_part - 0.62f) / 0.05f), 28); break;
             case "papyrus" when k == 0: Caption(new Vector2(Size.X / 2, 150 * Unit), "Ouadi el-Jarf, au bord de la mer Rouge", Ease((_part - 0.17f) / 0.05f), 28); break;
             case "papyrus": Fragments(); break;
-            case "suite_kheops": ThreeKings(); break;
+            case "suite_kheops" or "suite_khephren": ThreeKings(); break;
             case "echafaudages": Years(); break;
+        }
+    }
+
+    /// <summary>Deux photographies côte à côte : la gravure et ce que l'on voit au même endroit aujourd'hui.</summary>
+    private void Diptych(string left, string right, float alpha)
+    {
+        if (StoryPhotos.Find(left) is not { } a || StoryPhotos.Find(right) is not { } b) return;
+        DrawRect(new Rect2(Vector2.Zero, Size), new Color(new Color("1d130c"), alpha));
+        foreach (var (photo, x) in new[] { (a, 0.07f), (b, 0.52f) })
+        {
+            var box = new Rect2(new Vector2(Size.X * x, 120 * Unit), new Vector2(Size.X * 0.41f, Size.Y - 430 * Unit));
+            StoryPhotos.Print(this, photo, box, alpha, new Vector2(0.5f, 0.5f), 1, Unit);
+            Caption(new Vector2(box.GetCenter().X, box.End.Y + 58 * Unit), photo.Year == "2006" ? "La même chambre, en 2006" : "La chambre, dessinée vers 1820", alpha, 22);
+            DrawString(KnowledgeTheme.BodyFont, new Vector2(box.Position.X, box.End.Y + 92 * Unit), photo.Credit, HorizontalAlignment.Center, box.Size.X, (int)(14 * Unit), new Color(WoodStyle.Soft, 0.8f * alpha));
         }
     }
 

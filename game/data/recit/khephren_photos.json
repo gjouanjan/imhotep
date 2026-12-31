@@ -1,0 +1,164 @@
+[
+ {
+  "id": "statue",
+  "image": "res://assets/recit/khephren/photos/statue.webp",
+  "legende": "Le roi Khéphren, un faucon derrière la tête, au musée du Caire",
+  "annee": "2015",
+  "source": "A. Parrot",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Khafre_Enthroned,_three-quarter_view.JPG"
+ },
+ {
+  "id": "chambre",
+  "image": "res://assets/recit/khephren/photos/chambre.webp",
+  "legende": "La chambre du roi, son toit en pente et le sarcophage au fond",
+  "annee": "2022",
+  "source": "Onceinawhile",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Khafra_Pyramid_2022.jpg"
+ },
+ {
+  "id": "fond",
+  "image": "res://assets/recit/khephren/photos/fond.webp",
+  "legende": "Le fond de la chambre, et le sarcophage dans le sol",
+  "annee": "2007",
+  "source": "Jon Bodsworth, Egypt Archive",
+  "licence": "usage libre",
+  "page": "https://commons.wikimedia.org/wiki/File:06_khafre_chamber.jpg"
+ },
+ {
+  "id": "sarcophage",
+  "image": "res://assets/recit/khephren/photos/sarcophage.webp",
+  "legende": "Le sarcophage de granit, encastré dans le sol, et son couvercle",
+  "annee": "2007",
+  "source": "Jon Bodsworth, Egypt Archive",
+  "licence": "usage libre",
+  "page": "https://commons.wikimedia.org/wiki/File:07_khafre_coffer.jpg"
+ },
+ {
+  "id": "inscription",
+  "image": "res://assets/recit/khephren/photos/inscription.webp",
+  "legende": "« Découverte par G. Belzoni, 2 mars 1818 », en italien, sur le mur de la chambre",
+  "annee": "2006",
+  "source": "Hispalois",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:PiramideKefren_-_interior_-_graffiti.JPG"
+ },
+ {
+  "id": "belzoni",
+  "image": "res://assets/recit/khephren/photos/belzoni.webp",
+  "legende": "Giovanni Belzoni, peint par Jan Adam Kruseman",
+  "annee": "1824",
+  "source": "Jan Adam Kruseman",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Giovanni_Belzoni_by_Jan_Adam_Kruseman,_1824.jpg"
+ },
+ {
+  "id": "angle",
+  "image": "res://assets/recit/khephren/photos/angle.webp",
+  "legende": "Un angle de la pyramide, dépouillé de son parement ; la coiffe est tout en haut",
+  "annee": "2010",
+  "source": "Wknight94",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Khafre's_Pyramid_2010_closeup.jpg"
+ },
+ {
+  "id": "temple",
+  "image": "res://assets/recit/khephren/photos/temple.webp",
+  "legende": "La pyramide, par une porte du temple de Khéphren",
+  "annee": "2015",
+  "source": "Sailko",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Giza,_tempio_di_chefren_02.JPG"
+ },
+ {
+  "id": "couloir",
+  "image": "res://assets/recit/khephren/photos/couloir.webp",
+  "legende": "Les couloirs, à l'endroit où les chemins se rejoignent",
+  "annee": "2007",
+  "source": "Jon Bodsworth, Egypt Archive",
+  "licence": "usage libre",
+  "page": "https://commons.wikimedia.org/wiki/File:04_khafre_passage.jpg"
+ },
+ {
+  "id": "entree1820",
+  "image": "res://assets/recit/khephren/photos/entree1820.webp",
+  "legende": "L'entrée trouvée par Belzoni, dessinée pour son livre",
+  "annee": "1820",
+  "source": "Giovanni Battista Belzoni, image Rawpixel",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Plate_9_-_Entrance_into_the_Pyramid_of_Cephrene_illustration_from_the_kings_tombs_in_Thebes_by_Giovanni_Battista_Belzoni_(1778-1823)_from_Plates_illustrative_of_the_researches_and_operations_in_Egypt_and_Nubia_(1820).jpg"
+ },
+ {
+  "id": "chambre1820",
+  "image": "res://assets/recit/khephren/photos/chambre1820.webp",
+  "legende": "La grande chambre, dessinée pour le livre de Belzoni",
+  "annee": "vers 1820",
+  "source": "Agostino Aglio",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Great_Chamber_in_the_second_pyramid_of_Gizeh.jpg"
+ },
+ {
+  "id": "mariette1853",
+  "image": "res://assets/recit/khephren/photos/mariette1853.webp",
+  "legende": "Les fouilles de Mariette : une porte de granit, à gauche du Sphinx",
+  "annee": "1853",
+  "source": "John Beasly Greene",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:John_Beasly_Greene_(American,_born_France_-_(Pyramides_de_Giseh,_Travaux_de_M._Mariette,_Porte_de_Granit_Découverte_à_Gauche_du_Sphinx_Excavatio..._-_Google_Art_Project.jpg"
+ },
+ {
+  "id": "temple_haut",
+  "image": "res://assets/recit/khephren/photos/temple_haut.webp",
+  "legende": "Ce qui reste du temple haut, au pied de la pyramide",
+  "annee": "2006",
+  "source": "HoremWeb",
+  "licence": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Khafre's_mortuary_yard.jpg"
+ },
+ {
+  "id": "roche",
+  "image": "res://assets/recit/khephren/photos/roche.webp",
+  "legende": "Le rocher taillé autour de la pyramide, et les traces des blocs enlevés",
+  "annee": "2007",
+  "source": "Jon Bodsworth, Egypt Archive",
+  "licence": "usage libre",
+  "page": "https://commons.wikimedia.org/wiki/File:09_khafre_cutting.jpg"
+ },
+ {
+  "id": "coiffe",
+  "image": "res://assets/recit/khephren/photos/coiffe.webp",
+  "legende": "La pyramide et sa coiffe : le parement encore en place",
+  "annee": "2008",
+  "source": "Bastique",
+  "licence": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Khafre_from_Khufu.jpg"
+ },
+ {
+  "id": "port",
+  "image": "res://assets/recit/khephren/photos/port.webp",
+  "legende": "Les abords du temple de la vallée, là où accostaient les bateaux",
+  "annee": "2007",
+  "source": "Salamis",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Harbour_of_the_Valley_Temple_of_King_Khephren.jpg"
+ },
+ {
+  "id": "gizeh1867",
+  "image": "res://assets/recit/khephren/photos/gizeh1867.webp",
+  "legende": "Le Sphinx encore dans le sable, et les pyramides de Khéphren et de Khéops",
+  "annee": "1867",
+  "source": "Maison Bonfils, Bibliothèque du Congrès",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Pyramides_de_Chéops_et_de_Cheffren,_le_sphynx,_et_la_temple_de_Cheffren_-_Bonfils._LCCN2004666849.jpg"
+ },
+ {
+  "id": "fakhry",
+  "image": "res://assets/recit/khephren/photos/fakhry.webp",
+  "legende": "Ahmed Fakhry, au centre, entre les physiciens Luis Alvarez et Jerry Anderson",
+  "annee": "années 1960",
+  "source": "Laboratoire Lawrence de Berkeley",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Luis_Alvarez,_Ahmed_Fakhry,_Jerry_Anderson_-_Pyramid_Project.JPG"
+ }
+]

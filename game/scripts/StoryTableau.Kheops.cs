@@ -9,8 +9,8 @@ public partial class StoryTableau
     private static readonly float Dive = Mathf.DegToRad(28);
     private static Vector2 Tomb(float x, float y, float z) => new(0.5f + x / 6.6f, 0.5f - ((z - 1.62f) * MathF.Cos(Dive) + y * MathF.Sin(Dive)) / 6.6f * 16 / 9);
 
-    /// <summary>La mise au tombeau : le corps descend entre deux bandes de lin, puis le couvercle glisse sur la cuve.</summary>
-    private void Entomb(string pieces)
+    /// <summary>La mise au tombeau : le corps descend entre deux bandes de lin, puis le couvercle glisse sur la cuve. « floor » : hauteur du sol, quand la cuve y est enfoncée.</summary>
+    private void Entomb(string pieces, float floor = 0)
     {
         var f = Frame(Current());
         float down = Ease((_part - 0.35f) / 0.17f), slack = Ease((_part - 0.53f) / 0.04f), slide = Ease((_part - 0.61f) / 0.17f);
@@ -27,7 +27,7 @@ public partial class StoryTableau
             foreach (float s in new[] { -1f, 1f })
             {
                 foreach (float x in new[] { 0.52f, 0.60f }) DrawLine(On(s * x, 0.40f, 2.90f), On(s * x, 0.46f, 0.30f + lift), lin, wide, true);
-                DrawPolyline(new[] { On(s * 0.54f, 0.40f, 2.90f), On(s * 1.36f, 0.40f, 2.90f), On(s * 1.50f, 0.55f, 1.26f), On(s * 1.56f, 0.55f, 0.55f) }, lin, wide, true);
+                DrawPolyline(new[] { On(s * 0.54f, 0.40f, 2.90f), On(s * 1.36f, 0.40f, 2.90f), On(s * 1.50f, 0.55f, 1.26f + floor), On(s * 1.56f, 0.55f, 0.55f + floor) }, lin, wide, true);
             }
             Piece("devant", 0, 0);
         }

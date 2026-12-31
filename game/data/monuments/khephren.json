@@ -132,7 +132,7 @@
     "salles": [
       { "id": "couloir_haut", "nom": "Descenderie haute", "genre": "couloir", "y0": -98.6, "z0": 11.5, "y1": -66, "z1": -4.4, "hauteur": 1.2,
         "texte": "Son entrée s'ouvre à onze mètres et demi du sol. Les murs du haut sont doublés de granit rose. Belzoni l'a retrouvée en 1818." },
-      { "id": "couloir_plat", "nom": "Couloir horizontal", "genre": "couloir", "y0": -66, "z0": -4.4, "y1": -1.2, "z1": -4.4, "hauteur": 1.8, "dans_la_roche": true,
+      { "id": "couloir_plat", "nom": "Couloir horizontal", "genre": "couloir", "y0": -66, "z0": -4.4, "y1": -1.2, "z1": -4.4, "hauteur": 1.8, "dans_la_roche": true, "herse": 3,
         "texte": "Une herse de granit barrait ce couloir. Il court à plat, dans la roche, jusqu'à la chambre." },
       { "id": "couloir_bas", "nom": "Descenderie basse", "genre": "couloir", "y0": -113, "z0": 0, "y1": -84, "z1": -12, "hauteur": 1.2, "dans_la_roche": true,
         "texte": "Une seconde entrée, presque au ras du sol, au pied de la face nord. Pourquoi deux entrées ? Peut-être un changement de projet." },
@@ -142,8 +142,8 @@
         "texte": "Une salle étroite, de la longueur de la chambre du roi de Khéops. Première chambre prévue, magasin ou cachette pour les statues : on ne sait pas." },
       { "id": "remontee", "nom": "Couloir de jonction", "genre": "couloir", "y0": -62, "z0": -12, "y1": -44, "z1": -4.4, "hauteur": 1.2, "dans_la_roche": true,
         "texte": "Les deux chemins se rejoignent ici : le couloir bas remonte vers le couloir horizontal." },
-      { "id": "chambre", "nom": "Chambre funéraire", "genre": "chambre_chevrons", "y0": -1.2, "z0": -4.4, "y1": 3.8, "z1": -4.4, "hauteur": 6.8,
-        "texte": "14,15 m d'est en ouest, 5 m du nord au sud. La fosse est creusée dans la roche ; seul le toit de grandes dalles inclinées est bâti. Le sarcophage de granit est à moitié enfoncé dans le sol." }
+      { "id": "chambre", "nom": "Chambre funéraire", "genre": "chambre_chevrons", "y0": -1.2, "z0": -4.4, "y1": 3.8, "z1": -4.4, "hauteur": 6.8, "sarcophage": true,
+        "texte": "14,15 m d'est en ouest, 5 m du nord au sud. La fosse est creusée dans la roche ; seul le toit de grandes dalles inclinées est bâti. Le sarcophage de granit est en partie enfoncé dans le sol." }
     ]
   },
 

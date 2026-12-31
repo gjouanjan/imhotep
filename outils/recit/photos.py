@@ -1,4 +1,4 @@
-"""Photos d'archives d'un récit. Usage : python3 photos.py DOSSIER_DES_ORIGINAUX [djeser|kheops|rhomboidale|pyramide_rouge]
+"""Photos d'archives d'un récit. Usage : python3 photos.py DOSSIER_DES_ORIGINAUX [djeser|kheops|khephren|rhomboidale|pyramide_rouge]
 Lit <id>.jpg pour chaque photo, la recadre (jamais de retouche des personnes) et écrit game/data/recit/<monument>_photos.json.
 Une photo absente du dossier est laissée de côté : le récit s'en passe. Licences lues sur la page de chaque fichier de Wikimedia Commons.
 """
@@ -61,11 +61,31 @@ ROUGE = [
  ("pyramidion", None, "Le pyramidion recollé, au pied de la pyramide", "2007", BODSWORTH, "usage libre", "09 red pyramidion.jpg"),
  ("soir", None, "La pyramide rouge, au soleil du soir", "2020", "Middle East Minorities", "CC BY 4.0", "Red Pyramid at Dahshur in evening light, Egypt, 2020.jpg"),
 ]
+KHEPHREN = [
+ ("statue", (0.09, 0.06, 0.93, 0.99), "Le roi Khéphren, un faucon derrière la tête, au musée du Caire", "2015", "A. Parrot", CC0, "Khafre Enthroned, three-quarter view.JPG"),
+ ("chambre", None, "La chambre du roi, son toit en pente et le sarcophage au fond", "2022", "Onceinawhile", "CC BY-SA 4.0", "Interior of Khafra Pyramid 2022.jpg"),
+ ("fond", None, "Le fond de la chambre, et le sarcophage dans le sol", "2007", BODSWORTH, "usage libre", "06 khafre chamber.jpg"),
+ ("sarcophage", None, "Le sarcophage de granit, encastré dans le sol, et son couvercle", "2007", BODSWORTH, "usage libre", "07 khafre coffer.jpg"),
+ ("inscription", None, "« Découverte par G. Belzoni, 2 mars 1818 », en italien, sur le mur de la chambre", "2006", "Hispalois", "CC BY-SA 3.0", "PiramideKefren - interior - graffiti.JPG"),
+ ("belzoni", None, "Giovanni Belzoni, peint par Jan Adam Kruseman", "1824", "Jan Adam Kruseman", DP, "Portrait of Giovanni Belzoni by Jan Adam Kruseman, 1824.jpg"),
+ ("angle", None, "Un angle de la pyramide, dépouillé de son parement ; la coiffe est tout en haut", "2010", "Wknight94", "CC BY-SA 3.0", "Khafre's Pyramid 2010 closeup.jpg"),
+ ("temple", None, "La pyramide, par une porte du temple de Khéphren", "2015", "Sailko", "CC BY 3.0", "Giza, tempio di chefren 02.JPG"),
+ ("couloir", None, "Les couloirs, à l'endroit où les chemins se rejoignent", "2007", BODSWORTH, "usage libre", "04 khafre passage.jpg"),
+ ("entree1820", None, "L'entrée trouvée par Belzoni, dessinée pour son livre", "1820", "Giovanni Battista Belzoni, image Rawpixel", "CC BY 2.0", "Plate 9 - Entrance into the Pyramid of Cephrene illustration from the kings tombs in Thebes by Giovanni Battista Belzoni (1778-1823) from Plates illustrative of the researches and operations in Egypt and Nubia (1820).jpg"),
+ ("chambre1820", None, "La grande chambre, dessinée pour le livre de Belzoni", "vers 1820", "Agostino Aglio", DP, "Great Chamber in the second pyramid of Gizeh.jpg"),
+ ("mariette1853", None, "Les fouilles de Mariette : une porte de granit, à gauche du Sphinx", "1853", "John Beasly Greene", DP, "John Beasly Greene (American, born France - (Pyramides de Giseh, Travaux de M. Mariette, Porte de Granit Découverte à Gauche du Sphinx Excavatio... - Google Art Project.jpg"),
+ ("temple_haut", None, "Ce qui reste du temple haut, au pied de la pyramide", "2006", "HoremWeb", "CC BY-SA 4.0", "Khafre's mortuary yard.jpg"),
+ ("roche", None, "Le rocher taillé autour de la pyramide, et les traces des blocs enlevés", "2007", BODSWORTH, "usage libre", "09 khafre cutting.jpg"),
+ ("coiffe", None, "La pyramide et sa coiffe : le parement encore en place", "2008", "Bastique", "CC BY-SA 2.0", "Khafre from Khufu.jpg"),
+ ("port", None, "Les abords du temple de la vallée, là où accostaient les bateaux", "2007", "Salamis", "CC BY-SA 3.0", "Harbour of the Valley Temple of King Khephren.jpg"),
+ ("gizeh1867", None, "Le Sphinx encore dans le sable, et les pyramides de Khéphren et de Khéops", "1867", BONFILS, DP, "Pyramides_de_Chéops_et_de_Cheffren,_le_sphynx,_et_la_temple_de_Cheffren_-_Bonfils._LCCN2004666849.jpg"),
+ ("fakhry", None, "Ahmed Fakhry, au centre, entre les physiciens Luis Alvarez et Jerry Anderson", "années 1960", "Laboratoire Lawrence de Berkeley", DP, "Luis Alvarez, Ahmed Fakhry, Jerry Anderson - Pyramid Project.JPG"),
+]
 # Photos déjà livrées avec les fiches du Puits de savoir.
 LIVREES = {"avant": "djeser_bonfils", "entree": "kheops_entree", "ascension": "kheops_ascension", "gizeh1867": "khephren_temple", "lepsius": "dahchour_lepsius", "lanzone": "rhomboidale_1870"}
 # Photos déjà livrées avec un autre récit.
-REPRISES = {"statue": "rhomboidale/photos/statue", "lepsius": "rhomboidale/photos/lepsius", "petrie1880": "kheops/photos/petrie1880"} if MONUMENT == "pyramide_rouge" else {}
-PHOTOS = {"kheops": KHEOPS, "rhomboidale": RHOMBOIDALE, "pyramide_rouge": ROUGE}.get(MONUMENT, PHOTOS)
+REPRISES = {"statue": "rhomboidale/photos/statue", "lepsius": "rhomboidale/photos/lepsius", "petrie1880": "kheops/photos/petrie1880"} if MONUMENT == "pyramide_rouge" else {"fakhry": "rhomboidale/photos/fakhry"} if MONUMENT == "khephren" else {}
+PHOTOS = {"kheops": KHEOPS, "rhomboidale": RHOMBOIDALE, "pyramide_rouge": ROUGE, "khephren": KHEPHREN}.get(MONUMENT, PHOTOS)
 os.makedirs(DEST, exist_ok=True); liste = []
 for id, coupe, legende, annee, source, licence, page in PHOTOS:
     f = os.path.join(sys.argv[1], id + ".jpg")
@@ -90,6 +110,12 @@ for page, photo, (x0, y0, x1, y1) in (("fakhry", "fakhry", (0.385, 0.27, 0.53, 0
 if MONUMENT == "pyramide_rouge" and os.path.exists(os.path.join(DEST, "pyramidion.webp")):
     im = Image.open(os.path.join(DEST, "pyramidion.webp")); w, h = im.size; im = im.crop((round(w * 0.12), round(h * 0.26), round(w * 0.84), round(h * 0.68))); im = im.resize((round(343 * im.width / im.height), 343), Image.LANCZOS)
     tirage = Image.new("RGB", (im.width + 24, 367), (241, 234, 217)); tirage.paste(im, (12, 12)); tirage.save(os.path.join(JEU, "assets/recit/pyramide_rouge/carnet/pyramidion.webp"), quality=90)
+# Khéphren : le roi, Belzoni, Mariette (ses fouilles), l'inscription, le sarcophage, la coiffe et Luis Alvarez, en petits tirages dans le carnet.
+if MONUMENT == "khephren":
+    os.makedirs(os.path.join(JEU, "assets/recit/khephren/carnet"), exist_ok=True)
+    for page, photo, (x0, y0, x1, y1) in (("statue", "statue", (0, 0, 1, 1)), ("khephren", "statue", (0.10, 0, 0.72, 0.36)), ("belzoni", "belzoni", (0.10, 0, 0.95, 0.85)), ("mariette", "mariette1853", (0.1, 0.12, 0.9, 0.95)), ("inscription", "inscription", (0.10, 0.20, 0.95, 0.68)), ("sarcophage", "sarcophage", (0, 0.03, 1, 1)), ("coiffe", "coiffe", (0.22, 0, 0.72, 0.62)), ("alvarez", "fakhry", (0.10, 0.20, 0.36, 0.62)), ("chambre", "fond", (0, 0.05, 1, 0.95))):
+        im = Image.open(os.path.join(DEST, photo + ".webp")); w, h = im.size; im = im.crop((round(w * x0), round(h * y0), round(w * x1), round(h * y1))); im.thumbnail((400, 343), Image.LANCZOS) if im.height > 343 or im.width > 400 else None
+        tirage = Image.new("RGB", (im.width + 24, im.height + 24), (241, 234, 217)); tirage.paste(im, (12, 12)); tirage.save(os.path.join(JEU, "assets/recit/khephren/carnet/" + page + ".webp"), quality=90)
 petrie = os.path.join(DEST, "petrie1880.webp")
 if MONUMENT == "kheops" and os.path.exists(petrie):
     im = Image.open(petrie); im = im.resize((round(343 * im.width / im.height), 343), Image.LANCZOS); tirage = Image.new("RGB", (im.width + 24, 367), (241, 234, 217)); tirage.paste(im, (12, 12))
