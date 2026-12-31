@@ -16,9 +16,13 @@ public partial class StoryTableau : Control
         ["colonnade"] = new[] { new View("p219", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.55f), 1.28f), new View("colonnade", new(0.5f, 0.55f), 1.02f, new(0.42f, 0.50f), 1.45f, 0.39f) },
         ["serdab"] = new[] { new View("serdab", new(0.5f, 0.5f), 1.0f, new(0.448f, 0.53f), 2.4f), new View("p220", new(0.45f, 0.5f), 1.0f, new(0.6f, 0.45f), 1.4f, 0.32f), new View("statue", new(0.5f, 0.5f), 1.05f, new(0.52f, 0.36f), 1.6f, 0.62f) },
         ["graffiti"] = new[] { new View("graffiti", new(0.52f, 0.5f), 1.12f, new(0.46f, 0.5f), 1.02f) },
-        ["fouille"] = new[] { new View("fouille_a", new(0.5f, 0.5f), 1.0f, new(0.46f, 0.5f), 1.1f), new View("fouille_b", new(0.46f, 0.5f), 1.1f, new(0.448f, 0.53f), 2.2f, 0.28f), new View("statue", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.42f), 1.25f, 0.64f) },
+        // Les « photo: » sont de vraies photographies ; celle qui n'est pas livrée est passée.
+        ["fouille"] = new[] { new View("fouille_a", new(0.5f, 0.5f), 1.0f, new(0.46f, 0.5f), 1.1f), new View("photo:fouilles", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.05f),
+            new View("fouille_b", new(0.46f, 0.5f), 1.1f, new(0.448f, 0.53f), 2.2f, 0.22f), new View("statue", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.42f), 1.25f, 0.32f), new View("photo:statue", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.3f), 1.2f, 0.52f), new View("photo:firth", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.2f, 0.75f) },
+        ["caveau"] = new[] { new View("caveau_a", new(0.5f, 0.42f), 1.12f, new(0.53f, 0.55f), 1.3f), new View("caveau_b", new(0.53f, 0.55f), 1.3f, new(0.5f, 0.5f), 1.0f, 0.52f) },
         ["socle"] = new[] { new View("socle", new(0.48f, 0.5f), 1.0f, new(0.56f, 0.6f), 1.5f) },
-        ["lauer"] = new[] { new View("lauer_a", new(0.4f, 0.5f), 1.02f, new(0.44f, 0.5f), 1.08f), new View("lauer_b", new(0.44f, 0.5f), 1.08f, new(0.5f, 0.5f), 1.0f, 0.62f) },
+        ["lauer"] = new[] { new View("lauer_a", new(0.4f, 0.5f), 1.02f, new(0.44f, 0.5f), 1.08f), new View("photo:lauer1", new(0.5f, 0.5f), 1.0f, new(0.62f, 0.72f), 2.1f, 0.10f), new View("photo:lauer2", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.2f, 0.36f),
+            new View("lauer_b", new(0.44f, 0.5f), 1.08f, new(0.5f, 0.5f), 1.0f, 0.50f), new View("photo:vue1935", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.78f) },
         ["echafaudages"] = new[] { new View("echafaudages", new(0.55f, 0.5f), 1.4f, new(0.5f, 0.5f), 1.0f) },
         ["suite"] = new[] { new View("suite", new(0.2f, 0.62f), 1.9f, new(0.5f, 0.5f), 1.0f) },
     };
@@ -38,12 +42,21 @@ public partial class StoryTableau : Control
         TextureFilter = TextureFilterEnum.LinearWithMipmaps;
     }
 
+    private View[] Views => _views;
+    private View[] _views = Array.Empty<View>();
+    private static bool IsPhoto(View v) => v.Picture.StartsWith("photo:");
+    private static StoryPhotos.Photo? PhotoOf(View v) => StoryPhotos.Find(v.Picture["photo:".Length..]);
+
     private static Texture2D Load(string name) => Pictures.TryGetValue(name, out var t) ? t : Pictures[name] = GD.Load<Texture2D>($"res://assets/recit/djeser/tableaux/{name}.webp");
 
     public void Set(string name, Main main)
     {
         _wanted = name.Length > 0 && All.ContainsKey(name);
-        if (_wanted) { _name = name; foreach (var v in All[name]) Load(v.Picture); }
+        if (!_wanted) return;
+        _name = name;
+        _views = All[name].Where(v => !IsPhoto(v) || PhotoOf(v) != null).ToArray();
+        foreach (var v in _views) if (IsPhoto(v)) _ = PhotoOf(v)!.Texture; else Load(v.Picture);
+        if (name == "caveau") { Load("caveau_corps"); Load("caveau_bouchon"); }
     }
 
     public void Tell(float part, float time, float dt, float dark)
@@ -59,7 +72,7 @@ public partial class StoryTableau : Control
 
     private int Current()
     {
-        var views = All[_name];
+        var views = Views;
         int k = views.Length - 1;
         while (k > 0 && _part < views[k].Start) k--;
         return k;
@@ -68,7 +81,7 @@ public partial class StoryTableau : Control
     /// <summary>Rectangle où dessiner une vue pour que son point visé soit au centre, sans jamais montrer le bord.</summary>
     private Rect2 Frame(int k)
     {
-        var views = All[_name];
+        var views = Views;
         var v = views[k];
         float end = k + 1 < views.Length ? views[k + 1].Start : 1, u = Ease((_part - v.Start) / Math.Max(0.01f, end - v.Start));
         var size = Load(v.Picture).GetSize();
@@ -78,13 +91,13 @@ public partial class StoryTableau : Control
         return new Rect2(new Vector2(Mathf.Clamp(at.X, Size.X - wide.X, 0), Mathf.Clamp(at.Y, Size.Y - wide.Y, 0)), wide);
     }
 
-    /// <summary>Une place de l'image (de 0 à 1) dans la fenêtre. « Lauer » et « Firth » : leur vignette, fixe à l'écran.</summary>
+    /// <summary>Une place de l'image (de 0 à 1) dans la fenêtre.</summary>
     public Vector2? At(Vector2 place)
     {
         if (!Visible) return null;
         switch (_name)
         {
-            case "lauer" or "fouille": return Portrait().GetCenter();
+            case "lauer" or "fouille": return Size / 2;
             case "socle": var s = Frame(0); return s.Position + new Vector2(0.60f, 0.655f) * s.Size;
             case "serdab":
                 // Les deux trous : sur le coffre fermé, puis sur la coupe ; de l'intérieur, on ne les voit plus.
@@ -98,24 +111,67 @@ public partial class StoryTableau : Control
 
     private float Unit => HudFrame.Factor(Size);
 
-    private Rect2 Portrait() => new(new Vector2(_name == "lauer" ? Size.X - 330 * Unit : 90 * Unit, 150 * Unit), new Vector2(240, 290) * Unit);
+    private void Paint(int k, float alpha)
+    {
+        var v = Views[k];
+        if (!IsPhoto(v)) { DrawTextureRect(Load(v.Picture), Frame(k), false, new Color(1, 1, 1, alpha)); return; }
+        // Une vraie photographie : le tirage entier, sur une table sombre, puis on s'approche.
+        var photo = PhotoOf(v)!;
+        float end = k + 1 < Views.Length ? Views[k + 1].Start : 1, u = Ease((_part - v.Start) / Math.Max(0.01f, end - v.Start) * 1.15f - 0.15f);
+        DrawRect(new Rect2(Vector2.Zero, Size), new Color(new Color("1d130c"), alpha));
+        DrawTextureRect(photo.Texture, new Rect2(-Size * 0.15f, Size * 1.3f), false, new Color(0.42f, 0.30f, 0.18f, 0.16f * alpha));
+        var box = new Rect2(new Vector2(Size.X * 0.2f, 92 * Unit), new Vector2(Size.X * 0.6f, Size.Y - 372 * Unit));
+        StoryPhotos.Print(this, photo, box, alpha, v.From.Lerp(v.To, u), Mathf.Lerp(v.ZoomFrom, v.ZoomTo, u), Unit);
+        Caption(new Vector2(Size.X / 2, box.End.Y + 58 * Unit), $"{photo.Caption}, {photo.Year}", alpha, 24);
+        var font = KnowledgeTheme.BodyFont;
+        DrawString(font, new Vector2(0, box.End.Y + 92 * Unit), photo.Credit, HorizontalAlignment.Center, Size.X, (int)(15 * Unit), new Color(WoodStyle.Soft, 0.8f * alpha));
+    }
+
+    // Repères de l'image calculée par tableaux3d.py, scène « caveau » : 14,2 m de large, vue plongeante de 11 degrés.
+    private static readonly float Tilt = Mathf.DegToRad(11);
+    private static Vector2 Spot(float x, float y, float z) => new(0.5f + x / 14.2f, 0.5f - ((z - 2.35f) * MathF.Cos(Tilt) + y * MathF.Sin(Tilt)) / 14.2f * 16 / 9);
+
+    /// <summary>La mise au tombeau : le corps descend au bout des cordes, puis le bouchon de granit ferme l'ouverture.</summary>
+    private void Burial()
+    {
+        var f = Frame(Current());
+        const float Hole = 0.62f, Beam = 5.76f;
+        float down = Ease((_part - 0.35f) / 0.165f), laid = Ease((_part - 0.52f) / 0.04f), shut = Ease((_part - 0.57f) / 0.13f), come = Ease((_part - 0.54f) / 0.03f);
+        void Hang(string picture, float lift, float top, float half, float alpha)
+        {
+            if (alpha <= 0) return;
+            Vector2 On(float x, float y, float z) => f.Position + Spot(x, y, z) * f.Size;
+            var tone = new Color(new Color("a9814c"), alpha);
+            float wide = Math.Max(1.5f, 0.045f / 14.2f * f.Size.X);
+            foreach (float side in new[] { -0.24f, 0.24f })
+            {
+                // De la charge à la poutre, puis de la poutre aux mains des haleurs.
+                DrawLine(On(Hole + side, 0.23f, Beam + 0.02f), On(Hole + Mathf.Clamp(side, -half, half), 0, top + lift), tone, wide, true);
+                DrawPolyline(new[] { On(Hole + side, 0.40f, Beam + 0.17f), On(-0.72f, 0.5f, 4.28f), On(-1.52f, 0.4f, 4.24f), On(-2.22f, 0.6f, 4.26f), On(-2.5f, 0.6f, 3.7f) }, tone, wide, true);
+            }
+            DrawTextureRect(Load(picture), new Rect2(f.Position - new Vector2(0, (Spot(0, 0, 0) - Spot(0, 0, lift)).Y * f.Size.Y), f.Size), false, new Color(1, 1, 1, alpha));
+        }
+        Hang("caveau_corps", 2.95f * (1 - down) + 0.02f * MathF.Sin((float)_clock * 1.3f) * (1 - down), 1.9f, 0.2f, 1 - laid);
+        Hang("caveau_bouchon", 1.35f * (1 - shut), 3.55f, 0.5f, come);
+        Caption(f.Position + Spot(3.5f, 0, 2.55f) * f.Size + new Vector2(150 * Unit, 0), "L'ouverture : un mètre de large", Ease((_part - 0.21f) / 0.04f) * (1 - Ease((_part - 0.35f) / 0.04f)), 23);
+        Caption(f.Position + Spot(3.5f, 0, 2.55f) * f.Size + new Vector2(150 * Unit, 0), "Le bouchon : 3,5 tonnes de granit", Ease((_part - 0.57f) / 0.04f), 23);
+    }
 
     public override void _Draw()
     {
         if (_name.Length == 0) return;
-        var views = All[_name];
+        var views = Views;
         int k = Current();
         // Fondu d'une vue à la suivante.
-        float into = k == 0 ? 1 : Ease((_part - views[k].Start) / 0.05f);
-        if (into < 1) DrawTextureRect(Load(views[k - 1].Picture), Frame(k - 1), false);
-        DrawTextureRect(Load(views[k].Picture), Frame(k), false, new Color(1, 1, 1, into));
+        float into = k == 0 ? 1 : Ease((_part - views[k].Start) / 0.04f);
+        if (into < 1) Paint(k - 1, 1);
+        Paint(k, into);
         switch (_name)
         {
             case "colonnade": Dust(new Color(1, 0.9f, 0.7f)); break;
             case "serdab" when k == 2: Dust(new Color(1, 0.86f, 0.62f)); break;
             case "graffiti": Writing(); break;
-            case "fouille": Sitter("firth", "Les fouilles de Cecil Firth", 0.05f); break;
-            case "lauer": Sitter("lauer", "Le chantier de J.-P. Lauer", 0.02f); break;
+            case "caveau": Burial(); break;
             case "socle": Signs(); break;
             case "suite": Names(); break;
             case "echafaudages": Years(); break;
@@ -168,22 +224,6 @@ public partial class StoryTableau : Control
         var box = new Rect2(at - new Vector2(wide / 2 + 16 * Unit, px * 1.15f), new Vector2(wide + 32 * Unit, px * 1.75f));
         DrawStyleBox(new StyleBoxFlat { BgColor = new Color(0.10f, 0.055f, 0.03f, 0.72f * alpha), CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8 }, box);
         DrawString(font, at - new Vector2(wide / 2, 0), text, HorizontalAlignment.Left, -1, px, new Color(WoodStyle.Title, alpha));
-    }
-
-    /// <summary>Vignette encadrée : l'œuvre d'un découvreur (aucun portrait libre de droits n'est livré).</summary>
-    private void Sitter(string find, string name, float from)
-    {
-        float a = Ease((_part - from) / 0.06f);
-        if (a <= 0) return;
-        var box = Portrait();
-        DrawStyleBox(new StyleBoxFlat { BgColor = new Color(new Color("efe0bd"), a), BorderColor = new Color(new Color("6b4422"), a), BorderWidthLeft = 8, BorderWidthRight = 8, BorderWidthTop = 8, BorderWidthBottom = 8, CornerRadiusTopLeft = 8, CornerRadiusTopRight = 8, CornerRadiusBottomLeft = 8, CornerRadiusBottomRight = 8, ShadowColor = new Color(0, 0, 0, 0.5f * a), ShadowSize = 18 }, box);
-        string path = $"res://assets/recit/djeser/carnet/{find}.webp";
-        if (!Pictures.TryGetValue(path, out var t)) Pictures[path] = t = GD.Load<Texture2D>(path);
-        var inner = box.Grow(-16 * Unit);
-        var size = t.GetSize();
-        float k = Math.Min(inner.Size.X / size.X, inner.Size.Y / size.Y);
-        DrawTextureRect(t, new Rect2(inner.Position + (inner.Size - size * k) / 2, size * k), false, new Color(1, 0.97f, 0.9f, a));
-        Caption(new Vector2(box.GetCenter().X, box.End.Y + 42 * Unit), name, a, 23);
     }
 
     private void Signs()

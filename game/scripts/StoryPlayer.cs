@@ -58,9 +58,12 @@ public partial class StoryPlayer : CanvasLayer
         if (args.ContainsKey("carnet")) Callable.From(OpenNotebook).CallDeferred();
         if (args.TryGetValue("fiche", out var card)) Callable.From(() => { OpenNotebook(); _notebook!.Show(card); }).CallDeferred();
         if (args.ContainsKey("nohud")) _bare = true;
+        _openFinished = StorySession.AtFinished || args.ContainsKey("acheve");
+        _hubStart = args.GetValueOrDefault("acheve", "");
     }
 
-    private bool _bare;
+    private bool _bare, _openFinished;
+    private Control _marks = null!;
 
     public override void _Ready()
     {
@@ -87,7 +90,13 @@ public partial class StoryPlayer : CanvasLayer
         _paper = new StoryPaper { Book = _book };
         _frame.AddChild(_paper);
         _frame.Visible = !_bare;
-        Begin(_at, _time, true);
+        _marks = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _marks.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        _marks.Draw += DrawMarks;
+        AddChild(_marks);
+        MoveChild(_marks, _frame.GetIndex());
+        if (_openFinished) { _dark = 1; OpenHub(); }
+        else Begin(_at, _time, true);
     }
 
     // ------------------------------------------------------------------ interface
@@ -373,6 +382,7 @@ public partial class StoryPlayer : CanvasLayer
     {
         var shots = Step.Shots;
         float t = Step.Seconds <= 0 ? 1 : at / Step.Seconds;
+        Lead(at);
         int k = 0;
         while (k + 1 < shots.Count && shots[k + 1].At <= t) k++;
         var a = shots[k];
@@ -380,7 +390,7 @@ public partial class StoryPlayer : CanvasLayer
         var pa = _main.StoryPlace(a.Place, clock, _leader);
         float za = a.Zoom, zoom = za;
         var pos = pa;
-        if (k + 1 < shots.Count)
+        if (k + 1 < shots.Count && !shots[k + 1].Cut)
         {
             var b = shots[k + 1];
             float u = Mathf.Clamp((t - a.At) / Math.Max(1e-3f, b.At - a.At), 0, 1);
@@ -394,6 +404,14 @@ public partial class StoryPlayer : CanvasLayer
         // Le sous-titre occupe le bas : le sujet se tient un peu plus haut. Un croquis ouvert le pousse vers la gauche.
         float side = _paper.Shown * 210 * HudFrame.Factor(_main.GetViewportRect().Size);
         return (pos + new Vector2(side, 50) / zoom, zoom);
+    }
+
+    /// <summary>Place du cortège funéraire à cette seconde.</summary>
+    private void Lead(float at)
+    {
+        var way = Step.Procession.LastOrDefault(s => s.At * Step.Seconds <= at + 1e-3f);
+        if (way == null) _main.Procession!.Tell(false);
+        else _main.Procession!.Tell(true, at - way.At * Step.Seconds, _main.StoryPlace(way.Place, Step.Start + at, -1), way.Place.StartsWith("entree") ? _main.Wall!.X1 - 0.05f : float.MinValue);
     }
 
     private void Place(Vector2 pos, float zoom)
@@ -435,10 +453,14 @@ public partial class StoryPlayer : CanvasLayer
         float dt = (float)Math.Min(delta, 0.1);
         bool running = _playing && _notebook == null && !Loading.Busy && !_ended;
         _clock += delta;
+        if (_hub != null) { TellHub(dt, delta); return; }
         Collect();
         if (running)
         {
+            float was = Part;
             _time += dt;
+            // Un plan « coupé » : on change de lieu sous un court fondu.
+            if (!_free && Step.Shots.Any(s => s.Cut && s.At > was && s.At <= Part)) _dark = 1;
             StartVoice();
             // La voix donne l'heure : un ralentissement de l'image ne décale pas les sous-titres.
             if (!StorySession.Trial && _voice.Playing && _voice.GetPlaybackPosition() is > 0.3f and var said && Math.Abs(said + VoiceDelay - _time) is > 0.25f and < 3) _time = said + VoiceDelay;
@@ -483,6 +505,7 @@ public partial class StoryPlayer : CanvasLayer
         _paper.Tell(Part, dt);
         ShowText(present);
         _track.QueueRedraw();
+        _marks.QueueRedraw();
     }
 
     private void ShowText(bool present)
@@ -532,11 +555,10 @@ public partial class StoryPlayer : CanvasLayer
     private void Finish()
     {
         if (StorySession.Trial) GD.Print($"Visite finie : {_record.Finds.Count} trouvailles sur {_book.Finds.Count}");
-        (_ended, _playing) = (true, false);
         _record.Finished = true;
         _record.Step = 0;
         StorySession.Save();
-        Leave();
+        OpenHub();
     }
 
     private void Leave()
@@ -567,7 +589,7 @@ public partial class StoryPlayer : CanvasLayer
     {
         if (_notebook != null) return;
         _notebook = new StoryNotebook();
-        _notebook.Init(_book, _record, step => { CloseNotebook(); Jump(step); }, CloseNotebook);
+        _notebook.Init(_book, _record, step => { CloseNotebook(); Restart(step); }, CloseNotebook, _hub != null ? "Retour au monument" : "Reprendre la visite");
         AddChild(_notebook);
     }
 
@@ -589,6 +611,7 @@ public partial class StoryPlayer : CanvasLayer
     public override void _UnhandledInput(InputEvent e)
     {
         if (_notebook != null || Loading.Busy) return;
+        if (_hub != null) { HubInput(e); return; }
         switch (e)
         {
             case InputEventMouseButton { ButtonIndex: MouseButton.Left } click:

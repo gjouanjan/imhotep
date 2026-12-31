@@ -15,7 +15,7 @@ def vide():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def mat(nom, couleur, blocs=None, rugueux=0.9, bosse=0.25, grain=9.0, usure=0.25, image=None, echelle=1.0):
+def mat(nom, couleur, blocs=None, rugueux=0.9, bosse=0.25, grain=9.0, usure=0.25, image=None, echelle=1.0, cube=False):
     """Pierre : teinte irrégulière, assises de blocs (longueur, hauteur en mètres), piqûres."""
     m = bpy.data.materials.new(nom); m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
@@ -45,6 +45,7 @@ def mat(nom, couleur, blocs=None, rugueux=0.9, bosse=0.25, grain=9.0, usure=0.25
         j = n.new("ShaderNodeMath"); j.operation = "SUBTRACT"; l.new(h, j.inputs[0]); l.new(br.outputs["Fac"], j.inputs[1]); h = j.outputs[0]
     if image:
         im = n.new("ShaderNodeTexImage"); im.image = bpy.data.images.load(image)
+        if cube: im.projection, im.projection_blend = "BOX", 0.15
         mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (echelle,) * 3; l.new(co, mp.inputs[0]); l.new(mp.outputs[0], im.inputs[0])
         g = n.new("ShaderNodeMix"); g.data_type = "RGBA"; g.blend_type = "MULTIPLY"; g.inputs[0].default_value = 1
         l.new(im.outputs[0], g.inputs[6]); g.inputs[7].default_value = (*c, 1); teinte = g.outputs[2]
@@ -85,6 +86,22 @@ def tour(profil, x, y, m, cotes=17, creux=0.09, n=204):
 def rondin(x0, x1, y, z, r, m, axe="x"):
     bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=r, depth=abs(x1 - x0), location=((x0 + x1) / 2, y, z) if axe == "x" else (y, (x0 + x1) / 2, z), rotation=(0, math.pi / 2, 0) if axe == "x" else (math.pi / 2, 0, 0))
     o = bpy.context.object; o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
+
+
+def granit_rose():
+    """Granit d'Assouan : grains roses, gris et noirs."""
+    m = bpy.data.materials.new("granit"); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n["Principled BSDF"]
+    co = n.new("ShaderNodeNewGeometry").outputs["Position"]
+    v = n.new("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value = 44; l.new(co, v.inputs["Vector"])
+    sp = n.new("ShaderNodeSeparateColor"); l.new(v.outputs["Color"], sp.inputs[0]); r = n.new("ShaderNodeValToRGB"); l.new(sp.outputs[0], r.inputs[0]); r.color_ramp.interpolation = "CONSTANT"
+    for k, (p, c) in enumerate(((0, (0.10, 0.06, 0.055)), (0.14, (0.42, 0.19, 0.145)), (0.45, (0.55, 0.27, 0.20)), (0.74, (0.62, 0.38, 0.30)), (0.92, (0.45, 0.36, 0.33)))):
+        e = r.color_ramp.elements[k] if k < 2 else r.color_ramp.elements.new(p); e.position = p; e.color = (*c, 1)
+    g = n.new("ShaderNodeTexNoise"); g.inputs["Scale"].default_value = 1.3; g.inputs["Detail"].default_value = 6; l.new(co, g.inputs["Vector"])
+    w = n.new("ShaderNodeMapRange"); l.new(g.outputs["Fac"], w.inputs[0]); w.inputs[1].default_value, w.inputs[2].default_value, w.inputs[3].default_value, w.inputs[4].default_value = 0.3, 0.7, 0.62, 1.1
+    mu = n.new("ShaderNodeVectorMath"); mu.operation = "SCALE"; l.new(r.outputs[0], mu.inputs[0]); l.new(w.outputs[0], mu.inputs["Scale"]); l.new(mu.outputs[0], b.inputs["Base Color"])
+    f = n.new("ShaderNodeTexNoise"); f.inputs["Scale"].default_value = 14; f.inputs["Detail"].default_value = 8; l.new(co, f.inputs["Vector"])
+    bo = n.new("ShaderNodeBump"); bo.inputs["Strength"].default_value = 0.35; bo.inputs["Distance"].default_value = 0.03; l.new(f.outputs["Fac"], bo.inputs["Height"]); l.new(bo.outputs[0], b.inputs["Normal"]); b.inputs["Roughness"].default_value = 0.6
+    return m
 
 
 def terrain(taille, m, haut=0.12, freq=0.25, pas=0.35, creux=None, centre=(0, 0)):
@@ -350,8 +367,109 @@ def suite():
     camera((0, -1250, 60), (0, 0, 120), 36); return 0.2
 
 
+def lisse(o):
+    bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.shade_smooth(); return o
+
+
+def momie(m, bande, couche):
+    """Le corps du roi, enveloppé de lin : pieds en bas quand il descend, puis allongé sur une natte. Origine aux pieds."""
+    pieces = []
+    n = 96; v, f = [], []
+    # (hauteur, demi-largeur, demi-épaisseur) des pieds à la tête.
+    profil = [(0.0, 0.09, 0.13), (0.05, 0.12, 0.16), (0.12, 0.115, 0.12), (0.30, 0.13, 0.11), (0.48, 0.15, 0.12), (0.75, 0.185, 0.14), (0.92, 0.20, 0.145), (1.08, 0.195, 0.14), (1.28, 0.235, 0.15), (1.40, 0.235, 0.14), (1.47, 0.17, 0.12), (1.51, 0.095, 0.095), (1.56, 0.10, 0.11), (1.64, 0.115, 0.125), (1.71, 0.105, 0.115), (1.76, 0.06, 0.07), (1.775, 0.01, 0.01)]
+    for k in range(len(profil) - 1):
+        for t in range(6):
+            u = t / 6; (z0, a0, b0), (z1, a1, b1) = profil[k], profil[k + 1]; w = u * u * (3 - 2 * u)
+            z, a, b = z0 + (z1 - z0) * u, a0 + (a1 - a0) * w, b0 + (b1 - b0) * w
+            for i in range(n):
+                q = i / n * math.tau; plis = 1 + 0.018 * (((z * 11 + math.sin(q) * 0.55 * (1 if int(z * 5.5) % 2 else -1)) % 1) - 0.5)
+                v.append((a * plis * math.cos(q), b * plis * math.sin(q), z))
+    r = len(v) // n
+    for k in range(r - 1):
+        for i in range(n): f.append((k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i))
+    f.append(tuple(range(n))); f.append(tuple((r - 1) * n + i for i in range(n)))
+    me = bpy.data.meshes.new("m"); me.from_pydata(v, [], f); me.materials.append(m); o = bpy.data.objects.new("m", me); bpy.context.collection.objects.link(o); pieces.append(lisse(o))
+    for z, a, b in ((0.34, 0.138, 0.116), (0.72, 0.184, 0.142), (1.12, 0.206, 0.146), (1.36, 0.24, 0.15)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=0.016 / a, major_segments=64, location=(0, 0, z)); t = bpy.context.object; t.scale = (a, b, a); t.data.materials.append(bande); pieces.append(lisse(t))
+    base = bpy.data.objects.new("corps", None); bpy.context.collection.objects.link(base)
+    for x in pieces: x.parent = base
+    if couche: base.rotation_euler = (0, -math.pi / 2, 0)
+    return base
+
+
+HAUT_TROU, OU_TROU, RAYON = 3.15, 0.62, 0.52
+
+
+def caveau(mode):
+    """Fond du grand puits, coupé par le milieu : le caveau de granit, son ouverture ronde, la salle de manœuvre et les cordes.
+    « a » : caveau vide ; « b » : le roi y repose ; « corps » et « bouchon » : la pièce seule, à sa place finale (fond transparent)."""
+    lin = mat("lin", (0.86, 0.79, 0.64), bosse=0.25, grain=60, usure=0.10); bande = mat("bande", (0.66, 0.50, 0.30), bosse=0.2, grain=40)
+    corde = mat("corde", (0.50, 0.36, 0.20), bosse=0.6, grain=60)
+    gr = granit_rose()
+    s = bpy.context.scene
+    if mode == "corps":
+        momie(lin, bande, False).location = (OU_TROU, 0, 0.62)
+    elif mode == "bouchon":
+        bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=RAYON - 0.03, depth=1.55, location=(OU_TROU, 0, HAUT_TROU - 0.95 + 1.55 / 2)); o = bpy.context.object; o.data.materials.append(gr)
+        k = o.modifiers.new("b", "BEVEL"); k.width = 0.05; k.segments = 4; lisse(o)
+        for z in (2.65 + 0.75, 2.65 + 0.9):
+            bpy.ops.mesh.primitive_torus_add(major_radius=RAYON - 0.02, minor_radius=0.032, major_segments=96, location=(OU_TROU, 0, z)); t = bpy.context.object; t.data.materials.append(corde); lisse(t)
+    else:
+        taille = mat("coupe", (0.50, 0.33, 0.19), bosse=1.0, grain=3.2, usure=0.75)
+        mur = mat("mur", (1.0, 0.80, 0.56), image=os.path.join(TEX, "beige_wall_001_Diffuse.jpg"), echelle=0.3, cube=True, bosse=0.9, grain=7); bois = mat("bois", (0.42, 0.24, 0.12), bosse=0.5, grain=16, usure=0.4)
+        calc = mat("calcaire", CALC, (0.9, 0.42), bosse=0.4)
+        # Le rocher coupé, de part et d'autre du puits de sept mètres, et le fond du puits.
+        boite(-14, 0, -4, -3.5, 7, 14, taille, 0); boite(3.5, 0, -4, 14, 7, 14, taille, 0); boite(-3.5, 0, -4, 3.5, 7, -0.02, taille, 0)
+        boite(-3.5, 3.5, 0, 3.5, 7, 14, mur, 0)
+        for x in (-3.5, 3.5): boite(x - 0.03, 0.02, 0, x + 0.03, 3.5, 14, mur, 0)
+        # Caveau : assises de gros blocs, dalles de couverture d'un mètre.
+        j = 0.012
+        def rang(x0, x1, y0, y1, z0, z1, n):
+            for i in range(n): a = x0 + (x1 - x0) * i / n; boite(a + j / 2, y0, z0 + j / 2, a + (x1 - x0) / n - j / 2, y1, z1 - j / 2, gr, 0.025)
+        rang(-2.75, 2.75, 0, 2.6, 0, 0.5, 4)
+        for k in range(4):
+            z0, z1 = 0.5 + k * 0.4125, 0.5 + (k + 1) * 0.4125
+            boite(-2.75, 0, z0 + j / 2, -1.5, 1.7, z1 - j / 2, gr, 0.025); boite(1.5, 0, z0 + j / 2, 2.75, 1.7, z1 - j / 2, gr, 0.025)
+            rang(-2.75 + (k % 2) * 0.3, 2.45 + (k % 2) * 0.3, 1.0, 2.6, z0, z1, 3)
+        toits = []
+        for a, b in ((-2.75, -1.0), (-1.0, 1.75), (1.75, 2.75)): toits.append(boite(a + j / 2, 0, 2.15 + j / 2, b - j / 2, 2.6, HAUT_TROU, gr, 0.025))
+        bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=RAYON, depth=3, location=(OU_TROU, 0, 2.7)); t = bpy.context.object; t.hide_render = True
+        k = toits[1].modifiers.new("t", "BOOLEAN"); k.object = t; k.operation = "DIFFERENCE"; k.solver = "EXACT"
+        # Calage de moellons de chaque côté, plancher de bois, deux montants et la poutre où passent les cordes.
+        for c in (-1, 1):
+            for k in range(7): boite(min(c * 2.78, c * 3.46), 0.02, k * 0.44 + 0.01, max(c * 2.78, c * 3.46), 2.8, k * 0.44 + 0.43, calc, 0.03)
+        for k in range(9): boite(-3.45, 0.02 + k * 0.38, HAUT_TROU, OU_TROU - 0.75, 0.37 + k * 0.38, HAUT_TROU + 0.09, bois, 0.01)
+        for k in range(9): boite(OU_TROU + 0.75, 0.02 + k * 0.38, HAUT_TROU, 3.45, 0.37 + k * 0.38, HAUT_TROU + 0.09, bois, 0.01)
+        for x in (OU_TROU - 1.15, OU_TROU + 1.15): boite(x - 0.10, 0.30, HAUT_TROU, x + 0.10, 0.52, 5.65, bois, 0.02)
+        rondin(-3.5, 3.5, 0.40, 5.76, 0.15, bois)
+        for x in (OU_TROU - 0.24, OU_TROU + 0.24):
+            for d in (-0.035, 0.035):
+                bpy.ops.mesh.primitive_torus_add(major_radius=0.17, minor_radius=0.03, location=(x + d, 0.40, 5.76), rotation=(0, math.pi / 2, 0)); t = bpy.context.object; t.data.materials.append(corde); lisse(t)
+        # Natte et vases au fond du caveau.
+        natte = mat("natte", (0.55, 0.42, 0.20), bosse=0.8, grain=50); boite(-1.35, 0.06, 0.5, 0.75, 0.72, 0.53, natte, 0.005)
+        alb = mat("albatre", (0.88, 0.78, 0.60), rugueux=0.35, bosse=0.05, usure=0.12)
+        for x, y, e in ((1.18, 0.55, 1), (1.32, 0.25, 0.75), (0.98, 0.80, 0.8), (-1.38, 0.86, 0.9)):
+            tour([(z * e + 0.5, r * e) for z, r in ((0, 0.07), (0.02, 0.09), (0.16, 0.135), (0.27, 0.13), (0.36, 0.075), (0.40, 0.07), (0.43, 0.10), (0.44, 0.10))], x, y, alb, 1, 0)
+        if mode == "b":
+            o = momie(lin, bande, True); o.location = (0.62, 0.36, 0.69)
+        cam = (0, -30, 6)
+        def homme(nom, x, y, haut, gauche):
+            o = decoupe(os.path.join(os.environ["BIBLE"], "habitants", nom + ".png"), x, y, HAUT_TROU + 0.09, haut, (x, -30), "h" + nom + str(x), 0.12)
+            if gauche: o.scale.x = -1
+        # Les haleurs retiennent les cordes ; un prêtre se tient de l'autre côté.
+        for x, y in ((-1.15, 0.55), (-1.95, 0.35), (-2.65, 0.65)): homme("potier_2", x, y, 1.70, False)
+        homme("pretre_1", 2.35, 0.9, 1.72, False); homme("ancien_2", 2.95, 0.5, 1.6, True)
+        lampe((-3.15, 1.2, 5.2), 210, (1, 0.60, 0.27), 0.08); lampe((3.15, 1.2, 5.0), 150, (1, 0.60, 0.27), 0.08); lampe((-0.9, 0.2, 1.75), 16, (1, 0.66, 0.34), 0.06)
+    ciel((0.10, 0.10, 0.13), (0.10, 0.09, 0.08), 0.35)
+    s0 = bpy.data.lights.new("face", "AREA"); s0.energy = 330; s0.size = 2.5; s0.color = (1, 0.80, 0.58); o = bpy.data.objects.new("face", s0); o.location = (-4, -9, 8); o.rotation_euler = (Vector((0, 0, 2.4)) - o.location).to_track_quat("-Z", "Y").to_euler(); bpy.context.collection.objects.link(o)
+    o = camera((0, -30, 2.35 + 30 * math.tan(math.radians(11))), (0, 0, 2.35), 50); o.data.type = "ORTHO"; o.data.ortho_scale = 14.2
+    s.render.film_transparent = mode in ("corps", "bouchon")
+    return 0.35
+
+
 SCENES = {"colonnade": colonnade, "serdab": serdab, "statue": statue, "graffiti": mur_graffiti, "socle": socle, "echafaudages": echafaudages, "suite": suite,
-          "fouille_a": lambda: serdab(1, 2.6), "fouille_b": lambda: serdab(1, 0.35), "lauer_a": lambda: entree(0), "lauer_b": lambda: entree(1)}
+          "fouille_a": lambda: serdab(1, 2.6), "fouille_b": lambda: serdab(1, 0.35), "lauer_a": lambda: entree(0), "lauer_b": lambda: entree(1),
+          **{"caveau_" + m: (lambda m=m: caveau(m)) for m in ("a", "b", "corps", "bouchon")}}
 
 if __name__ == "__main__":
     nom, sortie = sys.argv[1:3]; large = int(sys.argv[3]) if len(sys.argv) > 3 else 1920; ech = int(sys.argv[4]) if len(sys.argv) > 4 else 96

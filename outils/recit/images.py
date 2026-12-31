@@ -70,7 +70,7 @@ garder("bouchon", bouchon()); garder("faience", carreau())
 for n, m in dict(carrier="carrier", haleur="haleur", macon="macon", batelier="batelier").items():
     garder(n, jeu(f"tutoriel/metier_{m}.png"))
 garder("djeser", pierre_blanche(bible("roi_assis_granit"))); garder("imhotep", jeu("tutoriel/imhotep.png"))
-garder("firth", bible("statue_niche")); garder("lauer", bible("colonne_chantier"))
+garder("firth", bible("statue_niche"))  # la page de Lauer vient de photos.py
 garder("trous", jeu("tutoriel/porte.jpg")); garder("porte", bible("fausse_porte")); garder("traineau", planche("planche_blocs_formes_traineaux", "planche_blocs_formes_traineaux_r08c05.png"))
 atlas, cases = None, __import__("json").load(open(os.path.join(JEU, "sprites", "entites.json")))
 x, y, w, h = cases["porteur_eau_pour_se_2"][:4]

@@ -12,11 +12,11 @@ Double-cliquez sur le fichier pour lancer le jeu. Il n'est pas signé : si Windo
 ## La première visite : la pyramide de Djéser
 
 À Saqqarah, vers 2650 avant notre ère, Imhotep remplace la brique par la pierre et bâtit la première pyramide d'Égypte.
-La visite dure un quart d'heure environ, en français, avec des sous-titres. Elle compte 34 étapes, réparties en six chapitres :
+La visite dure un quart d'heure environ, en français, avec des sous-titres. Elle compte 37 étapes, réparties en six chapitres :
 
 1. **Pourquoi** : un nouveau roi, sa demeure d'éternité, et une idée.
 2. **Les défis** : un métier à inventer, le poids, le chemin des pierres.
-3. **La construction** : du cordeau tendu sur le sable jusqu'à l'enceinte, en passant par le grand puits, le mastaba, puis les quatre et les six gradins.
+3. **La construction** : du cordeau tendu sur le sable jusqu'à l'enceinte, en passant par le grand puits, le mastaba, puis les quatre et les six gradins, puis la mise au tombeau du roi.
 4. **La visite** : la colonnade, les galeries, la chambre bleue, et le roi derrière son mur.
 5. **La redécouverte** : des scribes de l'Antiquité à Cecil Firth et Jean-Philippe Lauer.
 6. **Avant et aujourd'hui** : le même lieu, neuf puis tel qu'il est de nos jours.
@@ -27,6 +27,13 @@ La visite dure un quart d'heure environ, en français, avec des sous-titres. Ell
 | ![La statue de Djéser retrouvée](docs/captures/decouverte_redecouverte.jpg) La statue du roi, retrouvée par Cecil Firth. | ![La pyramide neuve et la pyramide actuelle](docs/captures/decouverte_avant_aujourdhui.jpg) À gauche autrefois, à droite aujourd'hui. |
 
 On peut mettre en pause, changer de chapitre, ou quitter le récit un moment pour se promener sur le chantier. La visite reprend là où on l'a laissée.
+
+### Et une fois la visite finie
+
+On revient quand on veut devant le monument achevé : voir où se trouve le tombeau sous la pyramide, y descendre, tirer le rideau entre autrefois et aujourd'hui,
+regarder les photos d'archives des fouilles, lire les informations et le carnet, recommencer ou choisir un chapitre.
+
+![La pyramide achevée et, dessous, le caveau du roi](docs/captures/decouverte_tombeau.jpg)
 
 ### Le carnet de découvreur
 

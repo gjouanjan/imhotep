@@ -1,0 +1,47 @@
+[
+ {
+  "id": "avant",
+  "image": "res://assets/recit/djeser/photos/avant.webp",
+  "legende": "La pyramide avant les fouilles, photographiée par Félix Bonfils",
+  "annee": "vers 1870-1885",
+  "source": "Archives photographiques du Museo Egizio, Turin",
+  "licence": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Saqqara,_Pyramid_of_Djoser_and_nearby_tombs,_Pictures,_F._Bonfils,_photo_3_of_8_-_Archivio_fotografico_Museo_Egizio,_Turin_INV01_002.jpg"
+ },
+ {
+  "id": "minutoli",
+  "image": "res://assets/recit/djeser/photos/minutoli.webp",
+  "legende": "Le général von Minutoli, peint par Ernst Gebauer",
+  "annee": "1823",
+  "source": "Ernst Gebauer",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:HeinrichFreiherrvonMenu.JPG"
+ },
+ {
+  "id": "fouilles",
+  "image": "res://assets/recit/djeser/photos/fouilles.webp",
+  "legende": "Les fouilles du complexe",
+  "annee": "1934-1939",
+  "source": "Collection Matson, Bibliothèque du Congrès",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Egypt._Sakkara._Section_of_the_temple_excavations_LOC_matpc.18011.jpg"
+ },
+ {
+  "id": "firth",
+  "image": "res://assets/recit/djeser/photos/firth.webp",
+  "legende": "La galerie bleue de la tombe sud, photographiée par Cecil Firth lui-même",
+  "annee": "vers 1928",
+  "source": "Cecil M. Firth, publiée par Jean Capart en 1930",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Djoser-tombe-sud-firth.jpg"
+ },
+ {
+  "id": "lauer1",
+  "image": "res://assets/recit/djeser/photos/lauer1.webp",
+  "legende": "Jean-Philippe Lauer sur son chantier, devant les colonnes qu'il relève",
+  "annee": "1935",
+  "source": "Achille Dassonville, fonds de la MMSH (CNRS, Aix-Marseille Université), MédiHAL",
+  "licence": "Licence Ouverte 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fonds_Achille_Dassonville_(1890-1967)_-_Egypte_-_Jean-Philippe_Lauer_(1902-2001)_pose_devant_l'anastylose_en_cours_de_fouilles,_à_l'entrée_du_complexe_funéraire_de_Djéser,_Saqqarah_(MédiHAL_4087167).jpg"
+ }
+]

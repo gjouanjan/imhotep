@@ -29,7 +29,7 @@ public class StoryTests
     {
         var book = Book;
         Assert.Equal(6, book.Chapters.Count);
-        Assert.Equal(34, book.Steps.Count);
+        Assert.Equal(37, book.Steps.Count);
         Assert.InRange(book.Seconds / 60, 12, 20);
         Assert.InRange(book.Chapters[2].Steps.Sum(s => s.Seconds) / 60, 5, 15); // « pas plus de 15 minutes sur les plus grands édifices »
         Assert.Equal(18, book.Finds.Count);
@@ -65,6 +65,33 @@ public class StoryTests
     }
 
     [Fact]
+    public void Chaque_photo_d_archives_est_livree_avec_son_auteur_et_une_licence_libre()
+    {
+        var photos = System.Text.Json.JsonDocument.Parse(Data("recit/djeser_photos.json")).RootElement.EnumerateArray().ToList();
+        Assert.NotEmpty(photos);
+        string[] free = { "domaine public", "CC0", "CC BY 4.0", "Licence Ouverte 2.0" };
+        foreach (var p in photos)
+        {
+            string Of(string key) => p.GetProperty(key).GetString()!;
+            Assert.True(File.Exists(Path.Combine(TestData.RepoRoot, "game", Of("image")["res://".Length..])), Of("id"));
+            Assert.Contains(Of("licence"), free);
+            Assert.All(new[] { "legende", "annee", "source" }, k => Assert.NotEmpty(Of(k)));
+            Assert.StartsWith("https://commons.wikimedia.org/wiki/File:", Of("page"));
+        }
+        foreach (var s in Book.Steps)
+            foreach (var c in s.Sketches.Where(c => c.Id.StartsWith("photo:"))) Assert.Contains(photos, p => "photo:" + p.GetProperty("id").GetString() == c.Id);
+    }
+
+    [Fact]
+    public void Le_roi_est_mis_au_tombeau_puis_on_montre_ou_il_repose()
+    {
+        var steps = Book.Chapters[2].Steps;
+        Assert.NotEmpty(steps[^3].Procession);
+        Assert.Equal("caveau", steps[^2].Tableau);
+        Assert.Contains(steps[^1].Marks, m => m.Place == "salle:puits");
+    }
+
+    [Fact]
     public void Le_chantier_raconte_va_du_sable_a_la_pyramide_achevee()
     {
         var (book, sim) = (Book, Site());
@@ -88,7 +115,7 @@ public class StoryTests
     public void Revenir_en_arriere_ou_sauter_donne_la_meme_image()
     {
         var (book, told, jumped) = (Book, Site(), Site());
-        int[] order = { 25, 6, 14, 3, 17, 9, 16, 12, 8, 33, 10 };
+        int[] order = { 28, 6, 14, 3, 17, 9, 16, 12, 8, 36, 10 };
         foreach (int k in order) Tell(jumped, book.Steps[k], book.Steps[k].Seconds * 0.6f);
         for (int k = 0; k <= 10; k++) for (float at = 0; at < book.Steps[k].Seconds; at += 3) Tell(told, book.Steps[k], at);
         Tell(told, book.Steps[10], book.Steps[10].Seconds * 0.6f);

@@ -1019,6 +1019,201 @@
        "zoom": 0.95
       }
      ]
+    },
+    {
+     "titre": "Le dernier voyage du roi",
+     "voix": "res://assets/recit/djeser/r_2_13.mp3",
+     "duree": 26.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Un jour, le roi meurt. Sa demeure est prête."
+      },
+      {
+       "a": 3.54,
+       "texte": "On enveloppe son corps dans de longues bandes de lin."
+      },
+      {
+       "a": 7.11,
+       "texte": "Puis un traîneau l'emmène, par la seule vraie porte, jusqu'au pied de la pyramide."
+      },
+      {
+       "a": 12.4,
+       "texte": "Devant lui, les prêtres brûlent de l'encens."
+      },
+      {
+       "a": 14.98,
+       "texte": "Derrière lui, on porte tout ce qu'il aime."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:3,1",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.16,
+       "lieu": "entree:3.4,1",
+       "zoom": 1.5
+      },
+      {
+       "t": 0.22,
+       "lieu": "cortege:-0.2,0",
+       "zoom": 3.4
+      },
+      {
+       "t": 0.6,
+       "lieu": "cortege:0.7,0",
+       "zoom": 3.6
+      },
+      {
+       "t": 0.601,
+       "lieu": "cortege:-0.4,0",
+       "zoom": 3.2,
+       "coupe": true
+      },
+      {
+       "t": 0.86,
+       "lieu": "cortege:0.3,0",
+       "zoom": 4.0
+      },
+      {
+       "t": 1,
+       "lieu": "temple:0,-1",
+       "zoom": 1.4
+      }
+     ],
+     "cortege": [
+      {
+       "t": 0,
+       "lieu": "entree:4.6,0",
+       "zoom": 0
+      },
+      {
+       "t": 0.6,
+       "lieu": "temple:5.6,-1.4",
+       "zoom": 0
+      }
+     ]
+    },
+    {
+     "titre": "La mise au tombeau",
+     "voix": "res://assets/recit/djeser/r_2_14.mp3",
+     "duree": 26.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Nous descendons le roi par le couloir du nord, jusqu'au-dessus du caveau."
+      },
+      {
+       "a": 5.07,
+       "texte": "L'ouverture est ronde, à peine assez large pour lui."
+      },
+      {
+       "a": 8.6,
+       "texte": "Avec des cordes, lentement, nous le déposons dans sa chambre de granit."
+      },
+      {
+       "a": 13.65,
+       "texte": "Puis le bouchon de pierre descend à son tour."
+      },
+      {
+       "a": 16.65,
+       "texte": "La chambre est fermée."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "temple",
+       "zoom": 1.4
+      },
+      {
+       "t": 1,
+       "lieu": "temple",
+       "zoom": 1.6
+      }
+     ],
+     "tableau": "caveau"
+    },
+    {
+     "titre": "Où est le tombeau ?",
+     "voix": "res://assets/recit/djeser/r_2_15.mp3",
+     "duree": 25.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Où est le roi, maintenant ?"
+      },
+      {
+       "a": 1.75,
+       "texte": "Juste sous la pyramide, au milieu, à vingt-huit mètres de profondeur."
+      },
+      {
+       "a": 6.89,
+       "texte": "De dehors, vous ne verrez rien."
+      },
+      {
+       "a": 9.02,
+       "texte": "C'est voulu : personne ne doit troubler son repos."
+      },
+      {
+       "a": 12.46,
+       "texte": "Des voleurs sont venus quand même, bien plus tard, et ils ont vidé le caveau."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,-2",
+       "zoom": 0.42
+      },
+      {
+       "t": 0.12,
+       "lieu": "monument:0,-1",
+       "zoom": 0.42
+      },
+      {
+       "t": 0.32,
+       "lieu": "coupe",
+       "zoom": 0.4
+      },
+      {
+       "t": 0.42,
+       "lieu": "coupe",
+       "zoom": 0.4
+      },
+      {
+       "t": 0.62,
+       "lieu": "salle:puits",
+       "zoom": 1.9
+      },
+      {
+       "t": 0.78,
+       "lieu": "salle:puits",
+       "zoom": 2.1
+      },
+      {
+       "t": 0.97,
+       "lieu": "coupe",
+       "zoom": 0.4
+      }
+     ],
+     "vue": "coupe",
+     "bascule": 0.09,
+     "reperes": [
+      {
+       "de": 0.24,
+       "a": 1,
+       "lieu": "salle:puits",
+       "texte": "Le caveau du roi, 28 m sous la pyramide",
+       "vers": [
+        270,
+        60
+       ]
+      }
+     ]
     }
    ]
   },
@@ -1356,12 +1551,24 @@
       }
      ],
      "vue": "interieur",
-     "lampe": 0.34
+     "lampe": 0.34,
+     "croquis": [
+      {
+       "id": "photo:minutoli",
+       "de": 0.11,
+       "a": 0.5
+      },
+      {
+       "id": "photo:avant",
+       "de": 0.56,
+       "a": 0.96
+      }
+     ]
     },
     {
      "titre": "Le regard dans la pierre",
      "voix": "res://assets/recit/djeser/r_4_2.mp3",
-     "duree": 20.7,
+     "duree": 26.7,
      "phrases": [
       {
        "a": 0.12,
@@ -1427,7 +1634,7 @@
     {
      "titre": "Huit mois, puis une vie",
      "voix": "res://assets/recit/djeser/r_4_4.mp3",
-     "duree": 26.9,
+     "duree": 30.9,
      "phrases": [
       {
        "a": 0.12,

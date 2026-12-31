@@ -32,7 +32,7 @@ public partial class StoryPaper : Control
 
     public void Tell(float part, float dt)
     {
-        var now = _step?.Sketches.FirstOrDefault(s => part >= s.From && part < s.To - 0.02f);
+        var now = _step?.Sketches.FirstOrDefault(s => (!s.Id.StartsWith("photo:") || StoryPhotos.Find(s.Id["photo:".Length..]) != null) && part >= s.From && part < s.To - 0.02f);
         if (now != null && now.Id != _id && Shown < 0.05f) _id = now.Id;
         bool open = now != null && now.Id == _id;
         Shown = Mathf.MoveToward(Shown, open ? 1 : 0, dt * 2.2f);
@@ -117,7 +117,17 @@ public partial class StoryPaper : Control
             case "nil": Nile(); break;
             case "projets": Plans(); break;
             case "regle": Ruler(); break;
+            case var id when id.StartsWith("photo:"): Portrait(id["photo:".Length..]); break;
         }
+    }
+
+    /// <summary>Portrait ou photographie d'archives, sa légende et sa source.</summary>
+    private void Portrait(string id)
+    {
+        if (StoryPhotos.Find(id) is not { } photo) return;
+        StoryPhotos.Print(this, photo, new Rect2(60, 34, Wide - 120, 300), Part(0, 0.15f), new Vector2(0.5f, 0.4f), 1, 0.7f);
+        DrawMultilineString(KnowledgeTheme.BoldFont, new Vector2(30, 376), $"{photo.Caption}, {photo.Year}", HorizontalAlignment.Center, Wide - 60, 19, 2, new Color(Ink, Part(0.1f, 0.25f)));
+        DrawString(KnowledgeTheme.BodyFont, new Vector2(20, High - 12), photo.Credit, HorizontalAlignment.Center, Wide - 40, 13, new Color(Ink, 0.75f));
     }
 
     private void Title(string text) => Say(0, new Vector2(Wide / 2, 44), text, 27, new Color("6b3f14"), HorizontalAlignment.Center, Wide - 20);

@@ -301,6 +301,12 @@ public partial class CampaignMap : Node2D
         if (StorySession.Exists(Chosen)) StorySession.Open(GetTree(), Chosen, step);
     }
 
+    /// <summary>Revient devant le monument achevé, une fois la visite faite.</summary>
+    public void Return()
+    {
+        if (StorySession.Exists(Chosen)) StorySession.Open(GetTree(), Chosen, finished: true);
+    }
+
     public override void _UnhandledInput(InputEvent @event)
     {
         if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } click)
