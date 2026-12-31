@@ -71,6 +71,7 @@ public partial class GroundRenderer : Node2D
         _shadow = ImageTexture.CreateFromImage(_shadowImage);
         _material = new ShaderMaterial { Shader = GD.Load<Shader>("res://shaders/sol.gdshader") };
         _material.SetShaderParameter("sols", _tiles ??= LoadTiles());
+        if (sim.Config.Monument.Id == "pyramide_rouge") _material.SetShaderParameter("carriere", new Vector3(0.96f, 0.72f, 0.58f));
         _material.SetShaderParameter("finesse", Iso.Figure < 1f ? 4f : 1f);
         _material.SetShaderParameter("pistes", SpriteBank.Mipmapped("pistes"));
         _material.SetShaderParameter("bruit", _noise ??= MakeNoise());

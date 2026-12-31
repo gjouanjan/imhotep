@@ -39,6 +39,26 @@ Les réponses figurent au jugement du roi. Une équipe revenue de loin rapporte 
 
 Un autre monument peut avoir ses demandes : bloc `demandes` de son JSON (`RoyalDemandDef.cs`, `Simulation.Demands.cs`). Une réponse dont le `lieu` est `temple` demande une annexe `temple_est`.
 
+## Le récit
+
+Raconté par Imhotep en 39 étapes (`outils/recit/texte_pyramide_rouge.py`). Le fil : deux échecs, puis la réussite. Les demandes du roi ne se jouent plus ; Meïdoum est évoqué dans les défis.
+
+| Certitude | Ce que dit le récit | Source |
+|---|---|---|
+| Attesté | Entrée à 28,65 m, couloir de 62,64 m, salles de 12,31 m et 14,66 m sous plafond, porte à 7,60 m du sol, sol de la chambre arraché sur plus de 4 m ; aucune herse trouvée | [relevés de Perring et de Petrie, repris dans un article récent](https://www.academia.edu/34692828), [Red Pyramid](https://en.wikipedia.org/wiki/Red_Pyramid) |
+| Attesté | Une pierre d'angle datée du 15e recensement ; une autre, une trentaine de rangs plus haut, quatre ans plus tard ; des marques jusqu'au 24e | mêmes sources |
+| Attesté | Carrière de calcaire local à environ 500 m à l'ouest, parement de calcaire fin emporté au Moyen Âge, temple de l'est fini à la hâte en brique crue | R. Stadelmann, Giza Media |
+| Attesté | Un pyramidion en morceaux, 1,57 m de base, plus pentu que la pyramide, trouvé par l'Institut allemand et recomposé | [article sur le pyramidion](https://www.academia.edu/25346542) |
+| Attesté | Décret de Pépi Ier pour la ville des deux pyramides de Snéfrou | [Berlin, ÄM 17500](https://smb.museum-digital.de/pdf/object/981.pdf?lang=en) |
+| Attesté | Logements d'ouvriers repérés près de la pyramide, fouille commencée en 2026 | Institut archéologique allemand, page Dahchour |
+| Discuté | La durée du chantier : 17 ans pour Stadelmann, 10 ou 11 pour d'autres. Le récit donne les deux | [Red Pyramid](https://en.wikipedia.org/wiki/Red_Pyramid) |
+| Discuté | Les restes humains trouvés en 1950 : un homme d'âge mûr, traces de momification, jamais datés. Rien ne prouve que ce soit le roi | article cité plus haut |
+| Discuté | Le lieu du tombeau du roi, le rôle de la porte perchée, la destination du pyramidion | |
+| Rapporté | Petrie arrêté par la tanière d'une bête, « une hyène, dit-on » | article cité plus haut |
+| Imaginé | Le cercueil de cèdre et les gestes de la mise au tombeau ; le port (aucun n'a été retrouvé, et Imhotep le dit) ; la rampe jusqu'à 70 m puis le levier | |
+
+Images : tableaux calculés avec Blender (`tableaux_pyramide_rouge.py`) ; la mise au tombeau et le couloir de 1839 reprennent ceux de la rhomboïdale. Liste des photos libres et de leurs auteurs : `outils/recit/photos.py`. Quinze images en tout, dans le récit, le carnet et la galerie.
+
 ## Chantiers complets mesurés
 
 | Conduite | Demandes | Graine | Dernière pierre | Fini | Qualité | Blessés |

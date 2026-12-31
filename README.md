@@ -54,6 +54,21 @@ Douze images libres de droits l'accompagnent, avec leurs auteurs : la statue du 
 | ![Le roi descend dans son cercueil](docs/captures/decouverte_rhomboidale_tombeau.jpg) La mise au tombeau, imaginée dans la pyramide rouge. | ![L'entrée de la face nord](docs/captures/decouverte_rhomboidale_visite.jpg) L'entrée, à près de douze mètres de haut, dans un parement encore en place. |
 | ![Ahmed Fakhry entre deux physiciens](docs/captures/decouverte_rhomboidale_fakhry.jpg) Ahmed Fakhry, au centre, qui a trouvé la deuxième porte. | ![Le parement de calcaire](docs/captures/decouverte_rhomboidale_parement.jpg) Le parement, tel qu'on le voit aujourd'hui. |
 
+## La quatrième visite : la pyramide rouge de Snéfrou
+
+Deux kilomètres au nord de la rhomboïdale, le même roi recommence, et cette fois rien ne craque. Trente-neuf étapes, un quart d'heure environ.
+On voit un lit de calcaire posé sur le sable, une date écrite à l'encre rouge sous une pierre d'angle, trois salles bâties sans rien creuser,
+et la porte cachée à plus de sept mètres de haut. Puis le blanc recouvre le rouge, un temple se finit en brique, et le roi est déposé dans la dernière salle.
+La visite passe par l'escalier de bois d'aujourd'hui et le sol arraché par les pilleurs. La redécouverte va des chauves-souris de John Perring, en 1839,
+au pyramidion recollé en 1982, en passant par la bête qui a fait reculer Flinders Petrie. Ce qui est imaginé ou discuté est dit comme tel.
+Quinze images libres de droits l'accompagnent, avec leurs auteurs : l'escalier et le long couloir d'aujourd'hui, les voûtes, la chambre du roi, le pyramidion recollé, la pyramide au soleil du soir.
+
+| | |
+| --- | --- |
+| ![Les salles montent avec les pierres](docs/captures/decouverte_pyramide_rouge_coupe.jpg) Les trois salles et la porte perchée, dans la coupe. | ![Le blanc recouvre le rouge](docs/captures/decouverte_pyramide_rouge_parement.jpg) Les tailleurs descendent, et le rouge disparaît. |
+| ![Le sol arraché de la chambre du roi](docs/captures/decouverte_pyramide_rouge_chambre.jpg) La chambre du roi, telle que les pilleurs l'ont laissée. | ![Le rideau entre autrefois et aujourd'hui](docs/captures/decouverte_pyramide_rouge_rideau.jpg) Blanche autrefois, rouge aujourd'hui. |
+| ![La montée vers l'entrée](docs/captures/decouverte_pyramide_rouge_escalier.jpg) La montée vers l'entrée, aujourd'hui. | ![Le pyramidion recollé](docs/captures/decouverte_pyramide_rouge_pyramidion.jpg) Le pyramidion, brisé puis recollé, au pied de la pyramide. |
+
 ### Et une fois la visite finie
 
 On revient quand on veut devant le monument achevé : voir où se trouve le tombeau, y entrer, tirer le rideau entre autrefois et aujourd'hui,
@@ -79,12 +94,13 @@ La frise range les monuments dans l'ordre de l'histoire et les situe sur la cart
 | --- | --- |
 | Pyramide à degrés de Djéser | **À visiter** |
 | Pyramide rhomboïdale de Snéfrou | **À visiter** |
+| Pyramide rouge de Snéfrou | **À visiter** |
 | Grande Pyramide de Khéops | **À visiter** |
-| Pyramide rouge, Khéphren, Mykérinos, Grand Sphinx | En préparation |
+| Khéphren, Mykérinos, Grand Sphinx | En préparation |
 | Dix tombes de la Vallée des Rois | En préparation |
 | Karnak, Louxor, Abou Simbel, Ramesséum | En préparation |
 
-Les dix-huit monuments en préparation ont déjà leur chantier dessiné dans le jeu ; il leur manque leur récit. D'autres monuments viendront ensuite.
+Les dix-sept monuments en préparation ont déjà leur chantier dessiné dans le jeu ; il leur manque leur récit. D'autres monuments viendront ensuite.
 
 Imhotep a d'abord été un jeu de gestion de chantier. Cette version n'évolue plus, mais elle reste
 [téléchargeable](https://github.com/gjouanjan/imhotep/releases/tag/version-gestion).

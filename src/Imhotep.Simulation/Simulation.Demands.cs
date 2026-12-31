@@ -60,11 +60,12 @@ public sealed partial class Simulation
     {
         get
         {
+            if (Told) return Math.Clamp(_now.Wall, 0f, 1f); // le récit le bâtit lui-même
             if (!HasDemands || TempleDemand is not (>= 0 and var d) || _answers[d] < 0 || Demands[d].Orders[_answers[d]].Place != "temple") return 0f;
             return _missions.Find(m => m.Demand == d) is { } m ? Math.Clamp((float)((Supply!.Days - m.From) / (m.Until - m.From)), 0f, 0.999f) : 1f;
         }
     }
-    public bool TempleInBrick => HasDemands && TempleDemand is >= 0 and var d && _answers[d] >= 0 && Demands[d].Orders[_answers[d]].Brick;
+    public bool TempleInBrick => Told || HasDemands && TempleDemand is >= 0 and var d && _answers[d] >= 0 && Demands[d].Orders[_answers[d]].Brick;
 
     // ------------------------------------------------------------------ ordres
 

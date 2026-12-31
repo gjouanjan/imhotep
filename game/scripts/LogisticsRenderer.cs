@@ -71,7 +71,7 @@ public partial class LogisticsRenderer : Node
 
         // Fronts de carrière : le tracé, les tranchées, les coins de bois puis le trou laissé par le bloc.
         _pits = sim.Site.QuarrySlots.Select(q => SpriteBank.NewSprite("quarry_1x1_extract01", Iso.ToScreen(q.X, q.Y))).ToArray();
-        foreach (var p in _pits) { p.UseParentMaterial = false; p.ZIndex = -5; AddChild(p); }
+        foreach (var p in _pits) { p.UseParentMaterial = false; p.ZIndex = -5; if (sim.Config.Monument.Id == "pyramide_rouge") p.SelfModulate = new Color("f5b894"); AddChild(p); }
 
         // Aire d'essai : traîneau chargé, levier, gravats et contremaître, le temps d'un essai.
         if (sim.Skills != null)

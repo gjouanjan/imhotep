@@ -1,0 +1,2276 @@
+{
+ "monument": "pyramide_rouge",
+ "titre": "La pyramide rouge de Snéfrou",
+ "chapitres": [
+  {
+   "titre": "Pourquoi",
+   "etapes": [
+    {
+     "titre": "Le roi recommence",
+     "voix": "res://assets/recit/pyramide_rouge/r_0_0.mp3",
+     "duree": 21.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "C'est encore moi, Imhotep."
+      },
+      {
+       "a": 2.06,
+       "texte": "Le roi Snéfrou a déjà fait bâtir deux grandes pyramides."
+      },
+      {
+       "a": 6.27,
+       "texte": "Et il en veut une troisième."
+      },
+      {
+       "a": 8.15,
+       "texte": "Son nom est tout un programme : Snéfrou brille."
+      },
+      {
+       "a": 11.59,
+       "texte": "Mes amis, voici l'histoire d'un homme qui n'a jamais accepté de s'arrêter à presque."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "vallee",
+       "zoom": 0.34
+      },
+      {
+       "t": 0.55,
+       "lieu": "village:2,-8",
+       "zoom": 0.5
+      },
+      {
+       "t": 1,
+       "lieu": "village:4,-2",
+       "zoom": 1.1
+      }
+     ],
+     "croquis": [
+      {
+       "id": "photo:statue",
+       "de": 0.03,
+       "a": 0.4
+      },
+      {
+       "id": "nom_rouge",
+       "de": 0.42,
+       "a": 1.0
+      }
+     ],
+     "saison": "shemou"
+    },
+    {
+     "titre": "Deux leçons de pierre",
+     "voix": "res://assets/recit/pyramide_rouge/r_0_1.mp3",
+     "duree": 22.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "La première, à Meïdoum, est une pyramide à degrés."
+      },
+      {
+       "a": 4.29,
+       "texte": "La deuxième, la rhomboïdale, s'est fissurée pendant le chantier."
+      },
+      {
+       "a": 8.71,
+       "texte": "Il a fallu casser sa pente."
+      },
+      {
+       "a": 10.71,
+       "texte": "Un autre roi se serait contenté de cela."
+      },
+      {
+       "a": 13.44,
+       "texte": "Snéfrou, lui, demande à ses bâtisseurs : qu'avez-vous appris ?"
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.42
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.6
+      }
+     ],
+     "croquis": [
+      {
+       "id": "lecons",
+       "de": 0.03,
+       "a": 1.0
+      }
+     ]
+    },
+    {
+     "titre": "Au nord de l'ancienne",
+     "voix": "res://assets/recit/pyramide_rouge/r_0_2.mp3",
+     "duree": 20.8,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "On reste à Dahchour, à deux kilomètres au nord."
+      },
+      {
+       "a": 3.45,
+       "texte": "Regardez au loin : la rhomboïdale est toujours là."
+      },
+      {
+       "a": 7.21,
+       "texte": "Chaque matin, en arrivant au travail, les hommes la voient."
+      },
+      {
+       "a": 11.27,
+       "texte": "Je crois qu'il n'y a pas de meilleur professeur qu'une erreur que l'on a sous les yeux."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,8",
+       "zoom": 0.4
+      },
+      {
+       "t": 0.5,
+       "lieu": "monument:8,44",
+       "zoom": 0.36
+      },
+      {
+       "t": 1,
+       "lieu": "monument:7,36",
+       "zoom": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les défis",
+   "etapes": [
+    {
+     "titre": "Plus large, plus douce",
+     "voix": "res://assets/recit/pyramide_rouge/r_1_0.mp3",
+     "duree": 23.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Premier défi : trouver la bonne forme."
+      },
+      {
+       "a": 2.75,
+       "texte": "Cette fois, on élargit la base : deux cent vingt mètres de côté."
+      },
+      {
+       "a": 7.36,
+       "texte": "Et on garde la pente douce, quarante-trois degrés, celle qui a sauvé la rhomboïdale."
+      },
+      {
+       "a": 13.27,
+       "texte": "Le poids s'étale, au lieu d'écraser le sol."
+      },
+      {
+       "a": 16.23,
+       "texte": "C'est plus prudent, mais c'est énorme."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.5
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.62
+      }
+     ],
+     "croquis": [
+      {
+       "id": "large",
+       "de": 0.05,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Un roi, deux chantiers",
+     "voix": "res://assets/recit/pyramide_rouge/r_1_1.mp3",
+     "duree": 22.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Deuxième défi : les bras. Car au même moment, à Meïdoum, on travaille encore."
+      },
+      {
+       "a": 5.93,
+       "texte": "Le roi veut des faces lisses, là-bas aussi."
+      },
+      {
+       "a": 9.02,
+       "texte": "Deux chantiers géants, à une journée de bateau l'un de l'autre."
+      },
+      {
+       "a": 13.28,
+       "texte": "Il faut nourrir tout le monde, et ne jamais manquer de bons maçons."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "quai:-10,2",
+       "zoom": 0.6
+      },
+      {
+       "t": 1,
+       "lieu": "quai:-3,0",
+       "zoom": 1.0
+      }
+     ],
+     "croquis": [
+      {
+       "id": "deux_chantiers",
+       "de": 0.04,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere",
+      "bateaux"
+     ]
+    },
+    {
+     "titre": "Ne plus rien creuser",
+     "voix": "res://assets/recit/pyramide_rouge/r_1_2.mp3",
+     "duree": 23.3,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Troisième défi : les chambres."
+      },
+      {
+       "a": 2.17,
+       "texte": "Avant, on creusait le sol, et le sol a trahi."
+      },
+      {
+       "a": 5.54,
+       "texte": "Cette fois, on ne creuse rien."
+      },
+      {
+       "a": 7.57,
+       "texte": "Les trois salles seront bâties dans la pyramide elle-même."
+      },
+      {
+       "a": 11.6,
+       "texte": "Mais alors, il faudra que leurs plafonds portent des dizaines de mètres de pierre, sans bouger d'un doigt."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "carriere",
+       "zoom": 1.2
+      },
+      {
+       "t": 1,
+       "lieu": "carriere:0,2",
+       "zoom": 2.0
+      }
+     ],
+     "croquis": [
+      {
+       "id": "trois_salles",
+       "de": 0.05,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La construction",
+   "etapes": [
+    {
+     "titre": "Un lit de belle pierre",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_0.mp3",
+     "duree": 26.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "On enlève le sable, on tasse le gravier."
+      },
+      {
+       "a": 3.0,
+       "texte": "Puis vient la nouveauté : un lit de calcaire fin, bien plat, posé sous le bord de la pyramide."
+      },
+      {
+       "a": 9.94,
+       "texte": "C'est lui qui recevra les premières pierres."
+      },
+      {
+       "a": 12.68,
+       "texte": "On y passe du temps. Cette fois, personne ne discute, et personne ne se presse."
+      }
+     ],
+     "etat": {
+      "terrain": 1
+     },
+     "pendant": [
+      0.02,
+      0.95
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.45,
+       "lieu": "monument:-4,2",
+       "zoom": 1.3
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.46
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La pierre qui porte une date",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_1.mp3",
+     "duree": 23.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Dans un angle, un scribe s'accroupit."
+      },
+      {
+       "a": 2.7,
+       "texte": "Au pinceau, il écrit une date : l'année du quinzième recensement du bétail."
+      },
+      {
+       "a": 8.05,
+       "texte": "C'est ainsi que nous comptons les années."
+      },
+      {
+       "a": 10.65,
+       "texte": "Il ne se doute de rien. Mais grâce à ces quelques signes, vous saurez, un jour, quand tout a commencé."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-9,9",
+       "zoom": 1.0
+      },
+      {
+       "t": 0.5,
+       "lieu": "monument:-9,10",
+       "zoom": 1.9
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-6,6",
+       "zoom": 1.2
+      }
+     ],
+     "croquis": [
+      {
+       "id": "date",
+       "de": 0.16,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La plus large des bases",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_2.mp3",
+     "duree": 31.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Et la pierre arrive."
+      },
+      {
+       "a": 1.7,
+       "texte": "Les premières couches sont immenses : plus de six terrains de football, à couvrir d'un seul tenant."
+      },
+      {
+       "a": 9.04,
+       "texte": "Près d'un tiers de toute la pierre tient dans les treize premiers mètres."
+      },
+      {
+       "a": 13.71,
+       "texte": "De loin, on dirait qu'il ne se passe rien."
+      },
+      {
+       "a": 16.36,
+       "texte": "Le plus dur est pourtant là."
+      }
+     ],
+     "etat": {
+      "pierres": 1
+     },
+     "debut": {
+      "rampe": 1
+     },
+     "pendant": [
+      0.0,
+      0.97
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.55
+      },
+      {
+       "t": 0.45,
+       "lieu": "monument:-9,1",
+       "zoom": 1.2
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.46
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La pierre rouge",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_3.mp3",
+     "duree": 22.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Voici d'où vient presque toute la pyramide : une carrière, juste à l'ouest."
+      },
+      {
+       "a": 5.31,
+       "texte": "Touchez cette pierre. Elle contient un peu de fer, et le fer rouille."
+      },
+      {
+       "a": 10.4,
+       "texte": "C'est ce qui lui donne cette couleur."
+      },
+      {
+       "a": 12.55,
+       "texte": "Pour nous, ce n'est que du remplissage."
+      },
+      {
+       "a": 15.0,
+       "texte": "Personne n'est censé la voir un jour."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "carriere:2,0",
+       "zoom": 0.8
+      },
+      {
+       "t": 0.4,
+       "lieu": "carriere",
+       "zoom": 2.2
+      },
+      {
+       "t": 1,
+       "lieu": "carriere:0,1",
+       "zoom": 3.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Le calcaire du fleuve",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_4.mp3",
+     "duree": 25.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Pour l'extérieur, il faut du blanc."
+      },
+      {
+       "a": 2.4,
+       "texte": "Le beau calcaire vient de Tourah, sur l'autre rive."
+      },
+      {
+       "a": 5.7,
+       "texte": "On profite de la crue pour l'amener au plus près."
+      },
+      {
+       "a": 8.81,
+       "texte": "Je dois vous avouer une chose : le port de ce chantier, personne ne l'a retrouvé."
+      },
+      {
+       "a": 14.56,
+       "texte": "Celui-ci est imaginé, d'après celui de la rhomboïdale."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "quai:4,0",
+       "zoom": 0.6
+      },
+      {
+       "t": 0.5,
+       "lieu": "quai",
+       "zoom": 1.5
+      },
+      {
+       "t": 1,
+       "lieu": "quai:-12,3",
+       "zoom": 0.5
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere",
+      "bateaux"
+     ],
+     "saison": "akhet"
+    },
+    {
+     "titre": "Des couches bien à plat",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_5.mp3",
+     "duree": 24.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Suivez cet attelage. Là-haut, les maçons ne penchent plus les blocs vers le cœur, comme je le faisais."
+      },
+      {
+       "a": 7.4,
+       "texte": "Ils les posent bien à plat, une couche après l'autre."
+      },
+      {
+       "a": 10.83,
+       "texte": "Rien ne pousse, rien ne glisse."
+      },
+      {
+       "a": 13.02,
+       "texte": "C'est tout simple. Il aura fallu trois pyramides pour y penser."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "attelage",
+       "zoom": 2.6
+      },
+      {
+       "t": 0.5,
+       "lieu": "attelage",
+       "zoom": 3.0
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-6,0",
+       "zoom": 0.8
+      }
+     ],
+     "croquis": [
+      {
+       "id": "lits_plats",
+       "de": 0.24,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Trois salles à la file",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_6.mp3",
+     "duree": 28.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Entrons dans la pierre. Deux salles jumelles grandissent, l'une derrière l'autre, au niveau du sol."
+      },
+      {
+       "a": 6.68,
+       "texte": "Puis une troisième, plus haute, plus loin."
+      },
+      {
+       "a": 9.41,
+       "texte": "Un étroit couloir les relie, et remonte vers le nord."
+      },
+      {
+       "a": 13.14,
+       "texte": "On ne les creuse pas : on bâtit la pyramide autour d'elles."
+      }
+     ],
+     "etat": {
+      "pierres": 1.6
+     },
+     "pendant": [
+      0.06,
+      0.98
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.12,
+       "lieu": "monument",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.36,
+       "lieu": "salle:antichambre_1",
+       "zoom": 2.6
+      },
+      {
+       "t": 0.66,
+       "lieu": "salle:antichambre_2",
+       "zoom": 2.4
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre:0,-1",
+       "zoom": 2.4
+      }
+     ],
+     "vue": "interieur",
+     "bascule": 0.09,
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Onze rangs vers le ciel",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_7.mp3",
+     "duree": 28.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Regardez les plafonds. Chaque rang avance d'une quinzaine de centimètres sur celui d'en dessous."
+      },
+      {
+       "a": 6.57,
+       "texte": "Onze rangs, et les deux murs se rejoignent, à plus de douze mètres de haut."
+      },
+      {
+       "a": 11.83,
+       "texte": "Nos maçons l'ont déjà fait à la rhomboïdale."
+      },
+      {
+       "a": 14.87,
+       "texte": "Mais jamais aussi bien. Leurs mains ont appris."
+      }
+     ],
+     "etat": {
+      "pierres": 2
+     },
+     "pendant": [
+      0.0,
+      0.94
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre:0,-1",
+       "zoom": 2.4
+      },
+      {
+       "t": 0.4,
+       "lieu": "salle:chambre",
+       "zoom": 3.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:antichambre_2",
+       "zoom": 2.2
+      }
+     ],
+     "vue": "interieur",
+     "croquis": [
+      {
+       "id": "onze_rangs",
+       "de": 0.08,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La porte perchée",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_8.mp3",
+     "duree": 24.3,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Et voici la ruse. Pour passer de la deuxième salle à la chambre du roi, cherchez la porte."
+      },
+      {
+       "a": 6.59,
+       "texte": "Elle n'est pas en bas. Elle est dans le mur, à plus de sept mètres de haut."
+      },
+      {
+       "a": 11.8,
+       "texte": "Un voleur qui arriverait là, dans le noir, pourrait croire que la pyramide s'arrête ici."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:antichambre_2",
+       "zoom": 2.6
+      },
+      {
+       "t": 0.45,
+       "lieu": "salle:antichambre_2:1,-1",
+       "zoom": 3.4
+      },
+      {
+       "t": 0.7,
+       "lieu": "salle:couloir_haut",
+       "zoom": 4.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:couloir_haut:-1,1",
+       "zoom": 3.6
+      }
+     ],
+     "vue": "interieur",
+     "croquis": [
+      {
+       "id": "porte_perchee",
+       "de": 0.1,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Une ville pour bâtir",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_9.mp3",
+     "duree": 26.5,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Autour du chantier, il y a une ville."
+      },
+      {
+       "a": 2.68,
+       "texte": "Des fours à pain, de la bière, des enfants qui courent."
+      },
+      {
+       "a": 6.31,
+       "texte": "Trois siècles plus tard, un autre roi, Pépi, en parlera encore, dans un décret."
+      },
+      {
+       "a": 12.31,
+       "texte": "Vos archéologues commencent tout juste à fouiller les logements des ouvriers de cette pyramide."
+      }
+     ],
+     "etat": {
+      "pierres": 2.35
+     },
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "ville:-3,-2",
+       "zoom": 0.8
+      },
+      {
+       "t": 0.5,
+       "lieu": "ville",
+       "zoom": 1.7
+      },
+      {
+       "t": 1,
+       "lieu": "ville:2,0",
+       "zoom": 1.4
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Rien ne craque",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_10.mp3",
+     "duree": 36.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Trente mètres. Cinquante mètres."
+      },
+      {
+       "a": 2.61,
+       "texte": "Soixante-dix. Et à chaque étage, les maçons redescendent dans les salles, avec une lampe."
+      },
+      {
+       "a": 9.15,
+       "texte": "Ils cherchent une fissure."
+      },
+      {
+       "a": 11.02,
+       "texte": "Ils se taisent, ils écoutent. Rien."
+      },
+      {
+       "a": 13.88,
+       "texte": "Pas un craquement, pas un joint qui s'ouvre."
+      },
+      {
+       "a": 16.47,
+       "texte": "Cette fois, la montagne tient."
+      }
+     ],
+     "etat": {
+      "pierres": 3
+     },
+     "pendant": [
+      0.0,
+      0.96
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,-1",
+       "zoom": 0.6
+      },
+      {
+       "t": 0.42,
+       "lieu": "monument:0,-2",
+       "zoom": 0.45
+      },
+      {
+       "t": 0.55,
+       "lieu": "monument:0,-2",
+       "zoom": 0.45
+      },
+      {
+       "t": 0.78,
+       "lieu": "salle:antichambre_2",
+       "zoom": 2.4
+      },
+      {
+       "t": 1,
+       "lieu": "salle:antichambre_2",
+       "zoom": 3.0
+      }
+     ],
+     "vue": "interieur",
+     "bascule": 0.5,
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Quatre ans, trente rangs",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_11.mp3",
+     "duree": 23.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Une autre pierre porte une date."
+      },
+      {
+       "a": 2.18,
+       "texte": "Elle était une trentaine de rangs plus haut."
+      },
+      {
+       "a": 5.01,
+       "texte": "Entre les deux, quatre années seulement."
+      },
+      {
+       "a": 7.65,
+       "texte": "Imaginez : pendant tout ce temps, à longueur de journée, un bloc arrive toutes les quelques minutes."
+      },
+      {
+       "a": 14.86,
+       "texte": "Et il en faudra encore beaucoup d'autres."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-5,2",
+       "zoom": 0.8
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-1",
+       "zoom": 0.42
+      }
+     ],
+     "croquis": [
+      {
+       "id": "quatre_ans",
+       "de": 0.04,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere",
+      "bateaux"
+     ]
+    },
+    {
+     "titre": "Au levier",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_12.mp3",
+     "duree": 33.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Vers le haut, la place manque."
+      },
+      {
+       "a": 2.12,
+       "texte": "Dans notre récit, la rampe s'arrête à soixante-dix mètres."
+      },
+      {
+       "a": 6.35,
+       "texte": "Ensuite, on soulève les blocs au levier, d'un gradin à l'autre, avec des cales de bois."
+      },
+      {
+       "a": 12.3,
+       "texte": "A-t-on vraiment fait ainsi ?"
+      },
+      {
+       "a": 14.08,
+       "texte": "C'est une possibilité. Aucune trace ne le prouve."
+      }
+     ],
+     "etat": {
+      "pierres": 3.9
+     },
+     "pendant": [
+      0.02,
+      0.98
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-3,-3",
+       "zoom": 0.55
+      },
+      {
+       "t": 0.5,
+       "lieu": "sommet:0,2",
+       "zoom": 1.3
+      },
+      {
+       "t": 1,
+       "lieu": "sommet:0,2",
+       "zoom": 1.6
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere",
+      "bateaux"
+     ]
+    },
+    {
+     "titre": "La petite pointe",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_13.mp3",
+     "duree": 22.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Et la voici, la dernière pierre."
+      },
+      {
+       "a": 2.33,
+       "texte": "Un pyramidion : une pyramide si petite qu'un enfant pourrait la toucher au sommet."
+      },
+      {
+       "a": 8.09,
+       "texte": "Un mètre de haut, à peine."
+      },
+      {
+       "a": 9.97,
+       "texte": "On la pose à cent cinq mètres du sol."
+      },
+      {
+       "a": 12.28,
+       "texte": "Souvenez-vous d'elle : nous la retrouverons, en bien mauvais état."
+      }
+     ],
+     "etat": {
+      "pierres": 4
+     },
+     "pendant": [
+      0.0,
+      0.5
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "sommet:0,1",
+       "zoom": 1.8
+      },
+      {
+       "t": 0.55,
+       "lieu": "sommet",
+       "zoom": 2.4
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-3",
+       "zoom": 0.42
+      }
+     ],
+     "croquis": [
+      {
+       "id": "pyramidion",
+       "de": 0.12,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Blanche comme le jour",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_14.mp3",
+     "duree": 33.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Les tailleurs redescendent, et tout change de couleur."
+      },
+      {
+       "a": 3.71,
+       "texte": "Le rouge disparaît sous le blanc."
+      },
+      {
+       "a": 5.98,
+       "texte": "Quatre faces, une seule pente, de la base à la pointe."
+      },
+      {
+       "a": 9.89,
+       "texte": "La première grande pyramide lisse et sans défaut."
+      },
+      {
+       "a": 13.24,
+       "texte": "La voilà, la forme que le monde entier dessinera, quand il pensera à l'Égypte."
+      }
+     ],
+     "etat": {
+      "habit": 1,
+      "rampe": 0
+     },
+     "pendant": [
+      0.02,
+      0.92
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "sommet",
+       "zoom": 1.3
+      },
+      {
+       "t": 0.4,
+       "lieu": "monument:2,2",
+       "zoom": 0.55
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-1",
+       "zoom": 0.36
+      }
+     ]
+    },
+    {
+     "titre": "Un temple en toute hâte",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_15.mp3",
+     "duree": 24.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Mais le roi est vieux, et le temps presse."
+      },
+      {
+       "a": 3.21,
+       "texte": "Au pied de la face est, on bâtit le temple des offrandes."
+      },
+      {
+       "a": 7.12,
+       "texte": "On n'attend même pas la belle pierre partout : on finit en brique crue."
+      },
+      {
+       "a": 11.63,
+       "texte": "Peut-être que Snéfrou était déjà mort."
+      },
+      {
+       "a": 14.03,
+       "texte": "Peut-être que son fils Khéops donnait déjà les ordres."
+      }
+     ],
+     "etat": {
+      "enceinte": 1
+     },
+     "pendant": [
+      0.06,
+      0.9
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:6,0",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.3,
+       "lieu": "temple_est",
+       "zoom": 1.8
+      },
+      {
+       "t": 0.8,
+       "lieu": "temple_est",
+       "zoom": 2.4
+      },
+      {
+       "t": 1,
+       "lieu": "temple_est:1,0",
+       "zoom": 1.6
+      }
+     ]
+    },
+    {
+     "titre": "Le dernier voyage du roi",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_16.mp3",
+     "duree": 23.6,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Snéfrou s'éteint, après l'un des plus longs règnes de son temps."
+      },
+      {
+       "a": 4.17,
+       "texte": "On embaume son corps, et un traîneau l'emporte."
+      },
+      {
+       "a": 7.26,
+       "texte": "Beaucoup de savants pensent que c'est ici qu'il est venu, dans la pyramide enfin réussie."
+      },
+      {
+       "a": 12.9,
+       "texte": "Ce n'est pas certain. Mais moi, c'est ici que je l'aurais conduit."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:12,6",
+       "zoom": 0.34
+      },
+      {
+       "t": 0.14,
+       "lieu": "chaussee:6,0",
+       "zoom": 1.2
+      },
+      {
+       "t": 0.22,
+       "lieu": "cortege",
+       "zoom": 3.2
+      },
+      {
+       "t": 0.6,
+       "lieu": "cortege:0.7,0",
+       "zoom": 3.6
+      },
+      {
+       "t": 0.601,
+       "lieu": "cortege:-0.4,0",
+       "zoom": 3.2,
+       "coupe": true
+      },
+      {
+       "t": 0.8,
+       "lieu": "cortege:0.3,0",
+       "zoom": 2.6
+      },
+      {
+       "t": 1,
+       "lieu": "cortege:0,2",
+       "zoom": 0.9
+      }
+     ],
+     "cortege": [
+      {
+       "t": 0,
+       "lieu": "chaussee:9,0",
+       "zoom": 0
+      },
+      {
+       "t": 0.6,
+       "lieu": "chaussee:0,-3",
+       "zoom": 0
+      }
+     ]
+    },
+    {
+     "titre": "La mise au tombeau",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_17.mp3",
+     "duree": 27.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "On l'a monté jusqu'à la porte, puis descendu par le long couloir, salle après salle."
+      },
+      {
+       "a": 5.41,
+       "texte": "Voici la dernière, la plus haute."
+      },
+      {
+       "a": 7.67,
+       "texte": "Doucement, avec des bandes de lin, on dépose le roi."
+      },
+      {
+       "a": 11.36,
+       "texte": "Ce cercueil de cèdre, je l'imagine : on n'en a rien retrouvé."
+      },
+      {
+       "a": 15.36,
+       "texte": "Un prêtre parle à voix basse."
+      },
+      {
+       "a": 17.32,
+       "texte": "Le couvercle se referme."
+      }
+     ],
+     "etat": {
+      "fermeture": 1
+     },
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "entree_nord",
+       "zoom": 1.4
+      },
+      {
+       "t": 1,
+       "lieu": "entree_nord",
+       "zoom": 1.6
+      }
+     ],
+     "tableau": "cercueil_rouge"
+    },
+    {
+     "titre": "Où est le tombeau ?",
+     "voix": "res://assets/recit/pyramide_rouge/r_2_18.mp3",
+     "duree": 26.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Où est-il, maintenant ? Ici, un peu au sud du centre."
+      },
+      {
+       "a": 4.06,
+       "texte": "Deux salles d'abord, au niveau du sol, puis la sienne, juste derrière, plus haut."
+      },
+      {
+       "a": 9.82,
+       "texte": "Aucune herse n'a été retrouvée sur le chemin."
+      },
+      {
+       "a": 12.91,
+       "texte": "Pour le protéger, il y avait la pierre, la nuit, et cette porte perchée que personne ne devait voir."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.36
+      },
+      {
+       "t": 0.12,
+       "lieu": "monument",
+       "zoom": 0.36
+      },
+      {
+       "t": 0.3,
+       "lieu": "coupe",
+       "zoom": 0.4
+      },
+      {
+       "t": 0.4,
+       "lieu": "coupe",
+       "zoom": 0.4
+      },
+      {
+       "t": 0.62,
+       "lieu": "salle:antichambre_2:1,-1",
+       "zoom": 1.8
+      },
+      {
+       "t": 0.82,
+       "lieu": "salle:chambre",
+       "zoom": 2.6
+      },
+      {
+       "t": 0.98,
+       "lieu": "coupe",
+       "zoom": 0.4
+      }
+     ],
+     "vue": "coupe",
+     "bascule": 0.08,
+     "reperes": [
+      {
+       "de": 0.22,
+       "a": 0.52,
+       "lieu": "salle:chambre",
+       "texte": "La chambre du roi",
+       "vers": [
+        -300,
+        -70
+       ]
+      },
+      {
+       "de": 0.26,
+       "a": 0.52,
+       "lieu": "salle:antichambre_1",
+       "texte": "Les deux salles jumelles",
+       "vers": [
+        260,
+        110
+       ]
+      },
+      {
+       "de": 0.86,
+       "a": 1,
+       "lieu": "salle:chambre",
+       "texte": "La chambre du roi",
+       "vers": [
+        -300,
+        -70
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La visite",
+   "etapes": [
+    {
+     "titre": "Grimper pour entrer",
+     "voix": "res://assets/recit/pyramide_rouge/r_3_0.mp3",
+     "duree": 25.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "À nous, maintenant. Il faut d'abord monter : la porte est à vingt-huit mètres du sol, dans la face nord."
+      },
+      {
+       "a": 7.86,
+       "texte": "Le parement a disparu, et vous marchez sur la pierre rouge."
+      },
+      {
+       "a": 12.07,
+       "texte": "Arrivé en haut, retournez-vous."
+      },
+      {
+       "a": 14.3,
+       "texte": "Le désert, les palmiers, le fleuve."
+      },
+      {
+       "a": 16.75,
+       "texte": "Puis baissez la tête, et entrez."
+      }
+     ],
+     "debut": {
+      "fermeture": 2
+     },
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "entree_nord",
+       "zoom": 0.8
+      },
+      {
+       "t": 1,
+       "lieu": "entree_nord",
+       "zoom": 1.6
+      }
+     ],
+     "tableau": "entree_rouge"
+    },
+    {
+     "titre": "Soixante mètres pliés en deux",
+     "voix": "res://assets/recit/pyramide_rouge/r_3_1.mp3",
+     "duree": 26.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Le couloir descend sur plus de soixante mètres."
+      },
+      {
+       "a": 3.32,
+       "texte": "Le plafond est si bas qu'il faut se plier en deux, et l'air pique un peu le nez."
+      },
+      {
+       "a": 8.4,
+       "texte": "Ne regardez pas trop le point de lumière, derrière vous : il devient tout petit."
+      },
+      {
+       "a": 14.32,
+       "texte": "Encore quelques pas. Voilà."
+      },
+      {
+       "a": 16.46,
+       "texte": "Vous pouvez vous redresser."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:entree",
+       "zoom": 3.6
+      },
+      {
+       "t": 0.75,
+       "lieu": "salle:descenderie:10,-5",
+       "zoom": 3.2
+      },
+      {
+       "t": 1,
+       "lieu": "salle:passage",
+       "zoom": 3.6
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.55,
+     "croquis": [
+      {
+       "id": "photo:couloir",
+       "de": 0.03,
+       "a": 0.62
+      }
+     ]
+    },
+    {
+     "titre": "La première salle",
+     "voix": "res://assets/recit/pyramide_rouge/r_3_2.mp3",
+     "duree": 26.3,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Levez la lampe. Les murs montent, puis se rapprochent, marche après marche, comme un escalier à l'envers."
+      },
+      {
+       "a": 7.4,
+       "texte": "Douze mètres au-dessus de vous, il ne reste qu'un trait."
+      },
+      {
+       "a": 10.96,
+       "texte": "Des milliers de tonnes pèsent là-haut depuis quatre mille six cents ans."
+      },
+      {
+       "a": 15.71,
+       "texte": "Et pas une pierre n'a cédé."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:antichambre_1",
+       "zoom": 3.0
+      },
+      {
+       "t": 1,
+       "lieu": "salle:antichambre_1",
+       "zoom": 3.4
+      }
+     ],
+     "tableau": "antichambre"
+    },
+    {
+     "titre": "La jumelle",
+     "voix": "res://assets/recit/pyramide_rouge/r_3_3.mp3",
+     "duree": 24.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Au fond, dans un angle, un passage bas."
+      },
+      {
+       "a": 3.03,
+       "texte": "Il mène à une salle presque pareille."
+      },
+      {
+       "a": 5.39,
+       "texte": "Mais ici, vous êtes exactement sous la pointe."
+      },
+      {
+       "a": 8.59,
+       "texte": "Au-dessus de votre tête, il y a plus de quatre-vingt-dix mètres de pierre."
+      },
+      {
+       "a": 13.82,
+       "texte": "Parlez doucement : la salle vous répond."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:couloir_antichambres",
+       "zoom": 5.4
+      },
+      {
+       "t": 0.4,
+       "lieu": "salle:antichambre_2",
+       "zoom": 3.6
+      },
+      {
+       "t": 0.62,
+       "lieu": "salle:antichambre_2",
+       "zoom": 3.2
+      },
+      {
+       "t": 1,
+       "lieu": "coupe",
+       "zoom": 0.55
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.6,
+     "croquis": [
+      {
+       "id": "photo:salle",
+       "de": 0.03,
+       "a": 0.36
+      }
+     ]
+    },
+    {
+     "titre": "L'escalier de bois",
+     "voix": "res://assets/recit/pyramide_rouge/r_3_4.mp3",
+     "duree": 24.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Voyez-vous la porte, là-haut ?"
+      },
+      {
+       "a": 2.05,
+       "texte": "Aujourd'hui, un escalier de bois y mène."
+      },
+      {
+       "a": 4.73,
+       "texte": "Les anciens, eux, n'en avaient pas laissé."
+      },
+      {
+       "a": 7.58,
+       "texte": "Il fallait une échelle, et surtout, il fallait savoir."
+      },
+      {
+       "a": 11.7,
+       "texte": "Les voleurs ont fini par savoir."
+      },
+      {
+       "a": 14.09,
+       "texte": "Montez doucement, et tenez bien la rampe."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:antichambre_2",
+       "zoom": 3.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:couloir_haut",
+       "zoom": 4.2
+      }
+     ],
+     "tableau": "porte_haute"
+    },
+    {
+     "titre": "La chambre du roi",
+     "voix": "res://assets/recit/pyramide_rouge/r_3_5.mp3",
+     "duree": 28.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Voici la dernière salle, la plus haute : près de quinze mètres."
+      },
+      {
+       "a": 4.61,
+       "texte": "Mais regardez à vos pieds."
+      },
+      {
+       "a": 6.5,
+       "texte": "Il n'y a plus de sol."
+      },
+      {
+       "a": 8.08,
+       "texte": "Des pilleurs ont arraché les dalles, puis les blocs du dessous, sur quatre mètres de profondeur."
+      },
+      {
+       "a": 14.81,
+       "texte": "Que voulaient-ils ? Le trésor d'un roi."
+      },
+      {
+       "a": 17.69,
+       "texte": "Ils ont laissé un trou."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre",
+       "zoom": 3.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre",
+       "zoom": 4.2
+      }
+     ],
+     "tableau": "sol_arrache"
+    }
+   ]
+  },
+  {
+   "titre": "La redécouverte",
+   "etapes": [
+    {
+     "titre": "L'homme aux mesures",
+     "voix": "res://assets/recit/pyramide_rouge/r_4_0.mp3",
+     "duree": 25.3,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Les gens du pays l'appellent la pyramide des chauves-souris."
+      },
+      {
+       "a": 4.14,
+       "texte": "En dix-huit cent trente-neuf, l'Anglais John Perring descend parmi elles, avec sa lanterne et ses instruments."
+      },
+      {
+       "a": 11.77,
+       "texte": "Il mesure tout : la pente, les salles, les couloirs."
+      },
+      {
+       "a": 15.63,
+       "texte": "Ses chiffres sont si bons que l'on s'en sert toujours."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:descenderie",
+       "zoom": 2.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:descenderie",
+       "zoom": 3.2
+      }
+     ],
+     "tableau": "chauves_souris",
+     "epoque": 1
+    },
+    {
+     "titre": "La tanière",
+     "voix": "res://assets/recit/pyramide_rouge/r_4_1.mp3",
+     "duree": 25.8,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Un demi-siècle plus tard, Flinders Petrie veut vérifier."
+      },
+      {
+       "a": 4.28,
+       "texte": "Il se glisse dans le noir."
+      },
+      {
+       "a": 6.18,
+       "texte": "Mais au fond, quelqu'un habite déjà là."
+      },
+      {
+       "a": 8.34,
+       "texte": "Une bête sauvage a fait son nid dans la pyramide."
+      },
+      {
+       "a": 11.79,
+       "texte": "Une hyène, dit-on. Le plus grand mesureur d'Égypte a fait demi-tour."
+      },
+      {
+       "a": 16.68,
+       "texte": "J'aurais fait comme lui."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:descenderie",
+       "zoom": 2.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:descenderie",
+       "zoom": 3.2
+      }
+     ],
+     "tableau": "hyene",
+     "epoque": 1
+    },
+    {
+     "titre": "Les restes d'un homme",
+     "voix": "res://assets/recit/pyramide_rouge/r_4_2.mp3",
+     "duree": 24.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "En dix-neuf cent cinquante, on dégage la pyramide."
+      },
+      {
+       "a": 3.56,
+       "texte": "Parmi les gravats, on trouve les restes d'un homme, plus tout jeune."
+      },
+      {
+       "a": 8.23,
+       "texte": "Quelques os, et des traces de momie."
+      },
+      {
+       "a": 10.53,
+       "texte": "Serait-ce Snéfrou ? Peut-être."
+      },
+      {
+       "a": 12.96,
+       "texte": "Rien ne le prouve. Ils n'ont, semble-t-il, jamais été datés."
+      },
+      {
+       "a": 17.6,
+       "texte": "Laissons-le en paix."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre:0,3",
+       "zoom": 2.4
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre",
+       "zoom": 3.6
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.6,
+     "croquis": [
+      {
+       "id": "restes",
+       "de": 0.1,
+       "a": 1.0
+      }
+     ]
+    },
+    {
+     "titre": "Les pierres racontent",
+     "voix": "res://assets/recit/pyramide_rouge/r_4_3.mp3",
+     "duree": 24.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Puis vient l'Allemand Rainer Stadelmann."
+      },
+      {
+       "a": 2.82,
+       "texte": "Avec son équipe, il cherche au pied de la pyramide, bloc par bloc, les dates peintes par nos scribes."
+      },
+      {
+       "a": 10.04,
+       "texte": "Il y en a beaucoup. D'après lui, le chantier a duré dix-sept ans."
+      },
+      {
+       "a": 14.76,
+       "texte": "D'autres, avec les mêmes dates, en comptent dix ou onze."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-8,8",
+       "zoom": 0.7
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-9,10",
+       "zoom": 1.3
+      }
+     ],
+     "croquis": [
+      {
+       "id": "dates",
+       "de": 0.05,
+       "a": 1.0
+      }
+     ],
+     "epoque": 1
+    },
+    {
+     "titre": "La pointe recollée",
+     "voix": "res://assets/recit/pyramide_rouge/r_4_4.mp3",
+     "duree": 26.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "En dix-neuf cent quatre-vingt-deux, la même équipe trouve des morceaux de calcaire taillé."
+      },
+      {
+       "a": 6.35,
+       "texte": "On les rapproche, on les recolle."
+      },
+      {
+       "a": 8.64,
+       "texte": "C'est un pyramidion ! Un détail surprend : il est plus pentu que la pyramide."
+      },
+      {
+       "a": 14.96,
+       "texte": "Était-il pour elle ? On en discute."
+      },
+      {
+       "a": 17.72,
+       "texte": "Il est toujours là, posé à son pied."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "temple_est",
+       "zoom": 1.4
+      },
+      {
+       "t": 1,
+       "lieu": "temple_est",
+       "zoom": 1.8
+      }
+     ],
+     "tableau": "pyramidion",
+     "epoque": 1
+    }
+   ]
+  },
+  {
+   "titre": "Avant et aujourd'hui",
+   "etapes": [
+    {
+     "titre": "Le rideau du temps",
+     "voix": "res://assets/recit/pyramide_rouge/r_5_0.mp3",
+     "duree": 23.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "La voici, le jour où nous l'avons finie : blanche."
+      },
+      {
+       "a": 3.41,
+       "texte": "Et la voici aujourd'hui : rouge."
+      },
+      {
+       "a": 5.62,
+       "texte": "Au Moyen Âge, on a emporté son beau calcaire, pour bâtir ailleurs."
+      },
+      {
+       "a": 10.51,
+       "texte": "Alors, on a vu ce que nous avions caché."
+      },
+      {
+       "a": 13.23,
+       "texte": "Et cette pierre dont personne n'était fier lui a donné son nom."
+      }
+     ],
+     "debut": {
+      "fermeture": 1
+     },
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-1,-3",
+       "zoom": 0.34
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-1,-3",
+       "zoom": 0.4
+      }
+     ],
+     "rideau": [
+      [
+       0,
+       1
+      ],
+      [
+       0.18,
+       1
+      ],
+      [
+       0.36,
+       0.5
+      ],
+      [
+       0.7,
+       0.5
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "epoque": 1
+    },
+    {
+     "titre": "Au soleil du soir",
+     "voix": "res://assets/recit/pyramide_rouge/r_5_1.mp3",
+     "duree": 22.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Venez la voir en fin de journée."
+      },
+      {
+       "a": 2.35,
+       "texte": "Quand le soleil descend, elle s'allume, comme une braise."
+      },
+      {
+       "a": 6.16,
+       "texte": "Longtemps, un camp militaire a tenu les visiteurs à l'écart."
+      },
+      {
+       "a": 10.45,
+       "texte": "Aujourd'hui, on peut y entrer."
+      },
+      {
+       "a": 12.31,
+       "texte": "Et il n'y a presque jamais foule."
+      },
+      {
+       "a": 14.41,
+       "texte": "Écoutez : seulement le vent."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,-2",
+       "zoom": 0.45
+      },
+      {
+       "t": 1,
+       "lieu": "monument:2,0",
+       "zoom": 0.8
+      }
+     ],
+     "tableau": "soir_rouge",
+     "epoque": 1
+    },
+    {
+     "titre": "Ce que deux échecs ont donné",
+     "voix": "res://assets/recit/pyramide_rouge/r_5_2.mp3",
+     "duree": 23.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Khéops, le fils du roi, a grandi au milieu de ces chantiers."
+      },
+      {
+       "a": 4.71,
+       "texte": "Quand viendra son tour, il aura les meilleurs maçons du monde."
+      },
+      {
+       "a": 9.22,
+       "texte": "Il visera plus haut. Mais la forme, la vraie, c'est ici qu'elle est née."
+      },
+      {
+       "a": 14.1,
+       "texte": "Au troisième essai. N'ayez jamais honte de recommencer."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.4
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-2",
+       "zoom": 0.3
+      }
+     ],
+     "tableau": "suite_rouge",
+     "epoque": 1
+    }
+   ]
+  }
+ ],
+ "trouvailles": [
+  {
+   "id": "date",
+   "nom": "La pierre datée",
+   "famille": "Objets",
+   "etape": "2.1",
+   "texte": "« Année du quinzième recensement » : quelques signes rouges, tracés par un scribe pressé. Ils devaient disparaître à jamais sous la pyramide. Ce sont eux, pourtant, qui permettent de dater le chantier.",
+   "voir": "Ces marques ont été relevées par l'équipe allemande de Rainer Stadelmann, à partir de 1982.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/date.webp"
+  },
+  {
+   "id": "leviers",
+   "nom": "Les leviers et leurs cales",
+   "famille": "Objets",
+   "etape": "2.12",
+   "texte": "Une longue poutre, un point d'appui, et des cales que l'on glisse sous la pierre à chaque effort. Le bloc monte de quelques centimètres, puis on recommence. Personne ne sait si les derniers rangs ont vraiment été posés ainsi.",
+   "voir": "Aucun des leviers de ce chantier ne nous est parvenu.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/leviers.webp"
+  },
+  {
+   "id": "pyramidion",
+   "nom": "Le pyramidion",
+   "famille": "Objets",
+   "etape": "2.13",
+   "texte": "La pierre du sommet, taillée comme une pyramide miniature. On l'a retrouvée en morceaux, puis recollée. Elle est plus pentue que la pyramide, et les savants cherchent encore pourquoi.",
+   "voir": "Il est posé au pied de la pyramide, du côté de l'est.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/pyramidion.webp"
+  },
+  {
+   "id": "pain",
+   "nom": "Le pain du chantier",
+   "famille": "Objets",
+   "etape": "2.9",
+   "texte": "On chauffe un moule épais, on y verse la pâte, on le recouvre d'un autre moule. Le pain et la bière étaient le salaire des bâtisseurs. Sans boulangers, pas de pyramide.",
+   "voir": "On a retrouvé de ces moules par milliers sur les chantiers de l'Ancien Empire.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/pain.webp"
+  },
+  {
+   "id": "echelle",
+   "nom": "L'échelle",
+   "famille": "Objets",
+   "etape": "3.4",
+   "texte": "Sept mètres et demi de mur, et rien pour grimper. Il fallait apporter son échelle, ou tailler des prises dans la pierre. Pour un voleur, c'était surtout une question : pourquoi monter, si l'on ne voit pas de porte ?",
+   "voir": "Aujourd'hui, un escalier de bois mène les visiteurs jusqu'en haut.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/echelle.webp"
+  },
+  {
+   "id": "coudee",
+   "nom": "La coudée",
+   "famille": "Objets",
+   "etape": "1.0",
+   "texte": "Cinquante-deux centimètres et demi : la règle de tout le chantier. La base de la pyramide en compte quatre cent vingt de chaque côté. Avec elle, on a gardé la même pente sur les quatre faces, jusqu'à la pointe.",
+   "voir": "Des coudées de bois ou de pierre, plus récentes, sont au Louvre et à Turin.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/coudee.webp"
+  },
+  {
+   "id": "scribe",
+   "nom": "Le scribe du chantier",
+   "famille": "Métiers",
+   "etape": "2.1",
+   "texte": "Il compte les blocs, les hommes, les pains. Il écrit la date sur les pierres, et parfois le nom de l'équipe qui les a apportées. Il écrit vite, à l'encre rouge, sans savoir qu'on le lira un jour.",
+   "voir": "Des palettes de scribe, avec leur encre séchée, sont exposées dans tous les grands musées égyptiens.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/scribe.webp"
+  },
+  {
+   "id": "haleur",
+   "nom": "Le haleur",
+   "famille": "Métiers",
+   "etape": "2.5",
+   "texte": "Il tire, au rythme d'un chant, sur une piste mouillée. À la fin du règne de Snéfrou, ses mains ont remué plus de pierre que celles de n'importe quel homme avant lui.",
+   "voir": "La scène de halage la plus célèbre est peinte dans la tombe de Djéhoutihotep, à el-Bersha.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/haleur.webp"
+  },
+  {
+   "id": "tailleur",
+   "nom": "Le tailleur de parement",
+   "famille": "Métiers",
+   "etape": "2.14",
+   "texte": "Il commence tout en haut et finit en bas. Il ne laisse derrière lui que du blanc. Presque tout son travail a disparu, emporté au Moyen Âge pour bâtir ailleurs.",
+   "voir": "Quelques blocs lisses sont encore en place, au pied de la pyramide.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/tailleur.webp"
+  },
+  {
+   "id": "pretre",
+   "nom": "Le prêtre du roi",
+   "famille": "Métiers",
+   "etape": "2.15",
+   "texte": "Chaque jour, au pied de la face est, il pose du pain, de la bière et de la viande pour le roi mort. Le culte de Snéfrou a duré longtemps : on l'honorait encore à Dahchour des siècles plus tard.",
+   "voir": "Il ne reste du temple que les fondations et quelques murs bas.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/pretre.webp"
+  },
+  {
+   "id": "snefrou",
+   "nom": "Snéfrou",
+   "famille": "Personnes",
+   "etape": "0.0",
+   "texte": "Il a fait bâtir plus que tout autre roi : trois grandes pyramides, et sans doute une petite à Seïla. La dernière est la bonne. Dans les contes, il appelle ses serviteurs « mon frère » et « mon ami ».",
+   "voir": "Sa statue est au Grand Musée égyptien, à Gizeh.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/snefrou.webp"
+  },
+  {
+   "id": "perring",
+   "nom": "John Perring",
+   "famille": "Personnes",
+   "etape": "4.0",
+   "texte": "Un ingénieur anglais, patient et précis. En 1839, il mesure les pyramides de Dahchour l'une après l'autre. Près de deux siècles plus tard, on cite encore ses chiffres.",
+   "voir": "Ses plans ont été publiés à Londres, dans un grand livre en trois parties.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/perring.webp"
+  },
+  {
+   "id": "petrie",
+   "nom": "Flinders Petrie",
+   "famille": "Personnes",
+   "etape": "4.1",
+   "texte": "Il a mesuré la pyramide de Khéops mieux que personne avant lui. À Dahchour, il a dû laisser l'entrée à plus sauvage que lui. Il fait partie de ceux qui ont changé les fouilles en science.",
+   "voir": "Un musée porte son nom, à Londres.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/petrie.webp"
+  },
+  {
+   "id": "stadelmann",
+   "nom": "Rainer Stadelmann",
+   "famille": "Personnes",
+   "etape": "4.3",
+   "texte": "Archéologue allemand. Pendant des années, il fouille au pied de la pyramide. On lui doit le temple de l'est, le pyramidion recollé et les dates du chantier. Les pyramides de Snéfrou l'ont occupé une grande partie de sa vie.",
+   "voir": "Ses découvertes se voient sur place, du côté est de la pyramide.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/stadelmann.webp"
+  },
+  {
+   "id": "porte",
+   "nom": "La porte perchée",
+   "famille": "Lieux",
+   "etape": "2.8",
+   "texte": "Une ouverture d'un mètre à peine, à plus de sept mètres du sol. Était-ce une ruse contre les voleurs, ou une façon de garder le roi au plus haut ? On ne le sait pas vraiment.",
+   "voir": "Dans le mur sud de la deuxième salle.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/porte.webp"
+  },
+  {
+   "id": "voute",
+   "nom": "Les salles jumelles",
+   "famille": "Lieux",
+   "etape": "3.2",
+   "texte": "Onze rangs de pierre qui se rapprochent, à plus de douze mètres de haut. Pas de fissure, pas d'étai. C'est la voûte de la rhomboïdale, réussie du premier coup.",
+   "voir": "On les traverse l'une après l'autre, en venant de l'entrée.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/voute.webp"
+  },
+  {
+   "id": "carriere",
+   "nom": "La carrière rouge",
+   "famille": "Lieux",
+   "etape": "2.3",
+   "texte": "Un calcaire local, chargé d'un peu de fer. Il devait rester caché. C'est lui qui donne aujourd'hui à la pyramide sa couleur et son nom.",
+   "voir": "À quelques centaines de mètres à l'ouest de la pyramide.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/carriere.webp"
+  },
+  {
+   "id": "ville",
+   "nom": "La ville des bâtisseurs",
+   "famille": "Lieux",
+   "etape": "2.9",
+   "texte": "Un décret du roi Pépi Ier protège encore, trois siècles après Snéfrou, les habitants de la ville de ses deux pyramides. Il les dispense d'impôts et de corvées.",
+   "voir": "Le décret est au Musée égyptien de Berlin. Les logements des ouvriers, près de la pyramide, sont en cours de fouille.",
+   "image": "res://assets/recit/pyramide_rouge/carnet/ville.webp"
+  }
+ ],
+ "acheve": {
+  "vues": [
+   {
+    "nom": "Le monument",
+    "bulle": "La pyramide rouge, le jour où elle est finie : blanche",
+    "lieu": "monument:0,-1",
+    "zoom": 0.38
+   },
+   {
+    "nom": "Où est le tombeau ?",
+    "bulle": "La pyramide ouverte, et ses trois salles",
+    "lieu": "coupe",
+    "zoom": 0.4
+   },
+   {
+    "nom": "Entrer dans la pyramide",
+    "bulle": "Les trois salles et la porte perchée, de près",
+    "lieu": "salle:antichambre_2:1,-1",
+    "zoom": 2.0
+   }
+  ],
+  "reperes": [
+   {
+    "lieu": "salle:chambre",
+    "texte": "La chambre du roi",
+    "vers": [
+     -255,
+     -50
+    ]
+   },
+   {
+    "lieu": "salle:couloir_haut",
+    "texte": "La porte perchée, à 7,60 m du sol",
+    "vers": [
+     -270,
+     180
+    ]
+   },
+   {
+    "lieu": "salle:antichambre_1",
+    "texte": "La première salle",
+    "vers": [
+     200,
+     150
+    ]
+   },
+   {
+    "lieu": "salle:antichambre_2",
+    "texte": "La deuxième salle, sous la pointe",
+    "vers": [
+     85,
+     195
+    ]
+   }
+  ]
+ }
+}

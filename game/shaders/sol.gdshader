@@ -18,6 +18,7 @@ uniform vec4 dalle = vec4(0.0);          // vue en coupe : cases gardées (x0, y
 uniform float coupe = 0.0;               // 0 = tout le désert, 1 = la dalle seule
 uniform float opacite = 1.0;
 uniform vec2 saison = vec2(0.0);          // champs : part d'inondation (Akhet), part de moisson (Chémou) ; verts sinon
+uniform vec3 carriere = vec3(1.0);        // couleur de la roche du plateau, à l'ouest du chantier : rouge à Dahchour
 uniform float finesse = 1.0;             // > 1 à l'échelle réelle : de près, le sol montre un grain à la mesure des hommes
 
 const int SILT = 5;
@@ -113,6 +114,7 @@ void fragment() {
 		float moyen = texture(bruit, p / 760.0 + 0.2).r;
 		if (t.r <= 1) col *= mix(vec3(0.93, 0.89, 0.86), vec3(1.05, 1.04, 1.0), large * 0.65 + moyen * 0.35);
 		else col *= 0.92 + 0.14 * moyen;
+		if (t.r == 3 && g.x < 24.0) col *= carriere;
 		if (t.r == 6) {
 			col *= vec3(1.12, 1.24, 1.08);
 			float clarte = dot(col, vec3(0.35, 0.5, 0.15));
