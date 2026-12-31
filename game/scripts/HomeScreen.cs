@@ -43,7 +43,7 @@ public partial class HomeScreen : Control
         bool begun = record.Step > 0 && record.Step < book.Steps.Count;
         Entry(begun ? "Reprendre la visite" : "Commencer la visite", begun ? $"Djéser, chapitre {book.Steps[record.Step].Chapter + 1} : {book.Steps[record.Step].Title}" : "La pyramide de Djéser, racontée par Imhotep.", () => StorySession.Open(GetTree(), Id));
         Entry("Frise du temps", "La carte d'Égypte et ses monuments, du plus ancien au plus récent.", () => CampaignSession.ReturnToMap(GetTree()));
-        Entry("Carnet", $"Carnet de découvreur : {record.Finds.Count} trouvaille{(record.Finds.Count > 1 ? "s" : "")} sur {book.Finds.Count}.", OpenNotebook);
+        Entry("Carnet", $"Carnet de découvreur : {record.Finds.Count} page{(record.Finds.Count > 1 ? "s" : "")} sur {book.Finds.Count}.", OpenNotebook);
         Entry("Puits de savoir", "Les monuments, les rois, les dieux et les bâtisseurs.", () => _knowledge.OpenPantheon());
         Entry("Réglages", "Affichage, voix, musique et commandes.", ShowSettings);
         Entry("Quitter", "Revenir au bureau.", () => GetTree().Quit());

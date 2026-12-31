@@ -31,8 +31,8 @@ public partial class StoryPlayer : CanvasLayer
     private ShaderMaterial _lampLight = null!;
     private float _night;
     private HudFrame _frame = null!;
-    private Control _glints = null!, _track = null!, _face = null!;
-    private Label _line = null!, _head = null!, _step = null!, _count = null!, _hint = null!;
+    private Control _track = null!, _face = null!;
+    private Label _line = null!, _head = null!, _step = null!, _count = null!;
     private PanelContainer _box = null!;
     private Control _title = null!, _controls = null!;
     private Label _titleChapter = null!, _titleStep = null!;
@@ -80,10 +80,6 @@ public partial class StoryPlayer : CanvasLayer
         _veil = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore };
         _veil.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         AddChild(_veil);
-        _glints = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
-        _glints.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        _glints.Draw += DrawGlints;
-        AddChild(_glints);
 
         _frame = HudFrame.On(this);
         BuildTop();
@@ -91,7 +87,6 @@ public partial class StoryPlayer : CanvasLayer
         _paper = new StoryPaper { Book = _book };
         _frame.AddChild(_paper);
         _frame.Visible = !_bare;
-        MoveChild(_glints, -1);
         Begin(_at, _time, true);
     }
 
@@ -182,11 +177,6 @@ public partial class StoryPlayer : CanvasLayer
         (_back.AnchorLeft, _back.AnchorRight, _back.OffsetTop, _back.GrowHorizontal, _back.Visible) = (0.5f, 0.5f, 18, Control.GrowDirection.Both, false);
         _back.Pressed += Rejoin;
         _frame.AddChild(_back);
-        _hint = KnowledgeTheme.Label("", 19, WoodStyle.Title, KnowledgeTheme.BoldFont);
-        (_hint.AnchorLeft, _hint.AnchorRight, _hint.AnchorTop, _hint.AnchorBottom, _hint.OffsetTop, _hint.OffsetBottom, _hint.GrowHorizontal, _hint.HorizontalAlignment, _hint.MouseFilter) = (0.5f, 0.5f, 0, 0, 70, 100, Control.GrowDirection.Both, HorizontalAlignment.Center, Control.MouseFilterEnum.Ignore);
-        _hint.AddThemeConstantOverride("outline_size", 8);
-        _hint.AddThemeColorOverride("font_outline_color", new Color(0.1f, 0.05f, 0.02f, 0.85f));
-        _frame.AddChild(_hint);
         _count = KnowledgeTheme.Label("", 1, Colors.Transparent);
     }
 
@@ -445,7 +435,7 @@ public partial class StoryPlayer : CanvasLayer
         float dt = (float)Math.Min(delta, 0.1);
         bool running = _playing && _notebook == null && !Loading.Busy && !_ended;
         _clock += delta;
-        if (StorySession.Trial) Try();
+        Collect();
         if (running)
         {
             _time += dt;
@@ -492,7 +482,6 @@ public partial class StoryPlayer : CanvasLayer
         _tableau.Tell(Part, _time, dt, _dark);
         _paper.Tell(Part, dt);
         ShowText(present);
-        _glints.QueueRedraw();
         _track.QueueRedraw();
     }
 
@@ -510,14 +499,12 @@ public partial class StoryPlayer : CanvasLayer
         _title.Modulate = new Color(1, 1, 1, seen);
         _title.Visible = seen > 0;
         _back.Visible = _free;
-        _notebookButton.Text = $"Carnet {_record.Finds.Count}/{_book.Finds.Count}";
+        _notebookButton.Text = "Carnet";
         // Il hoche doucement la tête en parlant, et se retire quand il se tait.
         float up = talks ? 1 : 0.0f;
         _hold = Mathf.MoveToward(_hold, up, 0.04f);
         _portrait.Position = new Vector2(0, (1 - _hold) * 250);
         Speak(talks);
-        _hint.Text = _free ? "" : Pending().Any() && _time > 3 ? "Quelque chose brille : cliquez dessus" : "";
-        _hint.Modulate = new Color(1, 1, 1, _record.Finds.Count < 3 ? 0.65f + 0.35f * Mathf.Sin((float)_clock * 3) : 0);
     }
 
     /// <summary>La bouche suit le volume de la voix ; les yeux clignent ; entre deux phrases, il se tait ou sourit.</summary>
@@ -566,72 +553,14 @@ public partial class StoryPlayer : CanvasLayer
 
     // ------------------------------------------------------------------ trouvailles
 
-    private IEnumerable<StoryBook.Find> Pending() => _book.Finds.Where(f => f.At == (Step.Chapter, Step.Index) && !_record.Finds.Contains(f.Id) && FindAt(f) != null);
-
-    private static readonly bool Screenless = DisplayServer.GetName() == "headless";
-
-    /// <summary>Place d'une trouvaille à l'écran ; null si elle est cachée pour l'instant.</summary>
-    private Vector2? FindAt(StoryBook.Find f)
+    /// <summary>Le carnet se remplit tout seul, sans rien montrer : ce qu'Imhotep vient de raconter y entre à la moitié de l'étape.</summary>
+    private void Collect()
     {
-        var size = Screenless ? new Vector2(1600, 900) : _main.GetViewportRect().Size;
-        if (f.Screen is { } s)
-        {
-            if (_paper.Find(f.Id) is { } onPaper) return onPaper;
-            return Step.Tableau.Length > 0 && _tableau.Visible ? _tableau.At(new Vector2(s[0], s[1])) : null;
-        }
-        if (Step.Tableau.Length > 0 && _tableau.Covers) return null;
-        bool below = f.Place.StartsWith("salle");
-        if (below != (_main.Cutaway is { Mix: > 0.6f })) return null;
-        var world = _main.StoryPlace(f.Place, Step.Start + _time, _leader);
-        // Sans écran (essai automatique), Godot ne met pas à jour cette transformation : la refaire d'après la caméra.
-        var at = Screenless ? (world - _main.Camera.GlobalPosition) * _main.Camera.Zoom + size / 2 : _main.GetViewport().CanvasTransform * world;
-        return new Rect2(Vector2.Zero, size).Grow(-30).HasPoint(at) ? at : null;
-    }
-
-    /// <summary>Sous les sous-titres : la lueur attend qu'ils passent, au lieu de gêner la lecture.</summary>
-    private bool Hidden(Vector2 at) => _box.IsVisibleInTree() && _box.GetGlobalRect().Grow(18).HasPoint(at);
-
-    private void DrawGlints()
-    {
-        if (_bare || _notebook != null) return;
-        float k = HudFrame.Factor(_main.GetViewportRect().Size), t = (float)_clock;
-        foreach (var f in Pending())
-        {
-            if (FindAt(f) is not { } at || _time < 1.2f || Hidden(at)) continue;
-            float beat = 0.5f + 0.5f * Mathf.Sin(t * 3.1f), r = (15 + 5 * beat) * k;
-            bool over = at.DistanceTo(_glints.GetLocalMousePosition()) < 34 * k;
-            for (int g = 4; g > 0; g--) _glints.DrawCircle(at, r * (0.7f + g * 0.45f), new Color(1, 0.86f, 0.42f, 0.09f));
-            _glints.DrawArc(at, (over ? 27 : 23 + 5 * beat) * k, 0, Mathf.Tau, 40, new Color(1, 0.93f, 0.66f, over ? 0.95f : 0.35f + 0.35f * beat), 2.5f * k, true);
-            for (int way = 0; way < 4; way++)
-            {
-                float a = way * Mathf.Pi / 2 + t * 0.25f, wide = 0.16f;
-                Vector2 tip = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r * 1.5f, side = new Vector2(-Mathf.Sin(a), Mathf.Cos(a)) * r * wide;
-                _glints.DrawColoredPolygon(new[] { at + tip, at + side, at - side }, new Color(1, 0.98f, 0.86f, 0.95f));
-            }
-        }
-    }
-
-    private bool Pick(Vector2 mouse)
-    {
-        float k = HudFrame.Factor(_main.GetViewportRect().Size);
-        foreach (var f in Pending().ToList())
-        {
-            if (FindAt(f) is not { } at || Hidden(at) || at.DistanceTo(mouse) > 38 * k) continue;
-            _record.Finds.Add(f.Id);
-            StorySession.Save();
-            Sounds.Interface("clic");
-            OpenNotebook();
-            _notebook!.Show(f.Id, true);
-            return true;
-        }
-        return false;
-    }
-
-    /// <summary>Essai automatique : clique chaque lueur dès qu'elle paraît, puis referme le carnet.</summary>
-    private void Try()
-    {
-        if (_notebook != null) { CloseNotebook(); return; }
-        if (_time > 1.2f) foreach (var f in Pending().ToList()) if (FindAt(f) is { } at && Pick(at)) { GD.Print($"  {f.Id} à {_time:F1} s sur {Step.Seconds:F0}, en {at}"); return; }
+        if (_time < Step.Seconds * 0.5f) return;
+        bool more = false;
+        foreach (var f in _book.Finds)
+            if (f.At == (Step.Chapter, Step.Index) && !_record.Finds.Contains(f.Id)) { _record.Finds.Add(f.Id); more = true; }
+        if (more) StorySession.Save();
     }
 
     private void OpenNotebook()
@@ -665,7 +594,6 @@ public partial class StoryPlayer : CanvasLayer
             case InputEventMouseButton { ButtonIndex: MouseButton.Left } click:
                 if (click.Pressed)
                 {
-                    if (Pick(click.Position)) break;
                     (_dragging, _pressed) = (true, click.Position);
                 }
                 else _dragging = false;

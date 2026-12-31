@@ -74,7 +74,7 @@ public static class StorySession
         Loading.Open(tree, CampaignSession.SiteScene, "Imhotep rassemble ses souvenirs", new[] { "entites.png", "sols.png", "blocs.png", "pistes.png" }.Select(f => "res://assets/sprites/" + f).ToArray());
     }
 
-    /// <summary>« --visite-essai » : la visite se déroule seule, chaque trouvaille est cliquée (voir outils/recit/README.md).</summary>
+    /// <summary>« --visite-essai » : la visite se déroule seule, sans attendre la voix (voir outils/recit/README.md).</summary>
     public static bool Trial { get; private set; }
 
     /// <summary>Lancement direct, pour les essais et les captures : « --recit djeser --etape 2.7 ».</summary>

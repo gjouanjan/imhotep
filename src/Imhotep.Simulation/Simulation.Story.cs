@@ -212,22 +212,35 @@ public sealed partial class Simulation
         if (key == _homeRamp) return;
         _homeRamp = key;
         if (Site.RampStage != stage) Site.SetRampStage(stage);
-        int top = Plan.Stages[stage].Count - 1, h = Plan.Courses[c].Layer;
-        // Les remblayeurs préparent l'assise suivante pendant que celle-ci se finit.
-        float level = Math.Min(top, h + (h < top ? Math.Clamp((done - 0.7f) / 0.3f, 0f, 1f) : 0f)) * now.Ramp;
-        int whole = (int)level;
-        float part = level - whole;
+        int h = Plan.Courses[c].Layer;
+        // L'assise d'en dessous est complète : les remblayeurs relèvent la rampe jusqu'à elle, puis les attelages livrent la suite.
+        float level = h == 0 ? 0 : (h - 1 + Math.Clamp(done / 0.25f, 0f, 1f)) * now.Ramp;
         bool changed = false;
         for (int k = 0; k < Site.RampColumns; k++)
         {
-            int x = Site.RampMinX + k, low = Site.RampProfile(whole, x), next = part > 0 ? Site.RampProfile(whole + 1, x) : low;
-            int foot = Site.TopColumnFor(Math.Max(1, whole + 1)) - (whole + 1) * Site.RampRun, span = Math.Max(1, (whole + 1) * Site.RampRun);
-            short to = (short)(x - foot <= part * span ? next : low);
+            short to = (short)StoryRamp(Site.RampMinX + k, level, Site.RampBase[k]);
             if (Site.RampTop[k] == to) continue;
             Site.RampTop[k] = to;
             changed = true;
         }
         if (changed) Site.RampVersion++;
+    }
+
+    /// <summary>
+    /// Sommet de la rampe du récit à cette colonne, pour un niveau qui n'est pas forcément entier. Toujours une seule pente,
+    /// du sol jusqu'au monument : pour monter, le pied recule d'une colonne à la fois et le remblai s'épaissit sur toute la longueur.
+    /// </summary>
+    private int StoryRamp(int x, float level, int ground)
+    {
+        if (level <= 0) return ground;
+        int whole = (int)level, run = Site.RampRun;
+        float part = level - whole;
+        // Colonne contre le monument, et pied de la pente qui atteint juste cette hauteur.
+        int End(int h) => Site.TopColumnFor(Math.Max(1, h));
+        int Foot(int h) => End(h) - h * run + 1;
+        int next = part > 0 ? whole + 1 : whole;
+        int foot = (int)MathF.Round(Foot(whole) + (Foot(next) - Foot(whole)) * part), end = (int)MathF.Round(End(whole) + (End(next) - End(whole)) * part);
+        return x < foot || x > end ? ground : Math.Max(ground, (x - foot) / run + 1);
     }
 
     // ------------------------------------------------------------------ pierres en chemin

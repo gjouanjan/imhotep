@@ -30,7 +30,7 @@ On peut mettre en pause, changer de chapitre, ou quitter le récit un moment pou
 
 ### Le carnet de découvreur
 
-Pendant la visite, certaines choses brillent : un clic, et elles rejoignent le carnet. Il y a dix-huit trouvailles à Djéser : des objets, des métiers, des personnes et des lieux.
+Il se remplit tout seul pendant la visite, sans rien à cliquer. Il y a dix-huit pages à Djéser : des objets, des métiers, des personnes et des lieux.
 
 ![Le carnet de découvreur, avec une partie des trouvailles](docs/captures/decouverte_carnet.jpg)
 
@@ -61,7 +61,6 @@ Imhotep a d'abord été un jeu de gestion de chantier. Cette version n'évolue p
 | Espace | Pause et reprise |
 | Flèches gauche et droite | Étape précédente, étape suivante |
 | 1 à 6 | Aller à un chapitre |
-| Clic sur ce qui brille | Ajouter une trouvaille au carnet |
 | Glisser, molette | Se promener librement et zoomer |
 | Entrée | Rejoindre le récit après une promenade |
 | C | Ouvrir le carnet |

@@ -8,22 +8,22 @@
     {
      "titre": "Le roi",
      "voix": "res://assets/recit/djeser/r_0_0.mp3",
-     "duree": 26.2,
+     "duree": 24.7,
      "phrases": [
       {
-       "a": 0.46,
+       "a": 0.12,
        "texte": "Je suis Imhotep, chancelier du roi."
       },
       {
-       "a": 3.8,
+       "a": 2.75,
        "texte": "Nous sommes il y a plus de quatre mille six cents ans."
       },
       {
-       "a": 6.77,
+       "a": 6.38,
        "texte": "L'Égypte est unie, les greniers sont pleins, et un nouveau roi vient de monter sur le trône."
       },
       {
-       "a": 14.15,
+       "a": 12.69,
        "texte": "Il s'appelle Netjérikhet. Vous le connaissez sous un autre nom, donné bien plus tard : Djéser."
       }
      ],
@@ -56,26 +56,26 @@
     {
      "titre": "La demeure d'éternité",
      "voix": "res://assets/recit/djeser/r_0_1.mp3",
-     "duree": 27.9,
+     "duree": 25.9,
      "phrases": [
       {
-       "a": 0.45,
+       "a": 0.12,
        "texte": "Chez nous, un roi prépare sa tombe dès qu'il commence à régner."
       },
       {
-       "a": 4.65,
+       "a": 4.42,
        "texte": "Ce n'est pas de la tristesse."
       },
       {
-       "a": 6.3,
+       "a": 6.4,
        "texte": "Son corps doit être protégé pour que sa vie continue, et que l'ordre du monde continue avec lui."
       },
       {
-       "a": 14.23,
+       "a": 12.63,
        "texte": "Avant lui, les rois reposaient sous des massifs de brique crue."
       },
       {
-       "a": 17.83,
+       "a": 17.01,
        "texte": "Mais la brique s'use. Le vent la mange, la pluie la fait fondre."
       }
      ],
@@ -102,18 +102,18 @@
     {
      "titre": "L'idée",
      "voix": "res://assets/recit/djeser/r_0_2.mp3",
-     "duree": 17.7,
+     "duree": 16.4,
      "phrases": [
       {
-       "a": 0.4,
+       "a": 0.12,
        "texte": "Alors, pour Djéser, nous allons essayer autre chose. La pierre."
       },
       {
-       "a": 5.37,
+       "a": 4.99,
        "texte": "Pas seulement pour un sol ou pour une porte, comme on l'a déjà fait."
       },
       {
-       "a": 10.05,
+       "a": 9.49,
        "texte": "Pour tout le monument."
       }
      ],
@@ -145,22 +145,22 @@
     {
      "titre": "Un métier à inventer",
      "voix": "res://assets/recit/djeser/r_1_0.mp3",
-     "duree": 22.0,
+     "duree": 20.1,
      "phrases": [
       {
-       "a": 0.38,
+       "a": 0.12,
        "texte": "Personne n'a jamais bâti si grand en pierre."
       },
       {
-       "a": 3.66,
+       "a": 2.96,
        "texte": "Nos maçons connaissent la brique : ils tailleront donc de petits blocs, qu'une équipe peut manier."
       },
       {
-       "a": 10.38,
+       "a": 9.65,
        "texte": "Nos outils sont en cuivre, en bois et en pierre dure."
       },
       {
-       "a": 14.16,
+       "a": 13.5,
        "texte": "Nous n'avons ni fer, ni poulie."
       }
      ],
@@ -190,22 +190,22 @@
     {
      "titre": "Le poids",
      "voix": "res://assets/recit/djeser/r_1_1.mp3",
-     "duree": 23.5,
+     "duree": 21.5,
      "phrases": [
       {
-       "a": 0.42,
+       "a": 0.12,
        "texte": "Le deuxième défi, c'est le poids."
       },
       {
-       "a": 3.12,
+       "a": 2.41,
        "texte": "Un tas de pierres trop haut pousse vers l'extérieur, et finit par s'ouvrir."
       },
       {
-       "a": 8.24,
+       "a": 7.43,
        "texte": "Notre réponse tient en un geste : pencher les lits de pierre vers le cœur du monument."
       },
       {
-       "a": 14.67,
+       "a": 13.5,
        "texte": "Ainsi, chaque tranche s'appuie sur la précédente."
       }
      ],
@@ -235,26 +235,26 @@
     {
      "titre": "Le chemin des pierres",
      "voix": "res://assets/recit/djeser/r_1_2.mp3",
-     "duree": 24.9,
+     "duree": 23.7,
      "phrases": [
       {
-       "a": 0.42,
+       "a": 0.12,
        "texte": "Le troisième, c'est le chemin."
       },
       {
-       "a": 2.78,
+       "a": 2.09,
        "texte": "Le calcaire ordinaire est ici, sous nos pieds."
       },
       {
-       "a": 6.08,
+       "a": 5.4,
        "texte": "Le calcaire fin, bien blanc, vient de Tourah, sur l'autre rive du Nil."
       },
       {
-       "a": 11.38,
+       "a": 10.28,
        "texte": "Et le granit du caveau descend d'Assouan, à plus de huit cents kilomètres au sud."
       },
       {
-       "a": 16.37,
+       "a": 16.25,
        "texte": "Le fleuve sera notre route."
       }
      ],
@@ -290,26 +290,26 @@
     {
      "titre": "Tendre le cordeau",
      "voix": "res://assets/recit/djeser/r_2_0.mp3",
-     "duree": 30.1,
+     "duree": 27.8,
      "phrases": [
       {
-       "a": 0.6,
+       "a": 0.12,
        "texte": "Tout commence avec une corde et des piquets."
       },
       {
-       "a": 3.38,
+       "a": 2.89,
        "texte": "On trace un grand carré, tourné vers le nord."
       },
       {
-       "a": 6.78,
+       "a": 5.99,
        "texte": "Puis on chasse le sable, jusqu'à la roche."
       },
       {
-       "a": 10.04,
+       "a": 8.69,
        "texte": "Une pierre posée sur le sable finirait par glisser."
       },
       {
-       "a": 13.95,
+       "a": 12.37,
        "texte": "Une pierre posée sur la roche ne bouge plus."
       }
      ],
@@ -344,22 +344,22 @@
     {
      "titre": "Le grand puits",
      "voix": "res://assets/recit/djeser/r_2_1.mp3",
-     "duree": 29.1,
+     "duree": 27.8,
      "phrases": [
       {
-       "a": 0.53,
+       "a": 0.12,
        "texte": "Avant de monter, il faut descendre."
       },
       {
-       "a": 3.23,
+       "a": 2.74,
        "texte": "Au centre, les hommes ouvrent un puits de sept mètres de côté."
       },
       {
-       "a": 7.8,
+       "a": 6.95,
        "texte": "Panier après panier, ils creusent jusqu'à vingt-huit mètres."
       },
       {
-       "a": 11.6,
+       "a": 10.91,
        "texte": "C'est la hauteur d'un immeuble de neuf étages, mais sous la terre."
       }
      ],
@@ -401,18 +401,18 @@
     {
      "titre": "Le caveau de granit",
      "voix": "res://assets/recit/djeser/r_2_2.mp3",
-     "duree": 24.5,
+     "duree": 23.5,
      "phrases": [
       {
-       "a": 0.58,
+       "a": 0.12,
        "texte": "Tout au fond, nous bâtissons la chambre du roi, en granit d'Assouan."
       },
       {
-       "a": 5.36,
+       "a": 5.13,
        "texte": "Une seule ouverture, ronde, percée dans le plafond."
       },
       {
-       "a": 9.71,
+       "a": 8.82,
        "texte": "Après les funérailles, on la fermera avec un bouchon de granit de trois tonnes et demie."
       }
      ],
@@ -443,27 +443,29 @@
     {
      "titre": "Le mastaba",
      "voix": "res://assets/recit/djeser/r_2_3.mp3",
-     "duree": 39.6,
+     "duree": 38.1,
      "phrases": [
       {
-       "a": 0.5,
+       "a": 0.12,
        "texte": "Maintenant, nous pouvons poser la première pierre au-dessus du puits."
       },
       {
-       "a": 4.84,
+       "a": 5.1,
        "texte": "Le premier projet est modeste : un massif carré de soixante-trois mètres de côté, et de huit mètres de haut."
       },
       {
-       "a": 13.61,
+       "a": 13.08,
        "texte": "Un mastaba, comme ceux de nos ancêtres."
       },
       {
-       "a": 16.83,
+       "a": 15.99,
        "texte": "Sauf que celui-ci est en pierre, avec un habit de calcaire blanc."
       }
      ],
      "etat": {
-      "pierres": 1,
+      "pierres": 1
+     },
+     "debut": {
       "rampe": 1
      },
      "pendant": [
@@ -495,36 +497,37 @@
     {
      "titre": "Les galeries bleues",
      "voix": "res://assets/recit/djeser/r_2_4.mp3",
-     "duree": 37.6,
+     "duree": 34.0,
      "phrases": [
       {
-       "a": 0.49,
+       "a": 0.12,
        "texte": "Pendant que le massif grandit, d'autres équipes travaillent sous nos pieds."
       },
       {
-       "a": 5.64,
+       "a": 4.87,
        "texte": "Elles creusent des couloirs, des réserves, des chambres."
       },
       {
-       "a": 11.08,
+       "a": 9.04,
        "texte": "En tout, près de six kilomètres de galeries."
       },
       {
-       "a": 13.72,
+       "a": 12.04,
        "texte": "Dans les plus belles, on pose des carreaux de faïence bleue."
       },
       {
-       "a": 19.73,
+       "a": 16.41,
        "texte": "Regardez bien : ils imitent les nattes de roseaux du palais."
       },
       {
-       "a": 23.88,
+       "a": 20.74,
        "texte": "Le roi sera chez lui."
       }
      ],
      "etat": {
       "galeries": 1,
-      "parure": 1
+      "parure": 1,
+      "rampe": 0
      },
      "pendant": [
       0.02,
@@ -561,18 +564,18 @@
     {
      "titre": "Onze puits pour la famille",
      "voix": "res://assets/recit/djeser/r_2_5.mp3",
-     "duree": 30.7,
+     "duree": 29.3,
      "phrases": [
       {
-       "a": 0.56,
+       "a": 0.12,
        "texte": "À l'est, nous creusons onze autres puits, profonds de plus de trente mètres."
       },
       {
-       "a": 6.13,
+       "a": 5.43,
        "texte": "Ils mènent à des galeries, pour la famille du roi et pour des milliers de vases."
       },
       {
-       "a": 11.05,
+       "a": 10.78,
        "texte": "Puis nous élargissons le mastaba, et il recouvre tout."
       }
      ],
@@ -619,10 +622,10 @@
     {
      "titre": "Voir plus grand",
      "voix": "res://assets/recit/djeser/r_2_6.mp3",
-     "duree": 22.2,
+     "duree": 21.1,
      "phrases": [
       {
-       "a": 0,
+       "a": 0.12,
        "texte": "Et là, le projet change. Pourquoi ?"
       },
       {
@@ -630,17 +633,14 @@
        "texte": "Peut-être parce qu'un massif si bas ne se voyait pas de loin."
       },
       {
-       "a": 6.63,
+       "a": 6.43,
        "texte": "Peut-être parce que le roi voulait un escalier vers le ciel."
       },
       {
-       "a": 10.98,
+       "a": 10.55,
        "texte": "Alors on ne détruit rien. On enveloppe le mastaba, et on monte."
       }
      ],
-     "etat": {
-      "rampe": 1
-     },
      "plans": [
       {
        "t": 0,
@@ -667,34 +667,37 @@
     {
      "titre": "Quatre gradins",
      "voix": "res://assets/recit/djeser/r_2_7.mp3",
-     "duree": 42.1,
+     "duree": 39.8,
      "phrases": [
       {
-       "a": 0.59,
+       "a": 0.12,
        "texte": "Quatre gradins. Quarante-deux mètres."
       },
       {
-       "a": 3.47,
+       "a": 2.99,
        "texte": "Regardez les pierres : elles ne sont plus posées à plat."
       },
       {
-       "a": 7.48,
+       "a": 7.14,
        "texte": "Elles penchent vers l'intérieur."
       },
       {
-       "a": 9.57,
+       "a": 9.28,
        "texte": "C'est notre réponse au poids, et elle tient."
       },
       {
-       "a": 13.27,
+       "a": 12.07,
        "texte": "En ce temps-là, on n'a jamais rien élevé d'aussi haut en pierre."
       }
      ],
      "etat": {
       "pierres": 3
      },
+     "debut": {
+      "rampe": 1
+     },
      "pendant": [
-      0.02,
+      -0.01,
       0.97
      ],
      "plans": [
@@ -729,34 +732,34 @@
     {
      "titre": "Les traîneaux et la rampe",
      "voix": "res://assets/recit/djeser/r_2_8.mp3",
-     "duree": 40.1,
+     "duree": 37.3,
      "phrases": [
       {
-       "a": 0.6,
+       "a": 0.12,
        "texte": "Suivons une pierre. Les carriers la détachent en creusant une tranchée tout autour."
       },
       {
-       "a": 6.25,
+       "a": 6.34,
        "texte": "On la bascule sur un traîneau de bois."
       },
       {
-       "a": 9.28,
+       "a": 8.97,
        "texte": "Les hommes tirent, et l'un d'eux mouille le sable, pour que les patins glissent mieux."
       },
       {
-       "a": 15.09,
+       "a": 14.33,
        "texte": "Pour monter, il faut une rampe, faite d'éclats de pierre et de terre."
       },
       {
-       "a": 20.7,
+       "a": 18.87,
        "texte": "Où passait-elle exactement ?"
       },
       {
-       "a": 22.75,
+       "a": 20.78,
        "texte": "Le sable en a effacé la trace."
       },
       {
-       "a": 25.15,
+       "a": 23.0,
        "texte": "Celle que vous voyez est une possibilité."
       }
      ],
@@ -800,22 +803,22 @@
     {
      "titre": "La crue",
      "voix": "res://assets/recit/djeser/r_2_9.mp3",
-     "duree": 28.5,
+     "duree": 27.3,
      "phrases": [
       {
-       "a": 0.5,
+       "a": 0.12,
        "texte": "Chaque été, le Nil déborde."
       },
       {
-       "a": 3.01,
+       "a": 2.03,
        "texte": "Les champs disparaissent sous l'eau, et les bateaux peuvent s'approcher du plateau."
       },
       {
-       "a": 8.47,
+       "a": 7.85,
        "texte": "C'est le bon moment pour apporter la pierre blanche de Tourah."
       },
       {
-       "a": 12.56,
+       "a": 11.83,
        "texte": "Et beaucoup de paysans, qui ne peuvent plus cultiver, viennent nous prêter leurs bras."
       }
      ],
@@ -850,26 +853,26 @@
     {
      "titre": "Six gradins",
      "voix": "res://assets/recit/djeser/r_2_10.mp3",
-     "duree": 47.2,
+     "duree": 45.2,
      "phrases": [
       {
-       "a": 0.44,
+       "a": 0.12,
        "texte": "Mais quatre gradins ne suffisent plus."
       },
       {
-       "a": 2.91,
+       "a": 2.62,
        "texte": "Nous élargissons encore, vers le nord et vers l'ouest, et nous montons jusqu'à six."
       },
       {
-       "a": 9.09,
+       "a": 8.24,
        "texte": "Soixante-deux mètres de haut."
       },
       {
-       "a": 11.25,
+       "a": 10.24,
        "texte": "Cent vingt et un mètres sur cent neuf à la base."
       },
       {
-       "a": 14.4,
+       "a": 13.27,
        "texte": "Plus de trois cent trente mille mètres cubes de pierre, portés, tirés et posés par des hommes."
       }
      ],
@@ -880,7 +883,7 @@
       "rampe": 1
      },
      "pendant": [
-      0.02,
+      -0.01,
       0.97
      ],
      "plans": [
@@ -909,22 +912,22 @@
     {
      "titre": "L'habit blanc",
      "voix": "res://assets/recit/djeser/r_2_11.mp3",
-     "duree": 35.4,
+     "duree": 33.2,
      "phrases": [
       {
-       "a": 0.45,
+       "a": 0.12,
        "texte": "Il reste à l'habiller. Les tailleurs passent une règle enduite de rouge."
       },
       {
-       "a": 5.33,
+       "a": 5.05,
        "texte": "Là où elle laisse une marque, il y a une bosse : on l'enlève au ciseau."
       },
       {
-       "a": 10.71,
+       "a": 9.86,
        "texte": "Puis on démonte la rampe."
       },
       {
-       "a": 12.92,
+       "a": 11.61,
        "texte": "Et la pyramide apparaît enfin, blanche, si claire au soleil qu'on doit plisser les yeux."
       }
      ],
@@ -964,26 +967,26 @@
     {
      "titre": "L'enceinte",
      "voix": "res://assets/recit/djeser/r_2_12.mp3",
-     "duree": 33.1,
+     "duree": 31.6,
      "phrases": [
       {
-       "a": 0.46,
+       "a": 0.12,
        "texte": "Une demeure royale a besoin de murs."
       },
       {
-       "a": 3.26,
+       "a": 2.76,
        "texte": "Le nôtre fait plus d'un kilomètre et demi de tour, et dix mètres de haut."
       },
       {
-       "a": 8.47,
+       "a": 7.7,
        "texte": "On y voit quinze portes. Quatorze sont fausses, taillées dans la pierre, à jamais fermées."
       },
       {
-       "a": 14.91,
+       "a": 14.29,
        "texte": "Les vivants n'ont qu'une seule entrée."
       },
       {
-       "a": 17.29,
+       "a": 16.39,
        "texte": "Saurez-vous la trouver ?"
       }
      ],
@@ -1025,22 +1028,22 @@
     {
      "titre": "L'entrée et la colonnade",
      "voix": "res://assets/recit/djeser/r_3_0.mp3",
-     "duree": 28.4,
+     "duree": 27.1,
      "phrases": [
       {
-       "a": 0.28,
+       "a": 0.12,
        "texte": "Entrez. Ces colonnes ressemblent à des bottes de roseaux liés."
       },
       {
-       "a": 5.4,
+       "a": 5.3,
        "texte": "C'est voulu : nous copions en pierre ce que nous savions faire en plantes."
       },
       {
-       "a": 11.31,
+       "a": 10.49,
        "texte": "Et voyez, elles sont accrochées au mur."
       },
       {
-       "a": 14.2,
+       "a": 13.34,
        "texte": "Nous n'avons pas encore osé les laisser debout toutes seules."
       }
      ],
@@ -1066,22 +1069,22 @@
     {
      "titre": "Le couloir du nord",
      "voix": "res://assets/recit/djeser/r_3_1.mp3",
-     "duree": 20.2,
+     "duree": 19.0,
      "phrases": [
       {
-       "a": 0.35,
+       "a": 0.12,
        "texte": "L'entrée de la tombe est au nord."
       },
       {
-       "a": 2.72,
+       "a": 2.29,
        "texte": "Attention à la tête, le couloir descend."
       },
       {
-       "a": 5.83,
+       "a": 5.06,
        "texte": "Ici, il n'y a plus de vent, plus de bruit."
       },
       {
-       "a": 8.39,
+       "a": 7.88,
        "texte": "Seulement la lampe."
       }
      ],
@@ -1103,14 +1106,14 @@
     {
      "titre": "Le grand puits et le caveau",
      "voix": "res://assets/recit/djeser/r_3_2.mp3",
-     "duree": 21.2,
+     "duree": 20.3,
      "phrases": [
       {
-       "a": 0.4,
+       "a": 0.12,
        "texte": "Voici le puits. En bas, ce massif de granit, c'est la chambre du roi."
       },
       {
-       "a": 5.95,
+       "a": 5.33,
        "texte": "Levez les yeux, maintenant : au-dessus de vous, il y a toute la pyramide."
       }
      ],
@@ -1132,22 +1135,22 @@
     {
      "titre": "La chambre bleue",
      "voix": "res://assets/recit/djeser/r_3_3.mp3",
-     "duree": 26.1,
+     "duree": 24.5,
      "phrases": [
       {
-       "a": 0.46,
+       "a": 0.12,
        "texte": "Et voici ma pièce préférée."
       },
       {
-       "a": 3.0,
+       "a": 2.17,
        "texte": "Dehors, tout est couleur de sable."
       },
       {
-       "a": 5.74,
+       "a": 4.6,
        "texte": "Ici, tout est bleu-vert, la couleur de l'eau, des plantes et de la vie qui revient."
       },
       {
-       "a": 11.54,
+       "a": 9.91,
        "texte": "Approchez-vous des carreaux : chacun a été fabriqué à la main."
       }
      ],
@@ -1169,18 +1172,18 @@
     {
      "titre": "Les stèles du roi",
      "voix": "res://assets/recit/djeser/r_3_4.mp3",
-     "duree": 20.7,
+     "duree": 19.2,
      "phrases": [
       {
-       "a": 0.59,
+       "a": 0.12,
        "texte": "Sur ces fausses portes, le roi court."
       },
       {
-       "a": 3.36,
+       "a": 2.79,
        "texte": "C'est la fête du jubilé. Il montre à tous que ses forces sont intactes."
       },
       {
-       "a": 8.2,
+       "a": 7.56,
        "texte": "Ici, il courra pour toujours."
       }
      ],
@@ -1202,18 +1205,18 @@
     {
      "titre": "La galerie des vases",
      "voix": "res://assets/recit/djeser/r_3_5.mp3",
-     "duree": 25.4,
+     "duree": 24.3,
      "phrases": [
       {
-       "a": 0.39,
+       "a": 0.12,
        "texte": "Plus de quarante mille vases de pierre ont été rangés sous la pyramide."
       },
       {
-       "a": 6.1,
+       "a": 5.09,
        "texte": "Certains portent le nom de rois bien plus anciens que Djéser."
       },
       {
-       "a": 10.38,
+       "a": 9.33,
        "texte": "Il les a pris avec lui, comme on garde les affaires de ses grands-parents."
       }
      ],
@@ -1235,22 +1238,22 @@
     {
      "titre": "Le roi derrière le mur",
      "voix": "res://assets/recit/djeser/r_3_6.mp3",
-     "duree": 25.7,
+     "duree": 23.7,
      "phrases": [
       {
-       "a": 0.39,
+       "a": 0.12,
        "texte": "Dernier arrêt, au pied de la face nord."
       },
       {
-       "a": 3.46,
+       "a": 2.83,
        "texte": "Cette petite pièce n'a pas de porte, seulement deux trous ronds."
       },
       {
-       "a": 7.94,
+       "a": 6.95,
        "texte": "Regardez à l'intérieur. Le roi est assis là."
       },
       {
-       "a": 11.9,
+       "a": 10.56,
        "texte": "Il vous regarde aussi."
       }
      ],
@@ -1276,22 +1279,22 @@
     {
      "titre": "Les premiers touristes",
      "voix": "res://assets/recit/djeser/r_4_0.mp3",
-     "duree": 22.6,
+     "duree": 21.3,
      "phrases": [
       {
-       "a": 0.41,
+       "a": 0.12,
        "texte": "Plus de mille ans ont passé."
       },
       {
-       "a": 2.49,
+       "a": 2.06,
        "texte": "Des scribes viennent visiter la pyramide, déjà très vieille, et laissent leur nom à l'encre sur les murs."
       },
       {
-       "a": 9.22,
+       "a": 9.23,
        "texte": "C'est là qu'on lit enfin le nom de Djéser."
       },
       {
-       "a": 12.7,
+       "a": 11.77,
        "texte": "Imhotep, lui, est devenu un sage, puis un dieu qui guérit."
       }
      ],
@@ -1312,26 +1315,26 @@
     {
      "titre": "1821, dans le noir",
      "voix": "res://assets/recit/djeser/r_4_1.mp3",
-     "duree": 28.0,
+     "duree": 26.2,
      "phrases": [
       {
-       "a": 0.52,
+       "a": 0.12,
        "texte": "Puis vient le temps de l'oubli."
       },
       {
-       "a": 2.49,
+       "a": 2.07,
        "texte": "En dix-huit cent vingt et un, le Prussien Minutoli et l'Italien Segato retrouvent l'entrée."
       },
       {
-       "a": 8.86,
+       "a": 8.23,
        "texte": "À la lumière des torches, ils découvrent les chambres bleues."
       },
       {
-       "a": 12.64,
+       "a": 12.53,
        "texte": "Ils ramassent aussi un crâne doré, qu'ils croient être celui du roi."
       },
       {
-       "a": 18.5,
+       "a": 17.2,
        "texte": "Il ne l'était sans doute pas, et il a disparu dans un naufrage."
       }
      ],
@@ -1358,18 +1361,18 @@
     {
      "titre": "Le regard dans la pierre",
      "voix": "res://assets/recit/djeser/r_4_2.mp3",
-     "duree": 22.4,
+     "duree": 20.7,
      "phrases": [
       {
-       "a": 0.49,
+       "a": 0.12,
        "texte": "Un siècle plus tard, l'Anglais Cecil Firth fouille au pied de la face nord."
       },
       {
-       "a": 5.92,
+       "a": 5.25,
        "texte": "Il trouve une petite pièce close."
       },
       {
-       "a": 8.55,
+       "a": 7.5,
        "texte": "À l'intérieur, un homme de pierre, assis dans l'ombre depuis plus de quatre mille ans : le roi Djéser."
       }
      ],
@@ -1391,18 +1394,18 @@
     {
      "titre": "Un nom sur un socle",
      "voix": "res://assets/recit/djeser/r_4_3.mp3",
-     "duree": 16.8,
+     "duree": 15.5,
      "phrases": [
       {
-       "a": 0.59,
+       "a": 0.12,
        "texte": "Près de l'entrée, on trouve aussi le socle d'une statue du roi."
       },
       {
-       "a": 4.34,
+       "a": 4.15,
        "texte": "Un autre nom y est gravé, à côté du sien."
       },
       {
-       "a": 8.53,
+       "a": 7.1,
        "texte": "Un honneur rare. Ce nom, c'est Imhotep."
       }
      ],
@@ -1424,22 +1427,22 @@
     {
      "titre": "Huit mois, puis une vie",
      "voix": "res://assets/recit/djeser/r_4_4.mp3",
-     "duree": 29.4,
+     "duree": 26.9,
      "phrases": [
       {
-       "a": 0.47,
+       "a": 0.12,
        "texte": "En dix-neuf cent vingt-six arrive un jeune architecte français, Jean-Philippe Lauer."
       },
       {
-       "a": 6.63,
+       "a": 6.23,
        "texte": "Il est engagé pour huit mois."
       },
       {
-       "a": 8.85,
+       "a": 8.24,
        "texte": "Il va rester fidèle à Saqqarah jusqu'à sa mort, en deux mille un, à quatre-vingt-dix-neuf ans."
       },
       {
-       "a": 16.71,
+       "a": 14.61,
        "texte": "Pierre après pierre, il retrouve la place des blocs tombés, et relève l'enceinte et la colonnade."
       }
      ],
@@ -1466,18 +1469,18 @@
     {
      "titre": "Le rideau du temps",
      "voix": "res://assets/recit/djeser/r_5_0.mp3",
-     "duree": 21.0,
+     "duree": 19.8,
      "phrases": [
       {
-       "a": 0.47,
+       "a": 0.12,
        "texte": "Voici la pyramide le jour où nous l'avons finie."
       },
       {
-       "a": 3.81,
+       "a": 3.23,
        "texte": "Et la voici aujourd'hui. L'habit blanc est parti, emporté au fil des siècles."
       },
       {
-       "a": 9.59,
+       "a": 8.58,
        "texte": "Le Nil a changé de lit. Mais les six gradins sont toujours là."
       }
      ],
@@ -1520,14 +1523,14 @@
     {
      "titre": "Sauvée",
      "voix": "res://assets/recit/djeser/r_5_1.mp3",
-     "duree": 16.8,
+     "duree": 15.4,
      "phrases": [
       {
-       "a": 0.46,
+       "a": 0.12,
        "texte": "Elle a failli tomber. De deux mille six à deux mille vingt, il a fallu quatorze ans pour la consolider."
       },
       {
-       "a": 7.79,
+       "a": 7.49,
        "texte": "Depuis, on peut de nouveau y entrer."
       }
      ],
@@ -1549,18 +1552,18 @@
     {
      "titre": "La suite",
      "voix": "res://assets/recit/djeser/r_5_2.mp3",
-     "duree": 19.4,
+     "duree": 17.9,
      "phrases": [
       {
-       "a": 0.44,
+       "a": 0.12,
        "texte": "Après elle, les rois d'Égypte voudront aller plus haut, puis faire des faces toutes lisses."
       },
       {
-       "a": 6.66,
+       "a": 6.32,
        "texte": "Mais c'est ici que tout a commencé."
       },
       {
-       "a": 9.29,
+       "a": 8.48,
        "texte": "Avec une corde, des paniers, et une idée un peu folle."
       }
      ],

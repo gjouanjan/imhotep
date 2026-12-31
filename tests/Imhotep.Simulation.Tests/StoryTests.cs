@@ -114,4 +114,24 @@ public class StoryTests
         Assert.True(high > 12, $"plus haut attelage : {high}");
         Assert.Contains(Enumerable.Range(0, sim.Workers.Count), i => sim.Workers.State[i] == WorkerState.Adjusting && sim.Workers.Z[i] > 10);
     }
+
+    [Fact]
+    public void La_rampe_est_toujours_une_seule_pente_sans_trou_ni_marche()
+    {
+        var (book, sim) = (Book, Site());
+        int highest = 0;
+        foreach (var s in book.Chapters[2].Steps)
+            for (float at = 0; at <= s.Seconds; at += 0.25f)
+            {
+                Tell(sim, s, at);
+                var site = sim.Site;
+                int[] raised = Enumerable.Range(0, site.RampColumns).Where(k => site.RampTop[k] > site.RampBase[k]).ToArray();
+                if (raised.Length == 0) continue;
+                highest = Math.Max(highest, site.RampTop[raised[^1]]);
+                Assert.True(raised[^1] - raised[0] + 1 == raised.Length, $"{s.Title}, {at} s : rampe en morceaux");
+                foreach (int k in raised.Skip(1))
+                    Assert.True(site.RampTop[k] - site.RampTop[k - 1] is 0 or 1, $"{s.Title}, {at} s : marche à la colonne {k}");
+            }
+        Assert.True(highest > 10, $"sommet de la rampe : {highest}");
+    }
 }

@@ -20,7 +20,7 @@ def ecoute(f):
     debuts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r)]
     return int(h) * 3600 + int(m) * 60 + float(s), list(zip(debuts, fins))
 
-def phrases(texte, duree, trous):
+def phrases(texte, duree, trous, dites=None):
     """Une phrase commence au silence le plus proche de l'endroit attendu d'après la longueur du texte."""
     p = [x.strip() for x in re.split(r"(?<=[.!?])\s+", texte)]
     # Les phrases très courtes restent avec la suivante.
@@ -28,6 +28,8 @@ def phrases(texte, duree, trous):
     for x in p:
         if q and (len(q[-1]) < 26 or len(x) < 12) and len(q[-1]) + len(x) < 110: q[-1] += " " + x
         else: q.append(x)
+    # Début exact de chaque phrase, noté quand la voix a été montée.
+    if dites and len(dites) == len(q): return [{"a": d["a"], "texte": x} for d, x in zip(dites, q)]
     debut = trous[0][1] if trous and trous[0][0] < 0.05 else 0
     total, vu, sortie, avant = sum(map(len, q)), 0, [], -1
     for k, x in enumerate(q):
@@ -44,6 +46,7 @@ def phrases(texte, duree, trous):
 def main(voix):
     os.makedirs(SON, exist_ok=True)
     chapitres, total, dit = [], 0, 0
+    dites = json.load(open(os.path.join(ICI, "voix_djeser.json"), encoding="utf-8"))
     for c, (titre, etapes) in enumerate(C):
         liste = []
         for k, (nom, _, texte) in enumerate(etapes):
@@ -53,7 +56,7 @@ def main(voix):
             d, trous = ecoute(source)
             s = dict(SCENE[(c, k)])
             pause = s.pop("pause", 2.5)
-            liste.append({"titre": nom, "voix": f"res://assets/recit/djeser/{f}", "duree": round(d + pause, 1), "phrases": phrases(texte, d, trous), **s})
+            liste.append({"titre": nom, "voix": f"res://assets/recit/djeser/{f}", "duree": round(d + pause, 1), "phrases": phrases(texte, d, trous, dites.get(f"{c}_{k}")), **s})
             total += d + pause; dit += d
         chapitres.append({"titre": titre, "etapes": liste})
     livre = {"monument": "djeser", "titre": "La pyramide à degrés de Djéser", "chapitres": chapitres, "trouvailles": TROUVAILLES}
