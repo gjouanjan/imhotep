@@ -57,7 +57,7 @@ Raconté par Imhotep en 39 étapes (`outils/recit/texte_pyramide_rouge.py`). Le 
 | Rapporté | Petrie arrêté par la tanière d'une bête, « une hyène, dit-on » | article cité plus haut |
 | Imaginé | Le cercueil de cèdre et les gestes de la mise au tombeau ; le port (aucun n'a été retrouvé, et Imhotep le dit) ; la rampe jusqu'à 70 m puis le levier | |
 
-Images : tableaux calculés avec Blender (`tableaux_pyramide_rouge.py`) ; la mise au tombeau et le couloir de 1839 reprennent ceux de la rhomboïdale. Liste des photos libres et de leurs auteurs : `outils/recit/photos.py`.
+Images : tableaux calculés avec Blender (`tableaux_pyramide_rouge.py`) ; la mise au tombeau et le couloir de 1839 reprennent ceux de la rhomboïdale. Liste des photos libres et de leurs auteurs : `outils/recit/photos.py`. Quinze images en tout, dans le récit, le carnet et la galerie.
 
 ## Chantiers complets mesurés
 

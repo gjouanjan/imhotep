@@ -42,9 +42,9 @@ SCENE = {
    reperes=[r(0.22, 0.52, "salle:chambre", "La chambre du roi", (-300, -70)), r(0.26, 0.52, "salle:antichambre_1", "Les deux salles jumelles", (260, 110)), r(0.86, 1, "salle:chambre", "La chambre du roi", (-300, -70))], pause=7),
  # ------------------------------------------------------------ visite
  (3, 0): dict(debut={"fermeture": 2}, plans=[p(0, "entree_nord", 0.8), p(1, "entree_nord", 1.6)], tableau="entree_rouge", pause=7),
- (3, 1): dict(plans=[p(0, "salle:entree", 3.6), p(0.75, "salle:descenderie:10,-5", 3.2), p(1, "salle:passage", 3.6)], vue="interieur", lampe=0.55, pause=8),
+ (3, 1): dict(plans=[p(0, "salle:entree", 3.6), p(0.75, "salle:descenderie:10,-5", 3.2), p(1, "salle:passage", 3.6)], vue="interieur", lampe=0.55, croquis=[q("photo:couloir", 0.03, 0.62)], pause=8),
  (3, 2): dict(plans=[p(0, "salle:antichambre_1", 3.0), p(1, "salle:antichambre_1", 3.4)], tableau="antichambre", pause=9),
- (3, 3): dict(plans=[p(0, "salle:couloir_antichambres", 5.4), p(0.4, "salle:antichambre_2", 3.6), p(0.62, "salle:antichambre_2", 3.2), p(1, "coupe", 0.55)], vue="interieur", lampe=0.6, pause=8),
+ (3, 3): dict(plans=[p(0, "salle:couloir_antichambres", 5.4), p(0.4, "salle:antichambre_2", 3.6), p(0.62, "salle:antichambre_2", 3.2), p(1, "coupe", 0.55)], vue="interieur", lampe=0.6, croquis=[q("photo:salle", 0.03, 0.36)], pause=8),
  (3, 4): dict(plans=[p(0, "salle:antichambre_2", 3.6), p(1, "salle:couloir_haut", 4.2)], tableau="porte_haute", pause=8),
  (3, 5): dict(plans=[p(0, "salle:chambre", 3.6), p(1, "salle:chambre", 4.2)], tableau="sol_arrache", pause=10),
  # ------------------------------------------------------------ redécouverte

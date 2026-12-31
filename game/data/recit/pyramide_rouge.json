@@ -1484,7 +1484,14 @@
       }
      ],
      "vue": "interieur",
-     "lampe": 0.55
+     "lampe": 0.55,
+     "croquis": [
+      {
+       "id": "photo:couloir",
+       "de": 0.03,
+       "a": 0.62
+      }
+     ]
     },
     {
      "titre": "La première salle",
@@ -1571,7 +1578,14 @@
       }
      ],
      "vue": "interieur",
-     "lampe": 0.6
+     "lampe": 0.6,
+     "croquis": [
+      {
+       "id": "photo:salle",
+       "de": 0.03,
+       "a": 0.36
+      }
+     ]
     },
     {
      "titre": "L'escalier de bois",

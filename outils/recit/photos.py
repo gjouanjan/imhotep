@@ -51,12 +51,12 @@ ROUGE = [
  ("petrie1880", None, "Flinders Petrie devant le tombeau où il s'était installé, à Gizeh", "1880", "Flinders Petrie", DP, "Petrie in Giza in 1880.jpg"),
  ("loin", None, "La rhomboïdale et la pyramide rouge, vues de Saqqarah", "2015", "MusikAnimal", "CC BY-SA 3.0", "Bent Pyramid and Red Pyramid from Saqqarah.JPG"),
  ("blocs", None, "Les blocs de calcaire rouge, de près", "2007", "Ivrienen", "CC BY 3.0", "Bricks of the Red Pyramid in Dahshur.jpg"),
- ("escalier", None, "La montée vers l'entrée, dans la face nord", "2012", LASCAR, "CC BY 2.0", "Entry to the Red Pyramid (…)(14613492710).jpg"),
+ ("escalier", None, "La montée vers l'entrée, dans la face nord", "2012", LASCAR, "CC BY 2.0", "Entry to the Red Pyramid (The third largest granite building of the world) (14613492710).jpg"),
  ("vue", None, "Le désert, vu de l'entrée de la pyramide", "2012", LASCAR, "CC BY 2.0", "View from the entry of the Red Pyramid (14613517348).jpg"),
  ("couloir", None, "Le couloir qui descend vers les salles", "2012", LASCAR, "CC BY 2.0", "Inside the Red Pyramid - The 61m. long passage leading to the master chamber (14795442922).jpg"),
  ("voute", None, "Les rangs de pierre qui se resserrent", "2007", BODSWORTH, "usage libre", "11 red corbel 1.jpg"),
- ("encorbellement", None, "Le plafond d'une salle, vu du sol", "2012", LASCAR, "CC BY 2.0", "Massive corbel-vaulted ceiling … (14609359948).jpg"),
- ("salle", None, "Une des salles de la pyramide", "2007", BODSWORTH, "usage libre", "10 red chamber.jpg"),
+ ("encorbellement", None, "La voûte de la chambre du roi, vue du sol", "2012", LASCAR, "CC BY 2.0", "Massive corbel-vaulted ceiling of the Red Pyramid's Main burial chamber (14609359948).jpg"),
+ ("salle", None, "Le passage entre les deux premières salles", "2007", BODSWORTH, "usage libre", "10 red chamber.jpg"),
  ("chambre", None, "La chambre du roi, et son sol arraché", "2000", "Roland Unger", "CC BY-SA 3.0", "DahshurRedPyrChamber.jpg"),
  ("pyramidion", None, "Le pyramidion recollé, au pied de la pyramide", "2007", BODSWORTH, "usage libre", "09 red pyramidion.jpg"),
  ("soir", None, "La pyramide rouge, au soleil du soir", "2020", "Middle East Minorities", "CC BY 4.0", "Red Pyramid at Dahshur in evening light, Egypt, 2020.jpg"),
@@ -86,6 +86,10 @@ for page, photo, (x0, y0, x1, y1) in (("lauer", "lauer1", (0.46, 0.50, 0.76, 0.8
 for page, photo, (x0, y0, x1, y1) in (("fakhry", "fakhry", (0.385, 0.27, 0.53, 0.465)), ("stele", "stele", (0.26, 0.03, 0.80, 0.98))) if MONUMENT == "rhomboidale" else ():
     im = Image.open(os.path.join(DEST, photo + ".webp")); w, h = im.size; im = im.crop((round(w * x0), round(h * y0), round(w * x1), round(h * y1))); im = im.resize((round(343 * im.width / im.height), 343), Image.LANCZOS)
     tirage = Image.new("RGB", (im.width + 24, 367), (241, 234, 217)); tirage.paste(im, (12, 12)); tirage.save(os.path.join(JEU, "assets/recit/rhomboidale/carnet/" + page + ".webp"), quality=90)
+# Pyramide rouge : le vrai pyramidion recollé, en petit tirage dans le carnet.
+if MONUMENT == "pyramide_rouge" and os.path.exists(os.path.join(DEST, "pyramidion.webp")):
+    im = Image.open(os.path.join(DEST, "pyramidion.webp")); w, h = im.size; im = im.crop((round(w * 0.12), round(h * 0.26), round(w * 0.84), round(h * 0.68))); im = im.resize((round(343 * im.width / im.height), 343), Image.LANCZOS)
+    tirage = Image.new("RGB", (im.width + 24, 367), (241, 234, 217)); tirage.paste(im, (12, 12)); tirage.save(os.path.join(JEU, "assets/recit/pyramide_rouge/carnet/pyramidion.webp"), quality=90)
 petrie = os.path.join(DEST, "petrie1880.webp")
 if MONUMENT == "kheops" and os.path.exists(petrie):
     im = Image.open(petrie); im = im.resize((round(343 * im.width / im.height), 343), Image.LANCZOS); tirage = Image.new("RGB", (im.width + 24, 367), (241, 234, 217)); tirage.paste(im, (12, 12))

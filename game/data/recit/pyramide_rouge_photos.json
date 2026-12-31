@@ -18,6 +18,15 @@
   "page": "https://commons.wikimedia.org/wiki/File:Pyramiden_und_Todtenfeld_von_Dahschur_(Dahshûr)_(NYPL_b14291191-37538).jpg"
  },
  {
+  "id": "gravure1879",
+  "image": "res://assets/recit/pyramide_rouge/photos/gravure1879.webp",
+  "legende": "Dahchour, dans un livre de voyage",
+  "annee": "1879",
+  "source": "W. J. Loftie, collection TIMEA",
+  "licence": "CC BY-SA 2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Dashoor._(1879)_-_TIMEA.jpg"
+ },
+ {
   "id": "petrie1880",
   "image": "res://assets/recit/pyramide_rouge/photos/petrie1880.webp",
   "legende": "Flinders Petrie devant le tombeau où il s'était installé, à Gizeh",
@@ -25,5 +34,104 @@
   "source": "Flinders Petrie",
   "licence": "domaine public",
   "page": "https://commons.wikimedia.org/wiki/File:Petrie_in_Giza_in_1880.jpg"
+ },
+ {
+  "id": "loin",
+  "image": "res://assets/recit/pyramide_rouge/photos/loin.webp",
+  "legende": "La rhomboïdale et la pyramide rouge, vues de Saqqarah",
+  "annee": "2015",
+  "source": "MusikAnimal",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bent_Pyramid_and_Red_Pyramid_from_Saqqarah.JPG"
+ },
+ {
+  "id": "blocs",
+  "image": "res://assets/recit/pyramide_rouge/photos/blocs.webp",
+  "legende": "Les blocs de calcaire rouge, de près",
+  "annee": "2007",
+  "source": "Ivrienen",
+  "licence": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bricks_of_the_Red_Pyramid_in_Dahshur.jpg"
+ },
+ {
+  "id": "escalier",
+  "image": "res://assets/recit/pyramide_rouge/photos/escalier.webp",
+  "legende": "La montée vers l'entrée, dans la face nord",
+  "annee": "2012",
+  "source": "Jorge Láscar",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Entry_to_the_Red_Pyramid_(The_third_largest_granite_building_of_the_world)_(14613492710).jpg"
+ },
+ {
+  "id": "vue",
+  "image": "res://assets/recit/pyramide_rouge/photos/vue.webp",
+  "legende": "Le désert, vu de l'entrée de la pyramide",
+  "annee": "2012",
+  "source": "Jorge Láscar",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:View_from_the_entry_of_the_Red_Pyramid_(14613517348).jpg"
+ },
+ {
+  "id": "couloir",
+  "image": "res://assets/recit/pyramide_rouge/photos/couloir.webp",
+  "legende": "Le couloir qui descend vers les salles",
+  "annee": "2012",
+  "source": "Jorge Láscar",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_the_Red_Pyramid_-_The_61m._long_passage_leading_to_the_master_chamber_(14795442922).jpg"
+ },
+ {
+  "id": "voute",
+  "image": "res://assets/recit/pyramide_rouge/photos/voute.webp",
+  "legende": "Les rangs de pierre qui se resserrent",
+  "annee": "2007",
+  "source": "Jon Bodsworth, Egypt Archive",
+  "licence": "usage libre",
+  "page": "https://commons.wikimedia.org/wiki/File:11_red_corbel_1.jpg"
+ },
+ {
+  "id": "encorbellement",
+  "image": "res://assets/recit/pyramide_rouge/photos/encorbellement.webp",
+  "legende": "La voûte de la chambre du roi, vue du sol",
+  "annee": "2012",
+  "source": "Jorge Láscar",
+  "licence": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Massive_corbel-vaulted_ceiling_of_the_Red_Pyramid's_Main_burial_chamber_(14609359948).jpg"
+ },
+ {
+  "id": "salle",
+  "image": "res://assets/recit/pyramide_rouge/photos/salle.webp",
+  "legende": "Le passage entre les deux premières salles",
+  "annee": "2007",
+  "source": "Jon Bodsworth, Egypt Archive",
+  "licence": "usage libre",
+  "page": "https://commons.wikimedia.org/wiki/File:10_red_chamber.jpg"
+ },
+ {
+  "id": "chambre",
+  "image": "res://assets/recit/pyramide_rouge/photos/chambre.webp",
+  "legende": "La chambre du roi, et son sol arraché",
+  "annee": "2000",
+  "source": "Roland Unger",
+  "licence": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:DahshurRedPyrChamber.jpg"
+ },
+ {
+  "id": "pyramidion",
+  "image": "res://assets/recit/pyramide_rouge/photos/pyramidion.webp",
+  "legende": "Le pyramidion recollé, au pied de la pyramide",
+  "annee": "2007",
+  "source": "Jon Bodsworth, Egypt Archive",
+  "licence": "usage libre",
+  "page": "https://commons.wikimedia.org/wiki/File:09_red_pyramidion.jpg"
+ },
+ {
+  "id": "soir",
+  "image": "res://assets/recit/pyramide_rouge/photos/soir.webp",
+  "legende": "La pyramide rouge, au soleil du soir",
+  "annee": "2020",
+  "source": "Middle East Minorities",
+  "licence": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_Pyramid_at_Dahshur_in_evening_light,_Egypt,_2020.jpg"
  }
 ]

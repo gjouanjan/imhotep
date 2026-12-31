@@ -61,11 +61,13 @@ On voit un lit de calcaire posé sur le sable, une date écrite à l'encre rouge
 et la porte cachée à plus de sept mètres de haut. Puis le blanc recouvre le rouge, un temple se finit en brique, et le roi est déposé dans la dernière salle.
 La visite passe par l'escalier de bois d'aujourd'hui et le sol arraché par les pilleurs. La redécouverte va des chauves-souris de John Perring, en 1839,
 au pyramidion recollé en 1982, en passant par la bête qui a fait reculer Flinders Petrie. Ce qui est imaginé ou discuté est dit comme tel.
+Quinze images libres de droits l'accompagnent, avec leurs auteurs : l'escalier et le long couloir d'aujourd'hui, les voûtes, la chambre du roi, le pyramidion recollé, la pyramide au soleil du soir.
 
 | | |
 | --- | --- |
 | ![Les salles montent avec les pierres](docs/captures/decouverte_pyramide_rouge_coupe.jpg) Les trois salles et la porte perchée, dans la coupe. | ![Le blanc recouvre le rouge](docs/captures/decouverte_pyramide_rouge_parement.jpg) Les tailleurs descendent, et le rouge disparaît. |
 | ![Le sol arraché de la chambre du roi](docs/captures/decouverte_pyramide_rouge_chambre.jpg) La chambre du roi, telle que les pilleurs l'ont laissée. | ![Le rideau entre autrefois et aujourd'hui](docs/captures/decouverte_pyramide_rouge_rideau.jpg) Blanche autrefois, rouge aujourd'hui. |
+| ![La montée vers l'entrée](docs/captures/decouverte_pyramide_rouge_escalier.jpg) La montée vers l'entrée, aujourd'hui. | ![Le pyramidion recollé](docs/captures/decouverte_pyramide_rouge_pyramidion.jpg) Le pyramidion, brisé puis recollé, au pied de la pyramide. |
 
 ### Et une fois la visite finie
 
