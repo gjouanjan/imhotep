@@ -1,5 +1,5 @@
 {
-  // Abords du chantier : décor par défaut d'un monument qui n'a pas encore son fichier. Mode d'emploi : README, « Les abords des chantiers ».
+  // Abords du chantier : décor par défaut d'un monument qui n'a pas encore son fichier. Mode d'emploi : docs/moteur-de-chantier.md, « Les abords des chantiers ».
   // Positions en cases de 10 m depuis l'ancre ; aucun quartier ne touche les pistes, la rampe ni le monument (SurroundingsTests).
   "cultures": { "ouest": 6, "est": 11 },
   "quartiers": [
