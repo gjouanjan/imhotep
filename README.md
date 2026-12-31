@@ -40,8 +40,6 @@ La redécouverte va du calife al-Mamoun au grand vide de 2017, en passant par Fl
 | ![La rampe s'enroule autour de la pyramide](docs/captures/decouverte_kheops_construction.jpg) La rampe tournante : une possibilité parmi d'autres, et Imhotep le dit. | ![Le corps du roi descend dans le sarcophage](docs/captures/decouverte_kheops_tombeau.jpg) La mise au tombeau, dans la chambre de granit. |
 | ![La pyramide ouverte](docs/captures/decouverte_kheops_coupe.jpg) Où est le tombeau ? Au cœur de la pierre. | ![Petrie à Gizeh en 1880](docs/captures/decouverte_kheops_petrie.jpg) Flinders Petrie, devant le tombeau où il logeait en 1880. |
 
-Cette visite est dans le code du jeu ; elle arrivera dans le fichier à télécharger avec sa prochaine mise à jour.
-
 ### Et une fois la visite finie
 
 On revient quand on veut devant le monument achevé : voir où se trouve le tombeau, y entrer, tirer le rideau entre autrefois et aujourd'hui,
@@ -66,7 +64,7 @@ La frise range les monuments dans l'ordre de l'histoire et les situe sur la cart
 | Monuments | État |
 | --- | --- |
 | Pyramide à degrés de Djéser | **À visiter** |
-| Grande Pyramide de Khéops | **À visiter** (pas encore dans le fichier à télécharger) |
+| Grande Pyramide de Khéops | **À visiter** |
 | Pyramides rhomboïdale et rouge, Khéphren, Mykérinos, Grand Sphinx | En préparation |
 | Dix tombes de la Vallée des Rois | En préparation |
 | Karnak, Louxor, Abou Simbel, Ramesséum | En préparation |
