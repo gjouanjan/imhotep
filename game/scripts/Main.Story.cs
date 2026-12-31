@@ -139,6 +139,7 @@ public partial class Main
             "entree_nord" => new Vector2(cx, plan.TileY0 - 0.5f),
             "ville" => Town(),
             "satellite" => Satellite(),
+            "temple_est" when plan.Definition.Annexes?.FirstOrDefault(a => a.Kind == "temple_est") is { } a => new Vector2(plan.TileX0 + a.X + a.Width / 2f, plan.TileY0 + a.Y + a.Depth / 2f),
             "temple_bas" when site.Forecourt is { } f => new Vector2(f.X0 - 1, f.Y0 - 2),
             "chaussee" => new Vector2(plan.TileX0 + plan.TileW + 3, plan.TileY0 + 3),
             "enceinte" => new Vector2(Wall!.MidX, Wall.MidY),

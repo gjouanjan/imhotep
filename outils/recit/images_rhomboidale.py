@@ -15,7 +15,7 @@ def teinter(im, sombre, clair, milieu):
 def tirage(im): t = Image.new("RGB", (im.width + 24, im.height + 24), (241, 234, 217)); t.paste(im.convert("RGB"), (12, 12)); return t.convert("RGBA")
 def coin(im, x0, y0, x1, y1, taille): return tirage(im.crop((round(im.width * x0), round(im.height * y0), round(im.width * x1), round(im.height * y1))).resize(taille, Image.LANCZOS))
 
-for nom, b in dict(platre="platre_panier", maillet="ciseaux_maillet", bateau="voilier_charge", carrier="carriere_calcaire", port="ponton_felouque").items(): garder(nom, bible(b))
+for nom, b in dict(platre="platre_panier", maillet="ciseaux_maillet", bateau="voilier_charge", carrier="carriere_bloc_marques", port="ponton_felouque").items(): garder(nom, bible(b))
 for nom, m in dict(macon="macon", charpentier="contremaitre", marin="batelier").items(): garder(nom, Image.open(os.path.join(JEU, "tutoriel", f"metier_{m}.png")).convert("RGBA"))
 pierre = ("#5a452c", "#fff6e2", "#dcc49a")
 garder("snefrou", teinter(bible("roi_assis_se"), *pierre)); garder("stele", teinter(bible("stele_cintree_peinte"), *pierre)); garder("domaines", teinter(bible("porteuse_offrandes"), *pierre))

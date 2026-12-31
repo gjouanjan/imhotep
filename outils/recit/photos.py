@@ -1,4 +1,4 @@
-"""Photos d'archives d'un récit. Usage : python3 photos.py DOSSIER_DES_ORIGINAUX [djeser|kheops|rhomboidale]
+"""Photos d'archives d'un récit. Usage : python3 photos.py DOSSIER_DES_ORIGINAUX [djeser|kheops|rhomboidale|pyramide_rouge]
 Lit <id>.jpg pour chaque photo, la recadre (jamais de retouche des personnes) et écrit game/data/recit/<monument>_photos.json.
 Une photo absente du dossier est laissée de côté : le récit s'en passe. Licences lues sur la page de chaque fichier de Wikimedia Commons.
 """
@@ -43,14 +43,35 @@ RHOMBOIDALE = [
  ("temple_bas", None, "Ce qui reste du temple bas", "2000", "Roland Unger", "CC BY-SA 3.0", "DahshurBentPyrValleyTemple.jpg"),
  ("coude", None, "Le changement de pente, de près", "2023", "Darer101", "CC BY-SA 4.0", "11-degree angle change of the Bent Pyramid at Dahshur.jpg"),
 ]
+LASCAR, BODSWORTH = "Jorge Láscar", "Jon Bodsworth, Egypt Archive"
+ROUGE = [
+ ("statue", None, "Le roi Snéfrou, au Grand Musée égyptien", "2025", "Hyspaosines", "CC BY 4.0", "King Snefru at GEM (54976260211).jpg"),
+ ("lepsius", (0.03, 0.03, 0.975, 0.97), "Le plan de Dahchour dressé par l'expédition de Lepsius", "1849", "Carl Richard Lepsius", DP, "Pyramiden und Todtenfeld von Dahschur (Dahshûr) (NYPL b14291191-37538).jpg"),
+ ("gravure1879", None, "Dahchour, dans un livre de voyage", "1879", "W. J. Loftie, collection TIMEA", "CC BY-SA 2.5", "Dashoor. (1879) - TIMEA.jpg"),
+ ("petrie1880", None, "Flinders Petrie devant le tombeau où il s'était installé, à Gizeh", "1880", "Flinders Petrie", DP, "Petrie in Giza in 1880.jpg"),
+ ("loin", None, "La rhomboïdale et la pyramide rouge, vues de Saqqarah", "2015", "MusikAnimal", "CC BY-SA 3.0", "Bent Pyramid and Red Pyramid from Saqqarah.JPG"),
+ ("blocs", None, "Les blocs de calcaire rouge, de près", "2007", "Ivrienen", "CC BY 3.0", "Bricks of the Red Pyramid in Dahshur.jpg"),
+ ("escalier", None, "La montée vers l'entrée, dans la face nord", "2012", LASCAR, "CC BY 2.0", "Entry to the Red Pyramid (…)(14613492710).jpg"),
+ ("vue", None, "Le désert, vu de l'entrée de la pyramide", "2012", LASCAR, "CC BY 2.0", "View from the entry of the Red Pyramid (14613517348).jpg"),
+ ("couloir", None, "Le couloir qui descend vers les salles", "2012", LASCAR, "CC BY 2.0", "Inside the Red Pyramid - The 61m. long passage leading to the master chamber (14795442922).jpg"),
+ ("voute", None, "Les rangs de pierre qui se resserrent", "2007", BODSWORTH, "usage libre", "11 red corbel 1.jpg"),
+ ("encorbellement", None, "Le plafond d'une salle, vu du sol", "2012", LASCAR, "CC BY 2.0", "Massive corbel-vaulted ceiling … (14609359948).jpg"),
+ ("salle", None, "Une des salles de la pyramide", "2007", BODSWORTH, "usage libre", "10 red chamber.jpg"),
+ ("chambre", None, "La chambre du roi, et son sol arraché", "2000", "Roland Unger", "CC BY-SA 3.0", "DahshurRedPyrChamber.jpg"),
+ ("pyramidion", None, "Le pyramidion recollé, au pied de la pyramide", "2007", BODSWORTH, "usage libre", "09 red pyramidion.jpg"),
+ ("soir", None, "La pyramide rouge, au soleil du soir", "2020", "Middle East Minorities", "CC BY 4.0", "Red Pyramid at Dahshur in evening light, Egypt, 2020.jpg"),
+]
 # Photos déjà livrées avec les fiches du Puits de savoir.
 LIVREES = {"avant": "djeser_bonfils", "entree": "kheops_entree", "ascension": "kheops_ascension", "gizeh1867": "khephren_temple", "lepsius": "dahchour_lepsius", "lanzone": "rhomboidale_1870"}
-PHOTOS = {"kheops": KHEOPS, "rhomboidale": RHOMBOIDALE}.get(MONUMENT, PHOTOS)
+# Photos déjà livrées avec un autre récit.
+REPRISES = {"statue": "rhomboidale/photos/statue", "lepsius": "rhomboidale/photos/lepsius", "petrie1880": "kheops/photos/petrie1880"} if MONUMENT == "pyramide_rouge" else {}
+PHOTOS = {"kheops": KHEOPS, "rhomboidale": RHOMBOIDALE, "pyramide_rouge": ROUGE}.get(MONUMENT, PHOTOS)
 os.makedirs(DEST, exist_ok=True); liste = []
 for id, coupe, legende, annee, source, licence, page in PHOTOS:
     f = os.path.join(sys.argv[1], id + ".jpg")
     if id in LIVREES: f = os.path.join(JEU, "data/savoir/images", LIVREES[id] + ".jpg")
-    if not os.path.exists(f) or open(f, "rb").read(2) != b"\xff\xd8": print("absente :", id); continue
+    if id in REPRISES: f, coupe = os.path.join(JEU, "assets/recit", REPRISES[id] + ".webp"), None
+    elif not os.path.exists(f) or open(f, "rb").read(2) != b"\xff\xd8": print("absente :", id); continue
     im = Image.open(f).convert("RGB")
     if coupe: im = im.crop(tuple(round(v * (im.width, im.height)[k % 2]) for k, v in enumerate(coupe)))
     im.thumbnail((1500, 1200), Image.LANCZOS); im.save(os.path.join(DEST, id + ".webp"), quality=88, method=6)

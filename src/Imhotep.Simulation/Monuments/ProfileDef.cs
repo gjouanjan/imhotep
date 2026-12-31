@@ -51,6 +51,12 @@ public sealed class ProfileDef
         [JsonPropertyName("dans_la_roche")] public bool Dug { get; set; }
         /// <summary>Poutres de cèdre en travers de la chambre.</summary>
         [JsonPropertyName("poutres"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Beams { get; set; }
+        /// <summary>Salle à encorbellement coupée dans sa longueur : ses rangs avancent vers nous, ses bouts restent droits.</summary>
+        [JsonPropertyName("en_long"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Along { get; set; }
+        /// <summary>Un récit y montre l'escalier des visiteurs, une fois le monument rouvert.</summary>
+        [JsonPropertyName("escalier"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Stairs { get; set; }
+        /// <summary>Un récit y dépose le roi dans un cercueil de bois ; les pilleurs en arrachent ensuite le sol.</summary>
+        [JsonPropertyName("cercueil"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Coffin { get; set; }
         [JsonIgnore] public float Low => Math.Min(Z0, Z1);
         [JsonIgnore] public float High => Math.Max(Z0, Z1) + Height;
     }

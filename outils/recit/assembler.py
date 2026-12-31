@@ -7,7 +7,7 @@ Les voix r_<chapitre>_<étape>.mp3 sont copiées dans game/assets/recit/<monumen
 import importlib, json, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(__file__))
 MONUMENT = sys.argv[1] if len(sys.argv) > 1 else "djeser"
-TITRES = {"djeser": "La pyramide à degrés de Djéser", "rhomboidale": "La pyramide rhomboïdale de Snéfrou", "kheops": "La Grande Pyramide de Khéops"}
+TITRES = {"djeser": "La pyramide à degrés de Djéser", "rhomboidale": "La pyramide rhomboïdale de Snéfrou", "pyramide_rouge": "La pyramide rouge de Snéfrou", "kheops": "La Grande Pyramide de Khéops"}
 C = importlib.import_module("texte_" + MONUMENT).C
 scene = importlib.import_module("scene_" + MONUMENT)
 SCENE, TROUVAILLES = scene.SCENE, scene.TROUVAILLES

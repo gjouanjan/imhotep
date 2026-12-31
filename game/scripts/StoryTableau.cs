@@ -44,6 +44,17 @@ public partial class StoryTableau : Control
         ["vent"] = new[] { new View("rhomboidale/vent", new(0.5f, 0.5f), 1.0f, new(0.49f, 0.5f), 1.35f) },
         ["porte_ouest"] = new[] { new View("photo:lepsius", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.1f), new View("rhomboidale/troncs", new(0.5f, 0.45f), 1.2f, new(0.48f, 0.4f), 1.4f, 0.13f), new View("photo:fakhry", new(0.5f, 0.5f), 1.0f, new(0.46f, 0.42f), 1.5f, 0.42f), new View("rhomboidale/porte_ouest", new(0.5f, 0.5f), 1.0f, new(0.44f, 0.5f), 1.9f, 0.62f) },
         ["suite_rhomboidale"] = new[] { new View("suite", new(0.66f, 0.58f), 1.4f, new(0.5f, 0.5f), 1.0f) },
+        // La pyramide rouge : images dans assets/recit/pyramide_rouge/tableaux ; la mise au tombeau et le couloir de 1839 sont ceux de la rhomboïdale.
+        ["cercueil_rouge"] = new[] { new View("rhomboidale/rouge", new(0.5f, 0.35f), 1.2f, new(0.5f, 0.65f), 1.35f), new View("rhomboidale/cercueil_fond", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.56f), 1.12f, 0.29f) },
+        ["entree_rouge"] = new[] { new View("pyramide_rouge/entree_rouge", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.3f), new View("photo:escalier", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.2f, 0.34f), new View("photo:vue", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.62f), new View("pyramide_rouge/entree_rouge", new(0.52f, 0.44f), 1.8f, new(0.52f, 0.44f), 3.0f, 0.85f) },
+        ["antichambre"] = new[] { new View("pyramide_rouge/antichambre", new(0.5f, 0.85f), 1.4f, new(0.5f, 0.25f), 1.25f), new View("photo:voute", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.4f), 1.2f, 0.52f), new View("photo:encorbellement", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.4f), 1.2f, 0.76f) },
+        ["porte_haute"] = new[] { new View("pyramide_rouge/porte_haute", new(0.5f, 0.6f), 1.05f, new(0.49f, 0.28f), 2.0f) },
+        ["sol_arrache"] = new[] { new View("pyramide_rouge/sol_arrache", new(0.5f, 0.2f), 1.2f, new(0.5f, 0.8f), 1.5f), new View("photo:chambre", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.6f), 1.25f, 0.68f) },
+        ["chauves_souris"] = new[] { new View("rhomboidale/vent", new(0.5f, 0.5f), 1.0f, new(0.49f, 0.5f), 1.3f) },
+        ["hyene"] = new[] { new View("photo:petrie1880", new(0.5f, 0.5f), 1.0f, new(0.6f, 0.4f), 1.4f), new View("pyramide_rouge/hyene", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.43f), 2.3f, 0.15f) },
+        ["pyramidion"] = new[] { new View("pyramide_rouge/pyramidion", new(0.5f, 0.5f), 1.0f, new(0.56f, 0.78f), 1.5f), new View("photo:pyramidion", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.55f), 1.2f, 0.42f) },
+        ["soir_rouge"] = new[] { new View("pyramide_rouge/soir", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.2f), new View("photo:soir", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.46f) },
+        ["suite_rouge"] = new[] { new View("suite", new(0.74f, 0.55f), 1.7f, new(0.5f, 0.5f), 1.0f) },
         ["suite"] = new[] { new View("suite", new(0.2f, 0.62f), 1.9f, new(0.5f, 0.5f), 1.0f) },
     };
 
@@ -77,7 +88,7 @@ public partial class StoryTableau : Control
         _views = All[name].Where(v => !IsPhoto(v) || PhotoOf(v) != null).ToArray();
         foreach (var v in _views) if (IsPhoto(v)) _ = PhotoOf(v)!.Texture; else Load(v.Picture);
         if (name == "sarcophage") foreach (string piece in new[] { "corps", "devant", "couvercle" }) Load("kheops/sarcophage_" + piece);
-        if (name == "cercueil") foreach (string piece in new[] { "kheops/sarcophage_corps", "rhomboidale/cercueil_devant", "rhomboidale/cercueil_couvercle" }) Load(piece);
+        if (name is "cercueil" or "cercueil_rouge") foreach (string piece in new[] { "kheops/sarcophage_corps", "rhomboidale/cercueil_devant", "rhomboidale/cercueil_couvercle" }) Load(piece);
         if (name == "papyrus") Load("kheops/papyrus_feuille");
         if (name == "caveau") { Load("caveau_corps"); Load("caveau_bouchon"); }
     }
@@ -200,12 +211,15 @@ public partial class StoryTableau : Control
             case "suite": Names(); break;
             case "sarcophage" when k == 1: Entomb("kheops/sarcophage_"); break;
             case "cercueil" when k == 0: Caption(new Vector2(Size.X / 2, 150 * Unit), "Dans la pyramide rouge, deux kilomètres au nord", Ease((_part - 0.06f) / 0.05f), 26); break;
-            case "cercueil": Entomb("rhomboidale/cercueil_"); break;
-            case "voute" or "troncs": Dust(new Color(1, 0.86f, 0.62f)); break;
+            case "cercueil" or "cercueil_rouge" when k == 1: Entomb("rhomboidale/cercueil_"); break;
+            case "voute" or "troncs" or "antichambre" or "porte_haute" or "sol_arrache" when !IsPhoto(views[k]): Dust(new Color(1, 0.86f, 0.62f)); break;
             case "vent": Wind(); break;
             case "porte_ouest" when Views[k].Picture == "rhomboidale/troncs": Caption(new Vector2(Size.X / 2, 150 * Unit), "Abdel Salam Hussein, 1946-1949", Ease((_part - 0.17f) / 0.05f), 26); break;
             case "porte_ouest" when Views[k].Picture == "rhomboidale/porte_ouest": Caption(new Vector2(Size.X / 2, 150 * Unit), "Ahmed Fakhry, 1951-1955", Ease((_part - 0.65f) / 0.05f), 26); break;
             case "suite_rhomboidale": NamesFromBent(); break;
+            case "suite_rouge": NamesFromRed(); break;
+            case "chauves_souris": Bats(); break;
+            case "hyene" when k == views.Length - 1: Eyes(); break;
             case "galerie": Dust(new Color(1, 0.86f, 0.62f)); break;
             case "marques": RedMarks(); break;
             case "barque" when k == 1: Caption(new Vector2(Size.X / 2, 150 * Unit), "La barque de Khéops, 43 mètres de long", Ease((_part - 0.62f) / 0.05f), 28); break;

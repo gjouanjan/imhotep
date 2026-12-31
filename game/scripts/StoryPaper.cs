@@ -148,6 +148,19 @@ public partial class StoryPaper : Control
             case "herses": Slabs(); break;
             case "domaines": Estates(); break;
             case "plaques": Plates(); break;
+            case "nom_rouge": RedName(); break;
+            case "lecons": Lessons(); break;
+            case "large": Wider(); break;
+            case "deux_chantiers": TwoSites(); break;
+            case "trois_salles": ThreeRooms(); break;
+            case "date": Dated(); break;
+            case "lits_plats": FlatBeds(); break;
+            case "onze_rangs": ElevenRows(); break;
+            case "porte_perchee": HighDoor(); break;
+            case "quatre_ans": FourYears(); break;
+            case "pyramidion": Capstone(); break;
+            case "restes": Remains(); break;
+            case "dates": DateLine(); break;
             case var id when id.StartsWith("photo:"): Portrait(id["photo:".Length..]); break;
         }
     }

@@ -1,0 +1,29 @@
+[
+ {
+  "id": "statue",
+  "image": "res://assets/recit/pyramide_rouge/photos/statue.webp",
+  "legende": "Le roi Snéfrou, au Grand Musée égyptien",
+  "annee": "2025",
+  "source": "Hyspaosines",
+  "licence": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:King_Snefru_at_GEM_(54976260211).jpg"
+ },
+ {
+  "id": "lepsius",
+  "image": "res://assets/recit/pyramide_rouge/photos/lepsius.webp",
+  "legende": "Le plan de Dahchour dressé par l'expédition de Lepsius",
+  "annee": "1849",
+  "source": "Carl Richard Lepsius",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Pyramiden_und_Todtenfeld_von_Dahschur_(Dahshûr)_(NYPL_b14291191-37538).jpg"
+ },
+ {
+  "id": "petrie1880",
+  "image": "res://assets/recit/pyramide_rouge/photos/petrie1880.webp",
+  "legende": "Flinders Petrie devant le tombeau où il s'était installé, à Gizeh",
+  "annee": "1880",
+  "source": "Flinders Petrie",
+  "licence": "domaine public",
+  "page": "https://commons.wikimedia.org/wiki/File:Petrie_in_Giza_in_1880.jpg"
+ }
+]

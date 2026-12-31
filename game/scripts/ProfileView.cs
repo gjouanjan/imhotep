@@ -115,6 +115,7 @@ public partial class ProfileView : SectionView
         {
             case "chambre_chevrons": return new[] { a, b, b + up * 0.75f, (a + b) / 2 + up, a + up * 0.75f };
             case "decharge": return new[] { a, b, b + up * 0.86f, (a + b) / 2 + up, a + up * 0.86f };
+            case "encorbellement" when r.Along: return new[] { a, b, b + up, a + up }; // on voit la salle dans sa longueur : ses murs de bout sont droits
             case "encorbellement":
                 // Murs droits, puis rangs de pierre qui débordent l'un après l'autre jusqu'à fermer le plafond.
                 const int rows = 9;
@@ -564,6 +565,16 @@ public partial class ProfileView : SectionView
                 }
                 Line(on, a + new Vector2(0, 0.6f), b + new Vector2(0, 0.6f), new Color("f3dcb0", 0.75f), 0.35f);
                 break;
+            case "encorbellement" when r.Along:
+                // Le long mur, de face : quatre mètres d'aplomb, puis onze rangs dont chacun fait une ombre.
+                for (int k = 0; k <= 10; k++)
+                {
+                    var up = new Vector2(0, r.Height * (0.325f + 0.675f * k / 11));
+                    Line(on, a + up, b + up, new Color("2e1d12", 0.55f), 0.32f);
+                    Line(on, a + up + new Vector2(0, 0.13f), b + up + new Vector2(0, 0.13f), new Color("f0d3a0", 0.35f), 0.2f);
+                }
+                if (r.Stairs && Sealed >= 2) Stairs(on, r);
+                break;
             case "encorbellement":
                 for (int k = 0; k <= 9; k++)
                 {
@@ -571,6 +582,7 @@ public partial class ProfileView : SectionView
                     if (k < 9) Line(on, new Vector2(r.Y0 + inset, z), new Vector2(r.Y1 - inset, z), new Color("2e1d12", 0.45f), 0.3f);
                 }
                 if (Main.Sim.Told && Main.Sim.Config.Monument.Faces is { CanBend: true } && Strain > 0) Crack(on, r, Strain);
+                if (r.Coffin) Coffin(on, r);
                 if (r.Beams) for (int k = 0; k < 4; k++)
                 {
                     if (Strain < 0.4f + k * 0.15f) break;
@@ -613,6 +625,42 @@ public partial class ProfileView : SectionView
 
     /// <summary>Avancement de la fermeture : 0 ouvert, 1 scellé, 2 rouvert et pillé.</summary>
     private float Sealed => Main.Sim.Told ? Main.Sim.StoryNow.Sealed : 0;
+
+    /// <summary>La chambre du roi pendant un récit : son cercueil de cèdre, vu par le bout ; après les pilleurs, le trou de quatre mètres laissé dans le sol.</summary>
+    private void Coffin(Layer on, ProfileDef.RoomDef r)
+    {
+        if (!Main.Sim.Told || _built < r.High) return;
+        float mid = (r.Y0 + r.Y1) / 2;
+        if (Sealed is > 0 and < 2)
+        {
+            SlabBox(on, mid - 0.55f, r.Z0, mid + 0.55f, r.Z0 + 1.0f, new Color("8a5428"));
+            SlabBox(on, mid - 0.62f, r.Z0 + 1.0f, mid + 0.62f, r.Z0 + 1.16f, new Color("a4692f"));
+        }
+        if (Sealed < 2) return;
+        float[] left = { 0, 0.25f, 0.2f, 0.7f, 0.6f, 1.1f }, right = { 0, 0.15f, 0.55f, 0.5f, 1.0f, 0.9f };
+        var hole = new List<Vector2>();
+        for (int k = 0; k < 6; k++) { hole.Add(new(r.Y0 + left[k], r.Z0 - k * 0.72f)); hole.Add(new(r.Y0 + left[k], r.Z0 - (k + 1) * 0.72f)); }
+        for (int k = 5; k >= 0; k--) { hole.Add(new(r.Y1 - right[k], r.Z0 - (k + 1) * 0.72f)); hole.Add(new(r.Y1 - right[k], r.Z0 - k * 0.72f)); }
+        on.DrawColoredPolygon(hole.Select(P).ToArray(), new Color("4a2f1e"));
+        on.DrawPolyline(hole.Select(P).ToArray(), new Color("2b1b14"), 0.4f, true);
+        for (int k = 0; k < 5; k++) SlabBox(on, r.Y0 + 1.2f + k * 0.42f, r.Z0 - 4.3f, r.Y0 + 1.55f + k * 0.42f, r.Z0 - 4.05f + k * 7 % 3 * 0.12f, new Color("9c6a45"));
+    }
+
+    /// <summary>L'escalier de bois des visiteurs, du sol de la deuxième salle à la porte percée dans le mur du sud.</summary>
+    private void Stairs(Layer on, ProfileDef.RoomDef r)
+    {
+        var wood = new Color("a87444");
+        Vector2 V(float south, float up) => P(r.Y0 + south, r.Z0 + up);
+        void Flight(float y0, float z0, float y1, float z1)
+        {
+            on.DrawLine(V(y0, z0), V(y1, z1), wood, 0.9f, true);
+            on.DrawLine(V(y0, z0 + 1), V(y1, z1 + 1), wood, 0.35f, true);
+            for (int k = 0; k <= 5; k++) { float y = Mathf.Lerp(y0, y1, k / 5f), z = Mathf.Lerp(z0, z1, k / 5f); on.DrawLine(V(y, z), V(y, z + 1), wood, 0.3f, true); }
+        }
+        foreach (var (y, z) in new[] { (7.0f, 2.9f), (8.2f, 2.9f), (2.9f, 5.25f), (3.8f, 5.25f), (7.5f, 7.6f) }) on.DrawLine(V(y, 0), V(y, z), wood.Darkened(0.3f), 0.45f, true);
+        Flight(3.2f, 0, 6.9f, 2.9f); Flight(6.9f, 2.9f, 3.9f, 5.25f); Flight(3.9f, 5.25f, 7.4f, 7.6f);
+        foreach (var (y0, y1, z) in new[] { (6.9f, 8.3f, 2.9f), (2.9f, 3.9f, 5.25f), (7.4f, 8.4f, 7.6f) }) on.DrawLine(V(y0, z), V(y1, z), wood, 0.9f, true);
+    }
 
     /// <summary>Un bloc de granit posé dans la coupe, visible dès que l'assise qui le porte est là.</summary>
     private void SlabBox(Layer on, float y0, float z0, float y1, float z1, Color c)
@@ -849,7 +897,7 @@ public partial class ProfileView : SectionView
             var m = RoomAnchor(r);
             // Sous la salle ; le long de sa pente pour un ouvrage incliné.
             float slope = r.Kind is "galerie" or "couloir" ? Mathf.Atan2(P(r.Y0, r.Z0).Y - P(r.Y1, r.Z1).Y, P(r.Y0, r.Z0).X - P(r.Y1, r.Z1).X) : 0;
-            var at = P(m.X, r.Kind is "galerie" or "couloir" ? m.Y - r.Height / 2 - 1.2f : r.Kind == "decharge" ? r.High + 1.8f : r.Low - (r.Kind == "granit" ? 1.8f : 1.2f));
+            var at = P(m.X, r.Coffin && Sealed >= 2 ? r.Low - 5.4f : r.Kind is "galerie" or "couloir" ? m.Y - r.Height / 2 - 1.2f : r.Kind == "decharge" ? r.High + 1.8f : r.Low - (r.Kind == "granit" ? 1.8f : 1.2f));
             float drop = r.Kind == "decharge" ? -6 : 20;
             on.DrawSetTransform(at, slope, new Vector2(px, px));
             on.DrawStringOutline(font, new Vector2(-w / 2, drop), r.Name, HorizontalAlignment.Left, -1, size, 7, new Color("1c1210", 0.85f * fade));
