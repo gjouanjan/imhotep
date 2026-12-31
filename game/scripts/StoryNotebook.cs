@@ -4,7 +4,7 @@ using Imhotep.Simulation.Story;
 namespace Imhotep.Game;
 
 /// <summary>
-/// Le carnet de découvreur : un livre ouvert. À gauche, toutes les trouvailles par famille, en silhouette tant qu'on ne les a pas ;
+/// Le carnet de découvreur : un livre ouvert. À gauche, toutes les trouvailles par famille, en silhouette tant qu'Imhotep n'en a pas parlé ;
 /// à droite, la fiche choisie. Ni note, ni limite de temps.
 /// </summary>
 public partial class StoryNotebook : CanvasLayer
@@ -40,7 +40,7 @@ public partial class StoryNotebook : CanvasLayer
         book.AddChild(left);
         left.AddChild(KnowledgeTheme.Label("Carnet de découvreur", 34, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
         int found = _book.Finds.Count(f => _record.Finds.Contains(f.Id));
-        left.AddChild(KnowledgeTheme.Label(found == 0 ? $"{_book.Title}. Dans la visite, cliquez sur ce qui brille." : found == _book.Finds.Count ? $"{_book.Title}. Carnet complet !" : $"{_book.Title}. {found} trouvailles sur {_book.Finds.Count}.", 18, KnowledgeTheme.InkSoft));
+        left.AddChild(KnowledgeTheme.Label(found == 0 ? $"{_book.Title}. Il se remplit tout seul pendant la visite." : found == _book.Finds.Count ? $"{_book.Title}. Carnet complet !" : $"{_book.Title}. {found} pages sur {_book.Finds.Count}.", 18, KnowledgeTheme.InkSoft));
         foreach (string family in StoryBook.Families)
         {
             var finds = _book.Finds.Where(f => f.Family == family).ToList();
@@ -93,7 +93,7 @@ public partial class StoryNotebook : CanvasLayer
     private Button Mark(StoryBook.Find f)
     {
         bool known = _record.Finds.Contains(f.Id);
-        var b = new Button { CustomMinimumSize = new Vector2(77, 77), FocusMode = Control.FocusModeEnum.None, ToggleMode = true, TooltipText = known ? f.Name : "Pas encore trouvé", MouseDefaultCursorShape = Control.CursorShape.PointingHand };
+        var b = new Button { CustomMinimumSize = new Vector2(77, 77), FocusMode = Control.FocusModeEnum.None, ToggleMode = true, TooltipText = known ? f.Name : "Pas encore vu", MouseDefaultCursorShape = Control.CursorShape.PointingHand };
         foreach (var (name, bg, edge) in new[] { ("normal", known ? "fbf0d4" : "dcc8a0", "9c7a47"), ("hover", "fff8e4", "8a5f14"), ("pressed", "f5cf72", "8a5f14"), ("hover_pressed", "f8d885", "8a5f14") })
             b.AddThemeStyleboxOverride(name, KnowledgeTheme.Box(new Color(bg), new Color(edge), name == "normal" ? 1 : 2, 4, 8));
         var picture = Picture(f, known);
@@ -110,22 +110,20 @@ public partial class StoryNotebook : CanvasLayer
         TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps, SelfModulate = known ? Colors.White : new Color(0.16f, 0.09f, 0.04f, 0.42f),
     };
 
-    /// <param name="fresh">Trouvée à l'instant : la fiche arrive en grand.</param>
-    public void Show(string id, bool fresh = false)
+    public void Show(string id)
     {
         var f = _book.Finds.First(x => x.Id == id);
         bool known = _record.Finds.Contains(id);
         foreach (var (key, b) in _marks) b.SetPressedNoSignal(key == id);
         foreach (var c in _card.GetChildren()) c.QueueFree();
-        if (fresh) _card.AddChild(Centered("Trouvé !", 26, KnowledgeTheme.Alert));
         var picture = Picture(f, known);
-        picture.CustomMinimumSize = new Vector2(570, fresh ? 250 : 290);
+        picture.CustomMinimumSize = new Vector2(570, 290);
         _card.AddChild(picture);
         if (!known)
         {
             var step = _book.Chapters[f.At.Chapter].Steps[f.At.Step];
-            _card.AddChild(Centered("Pas encore trouvé", 32, KnowledgeTheme.GoldDark));
-            _card.AddChild(Body($"À chercher dans le chapitre « {_book.Chapters[f.At.Chapter].Title} ».", 21));
+            _card.AddChild(Centered("Pas encore vu", 32, KnowledgeTheme.GoldDark));
+            _card.AddChild(Body($"Imhotep en parle dans le chapitre « {_book.Chapters[f.At.Chapter].Title} ».", 21));
             var go = KnowledgeTheme.Button($"Aller à « {step.Title} »", false, 19);
             go.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
             go.Pressed += () => _go(_book.IndexOf(f.At.Chapter, f.At.Step));
@@ -137,10 +135,6 @@ public partial class StoryNotebook : CanvasLayer
         _card.AddChild(new HSeparator());
         _card.AddChild(KnowledgeTheme.Label("Où le voir en vrai", 19, KnowledgeTheme.GoldDark, KnowledgeTheme.TitleFont));
         _card.AddChild(Body(f.Where, 19));
-        if (!fresh) return;
-        picture.PivotOffset = new Vector2(285, 125);
-        picture.Scale = Vector2.One * 0.6f;
-        picture.CreateTween().TweenProperty(picture, "scale", Vector2.One, 0.5).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
     }
 
     private static Label Centered(string text, int size, Color ink)

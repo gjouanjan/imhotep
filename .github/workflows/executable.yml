@@ -88,7 +88,7 @@ jobs:
           grep -q "Carte ouverte" frise.log
           essai visite -- --accueil-visite
           grep -q "Visite ouverte : djeser" visite.log
-          # La visite entière, en accéléré : les 34 étapes s'enchaînent et chaque trouvaille du carnet est cliquée.
+          # La visite entière, en accéléré : les 34 étapes s'enchaînent et le carnet se remplit.
           timeout 420 ./Imhotep.exe --headless --fixed-fps 12 --quit-after 11800 --log-file "$PWD/recit.log" -- --recit djeser --visite-essai
           cat recit.log
           ! grep -qE "ERROR|Exception" recit.log

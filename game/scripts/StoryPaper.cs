@@ -44,9 +44,6 @@ public partial class StoryPaper : Control
         if (Visible) QueueRedraw();
     }
 
-    /// <summary>Place à l'écran d'une trouvaille dessinée sur le papyrus.</summary>
-    public Vector2? Find(string id) => id == "djeser" && _id == "noms" && Shown > 0.95f && _t > 0.35f ? GetGlobalTransformWithCanvas() * new Vector2(110, 180) : null;
-
     // ------------------------------------------------------------------ encre
 
     private float Part(float from, float to) => Mathf.Clamp((_t - from) / (to - from), 0, 1);
