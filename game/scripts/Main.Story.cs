@@ -125,7 +125,7 @@ public partial class Main
             "rampe" => new Vector2(plan.TileX0 - 8, site.BandCenterY),
             "quai" => new Vector2(site.DockX - 1, site.DockY),
             "village" => new Vector2(site.EntryX - 3, site.YardTiles.Y1 + 17),
-            "vallee" => new Vector2(site.NileX0 - 8, site.EntryY - 6),
+            "vallee" => new Vector2(site.NileX0 - 8, site.PortY - 6),
             "necropole" => new Vector2(plan.TileX0 - 3, plan.TileY0 - 27),
             "puits_est" => new Vector2(plan.TileX0 + 11.75f, cy),
             "temple" => new Vector2(cx, plan.TileY0 - 2),

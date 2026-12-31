@@ -369,9 +369,9 @@ public sealed partial class Simulation
             _toSite = a.Add(edge + 0.2f, axis).Add(edge, axis - lane).Add(ex - 0.5f, axis - lane).Add(ex - 0.5f, yard - 0.4f).Add(20.1f, yard - 0.4f).Add(20.1f, front).Add(20.8f, front);
             var q = Site.QuayTiles;
             float south = Math.Max(Site.EntryY + 6, Plan.TileY0 + Plan.TileD + 2) + 0.5f, end = Site.YardTiles.X1 + 1.5f, port = q.X0 - 1.5f;
-            var b = new Road().Add(q.X0 + 1f, Site.EntryY + 0.9f).Add(port + 0.4f, Site.EntryY + 0.9f).Add(port + 0.4f, south + 0.4f).Add(end, south + 0.4f);
+            var b = new Road().Add(q.X0 + 1f, Site.PortY + 0.9f).Add(port + 0.4f, Site.PortY + 0.9f).Add(port + 0.4f, south + 0.4f).Add(end, south + 0.4f);
             b.Turn = b.Length;
-            _toQuay = b.Add(end, south - 0.4f).Add(port - 0.4f, south - 0.4f).Add(port - 0.4f, Site.EntryY + 0.1f).Add(q.X0 + 1f, Site.EntryY + 0.1f).Add(q.X0 + 1f, Site.EntryY + 0.9f);
+            _toQuay = b.Add(end, south - 0.4f).Add(port - 0.4f, south - 0.4f).Add(port - 0.4f, Site.PortY + 0.1f).Add(q.X0 + 1f, Site.PortY + 0.1f).Add(q.X0 + 1f, Site.PortY + 0.9f);
         }
         return s < Sledges.Count - QuayTeams ? _toSite : _toQuay;
     }
