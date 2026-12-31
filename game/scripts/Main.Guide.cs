@@ -32,7 +32,7 @@ public partial class Main
     private Vector2 PlaceOf(string name) => name switch
     {
         "carriere" => Iso.ToScreen(20, Sim.Config.MapHeight / 2f),
-        "quai" => Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.EntryY),
+        "quai" => Iso.ToScreen(Sim.Site.NileX0 - 2f, Sim.Site.PortY),
         "puits" => Iso.ToScreen(Sim.PitCenter.X, Sim.PitCenter.Y),
         "entree" => Iso.ToScreen(Sim.ShaftX + 0.5f, Sim.ShaftY + 0.5f),
         _ => MonumentCenter,

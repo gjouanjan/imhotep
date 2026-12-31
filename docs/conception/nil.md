@@ -56,7 +56,7 @@ Une partie commencée avant ce changement garde le fleuve là où il était ; le
 
 ## Le port de Dahchour
 
-À la rhomboïdale, le quai est au fond d'un bassin (`bassin` dans le JSON, `HarbourBasin.cs` pour le dessin). La pyramide rouge garde son quai au bord du fleuve : aucun port n'y est fouillé.
+À la rhomboïdale, le quai est au fond d'un bassin (`bassin` dans le JSON, `HarbourBasin.cs` et `ValleyTemple.cs` pour le dessin), 460 m plus au nord que l'axe de la pyramide. La pyramide rouge garde son quai au bord du fleuve : aucun port n'y est fouillé.
 
 | Élément | Certitude | D'après |
 |---|---|---|
@@ -64,12 +64,15 @@ Une partie commencée avant ce changement garde le fleuve là où il était ; le
 | Chaussée basse de 140 m, qui arrive d'équerre sur le mur ouest ; deux murs de 2,10 m, à ciel ouvert sous Snéfrou, voûtés plus tard ; porte de bois de 1,40 m | attesté | mêmes fouilles |
 | Enclos de brique d'environ 56 m sur 80 avec un jardin, plus ancien que le temple bas de calcaire | attesté | mêmes fouilles |
 | Environ 4 ha de maisons au nord, de part et d'autre d'une rue | attesté | mêmes fouilles |
+| Temple bas de calcaire, 47,60 m sur 26,20, tourné vers le sud : porterie, cour, dix piliers en deux rangs peints en rouge, six chapelles, deux stèles au nom du roi dans l'avant-cour | attesté | [R. Stadelmann, Die ägyptischen Pyramiden](https://gizamedia.rc.fas.harvard.edu/images/MFA-images/Giza/GizaImage/full/library/stadelmann_pyramiden_80-158.pdf) |
+| Chaussée haute de 704 m, à ciel ouvert, vers le sud-ouest, un peu plus au sud sur les 75 derniers mètres ; murs de calcaire de 1,90 m, épais de 4 coudées au pied, à 6 coudées l'un de l'autre ; elle rejoint le mur nord de l'enceinte à 51,50 m de l'angle, face au côté est de la pyramide | attesté | [The Bent Pyramid, a layman's guide, partie 2](https://veda.wiki/images/d/d1/The_Bent_Pyramid_A_Laymans_Guide_part_2.pdf) |
+| Enceinte de 298,55 m de côté | attesté, seule sa place sert ici | R. Stadelmann |
 | Grand côté du bassin d'est en ouest | supposé | le sens n'est pas donné |
-| Quai dallé au fond, porte des traîneaux dans le mur ouest, épaisseur des murs, hauteur de l'enclos, maison du gardien, espèces d'arbres, plan des maisons | supposé | l'intérieur du bassin n'est pas connu : la nappe d'eau a arrêté la fouille |
+| Quai dallé au fond, porte des traîneaux dans le mur ouest, épaisseur des murs, hauteur de l'enclos, maison du gardien, hauteurs du temple, de l'avant-cour et des stèles, direction exacte de la chaussée haute (déduite de sa longueur et de la distance du fleuve), espèces d'arbres, plan des maisons | supposé | l'intérieur du bassin n'est pas connu : la nappe d'eau a arrêté la fouille |
 
-Le temple bas de calcaire, bâti ensuite sur l'enclos, et la longue chaussée qui montait à la pyramide ne sont pas dessinés.
+Le temple s'élève quand la pyramide est à mi-hauteur et recouvre l'angle de l'enclos ; la chaussée haute part de lui et atteint la pyramide vers la fin. Ces moments sont supposés. Le terrain est plat à l'écran, alors que la chaussée montait de 27,50 m ; le mur d'enceinte n'est pas dessiné.
 
-Le quai reste à la même distance de la pyramide ; c'est le fleuve qui recule de 80 m. Une partie commencée avant le bassin garde son quai au bord du Nil.
+Le quai reste à la même distance vers l'est ; c'est le fleuve qui recule de 80 m. Une partie commencée avant le bassin garde son quai au bord du Nil.
 
 ## Simplifications voulues
 

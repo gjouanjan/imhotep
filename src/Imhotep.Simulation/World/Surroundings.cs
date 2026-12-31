@@ -152,6 +152,8 @@ public sealed class Surroundings
     {
         var s = sim.Site;
         if (x < 19 || x >= s.NileX0) return false;
+        // Un port décalé vers le nord : la piste qui y monte, et de quoi tourner devant sa porte.
+        if (s.PortY < s.EntryY && x >= s.QuayTiles.X0 - 4 && x < s.QuayTiles.X0 && y >= s.PortY - 1 && y < s.EntryY) return true;
         return y >= s.EntryY - 11 && y <= (x <= s.EntryX + 9 ? s.YardTiles.Y1 + 10 : SouthLimit(sim));
     }
 

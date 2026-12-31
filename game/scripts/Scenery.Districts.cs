@@ -427,9 +427,9 @@ public partial class Scenery
         for (int side = 0; side < 2; side++)
         {
             int width = side == 0 ? _around.Cultivated.West : _around.Cultivated.East;
-            for (int y = _sim.Site.EntryY - 34; y < _sim.Site.EntryY + 48; y += 7)
+            for (int y = _sim.Site.PortY - 34; y < _sim.Site.EntryY + 48; y += 7)
             {
-                if (side == 0 && Math.Abs(y - _sim.Site.EntryY) < 14) continue;
+                if (side == 0 && Math.Abs(y - _sim.Site.PortY) < 14) continue;
                 float near = side == 0 ? n0 - 1.2f : n0 + 11.2f, far = side == 0 ? n0 - width + 1f : n0 + 9f + width - 1f;
                 bool Clear(float x, float yy) => _around.At(Mathf.FloorToInt(x), Mathf.FloorToInt(yy)) == null && _sim.Grid.InBounds(Mathf.FloorToInt(x), Mathf.FloorToInt(yy));
                 float row = y + 1.5f + Roll(y, side, 1) * 3;
@@ -445,23 +445,24 @@ public partial class Scenery
         }
     }
 
-    /// <summary>Jardin du temple bas, dans son enclos de brique, et les porteurs d'offrandes de la chaussée.</summary>
+    /// <summary>Jardin de l'enclos, prêtres de l'avant-cour et porteurs d'offrandes de la chaussée.</summary>
     private void LowerTemple()
     {
-        if (_sim.Site.LowerEnclosure is not { } e || _sim.Site.Causeway is not { } c) return;
+        if (_sim.Site.LowerEnclosure is not { } e || _sim.Site.Causeway is not { } c || _sim.Site.Forecourt is not { } f) return;
         float axis = c.Y + 0.5f;
-        // Des arbres en rangs, de part et d'autre de l'allée qui mène à la chaussée.
-        for (int row = 0; row < 6; row++)
+        // Des arbres en rangs, sauf là où s'élève le temple.
+        for (int row = 0; row < 8; row++)
             for (int k = 0; k < 6; k++)
             {
-                float x = e.X0 + 1.1f + k * 0.8f, y = axis + (row < 3 ? -1.1f - row * 0.85f : 1.1f + (row - 3) * 0.85f);
-                if (row == 0 && k > 3 || row == 1 && k > 3) continue; // la maison du gardien
+                float x = e.X0 + 1f + k * 0.8f, y = e.Y0 + 0.8f + row * 0.9f;
+                if (x > f.X0 - 0.3f && y > f.Y0 - 5.1f || row < 2 && k > 3) continue; // le temple ; la maison du gardien
                 Still((row + k) % 3 == 0 ? $"acacia_f0{1 + k % 3}" : $"palm_{((row * 5 + k) % 2 == 0 ? "small" : "medium")}_f0{1 + (row + k) % 3}", x, y, (row + k) % 2 == 0, 0.8f);
             }
-        Still("house_lvl2_2x2_idle1", e.X0 + 4.7f, axis - 1.5f);
-        Walker("porteur_eau_walk", "porteur_eau_pour", 1f, 3f, -1, (e.X0 + 1.1f, axis - 0.5f), (e.X0 + 4.6f, axis - 0.5f));
-        Walker("pretre_stand", "pretre_stand", 0f, 0f, 0, (e.X1 + 0.3f, axis - 0.35f));
-        for (int k = 0; k < 3; k++) Walker("porteur_carry", "porteur_stand", 0.8f, 2f, -1, (c.X0 + 0.2f + k * 1.4f, axis), (c.X1 - 0.2f - k * 0.8f, axis));
+        Still("house_lvl2_2x2_idle1", e.X0 + 4.7f, e.Y0 + 1.2f);
+        Walker("porteur_eau_walk", "porteur_eau_pour", 1f, 3f, -1, (e.X0 + 0.6f, e.Y0 + 1f), (e.X0 + 0.6f, e.Y0 + 7f));
+        Walker("pretre_stand", "pretre_stand", 0f, 0f, 0, (f.X0 + 1.15f, axis - 0.1f));
+        Walker("pretre_stand", "pretre_stand", 0f, 0f, 1, (f.X0 + 1.55f, axis + 0.1f));
+        for (int k = 0; k < 3; k++) Walker("porteur_carry", "porteur_stand", 0.8f, 2f, -1, (f.X0 + 0.7f + k * 1.4f, axis), (c.X1 - 0.2f - k * 0.8f, axis));
     }
 
     /// <summary>Quai du chantier : réserves, denrées et hommes sur ses bords, hors de la voie des traîneaux ; bateaux amarrés de part et d'autre.</summary>

@@ -8,7 +8,7 @@
       "certitude": "supposé", "source": "Traîneaux, cordes et leviers se réparent sur place ; emplacement supposé." },
     { "nom": "Puits et palmiers", "genre": "palmeraie", "ancre": "monument", "x": 2, "y": -20, "largeur": 8, "profondeur": 5,
       "certitude": "supposé", "source": "Restitution libre." },
-    { "nom": "Maisons des tailleurs", "genre": "maisons", "ancre": "monument", "x": 23, "y": -12, "largeur": 7, "profondeur": 8,
+    { "nom": "Maisons des tailleurs", "genre": "maisons", "ancre": "monument", "x": 31, "y": -10, "largeur": 7, "profondeur": 8,
       "certitude": "supposé", "source": "Restitution libre." },
     { "nom": "Maisons des haleurs", "genre": "maisons", "ancre": "monument", "x": -14, "y": 26, "largeur": 12, "profondeur": 9,
       "certitude": "supposé", "source": "Les haleurs dorment près de la rampe et de la piste ; aucun quartier n'est fouillé à cet endroit." },
@@ -45,7 +45,7 @@
     { "nom": "Débarcadère du bac", "genre": "port", "ancre": "rive_est", "x": 0, "y": 14, "largeur": 3, "profondeur": 4,
       "certitude": "supposé", "source": "Traversée du fleuve, restitution libre." },
     // Entre le plateau et le fleuve.
-    { "nom": "Quartier du temple bas", "genre": "maisons", "ancre": "rive_ouest", "x": -40, "y": -28, "largeur": 22, "profondeur": 16, "variante": "ville", "densite": 0.7,
+    { "nom": "Quartier du temple bas", "genre": "maisons", "ancre": "rive_ouest", "x": -40, "y": -76, "largeur": 22, "profondeur": 16, "variante": "ville", "densite": 0.7,
       "certitude": "attesté", "source": "Environ 4 ha de maisons au nord de la chaussée basse, de part et d'autre d'une rue, contemporaines de la pyramide, N. Alexanian, F. Arnold et al. (DAI) ; plan des maisons supposé." },
     { "nom": "Débarcadère des vivres", "genre": "port", "ancre": "rive_ouest", "x": -3, "y": 26, "largeur": 3, "profondeur": 6,
       "certitude": "supposé", "source": "Le calcaire passe par le bassin ; grain et bétail sont débarqués à part, restitution libre." },
