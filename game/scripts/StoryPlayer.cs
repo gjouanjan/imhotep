@@ -411,7 +411,7 @@ public partial class StoryPlayer : CanvasLayer
     {
         var way = Step.Procession.LastOrDefault(s => s.At * Step.Seconds <= at + 1e-3f);
         if (way == null) _main.Procession!.Tell(false);
-        else _main.Procession!.Tell(true, at - way.At * Step.Seconds, _main.StoryPlace(way.Place, Step.Start + at, -1), way.Place.StartsWith("entree") ? _main.Wall!.X1 - 0.05f : float.MinValue);
+        else _main.Procession!.Tell(true, at - way.At * Step.Seconds, _main.StoryPlace(way.Place, Step.Start + at, -1), way.Place.StartsWith("entree:") && _main.Wall != null ? _main.Wall.X1 - 0.05f : float.MinValue);
     }
 
     private void Place(Vector2 pos, float zoom)

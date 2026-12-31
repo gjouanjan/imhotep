@@ -26,9 +26,12 @@ public partial class Main
         Build(sim);
         Loading.At(0.8f);
         GD.Print($"Visite ouverte : {id}");
-        Wall = new Enclosure { Name = "Enceinte" };
-        AddChild(Wall);
-        Wall.Init(_entities, _ground, sim.Grid);
+        if (sim.StoryPrecinct)
+        {
+            Wall = new Enclosure { Name = "Enceinte" };
+            AddChild(Wall);
+            Wall.Init(_entities, _ground, sim.Grid);
+        }
         Procession = new Funeral { Name = "Cortège" };
         AddChild(Procession);
         Procession.Init(_entities);
@@ -69,6 +72,7 @@ public partial class Main
         int pace = playing ? 1 : 0;
         Opened = opened;
         UpdateOpening((float)delta);
+        Blocks.Bedrock = Mathf.SmoothStep(0, 1, Mathf.Clamp((Sim.StoryNow.Ground - 0.12f) / 0.5f, 0, 1));
         Blocks.Refresh();
         var view = Camera.VisibleWorldRect();
         float zoom = Camera.Zoom.X;
@@ -110,6 +114,8 @@ public partial class Main
             if (parts[1] == "puits" && Sim.PitSinking) return cut.PitTop.Lerp(cut.RoomCenter(room), Mathf.Clamp(Sim.PitDepth, 0.25f, 0.9f));
             return cut.RoomCenter(room) + Iso.ToScreen(o.X, o.Y) * cut.Interior.Scale;
         }
+        if (parts[0] == "salle" && Cutaway is ProfileView section) { var o = Shift(2); return section.RoomPlace(parts[1], o.X, o.Y); }
+        if (parts[0] == "coupe" && Cutaway is ProfileView whole) return whole.Middle;
         // À mi-chemin de la pyramide et de son caveau : les deux tiennent dans l'image.
         if (parts[0] == "coupe") return StoryPlace("monument", clock, leader).Lerp(StoryPlace("salle:puits", clock, leader), 0.52f);
         if (parts[0] == "cortege") { var o = Shift(1); return Procession!.Here + Iso.ToScreen(o.X, o.Y); }
@@ -130,6 +136,9 @@ public partial class Main
             "puits_est" => new Vector2(plan.TileX0 + 11.75f, cy),
             "temple" => new Vector2(cx, plan.TileY0 - 2),
             "serdab" => new Vector2(cx + 2.5f, plan.TileY0 - 1.5f),
+            "entree_nord" => new Vector2(cx, plan.TileY0 - 0.5f),
+            "ville" => Town(),
+            "chaussee" => new Vector2(plan.TileX0 + plan.TileW + 3, plan.TileY0 + 3),
             "enceinte" => new Vector2(Wall!.MidX, Wall.MidY),
             "mur_est" => new Vector2(Wall!.X1, Wall.GateY),
             "entree" => new Vector2(Wall!.X1, Wall.GateY),
@@ -142,6 +151,13 @@ public partial class Main
         if (parts[0] == "rampe") lift = site.RampSlope(at.X, at.Y) ?? 0;
         if (parts[0] == "attelage" && leader >= 0) lift = site.RampSlope(at.X, at.Y) ?? Sim.Sledges.Z[leader];
         return Iso.ToScreen(at.X, at.Y) - new Vector2(0, lift * Iso.BlockLayerH);
+    }
+
+    /// <summary>Milieu de la ville des bâtisseurs : le plus grand quartier de maisons au sud du chantier.</summary>
+    private Vector2 Town()
+    {
+        var p = _around.Places.Where(p => p.District.Kind is "baraquements" or "boulangeries" or "maisons" && p.X0 < Sim.Site.NileX0).OrderBy(p => p.District.Kind == "boulangeries" ? 0 : 1).First();
+        return new Vector2((p.X0 + p.X1) / 2f, (p.Y0 + p.Y1) / 2f);
     }
 
     internal static float ParseFloat(string s) => float.Parse(s, CultureInfo.InvariantCulture);

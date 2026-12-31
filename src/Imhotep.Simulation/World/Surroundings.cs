@@ -119,7 +119,7 @@ public sealed class Surroundings
     public Surroundings Fitted()
     {
         var kept = new List<Placed>();
-        if (_sim.Told) Places = Places.Select(p => p.District.Kind == "necropole" && Crosses(p) ? p with { Y0 = p.Y0 - (p.Y1 - Precinct.Y0) - 3, Y1 = Precinct.Y0 - 3 } : p).Where(p => !Crosses(p)).ToList();
+        if (_sim.StoryPrecinct) Places = Places.Select(p => p.District.Kind == "necropole" && Crosses(p) ? p with { Y0 = p.Y0 - (p.Y1 - Precinct.Y0) - 3, Y1 = Precinct.Y0 - 3 } : p).Where(p => !Crosses(p)).ToList();
         foreach (var p in Places)
             if (!kept.Any(k => k.Overlaps(p)) && Enumerable.Range(p.Y0, p.Y1 - p.Y0 + 1).All(y => Enumerable.Range(p.X0, p.X1 - p.X0 + 1).All(x => CanBuild(x, y)))) kept.Add(p);
         Places = kept;

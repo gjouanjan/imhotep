@@ -106,6 +106,8 @@ void fragment() {
 			shade = 0.0;
 		}
 	}
+	// De loin, le bord d'une case ramène un filet de sa voisine : il se voyait le long des arêtes d'une pyramide ouverte.
+	if (abs(local.x - 32.0) > 32.0 - 0.75 * clamp(fwidth(local.x), 0.0, 4.0) && texture(TEXTURE, UV + vec2(sign(32.0 - local.x) * 2.0 * clamp(fwidth(local.x), 1.0, 4.0) / atlas.x, 0.0)).a < 0.35) COLOR.a = 0.0;
 	COLOR.rgb *= mix(vec3(1.0), SHADE, shade);
 	COLOR.a *= opacite;
 }

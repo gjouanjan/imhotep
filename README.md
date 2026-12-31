@@ -28,16 +28,30 @@ La visite dure un quart d'heure environ, en français, avec des sous-titres. Ell
 
 On peut mettre en pause, changer de chapitre, ou quitter le récit un moment pour se promener sur le chantier. La visite reprend là où on l'a laissée.
 
+## La deuxième visite : la Grande Pyramide de Khéops
+
+Environ quatre-vingts ans plus tard, à Gizeh. Même durée, mêmes six chapitres, et d'autres défis : le nombre, la précision, et des chambres à bâtir sous une montagne.
+On voit la butte de roche gardée au centre, la rampe droite puis celle qui tourne, la pyramide ouverte en coupe pendant qu'on y pose la Grande Galerie et la chambre du roi,
+la mise au tombeau, puis la fermeture : les herses, les bouchons de granit, et le puits par où sortent les derniers hommes.
+La redécouverte va du calife al-Mamoun au grand vide de 2017, en passant par Flinders Petrie, la barque de cèdre et le journal de Merer.
+
+| | |
+| --- | --- |
+| ![La rampe s'enroule autour de la pyramide](docs/captures/decouverte_kheops_construction.jpg) La rampe tournante : une possibilité parmi d'autres, et Imhotep le dit. | ![Le corps du roi descend dans le sarcophage](docs/captures/decouverte_kheops_tombeau.jpg) La mise au tombeau, dans la chambre de granit. |
+| ![La pyramide ouverte](docs/captures/decouverte_kheops_coupe.jpg) Où est le tombeau ? Au cœur de la pierre. | ![Petrie à Gizeh en 1880](docs/captures/decouverte_kheops_petrie.jpg) Flinders Petrie, devant le tombeau où il logeait en 1880. |
+
+Cette visite est dans le code du jeu ; elle arrivera dans le fichier à télécharger avec sa prochaine mise à jour.
+
 ### Et une fois la visite finie
 
-On revient quand on veut devant le monument achevé : voir où se trouve le tombeau sous la pyramide, y descendre, tirer le rideau entre autrefois et aujourd'hui,
+On revient quand on veut devant le monument achevé : voir où se trouve le tombeau, y entrer, tirer le rideau entre autrefois et aujourd'hui,
 regarder les photos d'archives des fouilles, lire les informations et le carnet, recommencer ou choisir un chapitre.
 
 ![La pyramide achevée et, dessous, le caveau du roi](docs/captures/decouverte_tombeau.jpg)
 
 ### Le carnet de découvreur
 
-Il se remplit tout seul pendant la visite, sans rien à cliquer. Il y a dix-huit pages à Djéser : des objets, des métiers, des personnes et des lieux.
+Il se remplit tout seul pendant la visite, sans rien à cliquer. Il y a dix-huit pages par monument : des objets, des métiers, des personnes et des lieux.
 
 ![Le carnet de découvreur, avec une partie des trouvailles](docs/captures/decouverte_carnet.jpg)
 
@@ -52,11 +66,12 @@ La frise range les monuments dans l'ordre de l'histoire et les situe sur la cart
 | Monuments | État |
 | --- | --- |
 | Pyramide à degrés de Djéser | **À visiter** |
-| Pyramides rhomboïdale et rouge, Khéops, Khéphren, Mykérinos, Grand Sphinx | En préparation |
+| Grande Pyramide de Khéops | **À visiter** (pas encore dans le fichier à télécharger) |
+| Pyramides rhomboïdale et rouge, Khéphren, Mykérinos, Grand Sphinx | En préparation |
 | Dix tombes de la Vallée des Rois | En préparation |
 | Karnak, Louxor, Abou Simbel, Ramesséum | En préparation |
 
-Les vingt monuments en préparation ont déjà leur chantier dessiné dans le jeu ; il leur manque leur récit. D'autres monuments viendront ensuite.
+Les dix-neuf monuments en préparation ont déjà leur chantier dessiné dans le jeu ; il leur manque leur récit. D'autres monuments viendront ensuite.
 
 Imhotep a d'abord été un jeu de gestion de chantier. Cette version n'évolue plus, mais elle reste
 [téléchargeable](https://github.com/gjouanjan/imhotep/releases/tag/version-gestion).

@@ -37,13 +37,13 @@ public partial class HomeScreen : Control
         _art = GD.Load<Texture2D>("res://assets/habillage/accueil.jpg");
         _edge = GD.Load<Texture2D>("res://assets/habillage/accueil_bord.jpg");
         _chosen = GD.Load<Texture2D>("res://assets/habillage/accueil_choix.png");
-        const string Id = "djeser";
-        var record = StorySession.Of(Id);
-        var book = StorySession.Book(Id);
-        bool begun = record.Step > 0 && record.Step < book.Steps.Count;
-        Entry(begun ? "Reprendre la visite" : "Commencer la visite", begun ? $"Djéser, chapitre {book.Steps[record.Step].Chapter + 1} : {book.Steps[record.Step].Title}" : "La pyramide de Djéser, racontée par Imhotep.", () => StorySession.Open(GetTree(), Id));
+        // Le monument en cours ; sinon le premier qui n'a pas encore été visité ; sinon le premier.
+        string id = Told.FirstOrDefault(Begun) ?? Told.FirstOrDefault(m => !StorySession.Of(m).Finished) ?? Told[0];
+        var record = StorySession.Of(id);
+        var book = StorySession.Book(id);
+        Entry(Begun(id) ? "Reprendre la visite" : "Commencer la visite", Begun(id) ? $"{Name(id)}, chapitre {book.Steps[record.Step].Chapter + 1} : {book.Steps[record.Step].Title}" : $"La pyramide de {Name(id)}, racontée par Imhotep.", () => StorySession.Open(GetTree(), id));
         Entry("Frise du temps", "La carte d'Égypte et ses monuments, du plus ancien au plus récent.", () => CampaignSession.ReturnToMap(GetTree()));
-        Entry("Carnet", $"Carnet de découvreur : {record.Finds.Count} page{(record.Finds.Count > 1 ? "s" : "")} sur {book.Finds.Count}.", OpenNotebook);
+        Entry("Carnet", $"Carnet de découvreur : {Pages(Told.Sum(m => StorySession.Of(m).Finds.Count), Told.Sum(m => StorySession.Book(m).Finds.Count))}.", ChooseNotebook);
         Entry("Puits de savoir", "Les monuments, les rois, les dieux et les bâtisseurs.", () => _knowledge.OpenPantheon());
         Entry("Réglages", "Affichage, voix, musique et commandes.", ShowSettings);
         Entry("Quitter", "Revenir au bureau.", () => GetTree().Quit());
@@ -70,7 +70,7 @@ public partial class HomeScreen : Control
 
         var args = Main.ParseArgs(OS.GetCmdlineUserArgs());
         if (args.TryGetValue("accueil-vue", out var view))
-            Callable.From(() => { if (view == "carnet") OpenNotebook(); else if (view == "credits") ShowCredits(); else ShowSettings(); }).CallDeferred();
+            Callable.From(() => { if (view == "carnet") ChooseNotebook(); else if (view == "credits") ShowCredits(); else ShowSettings(); }).CallDeferred();
         if (args.ContainsKey("accueil-jouer") && Notice == null) Callable.From(() => _entries[1].Button.EmitSignal(BaseButton.SignalName.Pressed)).CallDeferred();
         if (args.ContainsKey("accueil-visite") && Notice == null) Callable.From(() => _entries[0].Button.EmitSignal(BaseButton.SignalName.Pressed)).CallDeferred();
         if (Notice is { } notice)
@@ -80,6 +80,12 @@ public partial class HomeScreen : Control
         }
         if (args.TryGetValue("accueil", out var shot) && shot != "1") Capture(shot);
     }
+
+    /// <summary>Les monuments racontés, dans l'ordre du temps.</summary>
+    private static readonly string[] Told = new[] { "djeser", "kheops" }.Where(StorySession.Exists).ToArray();
+    private static string Name(string id) => id == "kheops" ? "Khéops" : "Djéser";
+    private static bool Begun(string id) => StorySession.Of(id) is var r && !r.Finished && r.Step > 0 && r.Step < StorySession.Book(id).Steps.Count;
+    private static string Pages(int found, int all) => $"{found} page{(found > 1 ? "s" : "")} sur {all}";
 
     private void FocusFirst() => _entries.First(e => !e.Button.Disabled).Button.CallDeferred(Control.MethodName.GrabFocus);
 
@@ -185,9 +191,21 @@ public partial class HomeScreen : Control
         Action(Row(box), "Compris", ClosePanel, true).GrabFocus();
     }
 
-    private void OpenNotebook()
+    private void ChooseNotebook()
     {
-        const string Id = "djeser";
+        var box = OpenPanel("Carnet de découvreur", 560);
+        Button? first = null;
+        foreach (string id in Told)
+        {
+            var b = Action(box, $"{Name(id)} : {Pages(StorySession.Of(id).Finds.Count, StorySession.Book(id).Finds.Count)}", () => { ClosePanel(); OpenNotebook(id); }, first == null);
+            first ??= b;
+        }
+        Action(Row(box), "Retour", ClosePanel);
+        first!.GrabFocus();
+    }
+
+    private void OpenNotebook(string Id)
+    {
         StoryNotebook? open = null;
         void Close() { open!.QueueFree(); FocusFirst(); }
         open = new StoryNotebook();
@@ -199,9 +217,9 @@ public partial class HomeScreen : Control
     {
         var box = OpenPanel("Crédits", 720);
         Paragraph(box, "La voix d'Imhotep est produite par ordinateur (Supertonic 3, licence OpenRAIL-M). Aucun comédien n'a été enregistré.");
-        Paragraph(box, "Photos d'archives de Djéser : Félix Bonfils et archives du Museo Egizio de Turin (CC0), Wellcome Collection (CC BY 4.0), Cecil Firth et collection Matson (domaine public), Achille Dassonville (MMSH, MédiHAL, Licence Ouverte 2.0). Autres photographies et gravures anciennes : domaine public ou CC0. Musiques et bruits : voir le fichier des sources du projet. Polices : Noto Sans Egyptian Hieroglyphs et leurs voisines, licence SIL OFL.");
+        Paragraph(box, "Photos d'archives de Djéser : Félix Bonfils et archives du Museo Egizio de Turin (CC0), Wellcome Collection (CC BY 4.0), Cecil Firth et collection Matson (domaine public), Achille Dassonville (MMSH, MédiHAL, Licence Ouverte 2.0). Photos d'archives de Khéops : maison Bonfils et Flinders Petrie (domaine public). Autres photographies et gravures anciennes : domaine public ou CC0. Musiques et bruits : voir le fichier des sources du projet. Polices : Noto Sans Egyptian Hieroglyphs et leurs voisines, licence SIL OFL.");
         Paragraph(box, "Tableaux en trois dimensions : calculés avec Blender. Sable : Poly Haven, CC0. Le jeu est fait avec Godot Engine.");
-        Paragraph(box, "Les restitutions suivent les travaux publiés sur Saqqarah ; ce qui n'est pas connu a été dessiné au plus vraisemblable.");
+        Paragraph(box, "Les restitutions suivent les travaux publiés sur Saqqarah et Gizeh ; ce qui n'est pas connu a été dessiné au plus vraisemblable.");
         Action(Row(box), "Retour", ClosePanel, true).GrabFocus();
     }
 

@@ -127,6 +127,24 @@ public sealed class StoryBook
         [JsonIgnore] public (int Chapter, int Step) At { get; internal set; }
     }
 
+    /// <summary>Une vue du monument achevé, après la visite.</summary>
+    public sealed class Look
+    {
+        [JsonPropertyName("lieu")] public string Place { get; set; } = "monument";
+        [JsonPropertyName("zoom")] public float Zoom { get; set; } = 0.4f;
+        [JsonPropertyName("nom")] public string Name { get; set; } = "";
+        [JsonPropertyName("bulle")] public string Tip { get; set; } = "";
+    }
+
+    /// <summary>Le monument achevé : ses trois vues (dehors, coupe, intérieur) et les noms posés sur les deux dernières.</summary>
+    public sealed class Finale
+    {
+        [JsonPropertyName("vues")] public List<Look> Looks { get; set; } = new();
+        [JsonPropertyName("reperes")] public List<Mark> Marks { get; set; } = new();
+    }
+
+    [JsonPropertyName("acheve")] public Finale End { get; set; } = new();
+
     public static readonly string[] Families = { "Objets", "Métiers", "Personnes", "Lieux" };
 
     [JsonPropertyName("monument")] public string Monument { get; set; } = "";
@@ -176,6 +194,7 @@ public sealed class StoryBook
                 steps.Add(s);
             }
         Steps = steps;
+        if (Steps.Count > 0 && End.Looks.Count != 3) throw new InvalidDataException("Récit, « acheve » : trois vues attendues (dehors, coupe, intérieur).");
         foreach (var f in Finds)
         {
             var at = f.StepKey.Split('.');

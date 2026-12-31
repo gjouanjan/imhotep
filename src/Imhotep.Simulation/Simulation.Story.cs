@@ -23,7 +23,7 @@ public sealed partial class Simulation
     private const int QuayTeams = 5;
 
     private int[] _order = Array.Empty<int>(), _rank = Array.Empty<int>(), _skin = Array.Empty<int>(), _spots = Array.Empty<int>();
-    private readonly int[] _parts = new int[5]; // pierres posées à la fin de chaque tranche
+    private int[] _parts = { 0, 0 }; // pierres posées à la fin de chaque tranche
     private int _built, _dressed;
     private float _homeRamp = -1;
     private float[] _homeX = Array.Empty<float>(), _homeY = Array.Empty<float>();
@@ -38,13 +38,21 @@ public sealed partial class Simulation
     /// <summary>Part de l'enceinte déjà bâtie.</summary>
     public float StoryWall => _now.Wall;
     public StoryState StoryNow => _now;
+    /// <summary>Le récit élève une enceinte autour de ce monument : celle de Djéser.</summary>
+    public bool StoryPrecinct => Told && Config.Monument.Id == "djeser";
+    /// <summary>Nombre de tranches du récit : arrivé là, toutes les pierres sont posées.</summary>
+    public int StoryTop => _parts.Length - 1;
+    private bool Topped => _now.Stones >= StoryTop;
 
     /// <summary>À appeler une fois, sur un chantier neuf.</summary>
     public void BeginStory()
     {
         // Ordre de pose : le mastaba, son élargissement vers l'est au-dessus des onze puits, puis les deux pyramides.
+        // Une pyramide lisse, d'un seul projet, se raconte phase par phase : socle, reine, galerie, roi, ciel, pointe.
+        var phases = Plan.Wrap != null ? (Config.Monument.Phases ?? new()).Where(p => p.Type == "assises" && p.UntilCourse > 0).Select(p => p.UntilCourse).ToList() : new();
         int part(int b)
         {
+            if (phases.Count > 0) return Math.Min(phases.Count - 1, phases.Count(to => Blocks.Layer[b] > to));
             int stage = Plan.Courses[Blocks.Course[b]].Stage, x = Blocks.BX[b] - Plan.OriginBX, y = Blocks.BY[b] - Plan.OriginBY;
             if (stage != 1) return stage == 0 ? 0 : 3;
             return Plan.Stages.Count > 2 && x >= 22 && y is >= 5 and < 17 && Blocks.Layer[b] < 2 ? 1 : 2;
@@ -53,7 +61,8 @@ public sealed partial class Simulation
         _order = Enumerable.Range(0, Blocks.Count).OrderBy(b => parts[b]).ThenBy(b => b).ToArray();
         _rank = new int[Blocks.Count];
         for (int k = 0; k < _order.Length; k++) _rank[_order[k]] = k;
-        for (int p = 0; p < 4; p++) _parts[p + 1] = _parts[p] + parts.Count(q => q == p);
+        _parts = new int[(phases.Count > 0 ? phases.Count : 4) + 1];
+        for (int p = 0; p < StoryTop; p++) _parts[p + 1] = _parts[p] + parts.Count(q => q == p);
 
         var (cx, cy) = (Plan.OriginBX + Plan.Definition.Base.Width / 2f, Plan.OriginBY + Plan.Definition.Base.Depth / 2f);
         // Seul le dernier projet se voit : son parement se dresse de haut en bas, en tournant.
@@ -157,7 +166,7 @@ public sealed partial class Simulation
             VaultNext = VaultBuilt = vault;
             DigPlanNext = dug;
             FinishNext = fine;
-            OpenPitCells();
+            if (RoomCells.Count > 0) OpenPitCells();
             for (int k = PitCells; k < dug; k++) Grid.Cells[DigPlan[k]] = Terrain.Gallery;
             for (int k = 0; k < fine; k++) Grid.Cells[FinishPlan[k]] = Terrain.Adorned;
             Grid.LevelVersion[Grid.Underground]++;
@@ -176,8 +185,8 @@ public sealed partial class Simulation
 
     private int StonesAt(float v)
     {
-        v = Math.Clamp(v, 0f, 4f);
-        int p = Math.Min(3, (int)v);
+        v = Math.Clamp(v, 0f, StoryTop);
+        int p = Math.Min(StoryTop - 1, (int)v);
         return _parts[p] + (int)((_parts[p + 1] - _parts[p]) * (v - p) + 0.001f);
     }
 
@@ -208,7 +217,7 @@ public sealed partial class Simulation
     private void TellRamp(StoryState now)
     {
         var (stage, c, done) = StoryCourse();
-        float key = stage * 1000 + c + done + now.Ramp * 0.317f;
+        float key = stage * 1000 + c + done + now.Ramp * 0.317f + _dressed * 7.13f;
         if (key == _homeRamp) return;
         _homeRamp = key;
         if (Site.RampStage != stage) Site.SetRampStage(stage);
@@ -216,6 +225,20 @@ public sealed partial class Simulation
         // L'assise d'en dessous est complète : les remblayeurs relèvent la rampe jusqu'à elle, puis les attelages livrent la suite.
         float level = h == 0 ? 0 : (h - 1 + Math.Clamp(done / 0.25f, 0f, 1f)) * now.Ramp;
         bool changed = false;
+        if (Plan.Wrap is { } wrap)
+        {
+            // Au ravalement, la rampe disparaît sous les pieds des tailleurs, au rythme de leur descente.
+            float dressing = _dressed > 0 ? PolishLayer : float.MaxValue, reach = _dressed > 0 ? wrap.Columns.Count : StoryWrap() * now.Ramp;
+            level = Math.Min(Math.Min(level, Plan.FrontalTop(stage)), dressing);
+            for (int k = 0; k < wrap.Columns.Count; k++)
+            {
+                var col = wrap.Columns[k];
+                int load = col.Top > dressing ? 0 : (int)(Math.Clamp(reach - k, 0f, 1f) * col.Need + 0.001f);
+                if (Site.WrapLoad[k] == load) continue;
+                Site.WrapLoad[k] = (short)load;
+                changed = true;
+            }
+        }
         for (int k = 0; k < Site.RampColumns; k++)
         {
             short to = (short)StoryRamp(Site.RampMinX + k, level, Site.RampBase[k]);
@@ -224,6 +247,14 @@ public sealed partial class Simulation
             changed = true;
         }
         if (changed) Site.RampVersion++;
+    }
+
+    /// <summary>Nombre de tronçons bâtis de la rampe qui tourne ; la partie décimale est le tronçon en cours. Il en faut toujours assez pour l'assise.</summary>
+    private float StoryWrap()
+    {
+        var (_, c, done) = StoryCourse();
+        int h = Plan.Courses[c].Layer, from = Plan.Wrap!.LastFor(h - 1) + 1, to = Plan.Wrap.LastFor(h) + 1;
+        return from + (to - from) * Math.Clamp(done / 0.25f, 0f, 1f);
     }
 
     /// <summary>
@@ -257,7 +288,7 @@ public sealed partial class Simulation
 
     private void TellLoads(StoryState now, float clock)
     {
-        bool work = _cast.HasFlag(StoryCast.Quarry), stock = now.Ground >= 1 && now.Stones < 4;
+        bool work = _cast.HasFlag(StoryCast.Quarry), stock = now.Ground >= 1 && now.Stones < StoryTop;
         for (int q = 0; q < _quarryLoad.Length; q++)
         {
             int b = _quarryLoad[q];
@@ -345,7 +376,7 @@ public sealed partial class Simulation
     }
 
     private Road? _toSite, _toQuay;
-    private (float Edge, float Lane) _roadKey;
+    private (float Edge, float Lane, float Wrap) _roadKey;
 
     /// <summary>Bord de l'assise où arrivent les attelages ; il glisse d'une assise à l'autre au lieu de sauter.</summary>
     private float StoryEdge()
@@ -354,19 +385,22 @@ public sealed partial class Simulation
         var list = Plan.Stages[stage];
         int k = Plan.Courses[c].Layer;
         float x = list[k].X0, next = list[Math.Min(k + 1, list.Count - 1)].X0;
+        if (Plan.Wrap is { Columns.Count: > 0 } wrap && k >= Plan.FrontalTop(stage)) { if (k > Plan.FrontalTop(stage)) return wrap.LandingX; next = wrap.LandingX * 2f - 0.9f; }
         return (x + (next - x) * done) / 2f + 0.45f;
     }
 
     private Road RoadOf(int s)
     {
-        float edge = StoryEdge(), lane = Math.Max(0.35f, Site.LaneOffset), axis = Site.BandCenterY;
-        if (_toSite == null || _toQuay == null || _roadKey != (edge, lane))
+        float edge = StoryEdge(), lane = Math.Max(0.35f, Site.LaneOffset), axis = Site.BandCenterY, around = Plan.Wrap == null ? 0 : StoryWrap();
+        if (_toSite == null || _toQuay == null || _roadKey != (edge, lane, around))
         {
-            _roadKey = (edge, lane);
+            _roadKey = (edge, lane, around);
             float ex = Site.EntryX + 0.5f, yard = Site.EntryY + 6.5f, front = Config.MapHeight / 2f - 14f;
             var a = new Road().Add(20.8f, front).Add(20.8f, yard + 0.4f).Add(ex + 0.5f, yard + 0.4f).Add(ex + 0.5f, axis + lane).Add(edge, axis + lane);
+            if (around > 0) Climb(a, around, -1);
             a.Turn = a.Length;
-            _toSite = a.Add(edge + 0.2f, axis).Add(edge, axis - lane).Add(ex - 0.5f, axis - lane).Add(ex - 0.5f, yard - 0.4f).Add(20.1f, yard - 0.4f).Add(20.1f, front).Add(20.8f, front);
+            if (around > 0) Climb(a, around, 1); else a.Add(edge + 0.2f, axis);
+            _toSite = a.Add(edge, axis - lane).Add(ex - 0.5f, axis - lane).Add(ex - 0.5f, yard - 0.4f).Add(20.1f, yard - 0.4f).Add(20.1f, front).Add(20.8f, front);
             var q = Site.QuayTiles;
             float south = Math.Max(Site.EntryY + 6, Plan.TileY0 + Plan.TileD + 2) + 0.5f, end = Site.YardTiles.X1 + 1.5f, port = q.X0 - 1.5f;
             var b = new Road().Add(q.X0 + 1f, Site.PortY + 0.9f).Add(port + 0.4f, Site.PortY + 0.9f).Add(port + 0.4f, south + 0.4f).Add(end, south + 0.4f);
@@ -374,6 +408,27 @@ public sealed partial class Simulation
             _toQuay = b.Add(end, south - 0.4f).Add(port - 0.4f, south - 0.4f).Add(port - 0.4f, Site.PortY + 0.1f).Add(q.X0 + 1f, Site.PortY + 0.1f).Add(q.X0 + 1f, Site.PortY + 0.9f);
         }
         return s < Sledges.Count - QuayTeams ? _toSite : _toQuay;
+    }
+
+    /// <summary>
+    /// Le long de la rampe qui tourne : montée côté vide jusqu'au seuil de l'assise (« way » = -1), ou redescente côté pyramide (+1).
+    /// Le seuil glisse d'un tronçon à l'autre avec la rampe, sans à-coup.
+    /// </summary>
+    private void Climb(Road road, float around, int way)
+    {
+        var wrap = Plan.Wrap!;
+        int last = Math.Min((int)around, wrap.Columns.Count - 1);
+        float part = Math.Clamp(around - last, 0f, 1f);
+        (float x, float y) At(int c) => c < 0 ? (wrap.LandingX + wrap.LaneOffset * way, wrap.LandingY - wrap.LaneOffset * way) : WrapPoint(c, way);
+        (float x, float y) Mix((float x, float y) a, (float x, float y) b) => (a.x + (b.x - a.x) * part, a.y + (b.y - a.y) * part);
+        var points = new List<(float x, float y)> { At(-1) };
+        for (int c = 0; c < last; c++) if (wrap.Columns[c].Waypoint) points.Add(At(c));
+        var end = Mix(At(last - 1), At(last));
+        points.Add(end);
+        var (ix, iy) = (wrap.Columns[last].InX, wrap.Columns[last].InY);
+        points.Add((end.x + ix * 0.9f, end.y + iy * 0.9f));
+        if (way > 0) points.Reverse();
+        foreach (var (x, y) in points) road.Add(x, y);
     }
 
     private float SledgeAt(int s, float clock, Road road)
@@ -461,10 +516,10 @@ public sealed partial class Simulation
     {
         if (_now.Casing is > 0 and < 1) { Dress(i, k, clock); return; }
         if (Works(out int stage, out float p)) { Clear(i, k, clock, stage, p, true); return; }
-        bool laying = _now.Stones < 4 && _now.Stones > 0 && _cast.HasFlag(StoryCast.Sledges);
-        if (!laying || k >= 52) { Home(i); return; }
+        bool laying = !Topped && _now.Stones > 0 && _cast.HasFlag(StoryCast.Sledges);
         var (_, c, _) = StoryCourse();
         var course = Plan.Courses[c];
+        if (!laying || k >= Math.Min(52, 2 + course.Count / 8)) { Home(i); return; } // au sommet, il n'y a de place que pour quelques hommes
         float period = 7f + 4f * Fuzz(k, 1), at = clock / period + Fuzz(k, 2);
         int turn = (int)MathF.Floor(at);
         float t = at - turn;
@@ -531,7 +586,7 @@ public sealed partial class Simulation
     {
         if (Works(out int stage, out float p)) { Clear(i, k, clock, stage, p, false); return; }
         if (_now.Shafts is > 0 and < 1) { Shaft(i, k, clock); return; }
-        bool rising = Site.RampHasFill() && (_now.Stones < 4 || _now.Ramp < 1);
+        bool rising = Site.RampHasFill() && (!Topped || _now.Ramp < 1);
         if (!rising || k >= 96) { Home(i); return; }
         // Aller chargé du tas au remblai, retour à vide ; au démontage, c'est l'inverse.
         var hp = Site.HeapTiles;
@@ -544,7 +599,7 @@ public sealed partial class Simulation
         bool back = d > one;
         float at = back ? 2 * one - d : d;
         var (x, y) = at < a ? (hx + (Site.EntryX + 1.5f - hx) * at / a, hy + (axis - hy) * at / a) : (Site.EntryX + 1.5f + at - a, axis);
-        bool down = _now.Stones >= 4, loaded = back == down;
+        bool down = Topped, loaded = back == down;
         Set(i, loaded ? WorkerState.ToRampColumn : WorkerState.Walking, x + (back ? 0.1f : -0.1f), y + side * 0.4f, loaded ? -2 : -1);
     }
 

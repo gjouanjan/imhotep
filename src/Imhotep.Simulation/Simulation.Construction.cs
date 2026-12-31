@@ -42,7 +42,7 @@ public sealed partial class Simulation
     /// <summary>Raisons pour lesquelles le chantier ralentit ou bloque (§8.5), rafraîchies chaque seconde.</summary>
     public readonly List<string> Diagnostics = new();
 
-    public bool IsComplete => Site.AllPlaced && !Polishing && !Site.RampHasFill() && LooseBlocks.Count == 0 && !AnyFinishingPending() && !TemplePending;
+    public bool IsComplete => Told ? Topped && _now.Casing >= 1 : Site.AllPlaced && !Polishing && !Site.RampHasFill() && LooseBlocks.Count == 0 && !AnyFinishingPending() && !TemplePending;
 
     private int LookAhead => Math.Min(36, Site.YardSlots.Count * 3 / 5);
 

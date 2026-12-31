@@ -26,6 +26,9 @@ public partial class GroundRenderer : Node2D
     private int _undergroundVersion = -1, _shadowPlaced = -1, _shadowRamp = -1, _groundVersion;
     private double _shadowTimer;
     private int _shadowCut = int.MaxValue;
+    private bool _shadowButte = true;
+    /// <summary>Tant que le sable couvre la butte, elle ne porte pas d'ombre.</summary>
+    private bool ButteBare => !_sim.Told || _sim.Today || _sim.StoryNow.Ground > 0.35f;
     /// <summary>Rangée où le monument est ouvert : la partie retirée ne porte plus d'ombre.</summary>
     public int CutRow { get; set; } = int.MaxValue;
     /// <summary>Même chose pour une pyramide lisse, ouverte sur sa moitié est.</summary>
@@ -103,7 +106,7 @@ public partial class GroundRenderer : Node2D
         }
         if (_groundVersion != _sim.GroundVersion) { PaintWorks(); _surface.Update(_surfaceImage); }
         _shadowTimer -= delta;
-        if (_shadowTimer <= 0 && !_isUnderground && (_sim.Blocks.PlacedCount != _shadowPlaced || CutRow != _shadowCut || CutColumn != _shadowColumn || _sim.Site.RampVersion != _shadowRamp))
+        if (_shadowTimer <= 0 && !_isUnderground && (_sim.Blocks.PlacedCount != _shadowPlaced || CutRow != _shadowCut || CutColumn != _shadowColumn || ButteBare != _shadowButte || _sim.Site.RampVersion != _shadowRamp))
         {
             _shadowTimer = 0.4;
             UpdateShadow();
@@ -141,6 +144,8 @@ public partial class GroundRenderer : Node2D
         return img;
     }
 
+    private (int X, int Y)[]? _butte;
+
     /// <summary>Emprise du monument en préparation : sable intact, sable entamé, roche mise au jour, puis roche nivelée.</summary>
     private void PaintWorks()
     {
@@ -154,6 +159,16 @@ public partial class GroundRenderer : Node2D
                 : _sim.GroundBaskets[g] >= s.Baskets ? (Tile.Bedrock, 1 + (int)(h % 2))
                 : _sim.GroundBaskets[g] > 0 ? (Tile.Site, 1) : (Tile.Sand, h % 100 < 85 ? 0 : 1);
             _surfaceImage.SetPixel(s.TileX, s.TileY, Color.Color8((byte)tile, (byte)variant, 0));
+        }
+        if (!_sim.Told || _sim.Today || _sim.Config.Monument.Bedrock == null) return;
+        // Pendant un récit, la butte gardée au centre est d'abord sous le sable ; elle se dégage avec le reste.
+        _butte ??= Enumerable.Range(0, _sim.Plan.TileW * _sim.Plan.TileD).Select(k => (X: _sim.Plan.TileX0 + k % _sim.Plan.TileW, Y: _sim.Plan.TileY0 + k / _sim.Plan.TileW))
+            .Except(_sim.GroundSpots.Select(s => (s.TileX, s.TileY))).ToArray();
+        foreach (var (x, y) in _butte)
+        {
+            uint h = Hash(x, y);
+            bool bare = _sim.StoryNow.Ground > 0.08f + h % 100 * 0.0028f;
+            _surfaceImage.SetPixel(x, y, Color.Color8((byte)(bare ? Tile.Bedrock : Tile.Sand), (byte)(bare ? 1 + (int)(h % 2) : h % 100 < 85 ? 0 : 1), 0));
         }
     }
 
@@ -280,6 +295,7 @@ public partial class GroundRenderer : Node2D
         var site = _sim.Site;
         var plan = _sim.Plan;
         _shadowCut = CutRow;
+        _shadowButte = ButteBare;
         _shadowColumn = CutColumn;
         _shadowPlaced = _sim.Blocks.PlacedCount;
         _shadowRamp = site.RampVersion;
@@ -291,7 +307,7 @@ public partial class GroundRenderer : Node2D
                 if (bx + k < w && by + k / 3 < hgt) _shadowImage.SetPixel(bx + k, by + k / 3, Colors.White);
         }
         for (int by = plan.OriginBY; by < plan.OriginBY + plan.Definition.Base.Depth && by < CutRow; by++)
-            for (int bx = plan.OriginBX; bx < plan.OriginBX + plan.Definition.Base.Width && bx < CutColumn; bx++) Cast(bx, by, Math.Max(site.HeightAt(bx, by), site.WrapTopAt(bx, by)));
+            for (int bx = plan.OriginBX; bx < plan.OriginBX + plan.Definition.Base.Width && bx < CutColumn; bx++) Cast(bx, by, !_shadowButte && site.HeightAt(bx, by) <= plan.BedrockAt(bx, by) ? 0 : Math.Max(site.HeightAt(bx, by), site.WrapTopAt(bx, by)));
         for (int c = 0; c < site.RampColumns; c++)
             for (int by = site.BandY0; by < site.BandY0 + site.BandWidth; by++) if (site.RampTop[c] > site.RampBase[c]) Cast(site.RampMinX + c, by, site.RampTop[c]);
         _shadow.Update(_shadowImage);

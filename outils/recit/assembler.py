@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Fabrique game/data/recit/djeser.json : texte dit, sous-titres calés sur la voix, mise en scène et trouvailles.
+"""Fabrique game/data/recit/<monument>.json : texte dit, sous-titres calés sur la voix, mise en scène et trouvailles.
 
-Usage : python3 outils/recit/assembler.py DOSSIER_DES_VOIX
-Les voix r_<chapitre>_<étape>.mp3 sont copiées dans game/assets/recit/djeser/. Demande ffmpeg.
+Usage : python3 outils/recit/assembler.py MONUMENT [DOSSIER_DES_VOIX]
+Les voix r_<chapitre>_<étape>.mp3 sont copiées dans game/assets/recit/<monument>/. Demande ffmpeg.
 """
-import json, os, re, shutil, subprocess, sys
+import importlib, json, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from texte_djeser import C
-from scene_djeser import SCENE, TROUVAILLES
+MONUMENT = sys.argv[1] if len(sys.argv) > 1 else "djeser"
+TITRES = {"djeser": "La pyramide à degrés de Djéser", "kheops": "La Grande Pyramide de Khéops"}
+C = importlib.import_module("texte_" + MONUMENT).C
+scene = importlib.import_module("scene_" + MONUMENT)
+SCENE, TROUVAILLES = scene.SCENE, scene.TROUVAILLES
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 JEU = os.path.join(ICI, "..", "..", "game")
-SON = os.path.join(JEU, "assets", "recit", "djeser")
+SON = os.path.join(JEU, "assets", "recit", MONUMENT)
 
 def ecoute(f):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-i", f, "-af", "silencedetect=noise=-38dB:d=0.22", "-f", "null", "-"], capture_output=True, text=True).stderr
@@ -46,7 +49,7 @@ def phrases(texte, duree, trous, dites=None):
 def main(voix):
     os.makedirs(SON, exist_ok=True)
     chapitres, total, dit = [], 0, 0
-    dites = json.load(open(os.path.join(ICI, "voix_djeser.json"), encoding="utf-8"))
+    dites = json.load(open(os.path.join(ICI, f"voix_{MONUMENT}.json"), encoding="utf-8"))
     for c, (titre, etapes) in enumerate(C):
         liste = []
         for k, (nom, _, texte) in enumerate(etapes):
@@ -56,14 +59,14 @@ def main(voix):
             d, trous = ecoute(source)
             s = dict(SCENE[(c, k)])
             pause = s.pop("pause", 2.5)
-            liste.append({"titre": nom, "voix": f"res://assets/recit/djeser/{f}", "duree": round(d + pause, 1), "phrases": phrases(texte, d, trous, dites.get(f"{c}_{k}")), **s})
+            liste.append({"titre": nom, "voix": f"res://assets/recit/{MONUMENT}/{f}", "duree": round(d + pause, 1), "phrases": phrases(texte, d, trous, dites.get(f"{c}_{k}")), **s})
             total += d + pause; dit += d
         chapitres.append({"titre": titre, "etapes": liste})
-    livre = {"monument": "djeser", "titre": "La pyramide à degrés de Djéser", "chapitres": chapitres, "trouvailles": TROUVAILLES}
-    sortie = os.path.join(JEU, "data", "recit", "djeser.json")
+    livre = {"monument": MONUMENT, "titre": TITRES[MONUMENT], "chapitres": chapitres, "trouvailles": TROUVAILLES, "acheve": scene.ACHEVE}
+    sortie = os.path.join(JEU, "data", "recit", MONUMENT + ".json")
     os.makedirs(os.path.dirname(sortie), exist_ok=True)
     with open(sortie, "w", encoding="utf-8") as o: json.dump(livre, o, ensure_ascii=False, indent=1)
     for c in chapitres: print(f"{c['titre']} : {sum(e['duree'] for e in c['etapes']) / 60:.1f} min")
     print(f"Total {total / 60:.1f} min, dont {dit / 60:.1f} de parole")
 
-main(sys.argv[1] if len(sys.argv) > 1 else SON)
+main(sys.argv[2] if len(sys.argv) > 2 else SON)

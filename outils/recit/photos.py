@@ -1,11 +1,12 @@
-"""Photos d'archives de Djéser. Usage : python3 photos.py DOSSIER_DES_ORIGINAUX
-Lit <id>.jpg pour chaque photo, la recadre (jamais de retouche des personnes) et écrit game/data/recit/djeser_photos.json.
+"""Photos d'archives d'un récit. Usage : python3 photos.py DOSSIER_DES_ORIGINAUX [djeser|kheops]
+Lit <id>.jpg pour chaque photo, la recadre (jamais de retouche des personnes) et écrit game/data/recit/<monument>_photos.json.
 Une photo absente du dossier est laissée de côté : le récit s'en passe. Licences lues sur la page de chaque fichier de Wikimedia Commons.
 """
 import json, os, sys
 from PIL import Image
 JEU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "game")
-DEST = os.path.join(JEU, "assets/recit/djeser/photos")
+MONUMENT = sys.argv[2] if len(sys.argv) > 2 else "djeser"
+DEST = os.path.join(JEU, "assets/recit", MONUMENT, "photos")
 DASS = "Achille Dassonville, fonds de la MMSH (CNRS, Aix-Marseille Université), MédiHAL"
 LO, DP, CC0 = "Licence Ouverte 2.0", "domaine public", "CC0"
 # id, recadrage en parts de l'original, légende, année, auteur ou source, licence, page
@@ -21,20 +22,34 @@ PHOTOS = [
  ("vue1935", (0.53, 0.085, 0.963, 0.90), "La pyramide et les premières colonnes relevées, pendant les travaux de Lauer", "1935", DASS, LO, "Fonds Achille Dassonville (1890-1967) - Egypte - Vue sur le complexe funéraire de Djoser et la pyramide à degrés à Saqqarah (MédiHAL 4100708).jpg"),
  ("fete", (0.008, 0.012, 0.992, 0.985), "Les chapelles de la fête royale, au pied de la pyramide", "XXe siècle", "Archives photographiques du Museo Egizio, Turin", CC0, "Saqqara, Pyramid of Djoser and nearby tombs, Pictures, photo 6 of 8 - Archivio fotografico Museo Egizio, Turin INV87 002.jpg"),
 ]
+BONFILS = "Maison Bonfils, Bibliothèque du Congrès"
+KHEOPS = [
+ ("entree", None, "L'entrée d'origine, sous ses chevrons de pierre", "1867", BONFILS, DP, "Entrée_de_la_grande_pyramide_de_Chéops_-_Bonfils._LCCN2004666759.jpg"),
+ ("ascension", None, "Des touristes escaladent la Grande Pyramide", "1867", BONFILS, DP, "Ascension_de_la_grande_pyramide_par_un_touriste_-_Bonfils._LCCN2004666847.jpg"),
+ ("gizeh1867", None, "Le Sphinx encore dans le sable, et les pyramides de Khéphren et de Khéops", "1867", BONFILS, DP, "Pyramides_de_Chéops_et_de_Cheffren,_le_sphynx,_et_la_temple_de_Cheffren_-_Bonfils._LCCN2004666849.jpg"),
+ ("petrie1880", None, "Flinders Petrie devant le tombeau où il s'est installé, à Gizeh", "1880", "Flinders Petrie", DP, "Petrie in Giza in 1880.jpg"),
+]
+# Photos déjà livrées avec les fiches du Puits de savoir.
+LIVREES = {"avant": "djeser_bonfils", "entree": "kheops_entree", "ascension": "kheops_ascension", "gizeh1867": "khephren_temple"}
+if MONUMENT == "kheops": PHOTOS = KHEOPS
 os.makedirs(DEST, exist_ok=True); liste = []
 for id, coupe, legende, annee, source, licence, page in PHOTOS:
     f = os.path.join(sys.argv[1], id + ".jpg")
-    if id == "avant": f = os.path.join(JEU, "data/savoir/images/djeser_bonfils.jpg")  # déjà livrée avec les fiches
+    if id in LIVREES: f = os.path.join(JEU, "data/savoir/images", LIVREES[id] + ".jpg")
     if not os.path.exists(f) or open(f, "rb").read(2) != b"\xff\xd8": print("absente :", id); continue
     im = Image.open(f).convert("RGB")
     if coupe: im = im.crop(tuple(round(v * (im.width, im.height)[k % 2]) for k, v in enumerate(coupe)))
     im.thumbnail((1500, 1200), Image.LANCZOS); im.save(os.path.join(DEST, id + ".webp"), quality=88, method=6)
-    liste.append({"id": id, "image": f"res://assets/recit/djeser/photos/{id}.webp", "legende": legende, "annee": annee, "source": source, "licence": licence, "page": "https://commons.wikimedia.org/wiki/File:" + page.replace(" ", "_")})
+    liste.append({"id": id, "image": f"res://assets/recit/{MONUMENT}/photos/{id}.webp", "legende": legende, "annee": annee, "source": source, "licence": licence, "page": "https://commons.wikimedia.org/wiki/File:" + page.replace(" ", "_")})
 # Pages « Jean-Philippe Lauer » et « Cecil Firth » du carnet : un petit tirage recadré, sur lui ou sur la statue qu'il a trouvée.
-for page, photo, (x0, y0, x1, y1) in (("lauer", "lauer1", (0.46, 0.50, 0.76, 0.88)), ("firth", "statue", (0.06, 0.02, 0.88, 0.40))):
+for page, photo, (x0, y0, x1, y1) in (("lauer", "lauer1", (0.46, 0.50, 0.76, 0.88)), ("firth", "statue", (0.06, 0.02, 0.88, 0.40))) if MONUMENT == "djeser" else ():
     im = Image.open(os.path.join(DEST, photo + ".webp")); w, h = im.size
     im = im.crop((round(w * x0), round(h * y0), round(w * x1), round(h * y1))).resize((325, 343), Image.LANCZOS)
     tirage = Image.new("RGB", (349, 367), (241, 234, 217)); tirage.paste(im, (12, 12))
     tirage.save(os.path.join(JEU, "assets/recit/djeser/carnet/" + page + ".webp"), quality=90)
-json.dump(liste, open(os.path.join(JEU, "data/recit/djeser_photos.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+petrie = os.path.join(DEST, "petrie1880.webp")
+if MONUMENT == "kheops" and os.path.exists(petrie):
+    im = Image.open(petrie); im = im.resize((round(343 * im.width / im.height), 343), Image.LANCZOS); tirage = Image.new("RGB", (im.width + 24, 367), (241, 234, 217)); tirage.paste(im, (12, 12))
+    os.makedirs(os.path.join(JEU, "assets/recit/kheops/carnet"), exist_ok=True); tirage.save(os.path.join(JEU, "assets/recit/kheops/carnet/petrie.webp"), quality=90)
+json.dump(liste, open(os.path.join(JEU, f"data/recit/{MONUMENT}_photos.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(len(liste), "photos")
