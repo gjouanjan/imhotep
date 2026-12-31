@@ -1,5 +1,5 @@
 {
-  // Abords du chantier de Khéphren, à Gizeh, vers 2540 avant notre ère. Mode d'emploi : README, « Les abords des chantiers ».
+  // Abords du chantier de Khéphren, à Gizeh, vers 2540 avant notre ère. Mode d'emploi : docs/moteur-de-chantier.md, « Les abords des chantiers ».
   // Khéops est achevée, et son plateau est devenu un cimetière habité par des prêtres. Positions en cases de 10 m.
   "cultures": { "ouest": 7, "est": 12 },
   "quartiers": [

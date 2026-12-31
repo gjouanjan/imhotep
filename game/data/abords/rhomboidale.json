@@ -1,5 +1,5 @@
 {
-  // Abords du chantier de la pyramide rhomboïdale, à Dahchour, vers 2600 avant notre ère. Mode d'emploi : README, « Les abords des chantiers ».
+  // Abords du chantier de la pyramide rhomboïdale, à Dahchour, vers 2600 avant notre ère. Mode d'emploi : docs/moteur-de-chantier.md, « Les abords des chantiers ».
   // Un plateau de désert, loin de la vallée : les vivres et le calcaire fin montent du port par la chaussée. Positions en cases de 10 m.
   "cultures": { "ouest": 6, "est": 12 },
   "quartiers": [

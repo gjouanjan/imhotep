@@ -1,5 +1,5 @@
 {
-  // Abords du chantier de Mykérinos, à Gizeh, vers 2510 avant notre ère. Mode d'emploi : README, « Les abords des chantiers ».
+  // Abords du chantier de Mykérinos, à Gizeh, vers 2510 avant notre ère. Mode d'emploi : docs/moteur-de-chantier.md, « Les abords des chantiers ».
   // Khéops et Khéphren sont achevées ; le plateau est un cimetière habité par des prêtres. Positions en cases de 10 m.
   "cultures": { "ouest": 7, "est": 12 },
   "quartiers": [

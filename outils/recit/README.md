@@ -10,3 +10,11 @@
 Contrôle : `-- --recit djeser --planche DOSSIER --etapes 2.3@0.5,3.4@0.2` écrit une image par étape et par instant.
 Essai complet, sans écran, en une minute environ : `godot --headless --fixed-fps 12 --path game -- --recit djeser --visite-essai`
 (toutes les étapes s'enchaînent et chaque trouvaille est cliquée ; le journal finit par « Visite finie : 18 trouvailles sur 18 »).
+
+## Dans le code
+
+- L'état du chantier à un instant du récit est calculé, jamais joué, ce qui permet de sauter d'une étape à l'autre : `src/Imhotep.Simulation/Story` et `Simulation.Story.cs`.
+- Écran de visite, dans `game/scripts` : `StoryPlayer.cs` (voix, sous-titres, caméra, chapitres), `StoryPaper.cs` (croquis), `StoryTableau.cs` (tableaux plein écran), `Enclosure.cs` (enceinte).
+- Carnet : `StoryNotebook.cs`. Frise du temps : `CampaignMap.cs` et `CampaignMapHud.cs`. Progression du visiteur : `StorySession.cs`.
+- Ouvrir une étape précise : `-- --recit djeser --etape 2.7`. Les chapitres et les étapes se comptent à partir de 0.
+- Voix, sons et licences : `outils/sons/SOURCES.md`.
