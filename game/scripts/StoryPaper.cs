@@ -134,6 +134,20 @@ public partial class StoryPaper : Control
             case "tunnel": Tunnel(); break;
             case "muons": Muons(); break;
             case "hauteurs": Heights(); break;
+            case "noms_snefrou": SnefrouNames(); break;
+            case "lisse": Smooth(); break;
+            case "pentes": Slopes(); break;
+            case "sol": Soil(); break;
+            case "encorbellement": Corbel(); break;
+            case "cedre": Cedar(); break;
+            case "joint": Joint(); break;
+            case "coude": Bend(); break;
+            case "lits": Beds(); break;
+            case "satellite": Sister(); break;
+            case "rouge": RedSlope(); break;
+            case "herses": Slabs(); break;
+            case "domaines": Estates(); break;
+            case "plaques": Plates(); break;
             case var id when id.StartsWith("photo:"): Portrait(id["photo:".Length..]); break;
         }
     }

@@ -1,0 +1,2202 @@
+{
+ "monument": "rhomboidale",
+ "titre": "La pyramide rhomboïdale de Snéfrou",
+ "chapitres": [
+  {
+   "titre": "Pourquoi",
+   "etapes": [
+    {
+     "titre": "Le roi qui aimait bâtir",
+     "voix": "res://assets/recit/rhomboidale/r_0_0.mp3",
+     "duree": 22.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Je suis Imhotep. Une cinquantaine d'années ont passé depuis la pyramide de Djéser."
+      },
+      {
+       "a": 6.17,
+       "texte": "Un nouveau roi règne sur l'Égypte : Snéfrou."
+      },
+      {
+       "a": 9.19,
+       "texte": "On se souviendra de lui comme d'un bon roi."
+      },
+      {
+       "a": 11.99,
+       "texte": "Et aucun pharaon, pas même son fils Khéops, ne remuera autant de pierre que lui."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "vallee",
+       "zoom": 0.34
+      },
+      {
+       "t": 0.55,
+       "lieu": "village:2,-8",
+       "zoom": 0.5
+      },
+      {
+       "t": 1,
+       "lieu": "village:4,-2",
+       "zoom": 1.1
+      }
+     ],
+     "croquis": [
+      {
+       "id": "noms_snefrou",
+       "de": 0.42,
+       "a": 1.0
+      }
+     ],
+     "saison": "shemou"
+    },
+    {
+     "titre": "Finis, les escaliers",
+     "voix": "res://assets/recit/rhomboidale/r_0_1.mp3",
+     "duree": 20.8,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "À Meïdoum, on lui bâtit d'abord une pyramide à degrés, comme la mienne, mais plus haute."
+      },
+      {
+       "a": 6.13,
+       "texte": "Seulement, Snéfrou veut autre chose."
+      },
+      {
+       "a": 8.76,
+       "texte": "Plus de marches. Quatre faces bien lisses, qui montent d'un seul trait jusqu'au ciel."
+      },
+      {
+       "a": 14.29,
+       "texte": "Personne n'en a jamais bâti."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.42
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.6
+      }
+     ],
+     "croquis": [
+      {
+       "id": "lisse",
+       "de": 0.04,
+       "a": 1.0
+      }
+     ]
+    },
+    {
+     "titre": "Un désert tout neuf",
+     "voix": "res://assets/recit/rhomboidale/r_0_2.mp3",
+     "duree": 21.3,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Il choisit Dahchour, à neuf kilomètres au sud de ma pyramide."
+      },
+      {
+       "a": 4.49,
+       "texte": "La place ne manque pas, et la pierre non plus."
+      },
+      {
+       "a": 7.46,
+       "texte": "Mais regardez le sol : du sable, des graviers, de l'argile."
+      },
+      {
+       "a": 11.74,
+       "texte": "Pas de roche solide. Retenez bien ce détail."
+      },
+      {
+       "a": 15.16,
+       "texte": "Il va tout changer."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.32
+      },
+      {
+       "t": 1,
+       "lieu": "monument:2,0",
+       "zoom": 0.9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Les défis",
+   "etapes": [
+    {
+     "titre": "Quelle pente ?",
+     "voix": "res://assets/recit/rhomboidale/r_1_0.mp3",
+     "duree": 23.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Premier défi : la pente. Trop douce, la pyramide paraît écrasée."
+      },
+      {
+       "a": 5.11,
+       "texte": "Trop raide, elle pèse de tout son poids sur une petite base."
+      },
+      {
+       "a": 9.19,
+       "texte": "Personne ne connaît la bonne réponse, puisque personne n'a jamais essayé."
+      },
+      {
+       "a": 14.07,
+       "texte": "On commence avec près de soixante degrés."
+      },
+      {
+       "a": 17.0,
+       "texte": "C'est très audacieux."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.6
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.7
+      }
+     ],
+     "croquis": [
+      {
+       "id": "pentes",
+       "de": 0.05,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Un sol qui s'enfonce",
+     "voix": "res://assets/recit/rhomboidale/r_1_1.mp3",
+     "duree": 21.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Deuxième défi : le sol. Sur la roche, une pyramide ne bouge pas."
+      },
+      {
+       "a": 5.04,
+       "texte": "Sur du gravier, elle s'enfonce un peu."
+      },
+      {
+       "a": 7.61,
+       "texte": "Si elle s'enfonçait partout pareil, ce ne serait rien."
+      },
+      {
+       "a": 11.27,
+       "texte": "Mais un côté descend plus que l'autre."
+      },
+      {
+       "a": 13.6,
+       "texte": "Alors la pierre, qui ne sait pas plier, se fend."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,2",
+       "zoom": 0.8
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 1.1
+      }
+     ],
+     "croquis": [
+      {
+       "id": "sol",
+       "de": 0.05,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Une voûte sans voûte",
+     "voix": "res://assets/recit/rhomboidale/r_1_2.mp3",
+     "duree": 20.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Troisième défi : les chambres."
+      },
+      {
+       "a": 2.3,
+       "texte": "Comment couvrir une grande pièce, sous tant de pierre ?"
+      },
+      {
+       "a": 5.82,
+       "texte": "Chaque rang avance un peu plus que celui d'en dessous, jusqu'à ce que les murs se rejoignent."
+      },
+      {
+       "a": 11.45,
+       "texte": "C'est simple, et c'est solide."
+      },
+      {
+       "a": 13.44,
+       "texte": "À condition que rien ne bouge."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "carriere",
+       "zoom": 1.4
+      },
+      {
+       "t": 1,
+       "lieu": "carriere:0,2",
+       "zoom": 2.4
+      }
+     ],
+     "croquis": [
+      {
+       "id": "encorbellement",
+       "de": 0.08,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La construction",
+   "etapes": [
+    {
+     "titre": "Tasser le désert",
+     "voix": "res://assets/recit/rhomboidale/r_2_0.mp3",
+     "duree": 25.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "On enlève le sable, on tasse le gravier, on le met à niveau."
+      },
+      {
+       "a": 4.45,
+       "texte": "Puis on pose des pierres de fondation, bien serrées les unes contre les autres."
+      },
+      {
+       "a": 10.0,
+       "texte": "Nos hommes font tout ce qu'il faut faire."
+      },
+      {
+       "a": 12.38,
+       "texte": "Ils ne peuvent pas savoir ce que le sol fera, sous un million de mètres cubes."
+      }
+     ],
+     "etat": {
+      "terrain": 1
+     },
+     "pendant": [
+      0.02,
+      0.95
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.6
+      },
+      {
+       "t": 0.45,
+       "lieu": "monument:-4,2",
+       "zoom": 1.4
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.55
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La fosse",
+     "voix": "res://assets/recit/rhomboidale/r_2_1.mp3",
+     "duree": 24.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Avant la première pierre, on creuse."
+      },
+      {
+       "a": 2.6,
+       "texte": "Une longue tranchée en pente, et tout au bout, une fosse de plus de vingt mètres de profondeur."
+      },
+      {
+       "a": 9.09,
+       "texte": "C'est là que l'on bâtira une chambre, à l'air libre, rang après rang."
+      },
+      {
+       "a": 13.17,
+       "texte": "Ensuite, la pyramide viendra se poser par-dessus."
+      }
+     ],
+     "etat": {
+      "galeries": 1
+     },
+     "pendant": [
+      0.04,
+      0.8
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.8
+      },
+      {
+       "t": 0.24,
+       "lieu": "salle:descenderie:-8,10",
+       "zoom": 1.4
+      },
+      {
+       "t": 0.65,
+       "lieu": "salle:antichambre:-6,0",
+       "zoom": 2.2
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre_basse:-2,0",
+       "zoom": 3.0
+      }
+     ],
+     "vue": "interieur",
+     "bascule": 0.12,
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La pyramide aiguë",
+     "voix": "res://assets/recit/rhomboidale/r_2_2.mp3",
+     "duree": 26.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Et maintenant, on monte. Cette première pyramide mesure cent cinquante-sept mètres de côté."
+      },
+      {
+       "a": 6.49,
+       "texte": "Ses pierres penchent vers le cœur, comme je le faisais à Saqqarah."
+      },
+      {
+       "a": 11.06,
+       "texte": "Les carrières sont tout près, à quelques centaines de mètres."
+      },
+      {
+       "a": 15.0,
+       "texte": "Les traîneaux ne s'arrêtent jamais."
+      }
+     ],
+     "etat": {
+      "pierres": 1
+     },
+     "debut": {
+      "rampe": 1
+     },
+     "pendant": [
+      0.02,
+      0.96
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.7
+      },
+      {
+       "t": 0.45,
+       "lieu": "monument:-9,1",
+       "zoom": 1.3
+      },
+      {
+       "t": 1,
+       "lieu": "monument",
+       "zoom": 0.55
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Le port dans le désert",
+     "voix": "res://assets/recit/rhomboidale/r_2_3.mp3",
+     "duree": 24.8,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Le calcaire blanc arrive par le fleuve."
+      },
+      {
+       "a": 2.95,
+       "texte": "Pour lui, on a creusé un vrai port : un bassin long de cent quarante-cinq mètres, entouré de murs de brique."
+      },
+      {
+       "a": 10.37,
+       "texte": "Une chaussée part du bassin et grimpe vers le chantier."
+      },
+      {
+       "a": 14.23,
+       "texte": "Les bateaux accostent, se vident, et repartent aussitôt."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "quai:4,0",
+       "zoom": 0.6
+      },
+      {
+       "t": 0.5,
+       "lieu": "quai",
+       "zoom": 1.5
+      },
+      {
+       "t": 1,
+       "lieu": "quai:-12,3",
+       "zoom": 0.5
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere",
+      "bateaux"
+     ],
+     "saison": "akhet"
+    },
+    {
+     "titre": "Le cèdre du Liban",
+     "voix": "res://assets/recit/rhomboidale/r_2_4.mp3",
+     "duree": 23.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "L'Égypte n'a presque pas de grands arbres."
+      },
+      {
+       "a": 2.65,
+       "texte": "Le bois des chantiers, le meilleur, vient de loin, du Liban, par la mer."
+      },
+      {
+       "a": 8.03,
+       "texte": "Une vieille pierre gravée raconte qu'une année, Snéfrou fit venir quarante bateaux chargés de bois."
+      },
+      {
+       "a": 14.79,
+       "texte": "Gardez ces troncs en mémoire."
+      },
+      {
+       "a": 16.9,
+       "texte": "Ils vont servir."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "quai",
+       "zoom": 1.3
+      },
+      {
+       "t": 1,
+       "lieu": "quai:2,-3",
+       "zoom": 0.8
+      }
+     ],
+     "croquis": [
+      {
+       "id": "cedre",
+       "de": 0.03,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere",
+      "bateaux"
+     ],
+     "saison": "akhet"
+    },
+    {
+     "titre": "Le premier craquement",
+     "voix": "res://assets/recit/rhomboidale/r_2_5.mp3",
+     "duree": 23.5,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Un jour, les hommes entendent craquer la pierre."
+      },
+      {
+       "a": 3.35,
+       "texte": "Dans le long couloir du nord, les blocs ne sont plus en face les uns des autres."
+      },
+      {
+       "a": 8.91,
+       "texte": "Ils ont glissé de vingt-trois centimètres."
+      },
+      {
+       "a": 11.95,
+       "texte": "Le sol s'est enfoncé sous la pyramide."
+      },
+      {
+       "a": 14.58,
+       "texte": "Et elle n'est même pas à moitié faite."
+      }
+     ],
+     "etat": {
+      "rampe": 0
+     },
+     "pendant": [
+      0.5,
+      0.6
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.12,
+       "lieu": "monument",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.4,
+       "lieu": "salle:entree:6,-4",
+       "zoom": 2.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:entree:9,-6",
+       "zoom": 3.2
+      }
+     ],
+     "vue": "interieur",
+     "bascule": 0.09,
+     "croquis": [
+      {
+       "id": "joint",
+       "de": 0.22,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Le corset de pierre",
+     "voix": "res://assets/recit/rhomboidale/r_2_6.mp3",
+     "duree": 36.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Que faire ? On ne démolit pas : on serre."
+      },
+      {
+       "a": 3.36,
+       "texte": "Tout autour, nous ajoutons un corset de pierre, épais de quinze mètres."
+      },
+      {
+       "a": 8.57,
+       "texte": "La base passe à cent quatre-vingt-neuf mètres."
+      },
+      {
+       "a": 11.46,
+       "texte": "La pente, elle, s'adoucit un peu : cinquante-quatre degrés."
+      },
+      {
+       "a": 15.5,
+       "texte": "Il a fallu défaire la rampe, et la rebâtir plus loin."
+      }
+     ],
+     "etat": {
+      "bande": 1,
+      "pierres": 2,
+      "rampe": 1
+     },
+     "enchaine": {
+      "bande": [
+       0.0,
+       0.32
+      ],
+      "rampe": [
+       0.33,
+       0.35
+      ],
+      "pierres": [
+       0.34,
+       0.97
+      ]
+     },
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,2",
+       "zoom": 1.0
+      },
+      {
+       "t": 0.34,
+       "lieu": "monument:-8,2",
+       "zoom": 0.9
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-1,-1",
+       "zoom": 0.5
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Deux chambres, deux portes",
+     "voix": "res://assets/recit/rhomboidale/r_2_7.mp3",
+     "duree": 26.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Entrons un instant. Il y a une deuxième chambre, plus haut, dans la pierre même."
+      },
+      {
+       "a": 5.71,
+       "texte": "Elle a son propre couloir et sa propre porte, à l'ouest."
+      },
+      {
+       "a": 9.52,
+       "texte": "Une pyramide avec deux entrées, c'est très rare."
+      },
+      {
+       "a": 12.79,
+       "texte": "Plus tard, des hommes ont creusé ce passage tordu, pour relier les deux chambres."
+      }
+     ],
+     "etat": {
+      "pierres": 2.05
+     },
+     "pendant": [
+      0.68,
+      0.92
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.12,
+       "lieu": "monument",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.36,
+       "lieu": "salle:chambre_haute",
+       "zoom": 3.2
+      },
+      {
+       "t": 0.62,
+       "lieu": "salle:chambre_haute:-1,-3",
+       "zoom": 2.8
+      },
+      {
+       "t": 1,
+       "lieu": "salle:tunnel",
+       "zoom": 4.4
+      }
+     ],
+     "vue": "interieur",
+     "bascule": 0.09,
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Toujours plus haut",
+     "voix": "res://assets/recit/rhomboidale/r_2_8.mp3",
+     "duree": 32.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Le corset tient. Alors on continue."
+      },
+      {
+       "a": 2.93,
+       "texte": "Les attelages montent la rampe, l'un derrière l'autre."
+      },
+      {
+       "a": 6.26,
+       "texte": "L'ancienne pyramide a disparu sous la nouvelle."
+      },
+      {
+       "a": 9.57,
+       "texte": "Trente mètres. Quarante mètres."
+      },
+      {
+       "a": 12.1,
+       "texte": "De loin, tout est magnifique."
+      },
+      {
+       "a": 14.2,
+       "texte": "Mais c'est à l'intérieur qu'il faut regarder."
+      }
+     ],
+     "etat": {
+      "pierres": 2.85
+     },
+     "pendant": [
+      0.0,
+      0.98
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "attelage",
+       "zoom": 2.8
+      },
+      {
+       "t": 0.4,
+       "lieu": "attelage",
+       "zoom": 3.0
+      },
+      {
+       "t": 0.62,
+       "lieu": "monument:-6,0",
+       "zoom": 0.7
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-1",
+       "zoom": 0.45
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Des troncs contre la pierre",
+     "voix": "res://assets/recit/rhomboidale/r_2_9.mp3",
+     "duree": 25.8,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Les chambres se fissurent à leur tour."
+      },
+      {
+       "a": 2.62,
+       "texte": "On rebouche les fentes avec du plâtre."
+      },
+      {
+       "a": 5.1,
+       "texte": "Et dans la chambre haute, on coince de gros troncs de cèdre, d'un mur à l'autre."
+      },
+      {
+       "a": 10.37,
+       "texte": "Pour retenir les murs ? Sans doute."
+      },
+      {
+       "a": 13.12,
+       "texte": "D'autres savants pensent qu'ils soutenaient autre chose."
+      },
+      {
+       "a": 16.42,
+       "texte": "On en discute encore."
+      }
+     ],
+     "etat": {
+      "pierres": 3
+     },
+     "pendant": [
+      0.05,
+      0.82
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre_basse:2,4",
+       "zoom": 2.6
+      },
+      {
+       "t": 0.3,
+       "lieu": "salle:chambre_basse:0,3",
+       "zoom": 3.4
+      },
+      {
+       "t": 0.5,
+       "lieu": "salle:chambre_haute",
+       "zoom": 3.8
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre_haute",
+       "zoom": 4.6
+      }
+     ],
+     "vue": "interieur",
+     "acteurs": [
+      "traineaux",
+      "carriere"
+     ]
+    },
+    {
+     "titre": "La décision",
+     "voix": "res://assets/recit/rhomboidale/r_2_10.mp3",
+     "duree": 25.5,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "À quarante-sept mètres de haut, tout s'arrête."
+      },
+      {
+       "a": 2.83,
+       "texte": "Si l'on continue tout droit, la pyramide dépassera cent trente mètres, et pèsera bien trop lourd."
+      },
+      {
+       "a": 9.64,
+       "texte": "Quelqu'un a dû oser le dire au roi."
+      },
+      {
+       "a": 11.85,
+       "texte": "Alors, on casse la pente : quarante-trois degrés."
+      },
+      {
+       "a": 15.49,
+       "texte": "Moins haute, plus légère. Sauvée, peut-être."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,-1",
+       "zoom": 0.6
+      },
+      {
+       "t": 0.4,
+       "lieu": "sommet:0,-1",
+       "zoom": 0.8
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-2",
+       "zoom": 0.5
+      }
+     ],
+     "croquis": [
+      {
+       "id": "coude",
+       "de": 0.04,
+       "a": 1.0
+      }
+     ],
+     "acteurs": [
+      "carriere"
+     ]
+    },
+    {
+     "titre": "Vers la pointe",
+     "voix": "res://assets/recit/rhomboidale/r_2_11.mp3",
+     "duree": 33.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Au-dessus du coude, on pose les pierres autrement : bien à plat, et non plus penchées."
+      },
+      {
+       "a": 6.48,
+       "texte": "Elles poussent moins sur les murs."
+      },
+      {
+       "a": 8.7,
+       "texte": "La rampe s'arrête avant le sommet."
+      },
+      {
+       "a": 10.96,
+       "texte": "Les derniers blocs montent au levier, d'un gradin à l'autre."
+      },
+      {
+       "a": 14.82,
+       "texte": "Et la pointe se pose, à cent cinq mètres du sol."
+      }
+     ],
+     "etat": {
+      "pierres": 4
+     },
+     "pendant": [
+      0.0,
+      0.88
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-2,-2",
+       "zoom": 0.55
+      },
+      {
+       "t": 0.5,
+       "lieu": "monument:0,-3",
+       "zoom": 0.7
+      },
+      {
+       "t": 0.85,
+       "lieu": "sommet:0,2",
+       "zoom": 1.8
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-1",
+       "zoom": 0.42
+      }
+     ],
+     "croquis": [
+      {
+       "id": "lits",
+       "de": 0.03,
+       "a": 0.42
+      }
+     ],
+     "acteurs": [
+      "traineaux",
+      "carriere",
+      "bateaux"
+     ]
+    },
+    {
+     "titre": "La robe blanche",
+     "voix": "res://assets/recit/rhomboidale/r_2_12.mp3",
+     "duree": 31.6,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Les tailleurs redescendent, et la rampe s'efface sous leurs pieds."
+      },
+      {
+       "a": 4.57,
+       "texte": "Regardez-la bien, maintenant qu'elle est lisse."
+      },
+      {
+       "a": 7.46,
+       "texte": "Cette silhouette cassée, il n'y en a pas deux au monde."
+      },
+      {
+       "a": 11.34,
+       "texte": "Est-ce une erreur ? Moi, j'y vois plutôt des bâtisseurs qui ont compris à temps."
+      }
+     ],
+     "etat": {
+      "habit": 1,
+      "rampe": 0
+     },
+     "pendant": [
+      0.02,
+      0.92
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "sommet",
+       "zoom": 1.4
+      },
+      {
+       "t": 0.4,
+       "lieu": "monument:2,2",
+       "zoom": 0.6
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-1",
+       "zoom": 0.4
+      }
+     ]
+    },
+    {
+     "titre": "La petite sœur",
+     "voix": "res://assets/recit/rhomboidale/r_2_13.mp3",
+     "duree": 25.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Au sud, une petite pyramide accompagne la grande."
+      },
+      {
+       "a": 3.78,
+       "texte": "Elle n'était sans doute pas pour un corps, mais pour le ka du roi, sa force de vie."
+      },
+      {
+       "a": 9.41,
+       "texte": "À l'intérieur, un couloir monte sous une voûte de plus en plus serrée."
+      },
+      {
+       "a": 14.45,
+       "texte": "Souvenez-vous-en, le jour où vous verrez la Grande Galerie de Khéops."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,6",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.45,
+       "lieu": "satellite",
+       "zoom": 1.5
+      },
+      {
+       "t": 1,
+       "lieu": "satellite",
+       "zoom": 1.9
+      }
+     ],
+     "croquis": [
+      {
+       "id": "satellite",
+       "de": 0.2,
+       "a": 1.0
+      }
+     ]
+    },
+    {
+     "titre": "Tout recommencer",
+     "voix": "res://assets/recit/rhomboidale/r_2_14.mp3",
+     "duree": 23.7,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Snéfrou est-il content ? Il faut croire que non."
+      },
+      {
+       "a": 3.51,
+       "texte": "À deux kilomètres au nord, il commence une autre pyramide."
+      },
+      {
+       "a": 7.91,
+       "texte": "Cette fois, une seule pente, douce, de la base à la pointe : quarante-trois degrés, celle qui a sauvé la nôtre."
+      },
+      {
+       "a": 16.03,
+       "texte": "On l'appellera la pyramide rouge."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,-1",
+       "zoom": 0.4
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-6",
+       "zoom": 0.34
+      }
+     ],
+     "croquis": [
+      {
+       "id": "rouge",
+       "de": 0.04,
+       "a": 1.0
+      }
+     ]
+    },
+    {
+     "titre": "Le dernier voyage du roi",
+     "voix": "res://assets/recit/rhomboidale/r_2_15.mp3",
+     "duree": 23.9,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Puis le roi meurt, après un très long règne."
+      },
+      {
+       "a": 2.9,
+       "texte": "Les prêtres l'embaument, et un traîneau l'emporte."
+      },
+      {
+       "a": 6.22,
+       "texte": "Où va-t-il ? Je dois être honnête : personne n'en est sûr."
+      },
+      {
+       "a": 10.32,
+       "texte": "Beaucoup de savants pensent qu'il est passé devant cette pyramide sans s'y arrêter, pour rejoindre la rouge."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:12,6",
+       "zoom": 0.34
+      },
+      {
+       "t": 0.14,
+       "lieu": "chaussee:6,0",
+       "zoom": 1.2
+      },
+      {
+       "t": 0.22,
+       "lieu": "cortege",
+       "zoom": 3.2
+      },
+      {
+       "t": 0.6,
+       "lieu": "cortege:0.7,0",
+       "zoom": 3.6
+      },
+      {
+       "t": 0.601,
+       "lieu": "cortege:-0.4,0",
+       "zoom": 3.2,
+       "coupe": true
+      },
+      {
+       "t": 0.8,
+       "lieu": "cortege:0.3,0",
+       "zoom": 2.6
+      },
+      {
+       "t": 1,
+       "lieu": "cortege:0,2",
+       "zoom": 0.9
+      }
+     ],
+     "cortege": [
+      {
+       "t": 0,
+       "lieu": "chaussee:9,0",
+       "zoom": 0
+      },
+      {
+       "t": 0.6,
+       "lieu": "chaussee:0,-3",
+       "zoom": 0
+      }
+     ]
+    },
+    {
+     "titre": "La mise au tombeau",
+     "voix": "res://assets/recit/rhomboidale/r_2_16.mp3",
+     "duree": 28.6,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Suivons-le jusque-là. Voici, dans la pyramide rouge, une chambre au plafond très haut, en rangs serrés."
+      },
+      {
+       "a": 7.63,
+       "texte": "Lentement, avec des bandes de lin, on dépose le roi."
+      },
+      {
+       "a": 11.5,
+       "texte": "Aucun cercueil n'a été retrouvé : celui-ci, je l'imagine."
+      },
+      {
+       "a": 15.65,
+       "texte": "Un prêtre dit les dernières paroles."
+      },
+      {
+       "a": 18.08,
+       "texte": "Puis le couvercle se referme."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "entree_nord",
+       "zoom": 1.4
+      },
+      {
+       "t": 1,
+       "lieu": "entree_nord",
+       "zoom": 1.6
+      }
+     ],
+     "tableau": "cercueil"
+    },
+    {
+     "titre": "Où est le tombeau ?",
+     "voix": "res://assets/recit/rhomboidale/r_2_17.mp3",
+     "duree": 24.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Et chez nous, où est le tombeau ?"
+      },
+      {
+       "a": 2.32,
+       "texte": "Ici, au cœur. Une chambre sous le sol, une autre dans la pierre, presque l'une au-dessus de l'autre."
+      },
+      {
+       "a": 9.13,
+       "texte": "Tout était prêt pour un roi."
+      },
+      {
+       "a": 10.98,
+       "texte": "Mais on n'y a trouvé ni sarcophage, ni momie."
+      },
+      {
+       "a": 14.08,
+       "texte": "Cette pyramide garde peut-être seulement son secret."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.42
+      },
+      {
+       "t": 0.14,
+       "lieu": "monument",
+       "zoom": 0.42
+      },
+      {
+       "t": 0.34,
+       "lieu": "coupe",
+       "zoom": 0.42
+      },
+      {
+       "t": 0.42,
+       "lieu": "coupe",
+       "zoom": 0.42
+      },
+      {
+       "t": 0.62,
+       "lieu": "salle:couloir_ouest",
+       "zoom": 1.9
+      },
+      {
+       "t": 0.8,
+       "lieu": "salle:couloir_ouest",
+       "zoom": 2.1
+      },
+      {
+       "t": 0.97,
+       "lieu": "coupe",
+       "zoom": 0.42
+      }
+     ],
+     "vue": "coupe",
+     "bascule": 0.1,
+     "reperes": [
+      {
+       "de": 0.26,
+       "a": 1,
+       "lieu": "salle:chambre_haute",
+       "texte": "La chambre haute, dans la pierre",
+       "vers": [
+        330,
+        -60
+       ]
+      },
+      {
+       "de": 0.32,
+       "a": 1,
+       "lieu": "salle:chambre_basse",
+       "texte": "La chambre basse, 22 m sous le sol",
+       "vers": [
+        -300,
+        40
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La visite",
+   "etapes": [
+    {
+     "titre": "Une porte dans la paroi",
+     "voix": "res://assets/recit/rhomboidale/r_3_0.mp3",
+     "duree": 25.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "À nous, maintenant. La porte est sur la face nord, à près de douze mètres de haut."
+      },
+      {
+       "a": 5.97,
+       "texte": "Tout autour, le parement est encore là, lisse et serré, comme au premier jour."
+      },
+      {
+       "a": 11.5,
+       "texte": "Aucune autre pyramide n'en a gardé autant."
+      },
+      {
+       "a": 14.26,
+       "texte": "Un escalier de bois mène à l'entrée."
+      },
+      {
+       "a": 16.72,
+       "texte": "Attention à la tête."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "entree_nord",
+       "zoom": 0.8
+      },
+      {
+       "t": 1,
+       "lieu": "entree_nord",
+       "zoom": 1.6
+      }
+     ],
+     "tableau": "porte_nord"
+    },
+    {
+     "titre": "À reculons",
+     "voix": "res://assets/recit/rhomboidale/r_3_1.mp3",
+     "duree": 26.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Le couloir descend sur près de quatre-vingts mètres."
+      },
+      {
+       "a": 3.69,
+       "texte": "Il est à peine plus haut qu'une table."
+      },
+      {
+       "a": 6.0,
+       "texte": "On avance plié en deux, souvent à reculons."
+      },
+      {
+       "a": 9.11,
+       "texte": "L'air devient lourd. Et là, à douze mètres de l'entrée, touchez la paroi : voici le joint qui a glissé."
+      },
+      {
+       "a": 16.24,
+       "texte": "Le premier craquement, c'était ici."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:entree",
+       "zoom": 3.6
+      },
+      {
+       "t": 0.62,
+       "lieu": "salle:descenderie:12,-6",
+       "zoom": 3.0
+      },
+      {
+       "t": 0.68,
+       "lieu": "salle:entree:3,-2",
+       "zoom": 4.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:entree:4,-3",
+       "zoom": 5.4
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.55
+    },
+    {
+     "titre": "La chambre basse",
+     "voix": "res://assets/recit/rhomboidale/r_3_2.mp3",
+     "duree": 27.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Redressez-vous, enfin. Vous êtes à plus de vingt mètres sous terre."
+      },
+      {
+       "a": 5.11,
+       "texte": "Levez la lampe : les quatre murs se rapprochent, rang après rang, sur dix-sept mètres."
+      },
+      {
+       "a": 11.71,
+       "texte": "Tout en haut, il ne reste qu'une fente."
+      },
+      {
+       "a": 14.06,
+       "texte": "Personne n'a rien écrit ici."
+      },
+      {
+       "a": 16.14,
+       "texte": "Seulement la pierre, et le silence."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre_basse",
+       "zoom": 3.0
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre_basse",
+       "zoom": 3.4
+      }
+     ],
+     "tableau": "voute"
+    },
+    {
+     "titre": "Le passage tordu",
+     "voix": "res://assets/recit/rhomboidale/r_3_3.mp3",
+     "duree": 26.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Une échelle, puis un trou dans le mur."
+      },
+      {
+       "a": 2.73,
+       "texte": "C'est le passage creusé d'une chambre à l'autre."
+      },
+      {
+       "a": 5.41,
+       "texte": "On y rampe, sur le ventre."
+      },
+      {
+       "a": 7.3,
+       "texte": "Ceux qui l'ont percé savaient exactement où aller : ils arrivent droit dans le couloir du haut."
+      },
+      {
+       "a": 14.07,
+       "texte": "Les jours de grand vent, on y entend parfois un long murmure."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre_basse:0,2",
+       "zoom": 3.6
+      },
+      {
+       "t": 0.35,
+       "lieu": "salle:tunnel",
+       "zoom": 5.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:tunnel:3,2",
+       "zoom": 6.0
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.6
+    },
+    {
+     "titre": "La chambre haute",
+     "voix": "res://assets/recit/rhomboidale/r_3_4.mp3",
+     "duree": 26.8,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Et les voici : les troncs de cèdre."
+      },
+      {
+       "a": 2.41,
+       "texte": "Ils sont là depuis quatre mille six cents ans, serrés entre les deux murs."
+      },
+      {
+       "a": 7.67,
+       "texte": "Approchez la main, sans toucher."
+      },
+      {
+       "a": 9.94,
+       "texte": "Ce bois a poussé au Liban, il a traversé la mer."
+      },
+      {
+       "a": 13.53,
+       "texte": "Et peut-être, il a empêché une montagne de se refermer."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre_haute",
+       "zoom": 3.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre_haute",
+       "zoom": 4.2
+      }
+     ],
+     "tableau": "troncs"
+    },
+    {
+     "titre": "La herse oubliée",
+     "voix": "res://assets/recit/rhomboidale/r_3_5.mp3",
+     "duree": 26.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Prenons le couloir de l'ouest."
+      },
+      {
+       "a": 2.16,
+       "texte": "Pour le fermer, on avait prévu deux énormes dalles, posées sur des glissières."
+      },
+      {
+       "a": 8.1,
+       "texte": "Il suffisait d'enlever une cale."
+      },
+      {
+       "a": 10.16,
+       "texte": "La première a glissé : le passage est bouché."
+      },
+      {
+       "a": 13.47,
+       "texte": "La seconde attend toujours, retenue par un morceau de bois."
+      },
+      {
+       "a": 17.59,
+       "texte": "Personne n'est jamais revenu."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:couloir_ouest",
+       "zoom": 4.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:couloir_ouest",
+       "zoom": 5.4
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.6,
+     "croquis": [
+      {
+       "id": "herses",
+       "de": 0.08,
+       "a": 1.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "La redécouverte",
+   "etapes": [
+    {
+     "titre": "Le vent dans la pyramide",
+     "voix": "res://assets/recit/rhomboidale/r_4_0.mp3",
+     "duree": 27.5,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "En dix-huit cent trente-neuf, l'Anglais John Perring fait dégager le couloir."
+      },
+      {
+       "a": 5.39,
+       "texte": "Il fait si chaud que les ouvriers étouffent."
+      },
+      {
+       "a": 8.22,
+       "texte": "Soudain, un vent frais se lève, de l'intérieur."
+      },
+      {
+       "a": 11.41,
+       "texte": "Il souffle pendant deux jours, si fort que les lampes s'éteignent presque."
+      },
+      {
+       "a": 16.24,
+       "texte": "Perring comprend : il existe une autre ouverture."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:descenderie",
+       "zoom": 2.6
+      },
+      {
+       "t": 1,
+       "lieu": "salle:descenderie",
+       "zoom": 3.2
+      }
+     ],
+     "tableau": "vent",
+     "epoque": 1
+    },
+    {
+     "titre": "Une seule pierre",
+     "voix": "res://assets/recit/rhomboidale/r_4_1.mp3",
+     "duree": 26.6,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Il ne la trouvera pas."
+      },
+      {
+       "a": 1.8,
+       "texte": "Un siècle plus tard, l'Égyptien Abdel Salam Hussein découvre les troncs de cèdre, cachés sous un tas de pierres."
+      },
+      {
+       "a": 9.63,
+       "texte": "Puis Ahmed Fakhry reprend les fouilles."
+      },
+      {
+       "a": 12.2,
+       "texte": "Et sur la face ouest, il trouve enfin la deuxième porte."
+      },
+      {
+       "a": 16.2,
+       "texte": "Une seule pierre, bien taillée, la cachait."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-4,-2",
+       "zoom": 0.7
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-4,-3",
+       "zoom": 0.9
+      }
+     ],
+     "tableau": "porte_ouest",
+     "epoque": 1
+    },
+    {
+     "titre": "Des femmes de pierre",
+     "voix": "res://assets/recit/rhomboidale/r_4_2.mp3",
+     "duree": 24.1,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Fakhry cherche aussi dans le sable, en contrebas."
+      },
+      {
+       "a": 3.63,
+       "texte": "Il y découvre un temple, et sur ses murs, une longue file de femmes."
+      },
+      {
+       "a": 8.56,
+       "texte": "Chacune porte des offrandes, et chacune est un domaine du roi."
+      },
+      {
+       "a": 12.96,
+       "texte": "Voilà qui nourrissait le chantier : l'Égypte entière, sculptée dans la pierre."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "temple_bas",
+       "zoom": 0.9
+      },
+      {
+       "t": 1,
+       "lieu": "temple_bas",
+       "zoom": 2.0
+      }
+     ],
+     "croquis": [
+      {
+       "id": "domaines",
+       "de": 0.12,
+       "a": 1.0
+      }
+     ]
+    },
+    {
+     "titre": "Le port retrouvé",
+     "voix": "res://assets/recit/rhomboidale/r_4_3.mp3",
+     "duree": 26.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Et le port, qui aurait pu l'imaginer ?"
+      },
+      {
+       "a": 2.54,
+       "texte": "Il dormait sous le sable et les champs."
+      },
+      {
+       "a": 5.17,
+       "texte": "Des archéologues allemands et égyptiens, avec Nicole Alexanian, l'ont repéré avec des appareils qui sondent le sol."
+      },
+      {
+       "a": 13.29,
+       "texte": "Le bassin, la chaussée, un jardin, des maisons : tout ce que vous avez vu vient de là."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "quai:-4,1",
+       "zoom": 0.5
+      },
+      {
+       "t": 0.5,
+       "lieu": "quai",
+       "zoom": 1.2
+      },
+      {
+       "t": 1,
+       "lieu": "quai:-8,2",
+       "zoom": 0.7
+      }
+     ],
+     "acteurs": [
+      "bateaux"
+     ],
+     "saison": "akhet"
+    },
+    {
+     "titre": "Quarante jours dans le noir",
+     "voix": "res://assets/recit/rhomboidale/r_4_4.mp3",
+     "duree": 26.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "En deux mille quinze, des savants posent quarante plaques dans la chambre basse."
+      },
+      {
+       "a": 5.4,
+       "texte": "Pendant quarante jours, des particules venues du ciel traversent la pierre et y laissent leur trace."
+      },
+      {
+       "a": 12.38,
+       "texte": "La chambre haute apparaît, comme sur une photographie."
+      },
+      {
+       "a": 16.03,
+       "texte": "Pas d'autre grande salle, dans ce qu'ils ont vu."
+      },
+      {
+       "a": 18.63,
+       "texte": "Mais tout n'a pas été regardé."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "salle:chambre_basse:0,6",
+       "zoom": 2.0
+      },
+      {
+       "t": 1,
+       "lieu": "salle:chambre_haute",
+       "zoom": 2.6
+      }
+     ],
+     "vue": "interieur",
+     "lampe": 0.7,
+     "croquis": [
+      {
+       "id": "plaques",
+       "de": 0.06,
+       "a": 1.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "titre": "Avant et aujourd'hui",
+   "etapes": [
+    {
+     "titre": "Le rideau du temps",
+     "voix": "res://assets/recit/rhomboidale/r_5_0.mp3",
+     "duree": 24.4,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "La voici, le jour où nous l'avons finie."
+      },
+      {
+       "a": 2.8,
+       "texte": "Et la voici aujourd'hui. Les angles sont abîmés, le pied aussi : on y a pris des pierres."
+      },
+      {
+       "a": 9.42,
+       "texte": "Mais regardez les faces. Presque partout, elles portent encore leur robe."
+      },
+      {
+       "a": 14.74,
+       "texte": "Des grandes pyramides, c'est la mieux habillée."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:-1,-3",
+       "zoom": 0.38
+      },
+      {
+       "t": 1,
+       "lieu": "monument:-1,-3",
+       "zoom": 0.44
+      }
+     ],
+     "rideau": [
+      [
+       0,
+       1
+      ],
+      [
+       0.18,
+       1
+      ],
+      [
+       0.36,
+       0.5
+      ],
+      [
+       0.7,
+       0.5
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "epoque": 1
+    },
+    {
+     "titre": "On peut y entrer",
+     "voix": "res://assets/recit/rhomboidale/r_5_1.mp3",
+     "duree": 24.2,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Elle est restée fermée aux visiteurs pendant plus de cinquante ans."
+      },
+      {
+       "a": 4.8,
+       "texte": "Depuis deux mille dix-neuf, on peut de nouveau y descendre."
+      },
+      {
+       "a": 9.15,
+       "texte": "Il y a peu de monde. Dahchour est plus calme que Gizeh."
+      },
+      {
+       "a": 13.3,
+       "texte": "Vous serez peut-être seul, face à elle, comme nous l'étions au premier matin."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument:0,-2",
+       "zoom": 0.5
+      },
+      {
+       "t": 1,
+       "lieu": "monument:2,0",
+       "zoom": 0.9
+      }
+     ],
+     "croquis": [
+      {
+       "id": "photo:lanzone",
+       "de": 0.05,
+       "a": 0.6
+      }
+     ],
+     "epoque": 1
+    },
+    {
+     "titre": "Ce qu'une erreur a donné",
+     "voix": "res://assets/recit/rhomboidale/r_5_2.mp3",
+     "duree": 23.0,
+     "phrases": [
+      {
+       "a": 0.12,
+       "texte": "Sans ces fissures, il n'y aurait pas eu la pyramide rouge."
+      },
+      {
+       "a": 4.25,
+       "texte": "Sans la rouge, il n'y aurait pas eu Khéops."
+      },
+      {
+       "a": 7.14,
+       "texte": "Les mêmes équipes, les mêmes familles, d'un chantier à l'autre."
+      },
+      {
+       "a": 10.91,
+       "texte": "On retient les réussites. Moi, je voulais vous montrer l'erreur qui les a rendues possibles."
+      }
+     ],
+     "plans": [
+      {
+       "t": 0,
+       "lieu": "monument",
+       "zoom": 0.4
+      },
+      {
+       "t": 1,
+       "lieu": "monument:0,-2",
+       "zoom": 0.3
+      }
+     ],
+     "tableau": "suite_rhomboidale",
+     "epoque": 1
+    }
+   ]
+  }
+ ],
+ "trouvailles": [
+  {
+   "id": "cedre",
+   "nom": "Le tronc de cèdre",
+   "famille": "Objets",
+   "etape": "2.9",
+   "texte": "Un tronc fendu en deux, long de plusieurs mètres, coincé entre deux murs. Il a fallu l'abattre au Liban, le remorquer par la mer, puis le hisser ici. Étai posé en urgence, ou support d'un aménagement funéraire ? Les savants hésitent encore.",
+   "voir": "Les troncs sont toujours en place, dans la chambre haute.",
+   "image": "res://assets/recit/rhomboidale/carnet/cedre.webp"
+  },
+  {
+   "id": "platre",
+   "nom": "Le plâtre des réparations",
+   "famille": "Objets",
+   "etape": "2.9",
+   "texte": "Un pansement pour la pierre. Les maçons en ont rempli les fentes des chambres et des couloirs. Pour nous, c'est une preuve : la pyramide bougeait déjà pendant qu'on la bâtissait.",
+   "voir": "On en voit des traces sur les murs des deux chambres.",
+   "image": "res://assets/recit/rhomboidale/carnet/platre.webp"
+  },
+  {
+   "id": "maillet",
+   "nom": "Le maillet et le ciseau",
+   "famille": "Objets",
+   "etape": "2.12",
+   "texte": "Un maillet de bois, un ciseau de cuivre que l'on affûte sans arrêt. Avec cela, on a dressé quatre faces de calcaire fin, presque sans joint visible. Une bonne partie est encore là.",
+   "voir": "Des maillets et des ciseaux de l'Ancien Empire sont exposés au Caire.",
+   "image": "res://assets/recit/rhomboidale/carnet/maillet.webp"
+  },
+  {
+   "id": "herse",
+   "nom": "La herse à glissière",
+   "famille": "Objets",
+   "etape": "3.5",
+   "texte": "Une dalle posée sur une pente, au bord du couloir. On retire la cale : elle glisse de travers et bouche le passage. L'une des deux n'a jamais bougé, retenue par sa pièce de bois.",
+   "voir": "Dans le couloir de l'ouest, derrière la chambre haute.",
+   "image": "res://assets/recit/rhomboidale/carnet/herse.webp"
+  },
+  {
+   "id": "stele",
+   "nom": "La stèle au nom du roi",
+   "famille": "Objets",
+   "etape": "2.13",
+   "texte": "Une grande dalle de calcaire, arrondie en haut, gravée du nom de Snéfrou. Il y en avait devant la grande pyramide, devant la petite et près du temple bas. On venait y déposer des offrandes.",
+   "voir": "L'une d'elles est au Musée égyptien du Caire.",
+   "image": "res://assets/recit/rhomboidale/carnet/stele.webp"
+  },
+  {
+   "id": "lanterne",
+   "nom": "La lanterne de Perring",
+   "famille": "Objets",
+   "etape": "4.0",
+   "texte": "Sans elle, on ne voit rien, et la flamme dit si l'air est bon. En octobre 1839, c'est elle qui a trahi le courant d'air venu du cœur de la pyramide.",
+   "voir": "Perring a laissé la date de sa découverte sur le mur d'un couloir : le 20 octobre 1839.",
+   "image": "res://assets/recit/rhomboidale/carnet/lanterne.webp"
+  },
+  {
+   "id": "bateau",
+   "nom": "Le bateau de haute mer",
+   "famille": "Objets",
+   "etape": "2.4",
+   "texte": "Il longe la côte jusqu'au Liban et revient chargé de troncs. La pierre de Palerme, une liste d'événements des anciens rois, parle de quarante navires pour une seule année du règne de Snéfrou.",
+   "voir": "Le plus grand morceau de cette pierre est à Palerme, en Sicile.",
+   "image": "res://assets/recit/rhomboidale/carnet/bateau.webp"
+  },
+  {
+   "id": "macon",
+   "nom": "Le maçon",
+   "famille": "Métiers",
+   "etape": "2.6",
+   "texte": "Il a commencé une pyramide, puis il a fallu l'envelopper dans une autre. Il a appris ici, à ses dépens, ce qu'aucun maître n'aurait pu lui enseigner : comment une montagne de pierre se tasse.",
+   "voir": "Le joint entre les deux pyramides se voit dans le couloir du nord.",
+   "image": "res://assets/recit/rhomboidale/carnet/macon.webp"
+  },
+  {
+   "id": "carrier",
+   "nom": "Le carrier",
+   "famille": "Métiers",
+   "etape": "1.2",
+   "texte": "Il découpe la pierre tout près du chantier. Ses creux sont encore là, de deux cents à cinq cents mètres autour de la pyramide, à moitié remplis de sable.",
+   "voir": "On les devine dans le désert, tout autour du monument.",
+   "image": "res://assets/recit/rhomboidale/carnet/carrier.webp"
+  },
+  {
+   "id": "charpentier",
+   "nom": "Le charpentier",
+   "famille": "Métiers",
+   "etape": "2.10",
+   "texte": "Traîneaux, leviers, cales, étais : sans lui, rien ne bouge et rien ne tient. Il travaille l'acacia du pays, et garde le cèdre pour les pièces qui comptent.",
+   "voir": "Des outils de charpentier sont exposés dans tous les grands musées égyptiens.",
+   "image": "res://assets/recit/rhomboidale/carnet/charpentier.webp"
+  },
+  {
+   "id": "marin",
+   "nom": "Le marin",
+   "famille": "Métiers",
+   "etape": "2.3",
+   "texte": "Il connaît le fleuve, ses bancs de sable et sa crue. Il amène le calcaire de Tourah jusqu'au fond du bassin, à l'abri du courant.",
+   "voir": "Le bassin a été repéré sous les champs, au pied du plateau de Dahchour.",
+   "image": "res://assets/recit/rhomboidale/carnet/marin.webp"
+  },
+  {
+   "id": "snefrou",
+   "nom": "Snéfrou",
+   "famille": "Personnes",
+   "etape": "0.0",
+   "texte": "Trois grandes pyramides, et plus de pierre remuée qu'aucun autre roi. Longtemps après sa mort, des contes le montrent simple et de bonne humeur, à se promener en barque sur son lac. Peu de pharaons ont laissé un si bon souvenir.",
+   "voir": "Une stèle à son image, venue de Dahchour, est au Caire.",
+   "image": "res://assets/recit/rhomboidale/carnet/snefrou.webp"
+  },
+  {
+   "id": "nefermaat",
+   "nom": "Néfermaât",
+   "famille": "Personnes",
+   "etape": "1.0",
+   "texte": "Fils de Snéfrou et vizir : le deuxième personnage du royaume. Le vizir dirigeait d'ordinaire les travaux du roi, et l'on pense donc qu'il a eu part à ces chantiers. Son fils, Hémiounou, s'occupera de la pyramide de Khéops.",
+   "voir": "Les célèbres oies de Meïdoum viennent de sa tombe ; elles sont au Caire.",
+   "image": "res://assets/recit/rhomboidale/carnet/nefermaat.webp"
+  },
+  {
+   "id": "perring",
+   "nom": "John Perring",
+   "famille": "Personnes",
+   "etape": "4.0",
+   "texte": "Un ingénieur anglais qui mesure tout ce qu'il peut, dans la chaleur et la poussière. Ses plans des pyramides ont servi pendant plus d'un siècle.",
+   "voir": "Son nom et une date se lisent encore dans la pyramide.",
+   "image": "res://assets/recit/rhomboidale/carnet/perring.webp"
+  },
+  {
+   "id": "fakhry",
+   "nom": "Ahmed Fakhry",
+   "famille": "Personnes",
+   "etape": "4.1",
+   "texte": "Archéologue égyptien, amoureux du désert et des oasis. De 1951 à 1955, il fouille la pyramide, retrouve la porte de l'ouest et met au jour le temple bas avec ses sculptures.",
+   "voir": "Ses livres sur Dahchour restent la base de tout ce que l'on sait du lieu.",
+   "image": "res://assets/recit/rhomboidale/carnet/fakhry.webp"
+  },
+  {
+   "id": "voute",
+   "nom": "La chambre basse",
+   "famille": "Lieux",
+   "etape": "3.2",
+   "texte": "Dix-sept mètres de haut pour cinq de large à peine. Aucun arc, aucune poutre : seulement des rangs de pierre qui se rapprochent. On la retrouvera, agrandie, dans la Grande Galerie de Khéops.",
+   "voir": "Au bout du couloir du nord, ouvert aux visiteurs depuis 2019.",
+   "image": "res://assets/recit/rhomboidale/carnet/voute.webp"
+  },
+  {
+   "id": "port",
+   "nom": "Le port de Dahchour",
+   "famille": "Lieux",
+   "etape": "4.3",
+   "texte": "Un bassin de cent quarante-cinq mètres sur quatre-vingt-quinze, bordé de murs de brique. C'est l'un des plus vieux ports que l'on connaisse au pied d'une pyramide.",
+   "voir": "Il est de nouveau sous les champs : on l'a fouillé, puis recouvert.",
+   "image": "res://assets/recit/rhomboidale/carnet/port.webp"
+  },
+  {
+   "id": "petite",
+   "nom": "La petite pyramide",
+   "famille": "Lieux",
+   "etape": "2.13",
+   "texte": "Vingt-six mètres de haut à l'origine. À l'intérieur, le couloir descend, puis remonte sous une voûte. On n'y a trouvé aucune trace d'enterrement.",
+   "voir": "Juste au sud de la grande. Elle s'est ouverte aux visiteurs en même temps qu'elle, en 2019.",
+   "image": "res://assets/recit/rhomboidale/carnet/petite.webp"
+  }
+ ],
+ "acheve": {
+  "vues": [
+   {
+    "nom": "Le monument",
+    "bulle": "La pyramide rhomboïdale, le jour où elle est finie",
+    "lieu": "monument:0,-1",
+    "zoom": 0.42
+   },
+   {
+    "nom": "Où est le tombeau ?",
+    "bulle": "La pyramide ouverte, et ses deux chambres",
+    "lieu": "coupe",
+    "zoom": 0.42
+   },
+   {
+    "nom": "Entrer dans la pyramide",
+    "bulle": "Les deux chambres et le passage qui les relie, de près",
+    "lieu": "salle:couloir_ouest:0,-1",
+    "zoom": 1.9
+   }
+  ],
+  "reperes": [
+   {
+    "lieu": "salle:chambre_haute",
+    "texte": "La chambre haute et ses troncs de cèdre",
+    "vers": [
+     320,
+     -70
+    ]
+   },
+   {
+    "lieu": "salle:chambre_basse",
+    "texte": "La chambre basse, 22 m sous le sol",
+    "vers": [
+     -300,
+     40
+    ]
+   },
+   {
+    "lieu": "salle:tunnel",
+    "texte": "Le passage percé après coup",
+    "vers": [
+     330,
+     40
+    ]
+   },
+   {
+    "lieu": "salle:couloir_ouest",
+    "texte": "Le couloir de l'ouest, vu par le bout",
+    "vers": [
+     -320,
+     -70
+    ]
+   }
+  ]
+ }
+}

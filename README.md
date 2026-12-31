@@ -40,6 +40,18 @@ La redécouverte va du calife al-Mamoun au grand vide de 2017, en passant par Fl
 | ![La rampe s'enroule autour de la pyramide](docs/captures/decouverte_kheops_construction.jpg) La rampe tournante : une possibilité parmi d'autres, et Imhotep le dit. | ![Le corps du roi descend dans le sarcophage](docs/captures/decouverte_kheops_tombeau.jpg) La mise au tombeau, dans la chambre de granit. |
 | ![La pyramide ouverte](docs/captures/decouverte_kheops_coupe.jpg) Où est le tombeau ? Au cœur de la pierre. | ![Petrie à Gizeh en 1880](docs/captures/decouverte_kheops_petrie.jpg) Flinders Petrie, devant le tombeau où il logeait en 1880. |
 
+## La troisième visite : la pyramide rhomboïdale de Snéfrou
+
+Entre Djéser et Khéops, à Dahchour. C'est l'histoire d'une erreur : un sol qui s'enfonce, un couloir qui se casse, une pyramide que l'on enveloppe dans une autre,
+des troncs de cèdre calés contre les murs, et la pente que l'on change en plein chantier. On y voit aussi le port, la chaussée et le temple bas.
+Imhotep suit le cortège du roi jusqu'à la pyramide rouge, en disant bien que personne n'est sûr du lieu du tombeau.
+La redécouverte va du courant d'air de John Perring, en 1839, aux quarante plaques de 2015, en passant par la porte trouvée par Ahmed Fakhry et le port de Nicole Alexanian.
+
+| | |
+| --- | --- |
+| ![La pente change en plein chantier](docs/captures/decouverte_rhomboidale_pente.jpg) À quarante-sept mètres, le chantier s'arrête et la pente change. | ![Les troncs de cèdre se calent dans la chambre haute](docs/captures/decouverte_rhomboidale_troncs.jpg) Dans la coupe, les fissures s'ouvrent et les troncs se calent. |
+| ![Le roi descend dans son cercueil](docs/captures/decouverte_rhomboidale_tombeau.jpg) La mise au tombeau, imaginée dans la pyramide rouge. | ![L'entrée de la face nord](docs/captures/decouverte_rhomboidale_visite.jpg) L'entrée, à près de douze mètres de haut, dans un parement encore en place. |
+
 ### Et une fois la visite finie
 
 On revient quand on veut devant le monument achevé : voir où se trouve le tombeau, y entrer, tirer le rideau entre autrefois et aujourd'hui,
@@ -64,12 +76,13 @@ La frise range les monuments dans l'ordre de l'histoire et les situe sur la cart
 | Monuments | État |
 | --- | --- |
 | Pyramide à degrés de Djéser | **À visiter** |
+| Pyramide rhomboïdale de Snéfrou | **À visiter** |
 | Grande Pyramide de Khéops | **À visiter** |
-| Pyramides rhomboïdale et rouge, Khéphren, Mykérinos, Grand Sphinx | En préparation |
+| Pyramide rouge, Khéphren, Mykérinos, Grand Sphinx | En préparation |
 | Dix tombes de la Vallée des Rois | En préparation |
 | Karnak, Louxor, Abou Simbel, Ramesséum | En préparation |
 
-Les dix-neuf monuments en préparation ont déjà leur chantier dessiné dans le jeu ; il leur manque leur récit. D'autres monuments viendront ensuite.
+Les dix-huit monuments en préparation ont déjà leur chantier dessiné dans le jeu ; il leur manque leur récit. D'autres monuments viendront ensuite.
 
 Imhotep a d'abord été un jeu de gestion de chantier. Cette version n'évolue plus, mais elle reste
 [téléchargeable](https://github.com/gjouanjan/imhotep/releases/tag/version-gestion).

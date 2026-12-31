@@ -10,12 +10,12 @@ public partial class StoryTableau
     private static Vector2 Tomb(float x, float y, float z) => new(0.5f + x / 6.6f, 0.5f - ((z - 1.62f) * MathF.Cos(Dive) + y * MathF.Sin(Dive)) / 6.6f * 16 / 9);
 
     /// <summary>La mise au tombeau : le corps descend entre deux bandes de lin, puis le couvercle glisse sur la cuve.</summary>
-    private void Entomb()
+    private void Entomb(string pieces)
     {
         var f = Frame(Current());
         float down = Ease((_part - 0.35f) / 0.17f), slack = Ease((_part - 0.53f) / 0.04f), slide = Ease((_part - 0.61f) / 0.17f);
         Vector2 On(float x, float y, float z) => f.Position + Tomb(x, y, z) * f.Size;
-        void Piece(string name, float y, float z, float alpha = 1) => DrawTextureRect(Load("kheops/sarcophage_" + name), new Rect2(f.Position + (Tomb(0, y, z) - Tomb(0, 0, 0)) * f.Size, f.Size), false, new Color(1, 1, 1, alpha));
+        void Piece(string name, float y, float z, float alpha = 1) => DrawTextureRect(Load((name == "corps" ? "kheops/sarcophage_" : pieces) + name), new Rect2(f.Position + (Tomb(0, y, z) - Tomb(0, 0, 0)) * f.Size, f.Size), false, new Color(1, 1, 1, alpha));
         if (slide <= 0) Piece("couvercle", 1.02f, 0);
         float lift = 1.12f * (1 - down) + 0.012f * MathF.Sin((float)_clock * 1.3f) * (1 - down);
         if (slide < 1)
@@ -31,6 +31,7 @@ public partial class StoryTableau
             }
             Piece("devant", 0, 0);
         }
+        else if (pieces.StartsWith("rhomboidale")) Piece("devant", 0, 0); // ses planches ne sont que sur cette pièce
         if (slide > 0) Piece("couvercle", 1.02f * (1 - slide), 0);
     }
 

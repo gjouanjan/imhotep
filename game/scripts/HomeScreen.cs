@@ -82,8 +82,8 @@ public partial class HomeScreen : Control
     }
 
     /// <summary>Les monuments racontés, dans l'ordre du temps.</summary>
-    private static readonly string[] Told = new[] { "djeser", "kheops" }.Where(StorySession.Exists).ToArray();
-    private static string Name(string id) => id == "kheops" ? "Khéops" : "Djéser";
+    private static readonly string[] Told = new[] { "djeser", "rhomboidale", "kheops" }.Where(StorySession.Exists).ToArray();
+    private static string Name(string id) => id switch { "kheops" => "Khéops", "rhomboidale" => "La rhomboïdale", _ => "Djéser" };
     private static bool Begun(string id) => StorySession.Of(id) is var r && !r.Finished && r.Step > 0 && r.Step < StorySession.Book(id).Steps.Count;
     private static string Pages(int found, int all) => $"{found} page{(found > 1 ? "s" : "")} sur {all}";
 
@@ -217,9 +217,9 @@ public partial class HomeScreen : Control
     {
         var box = OpenPanel("Crédits", 720);
         Paragraph(box, "La voix d'Imhotep est produite par ordinateur (Supertonic 3, licence OpenRAIL-M). Aucun comédien n'a été enregistré.");
-        Paragraph(box, "Photos d'archives de Djéser : Félix Bonfils et archives du Museo Egizio de Turin (CC0), Wellcome Collection (CC BY 4.0), Cecil Firth et collection Matson (domaine public), Achille Dassonville (MMSH, MédiHAL, Licence Ouverte 2.0). Photos d'archives de Khéops : maison Bonfils et Flinders Petrie (domaine public). Autres photographies et gravures anciennes : domaine public ou CC0. Musiques et bruits : voir le fichier des sources du projet. Polices : Noto Sans Egyptian Hieroglyphs et leurs voisines, licence SIL OFL.");
+        Paragraph(box, "Photos d'archives de Djéser : Félix Bonfils et archives du Museo Egizio de Turin (CC0), Wellcome Collection (CC BY 4.0), Cecil Firth et collection Matson (domaine public), Achille Dassonville (MMSH, MédiHAL, Licence Ouverte 2.0). Photos d'archives de Khéops : maison Bonfils et Flinders Petrie (domaine public). Photo et plan de Dahchour : Rodolfo Vittorio Lanzone, archives du Museo Egizio (CC0), Carl Richard Lepsius (domaine public). Autres photographies et gravures anciennes : domaine public ou CC0. Musiques et bruits : voir le fichier des sources du projet. Polices : Noto Sans Egyptian Hieroglyphs et leurs voisines, licence SIL OFL.");
         Paragraph(box, "Tableaux en trois dimensions : calculés avec Blender. Sable : Poly Haven, CC0. Le jeu est fait avec Godot Engine.");
-        Paragraph(box, "Les restitutions suivent les travaux publiés sur Saqqarah et Gizeh ; ce qui n'est pas connu a été dessiné au plus vraisemblable.");
+        Paragraph(box, "Les restitutions suivent les travaux publiés sur Saqqarah, Dahchour et Gizeh ; ce qui n'est pas connu a été dessiné au plus vraisemblable.");
         Action(Row(box), "Retour", ClosePanel, true).GrabFocus();
     }
 
