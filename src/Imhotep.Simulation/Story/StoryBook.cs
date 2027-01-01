@@ -50,6 +50,8 @@ public sealed class StoryBook
         [JsonPropertyName("reperes")] public List<Mark> Marks { get; set; } = new();
         /// <summary>Passages du cortège funéraire : à cette part de l'étape, le traîneau se trouve à ce lieu.</summary>
         [JsonPropertyName("cortege")] public List<Shot> Procession { get; set; } = new();
+        /// <summary>Lumière du cortège : aube, couchant ou torches ; rien : le plein jour.</summary>
+        [JsonPropertyName("lumiere")] public string Light { get; set; } = "";
 
         [JsonIgnore] public int Chapter { get; internal set; }
         [JsonIgnore] public int Index { get; internal set; }
@@ -91,6 +93,8 @@ public sealed class StoryBook
         [JsonPropertyName("lieu")] public string Place { get; set; } = "monument";
         [JsonPropertyName("zoom")] public float Zoom { get; set; } = 0.4f;
         [JsonPropertyName("coupe")] public bool Cut { get; set; }
+        /// <summary>Cortège : ouest, nord, sud, ou « barque » (elle accoste).</summary>
+        [JsonPropertyName("vers")] public string Toward { get; set; } = "ouest";
     }
 
     public sealed class Mark

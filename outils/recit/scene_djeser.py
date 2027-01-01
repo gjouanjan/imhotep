@@ -33,7 +33,7 @@ SCENE = {
  (2, 11): dict(etat={"habit": 1, "rampe": 0}, pendant=[0.03, 0.9], plans=[p(0, "sommet", 1.5), p(0.45, "monument:3,3", 1.2), p(1, "monument:-1,-3", 0.44)], croquis=[q("regle", 0.08, 0.5)], pause=16),
  (2, 12): dict(etat={"enceinte": 1}, pendant=[0.02, 0.62], plans=[p(0, "enceinte", 0.36), p(0.6, "enceinte", 0.3), p(0.78, "mur_est:0,-8", 0.95), p(1, "mur_est:0,2", 0.95)], pause=14),
  # Les funérailles : la vraie porte, puis la face nord ; le corps descend dans le caveau ; enfin, où est le tombeau.
- (2, 13): dict(plans=[p(0, "monument:3,1", 0.5), p(0.16, "entree:3.4,1", 1.5), p(0.22, "cortege:-0.2,0", 3.4), p(0.60, "cortege:0.7,0", 3.6), {**p(0.601, "cortege:-0.4,0", 3.2), "coupe": True}, p(0.86, "cortege:0.3,0", 4.0), p(1, "temple:0,-1", 1.4)], cortege=[p(0, "entree:4.6,0", 0), p(0.6, "temple:5.6,-1.4", 0)], pause=9),
+ (2, 13): dict(lumiere="aube", plans=[p(0, "entree:3.4,1", 0.9), p(0.22, "cortege:0,0", 5.4), p(0.48, "cortege:-1.4,0", 4.8), p(0.57, "cortege:-1.2,0", 4.8), {**p(0.571, "cortege:0.5,0", 5.8), "coupe": True}, p(0.84, "cortege:2.3,0", 5.2), p(1, "temple:0,-1", 1.4)], cortege=[p(0, "entree:4.6,0", 0), p(0.57, "temple:5.6,-1.4", 0)], pause=9),
  (2, 14): dict(plans=[p(0, "temple", 1.4), p(1, "temple", 1.6)], tableau="caveau", pause=8),
  (2, 15): dict(plans=[p(0, "monument:0,-2", 0.42), p(0.12, "monument:0,-1", 0.42), p(0.32, "coupe", 0.40), p(0.42, "coupe", 0.40), p(0.62, "salle:puits", 1.9), p(0.78, "salle:puits", 2.1), p(0.97, "coupe", 0.40)], vue="coupe", bascule=0.09, reperes=[r(0.24, 1, "salle:puits", "Le caveau du roi, 28 m sous la pyramide", (270, 60))], pause=8),
  # ------------------------------------------------------------ visite

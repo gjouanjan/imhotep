@@ -36,7 +36,7 @@ SCENE = {
  (2, 14): dict(etat={"habit": 1, "rampe": 0}, pendant=[0.02, 0.92], plans=[p(0, "sommet", 1.3), p(0.4, "monument:2,2", 0.55), p(1, "monument:0,-1", 0.36)], pause=16),
  (2, 15): dict(etat={"enceinte": 1}, pendant=[0.06, 0.9], plans=[p(0, "monument:6,0", 0.5), p(0.3, "temple_est", 1.8), p(0.8, "temple_est", 2.4), p(1, "temple_est:1,0", 1.6)], pause=7),
  # Les funérailles : devant la pyramide, puis dans la dernière salle ; enfin, la pyramide ouverte.
- (2, 16): dict(plans=[p(0, "monument:12,6", 0.34), p(0.14, "chaussee:6,0", 1.2), p(0.22, "cortege", 3.2), p(0.60, "cortege:0.7,0", 3.6), c(0.601, "cortege:-0.4,0", 3.2), p(0.80, "cortege:0.3,0", 2.6), p(1, "cortege:0,2", 0.9)], cortege=[p(0, "chaussee:9,0", 0), p(0.6, "chaussee:0,-3", 0)], pause=7),
+ (2, 16): dict(lumiere="couchant", plans=[p(0, "monument:12,6", 0.34), p(0.22, "cortege:-1.5,0", 4.4), p(0.55, "cortege:0.1,0", 5.4), c(0.56, "cortege:0.9,0", 5.8), p(0.80, "cortege:0,0", 3.2), p(1, "cortege:-3,2", 0.7)], cortege=[p(0, "chaussee:9,0", 0), p(0.56, "chaussee:5,-2", 0)], pause=7),
  (2, 17): dict(etat={"fermeture": 1}, plans=[p(0, "entree_nord", 1.4), p(1, "entree_nord", 1.6)], tableau="cercueil_rouge", pause=9),
  (2, 18): dict(plans=[p(0, "monument", 0.36), p(0.12, "monument", 0.36), p(0.30, "coupe", 0.40), p(0.40, "coupe", 0.40), p(0.62, "salle:antichambre_2:1,-1", 1.8), p(0.82, "salle:chambre", 2.6), p(0.98, "coupe", 0.40)], vue="coupe", bascule=0.08,
    reperes=[r(0.22, 0.52, "salle:chambre", "La chambre du roi", (-300, -70)), r(0.26, 0.52, "salle:antichambre_1", "Les deux salles jumelles", (260, 110)), r(0.86, 1, "salle:chambre", "La chambre du roi", (-300, -70))], pause=7),
