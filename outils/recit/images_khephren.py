@@ -15,8 +15,7 @@ def coin(im, x0, y0, x1, y1, taille):
 for nom, b in dict(eleveur="enclos_chevres", ville="four_pain").items(): garder(nom, bible(b))
 for nom, (d, f) in dict(corde=("djeser", "cordeau"), pilote=("rhomboidale", "marin"), arpenteur=("kheops", "arpenteur"), sculpteur=("kheops", "tailleur")).items(): shutil.copy(os.path.join(JEU, "recit", d, "carnet", f + ".webp"), os.path.join(K, "carnet", nom + ".webp"))
 garder("sphinx", Image.open(glob.glob(f"{D}/../sprites_generes/hd/*/mon_sphinx_stage04_v02.png")[0]).convert("RGBA"))   # le Sphinx à l'état de chantier
-shutil.copy(os.path.join(JEU, "recit/kheops/tableaux/sarcophage_couvercle.webp"), os.path.join(K, "tableaux/tombeau_couvercle.webp"))   # le même couvercle de granit
-NOMS = {"fond": "tombeau_fond", "devant": "tombeau_devant"}
+NOMS = {}   # la mise au tombeau vient de images_funerailles.py
 for f in sorted(glob.glob(os.path.join(R, "*.png"))):
     nom = os.path.basename(f)[:-4]; im = Image.open(f)
     if nom.startswith("carnet_"): garder(nom[7:], im.convert("RGBA")); continue

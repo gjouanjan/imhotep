@@ -8,7 +8,8 @@
 5. `tableaux3d.py` et `enceinte3d.py` : tableaux et enceinte calculés avec Blender (`pip install bpy`), textures de Poly Haven (CC0).
    `ranger3d.py TABLEAUX ENCEINTE` met ces rendus à la taille du jeu.
 6. Cortèges du roi : `cortege.py CHEMIN/imhotep-images/inspiration` (les marcheurs : prêtres, famille, pleureuses, porteurs) et `funerailles3d.py` (Blender : ce qui porte le roi, traîneau, dais, lit ou barque).
-   Chaque roi a le sien, composé dans `Form()` de `Funeral.cs`. La mise au tombeau est un tableau (« caveau » de `tableaux3d.py` pour Djéser).
+   Chaque roi a le sien, composé dans `Form()` de `Funeral.cs`. Images peintes : `images_funerailles.py CHEMIN/generations/P` (planches P230 à P244) : `depose_a` et `depose_b`, même cadrage, avant et après la fermeture, et `convoi`.
+   Flammes et fumée : places relevées dans `StoryTableau.Funerailles.cs`. Prévoir ces trois images, propres au roi, dès le début de chaque nouveau monument.
 7. `photos.py DOSSIER [MONUMENT]` : photos d'archives libres de droits, recadrées et jamais retouchées, avec auteur et licence dans `game/data/recit/djeser_photos.json`.
    Le récit saute celles qui manquent. Wikimedia refuse vite les téléchargements en série : les demander une à une et ne pas insister.
 

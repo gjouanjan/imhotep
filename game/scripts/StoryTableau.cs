@@ -10,6 +10,8 @@ public partial class StoryTableau : Control
 {
     private sealed record View(string Picture, Vector2 From, float ZoomFrom, Vector2 To, float ZoomTo, float Start = 0);
 
+    private static View Site(float start) => new("", new(0.5f, 0.5f), 1, new(0.5f, 0.5f), 1, start);
+
     // Une ou plusieurs vues par tableau : point visé (de 0 à 1) et grossissement au début et à la fin.
     private static readonly Dictionary<string, View[]> All = new()
     {
@@ -19,13 +21,13 @@ public partial class StoryTableau : Control
         // Les « photo: » sont de vraies photographies ; celle qui n'est pas livrée est passée.
         ["fouille"] = new[] { new View("photo:planche", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.1f), new View("photo:fouilles", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.11f),
             new View("fouille_b", new(0.46f, 0.5f), 1.1f, new(0.448f, 0.53f), 2.2f, 0.22f), new View("statue", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.42f), 1.25f, 0.32f), new View("photo:statue", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.3f), 1.2f, 0.52f), new View("photo:firth", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.2f, 0.75f) },
-        ["caveau"] = new[] { new View("caveau_a", new(0.5f, 0.42f), 1.12f, new(0.53f, 0.55f), 1.3f), new View("caveau_b", new(0.53f, 0.55f), 1.3f, new(0.5f, 0.5f), 1.0f, 0.52f) },
+        ["caveau"] = new[] { new View("depose_a", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.50f), 1.24f), new View("depose_b", new(0.5f, 0.50f), 1.24f, new(0.5f, 0.5f), 1.0f, 0.53f) },
         ["socle"] = new[] { new View("socle", new(0.48f, 0.5f), 1.0f, new(0.56f, 0.6f), 1.5f) },
         ["lauer"] = new[] { new View("lauer_a", new(0.4f, 0.5f), 1.02f, new(0.44f, 0.5f), 1.08f), new View("photo:lauer1", new(0.5f, 0.5f), 1.0f, new(0.62f, 0.72f), 2.1f, 0.10f), new View("photo:lauer2", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.2f, 0.36f),
             new View("lauer_b", new(0.44f, 0.5f), 1.08f, new(0.5f, 0.5f), 1.0f, 0.50f), new View("photo:vue1935", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.73f), new View("photo:fete", new(0.5f, 0.5f), 1.0f, new(0.4f, 0.7f), 1.2f, 0.87f) },
         ["echafaudages"] = new[] { new View("echafaudages", new(0.55f, 0.5f), 1.4f, new(0.5f, 0.5f), 1.0f) },
         // Khéops : images dans assets/recit/kheops/tableaux.
-        ["sarcophage"] = new[] { new View("kheops/galerie", new(0.5f, 0.6f), 1.25f, new(0.5f, 0.6f), 1.7f), new View("kheops/sarcophage_fond", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.56f), 1.12f, 0.29f) },
+        ["sarcophage"] = new[] { new View("kheops/galerie", new(0.5f, 0.6f), 1.25f, new(0.5f, 0.6f), 1.7f), new View("kheops/depose_a", new(0.5f, 0.5f), 1.0f, new(0.53f, 0.72f), 1.5f, 0.31f), new View("kheops/depose_b", new(0.53f, 0.72f), 1.5f, new(0.5f, 0.5f), 1.0f, 0.6f) },
         ["entree"] = new[] { new View("kheops/entree", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.52f), 1.18f), new View("photo:entree", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.42f), 1.25f, 0.25f), new View("kheops/entree", new(0.5f, 0.70f), 1.5f, new(0.512f, 0.76f), 2.3f, 0.50f) },
         ["galerie"] = new[] { new View("kheops/galerie", new(0.5f, 0.62f), 1.0f, new(0.5f, 0.50f), 1.5f) },
         ["chambre"] = new[] { new View("kheops/chambre", new(0.5f, 0.5f), 1.0f, new(0.53f, 0.60f), 1.9f) },
@@ -36,7 +38,7 @@ public partial class StoryTableau : Control
         ["papyrus"] = new[] { new View("kheops/papyrus_a", new(0.4f, 0.5f), 1.0f, new(0.30f, 0.62f), 1.5f), new View("kheops/papyrus_b", new(0.5f, 0.5f), 1.05f, new(0.5f, 0.5f), 1.0f, 0.36f) },
         ["suite_kheops"] = new[] { new View("kheops/suite", new(0.46f, 0.56f), 1.12f, new(0.5f, 0.5f), 1.0f) },
         // La pyramide rhomboïdale : images dans assets/recit/rhomboidale/tableaux ; « suite » est l'image de Djéser, cinq pyramides à la même échelle.
-        ["cercueil"] = new[] { new View("rhomboidale/rouge", new(0.5f, 0.35f), 1.2f, new(0.5f, 0.65f), 1.35f), new View("rhomboidale/cercueil_fond", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.56f), 1.12f, 0.29f) },
+        ["cercueil"] = new[] { new View("rhomboidale/depose_a", new(0.5f, 0.3f), 1.5f, new(0.5f, 0.72f), 1.6f), new View("rhomboidale/depose_b", new(0.5f, 0.72f), 1.6f, new(0.5f, 0.5f), 1.0f, 0.62f) },
         ["porte_nord"] = new[] { new View("rhomboidale/porte_nord", new(0.5f, 0.5f), 1.0f, new(0.52f, 0.49f), 1.2f), new View("photo:parement", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.6f), 1.2f, 0.27f),
             new View("rhomboidale/porte_nord", new(0.52f, 0.49f), 1.3f, new(0.54f, 0.48f), 1.8f, 0.55f), new View("photo:porte", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.2f, 0.80f) },
         ["voute"] = new[] { new View("photo:voute", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.6f), 1.15f), new View("rhomboidale/voute", new(0.5f, 0.75f), 1.35f, new(0.5f, 0.3f), 1.2f, 0.20f) },
@@ -45,7 +47,7 @@ public partial class StoryTableau : Control
         ["porte_ouest"] = new[] { new View("photo:lepsius", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.1f), new View("rhomboidale/troncs", new(0.5f, 0.45f), 1.2f, new(0.48f, 0.4f), 1.4f, 0.13f), new View("photo:fakhry", new(0.5f, 0.5f), 1.0f, new(0.46f, 0.42f), 1.5f, 0.42f), new View("rhomboidale/porte_ouest", new(0.5f, 0.5f), 1.0f, new(0.44f, 0.5f), 1.9f, 0.62f) },
         ["suite_rhomboidale"] = new[] { new View("suite", new(0.66f, 0.58f), 1.4f, new(0.5f, 0.5f), 1.0f) },
         // La pyramide rouge : images dans assets/recit/pyramide_rouge/tableaux ; la mise au tombeau et le couloir de 1839 sont ceux de la rhomboïdale.
-        ["cercueil_rouge"] = new[] { new View("rhomboidale/rouge", new(0.5f, 0.35f), 1.2f, new(0.5f, 0.65f), 1.35f), new View("rhomboidale/cercueil_fond", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.56f), 1.12f, 0.29f) },
+        ["cercueil_rouge"] = new[] { new View("pyramide_rouge/convoi", new(0.46f, 0.3f), 1.7f, new(0.455f, 0.2f), 2.3f), new View("rhomboidale/rouge", new(0.5f, 0.35f), 1.2f, new(0.5f, 0.65f), 1.35f, 0.13f), new View("pyramide_rouge/depose_a", new(0.5f, 0.5f), 1.0f, new(0.52f, 0.52f), 1.2f, 0.27f), new View("pyramide_rouge/depose_b", new(0.52f, 0.52f), 1.2f, new(0.5f, 0.5f), 1.0f, 0.61f) },
         ["entree_rouge"] = new[] { new View("pyramide_rouge/entree_rouge", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.3f), new View("photo:escalier", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.2f, 0.34f), new View("photo:vue", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.62f), new View("pyramide_rouge/entree_rouge", new(0.52f, 0.44f), 1.8f, new(0.52f, 0.44f), 3.0f, 0.85f) },
         ["antichambre"] = new[] { new View("pyramide_rouge/antichambre", new(0.5f, 0.85f), 1.4f, new(0.5f, 0.25f), 1.25f), new View("photo:voute", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.4f), 1.2f, 0.52f) },
         ["porte_haute"] = new[] { new View("pyramide_rouge/porte_haute", new(0.5f, 0.6f), 1.05f, new(0.49f, 0.28f), 2.0f) },
@@ -56,7 +58,7 @@ public partial class StoryTableau : Control
         ["soir_rouge"] = new[] { new View("pyramide_rouge/soir", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.2f), new View("photo:soir", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.5f), 1.15f, 0.46f) },
         ["suite_rouge"] = new[] { new View("suite", new(0.74f, 0.55f), 1.7f, new(0.5f, 0.5f), 1.0f) },
         // Khéphren : images dans assets/recit/khephren/tableaux ; la mise au tombeau reprend le corps et le couvercle de Khéops, et la vue finale est la sienne.
-        ["tombeau_khephren"] = new[] { new View("khephren/tombeau_fond", new(0.5f, 0.5f), 1.22f, new(0.5f, 0.55f), 1.06f) },
+        ["tombeau_khephren"] = new[] { new View("khephren/depose_a", new(0.5f, 0.5f), 1.0f, new(0.49f, 0.72f), 1.5f), new View("khephren/depose_b", new(0.49f, 0.72f), 1.5f, new(0.5f, 0.5f), 1.0f, 0.5f) },
         ["temple_granit"] = new[] { new View("khephren/temple", new(0.5f, 0.5f), 1.0f, new(0.30f, 0.52f), 1.35f) },
         ["entree_khephren"] = new[] { new View("khephren/entree", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.55f), 1.12f), new View("photo:angle", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.55f), 1.2f, 0.26f), new View("khephren/entree", new(0.5f, 0.8f), 1.7f, new(0.55f, 0.18f), 2.3f, 0.46f) },
         ["chambre_khephren"] = new[] { new View("khephren/chambre", new(0.5f, 0.45f), 1.0f, new(0.52f, 0.6f), 1.45f), new View("photo:sarcophage", new(0.5f, 0.5f), 1.0f, new(0.45f, 0.5f), 1.2f, 0.36f), new View("photo:chambre", new(0.5f, 0.5f), 1.0f, new(0.45f, 0.35f), 1.2f, 0.6f) },
@@ -65,6 +67,12 @@ public partial class StoryTableau : Control
         ["mariette"] = new[] { new View("photo:mariette1853", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.45f), 1.15f), new View("khephren/puits", new(0.5f, 0.5f), 1.0f, new(0.53f, 0.6f), 1.7f, 0.22f), new View("photo:statue", new(0.5f, 0.5f), 1.0f, new(0.45f, 0.25f), 1.7f, 0.58f) },
         ["coiffe"] = new[] { new View("khephren/coiffe", new(0.5f, 0.5f), 1.0f, new(0.52f, 0.42f), 1.5f), new View("photo:coiffe", new(0.5f, 0.5f), 1.0f, new(0.5f, 0.3f), 1.35f, 0.42f) },
         ["suite_khephren"] = new[] { new View("kheops/suite", new(0.52f, 0.5f), 1.2f, new(0.5f, 0.5f), 1.0f) },
+        // Les convois, peints par Guillaume : une vue « » laisse voir le chantier, où le cortège marche.
+        ["convoi_djeser"] = new[] { Site(0), new View("convoi", new(0.68f, 0.75f), 1.55f, new(0.5f, 0.5f), 1.0f, 0.72f) },
+        ["convoi_kheops"] = new[] { new View("kheops/convoi", new(0.5f, 0.5f), 1.0f, new(0.42f, 0.56f), 1.35f), Site(0.30f) },
+        ["convoi_rhomboidale"] = new[] { Site(0), new View("rhomboidale/convoi", new(0.35f, 0.75f), 1.6f, new(0.5f, 0.5f), 1.0f, 0.74f) },
+        ["convoi_rouge"] = new[] { Site(0), new View("pyramide_rouge/convoi", new(0.62f, 0.62f), 1.6f, new(0.5f, 0.5f), 1.0f, 0.74f) },
+        ["convoi_khephren"] = new[] { Site(0), new View("khephren/convoi", new(0.6f, 0.62f), 1.6f, new(0.5f, 0.5f), 1.0f, 0.74f) },
         ["suite"] = new[] { new View("suite", new(0.2f, 0.62f), 1.9f, new(0.5f, 0.5f), 1.0f) },
     };
 
@@ -96,22 +104,23 @@ public partial class StoryTableau : Control
         if (!_wanted) return;
         _name = name;
         _views = All[name].Where(v => !IsPhoto(v) || PhotoOf(v) != null).ToArray();
-        foreach (var v in _views) if (IsPhoto(v)) _ = PhotoOf(v)!.Texture; else Load(v.Picture);
-        if (name == "sarcophage") foreach (string piece in new[] { "corps", "devant", "couvercle" }) Load("kheops/sarcophage_" + piece);
-        if (name is "cercueil" or "cercueil_rouge") foreach (string piece in new[] { "kheops/sarcophage_corps", "rhomboidale/cercueil_devant", "rhomboidale/cercueil_couvercle" }) Load(piece);
-        if (name == "tombeau_khephren") foreach (string piece in new[] { "kheops/sarcophage_corps", "khephren/tombeau_devant", "khephren/tombeau_couvercle" }) Load(piece);
+        foreach (var v in _views) if (IsPhoto(v)) _ = PhotoOf(v)!.Texture; else if (v.Picture.Length > 0) Load(v.Picture);
         if (name == "papyrus") Load("kheops/papyrus_feuille");
-        if (name == "caveau") { Load("caveau_corps"); Load("caveau_bouchon"); }
     }
 
     public void Tell(float part, float time, float dt, float dark)
     {
         // Le changement se fait sous le voile sombre : le tableau est là d'un coup.
         _shown = _wanted ? 1 : 0;
-        (_part, Visible) = (part, _wanted);
+        _part = part;
+        Visible = _wanted && !Bare;
         _clock += dt;
         if (Visible) QueueRedraw();
     }
+
+    /// <summary>La vue du moment est le chantier lui-même, et le tableau d'avant a fini de s'effacer.</summary>
+    private bool Bare { get { int k = Current(); return Views[k].Picture.Length == 0 && (k == 0 || _part > Views[k].Start + Fade); } }
+    private const float Fade = 0.04f;
 
     private static float Ease(float u) { u = Mathf.Clamp(u, 0, 1); return u * u * (3 - 2 * u); }
 
@@ -139,7 +148,7 @@ public partial class StoryTableau : Control
     /// <summary>Une place de l'image (de 0 à 1) dans la fenêtre.</summary>
     public Vector2? At(Vector2 place)
     {
-        if (!Visible) return null;
+        if (!Visible || Views[Current()].Picture.Length == 0) return null;
         if (IsPhoto(Views[Current()])) return Size / 2;
         switch (_name)
         {
@@ -173,57 +182,27 @@ public partial class StoryTableau : Control
         DrawString(font, new Vector2(0, box.End.Y + 92 * Unit), photo.Credit, HorizontalAlignment.Center, Size.X, (int)(15 * Unit), new Color(WoodStyle.Soft, 0.8f * alpha));
     }
 
-    // Repères de l'image calculée par tableaux3d.py, scène « caveau » : 14,2 m de large, vue plongeante de 11 degrés.
-    private static readonly float Tilt = Mathf.DegToRad(11);
-    private static Vector2 Spot(float x, float y, float z) => new(0.5f + x / 14.2f, 0.5f - ((z - 2.35f) * MathF.Cos(Tilt) + y * MathF.Sin(Tilt)) / 14.2f * 16 / 9);
-
-    /// <summary>La mise au tombeau : le corps descend au bout des cordes, puis le bouchon de granit ferme l'ouverture.</summary>
-    private void Burial()
-    {
-        var f = Frame(Current());
-        const float Hole = 0.62f, Beam = 5.76f;
-        float down = Ease((_part - 0.35f) / 0.165f), laid = Ease((_part - 0.52f) / 0.04f), shut = Ease((_part - 0.57f) / 0.13f), come = Ease((_part - 0.54f) / 0.03f);
-        void Hang(string picture, float lift, float top, float half, float alpha)
-        {
-            if (alpha <= 0) return;
-            Vector2 On(float x, float y, float z) => f.Position + Spot(x, y, z) * f.Size;
-            var tone = new Color(new Color("a9814c"), alpha);
-            float wide = Math.Max(1.5f, 0.045f / 14.2f * f.Size.X);
-            foreach (float side in new[] { -0.24f, 0.24f })
-            {
-                // De la charge à la poutre, puis de la poutre aux mains des haleurs.
-                DrawLine(On(Hole + side, 0.23f, Beam + 0.02f), On(Hole + Mathf.Clamp(side, -half, half), 0, top + lift), tone, wide, true);
-                DrawPolyline(new[] { On(Hole + side, 0.40f, Beam + 0.17f), On(-0.72f, 0.5f, 4.28f), On(-1.52f, 0.4f, 4.24f), On(-2.22f, 0.6f, 4.26f), On(-2.5f, 0.6f, 3.7f) }, tone, wide, true);
-            }
-            DrawTextureRect(Load(picture), new Rect2(f.Position - new Vector2(0, (Spot(0, 0, 0) - Spot(0, 0, lift)).Y * f.Size.Y), f.Size), false, new Color(1, 1, 1, alpha));
-        }
-        Hang("caveau_corps", 2.95f * (1 - down) + 0.02f * MathF.Sin((float)_clock * 1.3f) * (1 - down), 1.9f, 0.2f, 1 - laid);
-        Hang("caveau_bouchon", 1.35f * (1 - shut), 3.55f, 0.5f, come);
-        Caption(f.Position + Spot(3.5f, 0, 2.55f) * f.Size + new Vector2(150 * Unit, 0), "L'ouverture : un mètre de large", Ease((_part - 0.21f) / 0.04f) * (1 - Ease((_part - 0.35f) / 0.04f)), 23);
-        Caption(f.Position + Spot(3.5f, 0, 2.55f) * f.Size + new Vector2(150 * Unit, 0), "Le bouchon : 3,5 tonnes de granit", Ease((_part - 0.57f) / 0.04f), 23);
-    }
-
     public override void _Draw()
     {
         if (_name.Length == 0) return;
         var views = Views;
         int k = Current();
         // Fondu d'une vue à la suivante.
-        float into = k == 0 ? 1 : Ease((_part - views[k].Start) / 0.04f);
-        if (into < 1) Paint(k - 1, 1);
+        float into = k == 0 ? 1 : Ease((_part - views[k].Start) / Fade);
+        bool site = views[k].Picture.Length == 0;
+        if (into < 1 && views[k - 1].Picture.Length > 0) Paint(k - 1, site ? 1 - into : 1);
+        if (site) return;
         Paint(k, into);
+        Lights(k, into);
         switch (_name)
         {
             case "colonnade": Dust(new Color(1, 0.9f, 0.7f)); break;
             case "serdab" when k == 2: Dust(new Color(1, 0.86f, 0.62f)); break;
             case "graffiti": Writing(); break;
-            case "caveau": Burial(); break;
+            case "caveau": Plug(k); break;
             case "socle": Signs(); break;
             case "suite": Names(); break;
-            case "sarcophage" when k == 1: Entomb("kheops/sarcophage_"); break;
-            case "cercueil" when k == 0: Caption(new Vector2(Size.X / 2, 150 * Unit), "Dans la pyramide rouge, deux kilomètres au nord", Ease((_part - 0.06f) / 0.05f), 26); break;
-            case "cercueil" or "cercueil_rouge" when k == 1: Entomb("rhomboidale/cercueil_"); break;
-            case "tombeau_khephren": Entomb("khephren/tombeau_", 0.6f); break;
+            case "cercueil" when k == 0: Caption(new Vector2(Size.X / 2, 150 * Unit), "Dans la pyramide rouge, deux kilomètres au nord", Ease((_part - 0.03f) / 0.05f) * (1 - Ease((_part - 0.26f) / 0.05f)), 26); break;
             case "belzoni" when _part > 0.80f: Diptych("chambre1820", "inscription", Ease((_part - 0.80f) / 0.04f)); break;
             case "temple_granit": Dust(new Color(1, 0.93f, 0.80f)); break;
             case "mariette" when k == 1: Caption(new Vector2(Size.X / 2, 150 * Unit), "Le temple de la vallée, 1860", Ease((_part - 0.26f) / 0.05f), 26); break;

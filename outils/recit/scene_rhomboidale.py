@@ -35,7 +35,7 @@ SCENE = {
  (2, 13): dict(plans=[p(0, "monument:0,6", 0.5), p(0.45, "satellite", 1.5), p(1, "satellite", 1.9)], croquis=[q("satellite", 0.2)], pause=6),
  (2, 14): dict(plans=[p(0, "monument:0,-1", 0.40), p(1, "monument:0,-6", 0.34)], croquis=[q("rouge", 0.04)], pause=6),
  # Les funérailles : devant la pyramide, puis dans la pyramide rouge ; enfin, les deux chambres vides.
- (2, 15): dict(plans=[p(0, "monument:10,2", 0.36), p(0.22, "cortege:0,-0.3", 4.6), p(0.50, "cortege:0,-0.9", 5.2), c(0.51, "cortege:0,0.5", 5.6), p(0.80, "cortege:0,2.6", 4.6), p(1, "cortege:-6,-1", 0.5)], cortege=[{**p(0, "chaussee:9.5,11", 0), "vers": "nord"}, {**p(0.51, "chaussee:9.5,6", 0), "vers": "nord"}], pause=7),
+ (2, 15): dict(tableau="convoi_rhomboidale", plans=[p(0, "monument:10,2", 0.36), p(0.22, "cortege:0,-0.3", 4.6), p(0.50, "cortege:0,-0.9", 5.2), c(0.51, "cortege:0,0.5", 5.6), p(0.80, "cortege:0,2.6", 4.6), p(1, "cortege:-6,-1", 0.5)], cortege=[{**p(0, "chaussee:9.5,11", 0), "vers": "nord"}, {**p(0.51, "chaussee:9.5,6", 0), "vers": "nord"}], pause=7),
  (2, 16): dict(plans=[p(0, "entree_nord", 1.4), p(1, "entree_nord", 1.6)], tableau="cercueil", pause=9),
  (2, 17): dict(plans=[p(0, "monument", 0.42), p(0.14, "monument", 0.42), p(0.34, "coupe", 0.42), p(0.42, "coupe", 0.42), p(0.62, "salle:couloir_ouest", 1.9), p(0.80, "salle:couloir_ouest", 2.1), p(0.97, "coupe", 0.42)], vue="coupe", bascule=0.1,
    reperes=[r(0.26, 1, "salle:chambre_haute", "La chambre haute, dans la pierre", (330, -60)), r(0.32, 1, "salle:chambre_basse", "La chambre basse, 22 m sous le sol", (-300, 40))], pause=7),

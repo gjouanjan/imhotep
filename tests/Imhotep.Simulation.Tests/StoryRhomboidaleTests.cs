@@ -57,7 +57,6 @@ public class StoryRhomboidaleTests
         }
         foreach (var f in Book.Finds) Assert.True(Shipped(f.Picture), f.Picture);
         foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(tableaux, "\"rhomboidale/([a-z_0-9]*[a-z0-9])\"")) Assert.True(Shipped($"res://assets/recit/rhomboidale/tableaux/{m.Groups[1].Value}.webp"), m.Value);
-        foreach (string piece in new[] { "devant", "couvercle" }) Assert.True(Shipped($"res://assets/recit/rhomboidale/tableaux/cercueil_{piece}.webp"), piece);
     }
 
     [Fact]

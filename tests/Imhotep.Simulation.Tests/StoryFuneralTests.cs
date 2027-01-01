@@ -30,4 +30,20 @@ public class StoryFuneralTests
     }
 
     private static string Data(string file) => File.ReadAllText(Path.Combine(TestData.RepoRoot, "game", "data", file));
+
+    [Fact]
+    public void Chaque_roi_a_ses_propres_images_de_funerailles()
+    {
+        var seen = new HashSet<string>();
+        foreach (string id in Kings)
+        {
+            Assert.StartsWith("convoi_", Funeral(id).Tableau);
+            foreach (string picture in new[] { "convoi", "depose_a", "depose_b" })
+            {
+                string file = Path.Combine(TestData.RepoRoot, "game", "assets", "recit", id, "tableaux", picture + ".webp");
+                Assert.True(File.Exists(file), file);
+                Assert.True(seen.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)))), file);
+            }
+        }
+    }
 }
