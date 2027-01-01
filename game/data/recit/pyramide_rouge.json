@@ -1200,6 +1200,7 @@
        "texte": "Ce n'est pas certain. Mais moi, c'est ici que je l'aurais conduit."
       }
      ],
+     "lumiere": "couchant",
      "plans": [
       {
        "t": 0,
@@ -1207,35 +1208,30 @@
        "zoom": 0.34
       },
       {
-       "t": 0.14,
-       "lieu": "chaussee:6,0",
-       "zoom": 1.2
-      },
-      {
        "t": 0.22,
-       "lieu": "cortege",
-       "zoom": 3.2
+       "lieu": "cortege:-1.5,0",
+       "zoom": 4.4
       },
       {
-       "t": 0.6,
-       "lieu": "cortege:0.7,0",
-       "zoom": 3.6
+       "t": 0.55,
+       "lieu": "cortege:0.1,0",
+       "zoom": 5.4
       },
       {
-       "t": 0.601,
-       "lieu": "cortege:-0.4,0",
-       "zoom": 3.2,
+       "t": 0.56,
+       "lieu": "cortege:0.9,0",
+       "zoom": 5.8,
        "coupe": true
       },
       {
        "t": 0.8,
-       "lieu": "cortege:0.3,0",
-       "zoom": 2.6
+       "lieu": "cortege:0,0",
+       "zoom": 3.2
       },
       {
        "t": 1,
-       "lieu": "cortege:0,2",
-       "zoom": 0.9
+       "lieu": "cortege:-3,2",
+       "zoom": 0.7
       }
      ],
      "cortege": [
@@ -1245,8 +1241,8 @@
        "zoom": 0
       },
       {
-       "t": 0.6,
-       "lieu": "chaussee:0,-3",
+       "t": 0.56,
+       "lieu": "chaussee:5,-2",
        "zoom": 0
       }
      ]

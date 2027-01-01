@@ -1017,50 +1017,56 @@
      "plans": [
       {
        "t": 0,
-       "lieu": "monument:12,6",
-       "zoom": 0.34
+       "lieu": "quai:3,1",
+       "zoom": 0.7
       },
       {
-       "t": 0.14,
-       "lieu": "chaussee:6,0",
-       "zoom": 1.2
+       "t": 0.24,
+       "lieu": "quai:0.4,0.6",
+       "zoom": 2.6
       },
       {
-       "t": 0.22,
-       "lieu": "cortege",
-       "zoom": 3.2
+       "t": 0.4,
+       "lieu": "quai:0.3,0",
+       "zoom": 4.0
       },
       {
-       "t": 0.6,
-       "lieu": "cortege:0.7,0",
-       "zoom": 3.6
-      },
-      {
-       "t": 0.601,
-       "lieu": "cortege:-0.4,0",
-       "zoom": 3.2,
+       "t": 0.41,
+       "lieu": "cortege:0,0",
+       "zoom": 5.2,
        "coupe": true
       },
       {
-       "t": 0.86,
-       "lieu": "cortege:0.3,0",
-       "zoom": 3.4
+       "t": 0.54,
+       "lieu": "cortege:-1.6,0",
+       "zoom": 4.8
+      },
+      {
+       "t": 0.66,
+       "lieu": "cortege:0.8,0",
+       "zoom": 5.6
+      },
+      {
+       "t": 0.88,
+       "lieu": "cortege:2.5,0",
+       "zoom": 5.0
       },
       {
        "t": 1,
-       "lieu": "entree_nord",
+       "lieu": "cortege:-2,0",
        "zoom": 1.0
       }
      ],
      "cortege": [
       {
        "t": 0,
-       "lieu": "chaussee:7,0",
-       "zoom": 0
+       "lieu": "quai:1.2,0",
+       "zoom": 0,
+       "vers": "barque"
       },
       {
-       "t": 0.6,
-       "lieu": "entree_nord:6,-1",
+       "t": 0.41,
+       "lieu": "chaussee:8,0",
        "zoom": 0
       }
      ]

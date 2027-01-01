@@ -1216,53 +1216,54 @@
        "texte": "Et derrière, un autre fils se demande déjà ce qu'il va construire."
       }
      ],
+     "lumiere": "torches",
      "plans": [
       {
        "t": 0,
-       "lieu": "monument:12,6",
-       "zoom": 0.34
+       "lieu": "chaussee:8,0",
+       "zoom": 0.8
       },
       {
-       "t": 0.14,
-       "lieu": "chaussee:6,0",
-       "zoom": 1.2
+       "t": 0.26,
+       "lieu": "cortege:-0.5,0",
+       "zoom": 5.0
       },
       {
-       "t": 0.22,
-       "lieu": "cortege",
-       "zoom": 3.2
+       "t": 0.5,
+       "lieu": "cortege:0.1,0",
+       "zoom": 6.0
       },
       {
-       "t": 0.6,
-       "lieu": "cortege:0.7,0",
-       "zoom": 3.6
-      },
-      {
-       "t": 0.601,
-       "lieu": "cortege:-0.4,0",
-       "zoom": 3.2,
+       "t": 0.51,
+       "lieu": "cortege:-2.3,0",
+       "zoom": 4.4,
        "coupe": true
       },
       {
+       "t": 0.6,
+       "lieu": "cortege:0,0",
+       "zoom": 5.0
+      },
+      {
        "t": 0.8,
-       "lieu": "cortege:0.3,0",
-       "zoom": 2.6
+       "lieu": "cortege:0.6,0",
+       "zoom": 5.6
       },
       {
        "t": 1,
-       "lieu": "cortege:0,2",
+       "lieu": "cortege:0,1",
        "zoom": 0.9
       }
      ],
      "cortege": [
       {
        "t": 0,
-       "lieu": "chaussee:9,0",
+       "lieu": "chaussee:10,0",
        "zoom": 0
       },
       {
-       "t": 0.6,
-       "lieu": "chaussee:0,-3",
+       "t": 0.51,
+       "lieu": "chaussee:6,-2",
        "zoom": 0
       }
      ]

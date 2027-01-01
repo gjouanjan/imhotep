@@ -19,6 +19,7 @@
 !game/assets/tombes/*.import
 !game/assets/cartouches/*.import
 !game/assets/aujourdhui/*.import
+!game/assets/recit/cortege/*.import
 export_credentials.cfg
 # .NET
 bin/

@@ -1167,51 +1167,48 @@
      "plans": [
       {
        "t": 0,
-       "lieu": "monument:12,6",
-       "zoom": 0.34
-      },
-      {
-       "t": 0.14,
-       "lieu": "chaussee:6,0",
-       "zoom": 1.2
+       "lieu": "monument:10,2",
+       "zoom": 0.36
       },
       {
        "t": 0.22,
-       "lieu": "cortege",
-       "zoom": 3.2
+       "lieu": "cortege:0,-0.3",
+       "zoom": 4.6
       },
       {
-       "t": 0.6,
-       "lieu": "cortege:0.7,0",
-       "zoom": 3.6
+       "t": 0.5,
+       "lieu": "cortege:0,-0.9",
+       "zoom": 5.2
       },
       {
-       "t": 0.601,
-       "lieu": "cortege:-0.4,0",
-       "zoom": 3.2,
+       "t": 0.51,
+       "lieu": "cortege:0,0.5",
+       "zoom": 5.6,
        "coupe": true
       },
       {
        "t": 0.8,
-       "lieu": "cortege:0.3,0",
-       "zoom": 2.6
+       "lieu": "cortege:0,2.6",
+       "zoom": 4.6
       },
       {
        "t": 1,
-       "lieu": "cortege:0,2",
-       "zoom": 0.9
+       "lieu": "cortege:-6,-1",
+       "zoom": 0.5
       }
      ],
      "cortege": [
       {
        "t": 0,
-       "lieu": "chaussee:9,0",
-       "zoom": 0
+       "lieu": "chaussee:9.5,11",
+       "zoom": 0,
+       "vers": "nord"
       },
       {
-       "t": 0.6,
-       "lieu": "chaussee:0,-3",
-       "zoom": 0
+       "t": 0.51,
+       "lieu": "chaussee:9.5,6",
+       "zoom": 0,
+       "vers": "nord"
       }
      ]
     },

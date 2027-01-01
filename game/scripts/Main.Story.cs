@@ -34,7 +34,7 @@ public partial class Main
         }
         Procession = new Funeral { Name = "Cortège" };
         AddChild(Procession);
-        Procession.Init(_entities);
+        Procession.Init(_entities, id);
 
         Camera = new IsoCamera { Name = "Camera", UserControl = false, Closest = 10, Farthest = 0.08f };
         AddChild(Camera);

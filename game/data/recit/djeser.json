@@ -1046,37 +1046,38 @@
        "texte": "Derrière lui, on porte tout ce qu'il aime."
       }
      ],
+     "lumiere": "aube",
      "plans": [
       {
        "t": 0,
-       "lieu": "monument:3,1",
-       "zoom": 0.5
-      },
-      {
-       "t": 0.16,
        "lieu": "entree:3.4,1",
-       "zoom": 1.5
+       "zoom": 0.9
       },
       {
        "t": 0.22,
-       "lieu": "cortege:-0.2,0",
-       "zoom": 3.4
+       "lieu": "cortege:0,0",
+       "zoom": 5.4
       },
       {
-       "t": 0.6,
-       "lieu": "cortege:0.7,0",
-       "zoom": 3.6
+       "t": 0.48,
+       "lieu": "cortege:-1.4,0",
+       "zoom": 4.8
       },
       {
-       "t": 0.601,
-       "lieu": "cortege:-0.4,0",
-       "zoom": 3.2,
+       "t": 0.57,
+       "lieu": "cortege:-1.2,0",
+       "zoom": 4.8
+      },
+      {
+       "t": 0.571,
+       "lieu": "cortege:0.5,0",
+       "zoom": 5.8,
        "coupe": true
       },
       {
-       "t": 0.86,
-       "lieu": "cortege:0.3,0",
-       "zoom": 4.0
+       "t": 0.84,
+       "lieu": "cortege:2.3,0",
+       "zoom": 5.2
       },
       {
        "t": 1,
@@ -1091,7 +1092,7 @@
        "zoom": 0
       },
       {
-       "t": 0.6,
+       "t": 0.57,
        "lieu": "temple:5.6,-1.4",
        "zoom": 0
       }

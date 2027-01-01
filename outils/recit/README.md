@@ -7,7 +7,8 @@
 4. `images.py` : vignettes du carnet et croquis. `images_p.py CHEMIN/imhotep-images` : planches P219 à P221 de Guillaume (colonnade, serdab, visages d'Imhotep).
 5. `tableaux3d.py` et `enceinte3d.py` : tableaux et enceinte calculés avec Blender (`pip install bpy`), textures de Poly Haven (CC0).
    `ranger3d.py TABLEAUX ENCEINTE` met ces rendus à la taille du jeu.
-6. `funerailles3d.py` : le traîneau funéraire du roi (Blender) ; la mise au tombeau elle-même est la scène « caveau » de `tableaux3d.py`.
+6. Cortèges du roi : `cortege.py CHEMIN/imhotep-images/inspiration` (les marcheurs : prêtres, famille, pleureuses, porteurs) et `funerailles3d.py` (Blender : ce qui porte le roi, traîneau, dais, lit ou barque).
+   Chaque roi a le sien, composé dans `Form()` de `Funeral.cs`. La mise au tombeau est un tableau (« caveau » de `tableaux3d.py` pour Djéser).
 7. `photos.py DOSSIER [MONUMENT]` : photos d'archives libres de droits, recadrées et jamais retouchées, avec auteur et licence dans `game/data/recit/djeser_photos.json`.
    Le récit saute celles qui manquent. Wikimedia refuse vite les téléchargements en série : les demander une à une et ne pas insister.
 
@@ -17,7 +18,7 @@
 11. Khéphren : les mêmes fichiers, avec `khephren` dans leur nom. Tranches de `pierres` : 1 l'assise de granit et le toit de la chambre, 2 le cœur jusqu'à 76 m, 3 la pointe. `fermeture` 1 ferme le sarcophage et fait tomber la herse, 2 la relève à moitié et casse le couvercle (`sarcophage` et `herse` dans la fiche du monument). Images de contrôle : lancer Godot avec `--fixed-fps 30`, sinon les croquis n'ont pas le temps de s'ouvrir.
    De 2 à 2,05, le passage entre les deux chambres se perce ; de 2,85 à 3, les fissures s'ouvrent et les troncs de cèdre se calent (`ProfileView.cs`).
 
-Dans `scene_djeser.py` et `scene_kheops.py` : `cortege` (trajet du convoi), `reperes` (noms posés sur la scène), `coupe` (changement de plan sous un voile sombre), `photo:<id>` à la place d'un croquis ou d'un tableau.
+Dans `scene_djeser.py` et `scene_kheops.py` : `cortege` (trajet du convoi ; `vers` : ouest, nord, sud ou barque), `lumiere` (aube, couchant ou torches, pour le convoi), `reperes` (noms posés sur la scène), `coupe` (changement de plan sous un voile sombre), `photo:<id>` à la place d'un croquis ou d'un tableau.
 
 Contrôle : `-- --recit djeser --planche DOSSIER --etapes 2.3@0.5,3.4@0.2` écrit une image par étape et par instant.
 Essai complet, sans écran, en une minute environ : `godot --headless --fixed-fps 12 --path game -- --recit djeser --visite-essai`
