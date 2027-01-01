@@ -31,7 +31,7 @@ SCENE = {
  (2, 13): dict(etat={"enceinte": 1}, pendant=[0.06, 0.9], plans=[p(0, "monument:6,0", 0.5), p(0.3, "temple_est", 1.6), p(0.8, "temple_est", 2.0), p(1, "temple_est:1,0", 1.4)], croquis=[q("cinq_parties", 0.20, 0.78), q("photo:temple_haut", 0.82)], pause=8),
  (2, 14): dict(plans=[p(0, "vallee", 0.4), p(1, "vallee", 0.5)], tableau="temple_granit", pause=9),
  # Les funérailles : devant la pyramide, puis dans la chambre ; la herse tombe ; enfin, la pyramide ouverte.
- (2, 15): dict(lumiere="torches", plans=[p(0, "chaussee:8,0", 0.8), p(0.26, "cortege:-0.5,0", 5.0), p(0.50, "cortege:0.1,0", 6.0), c(0.51, "cortege:-2.3,0", 4.4), p(0.60, "cortege:0,0", 5.0), p(0.80, "cortege:0.6,0", 5.6), p(1, "cortege:0,1", 0.9)], cortege=[p(0, "chaussee:10,0", 0), p(0.51, "chaussee:6,-2", 0)], pause=7),
+ (2, 15): dict(lumiere="torches", tableau="convoi_khephren", plans=[p(0, "chaussee:8,0", 0.8), p(0.26, "cortege:-0.5,0", 5.0), p(0.50, "cortege:0.1,0", 6.0), c(0.51, "cortege:-2.3,0", 4.4), p(0.60, "cortege:0,0", 5.0), p(0.80, "cortege:0.6,0", 5.6), p(1, "cortege:0,1", 0.9)], cortege=[p(0, "chaussee:10,0", 0), p(0.51, "chaussee:6,-2", 0)], pause=7),
  (2, 16): dict(plans=[p(0, "entree_nord", 1.4), p(1, "entree_nord", 1.6)], tableau="tombeau_khephren", pause=9),
  (2, 17): dict(etat={"fermeture": 1}, pendant=[0.25, 0.85], plans=[p(0, "salle:couloir_plat:32,0", 3.0), p(0.2, "salle:couloir_plat:-29,0", 5.0), p(0.85, "salle:couloir_plat:-29,0", 6.5), p(1, "salle:couloir_haut", 2.0)], vue="interieur", lampe=0.75, pause=8),
  (2, 18): dict(plans=[p(0, "monument", 0.34), p(0.12, "monument", 0.34), p(0.32, "coupe", 0.27), p(0.44, "coupe", 0.27), p(0.72, "salle:chambre", 2.6), p(0.80, "salle:chambre", 2.8), p(1, "coupe", 0.27)], vue="coupe", bascule=0.08,
